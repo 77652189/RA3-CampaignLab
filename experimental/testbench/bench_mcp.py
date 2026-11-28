@@ -197,10 +197,11 @@ def bench_box(x0: float, y0: float, x1: float, y1: float, world: bool = True, ai
 
 @server.tool(structured_output=False)
 @guard
-def bench_ability(x: float, y: float, world: bool = True, look: bool = True) -> list:
-    """Use the selected unit's first ability button, then click its target point (world units by default)."""
+def bench_ability(x: float, y: float, world: bool = True, look: bool = True, bx: float = 0, by: float = 0) -> list:
+    """Use the selected unit's first ability button (or the HUD button at screen bx, by: the sell button), then click
+    its target point (world units by default) -- one resume: a pause between the two (Esc) would drop the mode."""
     h = go()
-    harness.click(h, *harness.ABILITY_SLOT)
+    harness.click(h, *((bx, by) if bx else harness.ABILITY_SLOT))
     time.sleep(0.3)
     u, v = S.to_screen(x, y) if world else (x, y)
     harness.click(h, u, v)

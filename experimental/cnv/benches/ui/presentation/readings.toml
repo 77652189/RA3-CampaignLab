@@ -35,17 +35,18 @@ expect = [
 ]
 
 # Bench readings of engine_mousehud in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).
-# A negative baseline only: the simulator has no bench mouse-event consumer, and the native sale on b (SellButton
-# restored, predicted 4 / 2800) was never seen on the bench (f414 5 / 2400) -- the UI gate stays unmeasured
-# (DISABLE_MOUSE_HUD_FIXED_ELEMENT 未做, work/re/c_mousehud_report.md).
+# A437 (bench 11-28): the sell button and the plant clicked in one resume (bench_ability bx/by) -- the 11-16 runs paused
+# (Esc) between the two clicks, which drops the sale mode: they only selected the plant. Now a (SellButton disabled)
+# sells nothing, b (disabled, then restored) sells the native plant: the HUD gate is the player's click only, the
+# script's SELL_OBJECT sells in both. The simulator has no player sale route yet (b's mismatch).
 
 [[reading]]
 bench_id = "engine_mousehud"
 id = "mousehud_a_disabled_sellbutton_click_sells_nothing"
-scene = {build = "engine_mousehud", check = "a", until = 25, script = "不打"}
-bench = "a, line C CampMouseHUDA_mcp_1116_131945 (work/re/c_mousehud_measured.json), 存活 资金 at logic frames: f43..53 7 2400 | f63..356 5 2400 (13 readings; clicks at screen (1126, 222) and (723, 393))"
-proves = "with SellButton disabled the native clicks sell nothing: only the script sale's two plants go, money stays 2400. Moved from the replay test (A338)"
-let = {want = "lambda f: [7, 2400] if 43 <= f <= 53 else [5, 2400] if 63 <= f <= 356 else None"}
+scene = {build = "engine_mousehud", check = "a", until = 47, script = "不打"}
+bench = "a, A437 CampMouseHUDA_mcp_1128_080906, 存活 资金 at logic frames: f44..58 7 2400 | f73..688 5 2400 (13 readings; the sell button at screen (1126, 222) and the plant at (723, 393) in one resume)"
+proves = "with SellButton disabled the player's sale (button, then the plant) sells nothing: only the script sale's plant goes, money stays 2400"
+let = {want = "lambda f: [7, 2400] if 44 <= f <= 58 else [5, 2400] if 73 <= f <= 688 else None"}
 expect = [
   "all(v[:2] == want(v[2]) for v in vals(rows) if want(v[2]) is not None)",
   "{tuple(want(v[2])) for v in vals(rows) if want(v[2]) is not None} == {(7, 2400), (5, 2400)}",
@@ -53,14 +54,15 @@ expect = [
 
 [[reading]]
 bench_id = "engine_mousehud"
-id = "mousehud_b_restored_sellbutton_click_sells_nothing_either"
-scene = {build = "engine_mousehud", check = "b", until = 29, script = "不打"}
-bench = "b, line C CampMouseHUDB_mcp_1116_132428, 存活 资金 at logic frames: f45..61 7 2400 | f79..414 5 2400 (13 readings; the clicks only selected the plant)"
-proves = "SellButton disabled then restored: the native clicks still sell nothing (predicted 4 / 2800 not seen; per-call Esc may cancel sale mode, INFERRED), as the simulator, which has no mouse input. Moved from the replay test and its strict xfail (A338)"
-let = {want = "lambda f: [7, 2400] if 45 <= f <= 61 else [5, 2400] if 79 <= f <= 414 else None"}
+id = "mousehud_b_restored_sellbutton_click_sells"
+scene = {build = "engine_mousehud", check = "b", until = 47, script = "不打"}
+bench = "b, A437 CampMouseHUDB_mcp_1128_081121, 存活 资金 at logic frames: f45..59 7 2400 | f74..104 5 2400 | f582..690 4 2800 (13 readings; the same clicks as a)"
+proves = "SellButton disabled then restored: the player's sale goes through -- the native plant sold, refund 400 (predicted 4 / 2800)"
+mismatch = "sim 5 2400 to the end: the simulator has no player sale (the command port's sell kind has no route) and no HUD gate"
+let = {want = "lambda f: [7, 2400] if 45 <= f <= 59 else [5, 2400] if 74 <= f <= 104 else [4, 2800] if 582 <= f <= 690 else None"}
 expect = [
   "all(v[:2] == want(v[2]) for v in vals(rows) if want(v[2]) is not None)",
-  "{tuple(want(v[2])) for v in vals(rows) if want(v[2]) is not None} == {(7, 2400), (5, 2400)}",
+  "{tuple(want(v[2])) for v in vals(rows) if want(v[2]) is not None} == {(7, 2400), (5, 2400), (4, 2800)}",
 ]
 
 # Bench readings of engine_radar in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).

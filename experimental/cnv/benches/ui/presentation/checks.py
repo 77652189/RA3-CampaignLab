@@ -532,12 +532,8 @@ def engine_mousehud():
     Money starts at 2000; full-health AlliedPowerPlant costs 800, refund 400.
     This is a UI probe, not evidence that every fixed element is a simulation no-op.
     Evidence/scope: work/re/c_mousehud_report.md. No HUD-state interface is assumed.
-    BENCH 11-16: A f356 and B f414 both finish alive=5, money=2400.
-    Native clicks select the target instead of selling it, even after restoration.
-    The original B positive prediction is retained as a strict xfail, not fitted away.
-    Final archived frames show A's dollar button grey, B's lit; no numeric HUD state
-    or accepted sale-mode field is published. Per-call Esc may cancel the mode
-    (INFERRED). Two-run budget exhausted; the action remains TODO.
+    BENCH 11-28 (A437, button and plant clicked in one resume): A 5/2400, B 4/2800 from
+    f582, as predicted. The 11-16 runs paused (Esc) between the clicks: that drops the mode.
     """
     from maps import probe_border
     from parts import Mission, Script, Test
@@ -572,8 +568,7 @@ def engine_mousehud():
         watch = dict(every=1., sheet=False, lines=3)
         t.bench = [('bench_watch', dict(watch, seconds=4.)),
                    ('bench_camera', dict(x=target.x, y=target.y, look=False)),
-                   ('bench_click', dict(x=1126, y=222, world=False, look=False)),
-                   ('bench_click', dict(x=target.x, y=target.y, look=False)),
+                   ('bench_ability', dict(x=target.x, y=target.y, bx=1126, by=222, look=False)),
                    ('bench_watch', dict(watch, seconds=7.))]
         return t
 
