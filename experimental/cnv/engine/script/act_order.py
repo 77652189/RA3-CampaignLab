@@ -20,17 +20,23 @@ from engine.script.common import TEAM_COMMANDS, TEAM_FOLLOWS, team_crew
 from engine.world.handle import CIV, GAP_ACTION
 
 
-def _order(sim, kind, units, *args, **fields):
+def _order(sim, kind, units, *args, _by=True, **fields):
     """A map script's order through the run's command port: `units` the objects' names as the action found them (one
     not there is given its order all the same, as the order calls always took it); `args` more (name, value) pairs."""
-    sim.commands.do(Command(kind, 'script', units=tuple(units), args=(('objects', True),) + args, **fields))
+    sim.commands.do(Command(kind, 'script', units=tuple(units), args=(('objects', _by),) + args, **fields))
 
 
 def _order_bodies(sim, kind, bodies, *args, **fields):
     """The order to the objects an action picked itself, by serial (the port finds each as picked, not by a name a
     reference may take over)."""
-    sim.commands.do(Command(kind, 'script', units=tuple(b.serial for b in bodies), args=(('objects', 'serial'),) + args,
-                            **fields))
+    _order(sim, kind, (b.serial for b in bodies), *args, _by='serial', **fields)
+
+
+def disable_mouse_hud_fixed_element(sim, name, a, script):
+    # A437 engine_mousehud: an element held off refuses the human's click on it -- SellButton his sale (the command
+    # port's sell); a script's SELL_OBJECT sells anyway. The other elements' clicks are not simulated.
+    off = sim.commands.hud_off
+    (off.add if a[1] else off.discard)(a[0])
 
 
 def team_commands(sim, name, a, script):
@@ -355,6 +361,7 @@ def unit_set_stance(sim, name, a, script, unit=None):
 
 
 ACTIONS = {
+    'DISABLE_MOUSE_HUD_FIXED_ELEMENT': disable_mouse_hud_fixed_element,
     'ATTACK_MOVE_TEAM_TO': team_commands,
     'MOVE_TEAM_TO': team_commands,
     'TEAM_ATTACK_MOVE_FOLLOW_WAYPOINTS': team_commands,

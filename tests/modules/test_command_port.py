@@ -78,12 +78,11 @@ def test_unknown_and_unrouted_kinds_are_refused():
     s = simsmall.small_world([('a', APOC, 'Player_1', 0.0, 0.0)], model=False)
     port = Commands(s, **sim.ORDER_RULES)
     assert port.do(Command('teleport', units=('a',)))[0] is False
-    ok, why = port.post(Command('sell', units=('a',)), 5.0)
-    assert not ok and 'no route' in why and not s.events
+    assert ROUTED == port.kinds()                   # every kind routed: sell the last (A437, the line 卖 a)
     ok, why = port.post(Command('hunt', units=('a',)), 5.0)          # routed, but no script line carries it
     assert not ok and 'not queued' in why and not s.events
-    assert set(ROUTED) < port.kinds() and len(port.kinds()) == 26
-    assert [r[2] for r in port.issued()] == [False, False, False]
+    assert len(port.kinds()) == 26
+    assert [r[2] for r in port.issued()] == [False, False]
 
 
 def test_collect_crate_order_is_replaced_by_a_ground_move():

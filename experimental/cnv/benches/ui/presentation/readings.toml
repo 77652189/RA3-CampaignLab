@@ -38,12 +38,13 @@ expect = [
 # A437 (bench 11-28): the sell button and the plant clicked in one resume (bench_ability bx/by) -- the 11-16 runs paused
 # (Esc) between the two clicks, which drops the sale mode: they only selected the plant. Now a (SellButton disabled)
 # sells nothing, b (disabled, then restored) sells the native plant: the HUD gate is the player's click only, the
-# script's SELL_OBJECT sells in both. The simulator has no player sale route yet (b's mismatch).
+# script's SELL_OBJECT sells in both. The simulator replays the player's sale as 卖 (the command port's sell, refused
+# while SellButton is off); the bench sold between f104 and f582 (no reading between), the scene sells at 20 s.
 
 [[reading]]
 bench_id = "engine_mousehud"
 id = "mousehud_a_disabled_sellbutton_click_sells_nothing"
-scene = {build = "engine_mousehud", check = "a", until = 47, script = "不打"}
+scene = {build = "engine_mousehud", check = "a", until = 47, script = "不打; 20 卖 native"}
 bench = "a, A437 CampMouseHUDA_mcp_1128_080906, 存活 资金 at logic frames: f44..58 7 2400 | f73..688 5 2400 (13 readings; the sell button at screen (1126, 222) and the plant at (723, 393) in one resume)"
 proves = "with SellButton disabled the player's sale (button, then the plant) sells nothing: only the script sale's plant goes, money stays 2400"
 let = {want = "lambda f: [7, 2400] if 44 <= f <= 58 else [5, 2400] if 73 <= f <= 688 else None"}
@@ -55,10 +56,9 @@ expect = [
 [[reading]]
 bench_id = "engine_mousehud"
 id = "mousehud_b_restored_sellbutton_click_sells"
-scene = {build = "engine_mousehud", check = "b", until = 47, script = "不打"}
+scene = {build = "engine_mousehud", check = "b", until = 47, script = "不打; 20 卖 native"}
 bench = "b, A437 CampMouseHUDB_mcp_1128_081121, 存活 资金 at logic frames: f45..59 7 2400 | f74..104 5 2400 | f582..690 4 2800 (13 readings; the same clicks as a)"
 proves = "SellButton disabled then restored: the player's sale goes through -- the native plant sold, refund 400 (predicted 4 / 2800)"
-mismatch = "sim 5 2400 to the end: the simulator has no player sale (the command port's sell kind has no route) and no HUD gate"
 let = {want = "lambda f: [7, 2400] if 45 <= f <= 59 else [5, 2400] if 74 <= f <= 104 else [4, 2800] if 582 <= f <= 690 else None"}
 expect = [
   "all(v[:2] == want(v[2]) for v in vals(rows) if want(v[2]) is not None)",

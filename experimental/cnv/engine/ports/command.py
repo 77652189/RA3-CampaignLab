@@ -67,7 +67,7 @@ KINDS = frozenset({
     'exit', 'power', 'toggle', 'stance', 'build', 'place', 'unpack', 'sell', 'buy_science', 'hunt', 'flee',
     'auto_acquire', 'face', 'set_lifetime', 'fill_body', 'collect_crate'})
 VERB = {'attack_move': '派', 'move': '走', 'attack': '攻击', 'power': '放', 'capture': '占领', 'build': '生产',
-        'buy_science': '买', 'collect_crate': '拾取'}
+        'buy_science': '买', 'collect_crate': '拾取', 'sell': '卖'}
 KIND = {v: k for k, v in VERB.items()}
 # the kinds `do` has a route for (the rest: R3 13e-13f, with their givers): the line verbs', and the script actions'
 # (13d-1 the orders; 13d-2 the buttons: unpack, toggle); face (Generals' AI command list has AICMD_FACE_POSITION;
@@ -188,7 +188,8 @@ def text(cmd):
     return {'attack_move': f'派 {who} 去 {cmd.place}', 'move': f'走 {who} 去 {cmd.place}',
             'attack': f'攻击 {who} 打 {cmd.target}' + (f' {FORCE}' if cmd.force else ''),
             'power': f'放 {who} {cmd.power} 在 {cmd.place}',
-            'capture': f'占领 {who} 进 {cmd.target}', 'collect_crate': f'拾取 {who} 去 {cmd.target}'}[cmd.kind]
+            'capture': f'占领 {who} 进 {cmd.target}', 'collect_crate': f'拾取 {who} 去 {cmd.target}',
+            'sell': f'卖 {who}'}[cmd.kind]
 
 
 def event(cmd, at):
@@ -245,7 +246,7 @@ def command(e, by='script', named=None):
     if kind == 'attack':
         target, force = split(verb, rest[1], named)
         return Command(kind, by, units=(rest[0],), target=target, force=force)
-    return Command(kind, by, units=(rest[0],), target=rest[1])
+    return Command(kind, by, units=(rest[0],), target=rest[1] if kind != 'sell' else '')
 
 
 def _where(cmd):
@@ -266,6 +267,7 @@ class Commands:
         self._r = types.SimpleNamespace(**rules, peers=rules['order'].Peers(world))
         self._issued = []
         self._libs = {}                     # player -> his AI's template library getter, which `fill_body` reads
+        self.hud_off = set()                # the HUD buttons a script holds off (DISABLE_MOUSE_HUD_FIXED_ELEMENT): `_sell`
 
     def library(self, player, get):
         """Wire `player`'s AI template library (`get()`, read when used) for `fill_body`: the Brain does when made (a
@@ -760,6 +762,19 @@ class Commands:
 
     def _garrisons(self):                    # the world's houses and transports (enter / exit), one way in
         return self._w.garrison
+
+    def _sell(self, cmd):
+        """The human's sale -- the HUD's sell button, then his structure -- as SELL_OBJECT sells (simbody.Life.sell);
+        refused while a script holds SellButton off (A437 engine_mousehud a / b: off 5 / 2400, restored 4 / 2800; the
+        script's own SELL_OBJECT, not a click, sells in both)."""
+        units = self._held(cmd, [b for b in self._units(cmd) if b])
+        if 'SellButton' in self.hud_off and cmd.by in ('player', 'proxy'):
+            return False, 'SellButton 关着（DISABLE_MOUSE_HUD_FIXED_ELEMENT）'
+        if not units:
+            return False, f'找不到 {cmd.units}'
+        for b in units:
+            self._r.body.Life().sell(self._w, b, self._garrisons(), self._r.refresh_modifiers, self._r.credit)
+        return True, ''
 
     def _exit(self, cmd):                    # every passenger out of the transport / garrison (the AI's UseTransports):
         units = self._held(cmd, [b for b in self._units(cmd) if b])     # the giver's own, one at least (review ww #1)

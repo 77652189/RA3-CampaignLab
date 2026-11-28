@@ -755,8 +755,8 @@ class Sim:
         self.sweeps = simsweep.Sweeps(self, simsweep.Peers(self))  # ActivateLinearDamageNugget + LinearDamageUpdate: the lines walking
         self.events = sorted((e for e in self.script if isinstance(e[0], float)), key=lambda e: e[0])
         self.anchored = [e for e in self.script if isinstance(e[0], tuple)]       # (('@', flag, delta), verb, ...)
-        self.commands = command_port.Commands(self, **ORDER_RULES, refresh_modifiers=lambda b: self.world.modify(b))  # the
-        # command port: one per run (happen's orders, the givers'); the micro's re-read the host's when called
+        self.commands = command_port.Commands(self, **ORDER_RULES, refresh_modifiers=lambda b: self.world.modify(b),
+                                              credit=lambda p, v: self.wallet.credit(p, v))  # one per run (A437 credit)
         self.areas = Areas(self.mm.areas)
         # the map's hot spots (MissionHotSpots): name -> on; off at the start, only SET_..._ACTIVENESS (and the player's
         # popup, not simulated) turns one on or off (d115_script_semantics.md 4). The name as written: bench 11-13
@@ -2433,8 +2433,8 @@ def parse_script(text):
             out.append((when(t), '造', what.strip(), where.strip(), angle))
         else:
             verb, _, who = rest.partition(' ')
-            if verb not in ('摧毁', '删除', '打', '占领', '买'):
-                raise ValueError(f'剧本 {line!r}: 动作是 派 / 攻击 / 放 / 摧毁 / 删除 / 血量 / 打 / 占领 / 拾取 / 旗标 / 生产 / 造 / 买 之一')
+            if verb not in ('摧毁', '删除', '打', '占领', '买', '卖'):
+                raise ValueError(f'剧本 {line!r}: 动作是 派 / 攻击 / 放 / 摧毁 / 删除 / 血量 / 打 / 占领 / 拾取 / 旗标 / 生产 / 造 / 买 / 卖 之一')
             out.append((when(t), verb, who.strip()))
     return out
 
