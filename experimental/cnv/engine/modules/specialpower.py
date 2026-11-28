@@ -90,8 +90,12 @@ class SpecialPower(module.Module, interfaces.SpecialPower, interfaces.Create):
     def set_first_charge(self, frame):
         self.first = frame
 
+    def ready_from(self):
+        """The frame it is ready from (its reload's or first charge's end), None: no charge started."""
+        return self.ready if self.ready is not None else 0 if self.data.at_start else self.first
+
     def ready_by(self, frame):
-        at = self.ready if self.ready is not None else 0 if self.data.at_start else self.first
+        at = self.ready_from()
         return at is not None and at <= frame
 
 

@@ -18,8 +18,7 @@ id = "namedcount_vacuum_bomb_ready_after_the_swap"
 item = "脚本动作 NAMED_SET_SPECIAL_POWER_COUNTDOWN"
 scene = {build = "engine_namedvac", check = "a", until = 21, script = "不打"}
 bench = "a, line C (CampNamedVacA_mcp_1116_065548), 就绪位 宿主位 供电位 at logic frames: f41..148 0 7 0 | f155..300 3 7 0 (13 + 18 readings)"
-proves = "the same with vacuum-bomb hosts: two of the three read ready from f155. Moved from the strict-xfail replay (A337)"
-mismatch = "sim 就绪位 0 throughout (bench 3 from f155)"
+proves = "the same with vacuum-bomb hosts: two of the three read ready from f155 -- p1 (set 0 at 1 s) and s4 (set 0 at 7 s) both wait for the readers' second look, 150 frames after the first false (A435). Moved from the strict-xfail replay (A337)"
 let = {want = "lambda f: [0, 7, 0] if 41 <= f <= 148 else [3, 7, 0] if 155 <= f <= 300 else None"}
 expect = [
   "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
@@ -44,7 +43,6 @@ item = "脚本条件 SKIRMISH_SPECIAL_POWER_READY"
 scene = {build = "engine_namedvac", check = "b", until = 25, script = "不打"}
 bench = "b (as above), 就绪位 迟读位 at logic frames: f45..59 0 0 | f67..150 0 1 | f158..211 1 1 | f218..295 1 5 | f302..340 5 5"
 proves = "a SKIRMISH_SPECIAL_POWER_READY read false is not looked at again for 150 frames: the readers from the start see p1 (ready f16) only at ~f151 and s5 (ready f181) at ~f301; the same readers switched on at 4 s see p1 at once and s5 at ~f211 (their first look f61 + 150)"
-mismatch = "sim reads every frame: 就绪位 1 from f16, 迟读位 1 from ~f61, both 5 from f181"
 let = {want = "lambda f: (0, 0) if f <= 59 else (0, 1) if 67 <= f <= 150 else (1, 1) if 158 <= f <= 211 else (1, 5) if 218 <= f <= 295 else (5, 5) if 302 <= f <= 340 else None"}
 expect = [
   "all(tuple(v[:2]) == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",

@@ -43,6 +43,10 @@ RANDOM_ACTIONS = frozenset({'SET_RANDOM_COUNTER'})
 OWN_ACTIONS = TIMER_ACTIONS | SCRIPT_ACTIONS | SHOW_ACTIONS | RANDOM_ACTIONS
 # the comparisons' codes (the world's simscript.CMP): <, <=, ==, >=, >, !=
 CMP = (operator.lt, operator.le, operator.eq, operator.ge, operator.gt, operator.ne)
+# a condition read false with a `wait` (frames to the soonest ready) is not asked again for min(this many seconds,
+# wait), false meanwhile, per condition of a script (the program keeps the next look on the condition's parameter:
+# l2_specialpower 4.8; bench engine_namedcount b 150 frames, engine_acts_u a 5 s countdown seen at 5 s)
+HELD = {'SKIRMISH_SPECIAL_POWER_READY': 10}
 
 
 class PublicExecutor(port.Executor):
@@ -69,6 +73,7 @@ class PublicExecutor(port.Executor):
         # a delayed script's next frame by its _key, never id(): a snapshot names its scripts
         self._next = {s.name: rng.randint(0, 2 * fps) if s.interval > 0 else 0 for s in self._scripts.values()}
         self.rng = rng                  # then SET_RANDOM_COUNTER's draws
+        self._held = {}                 # (script _key, OR group, condition) -> the step a HELD condition is asked again
 
     def _index(self, items):
         for it in items:
@@ -106,12 +111,13 @@ class PublicExecutor(port.Executor):
 
     def snapshot(self):
         """The port's Executor.snapshot: counters, steps, displayed, log, the delayed scripts' next frames, the
-        random draws, the script now acting (by its _key) and the side, each script's and group's `active` and
+        HELD conditions' next asks, the random draws, the script now acting (by its _key) and the side, each script's and group's `active` and
         `subroutine` in list order (a sequential script turns subroutine in the run: simact_world). A `clock` the
         executor moves on is the world's (its holder takes it)."""
         return {'counters': snap.encode(self.counters, at='counters'), 'steps': self.steps,
                 'displayed': snap.encode(self.displayed, at='displayed'), 'log': snap.encode(self.log, at='log'),
-                'next': snap.encode(self._next, at='next'), 'rng': snap.encode(self.rng.getstate(), at='rng'),
+                'next': snap.encode(self._next, at='next'), 'held': snap.encode(self._held, at='held'),
+                'rng': snap.encode(self.rng.getstate(), at='rng'),
                 'script': None if self.script is None else snap.encode(self._key(self.script)),
                 'side': self._side,
                 'active': [[type(x).__name__, x.name, x.active, x.subroutine] for x in self._walk()]}
@@ -120,12 +126,13 @@ class PublicExecutor(port.Executor):
         active = list(self._walk())
         if [[type(x).__name__, x.name] for x in active] != [row[:2] for row in s['active']]:
             raise ValueError('PublicExecutor.restore: the snapshot is of other script lists')
-        want = {'counters', 'steps', 'displayed', 'log', 'next', 'rng', 'script', 'side', 'active'}
+        want = {'counters', 'steps', 'displayed', 'log', 'next', 'held', 'rng', 'script', 'side', 'active'}
         if set(s) != want or any(len(row) != 4 for row in s['active']):     # whole, before a write (1119i #6)
             raise ValueError('PublicExecutor.restore: the snapshot is not of this shape '
                              f'(parts {sorted(set(s) ^ want)}, active rows of {sorted({len(r) for r in s["active"]})})')
         things = {}
-        for table, key in ((self.counters, 'counters'), (self.displayed, 'displayed'), (self._next, 'next')):
+        for table, key in ((self.counters, 'counters'), (self.displayed, 'displayed'), (self._next, 'next'),
+                           (self._held, 'held')):
             table.clear()               # in place: a reader may hold the table under another name
             table.update(snap.decode(s[key], things))
         self.log[:] = snap.decode(s['log'], things)
@@ -178,12 +185,12 @@ class PublicExecutor(port.Executor):
         level = self.world.difficulty(self._side)
         if not s.levels[self.level if level is None else level]:
             return
+        key = self._key(s)
         if s.interval > 0:
-            key = self._key(s)
             if self.steps < self._next.get(key, 0):
                 return
             self._next[key] = self.steps + s.interval * self.fps
-        if any(o and all(self.holds(c) for c in o) for o in s.ors):
+        if any(o and all(self.holds(c, (key, i, j)) for j, c in enumerate(o)) for i, o in enumerate(s.ors)):
             self.do(s.actions, s)
         elif s.else_actions:
             self.do(s.else_actions, s)
@@ -197,7 +204,7 @@ class PublicExecutor(port.Executor):
             if a.enabled:
                 self.action(a.name, list(a.args), s)
 
-    def holds(self, c):
+    def holds(self, c, at=None):
         if not c.enabled:                       # INFERRED
             return True
         if c.inverted and self.assume_inverted:
@@ -212,8 +219,12 @@ class PublicExecutor(port.Executor):
             v = CMP[int(c.args[1])](self.value(c.args[0]), self.value(c.args[2]))     # timer's its frames left
         elif c.name == 'COUNTER_SECONDS':           # (timer, comparison, seconds): its frames left in seconds (bench
             v = CMP[int(c.args[1])](self.value(c.args[0]) / self.fps, float(c.args[2])) # engine_scripts6 timers)
+        elif c.name in HELD and self.steps < self._held.get(at, 0):
+            v = False                               # read false not long ago: not asked again yet
         else:
             v = self.world.condition(self, c.name, list(c.args))
+            if c.name in HELD and getattr(v, 'wait', None) is not None and at is not None:
+                self._held[at] = self.steps + min(HELD[c.name] * self.fps, v.wait)
         return (not v) if c.inverted else v
 
     def value(self, name):

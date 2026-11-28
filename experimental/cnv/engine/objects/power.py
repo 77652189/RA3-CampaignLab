@@ -27,11 +27,28 @@ def charge_due(world, frame, unpowered):
 def charged(world, players, power):
     """SKIRMISH_SPECIAL_POWER_READY of a thing's own power (no RequiredPlayerTech: the superweapons): a living thing of
     the players has a SpecialPower module serving it whose first charge or reload is over (ready_by; bench engine_a1cd
-    g: a Chronosphere ready ~180 s after the start). INFERRED: AvailableAtStart true, never cast, ready at once."""
+    g: a Chronosphere ready ~180 s after the start). INFERRED: AvailableAtStart true, never cast, ready at once.
+    Such modules none ready: NotReady (falsy) with the frames to the soonest one's ready frame (the program keeps it
+    as the condition's next look: l2_specialpower 4.8); no such module: False."""
     now, key = world.frame_now(), power.lower()
-    return any(b.alive and b.owner in players and any(m.power().lower() == key and m.ready_by(now)
-                                                      for m in b.find(interfaces.SpecialPower))
-               for b in world.bodies.values() if b.modules)
+    mods = [m for b in world.bodies.values() if b.modules and b.alive and b.owner in players
+            for m in b.find(interfaces.SpecialPower) if m.power().lower() == key]
+    if any(m.ready_by(now) for m in mods):
+        return True
+    return NotReady(min(NEVER if m.ready_from() is None else m.ready_from() - now for m in mods)) if mods else False
+
+
+NEVER = 10 ** 9
+
+
+class NotReady:
+    """SKIRMISH_SPECIAL_POWER_READY's false while the player has the power: `wait` frames to its soonest ready frame
+    (the script executor's HELD: not asked again before min(10 s, wait))."""
+    def __init__(self, wait):
+        self.wait = wait
+
+    def __bool__(self):
+        return False
 
 
 def ready_at(mods):
