@@ -6,7 +6,7 @@
     terrain
     roads
     buildings
-    paint
+    paint edge_miner
     dressing
     checks
     build

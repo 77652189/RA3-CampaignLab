@@ -363,6 +363,23 @@ class _Finish:
                 if len(self.sketch.junctions.get(point, ())) >= fitting.get('degree', 0):
                     self.node(block, name, point, angle, rng, fitting, budget, kerb=kerb, sign=sign)
 
+        endpoints(treatment.get('before'))
+        if profile := treatment.get('profile'):
+            families = profile['families']
+            mix = {name: entry['count'] for name, entry in families.items()}
+            stations = max(1, int(length / profile['pitch']))
+            for index in range(stations):
+                family = families[weighted(rng, mix)]
+                along = (index + .5) * length / stations
+                key = treatment.get('slot', '{name}').format(a=a, start=index, layer=0, name=name)
+                for band in family['bands']:
+                    point = _offset(a, angle, along, kerb + _sample(band, rng))
+                    prop = Piece(weighted(rng, family['templates']), *point, rng.uniform(-math.pi, math.pi))
+                    if self.put(target, key, budget, (prop,)):
+                        break
+            endpoints(treatment.get('after'))
+            return
+
         def stations():
             if treatment.get('middle'):
                 yield 0, length / 2
@@ -380,7 +397,6 @@ class _Finish:
                         break
                     yield start, along
 
-        endpoints(treatment.get('before'))
         sites = tuple(stations()) if treatment.get('sample_first') else stations()
         cycle = treatment['cycle'] if 'cycle' in treatment else (treatment['node'],)
         phase = rng.randrange(len(cycle)) if len(cycle) > 1 else 0

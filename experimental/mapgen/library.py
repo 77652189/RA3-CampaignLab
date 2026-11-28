@@ -290,7 +290,7 @@ def _texture_kits(sage, issues):
     return kits
 
 
-def _cliff_measurements(rows):
+def cliff_measurements(rows):
     """Use probe 2a's terrain transects and next-piece rule."""
     maps, drops, offsets, lengths, origins = (defaultdict(list) for _ in range(5))
     for row in rows:
@@ -338,7 +338,7 @@ def _cliff_measurements(rows):
 
 
 def _add_cliffs(kits, rows, source):
-    measurements = _cliff_measurements(rows)
+    measurements = cliff_measurements(rows)
     for kit in kits.values():
         seen = set()
         for entry in kit["props"] + kit["buildings"] + kit["destructibles"]:

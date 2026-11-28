@@ -102,6 +102,8 @@
 - `nodes` 以节点名为键。`offsets` 给局部的沿轴、横轴偏移（地形格）。`actions` 依次选 `patch`（椭圆半轴与材质）、`group`（用途或锚点筛选）或 `sprigs`（候选调色板与簇内偏移，缺省为世界单位）。距离可以是定值或抽样范围。`cliff_fittings` 是从本机 `cliff_joints.json` 合入的原生崖件节点，由地形阶段消费。
 - 节点的 `group.id` 可选库里同 ID 的成套件，`sprigs` 的第三个偏移量可写物件相对节点的朝向角度。`first_fit` 可沿备选偏移尝试成组动作，放成功即停。
 - 边带可用 `cycle` 给出各站循环使用的节点，起相位由块种子决定，`first` 仍可指定首站。`road_surface.ramp_infill` 用指定贴图处理坡面上无模型遮盖的道路补片。
+- 实测 `measurement` 记录各原版图的样本数、距离和相邻站距的四分位数、物件族频数，以及借用过的套件。`profile` 给生成器使用的世界单位站距、各族距离带与可安全放置的模板权重。先试第 25–75 百分位距离，被净空或碰撞拦下再试第 75–95 百分位。仅记录证据时保留原配方。
+- `python -X utf8 -m experimental.mapgen.edge_miner <规格.json>` 用共享零售读图器在规格旁生成 `dressing.json`。规格指定底表、各套源图、边的取样条件、独立证据下限和借用顺序。带 `cliffs` 的规格重建同目录的 `cliffs.json` 和 `cliff_borrowing.json`。
 
 ### 地段
 

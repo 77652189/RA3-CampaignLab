@@ -40,6 +40,25 @@ class RetailMap:
     parking: np.ndarray
     segments: list[tuple]                # Road Tool (template, start, end, width)
     parking_models: list[tuple]          # (template, row indices, column indices)
+    height_border: tuple[int, np.ndarray] | None = None
+
+    def heights(self, xy, *, order=1):
+        """Sample world coordinates, including the native map apron."""
+        border, padded = self.height_border or (0, self.height)
+        x, y = np.asarray(xy, float).T / CELL + border
+        if order == 0:
+            return nd.map_coordinates(padded, [y, x], order=0, cval=np.nan)
+        j, i = np.floor([y, x]).astype(int)
+        h, w = padded.shape
+        inside = (i >= 0) & (j >= 0) & (i < w - 1) & (j < h - 1)
+        out = np.full(x.shape, np.nan)
+        x, y = x[inside] - i[inside], y[inside] - j[inside]
+        i, j = i[inside], j[inside]
+        # Probe 2a's float32 bilinear weights keep tied cliff transects reproducible.
+        dx, dy, lx, ly = np.asarray([x, y, 1-x, 1-y], dtype=padded.dtype)
+        out[inside] = (padded[j, i] * lx * ly + padded[j, i+1] * dx * ly
+                       + padded[j+1, i] * lx * dy + padded[j+1, i+1] * dx * dy)
+        return out
 
     def town_blocks(self, exclude=()):
         """201 street faces, numbered before filtering, with spec exclusions for special sites."""
@@ -157,9 +176,11 @@ def read_map(game, sage, catalogue, spec, parking_models):
     native = mapscript.MapFile(raw)
     hm = mapterrain.HeightMap(native)
     tiles = mapterrain.Tiles(native, hm.width)
-    b = hm.border
-    cut = np.s_[b:hm.height-b, b:hm.width-b]
-    height = np.asarray(hm.elev).reshape(hm.height, hm.width)[cut] * mapstudy.REAL
+    border = hm.border
+    cut = np.s_[border:hm.height-border, border:hm.width-border]
+    raw_height = np.asarray(hm.elev).reshape(hm.height, hm.width)
+    height = raw_height[cut] * mapstudy.REAL
+    padded = raw_height.astype(np.float32) * mapstudy.REAL
     bits = np.unpackbits(np.frombuffer(tiles.extra, np.uint8, tiles.row_bytes * tiles.height), bitorder='little')
     passable = ~bits.reshape(tiles.height, -1)[:, :hm.width][cut].astype(bool)
     textures = tuple(tiles.textures)
@@ -193,6 +214,7 @@ def read_map(game, sage, catalogue, spec, parking_models):
         obj['footprint'] = footprints.get(obj['template'], ())
     h, w = height.shape
     inside = [o for o in objects if 0 <= o['cell'][0] < h and 0 <= o['cell'][1] < w]
-    roads, parking, decks = _road_layers(height.shape, inside, segments, parking_models)
+    roads, parking, decks = (_road_layers(height.shape, inside, segments, parking_models)
+                             if parking_models is not None else (np.zeros_like(passable), np.zeros_like(passable), []))
     return RetailMap(dict(archive=archive, inner=inner, sha256=sha256(native.chunk_bytes).hexdigest()), height, passable,
-                     textures, base, family, water, playable, objects, roads, parking, segments, decks)
+                     textures, base, family, water, playable, objects, roads, parking, segments, decks, (border, padded))
