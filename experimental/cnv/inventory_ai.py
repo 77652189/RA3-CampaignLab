@@ -145,11 +145,6 @@ NOTES = {
         'tests/test_crate_target_c.py按名回放并断言原生Crate槽与独立NamedObject槽的选择/对象/坐标。'
         '真实箱子阳性、普通中立物阴性；只验恒定状态下选择，原版CratePickup的29秒间隔、'
         '捡取/治疗/撤销、多箱排序、所有权与范围仍gap；原始证据见work/re/c_crate_report.md'),
-    '目标/AITargetingHeuristic.MinDistanceFromConyardEntrance': (TODO,
-        'C engine_aiconyard aicyard0/300:a仅切出口距离0/300、保留原15s豁免，两局核心/电厂/近处电厂/宿主均1/0/0/1。'
-        'CNVStateTP队伍均无成员、目标-1，tgt未发布该状态记录；不能以无行推断未调用或以基地锚点代出口。'
-        '读数benches/ai/targets/readings.toml#engine_aiconyard只是诊断回放，缺同帧真实出口/候选资格/选址点/起算帧；'
-        '两局预算耗完，暂停且整字段未做，不晋升；见work/re/c_conyard_report.md'),
     '目标/AITargetingHeuristic.HeuristicType=Team': (TODO,
         'C核对SDK两原名宿主AITarget_S01_Warriors/Attackers，编译状态AIState_S01_KillWarriors01引用两者；'
         '按真实队伍全名选择，不能以单对象或NamedObject替代。'

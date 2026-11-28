@@ -620,6 +620,20 @@ simai ExactExpansion + UnpackBuildingPlacement: the egg joins the team, the team
 (the defence ring's formula) of radius Distance out, and unpacks there"""
 expect = "win(55, 59, '核心') == [0] * 5 and win(55, 59, '近450') == [near] * 5 and win(55, 59, '近1000') == [1] * 5"
 
+[[reading]]
+bench_id = "engine_aiplacement"
+id = "no_spot_within_the_min_distance_of_the_yards_exit_once_the_ignore_time_is_past"
+item = ["AI 目标/AITargetingHeuristic.MinDistanceFromConyardEntrance", "AI 目标/AITargetingHeuristic.IgnoreMinDistanceFromConyardEntranceForTime"]
+scene = {build = "aiplbm", check = "b", until = 60.0}
+each = [{build = "aiplbm", near = 0}, {build = "aiplbmt", near = 1}]
+bench = """\
+Bench 2026-11-28 (aiplbm / aiplbmt, both PASS; rings 600 / 4000, MinDistanceFromConyardEntrance 700): ignore time \
+0 s -- the egg (s14.9) unpacked s33 outside the 450 square, inside the 1000 one; 120 s -- s23 inside the 450 square"""
+proves = """\
+simai UnpackBuildingPlacement: once the AI's start + the ignore time is past, a try within the min distance of a \
+yard's exit (its rally point, INFERRED) is refused and the spot goes out a ring (work/re b1128_conyard.md)"""
+expect = "win(55, 59, '核心') == [0] * 5 and win(55, 59, '近450') == [near] * 5 and win(55, 59, '近1000') == [1] * 5"
+
 # Bench readings of benches/ai/production/checks.py#engine_aipowerabove (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]

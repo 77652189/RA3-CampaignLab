@@ -1334,15 +1334,18 @@ def aiplacement_bench():
     )
 
 
-    def mission(distance, japan=False, built=False):
-        name = ('CampAIPlB' if built else 'CampAIPlJ' if japan else 'CampAIPlace') + str(distance)
+    def mission(distance, japan=False, built=False, conyard=None):
+        """conyard: (MinDistanceFromConyardEntrance, IgnoreMin...ForTime, name tag) with the rings 600 / 4000."""
+        name = ('CampAIPlB' if built else 'CampAIPlJ' if japan else 'CampAIPlace') + (
+            str(distance) if conyard is None else conyard[2])
+        gap, wait, rings = ('0', '15s', (distance,)) if conyard is None else (*conyard[:2], (600, 4000))
         m = target_mission(name, [('CNVPlacement', None)], (0, 0, 0, 0), tanks=0)
         filename, xml, asset = m.assets[0]
         xml = xml.replace('<AIStrategicStateDefinition ', (
             f"""<AITargetingHeuristic id="CNVPlacement"\n"""
-            f"""        HeuristicType="UnpackBuildingPlacement" MinDistanceFromConyardEntrance="0"\n"""
-            f"""        IgnoreMinDistanceFromConyardEntranceForTime="15s">\n"""
-            f"""      <BuildingPlacementDistance Distance="{distance}"/>\n"""
+            f"""        HeuristicType="UnpackBuildingPlacement" MinDistanceFromConyardEntrance="{gap}"\n"""
+            f"""        IgnoreMinDistanceFromConyardEntranceForTime="{wait}">\n"""
+            + ''.join(f"""      <BuildingPlacementDistance Distance="{d}"/>\n""" for d in rings) +
             f"""    </AITargetingHeuristic>\n"""
             f"""    <AIStrategicStateDefinition """
         ), 1)
@@ -1383,7 +1386,11 @@ def aiplacement_bench():
     MISSION = {'aiplace1': lambda: mission(1), 'aiplace200': lambda: mission(200),
                'aiplacej200': lambda: mission(200, japan=True),
                'aiplb600': lambda: mission(600, japan=True, built=True),
-               'aiplb1500': lambda: mission(1500, japan=True, built=True)}
+               'aiplb1500': lambda: mission(1500, japan=True, built=True),
+               # B 11-28: rings ~300 / ~1000 off the egg; no spot within 700 of the yard's rally point from the AI's
+               # start + 0 s (m) / + 120 s (mt): m lands on the outer ring, mt on the inner (work/re/b1128_conyard.md)
+               'aiplbm': lambda: mission(4000, japan=True, built=True, conyard=('700', '0s', 'M')),  # 4000: near 0
+               'aiplbmt': lambda: mission(600, japan=True, built=True, conyard=('700', '120s', 'MT'))}
     return dict(MISSION=MISSION, shared=SimpleNamespace(mission=mission))
 
 

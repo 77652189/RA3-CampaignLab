@@ -1116,7 +1116,7 @@ def engine_aiplacement():
 
 
     CHECKS = {key: {'a': a} for key in ('aiplace1', 'aiplace200', 'aiplacej200')}
-    CHECKS |= {key: {'b': b} for key in ('aiplb600', 'aiplb1500')}
+    CHECKS |= {key: {'b': b} for key in ('aiplb600', 'aiplb1500', 'aiplbm', 'aiplbmt')}
     return dict(CHECKS=CHECKS)
 
 

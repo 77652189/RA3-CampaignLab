@@ -321,7 +321,7 @@ MODEL_HOOKS = {
            ('expected', lambda b: b.expected if getattr(b.host, 'efficiency', False) else None)),
     # PathfindingCheckType's kick (D152); SimpleExpansion unpacks within Distance on the way (D157); AlphaStrike (a)
     'tactics': (('reach', 'reach'), ('approach', 'approach'), ('allied', 'allied'), ('carry', 'carry'),
-                ('board', 'board'), ('riding', 'riding'), ('unload', 'unload')),
+                ('board', 'board'), ('riding', 'riding'), ('unload', 'unload'), ('conyard_exits', 'conyard_exits')),
     # a slot's team is made once the slot has a target (l4_states.md 1/7; the teams tick before the blocks: INFERRED
     # one-think lag); a gathering team whose slot's target is gone ends (TeamMaker._slots); PathfindingCheckType at
     # recruiting (D152): the slot's target as a point
@@ -1497,12 +1497,24 @@ class Brain:
         return [b for b in self.world.living() if b.owner == self.player and 'STRUCTURE' in b.kinds and not b.scenery
                 and self.host.menu(b.template)]
 
-    def yards(self):
+    def conyard_exits(self):
+        """[(x, y)]: the NaturalRallyPoint of each of the player's yards (the CONYARDS set: KindOf CONSTRUCTION_YARD,
+        SAME_PLAYER), map-placed ones too; a yard writing none gives none. UnpackBuildingPlacement keeps its spots
+        MinDistanceFromConyardEntrance off them (read; that the point is the rally one INFERRED, bench aiplbm)."""
+        out = []
+        for b in self.yards(teamed=True):
+            rally = simunits.exit_of(b.template, self.world.own)[1]
+            if rally is not None:
+                c, s = math.cos(b.angle), math.sin(b.angle)
+                out.append((b.x + rally[0] * c - rally[1] * s, b.y + rally[0] * s + rally[1] * c))
+        return out
+
+    def yards(self, teamed=False):
         """The player's yards handed to the AI: on no map team (bench aistart:a, no library, woken by SKIRMISH_AI_START
         alone: the yard left on teamSoviet_1 builds nothing in 60 s; aistartx:a, the yard handed by UNIT_AI_TRANSFER
-        first, opens as aiskirm)."""
+        first, opens as aiskirm); teamed: those on a map team too."""
         return [b for b in self.world.living() if b.owner == self.player and 'CONSTRUCTION_YARD' in b.kinds
-                and not b.team]
+                and (teamed or not b.team)]
 
     def queue_of(self, template):
         """fn(yard) -> the yard_q key a structure goes in: a base defence (FS_BASE_DEFENSE) in the yard's own
