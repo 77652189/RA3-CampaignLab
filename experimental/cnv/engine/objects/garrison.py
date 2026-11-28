@@ -233,8 +233,11 @@ class Garrisons:
         return False                        # one of them dead: not sent (the port answers so: review 11-19 k #4)
 
     def recycle_refund(self, u, g):
-        """Named entry at a Soviet Crane for a Hammer or an Apocalypse (E308–E325)."""
-        if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3')
+        """Soviet Crane refund for the verified vehicle templates (E308–E333)."""
+        # E333: the explicit Scout inclusion applies even though it has NO_GARRISON.
+        # Its named script entry uses the same eligibility (INFERRED).
+        if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
+                               'SovietScoutVehicle')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
             return None

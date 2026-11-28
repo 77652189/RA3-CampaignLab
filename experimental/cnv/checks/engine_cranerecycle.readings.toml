@@ -80,6 +80,19 @@ and (rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (3, 2250
 """
 
 [[reading]]
+id = "right_click_recycles_a_neutral_terror_drone_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "h", until = 92, script = "36 回收 Tank on 去 Crane on; 76 回收 Tank off 去 Crane off"}
+bench = "E333 CampRecycleH_mcp_1128_120543: State / Wallet / Ally Wallet f44–409 30/0/0, f615–969 21/750/0, f1175–1400 3/1200/0. The Terror Drone is box-selected at f969 and the Crane is right-clicked at f1174."
+proves = "The same-owner Hammer refunds 750. The neutral Terror Drone then crosses into the approach area of the Crane whose owner sees it as friendly and disappears, paying the player another 450. The Crane owner's wallet stays empty."
+expect = """
+(any(44 <= r['Frame'] <= 409 and (r['State'], r['Wallet']) == (30, 0) for r in rows)
+and any(615 <= r['Frame'] <= 969 and (r['State'], r['Wallet']) == (21, 750) for r in rows)
+and 1306 <= rows[-1]['Frame'] <= 1400
+and (rows[-1]['State'], rows[-1]['Wallet']) == (3, 1200)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_apocalypse_for_1500_at_its_own_crane"
 scene = {build = "engine_cranerecycleapoc", check = "a", until = 15.5}
 bench = "E318 CampRecycleApA_mcp_1128_023359: Frame / Alive / Approach / Wallet f45–67 7/0/0, f75–82 7/1/0, f91 7/5/0, f98–105 6/5/750, f112–225 2/5/2250"

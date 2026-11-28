@@ -113,8 +113,8 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
 
 
 def clicked(m, *, allied=False, one_way=False,
-            crane_relation=FRIEND, tank_relation=NEUTRAL, cross_apocalypse=False):
-    """Right-click the two Cranes with a separate tank selected for each."""
+            crane_relation=FRIEND, tank_relation=NEUTRAL, cross_vehicle=None, cross_cost=1000):
+    """Right-click the two Cranes with a separate vehicle selected for each."""
     x, y = m.site('switch gun')
     for tag, offset in (('on', -160), ('off', 160)):
         crane = m.find(m.role(f'crane {tag}').name)
@@ -127,12 +127,11 @@ def clicked(m, *, allied=False, one_way=False,
         crane = m.find(role.name)
         role.template = crane.template = 'SovietCrane'
         role.side = crane.side = 's2'
-    if cross_apocalypse:
+    if cross_vehicle:
         role = m.role('tank off')
-        role.template = m.find(role.name).template = 'SovietAntiVehicleVehicleTech3'
+        role.template = m.find(role.name).template = cross_vehicle
     t = check(m, allied=allied, one_way=one_way, click=True,
-              crane_relation=crane_relation, tank_relation=tank_relation,
-              cross_cost=2000 if cross_apocalypse else 1000)
+              crane_relation=crane_relation, tank_relation=tank_relation, cross_cost=cross_cost)
     t.waypoints['Crane view'] = (x, y + 100)
     t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
     if allied:
@@ -162,7 +161,10 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'e': lambda m: clicked(m, allied=True, one_way=True),
                                  'f': lambda m: clicked(m, allied=True, one_way=True,
                                                         crane_relation=NEUTRAL, tank_relation=FRIEND),
-                                 'g': lambda m: clicked(m, allied=True, one_way=True, cross_apocalypse=True)},
+                                 'g': lambda m: clicked(m, allied=True, one_way=True,
+                                                        cross_vehicle='SovietAntiVehicleVehicleTech3', cross_cost=2000),
+                                 'h': lambda m: clicked(m, allied=True, one_way=True,
+                                                        cross_vehicle='SovietScoutVehicle', cross_cost=600)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
