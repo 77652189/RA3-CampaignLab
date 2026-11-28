@@ -1,9 +1,9 @@
-"""WallBuilder initialization controls; full construction/connection remains unmeasured."""
+"""WallBuilder initialization controls and player placement of retail Allied hubs."""
 import os
 import re
 
 import labpaths
-from maps import festival
+from maps import festival, probe_range
 from parts import Mission, Unit
 
 
@@ -37,4 +37,21 @@ def mission():
     return m
 
 
-MISSION = {'engine_wallinit': mission}
+def construction():
+    from checks.engine_modulebatch import native
+
+    yard = native('AlliedConstructionYard', 'Structures', 'CNVWallYard')
+    yard.xml = re.sub(r'="=([0-9.]+s)"', r'="\1"', yard.xml)
+    yard.xml = yard.xml.replace('CommandSet="AlliedConstructionYardCommandSet"', 'CommandSet="CNVWallMenu"')
+    yard.xml = yard.xml.replace('</AssetDeclaration>',
+                               '<LogicCommandSet id="CNVWallMenu"><Cmd>Command_ConstructAlliedWall</Cmd>'
+                               '</LogicCommandSet></AssetDeclaration>')
+    yard.link.append('LogicCommandSet:CNVWallMenu')
+    m = Mission(name='CampWallOn', map=probe_range, units=[yard])
+    m.put(yard.id, 'legs start', 0, -200, role='yard')
+    m.spawns.update(('AlliedWallPiece', 'AlliedWallSegmentPiece'))
+    m.ext = True
+    return m
+
+
+MISSION = {'engine_wallinit': mission, 'wallbuildon': construction}

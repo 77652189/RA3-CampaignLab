@@ -31,4 +31,36 @@ def check(m, spawn=False):
     return t
 
 
-CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)}}
+def construction(m, reselect=False):
+    """Place a retail hub, then try a nearby endpoint. A fresh wall order should connect the two."""
+    t = Test()
+    p1 = m.player('p1')
+    x, y = m.site('legs start')
+    t.waypoints['Wall view'] = x, y
+    t.scripts = [Script('Test - set up wall construction', [], [
+        ('MAP_REVEAL_ALL_PERM', p1), ('PLAYER_SET_MONEY', p1, 10000),
+        ('MOVE_CAMERA_TO', 'Wall view', 0.5, 0.0, 1.0, 1.0)])]
+    for label, template in [('Hubs', 'AlliedWallPiece'), ('Segments', 'AlliedWallSegmentPiece')]:
+        t.counters.append(('Wall ' + label, label))
+        t.scripts.append(Script('Test - count wall ' + label, [], [
+            ('SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER', template, p1, 'Wall ' + label)], once=False))
+    t.counters.append(('Wall funds', 'Funds'))
+    t.scripts.append(Script('Test - read wall funds', [], [
+        ('SET_PLAYER_MONEY_TO_COUNTER', p1, 'Wall funds')], once=False))
+    watch = dict(every=.5, sheet=False, lines=3)
+    button = ('bench_click', dict(x=1137, y=323, world=False))
+    t.bench = [('bench_start', dict(hold=False)),
+               ('bench_watch', dict(watch, seconds=2)),
+               ('bench_view', dict(x=x, y=y)),
+               ('bench_click', dict(x=1147, y=252, world=False)),
+               button,
+               ('bench_click', dict(x=x, y=y)),
+               ('bench_watch', dict(watch, seconds=5))]
+    if reselect:
+        t.bench.append(button)
+    t.bench += [('bench_click', dict(x=x + 150, y=y)), ('bench_watch', dict(watch, seconds=12))]
+    return t
+
+
+CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)},
+          'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True)}}

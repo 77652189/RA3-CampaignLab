@@ -4,3 +4,19 @@ scene = {build = "engine_wallinit", check = "b", until = 12}
 bench = "E295 CampWallInitB_mcp_1127_084212: hub / segment / no module 10 / 11 / 10 at s1-s13"
 proves = "For walls created by CREATE_NAMED_ON_TEAM_AT_WAYPOINT, all three templates survive and only StartInSecondaryModel=true sets WALL_SEGMENT."
 expect = "all((r['hub'], r['segment'], r['none']) == (10, 11, 10) for r in rows[2:])"
+
+[[reading]]
+id = "one_wall_order_places_one_paid_hub"
+scene = {build = "wallbuildon", check = "a", until = 59}
+bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"
+proves = "A retail Allied wall order places one hub and charges 10. A second ground click without selecting the wall button again places nothing."
+expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds']) == (1, 0, 9990)"
+mismatch = "The simulator does not replay the sidebar and ground placement clicks (0 / 0 / 10000); see work/re/e335_wallbuild.md."
+
+[[reading]]
+id = "two_wall_orders_150_units_apart_place_two_unconnected_hubs"
+scene = {build = "wallbuildon", check = "b", until = 66}
+bench = "E335 CampWallOnB_mcp_1128_132504: hubs / segments / funds 1 / 0 / 9990 at f522–680, 2 / 0 / 9982 at f788, and 2 / 0 / 9980 at f822–1005"
+proves = "Selecting the wall button again accepts the second placement. These two clicks 150 world units apart leave two paid retail Allied hubs with no intervening segments; the connection prerequisites are unresolved."
+expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds']) == (2, 0, 9980)"
+mismatch = "The simulator does not replay either paid wall placement (0 / 0 / 10000); see work/re/e335_wallbuild.md."
