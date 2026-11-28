@@ -1002,12 +1002,17 @@ def reached(roots, index):
 
 
 def level_ai(levels=LEVELS):
-    """[(level, ai player, faction template, personality xml, [(action or condition, args)] on the AI player)] for
-    the levels whose plan has an enemy AI (plan.py compile_ai)."""
+    """[(level, ai player, faction template, personality xml, [(action or condition, args)] on the AI player, crates)]
+    for the levels whose plan has an enemy AI (plan.py compile_ai); crates: a template placed or named in a script
+    has "crate" in its name (every crate retail has: Neutral/Crates, the spawner, Shiro's secret files)."""
     import importlib
+    import parts
     out = []
     for lv in levels:
         m = importlib.import_module(f'missions.{lv}').mission()
+        mm = parts.merged(m)
+        crates = any('crate' in str(x).lower() for x in [o.template for o in list(getattr(m.map, 'OBJECTS', []))
+                     + list(mm.objects)] + [a for s in mm.scripts for c in list(s.when) + list(s.do) for a in c[1:]])
         for side, spec in m.sides.items():
             pid = spec.get('aiPersonality', '').split(':')[-1]
             xml = next((x for _, x, aid in m.assets if aid.endswith(':' + pid)), None)
@@ -1016,7 +1021,7 @@ def level_ai(levels=LEVELS):
             player = m.player(side)
             used = [(a[0], a[1:]) for s in m.scripts for a in list(s.when) + list(s.do)
                     if isinstance(a, tuple) and player in a[1:]]
-            out.append((lv, player, spec['playerFaction'], xml, used))
+            out.append((lv, player, spec['playerFaction'], xml, used, crates))
     return out
 
 
@@ -1042,6 +1047,9 @@ def gated_off(personality, index):
 # MAKE_BASE): the fixed enemy table stops the personality's periodic enemy sort (bench aisorts against aisortp).
 SCRIPT_GATED = {'SKIRMISH_AI_SET_ALL_ENEMY_PLAYERS_PRIORITIES': ['人格/AIPersonalityDefinition.' + k for k in (
     'EnemyResortingTime', *(f'EnemySorting{d}Difficulty' for d in ('Easy', 'Medium', 'Hard', 'Brutal')))]}
+# What a level without crates never reads: the idle team's crate pickup looks for a crate near a member and does
+# nothing without one (read, work/re/l4_state8.md 1.5)
+CRATE_GATED = ['微操/AIMicroManagerData.CanCollectCratesWhenIdle']
 
 
 def level_scope(levels=LEVELS):
@@ -1050,12 +1058,12 @@ def level_scope(levels=LEVELS):
     index = assets()
     glob = [el for el in index.values() if _local(el.tag) == 'AIData']
     scope = collections.defaultdict(set)
-    for lv, player, faction, xml, used in level_ai(levels):
+    for lv, player, faction, xml, used, crates in level_ai(levels):
         root = ET.fromstring(xml.encode('utf-8'))
         mine = [el for el in root if el.get('id')]
         army = [el for el in index.values() if _local(el.tag) == 'ArmyDefinition' and el.get('Side') == faction]
         off = set().union(*(gated_off(el, index) for el in mine if _local(el.tag) == 'AIPersonalityDefinition'),
-                          *(SCRIPT_GATED.get(what, ()) for what, _ in used))
+                          *(SCRIPT_GATED.get(what, ()) for what, _ in used), () if crates else CRATE_GATED)
         for name in set(reached(mine + army + glob, index)) - off:
             scope[(PART, name)].add(lv)
         for what, _ in used:
