@@ -48,7 +48,8 @@ def _predict(name, advantage=None):
 
     def ctx(t):                  # INFERRED boundary: the opening counts as complete only after its last step
         return {'opening done': t > end, 'enemy nearby': False, 'power advantage': advantage,
-                'min power advantage': m.facts.get('power advantage', 1.25)}   # 1.25: BasePersonality.xml
+                'min power advantage': m.facts.get('power advantage', 1.25),   # 1.25: BasePersonality.xml
+                'efficiency threshold': m.facts.get('efficiency threshold', 0.5)}
     t = mod['player'].first_tech_order(states, TECH, ctx, yard_free=end, until=1200)
     build_time = float(simai.model()['xmldata'].Library().template(TECH).attrs['BuildTime'])
     return None if t is None else (t + build_time) * simai.FPS

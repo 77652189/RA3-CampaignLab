@@ -1924,6 +1924,11 @@ def aiskirm_bench():
         # aiskmt40 with BuildTechMinPowerAdvantage 1000 (retail 1.25): does the f5857 tech building still come?
         'aiskmtp': lambda: mission('CampAISkMTP', mintime=(400, 402), power_more=True, mt_secs=780.0,
                                    power_adv=1000),
+        # aiskmtp with BuildTechEfficiencyThreshold 1000 / 1.01 (retail 0.5): the gate's other half
+        'aiskmte': lambda: mission('CampAISkMTE', mintime=(400, 402), power_more=True, mt_secs=780.0,
+                                   power_adv=1000, eff=1000),
+        'aiskmte1': lambda: mission('CampAISkMTE1', mintime=(400, 402), power_more=True, mt_secs=780.0,
+                                    power_adv=1000, eff=1.01),
         'aiskmt99': lambda: mission('CampAISkMT99', mintime=(1000, 1002), power_more=True, mt_secs=780.0),
         'aiskmtc': lambda: mission('CampAISkMTC', mintime=(None, None)),          # check mt: CONSTANT 300 tower
         'aiskmtt': lambda: mission('CampAISkMTT', mintime=(200, 201, MT_CONST[0])),   # check mt: TECH 200/201 tower

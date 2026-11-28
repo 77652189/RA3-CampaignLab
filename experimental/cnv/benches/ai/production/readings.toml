@@ -2123,3 +2123,21 @@ bench = "B 11-25 (CampPTTWGndA / CampPTTWNavA_mcp_1125): aipttn's state with Sur
 proves = "simai Brain.path_to_target: Surface picks the cell type the two spots are looked for on; no spot = no way"
 let = {sel = "[r for t, r in zip(times, rows) if 40 <= t <= 100]"}
 expect = ["len(sel) > 0", "all(r['二级持有'] == 0 for r in sel)"]
+
+[[reading]]
+bench_id = "engine_aiskirm"
+id = "an_efficiency_threshold_of_1000_builds_the_tech_building_past_the_power_advantage"
+scene = {build = "aiskmte", check = "mt", until = 420}
+item = "AI 人格/AIPersonalityDefinition.BuildTechEfficiencyThreshold"
+bench = "B 11-28 (CampAISkMTE): aiskmtp (BuildTechMinPowerAdvantage 1000: no tech building to 科技帧 12159) with BuildTechEfficiencyThreshold 1000 -> 科技楼 1 at s398, 科技帧 5857 (aiskmt40's frame)"
+proves = "model player.tech_score: in the TECH window a threshold above the player's efficiency scores 140 before the power advantage is asked. The simulator's yard does not ask the advantage (always held), so its run agrees either way: the rule is caught by RA3-EngineModel tests/test_ai_tech.py"
+expect = ["rows[-1]['科技楼'] >= 1", "abs(max(r['科技帧'] for r in rows) - 5857) <= 15"]
+
+[[reading]]
+bench_id = "engine_aiskirm"
+id = "an_efficiency_threshold_of_1_01_leaves_the_power_advantage_to_hold_it"
+scene = {build = "aiskmte1", check = "mt", until = 810}
+bench = "B 11-28 (CampAISkMTE1): as aiskmte with BuildTechEfficiencyThreshold 1.01 -> no tech building to s810 (科技帧 12149): the player's efficiency is >= 1.01 (and < 1000)"
+proves = "model player.tech_score: threshold 1.01 does not pass (EFFICIENCY 1.01), the power advantage 1000 holds it"
+expect = "rows[-1]['科技楼'] == 0"
+mismatch = "the simulator's yard does not ask the power advantage (how the engine counts it is not read): it builds at 科技帧 ~5858 as on aiskmt40; bench none to 12149 (aiskmtp the same)"

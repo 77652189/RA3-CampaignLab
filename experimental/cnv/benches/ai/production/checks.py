@@ -2909,7 +2909,7 @@ def engine_aiskirm():
               'aiskirmr': {'rpx': rpx}, 'aiskirmrc': {'rpx': rpx}, 'aiskin0c': {'rpx': rpx},
               'aiskst40': {'rpx': rpx}, 'aiskst20': {'rpx': rpx}, 'aiskpnw': {'rpx': rpx}, 'aiskpnp': {'rpx': rpx},   # B192: StartDistanceDelta -40 / -20
               'aiskins': {'ib': ib},
-              'aiskmtp': {'mt': mt},
+              'aiskmtp': {'mt': mt}, 'aiskmte': {'mt': mt}, 'aiskmte1': {'mt': mt},
               'aiskirmc': {'l': l, 'm': m, 'u': u},  # opt-in carrier diagnostic; stock aiskirm stays unchanged
               'aiskxn': {'l': l}, 'aiskxo': {'l': l, 'inc': inc},  # D 105: which half of the carrier moves the scout team
               'aiskexp': {'q': q},

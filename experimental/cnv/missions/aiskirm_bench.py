@@ -156,7 +156,8 @@ MT_POWER = ((-300.0, -150.0), (-300.0, -350.0), (-500.0, -250.0))   # from the e
 MT_POWER_MORE = ((-500.0, -450.0), (-700.0, -150.0), (-700.0, -350.0))   # aiskmt0 (D82 G1): three more
 
 
-def mintime_xml(min_time, force_time, build=MT_TECH, const=MT_CONST[0], score=MT_CONST[1], power_adv=None):
+def mintime_xml(min_time, force_time, build=MT_TECH, const=MT_CONST[0], score=MT_CONST[1], power_adv=None,
+                eff=None):
     """1AlliedBalanced plus one ConstantHeuristic build state of its own with one entry MT_TECH TECH MinTime /
     ForceTime (retail writes MinTime on TECH / UPGRADE_TECH entries only, SDK States/AlliedBaseStates.xml; ForceTime
     is the XSD's, default 99999s). D59 (work/re/d59_b_fields.md 3): t = seconds since the AI woke; t < MinTime -> 0,
@@ -182,7 +183,8 @@ def mintime_xml(min_time, force_time, build=MT_TECH, const=MT_CONST[0], score=MT
          f'    <BuildEntry Build="{build}" Heuristic="TECH" MinTime="{min_time}s" ForceTime="{force_time}s"/>'),
         '  </AIBuildStateDefinition>',
         f'  <AIPersonalityDefinition id="{MT_PID}" PersonalityType="{MT_PID}" inheritFrom="1AlliedBalanced"'
-        + ('' if power_adv is None else f' BuildTechMinPowerAdvantage="{power_adv}"') + '>',
+        + ('' if power_adv is None else f' BuildTechMinPowerAdvantage="{power_adv}"')
+        + ('' if eff is None else f' BuildTechEfficiencyThreshold="{eff}"') + '>',
         f'    <BuildState id="{MT_STATE}" State="{MT_STATE}" Difficulty="EASY MEDIUM HARD BRUTAL"/>',
         '  </AIPersonalityDefinition>',
         '</AssetDeclaration>', ''])
@@ -679,7 +681,7 @@ def mission(name='CampAISkirm', money=MONEY, jav=False, lib=True, expire=None, u
             buffer=None, new=None, army=None, two=None, observe=False, cap=None, block=None, off=False,
             ptype=None, mintime=None, aidata=None, dear=None, dear_cost=DEAR_COST, power_more=None, mt_secs=300.0,
             carrier=None, unitcap=None, inert=False, power_adv=None, side=None, inert2=False, flip=False, defpref=None,
-            allied=None, wake='xfer', armydef=None, reserve=None, assist=None, near=None):
+            allied=None, wake='xfer', armydef=None, reserve=None, assist=None, near=None, eff=None):
     base = resources.measured(niagara)
     m = Mission(name=name, map=ai_map(flipped(base) if flip else base, lib), facts={'wake at': WAKE_AT, 'money': money})
     m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': PERSONALITY}
@@ -717,8 +719,10 @@ def mission(name='CampAISkirm', money=MONEY, jav=False, lib=True, expire=None, u
         m.facts['score'], m.facts['mt secs'] = score, mt_secs   # aiskmt20: watched 600 s after the wake
         if power_adv is not None:        # aiskmtp: BuildTechMinPowerAdvantage written on the personality
             m.facts['power advantage'] = power_adv
+        if eff is not None:              # aiskmte*: BuildTechEfficiencyThreshold too
+            m.facts['efficiency threshold'] = eff
         m.sides['s1']['aiPersonality'] = f'AIPersonalityDefinition:{MT_PID}'
-        m.assets.append((f'{MT_PID}.xml', mintime_xml(lo, hi, build, const, score, power_adv),
+        m.assets.append((f'{MT_PID}.xml', mintime_xml(lo, hi, build, const, score, power_adv, eff),
                          f'AIPersonalityDefinition:{MT_PID}'))
         for k, (tpl, site) in enumerate(MT_OWNED):
             m.put(tpl, site, side='s1', name=f'UNIT - CNV AI Owned {k}', role=f'ai owned {k}')
