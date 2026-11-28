@@ -56,6 +56,17 @@ and (rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (3, 1500
 """
 
 [[reading]]
+id = "right_click_leaves_the_hammer_outside_a_neutral_crane"
+scene = {build = "engine_cranerecycle", check = "f", until = 92, script = "36 回收 Tank on 去 Crane on; 76 回收 Tank off 去 Crane off"}
+bench = "E331 CampRecycleF_mcp_1128_105151: State / Wallet / Ally Wallet f45–402 30/0/0, f607–1390 21/750/0. The cross-owner Hammer is selected at f958 and the Crane is highlighted at f1164."
+proves = "With the Hammer owner friendly toward the Crane owner and the Crane owner neutral toward the Hammer owner, the selected cross-owner Hammer stays alive outside its approach area. Only the same-owner Hammer is recycled and refunds 750."
+expect = """
+(any(45 <= r['Frame'] <= 402 and (r['State'], r['Wallet'], r['Ally Wallet']) == (30, 0, 0) for r in rows)
+and rows[-1]['Frame'] >= 1300
+and all((r['State'], r['Wallet'], r['Ally Wallet']) == (21, 750, 0) for r in rows if r['Frame'] >= 1164))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_apocalypse_for_1500_at_its_own_crane"
 scene = {build = "engine_cranerecycleapoc", check = "a", until = 15.5}
 bench = "E318 CampRecycleApA_mcp_1128_023359: Frame / Alive / Approach / Wallet f45–67 7/0/0, f75–82 7/1/0, f91 7/5/0, f98–105 6/5/750, f112–225 2/5/2250"

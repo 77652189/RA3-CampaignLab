@@ -86,7 +86,11 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     t.expect = [(frame, 0, 'ever==', 225)]
     if click and allied:
         t.expect = [(frame, 0, 'ever>=', 1300), (wallet, 0, 'ever==', 750),
-                    (wallet, 0, 'ever==', 1500), (other_wallet, 0, '==', 0)]
+                    (other_wallet, 0, '==', 0)]
+        if crane_relation == FRIEND:
+            t.expect.append((wallet, 0, 'ever==', 1500))
+        else:
+            t.expect += [('State', 87, '==', 21), (wallet, 87, '==', 750)]
     elif reverse_hammer:
         t.expect += [('State', 0, 'ever==', 1005), (wallet, 0, 'ever==', 1500),
                      (other_wallet, 0, '==', 0)]
@@ -108,7 +112,8 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     return t
 
 
-def clicked(m, *, allied=False, one_way=False):
+def clicked(m, *, allied=False, one_way=False,
+            crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Right-click the two Cranes with their respective Hammers selected."""
     x, y = m.site('switch gun')
     for tag, offset in (('on', -160), ('off', 160)):
@@ -122,7 +127,8 @@ def clicked(m, *, allied=False, one_way=False):
         crane = m.find(role.name)
         role.template = crane.template = 'SovietCrane'
         role.side = crane.side = 's2'
-    t = check(m, allied=allied, one_way=one_way, click=True)
+    t = check(m, allied=allied, one_way=one_way, click=True,
+              crane_relation=crane_relation, tank_relation=tank_relation)
     t.waypoints['Crane view'] = (x, y + 100)
     t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
     if allied:
@@ -149,7 +155,9 @@ def clicked(m, *, allied=False, one_way=False):
 
 CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked,
                                  'd': lambda m: clicked(m, allied=True),
-                                 'e': lambda m: clicked(m, allied=True, one_way=True)},
+                                 'e': lambda m: clicked(m, allied=True, one_way=True),
+                                 'f': lambda m: clicked(m, allied=True, one_way=True,
+                                                        crane_relation=NEUTRAL, tank_relation=FRIEND)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
