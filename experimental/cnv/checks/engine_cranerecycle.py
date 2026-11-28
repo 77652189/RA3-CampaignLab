@@ -4,8 +4,8 @@ A named enter order recycles each 1000-credit Hammer for 750 credits to the
 tank owner at its own or a friendly retail crane. A Hammer damaged to 50%
 before the order also returns 750. An Apocalypse returns 1500 at its own
 crane or at a crane whose owner sees it as friendly, including when the tank
-owner sees the crane as neutral or enemy. A crane hostile to a neutral
-Apocalypse rejects it. Refunds go to the tank owner. The module-off control
+owner sees the crane as neutral or enemy. A hostile crane rejects a neutral
+or hostile Apocalypse. Refunds go to the tank owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
 from parts import Script, Test, square
@@ -108,6 +108,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'c': lambda m: check(m, allied=True, one_way=True, apocalypse=True),
               'd': lambda m: check(m, allied=True, one_way=True, apocalypse=True, crane_relation=ENEMY),
               'e': lambda m: check(m, allied=True, one_way=True, apocalypse=True, tank_relation=ENEMY),
+              'f': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
+                                   crane_relation=ENEMY, tank_relation=ENEMY),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
