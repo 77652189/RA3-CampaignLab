@@ -191,6 +191,13 @@ def named_buttons(sim, name, a, script, unit=None):
                 sim.set_model_condition(b, *m.mark())
             for p, home in m.flights(things):
                 _order(sim, 'move', p, pos=(home.x, home.y))
+    elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY' and body(a[0]) and body(a[0]).alive and any(
+            m.power() == cpower and hasattr(m, 'discharge') for m in body(a[0]).find(interfaces.SpecialPower)):
+        # engine_discharge_e (E177): the Waveforce's discharge seen cast once, a shot in its pre-attack fired now
+        b = body(a[0])
+        _seen(sim, b.owner, cpower, b.serial)
+        for m in (m for m in b.find(interfaces.SpecialPower) if m.power() == cpower and hasattr(m, 'discharge')):
+            m.discharge(sim.t)
     elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT' and \
             cpower in SUPERWEAPON_HITS:
         # a superweapon's button at a waypoint (s08's imploder): nothing, ready or not, no cast seen (bench

@@ -32,6 +32,7 @@ DOMINATE = 'DominateEnemySpecialPower'              # its own class below (Domin
 STORE = 'StoreObjectsSpecialPower'                  # its own class below (StoreObjects: who the teleport takes)
 OCL = 'OCLSpecialPower'                             # its own class below (OCLRun: a bombing run's delay and drop)
 PULL = 'TeleportToCasterSpecialPower'               # its own class below (PullToCaster: the beacon pull)
+DISCHARGE = 'PrematureDischargeSpecialPower'        # its own class below (Discharge: a pre-attack cut short)
 FALL = 6    # frames from the bomber over its target to the bomb's hit (A375 INFERRED: engine_oclmon_n 93 / 94 from GO)
 
 
@@ -56,7 +57,7 @@ class SpecialPowerData(module.ModuleData):
                    link=templates.attr(head, 'TeleportLinkID') or templates.attr(head, 'StoreObjectsLinkID'))
 
 
-@factory.module(*(t for t in TAGS if t not in (ASSIGN, RECALL, RETURN, DOMINATE, STORE, OCL, PULL)))
+@factory.module(*(t for t in TAGS if t not in (ASSIGN, RECALL, RETURN, DOMINATE, STORE, OCL, PULL, DISCHARGE)))
 class SpecialPower(module.Module, interfaces.SpecialPower, interfaces.Create):
     """Data and a reload frame; no update of its own (a reload is over once the frame passes it)."""
     DATA = SpecialPowerData
@@ -180,6 +181,21 @@ class DominateEnemy(SpecialPower, interfaces.Dominate):
         me, d = self.thing, self.data
         return [t for t in things if t.alive and t is not me and stands(me.owner, t.owner, d.rels)
                 and set(d.kinds) & t.kinds and math.hypot(t.x - me.x, t.y - me.y) <= d.radius] if d.keep else []
+
+
+@factory.module(DISCHARGE)
+class Discharge(SpecialPower):
+    """PrematureDischargeSpecialPower (E177, bench engine_discharge_e): a cast in a weapon's pre-attack fires that shot
+    the next frame (act_ability) -- the Waveforce pressed 30 frames into its 4 s pre-attack hits at 76, without the
+    module at 109, the cast seen once. INFERRED: every held weapon, a cast outside a pre-attack cuts nothing; the
+    shot's damage and a press while idle not read."""
+
+    def discharge(self, t):
+        m = self.thing.find(interfaces.WeaponSet)
+        for k, w in enumerate(m.weapons if m is not None else ()):
+            c, pre = m.clip_clock(w.get('weapon_key') or k), (w.get('sched') or [0.0])[0]
+            if c and c[0] <= t < c[0] + pre:
+                c[0] = t - pre
 
 
 class StoreData(SpecialPowerData):
