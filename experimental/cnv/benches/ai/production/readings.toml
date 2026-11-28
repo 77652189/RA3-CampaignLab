@@ -405,6 +405,16 @@ proves = "simai Brain.placeable_cells for WATER: the routing water mask inside t
 expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 10, [0] * 10]"
 mismatch = "sim 0 / 4 (no water cell within 600 of the yard): how the cell check passes the WATER / DEEP_WATER bits is unread (the cell's surface test, work/re/b1127_cbbos.md hypotheses)"
 
+[[reading]]
+bench_id = "engine_ainodesfull"
+id = "water_cells_at_the_east_base_are_fewer_than_2000"
+scene = {build = "aicbx", check = "a", until = 70.0}
+bench = """\
+B 11-28 (CampCanBuildX): WATER Min 2000 / DEEP_WATER Min 2000 both 4 at home s1-s132 -- what the engine counts as \
+water there is not the yard's ~11000 land cells read as water"""
+proves = "simai Brain.placeable_cells: WATER / DEEP_WATER do not count the land cells"
+expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 10, [4] * 10]"
+
 # Bench readings of benches/ai/production/checks.py#engine_aiomove (format: experimental/cnv/readings.py; runner: tests/conformance).
 # What an OpeningMove line builds (bench 2026-11-09, rounds 83-90).
 

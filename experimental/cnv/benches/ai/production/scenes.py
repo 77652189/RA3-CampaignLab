@@ -628,7 +628,8 @@ def ainodesfull_bench():
     (both 0: the heuristic passes whatever the Value, bench aiinca 11-25).
     aicb* (B 11-27, CanBuildBuildingsOnSurfaceHeuristic on both states, SURFACES; work/re b1127_cbbos.md): Min <= the
     AI's placeable cells of the Surfaces <= Max. aicbl LAND any / none, aicbw the retail NavalBase form (WATER none) /
-    WATER any, aicbn LAND at least 2000 / 30000 cells (the scale: the yard's radius 600 holds ~11300 cells).
+    WATER any, aicbn LAND at least 2000 / 30000 cells (the scale: the yard's radius 600 holds ~11300 cells), aicbx
+    WATER / DEEP_WATER at least 2000 (11-28: both false, the land cells are not counted as water).
     """
     import math
 
@@ -644,7 +645,9 @@ def ainodesfull_bench():
                 'aicbw': ('Surfaces="WATER DEEP_WATER" MinPlacementGridCells="0" MaxPlacementGridCells="0"',
                           'Surfaces="WATER DEEP_WATER"'),
                 'aicbn': ('Surfaces="LAND" MinPlacementGridCells="2000"', 'Surfaces="LAND" MinPlacementGridCells="30000"'),
-                'aicbm': ('Surfaces="LAND" MinPlacementGridCells="12500"', 'Surfaces="LAND" MinPlacementGridCells="16000"')}
+                'aicbm': ('Surfaces="LAND" MinPlacementGridCells="12500"', 'Surfaces="LAND" MinPlacementGridCells="16000"'),
+                'aicbx': ('Surfaces="WATER" MinPlacementGridCells="2000"',
+                          'Surfaces="DEEP_WATER" MinPlacementGridCells="2000"')}
 
     def mission(name, refineries, miners=0, open_node=None, share=None, extra=False, income=None, surface=None):
         m = setup.mission(name, near=True)
