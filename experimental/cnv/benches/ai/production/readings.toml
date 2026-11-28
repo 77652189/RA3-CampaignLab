@@ -1813,6 +1813,19 @@ expect = "first(chosen) is not None and (first(other) is None or first(chosen) <
 
 [[reading]]
 bench_id = "engine_aiskirm"
+id = "the_nearby_multiplier_counts_only_inside_the_nearby_distance"
+scene = {build = "aisknrd", check = "z", until = 170}
+each = [{build = "aisknrd", chosen = "标枪总数", other = "维和总数"}]
+item = "AI 人格/AIPersonalityDefinition.UnitBuilderEnemyNearbyDistance"
+bench = """\
+B 11-28 (aisknr4's layout, the ten Peacekeepers 424-572 off the AI's yard, UnitBuilderEnemyNearbyDistance 300): \
+Javelin first (s32, 3 by s43), Peacekeeper only s49 -- aisknr4 (800) has the Peacekeeper first. The check's own \
+Peacekeeper expectation FAILs; this reading is the verdict"""
+proves = "simai build states: the nearby weight goes to the enemy units within UnitBuilderEnemyNearbyDistance of the AI's yard"
+expect = "first(chosen) is not None and (first(other) is None or first(chosen) < first(other))"
+
+[[reading]]
+bench_id = "engine_aiskirm"
 id = "at_1000_percent_the_javelins_wait_to_s151"
 scene = {build = "aiskvd9", check = "z", until = 170}
 bench = "B199 aiskvd9: 标枪 0 to s150, 1 s151, 3 s161"

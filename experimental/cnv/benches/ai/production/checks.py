@@ -2963,6 +2963,7 @@ def engine_aiskirm():
               'aiskvd9': {'z': z},
               'aisknr4': {'z': z},
               'aisknr0': {'z': z},
+              'aisknrd': {'z': z},
               'aiskad': {'a': a},
               'aiskfon': {'fm': fm},
               'aiskfof': {'fm': fm},
