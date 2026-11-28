@@ -3,10 +3,10 @@
 A named enter order recycles each 1000-credit Hammer for 750 credits to the
 tank owner at its own or a friendly retail crane. A Hammer damaged to 50%
 before the order also returns 750. An Apocalypse returns 1500 at its own
-crane, at a mutual ally's crane, or at a friendly crane that the tank owner sees
-as neutral. A crane hostile to a neutral Apocalypse rejects it. The refund
-goes to the tank owner. The module-off control stays outside the approach
-area. Exact entry reach and timing are INFERRED.
+crane or at a crane whose owner sees it as friendly, including when the tank
+owner sees the crane as neutral or enemy. A crane hostile to a neutral
+Apocalypse rejects it. Refunds go to the tank owner. The module-off control
+stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
 from parts import Script, Test, square
 
@@ -16,7 +16,8 @@ NEUTRAL = (1, 0.0, 'Neutral')
 ENEMY = (0, 0.0, 'Enemy')
 
 
-def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False, crane_relation=FRIEND):
+def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
+          crane_relation=FRIEND, tank_relation=NEUTRAL):
     t = Test()
     player, frame, alive, approach, wallet = m.player('p1'), 'Frame', 'Alive', 'Approach', 'Wallet'
     t.counters = [(key, key) for key in (frame, alive, approach, wallet)]
@@ -40,7 +41,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False, cr
         t.scripts[2].do = [('SET_COUNTER_TO_COUNTER', alive, approach)]
         t.scripts[0].do.extend([
             ('PLAYER_SET_MONEY', other, 0),
-            ('PLAYER_RELATES_PLAYER', player, other, NEUTRAL if one_way else FRIEND),
+            ('PLAYER_RELATES_PLAYER', player, other, tank_relation if one_way else FRIEND),
             ('PLAYER_RELATES_PLAYER', other, player, crane_relation),
         ])
         t.scripts.append(Script('Test - ally wallet', [],
@@ -106,6 +107,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'b': lambda m: check(m, allied=True, apocalypse=True),
               'c': lambda m: check(m, allied=True, one_way=True, apocalypse=True),
               'd': lambda m: check(m, allied=True, one_way=True, apocalypse=True, crane_relation=ENEMY),
+              'e': lambda m: check(m, allied=True, one_way=True, apocalypse=True, tank_relation=ENEMY),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

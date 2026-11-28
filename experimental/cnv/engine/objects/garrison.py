@@ -233,14 +233,14 @@ class Garrisons:
         return False                        # one of them dead: not sent (the port answers so: review 11-19 k #4)
 
     def recycle_refund(self, u, g):
-        """E308/E309/E316/E318–E320: named entry at a Soviet Crane for a Hammer or an Apocalypse."""
+        """Named entry at a Soviet Crane for a Hammer or an Apocalypse (E308–E325)."""
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
             return None
-        if u.owner != g.owner and (
-                self.relation((g.owner, u.owner)) != 'Friend'
-                or self.relation((u.owner, g.owner)) not in ('Friend', 'Neutral')):
+        # E320/E324/E325: use the crane owner's relation to the tank owner.
+        # INFERRED for a Hammer whose owner is hostile to a friendly crane.
+        if u.owner != g.owner and self.relation((g.owner, u.owner)) != 'Friend':
             return None
 
         def read(xml):
