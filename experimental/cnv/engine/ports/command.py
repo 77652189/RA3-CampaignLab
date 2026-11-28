@@ -589,15 +589,15 @@ class Commands:
         return (True, '') if sent and all(sent) else (False, f'无法拾取 {cmd.target}')
 
     def _recycle(self, cmd):
-        """Player right-click on their own or a mutual ally's Crane (E328/E329 Hammer)."""
+        """Player right-click on a Crane friendly to the Hammer (E328–E330)."""
         crane = self._target(cmd, self._pick_one)
         owner = self._giver('player')
-        garrisons = self._garrisons()
-        # The entry consumer checks the Crane owner's relation in the other direction.
-        # One-way player clicks and other tank types remain INFERRED.
-        if crane is None or (crane.owner != owner and garrisons.relation((owner, crane.owner)) != 'Friend'):
+        if crane is None:
             return False, f'没有这个友方起重机：{cmd.target}'
         units = self._held(cmd, [b for b in self._units(cmd) if b is not None and b.owner == owner])
+        # The entry consumer checks the Crane owner's relation. Other one-way
+        # relations and tank types for player clicks remain INFERRED.
+        garrisons = self._garrisons()
         sent = [garrisons.send_recycle(b, crane) for b in units]
         return (True, '') if sent and all(sent) else (False, f'无法在 {cmd.target} 回收')
 

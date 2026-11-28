@@ -33,7 +33,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     lanes = [('on', 1), ('off', 2)]
     if apocalypse:
         lanes.append(('apoc', 4))
-    reverse_hammer = one_way and not apocalypse
+    reverse_hammer = one_way and not apocalypse and not click
     alive_scale = 1
     if allied:
         other, other_wallet = m.player('s2'), 'Ally Wallet'
@@ -108,7 +108,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     return t
 
 
-def clicked(m, *, allied=False):
+def clicked(m, *, allied=False, one_way=False):
     """Right-click the two Cranes with their respective Hammers selected."""
     x, y = m.site('switch gun')
     for tag, offset in (('on', -160), ('off', 160)):
@@ -122,7 +122,7 @@ def clicked(m, *, allied=False):
         crane = m.find(role.name)
         role.template = crane.template = 'SovietCrane'
         role.side = crane.side = 's2'
-    t = check(m, allied=allied, click=True)
+    t = check(m, allied=allied, one_way=one_way, click=True)
     t.waypoints['Crane view'] = (x, y + 100)
     t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
     if allied:
@@ -148,7 +148,8 @@ def clicked(m, *, allied=False):
 
 
 CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked,
-                                 'd': lambda m: clicked(m, allied=True)},
+                                 'd': lambda m: clicked(m, allied=True),
+                                 'e': lambda m: clicked(m, allied=True, one_way=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

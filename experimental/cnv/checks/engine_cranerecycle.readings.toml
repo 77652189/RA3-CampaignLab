@@ -43,6 +43,19 @@ and any(1310 <= r['Frame'] <= 1403 and (r['State'] // 10, r['Wallet'], r['Ally W
 """
 
 [[reading]]
+id = "right_click_recycles_a_neutral_hammer_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "e", until = 92, script = "36 回收 Tank on 去 Crane on; 76 回收 Tank off 去 Crane off"}
+bench = "E330 CampRecycleE_mcp_1128_101441: State / Wallet / Ally Wallet f45–395 30/0/0, f601–959 21/750/0, f1163 23/750/0, f1292–1382 3/1500/0. The second Hammer is selected at f959 and the Crane is highlighted at f1163."
+proves = "With the Hammer owner neutral toward the Crane owner and the Crane owner friendly toward the Hammer owner, both selected Hammers reach their own approach areas and are recycled. Both 750 refunds go to the Hammer owner. State is ten times the survival bits plus the latched approach bits."
+expect = """
+(any(45 <= r['Frame'] <= 395 and (r['State'], r['Wallet'], r['Ally Wallet']) == (30, 0, 0) for r in rows)
+and any(601 <= r['Frame'] <= 959 and (r['State'], r['Wallet'], r['Ally Wallet']) == (21, 750, 0) for r in rows)
+and any((r['State'], r['Wallet'], r['Ally Wallet']) == (23, 750, 0) for r in rows)
+and 1292 <= rows[-1]['Frame'] <= 1382
+and (rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (3, 1500, 0))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_apocalypse_for_1500_at_its_own_crane"
 scene = {build = "engine_cranerecycleapoc", check = "a", until = 15.5}
 bench = "E318 CampRecycleApA_mcp_1128_023359: Frame / Alive / Approach / Wallet f45–67 7/0/0, f75–82 7/1/0, f91 7/5/0, f98–105 6/5/750, f112–225 2/5/2250"
