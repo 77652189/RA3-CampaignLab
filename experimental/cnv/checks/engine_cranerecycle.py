@@ -17,14 +17,15 @@ ENEMY = (0, 0.0, 'Enemy')
 
 
 def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
-          crane_relation=FRIEND, tank_relation=NEUTRAL):
+          crane_relation=FRIEND, tank_relation=NEUTRAL, click=False):
     t = Test()
     player, frame, alive, approach, wallet = m.player('p1'), 'Frame', 'Alive', 'Approach', 'Wallet'
     t.counters = [(key, key) for key in (frame, alive, approach, wallet)]
     orders = []
     t.scripts = [
         Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', player), ('PLAYER_SET_MONEY', player, 0)]),
-        Script('Test - frame', [('COUNTER', frame, 0, 225)], [('INCREMENT_COUNTER', 1, frame)], once=False),
+        Script('Test - frame', [('COUNTER', frame, 0, 900 if click else 225)],
+               [('INCREMENT_COUNTER', 1, frame)], once=False),
         Script('Test - reset alive', [], [('SET_COUNTER', alive, 0)], once=False),
         Script('Test - wallet', [], [('SET_PLAYER_MONEY_TO_COUNTER', player, wallet)], once=False),
     ]
@@ -69,7 +70,8 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
             Script(f'Test - approach {tag}', [('NAMED_INSIDE_AREA', tank, area)],
                    [('INCREMENT_COUNTER', bit, approach)]),
         ])
-    t.scripts.append(Script('Test - enter', [('COUNTER', frame, 2, 45)], orders))
+    if not click:
+        t.scripts.append(Script('Test - enter', [('COUNTER', frame, 2, 45)], orders))
     if damaged:
         tank = m.role('tank on').name
         health = 'Health'
@@ -101,7 +103,33 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     return t
 
 
-CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True)},
+def clicked(m):
+    """Right-click each crane with its Hammer selected. Only the retail lane should recycle."""
+    x, y = m.site('switch gun')
+    for tag, offset in (('on', -160), ('off', 160)):
+        crane = m.find(m.role(f'crane {tag}').name)
+        tank = m.find(m.role(f'tank {tag}').name)
+        crane.x = tank.x = x + offset
+        crane.y, tank.y = y, y + 200
+        m.waypoints[m.mark(tag)] = (crane.x, crane.y)
+    t = check(m, click=True)
+    t.waypoints['Crane view'] = (x, y + 100)
+    t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
+    watch = dict(every=.5, sheet=False, lines=4)
+    t.bench = [('bench_watch', dict(watch, seconds=2)),
+               ('bench_view', dict(x=x, y=y + 100, look=True))]
+    for tag in ('on', 'off'):
+        px, py = m.point(tag)
+        t.bench.extend([
+            ('bench_box', dict(x0=px - 38, y0=py + 162, x1=px + 38, y1=py + 238)),
+            ('bench_click', dict(x=px, y=py, right=True)),
+            ('bench_watch', dict(watch, seconds=6)),
+        ])
+    t.expect = [('Alive', 0, 'ever==', 2), ('Wallet', 0, 'ever==', 750)]
+    return t
+
+
+CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

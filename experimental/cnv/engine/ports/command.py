@@ -65,9 +65,9 @@ import types
 KINDS = frozenset({
     'move', 'attack_move', 'attack', 'attack_ground', 'stop', 'idle', 'guard', 'follow_path', 'capture', 'enter',
     'exit', 'power', 'toggle', 'stance', 'build', 'place', 'unpack', 'sell', 'buy_science', 'hunt', 'flee',
-    'auto_acquire', 'face', 'set_lifetime', 'fill_body', 'collect_crate'})
+    'auto_acquire', 'face', 'set_lifetime', 'fill_body', 'collect_crate', 'recycle'})
 VERB = {'attack_move': '派', 'move': '走', 'attack': '攻击', 'power': '放', 'capture': '占领', 'build': '生产',
-        'buy_science': '买', 'collect_crate': '拾取', 'sell': '卖'}
+        'buy_science': '买', 'collect_crate': '拾取', 'recycle': '回收', 'sell': '卖'}
 KIND = {v: k for k, v in VERB.items()}
 # the kinds `do` has a route for (the rest: R3 13e-13f, with their givers): the line verbs', and the script actions'
 # (13d-1 the orders; 13d-2 the buttons: unpack, toggle); face (Generals' AI command list has AICMD_FACE_POSITION;
@@ -130,7 +130,7 @@ ORDER = '命令'
 # record, names them; the command goes by the serials). A line written for a replay to read cannot hold them.
 PINS = ('unit_serials', 'target_serial')
 POINTED = frozenset({'move', 'attack_move', 'face', 'attack_ground', 'unpack'})     # the routes `_pointed` checks
-TARGETED = frozenset({'attack', 'capture', 'build', 'enter', 'collect_crate'})
+TARGETED = frozenset({'attack', 'capture', 'build', 'enter', 'collect_crate', 'recycle'})
 
 
 def takes_target(cmd):
@@ -189,7 +189,7 @@ def text(cmd):
             'attack': f'攻击 {who} 打 {cmd.target}' + (f' {FORCE}' if cmd.force else ''),
             'power': f'放 {who} {cmd.power} 在 {cmd.place}',
             'capture': f'占领 {who} 进 {cmd.target}', 'collect_crate': f'拾取 {who} 去 {cmd.target}',
-            'sell': f'卖 {who}'}[cmd.kind]
+            'recycle': f'回收 {who} 去 {cmd.target}', 'sell': f'卖 {who}'}[cmd.kind]
 
 
 def event(cmd, at):
@@ -204,7 +204,8 @@ def event(cmd, at):
     who = cmd.units[0]
     tail = {'attack_move': (cmd.place,), 'move': (cmd.place,),
             'attack': (cmd.target + (f' {FORCE}' if cmd.force else ''),),
-            'power': (cmd.power, cmd.place), 'capture': (cmd.target,), 'collect_crate': (cmd.target,)}[cmd.kind]
+            'power': (cmd.power, cmd.place), 'capture': (cmd.target,), 'collect_crate': (cmd.target,),
+            'recycle': (cmd.target,)}[cmd.kind]
     return (at, verb, who) + tail
 
 
@@ -214,9 +215,9 @@ def queued(cmd, at):
 
 
 def named_order(line):
-    """Read the two named objects in a capture or pickup script line."""
+    """Read the two objects in a capture, pickup or recycle script line."""
     verb, _, rest = line.partition(' ')
-    separator = {'占领': ' 进 ', '拾取': ' 去 '}.get(verb)
+    separator = {'占领': ' 进 ', '拾取': ' 去 ', '回收': ' 去 '}.get(verb)
     if separator and separator in line:
         who, _, target = rest.rpartition(separator)
         return verb, who.strip(), target.strip()
@@ -586,6 +587,16 @@ class Commands:
         owner = self._giver('player')
         sent = [r.order.order_collect_crate(w, r.peers, b, crate, owner) for b in units]
         return (True, '') if sent and all(sent) else (False, f'无法拾取 {cmd.target}')
+
+    def _recycle(self, cmd):
+        """The player's order at their own Crane (E328 Hammer; other tanks INFERRED)."""
+        crane = self._target(cmd, self._pick_one)
+        owner = self._giver('player')
+        if crane is None or crane.owner != owner:
+            return False, f'没有这个己方起重机：{cmd.target}'
+        units = self._held(cmd, [b for b in self._units(cmd) if b is not None and b.owner == owner])
+        sent = [self._garrisons().send_recycle(b, crane) for b in units]
+        return (True, '') if sent and all(sent) else (False, f'无法在 {cmd.target} 回收')
 
     def _build(self, cmd):
         w = self._w

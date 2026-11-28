@@ -25,6 +25,7 @@ LINES = [Command('attack_move', units=('guardian',), place='approach 1'),
          Command('attack', units=('tank 2',), target='bunker'),
          Command('power', units=('engineer',), power='freeze', place='inside 1'),
          Command('capture', units=('engineer',), target='derrick'),
+         Command('recycle', units=('Tank on',), target='Crane on'),
          Command('build', template='AlliedAntiInfantryInfantry', target='barracks'),
          Command('buy_science', args=(('science', 'SCIENCE_X'),)),
          # the fields only some lines carry (review 11-19 d #3): a forced attack, a build / science in a player's name
@@ -78,10 +79,10 @@ def test_unknown_and_unrouted_kinds_are_refused():
     s = simsmall.small_world([('a', APOC, 'Player_1', 0.0, 0.0)], model=False)
     port = Commands(s, **sim.ORDER_RULES)
     assert port.do(Command('teleport', units=('a',)))[0] is False
-    assert ROUTED == port.kinds()                   # every kind routed: sell the last (A437, the line 卖 a)
+    assert ROUTED == port.kinds()
     ok, why = port.post(Command('hunt', units=('a',)), 5.0)          # routed, but no script line carries it
     assert not ok and 'not queued' in why and not s.events
-    assert len(port.kinds()) == 26
+    assert len(port.kinds()) == 27
     assert [r[2] for r in port.issued()] == [False, False]
 
 

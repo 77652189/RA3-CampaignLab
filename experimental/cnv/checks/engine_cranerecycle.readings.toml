@@ -21,6 +21,17 @@ and 0 < rows[-1]['Health'] < 100)
 """
 
 [[reading]]
+id = "right_clicking_its_own_crane_recycles_a_hammer_for_750"
+scene = {build = "engine_cranerecycle", check = "c", until = 94, script = "36 回收 Tank on 去 Crane on; 76 回收 Tank off 去 Crane off"}
+bench = "E328 CampRecycleC_mcp_1128_094718: Alive / Approach / Wallet 3/0/0 at f45–411 and 2/1/750 at f617–1405; the control click is shown at f1180, after the HUD frame counter reaches its cap of 900."
+proves = "A selected Hammer right-clicking its own retail Crane approaches, disappears and refunds 750. With only SlaughterHordeContain removed, the separately selected Hammer stays outside the approach area and alive after the click. The replay gives both object orders inside the observed input windows."
+expect = """
+(any(45 <= r['Frame'] <= 411 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(617 <= r['Frame'] <= 845 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 2, 1, 750))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_apocalypse_for_1500_at_its_own_crane"
 scene = {build = "engine_cranerecycleapoc", check = "a", until = 15.5}
 bench = "E318 CampRecycleApA_mcp_1128_023359: Frame / Alive / Approach / Wallet f45–67 7/0/0, f75–82 7/1/0, f91 7/5/0, f98–105 6/5/750, f112–225 2/5/2250"
