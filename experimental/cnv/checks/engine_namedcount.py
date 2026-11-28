@@ -16,6 +16,8 @@ zero-excess-power=0 throughout. Two runs do not distinguish a READY
 refresh phase from host initialization or an input/timer issue; no
 model implementation or inventory promotion. See report hypotheses.
 """
+import dataclasses
+
 from maps import probe_border
 from parts import Mission, Script, Test
 from checks import engine_scripts8 as s8
@@ -56,5 +58,28 @@ def check(m):
     return t
 
 
+def late(m):
+    """b (A434): p1 set 0 at 1 s, s4 never, s5 set 0 at 12 s; 就绪位 read from the start, 迟读位 the same readers
+    switched on at 4 s, 模型位 the hosts' SPECIALPOWER1_READY (MonitorSpecialPowerTimerUpdate). A reader that, not
+    ready at its first look, looks again 10 s on: 迟读位 has p1 from 4 s, 就绪位 only from ~10 s. A host not usable for
+    its first ~10 s: all three late alike."""
+    t = Test()
+    power = m.facts['power']
+    s8.at(t, 'p1', 1., [('NAMED_SET_SPECIAL_POWER_COUNTDOWN', m.role('p1 ic').name, power, 0)])
+    s8.at(t, 's5', 12., [('NAMED_SET_SPECIAL_POWER_COUNTDOWN', m.role('s5 ic').name, power, 0)])
+    ready = [(2**k, ('SKIRMISH_SPECIAL_POWER_READY', m.player(side), power)) for k, side in enumerate(SIDES)]
+    s8.total(t, 'CNV_NC_Ready', '就绪位', ready)
+    s8.total(t, 'CNV_NC_Late', '迟读位', ready)
+    t.scripts = [dataclasses.replace(s, active=False) if s.name.startswith('Test - CNV_NC_Late ')
+                 and not s.name.endswith('zero') else s for s in t.scripts]
+    s8.at(t, 'late', 4., [('ENABLE_SCRIPT', f'Test - CNV_NC_Late {k}') for k in range(len(SIDES))])
+    s8.total(t, 'CNV_NC_Model', '模型位', [
+        (2**k, ('UNIT_HAS_MODELCONDITION', m.role(side+' ic').name, 'SPECIALPOWER1_READY'))
+        for k, side in enumerate(SIDES)])
+    s8.frames(t, 'CNV_NC_Frame', '逻辑帧', [])
+    s8.watch(t, 25., .5)
+    return t
+
+
 MISSION = {'engine_namedcount': mission, 'engine_namedvac': lambda: mission(True)}
-CHECKS = {'engine_namedcount': {'a': check}, 'engine_namedvac': {'a': check}}
+CHECKS = {'engine_namedcount': {'a': check, 'b': late}, 'engine_namedvac': {'a': check, 'b': late}}

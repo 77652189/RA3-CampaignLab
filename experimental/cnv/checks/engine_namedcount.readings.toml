@@ -25,3 +25,41 @@ expect = [
   "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
   "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 7, 0), (3, 7, 0)}",
 ]
+
+[[reading]]
+id = "namedcount_b_countdown_zero_readies_the_host_at_once"
+item = "脚本动作 NAMED_SET_SPECIAL_POWER_COUNTDOWN"
+scene = {build = "engine_namedvac", check = "b", until = 25, script = "不打"}
+bench = "b (A434, CampNamedVacB 11-28, work/bench_results/engine_namedvac__b.json), 模型位 at logic frames: f45..181 1 | f188..340 5"
+proves = "a countdown of 0 readies the host's power that frame (MonitorSpecialPowerTimerUpdate's SPECIALPOWER1_READY): p1 set at 1 s, s5 at 12 s; s4, never set, not ready (Vacuum Imploder, ReloadTime 360 s)"
+let = {want = "lambda f: 1 if 45 <= f <= 172 else 5 if 188 <= f <= 340 else None"}
+expect = [
+  "all(v[2] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{want(v[3]) for v in vals(rows) if want(v[3]) is not None} == {1, 5}",
+]
+
+[[reading]]
+id = "namedcount_b_a_false_ready_read_holds_ten_seconds"
+item = "脚本条件 SKIRMISH_SPECIAL_POWER_READY"
+scene = {build = "engine_namedvac", check = "b", until = 25, script = "不打"}
+bench = "b (as above), 就绪位 迟读位 at logic frames: f45..59 0 0 | f67..150 0 1 | f158..211 1 1 | f218..295 1 5 | f302..340 5 5"
+proves = "a SKIRMISH_SPECIAL_POWER_READY read false is not looked at again for 150 frames: the readers from the start see p1 (ready f16) only at ~f151 and s5 (ready f181) at ~f301; the same readers switched on at 4 s see p1 at once and s5 at ~f211 (their first look f61 + 150)"
+mismatch = "sim reads every frame: 就绪位 1 from f16, 迟读位 1 from ~f61, both 5 from f181"
+let = {want = "lambda f: (0, 0) if f <= 59 else (0, 1) if 67 <= f <= 150 else (1, 1) if 158 <= f <= 211 else (1, 5) if 218 <= f <= 295 else (5, 5) if 302 <= f <= 340 else None"}
+expect = [
+  "all(tuple(v[:2]) == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "len({want(v[3]) for v in vals(rows) if want(v[3]) is not None}) == 5",
+]
+
+[[reading]]
+id = "namedcount_b_iron_curtains_charge_in_ten_seconds"
+item = "脚本动作 NAMED_SET_SPECIAL_POWER_COUNTDOWN"
+scene = {build = "engine_namedcount", check = "b", until = 25, script = "不打"}
+bench = "b (A434, CampNamedCountB 11-28, engine_namedcount__b.json), 模型位 at logic frames: f46..145 1 | f152..341 7"
+proves = "the Iron Curtains never set (s4) or not yet set (s5) are ready by f152 (not at f145): the curtain's first charge ~150 frames, not its ReloadTime 180 s (also run a's untouched s5 and E61's curtain back ~10 s after a spy's reset). Why: not known (the Vacuum Imploder beside it keeps its 360 s)"
+mismatch = "sim 模型位 1 until f166, 5 from f181 (s4 never: its 2700-frame first charge)"
+let = {want = "lambda f: 1 if 46 <= f <= 145 else 7 if 152 <= f <= 341 else None"}
+expect = [
+  "all(v[2] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{want(v[3]) for v in vals(rows) if want(v[3]) is not None} == {1, 7}",
+]
