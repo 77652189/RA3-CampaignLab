@@ -4,17 +4,19 @@ A named enter order recycles each 1000-credit Hammer for 750 credits to the
 tank owner at its own or a friendly retail crane. A Hammer damaged to 50%
 before the order also returns 750. An Apocalypse returns 1500 at its own
 crane, at a mutual ally's crane, or at a friendly crane that the tank owner sees
-as neutral. The refund goes to the tank owner. The module-off control stays
-outside the approach area. Exact entry reach and timing are inferred.
+as neutral. A crane hostile to a neutral Apocalypse rejects it. The refund
+goes to the tank owner. The module-off control stays outside the approach
+area. Exact entry reach and timing are INFERRED.
 """
 from parts import Script, Test, square
 
 
 FRIEND = (2, 0.0, 'Friend')
 NEUTRAL = (1, 0.0, 'Neutral')
+ENEMY = (0, 0.0, 'Enemy')
 
 
-def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False):
+def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False, crane_relation=FRIEND):
     t = Test()
     player, frame, alive, approach, wallet = m.player('p1'), 'Frame', 'Alive', 'Approach', 'Wallet'
     t.counters = [(key, key) for key in (frame, alive, approach, wallet)]
@@ -39,7 +41,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False):
         t.scripts[0].do.extend([
             ('PLAYER_SET_MONEY', other, 0),
             ('PLAYER_RELATES_PLAYER', player, other, NEUTRAL if one_way else FRIEND),
-            ('PLAYER_RELATES_PLAYER', other, player, FRIEND),
+            ('PLAYER_RELATES_PLAYER', other, player, crane_relation),
         ])
         t.scripts.append(Script('Test - ally wallet', [],
                                 [('SET_PLAYER_MONEY_TO_COUNTER', other, other_wallet)], once=False))
@@ -81,7 +83,8 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False):
         t.expect += [('State', 0, 'ever==', 1005), (wallet, 0, 'ever==', 1500),
                      (other_wallet, 0, '==', 0)]
     elif allied and apocalypse:
-        t.expect += [('State', 15, '==', 25), (wallet, 15, '==', 2250),
+        state, refund = (25, 2250) if crane_relation == FRIEND else (61, 750)
+        t.expect += [('State', 15, '==', state), (wallet, 15, '==', refund),
                      (other_wallet, 15, '==', 0)]
     elif allied:
         t.expect += [('State', 0, 'ever==', 25), (wallet, 0, 'ever==', 1500),
@@ -102,6 +105,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
               'c': lambda m: check(m, allied=True, one_way=True, apocalypse=True),
+              'd': lambda m: check(m, allied=True, one_way=True, apocalypse=True, crane_relation=ENEMY),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

@@ -54,6 +54,16 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wa
 """
 
 [[reading]]
+id = "a_crane_hostile_to_a_neutral_apocalypse_rejects_it"
+scene = {build = "engine_cranerecycleapoc", check = "d", until = 15.5}
+bench = "E324 CampRecycleApD_mcp_1128_072120: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f75–90 71/0/0, f98–225 61/750/0"
+proves = "With the crane owner hostile and the Apocalypse owner neutral, both Apocalypse tanks stay alive and outside their approach areas. The same-owner Hammer still enters and refunds 750."
+expect = """
+(any(44 <= r['Frame'] <= 67 and (r['State'], r['Wallet'], r['Ally Wallet']) == (70, 0, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 61, 750, 0))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
