@@ -32,6 +32,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "right_clicking_a_mutual_allys_crane_credits_the_hammer_owner"
+scene = {build = "engine_cranerecycle", check = "d", until = 94, script = "36 回收 Tank on 去 Crane on; 76 回收 Tank off 去 Crane off"}
+bench = "E329 CampRecycleD_mcp_1128_100723: State / Wallet / Ally Wallet at f45–410 32/0/0, f614–1179 22/750/0, f1310–1403 2/1500/0. Frame 1179 shows the selected Hammer being recycled beside the allied Crane (+750)."
+proves = "Each player-selected Hammer approaches and is recycled after a right-click on its own or its mutual ally's Crane. Both refunds go to the player. The live check's approach latch sampled the staging window by mistake, so the replay checks the survival digits and wallets. The approach is visible in the click capture."
+expect = """
+(any(45 <= r['Frame'] <= 410 and (r['State'] // 10, r['Wallet'], r['Ally Wallet']) == (3, 0, 0) for r in rows)
+and any(614 <= r['Frame'] <= 1179 and (r['State'] // 10, r['Wallet'], r['Ally Wallet']) == (2, 750, 0) for r in rows)
+and any(1310 <= r['Frame'] <= 1403 and (r['State'] // 10, r['Wallet'], r['Ally Wallet']) == (0, 1500, 0) for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_apocalypse_for_1500_at_its_own_crane"
 scene = {build = "engine_cranerecycleapoc", check = "a", until = 15.5}
 bench = "E318 CampRecycleApA_mcp_1128_023359: Frame / Alive / Approach / Wallet f45–67 7/0/0, f75–82 7/1/0, f91 7/5/0, f98–105 6/5/750, f112–225 2/5/2250"

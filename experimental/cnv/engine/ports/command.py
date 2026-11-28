@@ -589,13 +589,16 @@ class Commands:
         return (True, '') if sent and all(sent) else (False, f'无法拾取 {cmd.target}')
 
     def _recycle(self, cmd):
-        """The player's order at their own Crane (E328 Hammer; other tanks INFERRED)."""
+        """Player right-click on their own or a mutual ally's Crane (E328/E329 Hammer)."""
         crane = self._target(cmd, self._pick_one)
         owner = self._giver('player')
-        if crane is None or crane.owner != owner:
-            return False, f'没有这个己方起重机：{cmd.target}'
+        garrisons = self._garrisons()
+        # The entry consumer checks the Crane owner's relation in the other direction.
+        # One-way player clicks and other tank types remain INFERRED.
+        if crane is None or (crane.owner != owner and garrisons.relation((owner, crane.owner)) != 'Friend'):
+            return False, f'没有这个友方起重机：{cmd.target}'
         units = self._held(cmd, [b for b in self._units(cmd) if b is not None and b.owner == owner])
-        sent = [self._garrisons().send_recycle(b, crane) for b in units]
+        sent = [garrisons.send_recycle(b, crane) for b in units]
         return (True, '') if sent and all(sent) else (False, f'无法在 {cmd.target} 回收')
 
     def _build(self, cmd):

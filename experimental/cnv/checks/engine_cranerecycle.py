@@ -22,9 +22,10 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     player, frame, alive, approach, wallet = m.player('p1'), 'Frame', 'Alive', 'Approach', 'Wallet'
     t.counters = [(key, key) for key in (frame, alive, approach, wallet)]
     orders = []
+    frame_cap = 225 if not click else 1800 if allied else 900
     t.scripts = [
         Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', player), ('PLAYER_SET_MONEY', player, 0)]),
-        Script('Test - frame', [('COUNTER', frame, 0, 900 if click else 225)],
+        Script('Test - frame', [('COUNTER', frame, 0, frame_cap)],
                [('INCREMENT_COUNTER', 1, frame)], once=False),
         Script('Test - reset alive', [], [('SET_COUNTER', alive, 0)], once=False),
         Script('Test - wallet', [], [('SET_PLAYER_MONEY_TO_COUNTER', player, wallet)], once=False),
@@ -50,7 +51,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
         if apocalypse:
             crane = m.role('crane apoc')
             crane.side = m.find(crane.name).side = 's2'
-        else:
+        elif not click:
             lanes.append(('ally', 4))
     if reverse_hammer:
         site = 'switch gun'
@@ -64,10 +65,11 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
         orders.append(('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane))
         area = f'Crane approach {tag}'
         t.areas[area] = square(*m.point(tag), 145)
+        ready = [('COUNTER', frame, 3, 225)] if click and allied else []
         t.scripts.extend([
             Script(f'Test - live tank {tag}', [('NAMED_NOT_DESTROYED', tank)],
                    [('INCREMENT_COUNTER', bit * alive_scale, alive)], once=False),
-            Script(f'Test - approach {tag}', [('NAMED_INSIDE_AREA', tank, area)],
+            Script(f'Test - approach {tag}', ready + [('NAMED_INSIDE_AREA', tank, area)],
                    [('INCREMENT_COUNTER', bit, approach)]),
         ])
     if not click:
@@ -82,7 +84,10 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
                    [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', tank, health)], once=False),
         ])
     t.expect = [(frame, 0, 'ever==', 225)]
-    if reverse_hammer:
+    if click and allied:
+        t.expect = [(frame, 0, 'ever>=', 1300), (wallet, 0, 'ever==', 750),
+                    (wallet, 0, 'ever==', 1500), (other_wallet, 0, '==', 0)]
+    elif reverse_hammer:
         t.expect += [('State', 0, 'ever==', 1005), (wallet, 0, 'ever==', 1500),
                      (other_wallet, 0, '==', 0)]
     elif allied and apocalypse:
@@ -103,8 +108,8 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     return t
 
 
-def clicked(m):
-    """Right-click each crane with its Hammer selected. Only the retail lane should recycle."""
+def clicked(m, *, allied=False):
+    """Right-click the two Cranes with their respective Hammers selected."""
     x, y = m.site('switch gun')
     for tag, offset in (('on', -160), ('off', 160)):
         crane = m.find(m.role(f'crane {tag}').name)
@@ -112,9 +117,21 @@ def clicked(m):
         crane.x = tank.x = x + offset
         crane.y, tank.y = y, y + 200
         m.waypoints[m.mark(tag)] = (crane.x, crane.y)
-    t = check(m, click=True)
+    if allied:
+        role = m.role('crane off')
+        crane = m.find(role.name)
+        role.template = crane.template = 'SovietCrane'
+        role.side = crane.side = 's2'
+    t = check(m, allied=allied, click=True)
     t.waypoints['Crane view'] = (x, y + 100)
     t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
+    if allied:
+        # The far tank moved before selection in the first run. Reset it after alliances settle.
+        t.waypoints['Ally lane start'] = (x + 160, y + 200)
+        t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3)
+                               for tag in ('on', 'off'))
+        t.scripts.append(Script('Test - stage ally lane', [('COUNTER', 'Frame', 2, 45)],
+                                [('MOVE_NAMED_UNIT_TO', m.role('tank off').name, 'Ally lane start')]))
     watch = dict(every=.5, sheet=False, lines=4)
     t.bench = [('bench_watch', dict(watch, seconds=2)),
                ('bench_view', dict(x=x, y=y + 100, look=True))]
@@ -125,11 +142,13 @@ def clicked(m):
             ('bench_click', dict(x=px, y=py, right=True)),
             ('bench_watch', dict(watch, seconds=6)),
         ])
-    t.expect = [('Alive', 0, 'ever==', 2), ('Wallet', 0, 'ever==', 750)]
+    if not allied:
+        t.expect = [('Alive', 0, 'ever==', 2), ('Wallet', 0, 'ever==', 750)]
     return t
 
 
-CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked},
+CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked,
+                                 'd': lambda m: clicked(m, allied=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
