@@ -7,7 +7,8 @@ crane or at a crane whose owner sees it as friendly, including when the tank
 owner sees the crane as neutral or enemy. A hostile crane rejects a neutral
 or hostile Apocalypse. A neutral Terror Drone returns 450 on a named order
 to a friendly crane, which rejects a neutral Conscript on the same order.
-A neutral Allied Guardian Tank returns 713 at a friendly Soviet Crane.
+A neutral Allied Guardian Tank returns 713 at a friendly Soviet Crane on
+both named entry and right-click.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -95,7 +96,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
         t.expect = [(frame, 0, 'ever>=', 1300), (wallet, 0, 'ever==', 750),
                     (other_wallet, 0, '==', 0)]
         if crane_relation == FRIEND:
-            t.expect.append((wallet, 0, 'ever==', 750 + cross_cost * 3 // 4))
+            t.expect.append((wallet, 0, 'ever==', 750 + (cross_cost * 3 + 2) // 4))
         else:
             t.expect += [('State', 87, '==', 21), (wallet, 87, '==', 750)]
     elif reverse_hammer:
@@ -172,7 +173,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'g': lambda m: clicked(m, allied=True, one_way=True,
                                                         cross_vehicle='SovietAntiVehicleVehicleTech3', cross_cost=2000),
                                  'h': lambda m: clicked(m, allied=True, one_way=True,
-                                                        cross_vehicle='SovietScoutVehicle', cross_cost=600)},
+                                                        cross_vehicle='SovietScoutVehicle', cross_cost=600),
+                                 'i': lambda m: clicked(m, allied=True, one_way=True,
+                                                        cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
