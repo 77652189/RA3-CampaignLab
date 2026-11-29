@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, 'experimental', 'units'))
 import ability_icons  # noqa: E402
 import parts  # noqa: E402,F401  (puts experimental/campaign on the path)
 import ui_kit  # noqa: E402
-from units import chronolag, convoy, festival, icewall, liberty, look, roster, train  # noqa: E402
+from units import chronolag, convoy, festival, icewall, landmark, liberty, look, roster, train  # noqa: E402
 
 # buttons every unit of a kind shares in retail: they stay retail's
 SHARED = {'Command_AttackMove', 'Command_Stop', 'Command_Evacuate', 'Command_ActivateEjectPassengersSpecialPower',
@@ -89,3 +89,9 @@ def test_the_ice_engineer_speaks_the_voice_lines_events():
                      r'NameOfVoiceNameToUseAsInitiateIntendToDoVoice="VoiceIceWall"', u.xml)
     off = icewall.engineer(voice=None).xml
     assert 'Sound="CNV_' not in off and 'IntendToDoVoice' not in off
+
+
+def test_the_golden_gate_is_retails_bridge_wearing_ours():
+    x = landmark.golden_gate().xml
+    assert 'id="CNV_GoldenGate"' in x and 'ART:CNGoldenGate.w3x' in x and 'Name="CNGoldenGate"' in x
+    assert 'TH_rainbow_bridgeB01.w3x' not in x and 'Name="TH_rainbow_bridgeB01"' not in x
