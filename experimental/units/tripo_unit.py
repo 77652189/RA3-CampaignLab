@@ -75,6 +75,15 @@ UNITS = {
                                   ('Hull', (0.083, -0.315, 0.12), (0.17, -0.185, 0.175)),
                                   ('Turret', (-0.075, -0.035, 0.22), (0.078, 0.118, 0.275))],
                           budget=dict(HULL=4000, TURRET=1200), tex=1024, model='CNChronoDep'),
+    # 游隼 (A2, the Allied T1 assault tank; Hunyuan redo of falcon2_a v2, cut by the Tripo line 11-17): hover skirt,
+    # big turret, barrel to -Y and fixed. A unit of its own: no align, the hull centred. Width a little under the
+    # Guardian's (a light tank). Panels: the two deck plates and the turret roof (probe_panels.py, 11-17)
+    'falcon': dict(glb='units/falcon_hy/split/falcon_hy1_split.glb', kind='split', width=24,
+                   HULL='Hull', TURRET='Turret', axis=(0.0, -0.245, 0.168),
+                   panels=[('Hull', (0.092, -0.478, 0.124), (0.267, -0.186, 0.167)),
+                           ('Hull', (-0.268, -0.478, 0.125), (-0.109, -0.187, 0.167)),
+                           ('Turret', (-0.116, -0.410, 0.206), (0.120, -0.096, 0.235))],
+                   budget=dict(HULL=3000, TURRET=1000), tex=1024, model='CNFalcon'),
 }
 SHARP = math.radians(35)
 
@@ -557,7 +566,8 @@ def panel_mask(groups, size, out_png):
 def split_main(unit, cfg, out_dir):
     """A model already cut into named objects (HULL / TURRET, the turret's origin on its yaw axis): team panels marked
     in glTF space, then turned +X forward (the barrel points to -Y), scaled to the width over the tracks (the hull's
-    x extent), its yaw axis put on the `align` unit's Bone_Turret (from that unit's parts.json) and the ground at 0;
+    x extent), its yaw axis put on the `align` unit's Bone_Turret (from that unit's parts.json; no align: the hull
+    centred on the origin) and the ground at 0;
     collapsed, baked, the panel mask baked; bones as main()'s with no pitch part (the barrel's elevation is fixed: the
     pitch bone sits on the yaw axis, the muzzle bones at the barrel's tip)."""
     bpy.ops.import_scene.gltf(filepath=os.path.join(WORK, cfg['glb']))
@@ -577,16 +587,20 @@ def split_main(unit, cfg, out_dir):
     axis = Vector(cfg['axis'])
     hl, hh = bbox([his['HULL']])
     s = cfg['width'] / (hh.x - hl.x)
-    with open(os.path.join(WORK, 'units', cfg['align'], 'game', 'parts.json'), encoding='utf-8') as f:
-        at = dict((n, a) for n, p, a in json.load(f)['_pivots'])['Bone_Turret']
+    at = (0, 0)
+    if cfg.get('align'):
+        with open(os.path.join(WORK, 'units', cfg['align'], 'game', 'parts.json'), encoding='utf-8') as f:
+            at = dict((n, a) for n, p, a in json.load(f)['_pivots'])['Bone_Turret']
     move = (Matrix.Translation(Vector((at[0], at[1], 0))) @ Matrix.Scale(s, 4) @ Matrix.Rotation(math.pi / 2, 4, 'Z')
             @ Matrix.Translation(Vector((-axis.x, -axis.y, 0))))
     for ob in his.values():
         ob.data.transform(move)
     lo_all, _ = bbox(list(his.values()))
+    hl, hh = bbox([his['HULL']])
+    c = Vector((0, 0) if cfg.get('align') else ((hl.x + hh.x) / 2, (hl.y + hh.y) / 2))
     for ob in his.values():
-        ob.data.transform(Matrix.Translation(Vector((0, 0, -lo_all.z))))
-    turret_at = Vector((at[0], at[1], axis.z * s - lo_all.z))
+        ob.data.transform(Matrix.Translation(Vector((-c.x, -c.y, -lo_all.z))))
+    turret_at = Vector((at[0] - c.x, at[1] - c.y, axis.z * s - lo_all.z))
     weld = 1e-4 * cfg['width']
     lows = {g: low_copy(his[g], g, cfg['budget'][g], weld) for g in ('HULL', 'TURRET')}
     uv_atlas(list(lows.values()))

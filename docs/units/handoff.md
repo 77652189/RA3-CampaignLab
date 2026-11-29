@@ -19,7 +19,7 @@
 | 1 | 科伊特塔（电报山顶白色凹槽圆柱塔 + 低矮门楼） | A1 | **11-29 进游戏了**（`CNCoitTower`，9000 面，见下一步 1）。高模 `work/units/coit/hunyuan/coit_hy1.glb`（99 万面）+ 混元低模拓扑 `coit_low1.glb`（16766 面） |
 | 2 | 艺术宫（湖边圆顶 + 两翼弧形柱廊） | A1 | **11-29 进游戏了**（`CNFineArts`，9000 面，高 170 = 圆亭 49 米）：a 版右下 3/4 鸟瞰（`palace_a/gpt/v1_views/threequarter.png`，a 的四格不一致不能送多视图）→ 混元单图 1M（8 分钟，`palace/hunyuan/palace_hy1.glb` 99 万面）→ 低模拓扑 15000（20 秒，18451 面，`palace_low1.glb`）→ `tripo_unit.py palace` → `ice_kit.py CNFineArts`（亮度 ×1.14）。草坪和铺地一起删了，圆亭和两段柱廊立在地上 |
 | 3 | 伦巴底街弯道花坛段 | A1 | 建议不建模：弯道是地形，花坛和树篱用原版灌木（`Civilian/*/Shrubbery`）摆，由地图工具做；分镜要特写时再说 |
-| 4 | 保险车、游隼（设计见 `docs/story/units.md`） | A2 | 游隼 11-17 已有混元模型并切好炮塔（`work/units/falcon_hy/split/falcon_hy1_split.glb`，可读性检查通过），只差 `tripo_unit.py` 加 `kind='split'` 条目接进游戏，不用再花次数；保险车待出四视图 |
+| 4 | 保险车、游隼（设计见 `docs/story/units.md`） | A2 | **游隼 11-29 进游戏了**（`CNFalcon`，4668 面）：`tripo_unit.py falcon`（`kind='split'`，没有 `align` 时车体居中；宽 24，略小于守护者）→ `split_kit.py`（按盟军原版调色）。台上（一次性测试关 `work/units/falcon_hy/falcon_look.py` → `CampFalconLook`，守护者的副本穿它）：RTS 镜头和守护者并排认得出，开得动，开火从炮口出、铁锤中弹（`work/units/falcon/review/01_crops.jpeg`）。还没有 cnv 单位：游隼的机制在旧 `make_campnew27.py`，搬进 `experimental/cnv/units/` 归关卡线，搬时照 `chronolag.dress` 换模型。保险车待出四视图 |
 | 5 | 布景 | 按分镜 | 原版 Civilian 38 套里没有旧金山；先查原版（纽约、圣莫尼卡、科德角的美式街景件），没有的再建模 |
 
 **下一步（按顺序）**：
@@ -36,7 +36,7 @@
    | 混元自己的低模拓扑能绕开塌缩 | 网页低模拓扑 15000 三角面（扣 1 次）→ 用它烘焙 | **成了**：16766 面、布线干净，去草坪后塌到 9000 不成团，烘焙不发白（见上） |
    以后的地标照这条走：高模 → 网页低模拓扑（约 1 分钟，1 次）→ `UNITS` 里加 `low=`。没有 ra3bench MCP 时用 `bench_client.py` 跑 `bench_start / bench_camera / bench_look`，设 `RA3_BENCH_SPEED=1`。
    环境：这个工作区（`.claude/worktrees/units-models-b50716`）没有 `work` 联接，跑脚本要设 `CNV_WORK=<主仓库>/work`、`CNV_SDK`；在这里跑 `tests/guards/test_architecture.py` 有 9 条因找不到配音仓库失败，跟本线改动无关。
-2. 游隼接进游戏（不花次数）；保险车出四视图。
+2. 保险车出四视图。另外切好的混元车（钻地车、钩爪坦克；缩小射线车 11-23 已砍，面板盒见共享笔记 `tripo-to-units-1117.md` 第 3 节）照游隼在 `UNITS` 加 `kind='split'` 条目、`split_kit.MODELS` 加一行即可（苏军的按 `soviet` 调色）。
 
 分支 `claude/units-models-b50716`，做完一件报总控，由总控验收后合进 main。工具代码在 `experimental/units/`，大文件在 `work/units/`、`work/reference/`（不进 git）。
 
