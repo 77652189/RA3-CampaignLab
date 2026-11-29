@@ -56,6 +56,9 @@ UNITS = {
     'coit': dict(glb='units/coit/hunyuan/coit_hy1.glb', low='units/coit/hunyuan/coit_low1.glb', kind='prop',
                  strip=True, height=215,
                  budget=dict(PROP=9000), tex=1024, model='CNCoitTower'),
+    # A1's Palace of Fine Arts (Hunyuan from one 3/4 view, 11-29): rotunda 49 m -> 170 by the same scale
+    'palace': dict(glb='units/palace/hunyuan/palace_hy1.glb', low='units/palace/hunyuan/palace_low1.glb', kind='prop',
+                   strip=True, height=170, budget=dict(PROP=9000), tex=1024, model='CNFineArts'),
     # a flying platform (platform_main): one piece with team colour and the bones its XML names; width 400 is a
     # first guess (the deck jump's radius is 150; the final size is the levels line's call)
     'libertyisle': dict(glb='units/libertyisle/tripo/libertyisle_v1.glb', kind='platform', width=400,
@@ -321,7 +324,9 @@ def prop_main(unit, cfg, out_dir):
 
 def import_low(path, raw, have):
     """A low mesh retopologised from this high one by the service (Hunyuan's 低模拓扑), which re-centres it: moved so
-    its box centre in x / y and its bottom match the high's box `raw` before any strip."""
+    its box centre in x / y and its bottom match the high's box `raw` before any strip. Its small holes filled: the
+    service leaves gaps (Coit's flat roof fan lost three wedges, seen in game as dark sectors where the tower's inside
+    shows through); a hole of up to 16 edges is a gap, longer boundaries are left open."""
     bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o not in have]
     for o in new:
@@ -332,6 +337,14 @@ def import_low(path, raw, have):
         if o.type != 'MESH':
             bpy.data.objects.remove(o)
     src = join(new, 'LOW_SRC')
+    bm = bmesh.new()
+    bm.from_mesh(src.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6 * max(src.dimensions))
+    filled = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=16)['faces']
+    bmesh.ops.triangulate(bm, faces=filled)
+    bm.to_mesh(src.data)
+    bm.free()
+    print(f'import_low: {len(filled)} holes filled')
     a, b = bbox([src])
     src.data.transform(Matrix.Translation(Vector(((raw[0].x + raw[1].x - a.x - b.x) / 2,
                                                   (raw[0].y + raw[1].y - a.y - b.y) / 2, raw[0].z - a.z))))
@@ -410,8 +423,8 @@ def face_colours(ob):
 def strip_ground(ob, min_island=300):
     """A generated landmark without its lot. The generators give one mesh with a lawn slab and trees, which eat the
     triangle budget; retail models the building alone and the map sets trees round it. Deleted: the slab by height
-    (every face below its top, the most common height of the low upward faces, plus a hair), green faces (lawn,
-    leaves), then on the welded mesh every loose piece under min_island faces (trunks, leaf crumbs). Not by brown:
+    (every face below its top, the most common height of the low upward faces, plus a hair), green faces in the
+    lower half (lawn, leaves), then on the welded mesh every loose piece under min_island faces (trunks, leaf crumbs). Not by brown:
     the tower's shadows went as soil; not by a piece's median colour: welded, the trees and the building are one."""
     me = ob.data
     n = len(me.polygons)
@@ -434,6 +447,8 @@ def strip_ground(ob, min_island=300):
     faces = list(bm.faces)
     r, g, b = colour[:, 0], colour[:, 1], colour[:, 2]
     green = (g > r + 4) & (g > b + 12)              # looser (g >= r, g > b + 6) took the pale stone too
+    green &= z < lo + 0.5 * (hi - lo)               # lawn and trees stand low; a copper roof (Palace of Fine Arts)
+    #                                                 is as green and went too, its bake a blotch
     slab = {f for f in faces if z[f[src]] < top or green[f[src]]}
     seen, drop = set(slab), list(slab)
     for f in faces:

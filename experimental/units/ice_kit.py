@@ -54,9 +54,9 @@ KITS = {
 }
 # Tripo props (tripo_unit.py prop_main: work/units/<unit>/game/<model>.png, _nrm.png, parts.json) in the same ice
 PROPS = {'CNIceSculpt': 'icesculpture', 'CNIceSculptHard': 'icesculpture', 'CNIceSculptBig': 'icesculpture',
-         'CNCoitTower': 'coit'}
-# landmarks, not ice: the bake onto a retail light-stone building's median colour instead (Hunyuan bakes read white)
-STONE = {'CNCoitTower': 'NY_NYStockExchange'}
+         'CNCoitTower': 'coit', 'CNFineArts': 'palace'}
+# landmarks, not ice: the bake brought to a retail light-stone building's brightness instead (Hunyuan bakes read white)
+STONE = {'CNCoitTower': 'NY_NYStockExchange', 'CNFineArts': 'NY_NYStockExchange'}
 # a prop made from another's bake: model -> (the bake's model, colour x per channel on top of the ice, size x). The
 # reinforced sculptures of A4's plazas 2 and 3 (docs/design/flow/a4.md: "颜色发暗、比别的厚一圈", nothing breaks
 # them): the same dragon in darker, greyer old ice, a size bigger, so they read apart from plaza 1's. Not bluer:
@@ -232,6 +232,11 @@ def prop(model):
     else:
         ref = np.asarray(Image.open(os.path.join(retail_texture.OUT, 'IL_Glacier01.png')).convert('RGB'), float) * DARK
     k = np.median(ref.reshape(-1, 3), axis=0) / np.median(bake[used], axis=0) * tint
+    if base in STONE:
+        # one brightness factor keeping the bake's own warm hue, matched on the bright tenth (the stone faces): per
+        # channel by the median (pulled down by trees and shadow) took Coit's stone x[1.62 1.82 2.35], cold white
+        lum = [0.299, 0.587, 0.114]
+        k = np.full(3, np.percentile(ref.reshape(-1, 3) @ lum, 90) / np.percentile(bake[used] @ lum, 90))
     out = np.where(used[..., None], np.clip(bake * k, 0, 255), bake).astype(np.uint8)
     Image.fromarray(out).save(os.path.join(src, model + 'Ice.png'))
     Image.new('L', out.shape[1::-1], 0).save(os.path.join(src, model + 'Ice_mask.png'))

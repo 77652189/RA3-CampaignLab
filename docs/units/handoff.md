@@ -10,21 +10,22 @@
 - 生成一次约 13 分钟（11-29 北京时间下午，2M 面）。第一次 13 分钟后报"服务器爆满，请稍后再试"、生成失败；当时次数显示扣了 1，刷新后退回 5，**失败不扣次数**。`hy_job.py` 遇到失败会截图退出，可以直接重跑；高峰期可能要避开（北京时间白天）。
 - 每天能做几个：额度 5 个，一个地标要 1 次（失败重试不扣），实际卡在参考图审图和导进游戏，按每天 2–3 个地标 + 2 个备选版本排。
 - 导出 GLB；导进游戏走旧路线：GLB → `tripo_unit.py <名>`（Blender 后台，`kind='prop'`：按占地宽度缩放、减面到预算、烘焙颜色和法线）→ `to_w3x.convert` 写 W3X 进 `Art/` → 物体 XML 引用模型 → 测试关截图。混元贴图偏白偏亮，进游戏前要按原版调色（`faction_grade.py` 的思路，地标没有阵营色）。
-- 怎么跑：`sh work/units/tripo_batch/start_chrome.sh` 的同一个配置目录（调试端口 9333，用户在那个 Chrome 里登录过混元，登录还在）→ `python -I -X utf8 work/units/hunyuan/hy_job.py <名> <work/units 下的四视图目录> [面数]`。页面没有"今日剩余生成次数"（没登录）就停下报总控。不注册、不登录、不付费、不点同意。
+- 怎么跑：`sh work/units/tripo_batch/start_chrome.sh` 的同一个配置目录（调试端口 9333，用户在那个 Chrome 里登录过混元，登录还在）→ `python -I -X utf8 work/units/hunyuan/hy_job.py <名> <work/units 下的四视图目录或一张图> [面数]`（给图片文件就走"上传单图"，11-29 加）→ 同一个标签页不动，`hy_low.py <名> 15000 [--dry]` 做低模拓扑（输入是高模页里打勾选中的资产，点左侧"低模拓扑"带过去；新开的低模页点卡片、往隐藏上传框塞文件都不认；`--dry` 只设好不提交，截图核对后再真跑）。页面坐标是 CSS 像素，截图是设备像素（DPR 1.25，÷1.25）。页面没有"今日剩余生成次数"（没登录）就停下报总控。不注册、不登录、不付费、不点同意。
 - 参考图：`work/units/hunyuan/concept_sf.py <名>`（Codex 调 GPT 出 2×2 四视图，`concept_gpt.views` 切成 front / left / right / back），每个地标出 a / b 两版挑优；风格提示要中等明度、不要纯白（游戏阳光下会发白）。
 
 **清单（按优先级）**：
 | # | 东西 | 用在哪 | 现状 |
 |---|---|---|---|
 | 1 | 科伊特塔（电报山顶白色凹槽圆柱塔 + 低矮门楼） | A1 | **11-29 进游戏了**（`CNCoitTower`，9000 面，见下一步 1）。高模 `work/units/coit/hunyuan/coit_hy1.glb`（99 万面）+ 混元低模拓扑 `coit_low1.glb`（16766 面） |
-| 2 | 艺术宫（湖边圆顶 + 两翼弧形柱廊） | A1 | 四视图 a、b 都已出（`work/units/palace_a|palace_b/gpt/v1.png`）：b 的绿圆顶醒目但两翼柱廊偏短；a（11-29 审）**不能直接送多视图**：四格是正视、侧视、又一张正视、3/4 鸟瞰，正视里两翼是直的、鸟瞰里是弧形，切开会把错图塞进右 / 背槽；右下那张 3/4 鸟瞰本身好（绿圆顶 + 弧形柱廊，和实物一致），可走混元"上传单图"（`hy_job.py` 还只会多视图，要加单图分支），或重出一致的四视图 |
+| 2 | 艺术宫（湖边圆顶 + 两翼弧形柱廊） | A1 | **11-29 进游戏了**（`CNFineArts`，9000 面，高 170 = 圆亭 49 米）：a 版右下 3/4 鸟瞰（`palace_a/gpt/v1_views/threequarter.png`，a 的四格不一致不能送多视图）→ 混元单图 1M（8 分钟，`palace/hunyuan/palace_hy1.glb` 99 万面）→ 低模拓扑 15000（20 秒，18451 面，`palace_low1.glb`）→ `tripo_unit.py palace` → `ice_kit.py CNFineArts`（亮度 ×1.14）。草坪和铺地一起删了，圆亭和两段柱廊立在地上 |
 | 3 | 伦巴底街弯道花坛段 | A1 | 建议不建模：弯道是地形，花坛和树篱用原版灌木（`Civilian/*/Shrubbery`）摆，由地图工具做；分镜要特写时再说 |
 | 4 | 保险车、游隼（设计见 `docs/story/units.md`） | A2 | 游隼 11-17 已有混元模型并切好炮塔（`work/units/falcon_hy/split/falcon_hy1_split.glb`，可读性检查通过），只差 `tripo_unit.py` 加 `kind='split'` 条目接进游戏，不用再花次数；保险车待出四视图 |
 | 5 | 布景 | 按分镜 | 原版 Civilian 38 套里没有旧金山；先查原版（纽约、圣莫尼卡、科德角的美式街景件），没有的再建模 |
 
 **下一步（按顺序）**：
-1. 科伊特塔：**11-29 进游戏了，等总控 / 用户看图**。截图 `work/units/coit/review3/03_bench_camera.jpeg`（RTS 视角拉远 1.8：塔、门楼、两侧几丛树，旁边伊凡钟楼和守护者，一眼认得出）、`work/units/coit/review/03_bench_look.jpeg`（近景斜视，看得到凹槽和顶部拱窗）。流程：`tripo_unit.UNITS['coit']` 带 `low=`（混元低模拓扑）：`import_low` 按高模原始包围盒把低模挪回原位（服务把它重新居中了，差约 0.01–0.03），`drop_far` 删掉中心或任一顶点离去草坪后高模超过 1% 高度的面（草坪、远处的树；只看中心会留下一块烘焙成黑色的长三角），16766 → 15031 → 塌缩到 9000（干净网格塌得动）→ 烘焙 → `ice_kit.py CNCoitTower`（颜色 ×[1.62 1.82 2.35] 往原版证交所石色靠）。测试关是一次性脚本 `work/units/coit/coit_look.py`（不进仓库）。还可改：①游戏里偏冷白，原版石色偏暖可以少拉蓝；②贴着楼的几丛树还在（高模里树和楼焊在一起，`strip_ground` 删不掉），游戏距离看是灌木，可接受；③顶部圆盖的烘焙有扇形明暗块。
-   **镜头**：`PITCH_CAMERA(0.3, 0.5, 0, 0)` 在 6 秒执行后画面没变（前后两张一模一样），参数或用法不对，真正的低角度截图没拍成；`ZOOM_CAMERA` 在开场脚本里有效；岛图上 `MOVE_CAMERA_TO` 后楼会落在画面底边，用 `bench_camera(x, y)` 对准世界坐标才居中。**坑**：worktree 里 `CNV_SDK` 必须写成反斜杠路径（`C:\Users\…\sdk\RA3ModSDK3`），正斜杠会让编译器把产物写到 `BuiltMods/mod.*` 而不是 `BuiltMods/mods/<名>/data/`，拼装报找不到 `mod.manifest`；`CNV_SDK=work/extsdk` 也不对（那是逆向用的 SDK，11-29 我误编过一次，在它的 `BuiltMods/` 根下留了 `mod/`、`mod.*` 几个产物，没删）。
+0. **11-29 晚：两座地标一起等总控看图** `work/units/palace/review/04_bench_look.jpeg`（一次性测试关 `work/units/hunyuan/sf_look.py` → `CampSFLook`：科伊特塔、艺术宫、伊凡钟楼、守护者一排，RTS 默认镜头拉远 1.8）。这轮修的：①科伊特塔颜色改成只对齐亮度（石材地标 `STONE` 按亮的那 10% 对齐原版证交所，一个系数 ×1.33，保留烘焙自己的暖色；原来按通道 ×[1.62 1.82 2.35] 往蓝拉、发冷白）；②塔顶扇形明暗块 = 混元低模拓扑自带的洞（平顶的三角扇缺三块，透出塔内），`import_low` 先补 ≤16 条边的洞（科伊特 43 个、艺术宫 14 个）；③`strip_ground` 只删下半截的绿色面（艺术宫的铜绿圆顶被当草删了，烘焙成一团花）。低角度截图等 A 线查 `PITCH_CAMERA` 的结论。**今天混元次数剩 1**。另：11-29 晚编 `CampSFLook` 时别的线的游戏在跑，构建往 Mods 新写了 `CampSFLook`——违反了"游戏运行时不往 Mods 写"，下次先查进程再编。worktree 没有 `work` 联接时 `bench_client.py` 要在主仓库目录跑（worktree 里 bench_start 找不到启动目录）。
+1. 科伊特塔：截图 `work/units/coit/review3/03_bench_camera.jpeg`（RTS 视角拉远 1.8：塔、门楼、两侧几丛树，旁边伊凡钟楼和守护者，一眼认得出）、`work/units/coit/review/03_bench_look.jpeg`（近景斜视，看得到凹槽和顶部拱窗）。流程：`tripo_unit.UNITS['coit']` 带 `low=`（混元低模拓扑）：`import_low` 按高模原始包围盒把低模挪回原位（服务把它重新居中了，差约 0.01–0.03），`drop_far` 删掉中心或任一顶点离去草坪后高模超过 1% 高度的面（草坪、远处的树；只看中心会留下一块烘焙成黑色的长三角），16766 → 15031 → 塌缩到 9000（干净网格塌得动）→ 烘焙 → `ice_kit.py CNCoitTower`。测试关是一次性脚本 `work/units/coit/coit_look.py`（不进仓库）。贴着楼的几丛树还在（高模里树和楼焊在一起，`strip_ground` 删不掉），游戏距离看是灌木，可接受。
+   **镜头**：`PITCH_CAMERA(0.3, 0.5, 0, 0)` 在 6 秒执行后画面没变（前后两张一模一样），参数或用法不对，真正的低角度截图没拍成；`ZOOM_CAMERA` 在开场脚本里有效；岛图上 `MOVE_CAMERA_TO` 后楼会落在画面底边，用 `bench_camera(x, y)` 对准世界坐标才居中。**坑**：worktree 里 `CNV_SDK` 必须写成反斜杠路径（`C:\Users\…\sdk\RA3ModSDK3`），正斜杠会让编译器把产物写到 `BuiltMods/mod.*` 而不是 `BuiltMods/mods/<名>/data/`，拼装报找不到 `mod.manifest`；`CNV_SDK=work/extsdk` 也不对（那是逆向用的 SDK，11-29 误编过一次，留在它 `BuiltMods/` 根下的 `mod/`、`mod.*` 已逐个删掉）。
    以下是 11-29 卡住时的记录。已有：`strip=True` 先删草坪板、绿色面和小碎块 `strip_ground`；`height=215` 按高度缩放；预算 9000、贴图 1024；`ice_kit.prop` 按 `STONE` 把烘焙色往原版 `NY_NYStockExchange` 浅石色靠。比例依据：原版地标网格约 3.5 单位/米（伊凡钟楼 `KR_IVANGBELLTOWER.NEWSKIN` 高 274 / 81 米、7207 面；自由女神像顶 352 / 93 米、6072 面；XML 里的碰撞盒高度小得多，别拿它当尺寸）→ 科伊特塔 64 米 ≈ 215。产物 `work/units/coit/game/`（预览 `preview.png`、`preview_top.png`）。
    **问题**：混元网格塌缩减面卡住，楼被压成一团、塔和门楼间拉出斜片。假设表：
    | 假设 | 区分它的运行 | 结果 |
@@ -35,8 +36,7 @@
    | 混元自己的低模拓扑能绕开塌缩 | 网页低模拓扑 15000 三角面（扣 1 次）→ 用它烘焙 | **成了**：16766 面、布线干净，去草坪后塌到 9000 不成团，烘焙不发白（见上） |
    以后的地标照这条走：高模 → 网页低模拓扑（约 1 分钟，1 次）→ `UNITS` 里加 `low=`。没有 ra3bench MCP 时用 `bench_client.py` 跑 `bench_start / bench_camera / bench_look`，设 `RA3_BENCH_SPEED=1`。
    环境：这个工作区（`.claude/worktrees/units-models-b50716`）没有 `work` 联接，跑脚本要设 `CNV_WORK=<主仓库>/work`、`CNV_SDK`；在这里跑 `tests/guards/test_architecture.py` 有 9 条因找不到配音仓库失败，跟本线改动无关。
-2. 艺术宫：审 a / b，挑一版送混元（`hy_job.py palace <views> 1M`），同样进游戏。
-3. 游隼接进游戏（不花次数）；保险车出四视图。
+2. 游隼接进游戏（不花次数）；保险车出四视图。
 
 分支 `claude/units-models-b50716`，做完一件报总控，由总控验收后合进 main。工具代码在 `experimental/units/`，大文件在 `work/units/`、`work/reference/`（不进 git）。
 
