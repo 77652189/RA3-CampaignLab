@@ -143,16 +143,34 @@ def _music_dyn_mission(**options):
         return pack.make(b.m, pack.tracer_tracks(b.m, ours, extract.retail_streams(b.kept)))
 
 
-    def mission(name='CampMusDyn', spy=False, tracer=False, cue_at=None):
+    # hush (mod line, docs/story/changming.md step 3: silence at the lightning): the fight's sound held off HUSH s from
+    # HUSH_AT, then back; 'bg' SUSPEND_BACKGROUND_SOUNDS alone, 'all' retail s04's sub-mission split (EVA off, music
+    # faded out, background suspended) with the ambient paused too
+    HUSH_AT, HUSH = (15.0, 30.0), 5.0          # twice, to know it in a recording whose mission start is not sure
+    HUSHES = {'bg': ([('SUSPEND_BACKGROUND_SOUNDS',)], [('RESUME_BACKGROUND_SOUNDS',)]),
+              'all': ([('EVA_SET_ENABLED_DISABLED', 0), ('PATH_MUSIC_FADE_OUT_MUSIC', 0.1), ('SUSPEND_BACKGROUND_SOUNDS',),
+                       ('SOUND_AMBIENT_PAUSE',)],
+                      [('RESUME_BACKGROUND_SOUNDS',), ('SOUND_AMBIENT_RESUME',), ('PATH_MUSIC_FADE_IN_MUSIC', 0.1),
+                       ('EVA_SET_ENABLED_DISABLED', 1)])}
+
+    def mission(name='CampMusDyn', spy=False, tracer=False, cue_at=None, hush=None):
         """cue_at: a4's escort cue played then, before the fight (engine line: does a cue suspend the dynamic system?
-        the program says it does, until it is turned on again)."""
+        the program says it does, until it is turned on again). hush: a key of HUSHES."""
         start, cue = a4.EVENTS['start'][0], a4.EVENTS['escort'][0]
         m = Mission(name=name, map=island, facts={'enemy at': ENEMY_AT, 'help at': HELP_AT},
-                    music=pack.Later(_spy_pack if spy else _tracer_pack if tracer else a4.pack,
-                                     {start} | ({cue} if cue_at is not None else set())))
+                    music=None if hush else pack.Later(_spy_pack if spy else _tracer_pack if tracer else a4.pack,
+                                                       {start} | ({cue} if cue_at is not None else set())))
         if cue_at is not None:
             m.scripts += [Script('CNV Music - Cue timer', [], [('SET_MILLISECOND_TIMER', 'CNV Music Cue', cue_at)]),
                           Script('CNV Music - Cue', [('TIMER_EXPIRED', 'CNV Music Cue')], [('PATH_MUSIC_PLAY_EVENT', cue)])]
+        if hush is not None:
+            off, on = HUSHES[hush]
+            for k, at in enumerate(HUSH_AT, 1):
+                m.facts.update({f'hush {k}': at, 'hush': HUSH})
+                m.scripts += [Script(f'CNV Hush {k} - Timers', [], [('SET_MILLISECOND_TIMER', f'CNV Hush {k}', at),
+                                                                    ('SET_MILLISECOND_TIMER', f'CNV Hush {k} End', at + HUSH)]),
+                              Script(f'CNV Hush {k}', [('TIMER_EXPIRED', f'CNV Hush {k}')], off),
+                              Script(f'CNV Hush {k} End', [('TIMER_EXPIRED', f'CNV Hush {k} End')], on)]
         m.waypoint('fight', 'CNV Music Fight', 'west field')
         m.waypoint('help', 'CNV Music Help', 'west shore')
         k = 0
@@ -172,7 +190,7 @@ def _music_dyn_mission(**options):
             for j in range(n):
                 help_.append((f'UNIT - CNV Music Help {j + 1}', tmpl))
         m.scripts += [
-            Script('CNV Music - Start', [], [('PATH_MUSIC_PLAY_EVENT', start),
+            Script('CNV Music - Start', [], [('PATH_MUSIC_PLAY_EVENT', start)] * (not hush) + [
                                              ('PATH_MUSIC_ENABLE_SPECIFIC_DYNAMIC_SYSTEM', a4.DYNAMIC_SYSTEM),
                                              ('SET_MILLISECOND_TIMER', 'CNV Music Enemy', ENEMY_AT),
                                              ('SET_MILLISECOND_TIMER', 'CNV Music Help', HELP_AT)]),
@@ -193,6 +211,8 @@ def music_dyn():
         'musicdynspy': lambda: _music_dyn_mission(name='CampMusDynS', spy=True),
         'musicdyntr': lambda: _music_dyn_mission(name='CampMusDynT', tracer=True),
         'musicdyncue': lambda: _music_dyn_mission(name='CampMusDynC', tracer=True, cue_at=20.0),
+        'hushbg': lambda: _music_dyn_mission(name='CampHushBg', tracer=True, hush='bg'),
+        'hushall': lambda: _music_dyn_mission(name='CampHushAll', tracer=True, hush='all'),
     }
     return dict(MISSION=MISSION)
 
