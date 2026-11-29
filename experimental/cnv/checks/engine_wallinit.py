@@ -5,7 +5,7 @@ identical no-module control do not. Rows encode alive*10 + WALL_SEGMENT.
 The no-module control inherits BaseWallPiece, whose effective modules contain
 no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilter.
 """
-from parts import Script, Test, status
+from parts import Script, Test, kindof, square, status
 
 
 def check(m, spawn=False):
@@ -31,7 +31,7 @@ def check(m, spawn=False):
     return t
 
 
-def construction(m, reselect=False, grid_axis=False):
+def construction(m, reselect=False, grid_axis=False, middle_cells=False):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
@@ -47,7 +47,18 @@ def construction(m, reselect=False, grid_axis=False):
     t.counters.append(('Wall funds', 'Funds'))
     t.scripts.append(Script('Test - read wall funds', [], [
         ('SET_PLAYER_MONEY_TO_COUNTER', p1, 'Wall funds')], once=False))
-    watch = dict(every=.5, sheet=False, lines=3)
+    if middle_cells:
+        counter = 'Wall cells'
+        t.counters.append((counter, 'Cells'))
+        t.scripts.append(Script('Test - reset wall cells', [], [('SET_COUNTER', counter, 0)], once=False))
+        # Ground centers of the two E336 preview cells, using the fixed camera.
+        for bit, dx, dy in ((1, 29, 18), (2, 51, 35)):
+            area = f'Wall middle {bit}'
+            t.areas[area] = square(x + dx, y + dy, 12)
+            t.scripts.append(Script('Test - count ' + area, [
+                ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', p1, 3, 1, kindof('WALL_PIECE'), area)],
+                [('INCREMENT_COUNTER', bit, counter)], once=False))
+    watch = dict(every=.5, sheet=False, lines=len(t.counters))
     button = ('bench_click', dict(x=1137, y=323, world=False))
     t.bench = [('bench_start', dict(hold=False)),
                ('bench_watch', dict(watch, seconds=2)),
@@ -69,6 +80,11 @@ def construction(m, reselect=False, grid_axis=False):
     return t
 
 
+def connection_cells(m):
+    return construction(m, grid_axis=True, middle_cells=True)
+
+
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
-                          'd': lambda m: construction(m, grid_axis=True)}}
+                          'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells},
+          'wallbuildoff': {'e': connection_cells}}

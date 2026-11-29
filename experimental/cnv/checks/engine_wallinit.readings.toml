@@ -28,3 +28,19 @@ bench = "E336 CampWallOnD_mcp_1128_175425: before confirming, f920 has a two-cel
 proves = "The grid-aligned preview persists after releasing the drag. Clicking its endpoint builds the second hub and a visible connection for 30 total. The middle counter counts the AlliedWallSegmentPiece template and stays zero even when the connection is visible."
 expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds']) == (2, 0, 9960)"
 mismatch = "The simulator does not replay paid wall placement (0 / 0 / 10000); the live connection is visible even though its template count is zero. See work/re/e336_wallgrid.md."
+
+[[reading]]
+id = "a_paid_wall_connection_registers_a_wall_piece_in_the_nearer_middle_area"
+scene = {build = "wallbuildon", check = "e", until = 84}
+bench = "E337 CampWallOnE_mcp_1128_180615: hubs / segment templates / funds / cell mask 1 / 0 / 9990 / 0 at s37.73–63.6, then 2 / 0 / 9960 / 1 at s71.8–84.2 (logical seconds)."
+proves = "When the confirmed placement builds a visible connection, the nearer middle area's WALL_PIECE condition becomes true. The farther area and the global AlliedWallSegmentPiece count stay zero."
+expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 0, 9960, 1)"
+mismatch = "The simulator does not replay the player's wall placements, leaving all occupancy counts zero and funds at 10000. See work/re/e337_wallcompare.md."
+
+[[reading]]
+id = "removing_the_wall_hub_module_preserves_placement_but_prevents_the_connection"
+scene = {build = "wallbuildoff", check = "e", until = 81}
+bench = "E337 CampWallOffE_mcp_1128_181124: hubs / segment templates / funds / cell mask 1 / 0 / 9990 / 0 at s35.47–61.0, then 2 / 0 / 9980 / 0 at s69.6–81.8 (logical seconds). Final image 0048 shows two separate hubs."
+proves = "Removing WallBuilderBehavior from AlliedWallPiece keeps both placements at the same endpoints. The second costs 10, and neither middle area registers a wall piece. The matching retail placement costs 30 and builds a visible connection."
+expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 0, 9980, 0)"
+mismatch = "The simulator does not replay the player's wall placements, leaving all occupancy counts zero and funds at 10000. See work/re/e337_wallcompare.md."

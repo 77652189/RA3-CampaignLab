@@ -37,7 +37,7 @@ def mission():
     return m
 
 
-def construction():
+def construction(enabled=True):
     from checks.engine_modulebatch import native
 
     yard = native('AlliedConstructionYard', 'Structures', 'CNVWallYard')
@@ -47,11 +47,19 @@ def construction():
                                '<LogicCommandSet id="CNVWallMenu"><Cmd>Command_ConstructAlliedWall</Cmd>'
                                '</LogicCommandSet></AssetDeclaration>')
     yard.link.append('LogicCommandSet:CNVWallMenu')
-    m = Mission(name='CampWallOn', map=probe_range, units=[yard])
+    m = Mission(name='CampWallOn' if enabled else 'CampWallOff', map=probe_range, units=[yard])
     m.put(yard.id, 'legs start', 0, -200, role='yard')
     m.spawns.update(('AlliedWallPiece', 'AlliedWallSegmentPiece'))
+    if not enabled:
+        hub = native('AlliedWallPiece', 'Structures', 'AlliedWallPiece')
+        hub.xml, count = re.subn(r'<WallBuilderBehavior\b.*?</WallBuilderBehavior>', '', hub.xml, flags=re.S)
+        assert count == 1
+        link = 'GameObject:AlliedWallPiece'
+        m.assets.append(('CNVWallOff.xml', hub.xml, link))
+        m.replaces.append(link)
     m.ext = True
     return m
 
 
-MISSION = {'engine_wallinit': mission, 'wallbuildon': construction}
+MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
+           'wallbuildoff': lambda: construction(enabled=False)}
