@@ -1,0 +1,24 @@
+[[reading]]
+id = "the_beacon_without_bombardment_spawns_no_aircraft_and_deals_no_damage"
+scene = {build = "engine_bombardarea", check = "a", until = 25}
+bench = "E355 CampBalloonA_mcp_1129_070517: module-off lane stayed at 0 aircraft and 100% HP from logic s3.0 through s26.0."
+proves = "The level-one balloon beacon without BombardAreaUpdate does not produce aircraft or damage the centre target in this setup."
+expect = "win(3, 24, 'off balloons') == [0] * 22 and win(3, 24, 'off target HP') == [100] * 22"
+
+[[reading]]
+id = "the_stock_beacon_builds_up_to_six_aircraft"
+scene = {build = "engine_bombardarea", check = "a", until = 25}
+item = "物体模块 Behaviors/BombardAreaUpdate"
+bench = "E355 CampBalloonA_mcp_1129_070517: first sampled aircraft at s4.27, six at s11.93–15.53, zero again at s23.60–26.00."
+proves = "With the retail module, the stock beacon produces a wave of six simultaneously observable aircraft, then the area empties."
+expect = "win(12, 15, 'stock balloons') == [6] * 4 and win(24, 24, 'stock balloons') == [0]"
+mismatch = "The replay does not spawn the beacon's balloon wave. The BombardAreaUpdate schedule and the weapon's falling OCL aircraft are a gap; see work/re/e355_bombardarea.md."
+
+[[reading]]
+id = "the_stock_beacon_damages_the_centre_target_after_the_wave"
+scene = {build = "engine_bombardarea", check = "a", until = 25}
+item = "物体模块 Behaviors/BombardAreaUpdate"
+bench = "E355 CampBalloonA_mcp_1129_070517: the centre target stayed at 100% through s15.53, was at 58% at s15.93–16.27, then 34% at s16.73–26.00."
+proves = "Damage begins after the wave has been above the target; the target's health then settles at 34%."
+expect = "win(12, 15, 'stock target HP') == [100] * 4 and win(17, 24, 'stock target HP') == [34] * 8"
+mismatch = "The replay does not reproduce the damage from the falling balloons. Their spread, flight and arrival effects are a gap; see work/re/e355_bombardarea.md."
