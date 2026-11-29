@@ -1864,8 +1864,63 @@ def aiskirm_bench():
     )
 
 
+    def harvest(name, manager, hold=True):
+        """aiskhv1 / aiskhv0 (check hv): retail HarvesterController swapped for a copy whose micro is
+        HarvesterMicroManager flattened (the type does not inherit) with RetreatMinDistanceFromBase 0 and
+        IsHarvesterManager `manager`; 60 s after the wake four Peacekeepers of the player's (HOLD_FIRE) appear 180
+        south of the east ore."""
+        from parts import Script
+        m, pid, mm = mission(name), 'CNVHarv', 'CNVHarvMicro'
+        flags = ' '.join(f'{k}="{v}"' for k, v in (
+            ('UpdateTime', '0.5s'), ('MaxTeamIdleTime', '15s'), ('MaxTeamIdleDistanceChange', '50.0'),
+            ('MaxUnitIdleTime', '10s'), ('MaxUnitIdleDistanceChange', '20.0'), ('EnemySearchDistanceVisionMultiplier', '1.25'),
+            ('MinTimeToKeepTempVisionRangeBonus', '10s'), ('SiegeWeaponBuffer', '1.5'), ('DodgeThreatsReactionTimeMin', '0.5s'),
+            ('DodgeThreatsReactionTimeMax', '0.5s'), ('GatherTempVisionRangeBonus', '1.5'), ('RetreatTempVisionRangeBonus', '1.5'),
+            ('MaxSecondaryDamageFraction', '1.3'), ('EngageHostileTargets', 'true'), ('EngagePassiveTargets', 'true'),
+            ('EngageTacticalTarget', 'true'), ('RetreatPowerAdvantage', '0.2'), ('RetreatMinDistanceFromBase', '0.0'),
+            ('RetreatMinDistanceToFallback', '500.0'), ('AlphaStrikeTargetHealthPct', '0.5'), ('AlphaStrikeTargetTimeToKill', '4.0'),
+            ('Crush', 'true'), ('EnterGarrisons', 'true'), ('EnterGarrisonableStructureDistance', '150'),
+            ('EnterBaseDefensesWhenIdle', 'false'), ('PullbackInjured', 'true'), ('PullbackInjuredHealthPct', '0.35'),
+            ('ReverseMove', 'true'), ('DodgeThreats', 'true'), ('UseSpecialPowers', 'true'),
+            ('IsHarvesterManager', 'true' if manager else 'false')))
+        m.assets.append((f'{pid}.xml', '\n'.join([
+            '<?xml version="1.0" encoding="utf-8"?>',
+            '<AssetDeclaration xmlns="uri:ea.com:eala:asset" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
+            ' xmlns:xai="uri:ea.com:eala:asset:instance">',
+            '  <Tags></Tags>', '  <Includes>',
+            '    <Include type="instance" source="DATA:SkirmishAI/Personalities/AlliedBalanced.xml" />', '  </Includes>',
+            f'  <AIMicroManagerData id="{mm}" {flags}>',
+            '    <RetreatBaseCriteria PreferredNotBaseTypes="CAPTURED" SortOrder="PREFER_CLOSEST"/>',
+            '    <IgnoreTargets Rule="ANY" Include="TIME_BOMB"/>', '  </AIMicroManagerData>',
+            '  <AIStrategicStateDefinition id="CNVHarvCtl" MaxRunningCopies="1">',
+            '    <Heuristic><ConstantHeuristic/></Heuristic>', '    <Tactic id="Null" Tactic="NullTactic" Targetless="true">',
+            '      <TeamTemplate MinUnits="1" RegisteredObjectSet="HARVESTERS" IncludeKindOf="HARVESTER" ExcludeKindOf=""'
+            ' AlwaysRecruit="true" Priority="LOW" ReleaseType="RELEASE_TO_PRIORITY" SortByDistance="false"'
+            f' MicroManager="{mm}"/>', '    </Tactic>', '  </AIStrategicStateDefinition>',
+            f'  <AIPersonalityDefinition id="{pid}" PersonalityType="{pid}" inheritFrom="1AlliedBalanced">',
+            '    <StrategicState id="HarvesterController" xai:joinAction="Remove"/>',
+            '    <StrategicState id="CNVHarvCtl" State="CNVHarvCtl"/>', '  </AIPersonalityDefinition>',
+            '</AssetDeclaration>', '']), f'AIPersonalityDefinition:{pid}'))
+        m.sides['s1']['aiPersonality'] = f'AIPersonalityDefinition:{pid}'
+        m.facts['harvester manager'], m.facts['raid at'] = int(manager), m.facts['wake at'] + 60.0
+        raid, pk = [f'UNIT - CNV AI HvRaid {k}' for k in range(4)], 'AlliedAntiInfantryInfantry'
+        for k in range(4):              # the east ore (4300, 2860) less 180 in y, 40 apart; the site east base (3850, 3400)
+            m.waypoint(f'hv raid {k}', f'CNV AI HvRaid {k}', 'east base', 390.0 + 40.0 * k, -720.0)
+        m.spawns.add(pk)
+        m.scripts += [Script('CNV AI - HvRaid timer', [('TIMER_EXPIRED', 'CNV AI Wake')],
+                             [('SET_MILLISECOND_TIMER', 'CNV AI HvRaid', 60.0)]),
+                      Script('CNV AI - HvRaid', [('TIMER_EXPIRED', 'CNV AI HvRaid')],
+                             [('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', n, pk, m.team('p1'), m.mark(f'hv raid {k}'))
+                              for k, n in enumerate(raid)] + [('UNIT_SET_STANCE', n, 3) for n in raid if hold])]   # 3 HOLD_FIRE
+        return m
+
+
     MISSION = {
         'aiskirm': mission, 'aiskirmc': lambda: mission(observe=True),
+        # IsHarvesterManager true / false on a copy of the retail harvester team (check hv)
+        'aiskhv1': lambda: harvest('CampAISkHv1', True),
+        'aiskhv0': lambda: harvest('CampAISkHv0', False),
+        'aiskhv0f': lambda: harvest('CampAISkHv0F', False, hold=False),     # the raiders fire
         'aiskxn': lambda: mission('CampAISkXN', carrier='name'),   # D 105: the carrier's rename alone
         'aiskxo': lambda: mission('CampAISkXO', carrier='ext'),    # D 105: ra3ext loaded, stock yard, no host
         'aiskirmlow': lambda: mission('CampAISkLow', money=15000),

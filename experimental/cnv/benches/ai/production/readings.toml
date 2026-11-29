@@ -2178,3 +2178,18 @@ bench = "B 11-28 (CampAISkMTE1): as aiskmte with BuildTechEfficiencyThreshold 1.
 proves = "model player.tech_score: threshold 1.01 does not pass (EFFICIENCY 1.01), the power advantage 1000 holds it"
 expect = "rows[-1]['科技楼'] == 0"
 mismatch = "the simulator's yard does not ask the power advantage (how the engine counts it is not read): it builds at 科技帧 ~5858 as on aiskmt40; bench none to 12149 (aiskmtp the same)"
+
+[[reading]]
+bench_id = "engine_aiskirm"
+id = "a_harvester_team_without_the_harvester_flag_still_does_not_run_home"
+scene = {build = "aiskhv0", check = "hv", until = 160}
+bench = """\
+B 11-28 (CampAISkHv0Hv_mcp_1128_160536; the harvester team's copy with IsHarvesterManager false, \
+RetreatMinDistanceFromBase 0): four of the player's Peacekeepers (HOLD_FIRE) stand by the east ore s68-s100, \
+the AI's miners never come inside 400 of the east base. aiskhv1 (true) reads the same; aiskhv0f (the raiders fire, \
+one miner killed s94) no miner home either"""
+proves = "simai tactics: the harvester team's retreat with IsHarvesterManager false (work/re/b1128_harvester.md)"
+expect = "max(r['矿车在家'] for r in rows) == 0"
+mismatch = """\
+simai: state 1 (retreat) -- one miner home s79-s101. Whether the bench's copy holds the miners at all (team log) \
+is not read yet; the table of guesses is in work/re/b1128_harvester.md"""

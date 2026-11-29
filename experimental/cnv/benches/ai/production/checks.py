@@ -2143,6 +2143,25 @@ def engine_aiskirm():
         t.expect += [('维和总数' if pk else '标枪总数', w + 140.0, 'ever>=', 4, w + 150.0)]
         t.bench = [('bench_watch', dict(seconds=w + 154.0, every=1, sheet=False, lines=len(t.counters)))]
         return t
+    def hv(m):
+        """aiskhv1 / aiskhv0 (scenes.py harvest): s1's miners from the wake to 90 s after the raid -- 矿车近矿 inside
+        200 of the east ore's working ground (the AI's refinery side of the node), 矿车在家 inside 400 of the east base."""
+        t = Test()
+        s1 = m.player('s1')
+        t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
+        t.areas['CNV AI HvOre'] = square(4370.0, 2990.0, 200.0)
+        t.areas['CNV AI HvHome'] = square(*m.site('east base')[:2], 400.0)
+        m.spawns.add('AlliedMiner')
+        counted('CNV_AK_HvAll', '矿车', t, template='AlliedMiner', player=s1)
+        counted('CNV_AK_HvOre', '矿车近矿', t, template='AlliedMiner', player=s1, area='CNV AI HvOre')
+        counted('CNV_AK_HvHome', '矿车在家', t, template='AlliedMiner', player=s1, area='CNV AI HvHome')
+        t.areas['CNV AI HvRaid'] = square(4370.0, 2900.0, 400.0)
+        counted('CNV_AK_HvRaid', '矿旁维和', t, template='AlliedAntiInfantryInfantry', player=m.player('p1'),
+                area='CNV AI HvRaid')
+        r = m.facts['raid at']
+        t.expect += [('矿车', r, 'ever>=', 1, r + 90.0)]
+        t.bench = [('bench_watch', dict(seconds=r + 90.0, every=1, sheet=False, lines=len(t.counters)))]
+        return t
     # RESULTS z (bench 2026-11-11, work/logs/b128_counter.log, work/bench_results/aiskv*__z.json; wake ~s10):
     #   aiskvinf (10 conscripts): 维和 1 s32, 4 s60, 7 s164; **标枪 0 to s169**; 守护者 0; 激流 1 s111 .. 6 s165.
     #   aiskvveh (10 Hammers):    **维和 0 to s185**; 标枪 1 s29, 6 s57, 14 s185; 守护者 0; 激流 1 s112 .. 3 s133.
@@ -2964,6 +2983,9 @@ def engine_aiskirm():
               'aisknr4': {'z': z},
               'aisknr0': {'z': z},
               'aisknrd': {'z': z},
+              'aiskhv1': {'hv': hv},
+              'aiskhv0': {'hv': hv},
+              'aiskhv0f': {'hv': hv},
               'aiskad': {'a': a},
               'aiskfon': {'fm': fm},
               'aiskfof': {'fm': fm},
