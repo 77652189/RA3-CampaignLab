@@ -161,7 +161,7 @@ def _music_dyn_mission(**options):
 
     def mission(name='CampMusDyn', spy=False, tracer=False, cue_at=None, hush=None):
         """cue_at: a4's escort cue played then, before the fight (engine line: does a cue suspend the dynamic system?
-        the program says it does, until it is turned on again). hush: a key of HUSHES, or 'ev' (all, the music's event played again on the way back), or 'dis' (ev with FIGHT_SOUNDS off by type)."""
+        the program says it does, until it is turned on again). hush: a key of HUSHES, or 'ev' (all, the music's event played again on the way back), or 'dis' (ev with FIGHT_SOUNDS off by type), or 'frz' (ev with time frozen)."""
         start, cue = a4.EVENTS['start'][0], a4.EVENTS['escort'][0]
         enemy_at = HUSH_ENEMY_AT if hush else ENEMY_AT
         m = Mission(name=name, map=island, facts={'enemy at': enemy_at, 'help at': HELP_AT},
@@ -171,9 +171,11 @@ def _music_dyn_mission(**options):
             m.scripts += [Script('CNV Music - Cue timer', [], [('SET_MILLISECOND_TIMER', 'CNV Music Cue', cue_at)]),
                           Script('CNV Music - Cue', [('TIMER_EXPIRED', 'CNV Music Cue')], [('PATH_MUSIC_PLAY_EVENT', cue)])]
         if hush is not None:
-            off, on = HUSHES['all' if hush in ('ev', 'dis') else hush]
-            if hush in ('ev', 'dis'):  # A447: the fade-in alone did not bring the music back; play its event again
+            off, on = HUSHES['all' if hush in ('ev', 'dis', 'frz') else hush]
+            if hush in ('ev', 'dis', 'frz'):  # A447: the fade-in alone did not bring the music back; play its event again
                 on = on + [('PATH_MUSIC_PLAY_EVENT', start), ('PATH_MUSIC_ENABLE_SPECIFIC_DYNAMIC_SYSTEM', a4.DYNAMIC_SYSTEM)]
+            if hush == 'frz':  # A450: the whole field stopped (retail j09 freezes time for a radar film)
+                off, on = off + [('FREEZE_TIME',)], [('UNFREEZE_TIME',)] + on
             if hush == 'dis':  # A449: the fight's own sounds (three FireSounds, the tsunami shell's impact) off by type
                 off = off + [('SOUND_DISABLE_TYPE', s) for s in FIGHT_SOUNDS]
                 on = on + [('SOUND_ENABLE_TYPE', s) for s in FIGHT_SOUNDS]
@@ -232,6 +234,7 @@ def music_dyn():
         'hushall': lambda: _music_dyn_mission(name='CampHushAll', tracer=True, hush='all'),
         'hushev': lambda: _music_dyn_mission(name='CampHushEv', tracer=True, hush='ev'),
         'hushdis': lambda: _music_dyn_mission(name='CampHushDis', tracer=True, hush='dis'),
+        'hushfrz': lambda: _music_dyn_mission(name='CampHushFrz', tracer=True, hush='frz'),
     }
 
     def hush_test(m):
@@ -245,7 +248,7 @@ def music_dyn():
         t.expect = [('静音脚本', 0, 'ever==', 4)]
         return t
 
-    return dict(MISSION=MISSION, CHECKS={k: {'a': hush_test} for k in ('hushbg', 'hushall', 'hushev', 'hushdis')})
+    return dict(MISSION=MISSION, CHECKS={k: {'a': hush_test} for k in ('hushbg', 'hushall', 'hushev', 'hushdis', 'hushfrz')})
 
 
 class TonePack:
@@ -298,11 +301,11 @@ def hum():
     from maps import probe_range
     from parts import Mission, Script, Test, Unit
 
-    GATE, UPGRADE, FLAG, N = 15.0, 'Upgrade_AlliedHighTechnology', 'USER_5', 4
+    GATE, UPGRADE, FLAG, N, START = 15.0, 'Upgrade_AlliedHighTechnology', 'USER_5', 4, 'Upgrade_AlliedAirPower'
     TONES = {'CNV_Hum_A': (2000, 0.8, 'CNV_HumVoiceA'), 'CNV_Hum_B': (3000, 0.8, 'CNV_HumVoiceB')}
     IDENT = 'CNVHumWarrior'
 
-    def unit(retail):
+    def unit(retail, two=False):
         xml = (Path(labpaths.SDK3) / 'SageXML/Japan/Units/JapanAntiInfantryInfantry.xml').read_text(encoding='utf-8-sig')
         xml = xml.replace('id="JapanAntiInfantryInfantry"', f'id="{IDENT}"', 1)
         for key, value in re.findall(r'<Define\s+name="([^"]+)"\s+value="([^"]+)"\s*/>', xml):
@@ -312,17 +315,19 @@ def hum():
             xml, n = re.subn(rf'<AudioEntry Sound="[^"]+" AudioType="{kind}" />',
                              f'<AudioEntry Sound="CNV_HumVoiceA" AudioType="{kind}" />', xml)
             assert n == 1, kind
-        entries = ''.join(f'<AudioEntry Sound="CNV_HumVoiceB" AudioType="{k}" />' for k in ('voiceSelect', 'voiceMove'))
-        xml, n = re.subn(r'(<ModelConditionSoundSelectorClientBehavior id="BonzaiChargeVoice">)',
-                         rf'\1<Override RequiredFlags="{FLAG}"><AudioArrayVoice>{entries}</AudioArrayVoice></Override>', xml)
-        assert n == 1
-        xml, n = re.subn(r'(\s*</Behaviors>)', f'<ModelConditionUpgrade id="ModuleTag_CNVHum" AddConditionFlags="{FLAG}">'
-                         rf'<TriggeredBy>{UPGRADE}</TriggeredBy></ModelConditionUpgrade>\1', xml, count=1)
-        assert n == 1
+        sets = [(FLAG, '', 'CNV_HumVoiceB', UPGRADE)] + [('USER_4', FLAG, 'CNV_HumVoiceA', START)] * two
+        for flag, excluded, sound, upgrade in sets:  # two: both sets in the override layer, the base keeps his own
+            entries = ''.join(f'<AudioEntry Sound="{sound}" AudioType="{k}" />' for k in ('voiceSelect', 'voiceMove'))
+            xml, n = re.subn(r'(<ModelConditionSoundSelectorClientBehavior id="BonzaiChargeVoice">)', rf'\1<Override '
+                             f'RequiredFlags="{flag}" ExcludedFlags="{excluded}"><AudioArrayVoice>{entries}</AudioArrayVoice></Override>', xml)
+            assert n == 1
+            xml, n = re.subn(r'(\s*</Behaviors>)', f'<ModelConditionUpgrade id="ModuleTag_CNVHum{flag}" AddConditionFlags="{flag}">'
+                             rf'<TriggeredBy>{upgrade}</TriggeredBy></ModelConditionUpgrade>\1', xml, count=1)
+            assert n == 1
         return Unit(IDENT, xml)
 
-    def mission(name='CampHum', retail=False):
-        m = Mission(name=name, map=probe_range, units=[unit(retail)], facts={'gate': GATE})
+    def mission(name='CampHum', retail=False, two=False):
+        m = Mission(name=name, map=probe_range, units=[unit(retail or two, two)], facts={'gate': GATE})
         m.voice = TonePack(TONES)
         for j in range(N):
             m.put(IDENT, 'base gun', 30 * (j % 2), 30 * (j // 2), name=f'CNV Hum {j + 1}', role=f'warrior {j + 1}')
@@ -330,6 +335,7 @@ def hum():
         m.scripts += [Script('CNV Hum - Timer', [], [('SET_MILLISECOND_TIMER', 'CNV Hum Gate', GATE)]),
                       Script('CNV Hum - Gate', [('TIMER_EXPIRED', 'CNV Hum Gate')],
                              [('GIVE_PLAYER_UPGRADE', m.player('p1'), UPGRADE), ('SET_COUNTER', 'CNV_Hum_Gate', 1)])]
+        m.scripts += [Script('CNV Hum - Start', [], [('GIVE_PLAYER_UPGRADE', m.player('p1'), START)])] * two
         return m
 
     def orders(x, y):
@@ -348,8 +354,9 @@ def hum():
         t.expect = [('门槛', 0, 'ever==', 1)]
         return t
 
-    return dict(MISSION={'hum': mission, 'humret': lambda: mission('CampHumRet', retail=True)},
-                CHECKS={'hum': {'a': check}, 'humret': {'a': check}})
+    return dict(MISSION={'hum': mission, 'humret': lambda: mission('CampHumRet', retail=True),
+                         'humtwo': lambda: mission('CampHumTwo', two=True)},
+                CHECKS={k: {'a': check} for k in ('hum', 'humret', 'humtwo')})
 
 
 def _music_route_mission(**options):
