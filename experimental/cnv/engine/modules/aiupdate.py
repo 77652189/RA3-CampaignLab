@@ -9,9 +9,10 @@ from engine.kernel import factory, interfaces, module
 class AIOrderState(module.Module, interfaces.AIUpdate):
     RECORDED = ('hold_fire', 'hold_paused', 'stance', 'ai_acquire', 'acquire', 'goal', 'mode', 'ground_fire',
                 'chase', 'home', 'auto_to', 'resume', 'spot', 'engaged', 'follow', 'move_to')
-    STATE = RECORDED + ('ordered', 'drawn')     # in the snapshot, not the frame record
+    STATE = RECORDED + ('ordered', 'drawn', 'forced')     # in the snapshot, not the frame record
     hold_fire, hold_paused, stance, ai_acquire, acquire = False, False, 0, False, frozenset()
     ordered = False     # its goal is an attack order's (not the AI's pursuit alone; an attack-move clears it)
+    forced = False      # that order is a forced one (any relation); unforced, a goal turned neutral is left (target.picks)
     drawn = None        # the attack order a black hole turned it from (engine.orders.order.fight)
     goal, mode, ground_fire = None, 'idle', None    # goal: a point or a thing; mode: 'move' / 'attack' (stops to fight) ...
     # idle_chase: the enemy it went after by itself, where it stood (walks back to), the way's end that rule gave it;
@@ -27,7 +28,7 @@ class AIOrderState(module.Module, interfaces.AIUpdate):
         """Its chase by itself and the attack-move it turned from end (an order of its own since; a teleport)."""
         self.chase = self.resume = self.auto_to = None
 
-    def command(self, order, target=None):
+    def command(self, order, target=None, force=False):
         """An order's own writes (C2; the port resolves unit and target, keeps the walk): 'attack' (`target` its goal,
         attacking), 'goal' (`target` its goal alone: the AI's pursuit, INFERRED e135), 'stop' (no goal), 'idle' (no
         goal, idle), 'ground' (idle, firing at the point `target` till another order); all but 'goal' end a ground fire.
@@ -38,6 +39,7 @@ class AIOrderState(module.Module, interfaces.AIUpdate):
             self.ground_fire = target if order == 'ground' else None
         if order != 'goal' or target is not self.goal:
             self.ordered = order == 'attack'
+        self.forced = force and order == 'attack'
         self.goal = target if order in ('attack', 'goal') else None
         if order not in ('goal', 'stop'):
             self.mode = 'attack' if order == 'attack' else 'idle'

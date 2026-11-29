@@ -52,3 +52,10 @@ scene = {build = "a1", check = "hold", until = 240}
 bench = "CampA1Hold, 2026-11-29 (f6246ee2 + 四面计数): 四面 (楼四个侧面 80 外 45 见方里的维和，位依次 +x/+y/-x/-y) 进楼后静止 1100，三波动员兵 (s51 / s106 / s161) 每波进 250 内 2-3 秒就清零，楼里那人第三波 (s163) 才死，P1血 98 -> 96 -> 94 后不再掉。模拟器 A459 前：被拒的 5 人走到楼心叠在一起 (四面 0005)，离东边 237 处的燃烧瓶兵 232 > 视野 200，不打，楼烧到 0"
 proves = "ContainMax 1 的楼被拒的 5 人不进楼心，绕楼站开 (连和来路相反的一侧也有人)；站在燃烧瓶兵那侧的人在视野 200 内，自己追上去打 (AutoAcquireEnemiesWhenIdle)，楼外有人守着楼就烧不空。站点 INFERRED (garrison._turn_away 按来路均匀分开)。"
 expect = ["any(row['四面'] // 1000 >= 1 and row['四面'] // 100 % 10 >= 1 for row in rows)", "all(row['P1血'] >= 90 for row in rows)"]
+
+[[reading]]
+id = "plant_houses_left_standing_once_they_turn_civilian"
+scene = {build = "a1old", check = "fall", until = 240}
+bench = "a1old:fall, 2026-11-29 (44cba1ba + 本检查，work/bench_results/a1old__fall.json)，看计数秒：一个维和 s19 进 P1、一个 s21 进 P5 (在 1111)；海岸坦克 s43 起打 P5，P5血 100->33 到 s67，s67 楼里那人没了、P5 归平民 (在 1100) 后坦克活着 (敌 1xx) 却不再打，P5血 33 到 s310；P1 楼里那人 s55 被燃烧瓶烧死、P1 归平民，P1血 98，之后 250 秒里 250 内一直有 1-7 个动员兵，P1血 98 不动。两栋都没塌。模拟器改前：坦克和燃烧瓶兵照打归了平民的楼，P5 交还后约 76 秒塌、P1 约 247 秒塌；改后 P5 停 33、P1 停 98 (楼里人没的时刻：P5 交还后约 69 秒、P1 约 81 秒，台上 67 / 55)"
+proves = "不是强制攻击的攻击命令 (脚本 NAMED_ATTACK_NAMED、AI 队伍的攻击)，目标楼空了归平民 (不再是敌人) 就不打了 (engine.orders.target.picks 认 hostile；强制攻击照打，aiupdate.forced)。MJ_Structure_02 本身 1000 血、0 血就塌 (DestroyDie + MJ_Structure_02_Collapse)，所以只有玩家的楼会被打塌：塌之前楼里没人就停手。停手后坦克做什么 INFERRED (留在原地)。"
+expect = ["any(row['在'] == 1111 for row in rows)", "any(row['在'] == 1100 and row['P5血'] < 50 for row in rows)", "all(row['在'] // 100 == 11 and row['P5血'] >= 25 for row in rows)", "rows[-1]['P1血'] >= 90"]

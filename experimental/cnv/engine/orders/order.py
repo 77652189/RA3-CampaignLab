@@ -148,7 +148,7 @@ def order_attack(world, peers, b, target_name, force=False):
         return False
     walk = b.goal is not target or b.mode != 'attack' or not b.aiupdate.ordered   # a goal the AI's pursuit set
     #                                                       alone, after a ground fire or attack-move: not on it (jj #1, kk #2)
-    b.aiupdate.command('attack', target)
+    b.aiupdate.command('attack', target, force)
     if walk:
         b.aiupdate.follow = None
         simlocomotion.go_to(world, b, (target.x, target.y), reach=peers.reach(b, target))

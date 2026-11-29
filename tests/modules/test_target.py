@@ -39,6 +39,19 @@ def test_the_order_first_then_the_nearest_it_may_take():
     assert pick(a, [body(0, 'us')]) is None and target.picks(a, [], set(), np.array([]), np.array([]), Q) is None
 
 
+def test_an_unforced_order_leaves_a_target_turned_neutral():
+    """A461 bench a1old fall: the Hammer left P5 at 33 % once it went civilian; a forced attack takes any relation."""
+    house, foe = body(5, 'civ'), body(15)
+    a = body(0, 'us', goal=house, aiupdate=types.SimpleNamespace(forced=False))
+    q, Q.hostile = Q.hostile, lambda a, t: t.owner == 'them'
+    try:
+        assert pick(a, [house, foe]) is foe
+        a.aiupdate.forced = True
+        assert pick(a, [house, foe]) is house
+    finally:
+        Q.hostile = q
+
+
 def test_structures_and_the_reach_cut():
     hq, gun = body(5, kinds={'STRUCTURE'}), body(5, kinds={'STRUCTURE', 'FS_BASE_DEFENSE'})
     assert pick(body(0, 'us'), [hq, gun]) is gun

@@ -191,6 +191,42 @@ def hold(m):
     return t
 
 
+def fall(m):
+    """A461: do the plant houses fall? One peacekeeper into P1 and one into P5 at the hand-back (P1 holds one), the rest
+    stay home: the plan's coast tank shoots P5 (抢电站 + 10 s), the Molotov men burn P1 empty and on.
+    血 = P1 / P5 health; 在 = 1000 P1 stands, 100 P5 stands, 10 P1 ours, 1 P5 ours; 敌 = conscripts in reach of P1
+    + 100 the coast tank alive."""
+    held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
+    m.scripts = [s for s in m.scripts if not any(a[:2] == ('DISPLAY_COUNTER', held) for a in s.do)]
+    p1, s1 = m.player('p1'), m.player('s1')
+    unit = lambda part: m.role(part).name  # noqa: E731
+    one, five, tank = unit('st_p1'), unit('st_p5'), unit('coast_tank')
+    near = 'A1 Test P1 Reach'
+    t = Test(counters=[('FallHp1', 'P1血'), ('FallHp5', 'P5血'), ('FallUp', '在'), ('FallFoes', '敌')])
+    t.areas[near] = square(*m.site('st_p1'), 250)
+    t.scripts = [
+        Script('Test - fall go', [('FLAG', HAND_BACK, 1)], [
+            ('NAMED_GARRISON_SPECIFIC_BUILDING', unit('peace 1'), one),
+            ('NAMED_GARRISON_SPECIFIC_BUILDING', unit('peace 2'), five)]),
+        Script('Test - fall read', [], [
+            ('SET_COUNTER', 'FallUp', 0), ('SET_COUNTER', 'FallFoes', 0),
+            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', one, 'FallHp1'),
+            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', five, 'FallHp5')], once=False),
+        *[Script(f'Test - fall up {k}', [cond], [('INCREMENT_COUNTER', step, 'FallUp')], once=False)
+          for k, (cond, step) in enumerate(((('NAMED_NOT_DESTROYED', one), 1000), (('NAMED_NOT_DESTROYED', five), 100),
+                                            (('NAMED_OWNED_BY_PLAYER', p1, one), 10),
+                                            (('NAMED_OWNED_BY_PLAYER', p1, five), 1)))],
+        Script('Test - fall tank', [('NAMED_NOT_DESTROYED', tank)], [('INCREMENT_COUNTER', 100, 'FallFoes')],
+               once=False),
+        *[Script(f'Test - fall foes {n}', [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 3, n, CONSCRIPT,
+                                            near)], [('INCREMENT_COUNTER', 1, 'FallFoes')], once=False)
+          for n in range(1, 21)],
+    ]
+    t.expect = [('在', 0, 'ever==', 1111)]
+    t.bench = [('bench_watch', dict(seconds=300, every=2, sheet=False, lines=4))]
+    return t
+
+
 TARGETS = ('gate_test', 'lombard_test')
 GATE_REVEAL = 'p6_gate_reveal'
 MUSTER = (-80 / 3, 0, 80 / 3)
@@ -358,5 +394,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening, 'hold': hold}, 'a1old': {'play': play, 'open': opening, 'hold': hold},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening, 'hold': hold, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}

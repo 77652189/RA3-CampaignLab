@@ -64,6 +64,8 @@ def picks(a, targets, aimable, tx, ty, q):
     idx = np.array(ks)
     d = np.hypot(tx[idx] - a.x, ty[idx] - a.y)
     order, pad, g = np.argsort(d, kind='stable'), max(targets[k].radius for k in ks), a.goal
+    if isinstance(g, type(a)) and not q.hostile(a, g) and not getattr(a.aiupdate, 'forced', False):
+        g = None    # an unforced order's goal turned neutral: left (A461 bench a1old fall: P5 held 33 %, P1 98 %)
     m = a.find(interfaces.WeaponSet) if getattr(a, 'modules', None) else None
     out, fired = [], []
     faces = lambda i, t: m is None or m.faces(i, math.atan2(t.y - a.y, t.x - a.x) - a.angle)  # its turret's arc
