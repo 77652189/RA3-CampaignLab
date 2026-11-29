@@ -6,6 +6,7 @@ import math
 import numpy as np
 
 from engine.kernel import interfaces
+from engine.modules import weaponset
 
 
 def takes_by_itself(a, t, q):
@@ -87,7 +88,8 @@ def picks(a, targets, aimable, tx, ty, q):
             if d[j] - a.radius - pad > reach:               # sorted by centre: nobody nearer after this
                 break
             t = targets[idx[j]]
-            v = next((v for v in lines if q.in_range(a, t, v, d[j]) and takes_by_itself(a, t, q) and 'NON_AUTOACQUIRABLE'
+            v = next((v for v in lines if not weaponset.power_only(v) and q.in_range(a, t, v, d[j])
+                      and takes_by_itself(a, t, q) and 'NON_AUTOACQUIRABLE'
                       not in t.status and q.can_hit(v, t) and q.side_sees(a.owner, t) and not q.shot_blocked(a, t, v)
                       and faces(i, t)), None)
             if v is not None:

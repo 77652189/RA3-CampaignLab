@@ -262,7 +262,17 @@ def read(blocks):
 def armed(weapon):
     """A resolved weapon (simunits._resolve's dict) that can hurt (damage, a second damage, a DOT, a lift or a hook) and
     reach (range > 0): a gun (an attach too: engine_attachterror a; a shell that is the shooter itself too: the burst
-    drone leaps with its nugget deleted, engine_burst a); the target painter is not one."""
+    drone leaps with its nugget deleted, engine_burst a; a power call alone too: the Sudden transport's disguiser,
+    engine_acts_dsg d, A443, see power_only); the target painter (a power call with modifiers) is not one."""
     return bool(weapon and (weapon['dps'] > 0 or weapon.get('sdps', 0) > 0 or weapon.get('dot') or weapon.get('lift')
-                            or weapon.get('grapple') or weapon.get('attach') or weapon.get('self_shell'))
+                            or weapon.get('grapple') or weapon.get('attach') or weapon.get('self_shell')
+                            or power_only(weapon))
                 and weapon['range'] > 0)
+
+
+def power_only(weapon):
+    """A weapon whose payload is a power call alone (no damage, no modifier): fired on an order's target only, never
+    on one taken by itself (orders/target.picks; A443 INFERRED: no bench reads an idle spy, AutoAcquireEnemiesWhenIdle
+    YES, beside a foe, so it keeps the old idle behaviour)."""
+    return bool(weapon.get('special_powers') and not weapon['dps'] > 0 and not any(
+        weapon.get(k) for k in ('hit_modifiers', 'inform', 'unmodeled_effects')))   # Natasha's bomber call: not this

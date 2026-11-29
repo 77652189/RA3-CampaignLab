@@ -70,9 +70,8 @@ expect = "all(r['装'] % 10 == 0 and r['装'] // 10 % 10 == r['装'] // 100 for 
 id = "acts_dsg_the_sudden_transport_disguises_by_its_attack"
 scene = {build = "engine_acts_dsg", check = "d", until = 14}
 bench = "装 110 from s3 (mission 5): the retail JapanLightTransportVehicleDisguiser (a SpecialPowerNugget alone, AttackRange 999999) disguises DA and DC 1-2 s after the 3 s attack order, from 300 off"
-proves = "sim: NAMED_ATTACK_NAMED with the retail Disguiser sets DISGUISED on the transport (UnpackTime 1 s)"
+proves = "sim: NAMED_ATTACK_NAMED with the retail Disguiser sets DISGUISED on the transport (UnpackTime 1 s): a weapon whose only nugget calls a power is a gun (weaponset.armed, A443); its next hit 5 s on (FiringDuration 5.01 s), worn as that player, keeps it (modules/disguise.wear; INFERRED: no second unpack, or no second shot)"
 expect = "all(r['装'] == (110 if t >= 5 else 0) for t, r in zip(times, rows))"
-mismatch = "sim 0 throughout: weaponset.armed takes a weapon with a SpecialPowerNugget alone (no damage) for no gun, so the transport has none and drives onto the boat; bench 110 from mission 5 (C: the spy's and the painter's weapons are power-only too)"
 
 [[reading]]
 id = "acts_eva_the_twinblade_evacuates_where_it_is_whatever_the_waypoint"

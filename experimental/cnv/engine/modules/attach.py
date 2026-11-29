@@ -128,8 +128,11 @@ class AttachData(module.ModuleData):
             return cls(templates.attr(head, 'id'), dict(flags=set(MINE['Flags']), range=templates.num(MINE['Range']),
                                                         include={'VEHICLE', 'STRUCTURE'}, exclude={'AIRCRAFT'},
                                                         child={'ATTACHED'}, parent=set()))
-        if _native(head, inner, DRONE, DRONE_KIDS):     # NO_COLLISIONS never given (engine_attach_nocoll n)
-            return cls(templates.attr(head, 'id'), dict(flags=set(DRONE['Flags']), range=None,
+        if _native(head, inner, DRONE, DRONE_KIDS):     # NO_COLLISIONS never given (engine_attach_nocoll n); only
+            # a drone on its parent links (CloseEnoughRange, centres: the leap lands on it, engine_burst a; a shot from
+            # off it never does, engine_attach_parent a order / removed; A443, INFERRED where between)
+            return cls(templates.attr(head, 'id'), dict(flags=set(DRONE['Flags']),
+                                                        range=templates.num(DRONE['CloseEnoughRange']),
                                                         child={'ATTACHED', 'NON_AUTOACQUIRABLE'},
                                                         parent={'VEHICLE_ATTACHED'}))
         flags = set(templates.attr(head, 'Flags', 'STICK_TO_PARENT TELEPORT USE_GEOMETRY').split())

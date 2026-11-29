@@ -27,18 +27,19 @@ class DisguiseData(module.ModuleData):
 @factory.module('SpecialDisguiseUpdate')
 class Disguise(module.Module, interfaces.Disguise):
     DATA = DisguiseData
-    STATE = ('owner', 'since')
-    owner = since = None
+    STATE = ('worn_as', 'since')        # not 'owner': a snapshot's module fields sit beside the body's (A443, a02)
+    worn_as = since = None
 
     def wear(self, owner):
-        self.owner, self.since = owner, self.world.frame + self.data.frames
+        if self.since is None or owner != self.worn_as:   # a hit while worn as that player keeps it (A443 INFERRED)
+            self.worn_as, self.since = owner, self.world.frame + self.data.frames
 
     def take_off(self):
-        self.owner = self.since = None
+        self.worn_as = self.since = None
 
     def seen_as(self, frame=None):
         frame = self.world.frame if frame is None else frame
-        return self.owner if self.since is not None and frame >= self.since and self.thing.alive else None
+        return self.worn_as if self.since is not None and frame >= self.since and self.thing.alive else None
 
     def shows(self, condition, frame):
         return condition == 'DISGUISED' and self.seen_as(frame) is not None
