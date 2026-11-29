@@ -344,5 +344,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening, 'hold': hold}, 'a1old': {'play': play, 'open': opening},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening, 'hold': hold}, 'a1old': {'play': play, 'open': opening, 'hold': hold},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}
