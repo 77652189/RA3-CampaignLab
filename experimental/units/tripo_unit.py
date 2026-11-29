@@ -27,6 +27,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'campaign')))
 import labpaths  # noqa: E402
 
@@ -50,8 +51,10 @@ UNITS = {
                          budget=dict(PROP=1600), tex=512, model='CNIceSculpt'),
     # A1's Coit Tower (Hunyuan 3D, 11-29), its lawn and trees stripped. Retail landmarks are ~3.5 units a metre
     # (meshes: the Ivan bell tower 274 high for 81 m, the Liberty statue's top 352 for 93 m): Coit's 64 m -> 215.
-    # Budget as retail's (Ivan tower 7207 + 1758 fill, Liberty statue 6072 + 1036)
-    'coit': dict(glb='units/coit/hunyuan/coit_hy1.glb', kind='prop', strip=True, height=215,
+    # Budget as retail's (Ivan tower 7207 + 1758 fill, Liberty statue 6072 + 1036). The collapse of the 990k mesh
+    # stalls in a lump, so the low is Hunyuan's own retopology of it (低模拓扑, 15000 triangles asked, 16766 given)
+    'coit': dict(glb='units/coit/hunyuan/coit_hy1.glb', low='units/coit/hunyuan/coit_low1.glb', kind='prop',
+                 strip=True, height=215,
                  budget=dict(PROP=9000), tex=1024, model='CNCoitTower'),
     # a flying platform (platform_main): one piece with team colour and the bones its XML names; width 400 is a
     # first guess (the deck jump's radius is 150; the final size is the levels line's call)
@@ -288,18 +291,24 @@ def prop_main(unit, cfg, out_dir):
     """A map prop: every part one piece, its larger side on the ground `width`, centred, ground at 0; collapsed to
     its budget, baked (colour, tangent normals), exported as one part PROP with no pivots (ice_kit.prop writes it)."""
     parts = import_parts(os.path.join(WORK, cfg['glb']))
+    raw = bbox(list(parts.values()))
     for o in parts.values() if cfg.get('strip') else ():
         strip_ground(o)
     lo_all, hi_all = bbox(list(parts.values()))
     s = cfg['height'] / (hi_all.z - lo_all.z) if 'height' in cfg else \
         cfg['width'] / max(hi_all.x - lo_all.x, hi_all.y - lo_all.y)
     shift = Vector((-(lo_all.x + hi_all.x) / 2, -(lo_all.y + hi_all.y) / 2, -lo_all.z))
-    for o in parts.values():
+    src = import_low(os.path.join(WORK, cfg['low']), raw, list(parts.values())) if 'low' in cfg else None
+    for o in list(parts.values()) + [src] * bool(src):
         o.data.transform(Matrix.Translation(shift))
         o.data.transform(Matrix.Scale(s, 4))
     hi = join(list(parts.values()), 'HI_PROP')
     cfg['width'] = max(hi.dimensions.x, hi.dimensions.y)
-    lo = low_copy(hi, 'PROP', cfg['budget']['PROP'], 1e-4 * cfg['width'])
+    if src:
+        drop_far(src, hi, 0.01 * hi.dimensions.z)
+    lo = low_copy(src or hi, 'PROP', cfg['budget']['PROP'], 1e-4 * cfg['width'])
+    if src:
+        bpy.data.objects.remove(src)
     uv_atlas([lo])
     images, mat = bake([(hi, lo)], cfg['tex'], out_dir, cfg['model'])
     height = hi.dimensions.z
@@ -308,6 +317,40 @@ def prop_main(unit, cfg, out_dir):
     renders([lo], mat, out_dir, cfg['width'], height=height / 2)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out_dir, unit + '.blend'))
     print('done', out_dir, f'height {height:.1f}')
+
+
+def import_low(path, raw, have):
+    """A low mesh retopologised from this high one by the service (Hunyuan's 低模拓扑), which re-centres it: moved so
+    its box centre in x / y and its bottom match the high's box `raw` before any strip."""
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o not in have]
+    for o in new:
+        o.data.transform(o.matrix_world)
+        o.parent = None
+        o.matrix_world.identity()
+    for o in list(bpy.context.scene.objects):
+        if o.type != 'MESH':
+            bpy.data.objects.remove(o)
+    src = join(new, 'LOW_SRC')
+    a, b = bbox([src])
+    src.data.transform(Matrix.Translation(Vector(((raw[0].x + raw[1].x - a.x - b.x) / 2,
+                                                  (raw[0].y + raw[1].y - a.y - b.y) / 2, raw[0].z - a.z))))
+    return src
+
+
+def drop_far(ob, hi, dist):
+    """Delete ob's faces with the centre or a corner farther than dist from hi: what strip_ground took off the high
+    (lawn, trees) the low still has. Not by the centre alone: a long lawn triangle from the wall out kept its centre
+    near and baked black."""
+    tree = BVHTree.FromObject(hi, bpy.context.evaluated_depsgraph_get())
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    far = [f for f in bm.faces if any(tree.find_nearest(p, dist)[0] is None
+                                      for p in [f.calc_center_median()] + [v.co for v in f.verts])]
+    bmesh.ops.delete(bm, geom=far, context='FACES')
+    bm.to_mesh(ob.data)
+    bm.free()
+    print(f'drop_far: {len(far)} faces off, {len(ob.data.polygons)} kept')
 
 
 def platform_main(unit, cfg, out_dir):
