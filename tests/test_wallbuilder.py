@@ -1,10 +1,21 @@
 """WallBuilder configuration census."""
+import importlib.util
 from pathlib import Path
 
 
+def _load(name):
+    cnv = Path(__file__).resolve().parents[1] / 'experimental' / 'cnv'
+    spec = importlib.util.spec_from_file_location(name, cnv / (name.replace('.', '/') + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def test_wallbuilder_configuration_and_no_module_control():
-    import retailmodules as rm
-    from missions.wallbuilder_bench import wall
+    rm = _load('retailmodules')
+    # Inventory sets up the CNV import paths used by the mission's dependencies.
+    _load('inventory')
+    wall = _load('missions.wallbuilder_bench').wall
 
     state = rm._load()
     carriers = {name for name, _, _ in state['objs'].values()
