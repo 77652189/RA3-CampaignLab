@@ -285,27 +285,40 @@ def collect_file(m):
     return t
 
 
-def pickup_mission(veterancy=False):
-    m = Mission(name='CampVetCrate' if veterancy else 'CampMoneyCrate', map=probe_range, units=[])
+def pickup_mission(name, template):
+    m = Mission(name=name, map=probe_range, units=[])
     m.ext = True
     for lane in ('switch', 'low'):
-        m.put('VeterancyCrate' if veterancy else 'MoneyCrate', lane + ' gun',
+        m.put(template, lane + ' gun',
               side='neutral', role=lane + ' cash', name=lane + ' cash')
         m.put(MAN, lane + ' gun', -130, side='p1', role=lane + ' man', name=lane + ' man')
-    if veterancy:
+    if template == 'VeterancyCrate':
         m.put(MAN, 'switch gun', 0, 40, side='p1', role='near', name='near')
     return m
 
 
-def money_pickup(m):
-    """Retail MoneyProvided=1000. Predict the clicked crate pays p1 once and disappears.
+def money_pickup(m, death_witness=False):
+    """Both retail cash amounts are fixed at 1000 (MoneyProvided, or 100% resource chance with min=max).
+    Predict the clicked crate pays p1 once and disappears.
     A script move across the identical control crate leaves it standing and pays nothing."""
     t = pickup(m)
-    for side, label, counter in (('p1', '玩家资金', 'CashOwn'), ('s2', '对手资金', 'CashOther')):
+    wallets = [('p1', '玩家资金', 'CashOwn')]
+    if not death_witness:
+        wallets.append(('s2', '对手资金', 'CashOther'))
+    for side, label, counter in wallets:
         t.counters.append((counter, label))
         t.scripts.append(Script(f'Test - {counter}', [],
                                 [('SET_PLAYER_MONEY_TO_COUNTER', m.player(side), counter)], once=False))
-    t.expect += [('玩家资金', 0, 'ever==', 1000), ('对手资金', 0, '==', 0)]
+    t.expect.append(('玩家资金', 0, 'ever==', 1000))
+    if death_witness:
+        crate = m.role('switch cash').name
+        x, y = m.site('switch gun')
+        t.areas['Cash box'] = square(x, y, 12)
+        s8.total(t, 'CashDeath', '箱状态', [(1, ('NAMED_INSIDE_AREA', crate, 'Cash box')),
+                                          (2, ('NAMED_DYING', crate))])
+        t.expect += [('箱状态', 0, 'ever==', 3), ('箱状态', 0, 'ever==', 0)]
+    else:
+        t.expect.append(('对手资金', 0, '==', 0))
     pickup_view(m, t)
     return t
 
@@ -375,10 +388,14 @@ def swapped_file(m):
 
 MISSION = {'engine_healcrate': mission, 'engine_healcrate_r': lambda: mission(True), 'engine_healcrate_h': hypotheses,
            'engine_healcrate_v': lambda: hypotheses(True), 'engine_secretfile_e': secret_files_mission,
-           'engine_moneycrate_e': pickup_mission, 'engine_vetcrate_e': lambda: pickup_mission(True),
+           'engine_moneycrate_e': lambda: pickup_mission('CampMoneyCrate', 'MoneyCrate'),
+           'engine_salvagecrate_e': lambda: pickup_mission('CampSalvage', 'SalvageCrate'),
+           'engine_vetcrate_e': lambda: pickup_mission('CampVetCrate', 'VeterancyCrate'),
            'engine_secretfile_s': lambda: secret_files_mission(True)}
 CHECKS = {'engine_healcrate': {'a': check, 'b': passed, 'c': ordered}, 'engine_healcrate_r': {'a': check, 'b': collect, 'c': recalled},
           'engine_healcrate_h': {'a': hyp_check}, 'engine_healcrate_v': {'a': hyp_check},
           'engine_secretfile_e': {'a': secret_files, 'b': collect_file}, 'engine_moneycrate_e': {'a': money_pickup},
-          'engine_vetcrate_e': {'a': veterancy_pickup}, 'engine_secretfile_s': {'b': swapped_file}}
+          'engine_salvagecrate_e': {'a': money_pickup, 'b': lambda m: money_pickup(m, death_witness=True)},
+          'engine_vetcrate_e': {'a': veterancy_pickup},
+          'engine_secretfile_s': {'b': swapped_file}}
 CONTROL_ARMS = {'engine_healcrate': ('On', 'Off')}

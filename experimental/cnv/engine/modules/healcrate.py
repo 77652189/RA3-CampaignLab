@@ -1,5 +1,5 @@
 """Crate effects on a human player's pickup: heal (engine_healcrate_r b), attribute modifier
-(engine_secretfile_e b, hung by the order layer), cash (engine_moneycrate_e a) and
+(engine_secretfile_e b, hung by the order layer), cash (engine_moneycrate_e a and engine_salvagecrate_e a) and
 veterancy (engine_vetcrate_e a).
 
 ObjectFilter selects recipients. The bench backs fully healing nearby units of the collector's owner and
@@ -90,6 +90,30 @@ class MoneyCrate(module.Module, interfaces.CrateCollect):
         # INFERRED: a pickup pays directly, bypassing income sharing and the money cap.
         self.world.pay(collector, self.data.amount)
         return True
+
+
+class SalvageCrateData(MoneyCrateData):
+    @classmethod
+    def parse(cls, head, inner):
+        # Only the retail fixed-resource arm. Other rewards, odds and AI pickup are gaps.
+        chance_fields = ('PorterChance', 'BannerChance', 'LevelUpChance')
+        fixed = (not inner.strip() and templates.attr(head, 'AllowAIPickup') in ('false', '0')
+                 and all(templates.num(templates.attr(head, field), -1) == 0 for field in chance_fields)
+                 and templates.num(templates.attr(head, 'ResourceChance')) == 100
+                 and templates.num(templates.attr(head, 'MinimumResource')) == 1000
+                 and templates.num(templates.attr(head, 'MaximumResource')) == 1000)
+        return cls(1000 if fixed else None)
+
+
+@factory.module('SalvageCrateCollide')
+class SalvageCrate(MoneyCrate):
+    DATA = SalvageCrateData
+
+    def collect(self, collector, allied):
+        if self.data.amount is None:
+            self.world.gap('物体模块', 'SalvageCrateCollide/variant', '仅原版固定资金配置已对拍')
+            return False
+        return super().collect(collector, allied)
 
 
 class VeterancyCrateData(module.ModuleData):

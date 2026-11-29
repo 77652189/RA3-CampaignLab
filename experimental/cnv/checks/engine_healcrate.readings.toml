@@ -123,6 +123,37 @@ all(r['对手资金'] == 0 and (r['箱位'], r['玩家资金']) in ((3, 0), (2, 
 rows[-1]['箱位'] == 2 and rows[-1]['过点'] == 1"""
 
 [[reading]]
+id = "right_clicking_the_retail_salvage_crate_pays_once"
+scene = {build = "engine_salvagecrate_e", check = "a", until = 18, script = "6 拾取 switch man 去 switch cash"}
+item = "物体模块 Behaviors/SalvageCrateCollide"
+bench = """CampSalvageA_mcp_1129_063950, counters (箱位, 过点, 玩家资金, 对手资金):
+s3.0–4.0 3/0/0/0; s4.47–27.27 3/1/0/0; s41.0 3/1/1000/0; s49.67–64.0 2/1/1000/0."""
+proves = """With a fixed 1000-credit resource reward, a script move crosses the control crate leaving it in place
+and paying nothing. A Peacekeeper ordered to pick up the other crate receives 1000 once for its owner.
+The final state has only the control crate, with the other player's balance still zero."""
+expect = """(any((r['箱位'], r['过点'], r['玩家资金']) == (3, 1, 0) for r in rows) and
+all(r['对手资金'] == 0 and r['玩家资金'] in (0, 1000) for r in rows) and
+(rows[-1]['箱位'], rows[-1]['过点'], rows[-1]['玩家资金']) == (2, 1, 1000))"""
+
+[[reading]]
+id = "salvage_crate_is_gone_at_the_end_without_a_sampled_dying_state"
+scene = {build = "engine_salvagecrate_e", check = "b", until = 18, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampSalvageB_mcp_1129_064310, counters (箱位, 过点, 玩家资金, 箱状态):
+s2.93–4.0 3/0/0/1; s4.47–26.4 3/1/0/1; s40.07 3/1/1000/1; s48.73–63.07 2/1/1000/0."""
+proves = """The clicked crate starts inside its area (bit 1) and ends outside it. No sample has the
+NAMED_DYING bit (2), including the first sample with credited money."""
+expect = """(any(r['箱状态'] == 1 for r in rows) and all(r['箱状态'] in (0, 1) for r in rows) and
+(rows[-1]['箱位'], rows[-1]['过点'], rows[-1]['玩家资金'], rows[-1]['箱状态']) == (2, 1, 1000, 0))"""
+
+[[reading]]
+id = "salvage_crate_can_still_be_present_after_its_reward"
+scene = {build = "engine_salvagecrate_e", check = "b", until = 18, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampSalvageB_mcp_1129_064310: s40.07 3/1/1000/1, s48.73 2/1/1000/0."
+proves = "The wallet reaches 1000 while the collected crate still reads inside its area."
+expect = "any((r['箱位'], r['过点'], r['玩家资金'], r['箱状态']) == (3, 1, 1000, 1) for r in rows)"
+mismatch = "The sim removes the crate as it pays out. The bench samples payment before removal but does not resolve the interval or its cause. See work/re/e353_salvagecrate.md."
+
+[[reading]]
 id = "retail_veterancy_crate_promotes_the_collector_and_a_nearby_unit"
 scene = {build = "engine_vetcrate_e", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
 item = "物体模块 Behaviors/VeterancyCrateCollide"

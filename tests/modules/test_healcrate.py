@@ -1,5 +1,7 @@
 """HealCrateCollide heals eligible units within range of the crate."""
 
+import pytest
+
 from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
 import engine.testing.small as simsmall  # noqa: E402
 from engine.modules.healcrate import AttributeCrate, HealCrate, MoneyCrate, VeterancyCrate  # noqa: E402
@@ -35,11 +37,14 @@ def test_attribute_crate_collide_takes_only_the_unit_collecting_it():   # Attrib
     assert effect.worn() is None        # retail's AttributeCrate names no modifier
 
 
-def test_money_crate_collide_pays_the_registered_collector():   # MoneyCrateCollide
-    s = simsmall.small_world([('crate', 'MoneyCrate', 'PlyrCivilian', 1360.0, 1450.0),
+@pytest.mark.parametrize('template,tag', [('MoneyCrate', 'MoneyCrateCollide'),
+                                         ('SalvageCrate', 'SalvageCrateCollide')])
+def test_money_crate_collide_pays_the_registered_collector(template, tag):
+    s = simsmall.small_world([('crate', template, 'PlyrCivilian', 1360.0, 1450.0),
                               ('man', 'AlliedAntiInfantryInfantry', 'Player_1', 1365.0, 1450.0)], model=False)
     crate, man = s.bodies['crate'], s.bodies['man']
     effect, = crate.find(MoneyCrate)
+    assert effect.TAGS == (tag,)
     before = s.wallet.money.copy()
 
     assert not effect.collect(man, None)
