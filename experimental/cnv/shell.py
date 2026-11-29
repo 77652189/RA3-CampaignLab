@@ -380,6 +380,7 @@ EVENT = re.compile(rb'M([ASI])(\d\d)_(?:Allied|Soviet|Imperial)Intel(\d\d)', re.
 TEMPLATE = 7
 TEMPLATE_LINES = (1, 2, 3, 4, 10)               # MA07_AlliedIntel<nn> in the order the timeline plays them
 LINES = ('opening', 'objective 1', 'briefing rest', 'objective 2', 'closing')
+LINE_FRAMES = (2, 179, 419, 509, 659)           # where each starts (30 a second): room 5.9, 8.0, 3.0, 5.0 s
 SCREEN = (455, 474)                             # the briefing's map window (shape 1 of every objective briefing)
 # Where A07 has its two objectives, in its map's own units (its markers' boxes on the whole map, frames 479 and 529, through
 # the map's placement there): A is the first one marked, B the one its first zoom closes in on.
@@ -439,8 +440,19 @@ def narration_voice(strings, lang):
     stale = sorted(ev for ev, t in said.items() if strings.get(f'DIALOGEVENT:{ev}', t) != t)
     if stale:
         print(f'shell: narration recorded for other words, left silent: {stale}')
-    return [(ev, os.path.join(here, ev + '.wav'), t, None) for ev, t in sorted(said.items())
+    kept = [(ev, os.path.join(here, ev + '.wav'), t, None) for ev, t in sorted(said.items())
             if strings.get(f'DIALOGEVENT:{ev}') == t and os.path.exists(os.path.join(here, ev + '.wav'))]
+    import wave
+    for ev, wav, *_ in kept:        # the screen starts each line on its frame, the engine queues none (A451: 3 over 4, 5)
+        n = int(ev[-4:-2])
+        try:
+            with wave.open(wav) as w:
+                said = w.getnframes() / w.getframerate()
+        except (wave.Error, EOFError):
+            continue
+        if n < len(LINE_FRAMES) and said > (room := (LINE_FRAMES[n] - LINE_FRAMES[n - 1]) / 30) + 0.2:
+            print(f'shell: {ev} speaks {said:.1f} s, its place on the timeline is {room:.1f} s: the next line talks over it')
+    return kept
 
 
 def with_narration(packs, items, lang):
