@@ -822,7 +822,8 @@ def engine_aistate():
 
     CHECKS = {'aibeaconex': {'bcn': beacon}, 'aibeacontg': {'bcn': beacon}, 'aistate': {'a': a}, 'aistatenear': {'a': a}, 'aistateconst': {'a': a}, 'aistatefar': {'a': a}, 'aistatefar2': {'a': a},'aistateplain': {'a': a},
               'aistateslash': {'a': a}, 'aistateoff': {'off': off}, 'aistateoffhome': {'off': off},
-              'aistateoff1': {'off': off}, 'aistateoffh': {'off': off}, 'aihunt': {'hunt': hunt}, 'aihunt2': {'hunt': hunt}}
+              'aistateoff1': {'off': off}, 'aistateoffh': {'off': off}, 'aihunt': {'hunt': hunt}, 'aihunt2': {'hunt': hunt},
+              'aiinac3': {'hunt': hunt}, 'aiinacn': {'hunt': hunt}}
     return dict(CHECKS=CHECKS, shared=SimpleNamespace(a=a))
 
 

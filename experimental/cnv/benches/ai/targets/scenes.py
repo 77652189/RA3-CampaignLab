@@ -998,10 +998,11 @@ def aistate_bench():
         )
 
 
-    def _hunt(copies):
+    def _hunt(copies, inactive=None):
         """round 10: one always-on state with only a Targetless Hunt tactic (as retail AIStateLibrary.xml Hunt), a team
-        of exactly one Peacekeeper; MaxRunningCopies = copies (None: not written)."""
+        of exactly one Peacekeeper; MaxRunningCopies = copies, MaxInactiveCopies = inactive (None: not written)."""
         cap = '' if copies is None else f' MaxRunningCopies="{copies}"'
+        cap += '' if inactive is None else f' MaxInactiveCopies="{inactive}"'
         return (
             f"""  <AIStrategicStateDefinition id="CNVStateHunt"{cap}>\n"""
             f"""    <Heuristic>\n"""
@@ -1020,10 +1021,11 @@ def aistate_bench():
         )
 
 
-    def personality_xml(gate='flag', flags=(FLAG_INF, FLAG_TANK), end='RAMPAGE', hunt=False, copies=None, beacon=None):
+    def personality_xml(gate='flag', flags=(FLAG_INF, FLAG_TANK), end='RAMPAGE', hunt=False, copies=None, beacon=None,
+                        inactive=None):
         removed = [f'    <StrategicState id="{k}" xai:joinAction="Remove"/>' for k in INHERITED]
         if hunt:
-            states = [_hunt(copies)]
+            states = [_hunt(copies, inactive)]
             used = ['    <StrategicState id="CNVStateHunt" State="CNVStateHunt"/>']
         else:
             beacons = {'exists': [dict(gate=f'<BeaconExistsHeuristic Exists="{on}" Type="Assault"/>')
@@ -1051,7 +1053,7 @@ def aistate_bench():
 
 
     def mission(name='CampAIState', near=False, gate='flag', flags=(FLAG_INF, FLAG_TANK), scope=None, off_at=None,
-                end='RAMPAGE', hunt=False, copies=None, far2=False, beacon=None):
+                end='RAMPAGE', hunt=False, copies=None, far2=False, beacon=None, inactive=None, log=False):
         """near: the player also has a power plant 300 west of the east gate, ~750 from the AI's units (the yard on the
         west bank is ~2600 away; A round 67 read: ClosestStructureHeuristic measures no distance, SearchRange is only the
         tech heuristic's -- aistatefar tests it). gate 'const': both states
@@ -1062,12 +1064,19 @@ def aistate_bench():
         structures, both far -- does the infantry state go when there is a second target for it?
         beacon (B 11-24): no player places a co-op command beacon here. 'exists': the infantry state on while an ally's
         Assault beacon exists (BeaconExistsHeuristic Exists=true), the tanks' while none does (Exists=false); 'target':
-        both always on, the infantry aimed at retail BeaconAssaultHeuristic_Land (HeuristicType=Beacon) instead."""
+        both always on, the infantry aimed at retail BeaconAssaultHeuristic_Land (HeuristicType=Beacon) instead.
+        inactive (B 11-28): the hunt state's MaxInactiveCopies; log: ra3ext's team log on (each copy a team: line)."""
         facts = {'wake at': WAKE_AT, 'infantry at': INF_AT, 'tanks at': TANK_AT, 'infantry off at': off_at,
                  'hunt copies': (copies or 0) if hunt else None}   # 0: not written
         m = Mission(name=name, map=resources.measured(niagara), facts={k: v for k, v in facts.items() if v is not None})
         m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': f'AIPersonalityDefinition:{PID}'}
-        m.assets.append((f'{PID}.xml', personality_xml(gate, flags, end, hunt, copies, beacon), f'AIPersonalityDefinition:{PID}'))
+        m.assets.append((f'{PID}.xml', personality_xml(gate, flags, end, hunt, copies, beacon, inactive),
+                         f'AIPersonalityDefinition:{PID}'))
+        if log:                                 # as benches/ai/production/scenes.py observed(): the teams host
+            from benches.ai.tactics.scenes import aiteams_bench
+            m.units.append(aiteams_bench()["shared"].host_unit())
+            m.put(aiteams_bench()["shared"].HOST, 'east base', 250.0, 400.0, side='s1', role='teams host')
+            m.ext = True
         if scope is not None:
             flags = tuple(scope + f for f in flags)
         m.cnv_flags = flags                     # the check counts with these names (as the scripts write them)
@@ -1126,6 +1135,9 @@ def aistate_bench():
                # round 10: a Targetless always-on state, one Peacekeeper a team -- how often, how many at once
                'aihunt': lambda: mission('CampAIHunt', near=True, hunt=True),
                'aihunt2': lambda: mission('CampAIHunt2', near=True, hunt=True, copies=2),
+               # B 11-28: aihunt with the team log; MaxInactiveCopies 3 / not written -- how many copies pile up
+               'aiinac3': lambda: mission('CampAIInac3', near=True, hunt=True, inactive=3, log=True),
+               'aiinacn': lambda: mission('CampAIInacN', near=True, hunt=True, log=True),
                'aibeaconex': lambda: mission('CampAIBcnEx', near=True, beacon='exists'),
                'aibeacontg': lambda: mission('CampAIBcnTg', near=True, beacon='target')}
     return dict(MISSION=MISSION, shared=SimpleNamespace(

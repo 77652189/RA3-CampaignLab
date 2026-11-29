@@ -2325,7 +2325,8 @@ class Brain:
 
     def snap(self, frame):
         """One row a team run a frame into rec['frames'] (a finished run once, the frame it ended):
-          run (this brain's run number, first seen first), state_key / tactic / copy (the team), phase, state and
+          run (this brain's run number, first seen first), state_key / tactic / copy (the team), copies (the teams
+          the team maker holds of that state and tactic now, gathering ones too), phase, state and
           prev_state (the team state now / at the micro update before: Run.state / Run.was), updated (a micro update
           ran this frame: state, foe, power, hostiles and cond are from it), target / target_id (the tactical
           target), foe / foe_id (the team's current enemy, Run.foe), power, hostiles (the hostile list's names);
@@ -2373,7 +2374,8 @@ class Brain:
             foe = r.foe
             self.rec['frames'].append({
                 'frame': frame, 'run': n, 'state_key': r.team.state, 'tactic': r.team.tactic,
-                'copy': getattr(r.team, 'copy', 0), 'phase': r.phase, 'state': r.state, 'prev_state': r.was,
+                'copy': getattr(r.team, 'copy', 0), 'phase': r.phase,
+                'copies': sum(k[:2] == (r.team.state, r.team.tactic) for k in self.ai.teams.teams), 'state': r.state, 'prev_state': r.was,
                 'updated': updated, 'target': self._name(r.target), 'target_id': r.target,
                 'foe': self._name(foe.id) if foe is not None else None, 'foe_id': foe.id if foe is not None else None,
                 'power': r.power, 'hostiles': [self._name(h.id) for h in r.hostile], 'members': mem,

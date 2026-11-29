@@ -402,6 +402,19 @@ proves = "AITargetingHeuristic HeuristicType=Beacon (retail BeaconAssaultHeurist
 item = ["AI 目标/AITargetingHeuristic.HeuristicType=Beacon", "AI 目标/AITargetingHeuristic.Beacon"]
 expect = ["rows[-1]['坦克在家'] == 0", "all(r['步兵在家'] == 4 for r in rows)"]
 
+[[reading]]
+bench_id = "engine_aistate"
+id = "a_targetless_state_holds_copies_up_to_max_inactive"
+scene = {build = "aiinac3", check = "hunt", until = 30, teams = true}
+each = [{build = "aiinac3", most = 7}, {build = "aiinacn", most = 32}]
+bench = """\
+B 11-28 aiinac3 / aiinacn hunt (aihunt + the team log; CampAIInac3Hunt_mcp_1128_181350, CampAIInacNHunt_mcp_1128_180913): \
+a copy a 3 frames from f5, the 4 Peacekeepers taken one each by f17; MaxInactiveCopies 3: 7 held from f23 (4 started + 3), \
+not written: 32 from f98 (4 started + 28) and never more"""
+proves = "simai teams: a Targetless state makes a copy a pass while fewer than MaxInactiveCopies gather (not written: no cap), 32 held at most"
+item = "AI 战略状态/AIStrategicStateDefinition.MaxInactiveCopies"
+expect = "max(r['copies'] for r in teams()) == most"
+
 # Bench readings of benches/ai/targets/checks.py#engine_aitarget (format: experimental/cnv/readings.py; runner: tests/conformance).
 # Which structure an attack team goes for first, and how idle times change it (bench 2026-11-06).
 
