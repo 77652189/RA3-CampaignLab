@@ -36,7 +36,8 @@
    | 混元自己的低模拓扑能绕开塌缩 | 网页低模拓扑 15000 三角面（扣 1 次）→ 用它烘焙 | **成了**：16766 面、布线干净，去草坪后塌到 9000 不成团，烘焙不发白（见上） |
    以后的地标照这条走：高模 → 网页低模拓扑（约 1 分钟，1 次）→ `UNITS` 里加 `low=`。没有 ra3bench MCP 时用 `bench_client.py` 跑 `bench_start / bench_camera / bench_look`，设 `RA3_BENCH_SPEED=1`。
    环境：这个工作区（`.claude/worktrees/units-models-b50716`）没有 `work` 联接，跑脚本要设 `CNV_WORK=<主仓库>/work`、`CNV_SDK`；在这里跑 `tests/guards/test_architecture.py` 有 9 条因找不到配音仓库失败，跟本线改动无关。
-2. 保险车出四视图。另外切好的混元车（钻地车、钩爪坦克；缩小射线车 11-23 已砍，面板盒见共享笔记 `tripo-to-units-1117.md` 第 3 节）照游隼在 `UNITS` 加 `kind='split'` 条目、`split_kit.MODELS` 加一行即可（苏军的按 `soviet` 调色）。
+2. **金门大桥塔（A1 分镜 1a 的焦点"雾里的大桥塔"）参考图已审过，等混元**：`concept_sf.py ggtower_a|ggtower_b`（一座塔 + 一小截桥面，不画缆）。a、b 的 v1 都错了：主缆朝左右张开（应顺着桥面前后方向），且细缆进混元会碎；b 加注"不画缆、桥面前后方向"重出 **`work/units/ggtower_b/gpt/v2.png` 通过**（四张能对上，中等明度国际橘）。11-29 送混元多视图时 `hy_job.py ggtower work/units/ggtower_b/gpt/v2_views` 没把图传上去（截图 `work/units/ggtower/hunyuan/ggtower_ready.png`：多视图列表空、"立即生成"灰），30 秒超时，没扣次数；页面显示当天剩 1 次（没刷新），一座要 2 次（高模 + 低模拓扑）就没再试。下次先查多视图上传那步（v2_views 里多一张 `threequarter.png`，可能超了或选择器变了），或改走单图（`threequarter.png`，艺术宫就是单图）。高约 227 米 → 按 3.5 单位/米约 800，太高，进游戏时按分镜远景定缩放。
+3. 保险车出四视图。另外切好的混元车（钻地车、钩爪坦克；缩小射线车 11-23 已砍，面板盒见共享笔记 `tripo-to-units-1117.md` 第 3 节）照游隼在 `UNITS` 加 `kind='split'` 条目、`split_kit.MODELS` 加一行即可（苏军的按 `soviet` 调色）。
 
 分支 `claude/units-models-b50716`，做完一件报总控，由总控验收后合进 main。工具代码在 `experimental/units/`，大文件在 `work/units/`、`work/reference/`（不进 git）。
 
