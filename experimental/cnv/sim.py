@@ -66,7 +66,7 @@ sys.path[:0] = [p for p in (HERE, os.path.join(os.path.dirname(HERE), 'campaign'
 import parts  # noqa: E402
 import engine.script.act as simact  # noqa: E402
 import engine.script.cond as simcond  # noqa: E402
-from engine.combat import attach as simattach, host as simdamage, grapple as simgrapple  # noqa: E402
+from engine.combat import attach as simattach, contained as simcontained, host as simdamage, grapple as simgrapple  # noqa: E402
 import engine.objects.garrison as simgarrison  # noqa: E402
 import engine.objects.heal as simheal  # noqa: E402
 import engine.world.living as simliving  # noqa: E402
@@ -1790,7 +1790,7 @@ class Sim:
             for effect in w.get('unmodeled_effects', []):
                 self.gap(GAP_WEAPON, effect, '武器第1轮尚未解释此效果的筛选、几何或时序')
             if not self.shot_clock and (w.get('hit_modifiers') or w.get('line') or w.get('strip_max_health') or w.get('emp_seconds')
-                                       or w.get('sweep') or w.get('ring') or w.get('contained') or w.get('dot') or w.get('attach') or w.get('lift') or w.get('meta_impacts')):
+                                       or w.get('sweep') or w.get('ring') or w.get('contained') and not w['dmg'] or w.get('dot') or w.get('attach') or w.get('lift') or w.get('meta_impacts')):
                 self.gap(GAP_WEAPON, 'weapon effects', '逐发武器效果仅在离散命中时钟中模拟')
             if w.get('grapple') and not self.shot_clock:    # no hit events: the aim hooks (review 1125 G)
                 simgrapple.hook(a, pick, w['grapple'])
@@ -1803,9 +1803,9 @@ class Sim:
                     if w.get('suppression'):
                         self.gap(GAP_WEAPON, 'SuppressionNugget',
                                  '连续DPS没有逐发命中事件；压制贡献仅在离散命中时钟中模拟')
-                    self.firing.append((pick, w['dps'] * a.dealt * (1.0 if w['type'] == 'UNRESISTABLE' else
-                                        simunits.percent(pick.armor, w['type']) / 100.0 * pick.taken)
-                                        * simdamage.flank_of(pick, a) * simdamage.taper_of(w, pick, a), a))
+                    self.firing += [(pick, w['dps'] * a.dealt * (1.0 if w['type'] == 'UNRESISTABLE' else simunits.percent(
+                        pick.armor, w['type']) / 100.0 * pick.taken) * simdamage.flank_of(pick, a) * simdamage.taper_of(w, pick, a),
+                        a)] + simcontained.coarse(self.garrison.held(pick), w, a, simdamage.armor_scalar)    # passengers (A459)
             if w.get('sdps') and not self.shot_clock:
                 self.chilling.append((pick, w['sdps'] * a.dealt, a))
             fired = True

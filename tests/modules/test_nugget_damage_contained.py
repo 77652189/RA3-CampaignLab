@@ -39,3 +39,16 @@ def test_a_passenger_takes_its_own_armor_and_no_flank():
     effect = dict(damage=10.0, type='CANNON', maximum=1, include=[], exclude=[])
     registry.HANDLERS['DamageContained'].apply(ctx, [effect])
     assert added == [(inside, 3 * 10.0 * 2.0 * 0.5)]
+
+
+def test_the_coarse_tick_burns_the_same_passengers_at_the_shot_rate():
+    """A459: without hit events the passengers' share is a rate (damage x shots a second x dealt x armor), the capped
+    first; none without a contained effect."""
+    import types
+    from engine.combat import contained
+    a, b = (types.SimpleNamespace(alive=True, kinds={'INFANTRY'}) for _ in range(2))
+    by = types.SimpleNamespace(dealt=2.0)
+    effect = dict(damage=50.0, type='EXPLOSIVE', maximum=1, include=['INFANTRY'], exclude=[])
+    half = lambda v, t: 0.5  # noqa: E731
+    assert contained.coarse([a, b], dict(contained=[effect], dps=12.0, dmg=15.0), by, half) == [(a, 40.0, by)]
+    assert contained.coarse([a, b], dict(dps=12.0, dmg=15.0), by, half) == []
