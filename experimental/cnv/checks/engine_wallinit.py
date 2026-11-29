@@ -115,4 +115,4 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)},
                                                       kill_hub=True)},
           'wallbuildoff': {'e': connection_cells},
           'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status},
-          'wallmax2': {'a': connection_status}}
+          'wallmax2': {'a': connection_status}, 'wallmax3': {'a': connection_status}}

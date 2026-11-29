@@ -70,4 +70,5 @@ MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallbuildoff': lambda: construction(enabled=False),
            'wallmax10': lambda: construction(max_segments=10),
            'wallmax1': lambda: construction(max_segments=1),
-           'wallmax2': lambda: construction(max_segments=2)}
+           'wallmax2': lambda: construction(max_segments=2),
+           'wallmax3': lambda: construction(max_segments=3)}

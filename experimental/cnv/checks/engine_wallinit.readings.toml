@@ -71,6 +71,14 @@ expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (1, 0, 999
 mismatch = "The simulator does not replay the player's hub placements and remains at 0 / 0 / 10000 / 0. See work/re/e341_wallmax2.md."
 
 [[reading]]
+id = "max_num_segments_three_allows_the_two_cell_connection"
+scene = {build = "wallmax3", check = "a", until = 83}
+bench = "E342 CampWallMax3A_mcp_1128_192440: hubs / WallStatus / funds / cell mask 1 / 0 / 9990 / 0 at s36.87–63.47, then 2 / 2 / 9960 / 1 at s71.27–83.53."
+proves = "On the alignment that fails to connect at MaxNumSegments=2, a limit of 3 accepts the second hub and builds the same connection as at 10."
+expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (1, 0, 9990, 0) for r in rows) and (rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 2, 9960, 1)"
+mismatch = "The simulator does not replay the player's hub placements and remains at 0 / 0 / 10000 / 0. See work/re/e342_wallmax3.md."
+
+[[reading]]
 id = "killing_the_first_wall_hub_leaves_the_connection_in_place"
 scene = {build = "wallbuildon", check = "g", until = 107}
 bench = "E339 CampWallOnG_mcp_1128_184051: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s60.8–62.93, then 3 / 2 / 9960 / 1 at s63.87–107.8. The first hub reaches 0 HP at f952; frame image 0059 shows the other hub and the wall still standing after the wreck has cleared."
