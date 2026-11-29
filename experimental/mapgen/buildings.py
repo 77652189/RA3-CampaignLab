@@ -10,7 +10,7 @@ import numpy as np
 
 from experimental.mapgen.campaign_writer import rules
 from experimental.mapgen.design import DesignError, point_in_ring
-from experimental.mapgen.library import BUILDING_USES, child_recipe, sdk_xml
+from experimental.mapgen.library import BUILDING_USES, CITY_KIT, CITY_LOTS, child_recipe, sdk_xml
 from experimental.mapgen.roads import frontages
 from experimental.mapgen.terrain import CELL
 
@@ -239,8 +239,8 @@ class BuildingPlanner:
                 raise DesignError(block, 'buildings', f'{template.name}: {exc}') from exc
         return self._garrisons[template.name]
 
-    def _palette(self, block, require_front):
-        kit = self.kits.get(block)
+    def _palette(self, block, require_front, kit=None):
+        kit = kit or self.kits.get(block)
         if kit not in self.library['kits']:
             raise DesignError(block, 'buildings', f'no civilian kit {kit!r}')
         entries = self.library['kits'][kit]['buildings']
@@ -434,6 +434,20 @@ class BuildingPlanner:
             for x, y in positions:
                 b, _ = self._place(block, (), template, front.name if front else '', x, y, angle,
                                    placement, collision, mask)
+                if b:
+                    return (b,)
+        return ()
+
+    def city_infill(self, block, mask, front, anchor, gap):
+        """Fit a surveyed building without adding a garrison slot."""
+        counts = CITY_LOTS['buildings']
+        candidates = [t for t in self._palette(block, require_front=False, kit=CITY_KIT)
+                      if t.name in counts and not self._garrisonable(block, t)]
+        rng = random.Random(self.design.block_seed(block))
+        candidates.sort(key=lambda t: rng.random() ** (1 / counts[t.name]), reverse=True)
+        for kerb, inward in front.slots(anchor):
+            for template in candidates:
+                b, _ = self._fit(block, (), template, front, kerb, inward, max(0., gap - SETBACK), mask)
                 if b:
                     return (b,)
         return ()

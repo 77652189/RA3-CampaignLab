@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from experimental.mapgen import build, design, paint, roads, terrain
+from experimental.mapgen.library import CITY_KIT, place_recipe
 
 import mapterrain
 import mapxml
@@ -239,3 +240,34 @@ def test_unpainted_road_requires_a_model_kit(tmp_path, monkeypatch):
         build.build(design_file, library_file, kit=KIT, level='layout')
     with pytest.raises(design.DesignError, match=r'main.*road_kit'):
         build.build(design_file, library_file, kit='Heidelberg_HB')
+
+
+def test_city_defaults_to_placed_roads_and_paved_ground(tmp_path, monkeypatch):
+    data = sketch([[100, 500], [700, 500]]).data
+    del data['roads']
+    data['blocks']['west']['use'] = 'residential'
+    street = {'line': [[100, 500], [700, 500]], 'width': 80, 'texture': 'Grass_Heidelberg01'}
+    data['corridors'] = {'street': street}
+    design_file, library_file = tmp_path / 'design.json', tmp_path / 'library.json'
+    design_file.write_text(json.dumps(data), encoding='utf-8')
+    monkeypatch.setattr(build, 'CONTAINER', (85, 85, 0))
+    monkeypatch.setattr(paint, 'ART', tmp_path)
+    (tmp_path / 'tile.tga').touch()
+
+    def assets(*names):
+        return [dict(id=name, Texture='tile.tga', BumpTexture='tile.tga') for name in names]
+
+    catalogue = {'kits': {KIT: dict(buildings=[], destructibles=[], props=[])}, 'blocking': {},
+                 'texture_kits': {'Heidelberg': {'Grass': assets('Grass_Heidelberg01'),
+                                                 'Road': assets('Asphalt02', 'Pavement_CapeCod01')}}}
+    library_file.write_text(json.dumps(catalogue), encoding='utf-8')
+    built = build.build(design_file, library_file, kit=KIT)
+    assert built.roadbed.kit == CITY_KIT
+    assert {p.template for p in built.roadbed.placements} == {
+        'ST_StreetSegment05', 'TokyoHarborRoad02', 'HavanaWhiteLine01', 'HawaiiSidewalk01', 'StalingradBricksTrim01'}
+    y, x = np.indices(built.ground.raw.shape) * terrain.CELL
+    assert np.array_equal(built.roadbed.carriageway, roads.corridor_mask(street, x, y))
+    assert built.ground.textures[50, 40] == 'Asphalt02'
+    assert built.ground.textures[20, 40] == 'Pavement_CapeCod01'
+    for use in ('residential', 'oldtown', 'commercial', 'industrial', 'square'):
+        assert place_recipe(catalogue, KIT, use)['material'] == 'Road'

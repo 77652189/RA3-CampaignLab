@@ -7,7 +7,7 @@ import numpy as np
 from scipy.ndimage import label as connected_components
 
 from experimental.mapgen.campaign_writer import labpaths, noise_field, rules
-from experimental.mapgen.library import child_recipe, place_recipe, style_section, texture_kit, weighted
+from experimental.mapgen.library import CITY_KIT, URBAN_GROUND, child_recipe, place_recipe, style_section, texture_kit, weighted
 from experimental.mapgen.roads import corridor_mask
 from experimental.mapgen.terrain import Blend, CELL
 
@@ -79,8 +79,10 @@ def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0):
             mined = child_recipe(library, key, surface.use)
             direct = bool(mined) or surface.use == 'reserved'
             texture = surface.ground_texture
+            if texture is None and roadbed is not None and roadbed.kit == CITY_KIT:
+                texture = URBAN_GROUND.get(surface.use)
             if direct:
-                texture = weighted(Random(surface.seed), mined['textures']) if mined else texture or plan.ground
+                texture = texture or (weighted(Random(surface.seed), mined['textures']) if mined else plan.ground)
             elif 'material' not in recipe:
                 raise ValueError(f'block {label}: unknown use {surface.use}')
             kind = recipe.get('material')
@@ -157,7 +159,15 @@ def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0):
                 textures[(ramp | flank) & ~ground.hidden] = soils.pop()
 
     road_material = asphalt = None
-    if roadbed is not None and roadbed.paved.any():
+    city = roadbed is not None and roadbed.kit == CITY_KIT
+    if city and roadbed.paved.any():
+        road_material = _named(catalogue, 'roadbed', 'Asphalt02')
+        sidewalk = _named(catalogue, 'sidewalk', URBAN_GROUND['oldtown'])
+        textures[roadbed.paved] = sidewalk
+        textures[roadbed.carriageway] = road_material
+        fixed.add(sidewalk)
+        ground = replace(ground, hidden=ground.hidden | roadbed.hidden)
+    elif roadbed is not None and roadbed.paved.any():
         kit = texture_kit(roadbed.kit)
         paving = style_section(library, roadbed.kit, 'edges').get('road_surface', {})
         places = style_section(library, roadbed.kit, 'places')
@@ -182,6 +192,8 @@ def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0):
             if 'texture' in spec:
                 name = _named(catalogue, 'painted corridor', spec['texture'])
                 mask = corridor_mask(spec, x, y) & ~ground.blocked & (ground.raw > ground.waterline)
+                if city:
+                    mask &= ~roadbed.paved
                 textures[mask] = name
                 fixed.add(name)
 

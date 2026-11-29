@@ -153,6 +153,47 @@ def _ore(sketch):
     return nodes
 
 
+def _city_infill(sketch, ground, roadbed, planner, blocks, children, generated, groups, parking, x, y, *, flat):
+    """Pave the urban lots and fill vacant ones after the original cast has been placed."""
+    recipe = library.CITY_LOTS
+    fronts = tuple(roads.city_frontages(sketch))
+    existing = buildings.Layout(tuple(groups.items()))
+    planner.obstacles += tuple(s for _, group in existing.blocks for b in group for s in b.placement + b.collision)
+    safe = np.ones_like(ground.blocked)
+    for lane in dressing.route_lanes(sketch, existing, roadbed):
+        width = lane.half_width + terrain.CELL
+        if lane.start == lane.end:
+            safe &= np.hypot(x - lane.start[0], y - lane.start[1]) > width
+        else:
+            safe &= ~roads.corridor_mask({'line': (lane.start, lane.end), 'width': 2 * width}, x, y)
+    city = {}
+    for name, (owner, _) in children.items():
+        spec = sketch.blocks[name]
+        parent = sketch.blocks[spec['parent']]['use']
+        if parent not in library.URBAN_GROUND or (name not in generated and spec['use'] != 'reserved'):
+            continue
+        texture = library.URBAN_GROUND[parent]
+        if name in generated and spec['use'] != 'reserved':
+            rng = Random(f'{sketch.block_seed(name)}:city')
+            mask = (ground.owners == owner) & safe
+            frontage = roads.city_frontage(fronts, np.column_stack((x[mask], y[mask])), 2 * recipe['setback'])
+            front = frontage[1] if frontage else None
+            kind = 'house' if groups[name] else library.weighted(rng, recipe['mix'])
+            if not groups[name] and kind == 'house' and frontage:
+                gap, _, anchor = frontage
+                groups[name] = planner.city_infill(name, mask, front, anchor, max(recipe['setback'], gap))
+                planner.obstacles += tuple(s for b in groups[name] for s in b.placement + b.collision)
+            if not groups[name]:
+                if kind != 'yard':
+                    parking[name] = dressing.parking_bays(recipe['parking'], planner.sage, mask, planner.border,
+                                                         (front,) if front else (), flat=flat)
+                kind = 'parking' if parking.get(name) else 'yard'
+            texture = recipe['textures'][kind]
+            city[name] = front, parking.get(name, ())
+        blocks[owner] = replace(blocks[owner], surface=replace(blocks[owner].surface, ground_texture=texture))
+    return city
+
+
 def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, road_kit=None, fronts=None,
           level='full', dump_children=None):
     """Expand a v2 design or terrain-only plan against the asset library.
@@ -172,7 +213,8 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
     border = CONTAINER[2]
     if sketch is not None:
         kit = kit or sketch.commitments.get('kit')
-        road_kit = road_kit or sketch.commitments.get('road_kit')
+        urban = any(spec['use'] in library.URBAN_GROUND for spec in sketch.blocks.values())
+        road_kit = road_kit or sketch.commitments.get('road_kit') or (library.CITY_KIT if urban else None)
         if 'ground_texture' in sketch.commitments:
             plan = replace(plan, ground=sketch.commitments['ground_texture'])
         if kit is None:
@@ -196,7 +238,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
     ore = {}
     fixed = ()
     profile_flat = None
-    generated, children, parking = {}, {}, {}
+    generated, children, parking, city = {}, {}, {}, {}
     if sketch is not None:
         sage = Path(labpaths.SDK3) / 'SageXML'
         assets = dressing.Assets(catalogue, sage)
@@ -214,7 +256,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                 roadbed = roads.expand(sketch, ground, border, road_kit)
                 # The road markers and bridge generators are already represented by Roadbed.
                 native += tuple(p for p in roadbed.placements if p.side != 'road' and p.template != roads.BRIDGE_TEMPLATE)
-            roadbed = roads.corridors(sketch, ground, border, kit, roadbed)
+            roadbed = roads.corridors(sketch, ground, border, kit, roadbed, flat=profile_flat)
         kits = {name: spec.get('kit', kit) for name, spec in sketch.blocks.items()}
         footprints = assets.occupied(native)
         if level != 'sketch':
@@ -278,6 +320,9 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                     fallback = library.weighted(Random(sketch.block_seed(name)), choices)
                     spec['use'] = generated[name]['use'] = fallback
                     updated[owner] = replace(updated[owner], surface=replace(updated[owner].surface, use=fallback))
+            if road_kit == library.CITY_KIT and children:
+                city = _city_infill(sketch, ground, roadbed, planner, updated, children, generated, groups, parking,
+                                    x, y, flat=profile_flat)
             plan = replace(plan, blocks=tuple(updated))
             layout = buildings.Layout(tuple((name, groups.get(name, ())) for name in sorted(sketch.blocks)))
     if level == 'full':
@@ -288,7 +333,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
         ground = frame.close(ground)
         if level == 'full':
             dressed = dressing.expand(sketch, ground, roadbed, layout, catalogue, kits, sage, border, frame,
-                                       assets=assets, native=footprints, children=children)
+                                       assets=assets, native=footprints, children=children, city=city)
             checks.check_dressing_routes(sketch, ground, roadbed, layout, border, frame,
                                          footprints, dressed.footprints)
             ground, footprints, slots = dressed.ground, dressed.footprints, dressed.slots

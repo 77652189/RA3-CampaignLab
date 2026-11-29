@@ -12,7 +12,7 @@ from skimage.measure import approximate_polygon, find_contours
 
 from experimental.mapgen import design, terrain
 from experimental.mapgen.campaign_writer import BRIDGE_DECK, bridge as bridge_ends, rules
-from experimental.mapgen.library import TOWN_USES, child_recipe, child_style, weighted
+from experimental.mapgen.library import CITY_KIT, TOWN_USES, child_recipe, child_style, weighted
 
 
 PORT_TOLERANCE = 1.0  # Probe 5: matching retail socket centres, in world units.
@@ -121,11 +121,23 @@ OFFSETS = (
 
 # Tool profiles from Roads.xml. Sidewalks meet the outside of the model curb.
 VERGES = {'Heidelberg_HB': ('StPetersburgSidewalk05', 15, ('HeidelbergBricksTrim01', 20)),
-          'Havana_HV': ('HavanaSidewalk03', 15, ('HavanaSidewalk04', 5))}
+          'Havana_HV': ('HavanaSidewalk03', 15, ('HavanaSidewalk04', 5)),
+          CITY_KIT: ('HawaiiSidewalk01', 15, ('StalingradBricksTrim01', 20))}
 SURFACES = {'alley': ('MtRushmoreRoad02', 40, (0,)),
             'street': ('MtRushmoreRoad01', 55, (0,)),
             # HV01 asphalt runs between offsets about 16.9 and 70.35.
-            'avenue': ('MtRushmoreRoad01', 55, (-43.6, 43.6))}
+            'avenue': ('MtRushmoreRoad01', 55, (-43.6, 43.6)),
+            CITY_KIT: ('TokyoHarborRoad02', 46, (0,))}
+# S9 New York: ST05 mesh spans 100 along local Y and stays within 34 of its axis.
+# HavanaWhiteLine01 has a 5-unit tool width and a 150-unit median stroke.
+CITY_STRAIGHT = ('ST_StreetSegment05', 100, 68)
+CITY_LINE = ('HavanaWhiteLine01', 5, 150)
+
+
+def _verge_tools(kit):
+    name, width, trim = VERGES[kit]
+    layers = ((name, width), trim)
+    return layers[::-1] if kit == CITY_KIT else layers
 
 
 def _add(a, b):
@@ -264,10 +276,9 @@ class _Layout:
                 self.objects.extend(tool_segment(template, a, b, hard=hard))
 
     def verge(self, path, width, headings=None):
-        name, size, (trim, trim_size) = VERGES[self.kit]
         for sign in (-1, 1):
             edge = width / 2
-            for template, breadth in ((name, size), (trim, trim_size)):
+            for template, breadth in _verge_tools(self.kit):
                 self.tool(template, tuple(_section(path, sign * (edge + breadth / 2), headings)),
                           breadth, hard=True)
                 edge += breadth
@@ -287,11 +298,10 @@ class _Layout:
 
 
 def _junction_verges(layout, ports, width):
-    name, sidewalk, (trim, trim_size) = VERGES[layout.kit]
     ordered = sorted(ports, key=lambda p: _turn(0, p.heading))
     for a, b in pairwise([*ordered, ordered[0]]):
         edge = width / 2
-        for template, size in ((name, sidewalk), (trim, trim_size)):
+        for template, size in _verge_tools(layout.kit):
             offset = edge + size / 2
             p = _move(a.xy, a.heading + math.pi / 2, offset)
             q = _move(b.xy, b.heading - math.pi / 2, offset)
@@ -447,11 +457,22 @@ def _straight_run(layout, road, a, b, start, end, tier, bends):
         layout.tool(template, (offset_end(start, offset, a, b, True),
                                offset_end(q, offset, b, a, False)), size, hard=hard)
 
-    name, sidewalk, (trim, trim_size) = VERGES[layout.kit]
     for sign in (-1, 1):
-        tool_line(name, sidewalk, sign * (width + sidewalk) / 2, p, hard=True)
-        tool_line(trim, trim_size, sign * ((width + trim_size) / 2 + sidewalk), p, hard=True)
+        edge = width / 2
+        for template, breadth in _verge_tools(layout.kit):
+            tool_line(template, breadth, sign * (edge + breadth / 2), p, hard=True)
+            edge += breadth
+    if layout.kit == CITY_KIT:
+        name, breadth, _ = SURFACES[CITY_KIT]
+        for offset in _city_surface_offsets(width):
+            tool_line(name, breadth, offset, p)
+        _city_line(layout, p, q)
+        if tier != 'street':
+            return
     straight, pitch, crosswalk = STRAIGHTS[tier]
+    if layout.kit == CITY_KIT:
+        straight, pitch, width = CITY_STRAIGHT
+        crosswalk = None
     cursor = p
     while a not in bends and b not in bends:
         remaining = math.dist(cursor, q)
@@ -467,7 +488,7 @@ def _straight_run(layout, road, a, b, start, end, tier, bends):
         template = straight if size == pitch else crosswalk
         # HV17 uses the western seam as origin. HV01 runs along local +y.
         origin = cursor if template == 'HV_StreetSegment17' else _move(cursor, heading, size / 2)
-        angle = heading - (math.pi / 2 if tier == 'avenue' else 0)
+        angle = heading - (math.pi / 2 if tier == 'avenue' or template == CITY_STRAIGHT[0] else 0)
         ports = (Port(cursor, heading + math.pi), Port(other, heading))
         layout.model(Placement(template, *origin, angle, ports), shape)
         cursor = other
@@ -491,7 +512,7 @@ def _straight_run(layout, road, a, b, start, end, tier, bends):
             at = (_move(cursor, heading, -pad), _move(q, heading, pad))
             quad_origins = tuple(design.subtract(p, (half, half)) for p in _ribbon(at, width))
             layout.region(quad_origins, layout.model_gaps)
-        else:
+        elif layout.kit != CITY_KIT:
             name, size, offsets = SURFACES[tier]
             for offset in offsets:
                 tool_line(name, size, offset, cursor)
@@ -535,8 +556,82 @@ def unpainted_roads(sketch):
             yield road
 
 
-def corridors(sketch, ground, border, kit, roadbed):
-    """Add texture-only streets and explicitly surveyed native bridge pairs."""
+def _city_surface_offsets(width):
+    _, breadth, center = SURFACES[CITY_KIT]
+    if width < 2 * breadth:
+        return center if width >= breadth else ()
+    offset = (width - breadth) / 2
+    return -offset, offset
+
+
+def _city_line(layout, a, b):
+    name, width, stroke = CITY_LINE
+    length = math.dist(a, b)
+    angle = _heading(a, b)
+    path = [_move(a, angle, d) for d in range(0, math.ceil(length), stroke)]
+    layout.tool(name, (*path, b), width, hard=True)
+
+
+def _city_corridors(sketch, ground, border, mask, flat):
+    """Dress surveyed street ribbons without changing their gameplay masks."""
+    layout = _Layout(ground, border, CITY_KIT)
+    segments = [(tuple(a), tuple(b), spec['width']) for spec in sketch.corridors.values() if 'texture' in spec
+                for a, b in pairwise(spec['line'])]
+    dry = (ground.raw > ground.waterline) & ~ground.blocked
+    supported = dry if flat is None else flat & dry & (ground.raw > ground.waterline + 10 * rules.RAW_PER_OURS)
+    surface, surface_width, _ = SURFACES[CITY_KIT]
+    model, pitch, model_width = CITY_STRAIGHT
+    for i, (a, b, width) in enumerate(segments):
+        length, angle = math.dist(a, b), _heading(a, b)
+        stations = np.linspace(0, length, math.ceil(2 * length / terrain.CELL) + 1)
+        tx, ty = _unit(angle)
+
+        def runs(offset, breadth, clip):
+            x, y = a[0] + tx * stations - ty * offset, a[1] + ty * stations + tx * offset
+            cols, rows = (np.rint(values / terrain.CELL).astype(int) + border for values in (x, y))
+            inside = (cols >= 0) & (cols < dry.shape[1]) & (rows >= 0) & (rows < dry.shape[0])
+            inside[inside] &= supported[rows[inside], cols[inside]]
+            if clip:
+                for j, (p, q, other_width) in enumerate(segments):
+                    if j != i:
+                        along, across = terrain.strip_coordinates(x, y, p, terrain.unit_direction(np.subtract(q, p)))
+                        beyond = along - np.clip(along, 0, math.dist(p, q))
+                        inside &= np.hypot(across, beyond) > (other_width + breadth) / 2
+            for first, end in np.flatnonzero(np.diff(np.r_[False, inside, False])).reshape(-1, 2):
+                yield (x[first], y[first]), (x[end - 1], y[end - 1])
+
+        for offset in _city_surface_offsets(width):
+            for p, q in runs(offset, surface_width, False):
+                layout.tool(surface, (p, q), surface_width)
+        for p, q in runs(0, CITY_LINE[1], True):
+            _city_line(layout, p, q)
+            if width >= model_width:
+                for d in range(0, math.floor(math.dist(p, q) / pitch) * pitch, pitch):
+                    start, end = (_move(p, angle, d + offset) for offset in (0, pitch))
+                    center = design.midpoint(start, end)
+                    col, row = (round(p / terrain.CELL) + border for p in center)
+                    if supported[row, col] and layout.dry_flat(_ribbon((start, end), model_width)):
+                        layout.objects.append(Placement(model, *center, angle - math.pi / 2))
+        for sign in (-1, 1):
+            edge = width / 2
+            for template, breadth in _verge_tools(CITY_KIT):
+                for p, q in runs(sign * (edge + breadth / 2), breadth, True):
+                    layout.tool(template, (p, q), breadth, hard=True)
+                edge += breadth
+    pieces = []
+    objects = iter(layout.objects)
+    for p in objects:
+        if p.flags & 2:
+            pair = (p, next(objects))
+            if all(supported[round(q.y / terrain.CELL) + border, round(q.x / terrain.CELL) + border] for q in pair):
+                pieces.extend(pair)
+        else:
+            pieces.append(p)
+    return tuple(pieces), (mask | layout.verges) & dry
+
+
+def corridors(sketch, ground, border, kit, roadbed, *, flat=None):
+    """Add surveyed streets and native bridge pairs."""
     if not (sketch.corridors or sketch.bridges):
         return roadbed
     empty = np.zeros_like(ground.blocked)
@@ -554,6 +649,9 @@ def corridors(sketch, ground, border, kit, roadbed):
         if 'texture' in spec:
             mask |= corridor_mask(spec, x, y)
     mask &= (ground.raw > ground.waterline) & ~ground.blocked
+    if bed.kit == CITY_KIT and mask.any():
+        pieces, paved = _city_corridors(sketch, ground, border, mask, flat)
+        bed = replace(bed, placements=bed.placements + pieces, paved=bed.paved | paved)
     return replace(bed, placements=bed.placements + tuple(placements), bridges=bed.bridges + tuple(bridges),
                    carriageway=bed.carriageway | mask)
 
@@ -715,6 +813,32 @@ def frontages(sketch):
         for block, start, end in zip(sketch.sides[edge], (a, b), (b, a)):
             if block is not None:
                 yield block, Frontage(road, start, end, half)
+
+
+def city_frontages(sketch):
+    for name, edge, half in street_edges(sketch):
+        yield Frontage(name, *(tuple(map(float, p)) for p in edge), half)
+    for name, spec in sketch.corridors.items():
+        if 'texture' in spec:
+            for a, b in pairwise(spec['line']):
+                yield Frontage(name, tuple(a), tuple(b), spec['width'] / 2)
+
+
+def city_frontage(fronts, xy, setback):
+    """Find the closest street edge actually reached by the vacant lot."""
+    nearest = None
+    for front in fronts:
+        along, across = terrain.strip_coordinates(*xy.T, front.a, front.tangent)
+        length = math.dist(front.a, front.b)
+        visible = (along > 0) & (along < length) & (abs(across) >= front.half_width)
+        if visible.any():
+            cells = np.flatnonzero(visible)
+            i = cells[abs(across[cells]).argmin()]
+            gap = abs(across[i]) - front.half_width
+            if gap <= setback + terrain.CELL and (nearest is None or gap < nearest[0]):
+                oriented = front if across[i] > 0 else replace(front, a=front.b, b=front.a)
+                nearest = gap, oriented, tuple(xy[i])
+    return nearest
 
 
 def _frontage_ring(sketch, parent, spec):

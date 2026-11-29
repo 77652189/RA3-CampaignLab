@@ -13,7 +13,7 @@ import numpy as np
 from experimental.mapgen.buildings import Footprint, NO_PATH_BLOCK, Shape, closest_cells, fits, geometry_shapes
 from experimental.mapgen.design import DesignError, point_in_ring, signed_area_twice
 from experimental.mapgen.library import (
-    TOWN_USES, child_recipe, place_recipe, read_shape, road_tools, sdk_xml, style_section, texture_kit, weighted,
+    CITY_LOTS, TOWN_USES, child_recipe, place_recipe, read_shape, road_tools, sdk_xml, style_section, texture_kit, weighted,
 )
 from experimental.mapgen.roads import street_edges, tool_segment
 from experimental.mapgen.terrain import CELL, Ground, Piece, profile_object_ground
@@ -64,7 +64,7 @@ def _nearest(at, a, b):
     return _offset(a, angle, min(length, max(0., along)), 0)
 
 
-def _lanes(sketch, layout, roadbed):
+def route_lanes(sketch, layout, roadbed):
     for road, (a, b), half in street_edges(sketch):
         yield Lane(road, tuple(map(float, a)), tuple(map(float, b)), half)
     for name, spec in sketch.corridors.items():
@@ -197,7 +197,7 @@ class _Finish:
         self.sketch, self.ground, self.roadbed = sketch, ground, roadbed
         self.kits, self.border = kits, border
         self.assets, self.fixed = assets, fixed
-        self.lanes = tuple(_lanes(sketch, layout, roadbed))
+        self.lanes = tuple(route_lanes(sketch, layout, roadbed))
         self.locked = dict(layout.blocks)
         self.obstacles = [s for obj in (*fixed, *(b for _, group in layout.blocks for b in group))
                           for s in obj.placement + obj.collision]
@@ -362,6 +362,22 @@ class _Finish:
             self.put(block, 'contents', SET_PIECE_BUDGET, (Piece(weighted(rng, props), *at, angle),))
         self.child_mask = None
 
+    def dress_city(self, block, mask, front, bays, rng):
+        self.child_mask = mask
+        if bays:
+            a, b = tuple((p.x, p.y) for p in bays)
+            _, _, angle, length = _axes(a, b)
+            truck = weighted(rng, CITY_LOTS['vehicles'])
+            self.put(block, 'parked', 1, (Piece(truck, *_offset(a, angle, length / 2, 0), angle),))
+        if front:
+            _, _, angle, _ = _axes(front.a, front.b)
+            furniture = weighted(rng, CITY_LOTS['furniture'])
+            cells = closest_cells(mask, self.border)
+            for at in sorted(cells, key=lambda p: math.dist(p, _nearest(p, front.a, front.b))):
+                if self.put(block, 'street', 1, (Piece(furniture, *at, angle),)):
+                    break
+        self.child_mask = None
+
     def strip(self, block, name, a, b, treatment, rng, *, kerb=0., anchored=False, outside=False):
         _, _, angle, length = _axes(a, b)
         budget = SET_PIECE_BUDGET * treatment.get('anchor_budget' if anchored else 'budget', 1)
@@ -479,7 +495,7 @@ def _sample(value, rng):
 
 
 def expand(sketch, ground, roadbed, layout, library, kits, sage, border, frame=None, *, assets=None,
-           native=(), children=None):
+           native=(), children=None, city=None):
     """Place kit scenery after ground, roads, paint and building lock have been resolved."""
     assets = assets or Assets(library, sage)
     children = children or {}
@@ -497,7 +513,11 @@ def expand(sketch, ground, roadbed, layout, library, kits, sage, border, frame=N
         if block in children:
             if spec['use'] != 'reserved':
                 owner, front = children[block]
-                finish.dress_child(block, ground.owners == owner, child_recipe(library, kit, spec['use']), front, rng)
+                mask = ground.owners == owner
+                if city and block in city:
+                    finish.dress_city(block, mask, *city[block], rng)
+                else:
+                    finish.dress_child(block, mask, child_recipe(library, kit, spec['use']), front, rng)
             continue
         recipe = finish.recipe = place_recipe(library, kit, spec['use'])
         if spec.get('kind') == 'water' or recipe.get('bare'):
@@ -575,11 +595,12 @@ def parking_bays(recipe, sage, mask, border, frontage, *, flat=None):
     headings = [_axes(f.a, f.b)[2] for f in frontage] or [0., math.pi / 2]
     for at in closest_cells(mask, border):
         for angle in headings:
-            shape = Shape('BOX', (*at, 0.), width, width / 2, 0., angle)
-            if fits(mask, border, at, (shape,)):
-                a, b = (_offset(at, angle, end, 0) for end in (-width, width))
-                if flat is not None and not all(flat[round(y / CELL) + border, round(x / CELL) + border]
-                                                for x, y in (a, b)):
-                    continue
-                return tool_segment(template, a, b, hard=True)
+            for length in recipe.get('bay_lengths', (2 * width,)):
+                shape = Shape('BOX', (*at, 0.), length / 2, width / 2, 0., angle)
+                if fits(mask, border, at, (shape,)):
+                    a, b = (_offset(at, angle, end, 0) for end in (-length / 2, length / 2))
+                    if flat is not None and not all(flat[round(y / CELL) + border, round(x / CELL) + border]
+                                                    for x, y in (a, b)):
+                        continue
+                    return tool_segment(template, a, b, hard=True)
     return ()

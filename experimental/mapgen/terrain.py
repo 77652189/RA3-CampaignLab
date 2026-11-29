@@ -13,7 +13,7 @@ from scipy.ndimage import distance_transform_edt
 
 from experimental.mapgen.design import LAND, STEP_WORLD, DesignError, face_rings, on_segment, point_in_ring
 from experimental.mapgen.campaign_writer import RAMP_MAX, mapterrain, newmap, rules
-from experimental.mapgen.library import CLIFF_STEP_RAW, STYLE_DEFAULTS, cliff_corners, straight_cliff
+from experimental.mapgen.library import CLIFF_STEP_RAW, STYLE_DEFAULTS, URBAN_GROUND, cliff_corners, straight_cliff
 
 CELL = rules.CELL
 RAMP_LENGTH = 180
@@ -323,7 +323,7 @@ def from_design(sketch, plan, kit):
 
     faces = {name: tuple(tuple(map(float, p)) for p in sketch.rings[name][:-1])
              for name in sorted(sketch.blocks, key=depth)}
-    blocks = tuple(Block(points, spec['height'],
+    blocks = tuple(Block(points, spec['height'], spec.get('ground_texture', URBAN_GROUND.get(spec['use'], plan.ground)),
                          surface=Surface(name, spec['use'], spec.get('kit', kit), sketch.block_seed(name),
                                          spec.get('ground_texture')))
                    for name, points in faces.items() if (spec := sketch.blocks[name]).get('kind') != 'water')

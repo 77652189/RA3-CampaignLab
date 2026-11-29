@@ -39,6 +39,27 @@ KIT_ALIASES = {
     'Shiro_Sanitarium_SS': 'Hot_Springs', 'Snowy_Hot_Springs_SN': 'Hot_Springs',
     'StPetersburg_ST': 'Saint_Petersburg', 'Yosemite_Park_YP': 'Mount_Rushmore',
 }
+
+CITY_KIT = 'New_York_NY'
+# Paved ground uses observed on New York street faces, by role.
+URBAN_GROUND = dict.fromkeys(('residential', 'oldtown'), 'Pavement_CapeCod01') | {
+    'commercial': 'Pavement_Yucatan01', 'industrial': 'Pavement_Yucatan01', 'square': 'Pavement_NewYork03',
+}
+# Compact paved S9 New York faces, sampled by lot_miner. Use only surveyed
+# non-garrison buildings for new infill and keep every existing building.
+CITY_LOTS = {
+    'setback': 10,
+    'mix': {'house': 27, 'parking': 19, 'yard': 5},
+    'buildings': {'NY_SkyScraper_02': 3, 'NY_SkyScraper_03': 2, 'NY_SkyScraper_04': 2,
+                  'NY_SkyScraper_01': 2, 'NY_Structure_09': 1},
+    'textures': {'house': 'Pavement_CapeCod01', 'parking': 'Pavement_Yucatan01', 'yard': 'Pavement_CapeCod01'},
+    'parking': {'edges': {'street': ({'template': 'HavanaParkingLines03', 'count': 85},)},
+                'bay_lengths': (107.3, 55.1, 36.6)},
+    'vehicles': {'SA_TRUCK03': 26, 'SA_TRUCK06': 12, 'SA_TRUCK05': 5},
+    'furniture': {'SA_BUSSTOP': 12, 'NY_MAILBOX01': 9, 'NY_POST': 12, 'NY_NEWSTAND01': 13},
+}
+
+
 def texture_kit(kit):
     return KIT_ALIASES.get(kit, kit.rsplit('_', 1)[0])
 
@@ -47,7 +68,7 @@ STYLE_DEFAULTS = {
     'places': {'texture_palette': {'count': 3, 'noise': (12, .18, .82), 'fixed_noise': (22, .28, .72)}} | {
                use: {'material': material}
                for material, uses in {
-                   'Road': ('oldtown', 'residential', 'industrial', 'dock', 'square'),
+                   'Road': (*URBAN_GROUND, 'dock'),
                    'Grass': ('suburb', 'park', 'woodland', 'wildland'), 'Dirt': ('farm', 'canyon'),
                    'Sand': ('water',), 'Snow': ('snow', 'snow_woodland', 'ice'),
                }.items() for use in uses},
