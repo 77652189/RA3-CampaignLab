@@ -38,6 +38,9 @@ reopening only for the late window. Same pre-bench HP prediction as b.
 MEASURED c: CampSPNScrC_mcp_1115_235123 PASS, final four counters
 301000090/301000090/300999080/300999080. Only the modifier-dependent
 blocked-fire window is closed; the additional SPN consumer remains a gap.
+d (A442): c's windows, each lane's counter 1000 x casts PLAYER_TRIGGERED_SPECIAL_POWER_FROM_NAMED(p1, the
+power, its caster) sees + victim HP %. PREDICT 1099/99/1099/99 (the nugget fires the caster's no-op module,
+counted as a cast). MEASURED CampSPNScrD_mcp_1128_185746 PASS: 1099/99/1099/99.
 """
 import re
 from pathlib import Path
@@ -103,7 +106,7 @@ def mission():
     return m
 
 
-def check(m, active=False, sealed=False):
+def check(m, active=False, sealed=False, cast=False):
     t = Test()
     start = [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
     for lane in CASES:
@@ -133,7 +136,16 @@ def check(m, active=False, sealed=False):
         event('late',9,late)
         event('late stop',9+4/15,stop)
         c = 'CNV_SCR_'+lane
-        t.counters.append((c,lane+' packed'))
+        if cast:   # d: 1000 x casts this caster's hits record (FROM_NAMED takes each once) + victim HP %
+            n = c+' casts'
+            t.counters.append((n+' shown',lane+' cast'))
+            t.scripts += [Script('Test - cast '+lane,[('PLAYER_TRIGGERED_SPECIAL_POWER_FROM_NAMED',
+                              m.player('p1'),POWER,caster)],[('INCREMENT_COUNTER',1000,n)],once=False),
+                          Script('Test - show '+lane,[],[('SET_COUNTER',n+' shown',0),
+                              ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER',victim,n+' shown'),
+                              ('COUNTER_MATH_COUNTER',n+' shown',0,n)],once=False)]
+        else:
+            t.counters.append((c,lane+' packed'))
         t.scripts.append(Script('Test - pack '+lane,[],[
             ('SET_COUNTER',c,0),('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER',victim,c),
             ('COUNTER_MATH_VALUE',c,2,10000),('SET_COUNTER',c+' tmp',0),
@@ -144,11 +156,13 @@ def check(m, active=False, sealed=False):
             t.scripts.append(Script('Test - alive '+lane+' '+role,[('NAMED_NOT_DESTROYED',who)],
                 [('INCREMENT_COUNTER',100000000,c)],once=False))
     t.scripts.insert(0,Script('Test - start',[],start))
-    t.expect = [(label,14,'==',value,16) for (_,label),value in zip(t.counters,VALUES)]
+    values = [1099, 99, 1099, 99] if cast else VALUES
+    t.expect = [(label,14,'==',value,16) for (_,label),value in zip(t.counters,values)]
     t.bench = [('bench_watch',dict(seconds=16.,every=.5,sheet=False,lines=4))]
     return t
 
 
 MISSION = {'engine_spnscr': mission}
 CHECKS = {'engine_spnscr': {'a': check, 'b': lambda m: check(m, active=True),
-                           'c': lambda m: check(m, active=True, sealed=True)}}
+                           'c': lambda m: check(m, active=True, sealed=True),
+                           'd': lambda m: check(m, active=True, sealed=True, cast=True)}}

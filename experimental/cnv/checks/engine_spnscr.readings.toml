@@ -10,3 +10,24 @@ expect = [
     "values[-1] == measured",
     "all(row == measured for sec, row in zip(times, values) if sec >= 14)",
 ]
+
+[[reading]]
+id = "scrambler_sealed_window_blocks_fire_with_or_without_the_power"
+scene = {build = "engine_spnscr", check = "c", until = 16, shot_clock = true}
+bench = "MEASURED 2026-11-15 CampSPNScrC_mcp_1115_235123 PASS: s8-s17 301000090 / 301000090 / 300999080 / 300999080 (base / high / order / removed)."
+proves = "the 1 s NO_ATTACK of AttributeMod_WeaponScrambler alone blocks the victim's fire in the sealed window; keeping or deleting the SpecialPowerNugget changes no HP (moved from tests/test_special_power_nugget.py, A442)"
+item = "武器效果 SpecialPowerNugget:干扰消费者"
+let = {values = "vals(rows)", measured = "[301000090, 301000090, 300999080, 300999080]"}
+expect = [
+    "values[-1] == measured",
+    "all(row == measured for sec, row in zip(times, values) if sec >= 14)",
+]
+
+[[reading]]
+id = "each_scrambler_hit_is_seen_cast_once"
+scene = {build = "engine_spnscr", check = "d", until = 16, shot_clock = true}
+bench = "MEASURED 2026-11-28 CampSPNScrD_mcp_1128_185746 PASS as predicted: s4-s21 1099 / 99 / 1099 / 99 (base / high / order / removed; 1000 x PLAYER_TRIGGERED_SPECIAL_POWER_FROM_NAMED(p1, SpecialPower_WeaponScrambler, the caster) + victim HP %)."
+proves = "the scrambler's SpecialPowerNugget fires its caster's no-op SpecialPower module (TriggerFX FX_None, CANNOT_LEAVE_ENCLOSURE, no companion update): a script sees one cast per hit, with or without the AttributeModifierNugget; with the nugget deleted none, the victim hit the same (99)"
+item = "武器效果 SpecialPowerNugget:干扰消费者"
+let = {values = "vals(rows)"}
+expect = ["values[-1] == [1099, 99, 1099, 99]"]

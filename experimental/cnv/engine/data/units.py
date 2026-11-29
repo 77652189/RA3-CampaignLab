@@ -652,13 +652,16 @@ def _weapons(texts, base_table=None):
             special_powers = []
             for h, inner in _blocks(bare, 'SpecialPowerNugget'):
                 filters = list(_blocks(inner, 'SpecialObjectFilter'))
-                rest = re.sub(r'<SpecialObjectFilter\b[^>]*/>', '', inner).strip()
+                rest = re.sub(r'<SpecialObjectFilter\b.*?(?:/>|>.*?</SpecialObjectFilter>)', '', inner, flags=re.S).strip()
+                things = [t.lower() for t in re.findall(r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>', filters[0][1])] \
+                    if filters else []      # A442: the scrambler's balloon ExcludeThings (as AttachNugget's)
                 required = re.findall(r'<RequiredUpgrade>\s*([^<>\s]+)\s*</RequiredUpgrade>', rest)
                 forbidden = re.findall(r'<ForbiddenUpgrade>\s*([^<>\s]+)\s*</ForbiddenUpgrade>', rest)
                 rest = re.sub(r'<(RequiredUpgrade|ForbiddenUpgrade)>\s*[^<>\s]+\s*</\1>', '', rest).strip()
                 if (rest or len(required) + len(forbidden) > 1 or len(filters) > 1 or any(war)
                         or set(re.findall(r'(\w+)\s*=', h)) - {'id', 'SpecialPowerTemplate'}
-                        or (filters and (filters[0][1].strip() or _attr(filters[0][0], 'Rule', 'ANY') != 'ANY'
+                        or (filters and (re.sub(r'<ExcludeThing>\s*[^<>\s]+\s*</ExcludeThing>', '', filters[0][1]).strip()
+                                         or _attr(filters[0][0], 'Rule', 'ANY') != 'ANY'
                             or set(re.findall(r'(\w+)\s*=', filters[0][0])) - {'Rule', 'Include', 'Exclude',
                                                                                  'StatusBitFlagsExclude'}))):
                     unsupported.append('SpecialPowerNugget')
@@ -667,7 +670,7 @@ def _weapons(texts, base_table=None):
                     special_powers.append(dict(power=_attr(h, 'SpecialPowerTemplate'),
                                                include=_attr(f, 'Include', '').split(),
                                                exclude=_attr(f, 'Exclude', '').split(),
-                                               status_exclude=_attr(f, 'StatusBitFlagsExclude', '').split(),
+                                               status_exclude=_attr(f, 'StatusBitFlagsExclude', '').split(), things=things,
                                                required_upgrade=required[0] if required else '',
                                                forbidden_upgrade=forbidden[0] if forbidden else ''))
             if special_powers:
@@ -2480,10 +2483,12 @@ def nugget_self_power(template, power, own=None):
                 # engine_spnret: the retail painter's active module has no effect
                 # consumer; its BeamSpecialAbilityUpdate is commented out. Never
                 # infer a no-op when an active companion handler names this power.
+                # A442 engine_spnscr d: so has the hydrofoil scrambler's (TriggerFX is a look; CANNOT_LEAVE_ENCLOSURE
+                # only binds a contained caster, INFERRED)
                 if (tag == 'SpecialPower' and not inner.strip() and rules and not rules['reload']
-                        and not rules['flags'] and _attr(h, 'UpdateModuleStartsAttack') == 'false'
+                        and rules['flags'] <= {'CANNOT_LEAVE_ENCLOSURE'} and _attr(h, 'UpdateModuleStartsAttack') == 'false'
                         and not (set(re.findall(r'(\w+)\s*=', h)) -
-                                 {'id', 'SpecialPowerTemplate', 'UpdateModuleStartsAttack'})
+                                 {'id', 'SpecialPowerTemplate', 'UpdateModuleStartsAttack', 'TriggerFX'})
                         and not _chain(template, own, companion)):
                     return dict(noop=True, reach=rules['reach'])
                 # A441 engine_burst a: the burst drone's dummy (IdleWhenStartingPower alone) idles its caster

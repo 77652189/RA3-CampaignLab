@@ -1956,7 +1956,7 @@ class Sim:
 
     def deal(self, dt):
         """simdamage.Damage.deal (L3, R6): `dt` seconds of aimed fire, projectiles and DOTs dealt; bodies at 0 die."""
-        self._harm().deal(self, dt, simdamage.Peers(self), stand=simorder.stand)
+        self._harm().deal(self, dt, simdamage.Peers(self), stand=simorder.stand, casts=self.casts)
 
     def attachment_tick(self):
         """engine_attach a: teleport the child and keep it with its moving parent.

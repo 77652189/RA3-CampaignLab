@@ -132,10 +132,11 @@ def test_special_power_nugget_closure_conserves_retail_consumers():
     assert sum(r['uses'] for r in rows) == retailmodules.weapon_census()['SpecialPowerNugget']['weapons']
     done = [r for r in rows if r['state'] == inventory.BENCHED]
     assert sorted(r['name'] for r in done) == sorted(['SpecialPowerNugget:变装消费者', 'SpecialPowerNugget:涂靶升级门槛',
-                                                      'SpecialPowerNugget:轰炸消费者', 'SpecialPowerNugget:附着dummy消费者'])
+                                                      'SpecialPowerNugget:轰炸消费者', 'SpecialPowerNugget:附着dummy消费者',
+                                                      'SpecialPowerNugget:干扰消费者'])
     done = [r for r in done if r['name'] == 'SpecialPowerNugget:涂靶升级门槛']
     assert done[0]['weapon_ids'] == ['AlliedAntiVehicleVehicleTech1TargetPainter']
-    assert sorted(r['uses'] for r in rows if r['state'] != inventory.BENCHED) == [1]
+    assert all(r['state'] == inventory.BENCHED for r in rows)
     forms = [n for n in retailmodules.effective_weapon_forms(done[0]['weapon_ids'][0])
              if retailmodules._tag(n) == 'SpecialPowerNugget']
     assert inventory.nugget_form_slice('SpecialPowerNugget', forms) == ':涂靶升级门槛'
@@ -201,45 +202,6 @@ def test_scrambler_stop_only_window_prediction():
     expected = (301000090, 301000090, 300999080, 300999080)
     assert tuple(result.series[-1][1]) == expected
     assert all(tuple(row) == expected for sec, row in result.series if sec >= 14)
-    assert (sim.GAP_WEAPON, 'SpecialPowerNugget') in e.unmodeled
-
-
-def test_scrambler_sealed_active_window_bench_replay():
-    """engine_spnscr c: bound the exposure at the target, same retail damage."""
-    import build
-    import sim
-    m, t, _ = build.resolve('engine_spnscr', 'c')
-    e = sim.Sim(m, t)
-    e.shot_clock = True
-    result = e.run(16)
-    expected = (301000090, 301000090, 300999080, 300999080)
-    assert tuple(result.series[-1][1]) == expected
-    assert all(tuple(row) == expected for sec, row in result.series if sec >= 14)
-    # The actual blocked-fire contrast is AttributeModifier-dependent;
-    # equality of SPN-present/absent lanes does not validate an extra consumer.
-    assert (sim.GAP_WEAPON, 'SpecialPowerNugget') in e.unmodeled
-
-
-def test_special_power_nugget_retail_scrambler_unresolved_consumers_remain_gaps():
-    """engine_spnscr a: measured fire-delay differs, final HP alone hides it.
-
-    Expiry clearing and in-range attack-order retention are covered separately.
-    The active SPN consumer remains unresolved. Retail filter dispatch
-    has a separate isolated interface test below.
-    This is a gap guard, not a bench replay claim.
-    """
-    import build
-    import sim
-    import engine.data.units as simunits
-    from checks.engine_spnscr import POWER
-    m, t, _ = build.resolve('engine_spnscr', 'a')
-    e = sim.Sim(m, t)
-    e.shot_clock = True
-    e.run(16)
-    assert (sim.GAP_WEAPON, 'SpecialPowerNugget') in e.unmodeled
-    assert (sim.GAP_WEAPON, 'AttributeModifierNugget') not in e.unmodeled
-    # FX_None and CANNOT_LEAVE_ENCLOSURE are not yet a validated no-op boundary.
-    assert simunits.nugget_self_power(m.units[0].id, POWER, e.own) is False
 
 
 def test_scrambler_kept_order_stops_cached_fire_and_resumes_after_expiry():

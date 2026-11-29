@@ -27,7 +27,8 @@ class SpecialPower:
                 context.gap('SpecialPowerNugget', '升级门槛未知类型待核')
                 continue
             if not passed or ((effect['include'] and not set(effect['include']) & t.kinds)
-                              or set(effect['exclude']) & t.kinds or set(effect.get('status_exclude', ())) & t.status):
+                              or set(effect['exclude']) & t.kinds or set(effect.get('status_exclude', ())) & t.status
+                                  or effect.get('things') and t.template.lower() in effect['things']):
                 continue
             power = host.self_power(by.template, effect['power'], context.weapon.get('weapon_key'))
             if power is None:      # no matching module on caster: engine_spn order
@@ -37,7 +38,8 @@ class SpecialPower:
                     power['reach'] and math.hypot(t.x - by.x, t.y - by.y) > power['reach']):
                 context.gap('SpecialPowerNugget', '仅直接单发、零冷却自身修正已对拍；其他技能处理器/弹体/范围待核')
                 continue
-            if power.get('noop'):
+            if power.get('noop'):   # A442 engine_spnscr d: the scrambler's no-op power is still seen cast, one per hit
+                host.cast_seen(by, effect['power'])
                 continue
             if power.get('idle'):       # A441 engine_burst a: the drone drops its attack where it landed
                 by.aiupdate.command('idle')

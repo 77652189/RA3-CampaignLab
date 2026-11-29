@@ -53,14 +53,14 @@ class Peers:
 class EffectHost:
     """The host's calls an 'effect' phase handler (engine/combat: Lift, Attach, SpecialPower, AttributeModifier), the Sweep or the MetaImpact makes -- registry.Context.host. The
     game-data reads and their caches stay here (engine/ reads no game data); the peers are read when used."""
-    __slots__ = ('damage', 'world', 'peers', 'lift_hit', 'refresh_modifiers', 'fits', 'sweep', 'gap',
+    __slots__ = ('damage', 'world', 'peers', 'casts', 'lift_hit', 'refresh_modifiers', 'fits', 'sweep', 'gap',
                  'velocity', 'ground_launch', 'trajectory', 'landing_hold', 'kill', 'fire_weapon')
     # what a lift still lacks (a gap after each lift; the report is private, so its pointer stays out of engine/)
     LIFT_LANDING = ('计时释放不清状态；SoftLanding 只在举高不超过 28 时落地清位（28 与 40 之间的边界 INFERRED），'
                     '落地武器的伤害未接通')
 
-    def __init__(self, damage, world, peers):
-        self.damage, self.world, self.peers = damage, world, peers
+    def __init__(self, damage, world, peers, casts=None):
+        self.damage, self.world, self.peers, self.casts = damage, world, peers, casts
         # the peers' own calls as they are: lift_hit(caster, target, increment, maximum), refresh_modifiers(body) (the
         # modifiers' re-read, simmodifier.modify), fits(body, filter) (the garrison's PassengerFilter), sweep(shooter, target, life) (Sweeps.fire)
         self.lift_hit, self.refresh_modifiers, self.fits = peers.lift_timers.hit, lambda b: simmodifier.modify(world, b), \
@@ -134,6 +134,12 @@ class EffectHost:
         for m in body.find(interfaces.OCLRun):
             if m.power() == power:
                 m.call(target, curve, window)
+
+    def cast_seen(self, body, power):
+        """A SpecialPowerNugget's power, cast: PLAYER_TRIGGERED_SPECIAL_POWER sees it (`casts`: the Sim's list deal hands
+        on; engine_spnscr d). Off the deal (a shell's detonation) not recorded: a gap there anyway."""
+        if self.casts is not None:
+            self.casts.append((self.world.frame_now(), body.owner, power.lower(), body.serial, None))
 
     def disguise(self, body, owner):
         """The SpecialPowerNugget disguise: body's SpecialDisguiseUpdate puts it on as `owner` (modules/disguise.py)."""
@@ -408,8 +414,8 @@ class Damage:
         speed = weapon.get('weapon_speed', 999999.0) / simunits.LIFE_FPS
         distance = math.dist((attacker.x, attacker.y, attacker.z or 0),
                              (target.x, target.y, target.z or 0))
-        duration = distance / speed if speed >= 1e-4 else 0.0
-        armor = 1.0 if weapon['type'] == 'UNRESISTABLE' else simunits.percent(target.armor, weapon['type']) / 100 * target.taken
+        duration, now = distance / speed if speed >= 1e-4 else 0.0, world.frame_now()
+        armor =1.0 if weapon['type'] == 'UNRESISTABLE' else simunits.percent(target.armor, weapon['type']) / 100 * target.taken
         for effect in weapon.get('inform', []):
             recipients = [target]
             if effect.get('radius', 0) > 0:
@@ -424,8 +430,7 @@ class Damage:
                 for _ in range(count):
                     self.incoming_add(world, recipient, attacker.serial, weapon.get('weapon_key'),
                                       weapon['dmg'] * attacker.dealt * armor,
-                                      world.frame_now() + int(duration * effect['min']),
-                                      world.frame_now() + int(duration * effect['max'] + 0.99))
+                                      now + int(duration * effect['min']), now + int(duration * effect['max'] + 0.99))
 
     def projectile_speed(self, world, projectile):
         """straight_speed, read once a template (projectile_speeds)."""
@@ -450,12 +455,12 @@ class Damage:
         """Each knocked body one trajectory sample on (engine/combat/meta_impact.tick)."""
         meta_impact.tick(EffectHost(self, world, peers))
 
-    def deal(self, world, dt, peers, *, stand):
+    def deal(self, world, dt, peers, *, stand, casts=None):
         """R6: `dt` seconds of the aimed fire (`fight`) from shooters and at targets still alive. With the engine model
         once a frame, after that frame's scripts (Generals GameLogic::update runs the script engine before the objects'
         updates): a script's health top-up (UNIT_SET_HEALTH every frame, the a4 checks' trucks) lands before the
         frame's damage, so only a frame's fire of the whole maximum kills (A4 win: bench 2026-11-07 against the 0.5 s
-        tick that killed the trucks at 4:23). Bodies at 0 die, the last hit their killer's."""
+        tick that killed the trucks at 4:23). Bodies at 0 die, the last hit their killer's. `casts`: the Sim's list."""
         lifts, kernel = peers.lift_timers, world.world
         numbered, kill = kernel.numbered, kernel.kill
         if lifts.remaining or lifts.landing:
@@ -471,7 +476,7 @@ class Damage:
         hurt, instant = {}, {}      # instant: the part of hurt from shots with no projectile (TrackDamage)
         death_hits = {}
         leech_events = {}       # the frame's leech claims (engine/combat/leech), paid after the damage
-        host = EffectHost(self, world, peers)       # the 'effect' phase's calls (engine/combat)
+        host = EffectHost(self, world, peers, casts)       # the 'effect' phase's calls (engine/combat)
 
         def gap(tag, why):
             world.gap(GAP_WEAPON, tag, why)

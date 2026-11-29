@@ -83,7 +83,8 @@ RETAIL_POWERS = {'SpecialPowerIronCurtain', 'SpecialPowerParticleCannon', 'Speci
                  'SpecialPowerCAMPAlliedBomberDrop2',   # the campaign's bomber drop store (j04 fires it by name)
                  'SpecialPower_Roar',   # the bear's roar: engine_acts_wet reads it cast (PLAYER_TRIGGERED_SPECIAL_POWER)
                  'SpecialPower_MechaKingShockwave', 'SpecialPower_TimeBelt',    # read cast (engine_cast)
-                 'SpecialPower_ToggleShieldSphere'}     # the Athena's shield, set Disabled (engine_avail)
+                 'SpecialPower_ToggleShieldSphere',     # the Athena's shield, set Disabled (engine_avail)
+                 'SpecialPower_WeaponScrambler'}        # the hydrofoil's scrambler hit, read cast (engine_spnscr d)
 
 
 def spellbook_powers():
