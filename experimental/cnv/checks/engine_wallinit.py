@@ -34,6 +34,27 @@ def check(m, spawn=False):
     return t
 
 
+def unnamed(m):
+    """Spawn the three controls in sequence and count each change in WALL_SEGMENT."""
+    m.ext = True
+    t = Test()
+    p1 = m.player('p1')
+    roles = ('hub', 'none', 'segment')
+    t.scripts.append(Script('Test - clear preplaced controls', [], [
+        ('NAMED_DELETE', m.role(role).name) for role in roles]))
+    for i, role in enumerate(roles):
+        spawn = 'spawn ' + role
+        t.scripts[0].do.append(('SET_TIMER', spawn, 30 + 60 * i))
+        t.scripts.append(Script('Test - ' + spawn, [('TIMER_EXPIRED', spawn)], [
+            ('CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT', m.role(role).template, m.team('p1'), m.mark(spawn))]))
+        t.areas[spawn] = square(*m.point(spawn), 35)
+        counted('Wall ' + role, role, t, kind=kindof('WALL_PIECE'), area=spawn, player=p1, most=2)
+    counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=p1, most=4)
+    t.expect = [(label, 14, '==', 1) for label in (*roles, 'WallStatus')]
+    t.bench = [('bench_watch', dict(seconds=20, every=1, sheet=False, lines=len(t.counters)))]
+    return t
+
+
 def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_hub=False):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
@@ -107,7 +128,7 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)},
+CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,

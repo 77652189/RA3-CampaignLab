@@ -13,6 +13,13 @@ proves = "For walls created by CREATE_NAMED_ON_TEAM_AT_WAYPOINT, all three templ
 expect = "all((r['hub'], r['segment'], r['none']) == (10, 11, 10) for r in rows[2:])"
 
 [[reading]]
+id = "unnamed_wall_creation_sets_the_status_only_for_the_secondary_template"
+scene = {build = "engine_wallinit", check = "c", until = 16}
+bench = "E344 CampWallInitC_mcp_1128_211547: hub area / no-module area / segment area / WallStatus at logic s2.93-5.87: 1 / 0 / 0 / 0; s6.93-9.93: 1 / 1 / 0 / 0; s10.87-23.13: 1 / 1 / 1 / 1."
+proves = "All three unnamed wall controls appear in their respective spawn areas. The global WALL_SEGMENT count increases only after the secondary template is created."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 1)]"
+
+[[reading]]
 id = "one_wall_order_places_one_paid_hub"
 scene = {build = "wallbuildon", check = "a", until = 59}
 bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"

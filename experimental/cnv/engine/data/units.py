@@ -1415,7 +1415,7 @@ def manager_proxy_health(template, own=None):
 
 
 def wall_builder_start(template, own=None):
-    """Startup only: engine_wallinit:a/b measured the default WALL_SEGMENT bit for preplaced and script-created walls.
+    """Startup only: engine_wallinit:a/b/c measured the default WALL_SEGMENT bit for preplaced, named and unnamed walls.
 
     Construction, connections, limits and nondefault status/model flags are gaps.
     Nearest declaration supplies StartInSecondaryModel (retail segments write it).
