@@ -46,6 +46,7 @@ class Placement:
     flags: int | None = 0
     side: str = 'civ'
     z: float = 0.
+    name: str = ''
 
 
 @dataclass(frozen=True)
@@ -532,6 +533,38 @@ def unpainted_roads(sketch):
         if any(sketch.medium(face) != design.LAND or 'ground_texture' not in sketch.blocks[face]
                for face in faces):
             yield road
+
+
+def corridors(sketch, ground, border, kit, roadbed):
+    """Add texture-only streets and explicitly surveyed native bridge pairs."""
+    if not (sketch.corridors or sketch.bridges):
+        return roadbed
+    empty = np.zeros_like(ground.blocked)
+    bed = roadbed or Roadbed(kit, (), (), empty, empty, empty, empty)
+    y, x = (np.indices(empty.shape) - border) * terrain.CELL
+    placements, bridges = [], []
+    for name, spec in sketch.bridges.items():
+        a, b = tuple(spec['from']), tuple(spec['to'])
+        bridges.append(Bridge(name, (a, b), math.dist(a, b), BRIDGE_DECK, design.LAND,
+                              design.WATER, 0., 0.))
+        placements.extend(Placement(spec['template'], px, py, angle, flags=f, side='neutral')
+                          for px, py, angle, f in bridge_ends(a, b, spec['template']))
+    mask = empty.copy()
+    for spec in sketch.corridors.values():
+        if 'texture' in spec:
+            mask |= corridor_mask(spec, x, y)
+    mask &= (ground.raw > ground.waterline) & ~ground.blocked
+    return replace(bed, placements=bed.placements + tuple(placements), bridges=bed.bridges + tuple(bridges),
+                   carriageway=bed.carriageway | mask)
+
+
+def corridor_mask(spec, x, y):
+    mask = np.zeros(np.broadcast_shapes(x.shape, y.shape), dtype=bool)
+    for a, b in pairwise(spec['line']):
+        along, across = terrain.strip_coordinates(x, y, a, terrain.unit_direction(np.subtract(b, a)))
+        beyond = along - np.clip(along, 0, math.dist(a, b))
+        mask |= np.hypot(across, beyond) <= spec['width'] / 2
+    return mask
 
 
 def expand(sketch, ground, border, kit):

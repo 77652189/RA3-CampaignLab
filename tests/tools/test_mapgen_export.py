@@ -99,6 +99,51 @@ def test_full_export_replaces_template_texture_table():
         assert used_blends and all(start <= unpack_from('<I', d)[0] // 4 < start + cells for d in tiles.descs)
 
 
+def test_export_preserves_surveyed_ground_bridge_and_named_cast(tmp_path):
+    from experimental.cnv import build as cnv
+    from experimental.mapgen import roads, terrain
+    import platmap
+
+    data = {'version': 2, 'blocks': {'town': {'at': [1500, 1500], 'height': 3, 'use': 'park'}},
+            'borders': {'frame': {'line': [[0, 0], [3000, 0], [3000, 2600], [0, 2600], [0, 0]]}},
+            'points': {'start': {'block': 'town', 'at': [149.5, 160], 'radius': 25, 'build': 40},
+                       'gate': {'block': 'town', 'at': [1500, 1500]}},
+            'terrain_profile': {'base': 0, 'cliff': 1, 'shapes': [
+                {'kind': 'rect', 'at': [0, 0, 3000, 900], 'tier': 1},
+                {'kind': 'rect', 'at': [0, 1400, 3000, 2600], 'tier': 1}],
+                'brushes': [{'op': 'flatten', 'r': 16, 's': 1000, 'height': 375, 'dabs': [400, 500]}]},
+            'bridges': {'river_bridge': {'from': [600, 800], 'to': [600, 1500], 'template': 'HB_Bridge_02'}},
+            'mission': {'aliases': {'road exit': 'gate'}, 'opening_view': 'gate',
+                        'paths': {'Gate Road': ['start', 'road exit']},
+                        'regions': {'gate': {'point': 'gate', 'radius': 90}},
+                        'starts': {'Player_1_Start': 'start'}}}
+    sketch = Design(data)
+    size = (360, 320, 30)
+    plan = terrain.from_design(sketch, TerrainPlan(), 'test')
+    ground = terrain.apply_profile(expand(plan, {}, *size), sketch.terrain_profile, *size)
+    frame = terrain.design_frame(sketch, ground, 0, size[2])
+    roadbed = roads.corridors(sketch, ground, size[2], 'test', None)
+    fixed = roads.Placement('MJ_Structure_02', 500, 500, .75, side='neutral', name='watch')
+    built = MapBuild(plan, ground, roadbed, Layout(()), sketch, frame, (), fixed=(fixed,))
+    path = tmp_path / 'survey.py'
+    path.write_bytes(module_bytes(_interface(built, size[2])))
+    native = run_path(str(path))
+
+    heights, _ = platmap.heights(native['LAYOUT'], *size)
+    assert np.array_equal(ground.raw, (heights * 16).round())
+    assert heights[80, 70] == 375 and heights[140, 90] == 220
+    assert native['BORDERS'] == {'whole': (0, 0, 3000, 2600)}
+    assert [o.flags for o in native['OBJECTS'][:2]] == [16, 32]
+    assert (native['STRONGPOINTS']['watch'].x, native['STRONGPOINTS']['watch'].angle) == (500, .75)
+    start = native['SITES']['start']
+    assert (start.at(), start.r, start.build) == ((149.5, 160), 25, 40)
+    assert native['SITES']['road exit'].at() == (1500, 1500)
+    mission = native['mission']('Survey')
+    assert mission.links == [('start', 'road exit')]
+    assert mission.areas['gate'][0] == (1410, 1410)
+    assert mission.scripts[-1].do[0][:2] == ('MOVE_CAMERA_TO', 'gate')
+
+
 def test_declared_ore_occupies_the_ground_that_the_module_writes(tmp_path, monkeypatch):
     from experimental.cnv import build as cnv
 

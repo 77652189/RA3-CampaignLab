@@ -6,6 +6,7 @@ from parts import NOT, Script, Test, square, status
 BRIBE = 'Command_ActivateBribeSpecialPower'
 CAPTURE = 'Command_CaptureBuilding'
 CONSCRIPT = 'SovietAntiInfantryInfantry'
+SPY = 'AlliedInfiltrationInfantry'
 HAND_BACK = 'CNV_A1_Scene_1'
 ALLEY = ('spy_bend', 'spy_alley', 'spy_hill', 'spy_corner', 'spy_return', 'forward_mouth')
 
@@ -133,6 +134,157 @@ def yard(m):
     return t
 
 
+TARGETS = ('gate_test', 'lombard_test')
+GATE_REVEAL = 'p6_gate_reveal'
+MUSTER = (-80 / 3, 0, 80 / 3)
+
+
+def probe_put(m, template, site, role, side='p1', dx=0, dy=0):
+    return m.put(template, site, dx, dy, role=role, side=side, name='A1 Probe ' + role).name
+
+
+def probe_mark(m, site):
+    m.waypoint(site, 'A1 Probe ' + site, site)
+    return m.mark(site)
+
+
+def probe_quiet(who):
+    return ('UNIT_CHANGE_OBJECT_STATUS', who, status('NO_ATTACK'), 1)
+
+
+def probe_watch(t, seconds, every=1):
+    t.bench.append(('bench_watch', dict(seconds=seconds, every=every, sheet=False, lines=len(t.counters))))
+
+
+def probe_view(m, site):
+    return ('MOVE_CAMERA_TO', probe_mark(m, site), 0.5, 0.0, 1.0, 1.0)
+
+
+def sight_214(m):
+    """The empty-building reading comes first because NAMED_DISCOVERED is sticky."""
+    p1 = m.player('p1')
+    p6 = m.strongpoint('st_p6')
+    held = ('NAMED_OWNED_BY_PLAYER', p1, p6)
+    m.areas[GATE_REVEAL] = list(m.map.REGIONS[GATE_REVEAL])
+    m.scripts.append(Script('Reveal the main gate when the player holds P6', [held],
+                            [('MAP_REVEAL_PERMANENTLY_IN_TRIGGER', GATE_REVEAL, p1, GATE_REVEAL)]))
+    viewer = probe_put(m, 'AlliedAntiInfantryInfantry', 'start', 'viewer')
+    targets = {site: probe_put(m, CONSCRIPT, site, site, 's1') for site in TARGETS}
+    t = Test(counters=[('SightPhase', '阶段'), ('SightEmpty', '空楼'), ('SightHeld', '驻军')])
+    t.scripts = [
+        Script('Test - sight start', [], [probe_view(m, 'gate_test'), *map(probe_quiet, targets.values()),
+                                          ('SET_COUNTER', 'SightEmpty', 0), ('SET_COUNTER', 'SightHeld', 0),
+                                          ('SET_COUNTER', 'SightPhase', 1),
+                                          ('SET_MILLISECOND_TIMER', 'SightGarrison', 6.0),
+                                          ('SET_MILLISECOND_TIMER', 'SightLombard', 11.0)]),
+        Script('Test - garrison P6', [('TIMER_EXPIRED', 'SightGarrison')],
+               [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', viewer, m.strongpoint('st_p6'))]),
+        Script('Test - viewer enclosed', [('UNIT_HAS_OBJECT_STATUS', viewer, status('ENCLOSED')),
+                                          held],
+               [('SET_COUNTER', 'SightPhase', 2)]),
+        Script('Test - view Lombard', [('TIMER_EXPIRED', 'SightLombard'), ('COUNTER', 'SightPhase', 2, 2)],
+               [probe_view(m, 'lombard_test'), ('SET_COUNTER', 'SightPhase', 3)]),
+    ]
+    for bit, (site, target) in enumerate(targets.items()):
+        seen = ('NAMED_DISCOVERED', p1, target)
+        for count, phase in (('SightEmpty', ('COUNTER', 'SightPhase', 2, 1)),
+                             ('SightHeld', ('COUNTER', 'SightPhase', 3, 2))):
+            t.scripts.append(Script(f'Test - {count} {site}', [phase, seen], [('INCREMENT_COUNTER', 1 << bit, count)]))
+    # Empty discoveries only accumulate before garrisoning. Read the latch once the HUD has settled;
+    # during the camera cut OCR can put the held row's 3 on the empty row.
+    t.expect = [('阶段', 0, 'ever==', 1), ('阶段', 0, 'ever==', 3),
+                ('空楼', 15, '==', 0), ('驻军', 0, 'ever==', 3)]
+    probe_watch(t, 42, 0.5)
+    return t
+
+
+def probe_route(m, t, unit, sites, counter, first, radius, end_radius=6):
+    """Issue each leg normally, then require the unit to reach its checkpoint before ordering another."""
+    for index, site in enumerate(sites, first):
+        reached = probe_mark(m, site)
+        t.areas[reached] = square(*m.point(site), radius if index < first + len(sites) - 1 else end_radius)
+        done = [('SET_COUNTER', counter, index + 1)]
+        if index < first + len(sites) - 1:
+            done.append(('MOVE_NAMED_UNIT_TO', unit, probe_mark(m, sites[index - first + 1])))
+        t.scripts.append(Script(f'Test - {counter} {site}',
+                                [('COUNTER', counter, 2, index), ('NAMED_INSIDE_AREA', unit, reached)], done))
+
+
+def yard_214(m):
+    p1, s1 = m.player('p1'), m.player('s1')
+    spy = probe_put(m, SPY, 'spy_start', 'spy')
+    donor = probe_put(m, CONSCRIPT, 'spy_start', 'disguise donor', 's1', -60)
+    engineer = probe_put(m, 'AlliedEngineer', 'start', 'engineer')
+    probe_put(m, 'SovietBarracks', 'sov_forward', 'barracks', 's1')
+    group = [probe_put(m, CONSCRIPT, 'forward_rally', f'muster {i}', 's1', dx, dy)
+             for i, (dx, dy) in enumerate((x, y) for y in MUSTER for x in MUSTER)]
+    guards = {m.strongpoint(site): probe_put(m, CONSCRIPT, site, 'guard ' + site, 's1')
+              for site in ('fwd_n_2', 'fwd_n_3')}
+    disguise = ('UNIT_HAS_MODELCONDITION', spy, 'DISGUISED')
+    at_mouth = len(ALLEY) + 1
+    t = Test(counters=[('SpyRoute', '巷段'), ('SpyAlarm', '暴露'), ('SpyTaken', '收编'),
+                       ('Engineer', '工兵')])
+    t.scripts = [
+        Script('Test - yard setup', [], [probe_view(m, 'spy_start'), probe_quiet(donor), *map(probe_quiet, group),
+                                         ('PLAYER_SET_MONEY', p1, 4000), ('PLAYER_SET_MONEY', s1, 0),
+                                         ('SET_MILLISECOND_TIMER', 'YardSetup', 3.0),
+                                         *[('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', guard, house)
+                                           for house, guard in guards.items()]]),
+        Script('Test - get disguise', [('TIMER_EXPIRED', 'YardSetup'), ('COUNTER', 'YardGuards', 2, len(guards))],
+               [('NAMED_ATTACK_NAMED', spy, donor)]),
+        Script('Test - start alley', [disguise, ('COUNTER', 'YardGuards', 2, len(guards))],
+               [('NAMED_DELETE', donor), ('SET_COUNTER', 'SpyRoute', 1),
+                ('CAMERA_FOLLOW_NAMED', spy, 0, 300.0),
+                ('MOVE_NAMED_UNIT_TO', spy, probe_mark(m, ALLEY[0]))]),
+    ]
+    for house, guard in guards.items():
+        t.scripts.append(Script('Test - occupied ' + house, [('NAMED_OWNED_BY_PLAYER', s1, house),
+                               ('UNIT_HAS_OBJECT_STATUS', guard, status('ENCLOSED'))],
+                                [('INCREMENT_COUNTER', 1, 'YardGuards')]))
+    for value, condition in ((1, ('NAMED_ATTACKED_BY_PLAYER', spy, s1)),
+                             (10, (*disguise, 'NOT')), (100, ('NAMED_DESTROYED', spy))):
+        t.scripts.append(Script(f'Test - spy alarm {value}', [('COUNTER', 'SpyRoute', 3, 1),
+                                ('FLAG', 'BribeCast', 0), condition],
+                                [('INCREMENT_COUNTER', value, 'SpyAlarm')]))
+    # Stop at the yard-side lip of the mouth. The engine's move can continue into the muster past this checkpoint.
+    probe_route(m, t, spy, ALLEY, 'SpyRoute', 1, 18, 15)
+    mouth = m.mark('forward_mouth')
+    x, y = m.point('forward_mouth')
+    t.areas[mouth] = [(x - 15, y), (x + 15, y), (x + 15, y + 15), (x - 15, y + 15)]
+    t.scripts += [
+        Script('Test - bribe at mouth', [('COUNTER', 'SpyRoute', 2, at_mouth), ('NAMED_NOT_DESTROYED', spy),
+                                        ('NAMED_INSIDE_AREA', spy, mouth)],
+               [('NAMED_STOP', spy), ('SET_COUNTER', 'SpyRoute', at_mouth + 1),
+                ('CAMERA_STOP_FOLLOW',), probe_view(m, 'forward_rally'),
+                ('NAMED_USE_COMMANDBUTTON_ABILITY', spy, 'Command_ActivateBribeSpecialPower'),
+                ('SET_FLAG', 'BribeCast', 1), ('SET_MILLISECOND_TIMER', 'AfterBribe', 2.0)]),
+    ]
+    for unit in group:
+        t.scripts.append(Script('Test - taken ' + unit, [('FLAG', 'BribeCast', 1),
+                                 ('NAMED_OWNED_BY_PLAYER', p1, unit)], [('INCREMENT_COUNTER', 1, 'SpyTaken')]))
+    # The engineer starts at the last alley bend. Leave all nine men in play after the bribe.
+    t.areas['Probe Barracks Door'] = square(*m.site('barracks_door'), 8)
+    t.scripts += [
+        Script('Test - restore muster weapons', [('TIMER_EXPIRED', 'AfterBribe')],
+               [*(('UNIT_CHANGE_OBJECT_STATUS', unit, status('NO_ATTACK'), 0) for unit in group),
+                ('UNIT_TELEPORT_TO_WAYPOINT', engineer, m.mark('spy_return')),
+                ('SET_MILLISECOND_TIMER', 'EngineerGo', 0.5)]),
+        Script('Test - engineer from the alley', [('TIMER_EXPIRED', 'EngineerGo')],
+               [('SET_COUNTER', 'Engineer', 1), ('MOVE_NAMED_UNIT_TO', engineer, probe_mark(m, 'barracks_door'))]),
+        Script('Test - engineer at door', [('COUNTER', 'Engineer', 2, 1),
+                                          ('NAMED_INSIDE_AREA', engineer, 'Probe Barracks Door'),
+                                          ('NAMED_NOT_DESTROYED', engineer)],
+               [('SET_COUNTER', 'Engineer', 2)]),
+        Script('Test - engineer killed', [('COUNTER', 'Engineer', 2, 1), ('NAMED_DESTROYED', engineer)],
+               [('SET_COUNTER', 'Engineer', 3)]),
+    ]
+    # The alarm latches. Check from s3 to skip startup HUD OCR noise without dropping an alley event.
+    t.expect = [('巷段', 0, 'ever==', at_mouth + 1), ('暴露', 3, '==', 0),
+                ('收编', 0, 'ever>=', 6), ('工兵', 0, 'ever==', 2)]
+    probe_watch(t, 45, 0.5)
+    return t
+
+
 def opening(m):
     """The opening scene (user 11-29): a frame a second for the camera and the captions, the hand-back, and how many of
     the two houses behind the forward barracks the conscripts ran into on camera (the house is the first passenger's)."""
@@ -149,4 +301,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening}}
+CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening}, 'a1old': {'play': play, 'open': opening},
+          'a1old214': {'sight': sight_214, 'yard': yard_214}}

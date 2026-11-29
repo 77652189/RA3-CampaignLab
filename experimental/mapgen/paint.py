@@ -8,7 +8,8 @@ from scipy.ndimage import label as connected_components
 
 from experimental.mapgen.campaign_writer import labpaths, noise_field, rules
 from experimental.mapgen.library import child_recipe, place_recipe, style_section, texture_kit, weighted
-from experimental.mapgen.terrain import Blend
+from experimental.mapgen.roads import corridor_mask
+from experimental.mapgen.terrain import Blend, CELL
 
 
 ART = Path(labpaths.SDK3) / 'Art' / 'Terrain'
@@ -41,7 +42,7 @@ def _palette(kits, kit, kind, label, rng, count, policy):
     raise ValueError(f'block {label}: missing texture for {kit}/{kind} (fallback {fallback})')
 
 
-def paint(plan, library, ground, roadbed=None):
+def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0):
     """Materialize each block's Surface on terrain.expand's ownership and geometry masks."""
     kits = library.get('texture_kits', {})
     catalogue = {entry['id']: (kit, kind, entry) for kit, classes in kits.items()
@@ -175,6 +176,14 @@ def paint(plan, library, ground, roadbed=None):
         ground = replace(ground, hidden=ground.hidden | roadbed.hidden)
 
     fixed.update(name for name in (road_material, asphalt) if name is not None)
+    if corridors:
+        y, x = (np.indices(ground.raw.shape) - border) * CELL
+        for spec in corridors.values():
+            if 'texture' in spec:
+                name = _named(catalogue, 'painted corridor', spec['texture'])
+                mask = corridor_mask(spec, x, y) & ~ground.blocked & (ground.raw > ground.waterline)
+                textures[mask] = name
+                fixed.add(name)
 
     def priority(name):
         kind = catalogue[name][1]

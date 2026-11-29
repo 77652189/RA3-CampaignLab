@@ -57,6 +57,13 @@ class Shape:
         dx, dy = abs(u) - self.half_x, abs(v) - self.half_y
         return math.hypot(max(0., dx), max(0., dy)) + min(0., max(dx, dy))
 
+    def distance_grid(self, x, y):
+        dx, dy = x - self.center[0], y - self.center[1]
+        if self.kind != 'BOX':
+            return np.maximum(0., np.hypot(dx, dy) - self.half_x)
+        u, v = _rotate(dx, dy, math.cos(self.angle), -math.sin(self.angle))
+        return np.hypot(np.maximum(0., abs(u) - self.half_x), np.maximum(0., abs(v) - self.half_y))
+
     def contains(self, x, y, pad=0.):
         dx, dy = x - self.center[0], y - self.center[1]
         if self.kind != 'BOX':
@@ -120,6 +127,9 @@ class Footprint:
     blocking: str
     placement: tuple[Shape, ...]
     collision: tuple[Shape, ...]
+    name: str = ''
+    at: tuple | None = None
+    garrisonable: bool = False
 
 
 @dataclass(frozen=True)
@@ -169,11 +179,12 @@ class BuildingPlanner:
     rotation published here are the ones to give to the map writer (zero Z offset).
     """
 
-    def __init__(self, design, ground, library, kits, fronts, sage, border, obstacles=()):
+    def __init__(self, design, ground, library, kits, fronts, sage, border, obstacles=(), *, flat=None):
         self.design, self.ground, self.library = design, ground, library
         self.kits = kits
         self.fronts = {name.casefold(): angle for name, angle in fronts.items()}
         self.sage, self.border, self.obstacles = sage, border, obstacles
+        self.flat = flat
         self._sdk = {}
         self._garrisons = {}
         self.rings = {name: tuple((float(x), float(y)) for x, y in ring)
@@ -238,9 +249,10 @@ class BuildingPlanner:
             name, g = entry['template'], entry['geometry']
             front = self.fronts.get(name.casefold())
             if g and g['footprint'] and (front is not None or not require_front):
-                # The library has already followed inheritance and selected PlacementShape.
-                choices.append(_Template(name, entry['source'], front or 0.,
-                                         geometry_shapes(g['footprint']), geometry_shapes(g['shapes'])))
+                template = _Template(name, entry['source'], front or 0.,
+                                     geometry_shapes(g['footprint']), geometry_shapes(g['shapes']))
+                if self.design.commitments.get('garrisons') != 'fixed' or not self._garrisonable(block, template):
+                    choices.append(template)
         random.Random(self.design.block_seed(block)).shuffle(choices)
         return choices
 
@@ -300,6 +312,11 @@ class BuildingPlanner:
         return self._place(block, rings, template, frontage.name, x, y, angle, placement, collision, mask)
 
     def _place(self, block, rings, template, street, x, y, angle, placement, collision, mask=None):
+        if self.flat is not None:
+            i, j = (round(v / CELL) + self.border for v in (x, y))
+            height, width = self.flat.shape
+            if not (0 <= i < width and 0 <= j < height and self.flat[j, i]):
+                return None, (CELL, 'surveyed foundation relief')
         placement, collision = (tuple(replace(s, center=(s.center[0] + x, s.center[1] + y, s.center[2]))
                                       for s in group) for group in (placement, collision))
         shapes = tuple(dict.fromkeys(placement + collision))

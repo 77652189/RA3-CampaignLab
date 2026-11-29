@@ -362,8 +362,8 @@ def test_snow_ramp_keeps_snow_on_its_shoulders_after_dressing(slice_inputs, monk
 def test_patches_apply_to_the_written_scenery_slots(slice_inputs):
     data = slice_inputs[0].data
     args = slice_inputs[1:]
-    bad = Design(data | {'patches': {'missing': {'op': 'delete', 'slot': 'south.trees.noSuchSlot'}}})
-    with pytest.raises(DesignError, match=r'missing.*south.trees.noSuchSlot'):
+    bad = Design(data | {'patches': {'missing': {'op': 'delete', 'slot': 'south-cut-1.trees.noSuchSlot'}}})
+    with pytest.raises(DesignError, match=r'missing.*south-cut-1.trees.noSuchSlot'):
         dressing.expand(bad, *args)
 
     before = dressing.expand(Design(data), *args)

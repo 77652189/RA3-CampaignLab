@@ -273,6 +273,40 @@ def _expanded(sketch, plan=None, **options):
     return MapBuild(plan, frame.close(ground), None, Layout(()), sketch, frame, (), **options)
 
 
+def test_surveyed_play_relations_detect_geometry_changes():
+    data = {
+        'version': 2,
+        'borders': {'frame': {'line': [[0, 0], [900, 0], [900, 700], [0, 700], [0, 0]]}},
+        'blocks': {'town': {'at': [250, 300], 'height': 3, 'use': 'park'}},
+        'points': {n: {'block': 'town', 'at': xy} for n, xy in {
+            'entry': [100, 280], 'door': [350, 280], 'house': [230, 410],
+            'street': [400, 410], 'yard': [550, 450]}.items()},
+        'fixed': {'guard': {'template': 'House', 'name': 'house', 'at': [230, 410]}},
+        'corridors': {'alley': {'line': [[100, 280], [350, 280]], 'width': 40}},
+        'relations': {
+            'route': {'type': '通不通', 'from': 'entry', 'to': 'door', 'who': 'foot',
+                      'within': ['alley'], 'clearance': 15, 'outside_range': {'house': 75}},
+            'roof': {'type': '看得见', 'from': 'house', 'to': 'street', 'visible': True,
+                     'observer': 'house', 'target_height': 0},
+            'garrison': {'type': '驻军楼', 'points': ['house'], 'count': 1},
+            'exact_pad': {'type': '放得下', 'point': 'yard', 'side': 80, 'relief': 0},
+        },
+    }
+    roof = Shape('BOX', (230, 410, 0), 20, 20, 40)
+    guard = Footprint('all', (roof,), (roof,), 'house', (230, 410), True)
+    built = _expanded(Design(data), footprints=(guard,))
+    assert {a.status for a in built.check_relations().values()} == {'pass'}
+
+    wall = Shape('BOX', (300, 410, 0), 12, 12, 45)
+    moved = Shape('BOX', (230, 350, 0), 20, 20, 40)
+    changed = replace(built, footprints=(replace(guard, collision=(moved,), garrisonable=False),
+                                        Footprint('all', (wall,), (wall,))))
+    assert {n for n, a in changed.check_relations().items() if a.status == 'fail'} == {'route', 'roof', 'garrison'}
+    assert replace(built, footprints=(guard, Footprint('all', (wall,), (wall,)))).check_relations()['roof'].status == 'fail'
+    built.ground.raw[75, 85] += 1  # 0.039 world units, below the normal building-height allowance.
+    assert built.check_relations()['exact_pad'].status == 'fail'
+
+
 def test_preview_draws_bridge_deck_at_its_built_width(tmp_path, monkeypatch):
     monkeypatch.setattr(viewer, 'CONTAINER', (160, 140, 30))
     data = _split_design(height=3, coast=True, passage={'closed_reason': 'bank'})

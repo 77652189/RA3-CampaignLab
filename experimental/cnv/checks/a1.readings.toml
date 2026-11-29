@@ -1,0 +1,30 @@
+[[reading]]
+id = "p6_gate_and_lombard"
+scene = {build = "a1old214", check = "sight", until = 42}
+bench = "A1Old214Sight, 2026-11-29, 225 街区: 空楼 0/2，盟军入驻后正门和伦巴底均发现 (位掩码 3)"
+proves = "P6 入驻触发正门局部揭图，伦巴底由驻军视野发现。"
+expect = ["all(row['空楼'] == 0 for row in rows)", "counter('SightHeld') == 3"]
+
+[[reading]]
+id = "spy_reaches_mouth_without_exposure"
+scene = {build = "a1old214", check = "yard", until = 45}
+bench = "A1Old214Yard, 2026-11-29, 225 街区: 全程无保护，走到院口并触发下一步 (巷段 8)，暴露 0"
+proves = "活驻军在场时，伪装间谍沿后巷步行到院口。"
+expect = ["counter('SpyRoute') == 8", "counter('SpyAlarm') == 0"]
+mismatch = "222 版模拟器巷段停在 1，暴露 0。225 实机巷段 8，暴露 0。"
+
+[[reading]]
+id = "single_bribe_at_the_mouth"
+scene = {build = "a1old214", check = "yard", until = 45}
+bench = "A1Old214Yard, 2026-11-29, 225 街区: 院口内沿只下令一次，收编 8/9"
+proves = "原版贿赂半径在院口覆盖集结队的大半。"
+expect = "counter('SpyTaken') == 8"
+mismatch = "222 版模拟器卡在后巷的第一个检查点，收编 0。225 实机收编 8。"
+
+[[reading]]
+id = "engineer_reaches_the_barracks_door"
+scene = {build = "a1old214", check = "yard", until = 45}
+bench = "A1Old214Yard, 2026-11-29, 225 街区: 工兵从巷尾步行到门前 ±8 的区域并存活 (工兵 2)"
+proves = "贿赂后余下的集结队和北墙驻军在场，工兵可从巷尾走到兵营门。"
+expect = "counter('Engineer') == 2"
+mismatch = "222 版模拟器没有通过贿赂触发工兵进场，工兵 0。225 实机工兵 2。"

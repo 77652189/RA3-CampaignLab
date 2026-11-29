@@ -8,13 +8,13 @@ from math import ceil, dist, floor, inf, isfinite, sqrt
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import label
+from scipy.ndimage import distance_transform_edt, label
 
 from experimental.mapgen.buildings import FOOT_ONLY_BLOCK, NO_PATH_BLOCK, Shape
 from experimental.mapgen.library import BUILDING_USES, TOWN_USES
 from experimental.mapgen.campaign_writer import rules
 from experimental.mapgen.design import OPEN_PURPOSES, ROAD_WIDTH, ROUTING_CELL, DesignError
-from experimental.mapgen.roads import crosses_water, unpainted_roads
+from experimental.mapgen.roads import corridor_mask, crosses_water, unpainted_roads
 from experimental.mapgen.terrain import CELL, polygon_mask, strip_mask
 
 
@@ -59,6 +59,7 @@ class _Grid:
         self.buildings = dict(layout.blocks)
         buildings = tuple(b for group in self.buildings.values() for b in group)
         self.occupants = (*buildings, *footprints)
+        self.named = {p.name: p for p in footprints if p.name}
         self.solids = tuple((b, s) for b in self.occupants for s in b.collision)
         self.dry = ground.raw > ground.waterline
         land = self.dry & ~ground.blocked
@@ -85,7 +86,7 @@ class _Grid:
         vehicle = (land & ~solid) | deck
         self.grids = {'foot': ((land & ~foot) | deck,), 'vehicle': (vehicle,),
                       'ship': (ship & ~solid,), 'amphibian': (swim & ~solid, vehicle)}
-        self.masks = {}
+        self.masks, self.fine_routes = {}, {}
 
     @staticmethod
     def fold(mask):
@@ -99,7 +100,9 @@ class _Grid:
     def area(self, name):
         if name not in self.masks:
             sketch = self.sketch
-            if name in sketch.blocks:
+            if name in sketch.corridors:
+                mask = corridor_mask(sketch.corridors[name], self.x, self.y)
+            elif name in sketch.blocks:
                 def face(n):
                     ring = tuple(tuple(map(float, p)) for p in sketch.rings[n][:-1])
                     x, y = np.broadcast_arrays(self.x, self.y)
@@ -126,7 +129,7 @@ class _Grid:
         return self.masks[name]
 
     def point(self, name):
-        return self.sketch.points.get(name, self.sketch.blocks.get(name))['at']
+        return tuple(self.sketch.points.get(name, self.sketch.blocks.get(name))['at'])
 
     def cell(self, p):
         return tuple(round(v / CELL) + self.border for v in reversed(p))
@@ -158,6 +161,49 @@ class _Grid:
             if regions[start] == regions[end]:
                 return True
         return False
+
+    def lane_length(self, rel, without):
+        """A surveyed corridor uses the white-box grid and forbids diagonal corner cuts."""
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import dijkstra
+
+        who, clearance = rel['who'], rel.get('clearance', 0.)
+        key = who, clearance
+        if key not in self.fine_routes:
+            mask = self.active & ((self.dry & ~self.ground.blocked) | self.deck)
+            for obj, shape in self.solids:
+                if obj.blocking not in NO_PATH_BLOCK and (who == 'foot' or obj.blocking not in FOOT_ONLY_BLOCK):
+                    mask &= ~shape.contains(self.x, self.y)
+            if clearance:
+                mask &= distance_transform_edt(mask) * CELL >= clearance + CELL / sqrt(2)
+            self.fine_routes[key] = mask
+        mask = self.fine_routes[key].copy()
+        if rel.get('within'):
+            mask &= np.logical_or.reduce([self.area(name) for name in rel['within']])
+        for name in without:
+            mask &= ~self.area(name)
+        for name, radius in rel.get('outside_range', {}).items():
+            for shape in self.named[name].collision:
+                mask &= shape.distance_grid(self.x, self.y) > radius
+        a, b = (self.cell(self.point(rel[k])) for k in ('from', 'to'))
+        if not (mask[a] and mask[b]):
+            return inf
+        nodes = np.full(mask.shape, -1, dtype=np.int32)
+        nodes[mask] = np.arange(mask.sum())
+        starts, ends, weights = [], [], []
+        for di, dj in ((1, 0), (0, 1), (1, 1), (-1, 1)):
+            lo, hi = max(0, -di), mask.shape[1] - max(0, di)
+            first = (slice(0, mask.shape[0] - dj), slice(lo, hi))
+            last = (slice(dj, mask.shape[0]), slice(lo + di, hi + di))
+            valid = mask[first] & mask[last]
+            if di and dj:
+                valid &= mask[first[0], last[1]] & mask[last[0], first[1]]
+            starts.append(nodes[first][valid])
+            ends.append(nodes[last][valid])
+            weights.append(np.full(valid.sum(), CELL * (sqrt(2) if di and dj else 1)))
+        edges = coo_matrix((np.concatenate(weights), (np.concatenate(starts), np.concatenate(ends))),
+                           shape=(mask.sum(),) * 2)
+        return float(dijkstra(edges, directed=False, indices=nodes[a])[nodes[b]])
 
     def bypass_witness(self, rel):
         """Locate the alternate crossing on a route that misses the required opening."""
@@ -263,14 +309,15 @@ class _Grid:
         return ((1 - v) * ((1 - u) * self.z[j, i] + u * self.z[j, i + 1])
                 + v * ((1 - u) * self.z[j + 1, i] + u * self.z[j + 1, i + 1]))
 
-    def sight(self, a, b, building=None):
+    def sight(self, a, b, building=None, target_height=EYE):
         if not (self.inside(a) and self.inside(b)):
             return False
         # A ship observes from the water surface, not from the bed below it.
         start = max(self.height(*a), self.ground.waterline[self.cell(a)] / rules.RAW_PER_WORLD) + EYE
         if building is not None:
-            start = building.foundation.z + max(s.height + s.center[2] for s in building.collision)
-        end = max(self.height(*b), self.ground.waterline[self.cell(b)] / rules.RAW_PER_WORLD) + EYE
+            z = building.foundation.z if hasattr(building, 'foundation') else self.height(*a)
+            start = z + max(s.height + s.center[2] for s in building.collision)
+        end = max(self.height(*b), self.ground.waterline[self.cell(b)] / rules.RAW_PER_WORLD) + target_height
         n = max(2, ceil(2 * dist(a, b) / CELL))
         t = np.arange(1, n) / n
         x, y = (p + (q - p) * t for p, q in zip(a, b))
@@ -311,7 +358,7 @@ class _Grid:
                     covered += length / n
         return covered >= fraction * total - 1e-9
 
-    def room(self, point, side):
+    def room(self, point, side, relief=rules.BUILD_VARIATION):
         x, y = self.point(point)
         half = side / 2
         lo, hi = (x - half, y - half), (x + half, y + half)
@@ -322,7 +369,7 @@ class _Grid:
         i = slice(floor(lo[0] / CELL) + self.border, ceil(hi[0] / CELL) + self.border + 1)
         j = slice(floor(lo[1] / CELL) + self.border, ceil(hi[1] / CELL) + self.border + 1)
         square = Shape('BOX', (x, y, 0.), half, half, 0.)
-        return (np.ptp(self.height(xx[None, :], yy[:, None])) <= rules.BUILD_VARIATION
+        return (np.ptp(self.height(xx[None, :], yy[:, None])) <= relief
                 and np.all(self.dry[j, i] & ~self.ground.blocked[j, i])
                 and all(square.gap(s) >= 0 for obj in self.occupants for s in obj.placement))
 
@@ -335,10 +382,15 @@ def _route_values(grid, rel, *, distances=False):
     if rel['type'] == '绕多远':
         return grid.length(who, start, goal), grid.length(who, start, goal, rel['via'])
     paths = (rel['without'],) if 'without' in rel else ()
-    measure = grid.length if distances else grid.reachable
-    values = (measure(who, start, goal, without=paths),)
+    def measure(cuts):
+        if rel.keys() & {'within', 'clearance', 'outside_range'}:
+            value = grid.lane_length(rel, cuts)
+            return value if distances else isfinite(value)
+        return (grid.length if distances else grid.reachable)(who, start, goal, without=cuts)
+
+    values = (measure(paths),)
     if 'only_via' in rel:
-        values += (measure(who, start, goal, without=(*paths, rel['only_via'])),)
+        values += (measure((*paths, rel['only_via'])),)
     return values
 
 
@@ -357,6 +409,8 @@ def _answer(grid, rel, held):
             sentence += f'，且只能经过 {only}'
         if avoid:
             sentence += f'，避开 {avoid}'
+        if guards := rel.get('outside_range'):
+            sentence += f'，避开 {"、".join(guards)} 的射程'
         order = rel.get('order')
         if order:
             sentence = f'{order} 航令：{sentence}' if who == 'ship' else f'{order} 行动命令：{sentence}'
@@ -397,23 +451,32 @@ def _answer(grid, rel, held):
     if kind == '看得见':
         visible = rel['visible']
         start, end = (grid.point(a), grid.point(b)) if grid else (None, None)
-        return (grid and grid.inside(start) and grid.inside(end) and grid.sight(start, end) == visible,
+        observer = grid.named.get(rel['observer']) if grid and 'observer' in rel else None
+        return (grid and ('observer' not in rel or (observer and observer.garrisonable and observer.at == start))
+                and grid.inside(start) and grid.inside(end)
+                and grid.sight(start, end, observer, rel.get('target_height', EYE)) == visible,
                 f'从 {a} {"看得见" if visible else "看不见"} {b}', (a, b),
                 f'调整 {a} 到 {b} 之间的高度档，或{"移开" if visible else "加入"}遮挡物。')
+    if kind == '驻军楼':
+        points, count = rel['points'], rel['count']
+        actual = sum(p.garrisonable and p.at == grid.point(p.name) for p in grid.named.values()
+                     if p.name in points) if grid else 0
+        return (actual == count, f'指定地点有 {actual}/{count} 座同名可驻军楼', tuple(points),
+                '把缺失的驻军楼放回对应地点。')
     side = rel['side']
     purpose = OPEN_PURPOSES.get(rel.get('purpose'))
     sentence = f'{point} 有边长 {side:g} 的净平地'
     if purpose:
         sentence += f'，用于{purpose}'
-    return (grid and grid.room(point, side), sentence, (point,),
+    return (grid and grid.room(point, side, rel.get('relief', rules.BUILD_VARIATION)), sentence, (point,),
             f'在 {point} 留一块同高的空地，移开侵入的物件，或把位置移离岸线和坡肩。')
 
 
 def _layout_dependencies(sketch, has_road_kit):
     road_edges = [edge for road in sketch.roads for edge in sketch.edges[road]]
-    buildings = any('protagonist' in spec or spec['use'] in TOWN_USES
+    buildings = bool(sketch.fixed) or any('protagonist' in spec or spec['use'] in TOWN_USES
                     for spec in sketch.blocks.values() if spec.get('kind') != 'water') or bool(sketch.child_specs)
-    bridges = any(crosses_water(sketch, edge) for edge in road_edges)
+    bridges = bool(sketch.bridges) or any(crosses_water(sketch, edge) for edge in road_edges)
     model_roads = sketch.roads.keys() if has_road_kit else set(unpainted_roads(sketch))
     return buildings, bridges, model_roads
 
@@ -421,7 +484,7 @@ def _layout_dependencies(sketch, has_road_kit):
 def _requires_layout(grid, rel, dependencies):
     buildings, bridges, model_roads = dependencies
     kind = rel['type']
-    if kind == '罩住':
+    if kind in ('罩住', '驻军楼') or 'observer' in rel or 'outside_range' in rel:
         return '需要布局：核对驻军楼和实路。'
     if kind == '看得见':
         # Layout objects can obscure a clear ray, but cannot clear one blocked by terrain.

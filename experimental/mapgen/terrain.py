@@ -151,11 +151,16 @@ class Ground:
 class DesignFrame:
     mask: np.ndarray
     bounds: tuple[int, int, int, int]  # inclusive rectangle in cells, relative to the playable corner
+    exact: bool = False
 
     def close(self, ground):
+        if self.exact:
+            return ground  # The native border already bounds the complete terrain profile.
         return replace(ground, blocked=ground.blocked | ~self.mask)
 
     def map_borders(self, padding):
+        if self.exact:
+            return [self.bounds]
         height, width = self.mask.shape
         whole = (0, 0, width - 2 * padding, height - 2 * padding)
         # The active border clips the scene as well as the camera. Movement
@@ -200,7 +205,7 @@ def design_frame(sketch, ground, background_count, border):
     if len(rows) < 2 or len(cols) < 2:
         raise DesignError('$', 'playable', 'design has no playable rectangle inside the map')
     bounds = tuple(int(v) - border for v in (cols[0], rows[0], cols[-1], rows[-1]))
-    return DesignFrame(mask, bounds)
+    return DesignFrame(mask, bounds, exact=sketch.terrain_profile is not None)
 
 
 def _design_water(sketch):
@@ -949,6 +954,39 @@ def expand(plan, library, width, height, border):
     shore = np.abs(raw - waterline) <= ON_SHORE * rules.RAW_PER_WORLD
     return Ground(raw, blocked, textures, cover & blocked, pieces, issues, owners, ramp_shoulders, shore,
                   waterline, ramp_edges, errors=errors, water=tuple(waters), cliff_joints=seams)
+
+
+def profile_layout(profile):
+    """Use the authored map-editor terrain operations with their original sampling rules."""
+    import platmap
+
+    return platmap.Layout(shapes=[platmap.Shape(**shape) for shape in profile['shapes']],
+                          ramps=[platmap.Ramp(**ramp) for ramp in profile.get('ramps', ())],
+                          base=profile['base'], cliff=profile['cliff'], brushes=profile.get('brushes', []))
+
+
+def profile_object_ground(ground):
+    """The existing campaign lint checks relief in a 60-unit square at map objects."""
+    from scipy.ndimage import maximum_filter, minimum_filter
+    from platmap import FLAT
+
+    return maximum_filter(ground.raw, size=7) - minimum_filter(ground.raw, size=7) <= FLAT * rules.RAW_PER_OURS
+
+
+def apply_profile(ground, profile, width, height, border):
+    import platmap
+
+    e, issues = platmap.heights(profile_layout(profile), width, height, border)
+    raw = np.rint(e * rules.RAW_PER_OURS)
+    if not np.all((0 <= raw) & (raw <= 65535)):
+        raise ValueError('terrain profile: height outside unsigned 16-bit range')
+    lo, east, north = -border * CELL, (width - border) * CELL, (height - border) * CELL
+    level = int(rules.WATER_WORLD)
+    plane = Water(((lo, lo), (east, lo), (east, north), (lo, north)), level)
+    waterline = np.full(e.shape, level * rules.RAW_PER_WORLD)
+    return replace(ground, raw=raw.astype(np.uint16), water=(plane,), waterline=waterline,
+                   shore=np.abs(raw - waterline) <= ON_SHORE * rules.RAW_PER_WORLD,
+                   blocked=rules.impassable_bits(e, newmap.WATERLINE), errors=(*ground.errors, *issues))
 
 
 def apply(m, plan, ground):

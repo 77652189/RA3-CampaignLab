@@ -151,7 +151,12 @@ class Phase:
 def generated_mission(mapmod, name):
     """Seed the exported interface and load the simulator's ground from the same native map."""
     mission = mapmod.mission(name)
-    native = mission.map
+    load_generated_ground(mission.map)
+    return mission
+
+
+def load_generated_ground(native):
+    """Give the simulator the same elevation and blocked cells as the native game map."""
     if not hasattr(native, 'ground'):
         import numpy as np
         from mapscript import MapFile
@@ -172,12 +177,17 @@ def generated_mission(mapmod, name):
         native.WATERLINE = water / (REAL * SCALE) if water is not None else -1e9
         native.impassable = lambda: blocked
         native.ground = lambda: ground
-    return mission
 
 
 class Compiler:
     """One plan -> one Mission. A condition compiles to alternatives, [[script condition, ...], ...]: any one
     alternative, all of its conditions; what happens once something held is latched in a flag."""
+
+    @staticmethod
+    def map_mission(mapmod, name):
+        if hasattr(mapmod, 'STATE_BORDERS'):
+            return generated_mission(mapmod, name)
+        return Mission(name=name, map=mapmod)
 
     def __init__(self, data, name=None, lang='zh'):
         self.d = data
@@ -201,8 +211,7 @@ class Compiler:
             self.side[who], self.faction[f's{k}'] = f's{k}', spec.get('阵营')
             self.relation[f's{k}'] = tuple(rel)
         mod_name = name or langs.mod_name(self.tag, lang)
-        self.m = (generated_mission(mapmod, mod_name) if hasattr(mapmod, 'STATE_BORDERS')
-                  else Mission(name=mod_name, map=mapmod))
+        self.m = self.map_mission(mapmod, mod_name)
         self.ctx = Ctx(self)            # what a device (devices/) is given instead of this compiler and the mission
         self.m.missing = []             # what the edition lacks (audio, subtitle text, translations): the build lists it
         self.n = 0

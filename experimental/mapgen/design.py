@@ -84,6 +84,13 @@ def _xy(value, item):
     return tuple(value)
 
 
+def _position(value, item):
+    _list(value, item, 'coordinate', size=2)
+    _need(all(type(n) in (int, float) and -(2**31) <= n < 2**31 for n in value),
+          item, 'coordinate', 'expected two finite world coordinates')
+    return tuple(value)
+
+
 def _pass(value, item, allowed=KINDS):
     _list(value, item, "pass")
     for kind in value:
@@ -253,19 +260,27 @@ class Design:
     """A validated design. Geometry is indexed once and shared by all states."""
 
     def __init__(self, data):
-        _fields(data, "$", "version blocks", "seed roads borders points states relations patches commitments mission")
+        _fields(data, "$", "version blocks", "seed roads borders points states relations patches commitments mission"
+                " terrain_profile fixed corridors bridges")
         _need(type(data["version"]) is int and data["version"] == 2,
               "$", "version", "expected format version 2")
         _int(data.get("seed", 0), "$", "seed")
         commitments = data.get("commitments", {})
-        _fields(commitments, "$.commitments", optional="mood kit road_kit ground_texture")
+        _fields(commitments, "$.commitments", optional="mood kit road_kit ground_texture garrisons")
         self.commitments = commitments
         self.mood = commitments.get("mood")
         for key, value in commitments.items():
             _text(value, "$.commitments", key)
+        if 'garrisons' in commitments:
+            _ref(commitments['garrisons'], ('fixed',), '$.commitments', 'garrisons')
         self.data = data
+        self.terrain_profile = data.get('terrain_profile')
+        self.fixed = data.get('fixed', {})
+        self.corridors = data.get('corridors', {})
+        self.bridges = data.get('bridges', {})
         all_ids = {"base"}
-        for section in ("blocks", "roads", "borders", "points", "states", "relations", "patches"):
+        for section in ("blocks", "roads", "borders", "points", "states", "relations", "patches",
+                        "fixed", "corridors", "bridges"):
             entries = data.get(section, {})
             _need(isinstance(entries, dict), "$", "shape", f"{section} needs an object keyed by ID")
             for item in entries:
@@ -274,6 +289,7 @@ class Design:
                 all_ids.add(item)
             setattr(self, section, dict(sorted(entries.items())))
         self.ids = all_ids
+        self._read_fixed()
         self.child_specs = {name: self.blocks.pop(name) for name, spec in self.blocks.copy().items()
                             if isinstance(spec, dict) and spec.keys() & {"ring", "frontage", "size"}}
         self.lines = self._read_lines()
@@ -287,10 +303,39 @@ class Design:
             self._check_road_state(state, passes)
         self._check_cliffs()
         self._read_mission(data.get("mission", {}), all_ids)
-        self.via_ids = self.blocks.keys() | self.borders.keys() | self.base_pass.keys()
+        self.via_ids = self.blocks.keys() | self.borders.keys() | self.base_pass.keys() | self.corridors.keys()
         self._read_relations()
         self._read_patches()
         self._read_children()
+
+    def _read_fixed(self):
+        names = set()
+        for name, spec in self.fixed.items():
+            _fields(spec, name, 'template at', 'angle side name')
+            _text(spec['template'], name, 'template')
+            _position(spec['at'], name)
+            angle = spec.get('angle', 0)
+            _need(type(angle) in (int, float) and -2 * math.pi <= angle <= 2 * math.pi,
+                  name, 'angle', 'expected radians within one turn')
+            _ref(spec.get('side', 'neutral'), ('neutral', 'civ', 'p1', 's1'), name, 'side')
+            if 'name' in spec:
+                _id(spec['name'], name)
+                _need(spec['name'] not in names, name, 'name', 'duplicate fixed object name')
+                names.add(spec['name'])
+        for name, spec in self.corridors.items():
+            _fields(spec, name, 'line width', 'texture')
+            _list(spec['line'], name, 'line')
+            points = tuple(_position(p, name) for p in spec['line'])
+            _need(len(points) > 1 and all(a != b for a, b in pairwise(points)), name, 'line',
+                  'expected at least two points and no zero-length legs')
+            _width(spec['width'], name)
+            if 'texture' in spec:
+                _text(spec['texture'], name, 'texture')
+        for name, spec in self.bridges.items():
+            _fields(spec, name, 'from to template')
+            _text(spec['template'], name, 'template')
+            _need(_position(spec['from'], name) != _position(spec['to'], name), name, 'bridge',
+                  'expected distinct landings')
 
     def _read_children(self):
         for name, spec in self.child_specs.items():
@@ -495,11 +540,13 @@ class Design:
 
     def _read_points(self):
         for item, point in self.points.items():
-            _fields(point, item, "block at", "use")
+            _fields(point, item, "block at", "use radius build")
             if "use" in point:
                 _text(point["use"], item, "use")
             _ref(point["block"], self.blocks, item, "block")
-            at = _xy(point["at"], item)
+            for field in point.keys() & {'radius', 'build'}:
+                _number(point[field], item, field)
+            at = _position(point['at'], item)
             _need(self.face_at(at) == point["block"], item, "point",
                   f"point must be in the interior of {point['block']}")
 
@@ -557,12 +604,18 @@ class Design:
     def _read_mission(self, mission, all_ids):
         at = "$.mission"
         slots = {"Player_1_Start", "Player_2_Start", "InitialCameraPosition"}
-        _fields(mission, at, optional="points starts regions paths strongpoints ore")
+        _fields(mission, at, optional="points starts regions paths strongpoints ore opening_view aliases")
         self.mission = {}
         for section, entries in mission.items():
+            if section == 'opening_view':
+                self.mission[section] = entries
+                continue
             item = f"{at}.{section}"
             _need(isinstance(entries, dict), item, "shape", "expected an object keyed by ID")
             for name in entries:
+                if section in ('regions', 'paths', 'aliases'):
+                    _text(name, item, 'name')
+                    continue
                 _id(name, item)
                 if section != "starts":
                     _need(name not in all_ids | slots, name, "id", "ID already used or reserved")
@@ -573,6 +626,12 @@ class Design:
         for name, xy in points.items():
             _xy(xy, name)
         locations = self.points.keys() | points.keys()
+        for name, point in self.mission.get('aliases', {}).items():
+            _need(name not in locations | slots, name, 'alias', 'site name already exists')
+            _ref(point, locations, name, 'alias target')
+        locations |= self.mission.get('aliases', {}).keys()
+        if 'opening_view' in mission:
+            _ref(mission['opening_view'], locations, at, 'opening_view')
         _need(not locations & slots, at, "id", "point names cannot be native start slots")
         starts = self.mission.get("starts", {})
         for slot, point in starts.items():
@@ -609,7 +668,7 @@ class Design:
                 _width(area["radius"], name)
             else:
                 _list(area, name, "polygon")
-                poly = [_xy(xy, name) for xy in area]
+                poly = [_position(xy, name) for xy in area]
                 _need(len(poly) >= 3 and signed_area_twice([*poly, poly[0]]), name, "polygon",
                       "expected at least three vertices enclosing an area")
 
@@ -618,12 +677,13 @@ class Design:
         endpoints = (self.blocks.keys() - automatic) | self.points.keys()
         orders = set().union(*self.held_orders.values())
         schemas = {
-            "通不通": ("from to who", "only_via reachable without order"),
+            "通不通": ("from to who", "only_via reachable without order within clearance outside_range"),
             "谁先到": ("a b to who min_lead", ""),
             "罩住": ("point road by fraction", ""),
             "绕多远": ("from to via who max_extra", ""),
-            "看得见": ("from to visible", ""),
-            "放得下": ("point side", "purpose"),
+            "看得见": ("from to visible", "observer target_height"),
+            "放得下": ("point side", "purpose relief"),
+            "驻军楼": ("points count", ""),
         }
         references = {"from": endpoints, "to": endpoints, "a": endpoints, "b": endpoints,
                       "only_via": self.via_ids, "via": self.via_ids, "without": self.via_ids,
@@ -647,6 +707,29 @@ class Design:
             for field in ("min_lead", "max_extra", "fraction", "side"):
                 if field in rel:
                     _number(rel[field], item, field)
+            for field in rel.keys() & {'clearance', 'target_height', 'relief'}:
+                _number(rel[field], item, field)
+            if rel.keys() & {'within', 'clearance', 'outside_range'}:
+                _ref(rel['who'], ('foot', 'vehicle'), item, 'corridor mover')
+            if 'outside_range' in rel:
+                guards = rel['outside_range']
+                _need(isinstance(guards, dict) and guards, item, 'outside_range', 'expected named fixed objects')
+                for name, distance in guards.items():
+                    _ref(name, {p.get('name') for p in self.fixed.values()}, item, 'outside_range')
+                    _width(distance, item)
+            if 'within' in rel:
+                _list(rel['within'], item, 'within')
+                _need(rel['within'], item, 'within', 'expected at least one corridor')
+                for corridor in rel['within']:
+                    _ref(corridor, self.corridors, item, 'within')
+            if 'observer' in rel:
+                _ref(rel['observer'], {p.get('name') for p in self.fixed.values()}, item, 'observer')
+            if 'count' in rel:
+                _int(rel['count'], item, 'count')
+                _list(rel['points'], item, 'points')
+                _need(len(set(rel['points'])) == len(rel['points']), item, 'points', 'duplicate sites')
+                for name in rel['points']:
+                    _ref(name, self.points, item, 'points')
             if "fraction" in rel:
                 _need(rel["fraction"] <= 1, item, "relation", "fraction must be between 0 and 1")
             if "side" in rel:
@@ -677,7 +760,6 @@ class Design:
             slot = patch["slot"]
             _need(isinstance(slot, str) and re.fullmatch(rf"{ID}\.{ID}\.{ID}", slot),
                   item, "slot", "expected block.kind.slot")
-            _ref(slot.split(".")[0], self.blocks, item, "slot block")
             _need(slot not in slots, item, "slot", f"repeated patch for {slot}")
             slots.add(slot)
             if op == "move":

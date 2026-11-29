@@ -28,6 +28,7 @@ class MapBuild:
     has_road_kit: bool = False
     ore: dict = field(default_factory=dict)  # node ID -> (pad ID, field, native placement)
     generated: dict = field(default_factory=dict)
+    fixed: tuple = ()
 
     @property
     def border_index(self):
@@ -60,6 +61,7 @@ class MapBuild:
                 piece.template, piece.x, piece.y, piece.angle)
         for _, _, placement in self.ore.values():
             yield placement
+        yield from self.fixed
 
     def apply_terrain(self, m):
         """Fill the ground and atmosphere for the shared game/editor map."""
@@ -185,38 +187,68 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             background_count = len(expanded.blocks) - len(plan.blocks)
             plan = expanded
     ground = terrain.expand(plan, catalogue, *CONTAINER)
+    if sketch is not None and sketch.terrain_profile is not None:
+        if plan.ramps or plan.cliffs or plan.quays or plan.design_water or plan.closed_edges:
+            raise design.DesignError('$', 'terrain_profile', 'profile supplies the complete terrain geometry')
+        ground = terrain.apply_profile(ground, sketch.terrain_profile, *CONTAINER)
     layout, roadbed = buildings.Layout(()), None
     frame, scenery, footprints, slots = None, (), (), {}
     ore = {}
+    fixed = ()
+    profile_flat = None
     generated, children, parking = {}, {}, {}
     if sketch is not None:
         sage = Path(labpaths.SDK3) / 'SageXML'
         assets = dressing.Assets(catalogue, sage)
         ore = _ore(sketch)
+        if sketch.terrain_profile is not None:
+            profile_flat = terrain.profile_object_ground(ground)
         native = (*ground.pieces, *(placement for _, _, placement in ore.values()))
+        fixed = tuple(roads.Placement(spec['template'], *spec['at'], spec.get('angle', 0.),
+                                      flags=None, side=spec.get('side', 'neutral'),
+                                      name=spec.get('name', '')) for spec in sketch.fixed.values())
+        assets.register_fixed(fixed)
         if level != 'sketch':
             if road_kit is not None:
                 roadbed = roads.expand(sketch, ground, border, road_kit)
                 # The road markers and bridge generators are already represented by Roadbed.
                 native += tuple(p for p in roadbed.placements if p.side != 'road' and p.template != roads.BRIDGE_TEMPLATE)
+            roadbed = roads.corridors(sketch, ground, border, kit, roadbed)
         kits = {name: spec.get('kit', kit) for name, spec in sketch.blocks.items()}
         footprints = assets.occupied(native)
+        if level != 'sketch':
+            footprints += assets.occupied(p for p in fixed if not p.name)
         frame = terrain.design_frame(sketch, ground, background_count, border)
         occupied = clear = None
         if level != 'sketch':
             obstacles = tuple(s for obj in footprints for s in obj.placement + obj.collision)
             planner = buildings.BuildingPlanner(sketch, ground, catalogue, kits, fronts or {}, sage, border,
-                                                obstacles)
+                                                obstacles, flat=profile_flat)
+            named = []
+            for p in fixed:
+                if p.name:
+                    asset = assets.posed(p)
+                    source = assets.entries[p.template.casefold()]['source']
+                    garrisonable = planner._read_garrison(p.template, source)
+                    named.append(replace(asset, name=p.name, at=(p.x, p.y), garrisonable=garrisonable))
+            footprints += tuple(named)
+            obstacles += tuple(s for obj in named for s in obj.placement + obj.collision)
+            planner.obstacles = obstacles
             groups = {name: (planner.protagonist(name),) for name, spec in sorted(sketch.blocks.items())
                       if 'protagonist' in spec}
             y, x = (np.indices(ground.raw.shape) - border) * terrain.CELL
             clear = np.zeros_like(ground.blocked)
+            for spec in sketch.corridors.values():
+                clear |= roads.corridor_mask(spec, x, y)
             for rel in sketch.relations.values():
                 if rel.get('purpose'):
                     px, py = sketch.points[rel['point']]['at']
                     half = rel['side'] / 2 + terrain.CELL / 2
                     clear |= (abs(x - px) <= half) & (abs(y - py) <= half)
             occupied = clear.copy()
+            if fixed:
+                for shape in obstacles:
+                    occupied |= shape.contains(x, y, pad=terrain.CELL / 2)
             anchor_shapes = tuple(s for b, in groups.values() for s in b.placement + b.collision)
             for shape in anchor_shapes:
                 occupied |= shape.contains(x, y, pad=terrain.CELL / 2)
@@ -232,7 +264,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                 groups[name] = planner.contents(name, mask, frontage)
                 if spec['use'] == 'parking':
                     recipe = library.child_recipe(catalogue, kits[name], 'parking')
-                    parking[name] = dressing.parking_bays(recipe, sage, mask, border, frontage)
+                    parking[name] = dressing.parking_bays(recipe, sage, mask, border, frontage, flat=profile_flat)
                 if name in generated and ((spec['use'] in library.BUILDING_USES and not groups[name])
                                           or (spec['use'] == 'parking' and not parking[name])):
                     parent = spec['parent']
@@ -248,7 +280,8 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             plan = replace(plan, blocks=tuple(updated))
             layout = buildings.Layout(tuple((name, groups.get(name, ())) for name in sorted(sketch.blocks)))
     if level == 'full':
-        ground = paint.paint(plan, catalogue, ground, roadbed)
+        ground = paint.paint(plan, catalogue, ground, roadbed, sketch.corridors if sketch is not None else None,
+                             border=border)
     if sketch is not None:
         # Roads and paint see the real backdrop before the frame closes it to movement.
         ground = frame.close(ground)
@@ -260,7 +293,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             ground, footprints, slots = dressed.ground, dressed.footprints, dressed.slots
             scenery = (*dressed.pieces, *(mark for marks in parking.values() for mark in marks))
     built = MapBuild(plan, ground, roadbed, layout, sketch, frame, scenery, atmosphere, footprints, slots,
-                    level, road_kit is not None, ore, generated)
+                    level, road_kit is not None, ore, generated, fixed)
     if dump_children is not None:
         Path(dump_children).write_text(json.dumps(generated, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
     return built

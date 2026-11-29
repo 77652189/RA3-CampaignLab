@@ -2,7 +2,7 @@ from collections import Counter
 
 import numpy as np
 
-from experimental.mapgen import lot_miner, retail
+from experimental.mapgen import dressing, lot_miner, retail
 
 
 def test_mine_fenced_and_textured_lots_without_roads(monkeypatch):
@@ -31,3 +31,15 @@ def test_mine_fenced_and_textured_lots_without_roads(monkeypatch):
     assert mixes == {'residential': {'house': 1, 'lawn': 1}, 'park': {'lawn': 1, 'yard': 1}}
     assert types['house']['edges']['lot_to_lot'] == [{'treatment': 'fence', 'template': 'TestFence', 'count': 1}]
     assert types['house']['contents']['buildings'] == {'T_House01': 1}
+
+
+def test_parking_marks_require_level_surveyed_endpoints(tmp_path, monkeypatch):
+    sdk = tmp_path / 'GlobalData'
+    sdk.mkdir()
+    (sdk / 'Roads.xml').touch()
+    template = 'HavanaParkingLines03'
+    monkeypatch.setattr(dressing, 'road_tools', lambda _: {template.casefold(): ('road', 20)})
+    recipe = {'edges': {'parking': [{'template': template, 'count': 1}]}}
+    pavement = np.ones((18, 18), dtype=bool)
+    assert [p.flags for p in dressing.parking_bays(recipe, tmp_path, pavement, 0, ())] == [10, 12]
+    assert dressing.parking_bays(recipe, tmp_path, pavement, 0, (), flat=np.zeros_like(pavement)) == ()

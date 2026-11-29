@@ -37,7 +37,7 @@ def planner(tmp_path):
         </AssetDeclaration>''', encoding='utf8')
     library = {'kits': _civilian(tmp_path, set()), 'blocking': {'t_house': {'cls': 'all'}}}
 
-    def make(depth=130, south='T_House', *, children=False, seed=0):
+    def make(depth=130, south='T_House', *, children=False, seed=0, fixed_garrisons=False):
         sketch = {
             'version': 2,
             'seed': seed,
@@ -48,6 +48,8 @@ def planner(tmp_path):
             'borders': {'frame': {'line': [[0, 0], [240, 0], [240, 320], [0, 320], [0, 0]]}},
             'roads': {'lane': {'line': [[0, depth], [240, depth]], 'width': 'alley'}},
         }
+        if fixed_garrisons:
+            sketch['commitments'] = {'garrisons': 'fixed'}
         if children:
             sketch['blocks']['north'] = {'at': [120, 200], 'height': 3, 'use': 'oldtown'}
             sketch['points'] = {'muster': {'block': 'north', 'at': [60, 295]}}
@@ -85,6 +87,16 @@ def test_no_fit_reports_block_and_tightest_miss(planner):
     # shapes need 128.11. Dropping the offset shape would wrongly let it fit.
     with pytest.raises(DesignError, match=r'south.*tightest miss T_House.*face setback.*3\.110'):
         planner(depth=125).protagonist('south')
+
+
+def test_fixed_garrisons_allow_scanned_houses_only_as_fixed_placements(planner):
+    locked = planner(fixed_garrisons=True)
+    with pytest.raises(DesignError, match=r'south.*T_House.*no kit candidate'):
+        locked.protagonist('south')
+    assert locked.protagonist('north').template == 'T_Shop'
+    locked.flat = np.zeros_like(locked.ground.blocked)
+    with pytest.raises(DesignError, match='surveyed foundation relief'):
+        locked.protagonist('north')
 
 
 def _children(make):

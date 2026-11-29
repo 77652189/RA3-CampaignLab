@@ -55,6 +55,56 @@ def test_only_forward_barracks_has_an_engineer_entry():
     assert all(engineer_contain(m.role(part).template, own) is None for part in ('sov_dock_w', 'sov_dock_e'))
 
 
+def test_generated_a1_preserves_the_white_box_mission_contract():
+    from dataclasses import replace
+
+    from engine.data.units import module_blocks
+    from engine.modules.contain import ContainData
+    from engine.objects.garrison import TAGS
+    from maps import a1old
+
+    white, _, _ = build.resolve('a1', '')
+    dressed, _, _ = build.resolve('a1old', '')
+    assert white.map.__name__ == 'maps.a1mc' and dressed.map.__name__ == 'maps.a1old'
+    assert build.parts.contract(dressed) == []
+    assert dressed.map.BORDERS == white.map.BORDERS
+    assert dressed.areas == white.areas and dressed.waypoints == white.waypoints
+    assert dressed.links == white.links and dressed.labels == white.labels
+    assert dressed.cast.keys() == white.cast.keys()
+    for role, original in white.cast.items():
+        strongpoint = a1old.STRONGPOINTS.get(role)
+        expected = replace(original, template=strongpoint.template) if strongpoint else original
+        assert dressed.cast[role] == expected
+    strongpoints = {white.role(role).name: obj for role, obj in a1old.STRONGPOINTS.items() if role in white.cast}
+    assert dressed.objects == [replace(o, template=strongpoints[o.name].template, angle=strongpoints[o.name].angle)
+                               if o.name in strongpoints else o for o in white.objects]
+    assert [s.do for s in dressed.scripts] == [s.do for s in white.scripts]
+    for name, site in white.map.SITES.items():
+        assert (dressed.where(name).at(), dressed.where(name).r) == (site.at(), site.r)
+    plants = {f'st_p{i}' for i in range(1, 8)}
+    assert {o.name for o in a1old.OBJECTS if o.template == 'MJ_Structure_02'} <= plants
+
+    def capacity(template):
+        return max((ContainData.parse(head, body).rule['max']
+                    for tag in TAGS for head, body in module_blocks(template, tag)), default=0)
+
+    by_name = {o.name: o for o in white.map.OBJECTS if o.name}
+    for role, obj in a1old.STRONGPOINTS.items():
+        if role in by_name and (seats := capacity(by_name[role].template)):
+            assert (obj.x, obj.y) == (by_name[role].x, by_name[role].y)
+            assert capacity(obj.template) >= seats
+    for key in ('fwd_n_2', 'fwd_n_3', 'fwd_cover', 'wash_guard', 'wash_house'):
+        template = a1old.STRONGPOINTS[key].template
+        assert template.startswith('HB_')
+        assert capacity(template) >= capacity('MJ_Structure_02') > 0
+    for i in range(1, 8):
+        name = f'st_p{i}'
+        house = a1old.STRONGPOINTS[name]
+        assert (house.x, house.y) == white.site(name)
+        assert house not in dressed.map.OBJECTS  # Plan places and names its own cast object once.
+        assert dressed.strongpoint(name) == dressed.role(name).name
+
+
 def test_losing_both_starting_buildings_before_retake_loses():
     m, s = state()
     s.advance(440)

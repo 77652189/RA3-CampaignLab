@@ -1,12 +1,27 @@
 """Compile A1's plan, with its fortress reserve, street waves and convoy route."""
+from types import ModuleType
+
 import plan
-from parts import Script, square
+from model import view_rect
+from parts import Mission, Script, square
 
 
 MOLOTOV = 'Command_ToggleMolotovCocktailSpecialPower'
 
 
 class A1Compiler(plan.Compiler):
+    @staticmethod
+    def map_mission(mapmod, name):
+        # A1 publishes the same plan interface on both layouts. The native map also has survey points,
+        # a probe route and a preview camera for its standalone build.
+        if not hasattr(mapmod, 'STATE_BORDERS'):
+            return Mission(name=name, map=mapmod)
+        native = ModuleType(mapmod.__name__)
+        vars(native).update(vars(mapmod))
+        native.game_file = mapmod.MAP.game_file
+        plan.load_generated_ground(native)
+        return Mission(name=name, map=native)
+
     def action(self, action):
         if isinstance(action, dict) and action.get('揭开') == 'p6_gate_reveal':
             name = action['揭开']
@@ -52,14 +67,36 @@ class A1Compiler(plan.Compiler):
 
     def compile(self):
         m = super().compile()
+        # Bind the plan's named areas to their exported polygons, including the convoy device's exit.
+        regions = getattr(m.map, 'REGIONS', {})
+        m.areas.update({name: list(regions[name]) for name in m.areas.keys() & regions.keys()})
+        # The generated map supplies the mesh and frontage. The plan owns the script names and sides.
+        if strongpoints := getattr(m.map, 'STRONGPOINTS', {}):
+            placed = {o.name: o for o in m.objects if o.name}
+            replacements = {}
+            for role, obj in strongpoints.items():
+                if role in m.cast and (new := placed.get(m.role(role).name)) is not None:
+                    if (new.x, new.y) != (obj.x, obj.y):
+                        raise plan.PlanError(f'{role}: map strongpoint moved from its plan site')
+                    m.role(role).template = new.template = obj.template
+                    new.angle = obj.angle
+                    replacements[obj.name] = new
+            m.map.OBJECTS = [o for o in m.map.OBJECTS if o.name not in replacements]
+            m.map.STRONGPOINTS = {key: replacements.get(obj.name, obj) for key, obj in strongpoints.items()}
         self.when('Gate flanks', '摧毁 gate', [('NAMED_DELETE', m.role(p).name) for p in ('gate_s', 'gate_n')])
         convoy = self.devices['车队']
+        paths = getattr(m.map, 'PATHS', None)
         for j, flag in enumerate(convoy.go, 1):
             role = m.role(f'truck {j}')
             lane = f'A1 Toll Road {j}'
             stop = f'toll_stop_{j}'
-            m.waypoint(stop, f'A1 Toll Stop {j}', 'toll_lane', 0, (j - 2) * 25)
-            m.path(lane, self.mark('gate_north'), self.mark('toll_lane'), m.mark(stop))
+            if paths is None:
+                route = ('gate_north', 'toll_lane', stop)
+                m.waypoint(stop, f'A1 Toll Stop {j}', 'toll_lane', 0, (j - 2) * 25)
+            else:
+                route = paths[lane]
+                m.waypoint(stop, f'A1 Toll Stop {j}', stop)
+            m.path(lane, *(self.mark(point) for point in route))
             roll = next(s for s in m.scripts if s.name == f'CNV A1 - Roll {j}')
             roll.when = [('FLAG', flag, 1)]
             roll.once = True
@@ -71,8 +108,22 @@ class A1Compiler(plan.Compiler):
         return m
 
 
-def mission(name='CampA1'):
-    return A1Compiler(plan.load('a1'), name).compile()
+def mission(name='CampA1', map_name=None):
+    data = plan.load('a1')
+    if map_name is not None:
+        data = {**data, '地图': map_name}
+    return A1Compiler(data, name).compile()
 
 
-MISSION = {'a1': mission}
+def probe_scene():
+    from maps import a1old
+
+    m = Mission(name='A1Old214', map=a1old, units=[])
+    m.waypoint('st_p6', 'A1 Probe st_p6', 'st_p6')
+    mark = m.mark('st_p6')
+    m.views[mark] = view_rect([m.map.BORDERS['whole']])
+    m.scripts.append(Script('Probe opening camera', [], [('MOVE_CAMERA_TO', mark, 0.5, 0.0, 1.0, 1.0)]))
+    return m
+
+
+MISSION = {'a1': mission, 'a1old': lambda: mission('CampA1Old', 'a1old'), 'a1old214': probe_scene}

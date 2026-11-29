@@ -14,18 +14,20 @@ class CampaignMap:
     """The same map part used for the initial export and later CNV builds."""
 
     def __init__(self, module_file, points, objects, regions, borders, state_borders,
-                 paths, starts, fields, render=None):
+                 paths, starts, fields, render=None, profile=None, site_details=None, opening_view=None, derricks=()):
         from maps import island
         from model import Obj, Site, square
         import resources
 
         self.__name__ = Path(module_file).stem
         self.game_file = Path(module_file).with_name(f'{self.__name__}-game.map')
-        self.SITES = {key: Site(*xy, what=what) for key, (xy, what) in points.items()}
+        details = site_details or {}
+        self.SITES = {key: Site(*xy, what=what, **details.get(key, {})) for key, (xy, what) in points.items()}
         self.OBJECTS = [Obj(template, x, y, side=side, name=name, angle=angle, flags=flags, props={'z': z})
                         for template, x, y, side, name, angle, flags, z in objects]
         self.STRONGPOINTS = {o.name: o for o in self.OBJECTS if o.name}
-        self.PLAYERS, self.TEAMS = island.PLAYERS, island.TEAMS
+        self.PLAYERS = island.PLAYERS
+        self.TEAMS = {**island.TEAMS, **{side: f'{p}/team{p}' for side, p in island.SPARE.items()}}
         self.BORDERS, self.STATE_BORDERS = borders, state_borders
         self.PATHS, self.STARTS = paths, starts
         self.FIELDS = []
@@ -35,14 +37,20 @@ class CampaignMap:
             site.build = field.build
             site.facing = resources.sites([field])[f'{field.name} refinery'].facing
             self.FIELDS.append(field)
-        self.OBJECTS.extend(resources.objects(self.FIELDS))
+        self.DERRICKS = list(derricks)
+        self.OBJECTS.extend(resources.objects(self.FIELDS, self.DERRICKS))
         self.REGIONS = {name: tuple(square(*self.SITES[p['point']].at(), p['radius'])) if isinstance(p, dict)
                         else tuple(map(tuple, p)) for name, p in regions.items()}
         self._render = render
+        self._opening_view = opening_view
+        if profile is not None:
+            from experimental.mapgen.terrain import profile_layout
+
+            self.LAYOUT = profile_layout(profile)
 
     def mission(self, name):
         """Seed the existing mission model with the names already declared by the map."""
-        from model import Mission, Script
+        from model import Mission, Script, view_rect
 
         m = Mission(name=name, map=self)
         for point in self.SITES:
@@ -52,6 +60,10 @@ class CampaignMap:
             m.path(path, *points)
         if index := self.STATE_BORDERS['base']:
             m.scripts.append(Script('Map design border', [], [('MAP_SWITCH_BORDER', index)]))
+        if self._opening_view is not None:
+            mark = m.mark(self._opening_view)
+            m.views[mark] = view_rect([list(self.BORDERS.values())[self.STATE_BORDERS['base']]])
+            m.scripts.append(Script('Map design opening camera', [], [('MOVE_CAMERA_TO', mark, .5, 0., 1., 1.)]))
         return m
 
     def terrain(self, m):
@@ -109,7 +121,7 @@ def _borders(built, padding):
 
     sketch = built.sketch
     whole = built.frame.map_borders(padding)[0]
-    borders = {'<whole map>': whole}
+    borders = {'whole' if built.frame.exact else '<whole map>': whole}
     states = {}
     for state in sketch.playable:
         rect = built.frame.state_view(sketch, state, padding)
@@ -148,20 +160,35 @@ def _interface(built, padding):
             raise DesignError(name, 'garrison', f'{block} already exported as {named[key]}')
         named[key] = name
     deposits = {id(placement) for _, _, placement in built.ore.values()}
-    objects = [(p.template, float(p.x), float(p.y), p.side, named.get((p.template, p.x, p.y), ''),
-                float(p.angle), None if p.flags is None else int(p.flags), float(p.z))
-               for p in built.placements() if id(p) not in deposits]
+    objects, derricks = [], []
+    for p in built.placements():
+        if id(p) in deposits:
+            continue
+        name = p.name or named.get((p.template, p.x, p.y), '')
+        if (p.template, p.side, name, p.angle, p.flags, p.z) == ('OilDerrick', 'neutral', '', 0, None, 0):
+            derricks.append((float(p.x), float(p.y)))
+        else:
+            objects.append((p.template, float(p.x), float(p.y), p.side, name,
+                            float(p.angle), None if p.flags is None else int(p.flags), float(p.z)))
     fields = {pad: asdict(field) for pad, field, _ in built.ore.values()}
     regions = {name: dict(sorted(p.items())) if isinstance(p, dict) else p
                for name, p in mission.get('regions', {}).items()}
+    site_details = {name: {'r': p.get('radius', 0), 'build': p.get('build', 0)} for name, p in sketch.points.items()
+                    if 'radius' in p or 'build' in p}
+    for alias, target in mission.get('aliases', {}).items():
+        points[alias] = points[target]
+        if target in site_details:
+            site_details[alias] = site_details[target]
     return dict(points=points, objects=objects, regions=regions, borders=borders, state_borders=states,
-                paths=mission.get('paths', {}), starts=starts, fields=fields)
+                paths=mission.get('paths', {}), starts=starts, fields=fields,
+                profile=sketch.terrain_profile, site_details=site_details, opening_view=mission.get('opening_view'),
+                derricks=derricks)
 
 
 def module_bytes(interface):
     """A relocatable module with the ordered border table and literal design data."""
     names = ('SITES', 'OBJECTS', 'STRONGPOINTS', 'PLAYERS', 'TEAMS', 'REGIONS',
-             'BORDERS', 'STATE_BORDERS', 'PATHS', 'STARTS', 'FIELDS')
+             'BORDERS', 'STATE_BORDERS', 'PATHS', 'STARTS', 'FIELDS', 'DERRICKS')
     data = pformat(interface, sort_dicts=False, width=100)
     source = (
         '# Generated by experimental.mapgen.export. Edit the design and regenerate.\n'
@@ -171,6 +198,7 @@ def module_bytes(interface):
         '_runtime = run_path(str(Path(ROOT) / "experimental/mapgen/export.py"))\n'
         f'MAP = _runtime["CampaignMap"](__file__, **{data})\n\n'
         + ''.join(f'{name} = MAP.{name}\n' for name in names)
+        + ('LAYOUT = MAP.LAYOUT\n' if interface.get('profile') is not None else '')
         + 'terrain, like, mission = MAP.terrain, MAP.like, MAP.mission\n'
     )
     return source.encode('utf-8')

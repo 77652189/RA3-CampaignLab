@@ -126,6 +126,15 @@
 - 每个命名状态都从 `base` 单独应用。先按 ID 替换声明的 `pass`，再按过口优先于整界的规则取值。未声明通行的陆崖因道路生成的隐式口可在 `Design.spans[界 ID]` 查到，例如 `wall.road-street`，可在 `without` 中引用。命名状态改整界时，隐式口随整界变化，单独指定该口时以它自己的状态为准。显式过口保留自己的通行声明。也可用 `heights` 改已有水块的高度档，用 `playable` 选仍开放的块（省略时全开）。状态封住路所经过的口时，也要将碰到该口的路设为 `[]`。这些变化可先跑草图关系。常规构建只铺出基础状态的地形，状态改变了实际通行格时，对应的离线关系显示“待展开”，需提供该状态的地图才能在格子上验证。
 - 舰队在雷达失守后才奉命进港：写 `"states": {"radarLive": {"hold": ["fleetEntry"]}, "radarDown": {}}`。给同一条来路写两条“通不通”，都填 `"order": "fleetEntry"`，在 `radarLive` 预期 `"reachable": false`，在 `radarDown` 预期能到。扣住航令时舰队等待，放行时离线照常检查实图航道是否通畅。任务用真实事件切换这两个状态，并按状态控制移动命令。
 
+## 保留已有白盒的玩法
+
+- `terrain_profile` 可提供一份完整的实测地形。`base` 和 `cliff` 是地图页的基础高度档和崖缘平滑次数。`shapes`、`ramps`、`brushes` 沿用[地图页的格式](../shell/sketch-format.md)和原有采样规则。`blocks` 仍决定地段、地表与装扮。外圈作为精确的可玩框。地形档、崖和坡道从同一份输入展开，导出模块也用它计算模拟器地面。
+- `fixed` 按 ID 保存必须保留的原厂物件。条目用 `template`、`at`，可加 `angle`（弧度）、`side` 和 `name`。`name` 发布同名物件，可作为驻军关系的观察点。固定物件的 SDK 形状先进入布局，后放的楼和布景都避开它们。
+- 已经锁定驻军楼分布的地图可写 `commitments.garrisons: "fixed"`。子块只能从不可驻军的建筑里挑选；自动子块找不到合适的楼时沿用实测配方的空地用途。
+- `corridors` 用 `line` 和实际 `width`（世界单位）保留街道、后巷和进门通道，端头为半圆。带 `texture` 的条目同时铺设地表。`bridges` 用 `from`、`to` 和 `template` 指定原生桥的两端，成对写出。
+- `通不通` 可用 `within` 把步兵或车辆限在指定走廊的并集。`clearance` 是车体转弯半径，通行格额外预留半格对角用于采样误差。`outside_range` 是固定物件名到边缘射程的映射，路线所用格子须在这些射程之外。
+- `看得见` 可给 `observer` 指定与起点重合的可驻军固定物件，从屋顶发出视线。`target_height` 是终点在地面上的高度。`放得下` 的 `relief` 可指定世界高度差上限。`驻军楼` 用 `points` 和 `count` 核对同名、同坐标且 SDK 支持驻军的楼数。
+
 ## 关系与修补
 
 关系都可选 `state`，默认 `base`。`from`、`to`、`a`、`b` 引用有坐标的命名块或点，`point` 引用点，`road` 引用路，`who` 取上述兵种。`via` 和 `only_via` 引用块、路、界或过口。「看得见」从两端的地面或水面较高处加观察高度，沿途仍由实际地形和场景遮挡。
@@ -152,6 +161,8 @@
 用 `experimental.mappage.viewer.write_preview(directory, built, title=...)` 写查看页和红绿清单。页面从当前地形格绘制，北向上，可点击关系定位到图上。`MapBuild.write()` 保存成图时另外写 `*-relations.svg` 和 `*-checks.md`。在同一 Python 会话重跑可复用素材库（含原厂氛围块）和布局、装扮读取的 SDK XML。
 
 ## 战役接口与导出
+
+地图点的 `at` 支持小数坐标，`radius` 和 `build` 分别保留触发半径和建造方形的边长。`mission.aliases` 可把已有地图点发布为任务沿用的名字。`mission.opening_view` 可指定独立地图启动时的镜位，任务仍可用自己的过场镜头。`regions` 和 `paths` 的名称沿用任务所用的原名，允许空格。
 
 顶层 `mission` 声明以下地图数据，各项按 ID 读取。
 

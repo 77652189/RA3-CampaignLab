@@ -16,7 +16,7 @@ from experimental.mapgen.library import (
     TOWN_USES, child_recipe, place_recipe, read_shape, road_tools, sdk_xml, style_section, texture_kit, weighted,
 )
 from experimental.mapgen.roads import street_edges, tool_segment
-from experimental.mapgen.terrain import CELL, Ground, Piece
+from experimental.mapgen.terrain import CELL, Ground, Piece, profile_object_ground
 
 
 # WorldBuilder limits ornamental set pieces to six members.
@@ -67,6 +67,9 @@ def _nearest(at, a, b):
 def _lanes(sketch, layout, roadbed):
     for road, (a, b), half in street_edges(sketch):
         yield Lane(road, tuple(map(float, a)), tuple(map(float, b)), half)
+    for name, spec in sketch.corridors.items():
+        for a, b in pairwise(spec['line']):
+            yield Lane(name, a, b, spec['width'] / 2)
     for bridge in roadbed.bridges if roadbed is not None else ():
         yield Lane(bridge.road, *bridge.landings, bridge.deck_width / 2)
     for border, spec in sketch.borders.items():
@@ -146,6 +149,14 @@ class Assets:
         return tuple(asset for prop in pieces if
                      (asset := self.posed(prop)).placement or asset.blocking not in NO_PATH_BLOCK)
 
+    def register_fixed(self, pieces):
+        """Resolve fixed tech structures and faction scenery that are outside the local kits."""
+        for template in sorted({p.template for p in pieces if p.template.casefold() not in self.entries}):
+            paths = list(self.sage.rglob(f'{template}.xml'))
+            if len(paths) != 1:
+                raise DesignError(template, 'fixed', 'expected one SDK definition')
+            self.entries[template.casefold()] = {'source': paths[0].relative_to(self.sage).as_posix()}
+
     def palette(self, kit, spec):
         entries = self.library['kits'][kit]
         names = set(spec.get('include', ()))
@@ -197,6 +208,8 @@ class _Finish:
         self.unreserved = ~self.reserved if self.reserved.any() else None
         self.texture = ground.textures.copy()
         self.dry = (ground.raw > ground.waterline) & ~ground.blocked
+        if sketch.terrain_profile is not None:
+            self.dry &= profile_object_ground(ground)
         self.frame = frame
         self.groups = defaultdict(list)
         for group in (assets.library.get('setpieces') or {}).get('groups', ()):
@@ -548,7 +561,7 @@ def expand(sketch, ground, roadbed, layout, library, kits, sage, border, frame=N
     return finish.dressing()
 
 
-def parking_bays(recipe, sage, mask, border, frontage):
+def parking_bays(recipe, sage, mask, border, frontage, *, flat=None):
     """Fit the measured bay-marking tool at its SDK width."""
     if not mask.any() or not (sage / 'GlobalData/Roads.xml').is_file():
         return ()
@@ -565,5 +578,8 @@ def parking_bays(recipe, sage, mask, border, frontage):
             shape = Shape('BOX', (*at, 0.), width, width / 2, 0., angle)
             if fits(mask, border, at, (shape,)):
                 a, b = (_offset(at, angle, end, 0) for end in (-width, width))
+                if flat is not None and not all(flat[round(y / CELL) + border, round(x / CELL) + border]
+                                                for x, y in (a, b)):
+                    continue
                 return tool_segment(template, a, b, hard=True)
     return ()

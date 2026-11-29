@@ -49,6 +49,19 @@ def _build(plan, library):
     return m, ground
 
 
+def test_surveyed_street_paints_its_actual_width_and_leaves_blocked_cells(sample):
+    plan, library = sample
+    ground = terrain.expand(plan, library, 61, 61, 0)
+    ground.blocked[15, 20] = True
+    ground = paint.paint(plan, library, ground, corridors={
+        'street': {'line': [[100, 150], [300, 150]], 'width': 22, 'texture': 'Asphalt'},
+    })
+    assert ground.textures[15, 9] == 'Asphalt'  # Round cap, 10 before the start.
+    assert ground.textures[14, 25] == 'Asphalt'
+    assert ground.textures[13, 25] != 'Asphalt'
+    assert ground.textures[15, 20] != 'Asphalt'
+
+
 def test_kit_lookup_and_cliff_class(sample):
     plan, library = sample
     town, plaza = plan.blocks
