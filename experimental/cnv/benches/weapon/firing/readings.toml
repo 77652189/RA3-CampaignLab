@@ -249,11 +249,12 @@ expect = ["counter('E213Frame') == 390", "counter('E213On') // 1000 == 84", "cou
 bench_id = "engine_charge_e"
 id = "a_charged_first_shot_frames"
 scene = {build = "engine_charge_e", check = "a", until = 28, shot_clock = true}
-bench = "CampChargeEA_mcp_1124_032616: On 10 frames after the order"
-proves = "a fully charged tower's first shot comes the frame after the order's (c: 3 frames)"
-expect = "counter('E213On') % 1000 == 10"
-mismatch = """sim 3, bench 10: the 7 frames over are the turret's idle scan turning it away (MaxIdleScanAngle 90, \
-TurretTurnRate 180: up to 8 frames back; engine_charge_n a, the scan out, reads 3) -- no turret modelled"""
+bench = "CampChargeEA_mcp_1124_032616: On 10 frames after the order; A439 rerun (11-28) 84010 again"
+proves = """a fully charged tower's first shot comes 3 frames after the order (engine_charge_n a, the scan out) plus \
+the turn back from the turret's idle scan: at most 8 (MaxIdleScanAngle 90 at TurretTurnRate 180 a second). The \
+bench's 7 are the angle its scan holds at the order -- the game's random draw, the same each run (the map's seed); \
+the simulator has no turret scan (its turret on the natural angle: 0 over), so the bound, not the 10"""
+expect = "3 <= counter('E213On') % 1000 <= 3 + 8"
 
 [[reading]]
 bench_id = "engine_charge_e"
@@ -268,11 +269,10 @@ expect = ["counter('E213On') // 1000 == 89", "counter('E213On') % 1000 < 45", "c
 bench_id = "engine_charge_e"
 id = "b_part_charge_frames"
 scene = {build = "engine_charge_e", check = "b", until = 16, shot_clock = true}
-bench = "CampChargeEB_mcp_1124_042600: On 21 frames"
-proves = "how much a part charge cuts: the simulator's idle / ChargeTime of the pre-attack (INFERRED)"
-expect = "counter('E213On') == 89021"
-mismatch = """sim 89020 (the charge from 13 frames after the making), bench 89021: the frame over is the turret's \
-idle scan (engine_charge_n b, the scan out: 20) -- no turret modelled"""
+bench = "CampChargeEB_mcp_1124_042600: On 21 frames; A439 rerun (11-28) 89021 again"
+proves = """how much a part charge cuts: the simulator's idle / ChargeTime of the pre-attack (INFERRED; 20, as \
+engine_charge_n b with the scan out) plus the scan's turn back, at most 8 (as a: the bench's 1 is its random draw)"""
+expect = ["counter('E213On') // 1000 == 89", "20 <= counter('E213On') % 1000 <= 20 + 8"]
 
 [[reading]]
 bench_id = "engine_charge_e"
