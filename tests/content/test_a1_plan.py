@@ -71,7 +71,11 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
     bridgehead = dressed.site('bridgehead')
     assert dressed.site('road exit') == bridgehead
     assert dressed.areas == white.areas | {'CNV A1 Exit Area': list(a1old.REGIONS['CNV A1 Exit Area'])}
-    assert dressed.waypoints == white.waypoints | {'CNV A1 Exit': bridgehead}
+    white_gate, = (name for name in white.views if ' Cam gate_main ' in name)
+    waypoints = white.waypoints.copy()
+    x, y = waypoints.pop(white_gate)
+    gate_view = f'CNV A1 Cam gate_main {x:.0f} {y - 250:.0f}'
+    assert dressed.waypoints == waypoints | {gate_view: (x, y - 250), 'CNV A1 Exit': bridgehead}
     assert dressed.links == white.links and dressed.labels == white.labels
     assert dressed.cast.keys() == white.cast.keys()
     for role, original in white.cast.items():
@@ -79,7 +83,7 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
         if strongpoint:
             expected = replace(original, template=strongpoint.template)
         elif role in ('gate_s', 'gate', 'gate_n'):
-            expected = replace(original, template='NY_FortWall02')
+            expected = replace(original, template='SovietWallSegmentPiece')
         else:
             expected = original
         assert dressed.cast[role] == expected
@@ -89,7 +93,9 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
         replace(o, template=templates.get(o.name, o.template),
                 angle=strongpoints[o.name].angle if o.name in strongpoints else o.angle)
         for o in white.objects]
-    assert [s.do for s in dressed.scripts] == [s.do for s in white.scripts]
+    assert [s.do for s in dressed.scripts] == [
+        [('MOVE_CAMERA_TO', gate_view, *a[2:]) if a[:2] == ('MOVE_CAMERA_TO', white_gate) else a for a in s.do]
+        for s in white.scripts]
     for name, site in white.map.SITES.items():
         expected = white.where('bridgehead') if name == 'road exit' else site
         assert (dressed.where(name).at(), dressed.where(name).r) == (expected.at(), expected.r)

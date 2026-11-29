@@ -32,6 +32,12 @@ class A1Compiler(plan.Compiler):
             return [('MAP_REVEAL_PERMANENTLY_IN_TRIGGER', name, self.m.player('p1'), name)]
         return super().action(action)
 
+    def camera(self, a, secs, ease_in, ease_out, tight=False):
+        if tight and self.m.map.__name__ == 'maps.a1old' and a['镜头'] == 'gate_main':
+            # At the opening's low pitch the road slips below the frame unless the aim moves south.
+            a = {'偏移': [0, -250], **a}
+        return super().camera(a, secs, ease_in, ease_out, tight)
+
     def orders(self, spec, names, wave, side='s1'):
         if spec not in (self.d.get('进攻') or []):
             return super().orders(spec, names, wave, side)
@@ -88,13 +94,14 @@ class A1Compiler(plan.Compiler):
             m.map.STRONGPOINTS = {key: replacements.get(obj.name, obj) for key, obj in strongpoints.items()}
         if m.map.__name__ == 'maps.a1old':
             # The breakable plug belongs to the mission. The generator checks the opening after it is blown.
+            template = 'SovietWallSegmentPiece'
             gates = [m.role(part) for part in ('gate_s', 'gate', 'gate_n')]
             plug = {gate.name for gate in gates}
             for gate in gates:
-                gate.template = 'NY_FortWall02'
+                gate.template = template
             for obj in m.objects:
                 if obj.name in plug:
-                    obj.template = 'NY_FortWall02'
+                    obj.template = template
         self.when('Gate flanks', '摧毁 gate', [('NAMED_DELETE', m.role(p).name) for p in ('gate_s', 'gate_n')])
         convoy = self.devices['车队']
         paths = getattr(m.map, 'PATHS', None)
