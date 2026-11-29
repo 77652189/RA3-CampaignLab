@@ -17,6 +17,7 @@ our names. What the shell asks of the game (the answers are in docs/story/handof
   - a retail label (the card's text) can be overwritten from the mod's csf (make_campnew3.OVERRIDES).
 """
 import json
+import math
 import os
 import re
 import subprocess
@@ -103,6 +104,7 @@ class Shell:
     prefix_overrides: dict = field(default_factory=dict)    # label prefix -> text, every retail label that starts so
     map_files: tuple = ()                           # f(MapFile) -> files drawn from the built map (make(.., later=True))
     drawn: dict = field(default_factory=dict)       # the same per built slot: {slot: f(MapFile) -> files} (make_slots)
+    narration: list = field(default_factory=list)   # the recorded briefing lines (narration_voice)
 
 
 def font(size):
@@ -380,7 +382,23 @@ EVENT = re.compile(rb'M([ASI])(\d\d)_(?:Allied|Soviet|Imperial)Intel(\d\d)', re.
 TEMPLATE = 7
 TEMPLATE_LINES = (1, 2, 3, 4, 10)               # MA07_AlliedIntel<nn> in the order the timeline plays them
 LINES = ('opening', 'objective 1', 'briefing rest', 'objective 2', 'closing')
-LINE_FRAMES = (2, 179, 419, 509, 659)           # where each starts (30 a second): room 5.9, 8.0, 3.0, 5.0 s
+LINE_FRAMES = (2, 179, 419, 509, 659)           # where each starts (33 ms a frame): room 5.8, 7.9, 3.0, 5.0 s
+END = 719                                       # hides the subtitle and ends the briefing
+FPS, GAP = 1000 / 33, 0.4                       # A07's frame rate; seconds of quiet between two lines
+
+
+def narration_holds(said):
+    """{template frame: empty frames before it} (apt_movie.hold) for lines recorded `said` seconds long (0: not recorded):
+    the engine queues no line, so each one -- and the end, which hides the subtitle -- waits until the line before it has
+    been said and GAP more; the screen holds still just before (A451: 9.8 s of line 3 had 3.0 s)."""
+    holds, shift, start = {}, 0, LINE_FRAMES[0]
+    for f, secs in zip(LINE_FRAMES[1:] + (END,), said):
+        due = start + math.ceil((secs + GAP) * FPS) if secs else 0
+        if f + shift < due:
+            holds[f] = due - f - shift
+            shift += holds[f]
+        start = f + shift
+    return holds
 SCREEN = (455, 474)                             # the briefing's map window (shape 1 of every objective briefing)
 # Where A07 has its two objectives, in its map's own units (its markers' boxes on the whole map, frames 479 and 529, through
 # the map's placement there): A is the first one marked, B the one its first zoom closes in on.
@@ -440,19 +458,21 @@ def narration_voice(strings, lang):
     stale = sorted(ev for ev, t in said.items() if strings.get(f'DIALOGEVENT:{ev}', t) != t)
     if stale:
         print(f'shell: narration recorded for other words, left silent: {stale}')
-    kept = [(ev, os.path.join(here, ev + '.wav'), t, None) for ev, t in sorted(said.items())
+    return [(ev, os.path.join(here, ev + '.wav'), t, None) for ev, t in sorted(said.items())
             if strings.get(f'DIALOGEVENT:{ev}') == t and os.path.exists(os.path.join(here, ev + '.wav'))]
+
+
+def spoken(narration):
+    """{event: seconds} of the recorded lines (narration_voice); a file that is no wave counts 0."""
     import wave
-    for ev, wav, *_ in kept:        # the screen starts each line on its frame, the engine queues none (A451: 3 over 4, 5)
-        n = int(ev[-4:-2])
+    out = {}
+    for ev, wav, *_ in narration:
         try:
             with wave.open(wav) as w:
-                said = w.getnframes() / w.getframerate()
+                out[ev] = w.getnframes() / w.getframerate()
         except (wave.Error, EOFError):
-            continue
-        if n < len(LINE_FRAMES) and said > (room := (LINE_FRAMES[n] - LINE_FRAMES[n - 1]) / 30) + 0.2:
-            print(f'shell: {ev} speaks {said:.1f} s, its place on the timeline is {room:.1f} s: the next line talks over it')
-    return kept
+            out[ev] = 0
+    return out
 
 
 def with_narration(packs, items, lang):
@@ -504,10 +524,10 @@ def views(size, targets):
 RETAIL_VIEWS = {'whole': (0.449, 3.7, -1.8), 'zoom': (0.78, -330.4, -348.6)}       # A07's after its moves (frames 479, 209)
 
 
-def retime(size, targets):
+def retime(size, targets, holds=None):
     """The template's timeline (A07's) over a map of `size` with `targets` (views): every placement of the map is the
     blend of our views that retail's is of its own (its scale between the whole map and the zoom); every marker and arrow
-    is carried to our objective by its ROLES."""
+    is carried to our objective by its ROLES. `holds`: then held longer (narration_holds)."""
     def edit(apt, const):
         import apt_movie
         m = apt_movie.movie(apt, const)
@@ -550,14 +570,16 @@ def retime(size, targets):
                 was = screen(RETAIL_VIEWS[kind if kind == 'zoom' else 'whole'], retail)
                 now = screen(view, targets[k])
                 apt_movie.move(buf, it, (x + now[0] - was[0], y + now[1] - was[1]))
-        return bytes(buf)
+        return apt_movie.hold(bytes(buf), const, holds) if holds else bytes(buf)
     return edit
 
 
-def objective_briefing(k, short, real, picture=None, targets=None):
+def objective_briefing(k, short, real, picture=None, targets=None, said=None):
     """Slot k's objective briefing: [(big path, bytes)] for its four files -- A07's timeline (TEMPLATE) over slot k's own map
-    shape, our map picture in its texture, the narration renamed to slot k's lines. `targets`: our two objectives as
+    shape, our map picture in its texture, the narration renamed to slot k's lines, each line waiting for the one before
+    it as recorded (`said`: spoken). `targets`: our two objectives as
     fractions (u, v) of the picture (PLACEHOLDER_TARGETS for a slot with no map of ours); `picture`: the map from above."""
+    holds = narration_holds([(said or {}).get(f'CNV_SHELL_I_{k:02d}{n:02d}00', 0) for n in range(1, len(LINES) + 1)])
     prefix = APT + f'a{k:02d}_objective_briefing.'
     tex = f'apt_A{k:02d}_Objective_Briefing_1'
     orig = apt_textures.originals('Apt.big', prefix)[tex]
@@ -565,14 +587,14 @@ def objective_briefing(k, short, real, picture=None, targets=None):
     targets = targets or PLACEHOLDER_TARGETS
     local = [(x0 + u * (x1 - x0), y0 + v * (y1 - y0)) for u, v in targets]
     return apt_textures.patch('Apt.big', prefix, {tex: objective_map(short, real, picture)(orig)},
-                              (EVENT, lambda old: new_event(old, k)), retime(_geometry_rect(prefix), local),
+                              (EVENT, lambda old: new_event(old, k)), retime(_geometry_rect(prefix), local, holds),
                               donor=APT + f'a{TEMPLATE:02d}_objective_briefing.')
 
 
-def apt_files(slots, picture=None, screens=True):
+def apt_files(slots, picture=None, screens=True, said=None):
     """The APT streams with our pictures and the emptied co-op panel: [(big path, bytes)]. `slots`: {slot: (short name, built
     mission?, (lat, lon), targets)}; `picture`: the built mission's map from above (map_picture); `screens`: the screens
-    shared by every slot too. Only the .bin carries pictures / shapes / timelines; the other three files of a stream are the
+    shared by every slot too; `said`: the recorded narration's lengths (spoken). Only the .bin carries pictures / shapes / timelines; the other three files of a stream are the
     retail ones byte for byte (checked by tests/test_shell.py), so they are not shipped."""
     files = []
 
@@ -581,7 +603,7 @@ def apt_files(slots, picture=None, screens=True):
         files.extend((p, v) for p, v in make(prefix) if p.endswith('.bin'))
 
     for k, (short, built, where, targets) in slots.items():
-        files.extend(objective_briefing(k, short, built, picture, targets))     # all four files: the donor's sizes
+        files.extend(objective_briefing(k, short, built, picture, targets, said))     # all four files
         add(f'a{k:02d}_global_briefing', lambda prefix, k=k, short=short, built=built, where=where: apt_textures.patch(
             'Apt.big', prefix, {f'apt_A{k:02d}_Global_Briefing_1': global_pictures(short, built, picture)(
                 apt_textures.originals('Apt.big', prefix)[f'apt_A{k:02d}_Global_Briefing_1'])}, movie=retarget(where)))
@@ -905,6 +927,8 @@ def make_slots(built, lang='zh', later=False):
                            f'CommanderDescription:{label(k)}': commander_text(k, m['title'], m),
                            f'MISSIONOBJ:{label(k)}_1': m['objectives'][0], f'MISSIONOBJ:{label(k)}_2': m['objectives'][1]})
     sp.strings.update(narration_strings(info))
+    sp.narration = narration_voice(sp.strings, lang)
+    said = spoken(sp.narration)
     sp.clips[HEAD_ID] = head_clip()
     slots = {k: (m['short'], k in built, tuple(m['where']),
                  site_targets(built[k][0], m.get('targets'), built[k][1], k) if k in built else None)
@@ -916,10 +940,10 @@ def make_slots(built, lang='zh', later=False):
         def drawn(m, k):                                # a built slot's screens, from the map this build writes
             use_lang(lang)
             picture = picture_of(m)
-            return apt_files({k: mine[k]}, picture, screens=False) + thumbnails({k: mine[k]}, picture, own)
+            return apt_files({k: mine[k]}, picture, screens=False, said=said) + thumbnails({k: mine[k]}, picture, own)
         sp.drawn = {k: (lambda m, k=k: drawn(m, k)) for k in built}
         sp.map_files = (sp.drawn[first],) if len(built) == 1 else ()
-    sp.files = apt_files(slots) + thumbnails(slots, own=own)
+    sp.files = apt_files(slots, said=said) + thumbnails(slots, own=own)
     sp.overrides = {'APT:ALLIES_FACTION_DESCRIPTION': T['card'], **{f'MONITOR:{k}': ' ' for k in MONITOR},
                     **{f'APT:{k}': T['notes_title'] for k in ('COCOMMANDER_NAME_TITLE', 'COCOMMANDER', 'YOUR_CO_COMMANDER',
                                                               'SELECT_YOUR_AI_CO_COMMANDER')}}   # the overview tab's head ("副指挥官")
@@ -950,7 +974,7 @@ def contribute(spec, lang='zh'):
     packs = tuple((k, video if k == 'video' else p) for k, p in spec.packs)
     if 'video' not in dict(spec.packs):
         packs += (('video', video),)
-    packs = with_narration(packs, narration_voice(sp.strings, lang), lang)
+    packs = with_narration(packs, sp.narration, lang)
     spec = with_more(spec, strings=sp.strings, overrides=sp.overrides, prefix_overrides=sp.prefix_overrides,
                      big_files=sp.files, map_files=sp.map_files)
     import langs
@@ -990,8 +1014,8 @@ def campaign(levels, name=None, lang='zh', fallback=()):
     video = video_pack.Later({**clips, **sp.clips})                     # written in build_mod's lock
     maps = {k: f'data{B}maps{B}official{B}{s}{B}{s}.map' for k, (_, _, s) in built.items()}
     spec = ModSpec(name=name, mission='+'.join(lv.mission for _, lv in sorted(levels.items())),
-                   packs=with_narration(tuple((kind, p) for kind, (_, p) in packs.items()), narration_voice(sp.strings, lang),
-                                        lang) + (('video', video),),
+                   packs=with_narration(tuple((kind, p) for kind, (_, p) in packs.items()), sp.narration, lang)
+                   + (('video', video),),
                    levels=tuple((k, replace(lv, map_files=lv.map_files + (sp.drawn[k],))) for k, lv in sorted(levels.items())),
                    slot={'slot': sp.slot, 'attrs': sp.attrs, 'others': sp.others, 'maps': maps, **sp.template},
                    launcher=False, strings_base=langs.edition(lang)['strings_base'])

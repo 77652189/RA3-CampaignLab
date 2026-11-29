@@ -96,7 +96,7 @@ def patch(archive, prefix, images, renames=None, movie=None, donor=None):
     """images: {texture id: PIL image of the texture's exact size}. The stream's four files with those pictures in.
     renames: (compiled regex over bytes, f(match bytes) -> bytes of the same length): the names in the stream's constants (a
     script's string table: event names it plays, labels it shows) rewritten, every occurrence the same way.
-    movie: f(.apt bytes, constant file bytes) -> .apt bytes of the same length (apt_movie: the timeline edited in place).
+    movie: f(.apt bytes, constant file bytes) -> .apt bytes (apt_movie: the timeline edited in place, or held longer).
     donor: another stream's prefix whose movie, constants and image table (SCRIPT) take the place of this one's -- its
     timeline played over this stream's own shapes and pictures (the same character numbers: the retail objective
     briefings all draw their map as shape 3 filled with texture 1); the entries' sizes and content hashes follow."""
@@ -119,7 +119,7 @@ def patch(archive, prefix, images, renames=None, movie=None, donor=None):
         a, c = chunks[kinds[b'AptAptData']][0], chunks[kinds[b'AptConstData']][0]
         (ao, al), (co, cl) = apt_movie.apt_of(a), apt_movie.apt_of(c)
         new = movie(a[ao:ao + al], c[co:co + cl])
-        chunks[kinds[b'AptAptData']][0] = a[:ao] + _same_length(a[ao:ao + al], new) + a[ao + al:]
+        chunks[kinds[b'AptAptData']][0] = a[:ao - 4] + struct.pack('<I', len(new)) + new + a[ao + al:]   # (0, 12, length)
     if renames:
         pattern, rename = renames
         for k, e in enumerate(E):

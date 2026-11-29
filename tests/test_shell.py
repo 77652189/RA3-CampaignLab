@@ -162,6 +162,16 @@ def test_a_recorded_narration_line_is_spoken_only_while_it_says_the_screens_word
     assert level.items == items and shell.with_narration((), [], 'zh') == ()
 
 
+def test_each_briefing_line_and_the_end_wait_until_the_line_before_has_been_said():
+    """A451: the engine queues no line, so the timeline holds still before a line (and before the end, which hides the
+    subtitle) until the line before it, as recorded, is over and GAP more -- no longer."""
+    said = (6.04, 2.36, 9.76, 3.64, 3.44)                   # A1's five recordings
+    holds = shell.narration_holds(said)
+    starts = [f + sum(n for g, n in holds.items() if g <= f) for f in shell.LINE_FRAMES + (shell.END,)]
+    assert all((b - a) / shell.FPS - s >= shell.GAP for a, b, s in zip(starts, starts[1:], said))
+    assert holds == {179: 19, 509: 218, 719: 57} and shell.narration_holds((0,) * 5) == {}
+
+
 def _briefing(k):
     """Slot k's objective briefing as the shell builds it: (its movie, its .apt, the .apt + constants bytes)."""
     import apt_movie
@@ -217,10 +227,10 @@ def reuse_shell_assets():
     decode, render = mapxml.read_stream, shell.apt_files
     decoded, rendered = {}, {}
 
-    def files(slots, picture=None, screens=True):
+    def files(slots, picture=None, screens=True, said=None):
         source = content_key(Path(mapxml._archive_path('Apt.big')).absolute(), mapxml.__file__, mapxml.sa.__file__,
                              mapxml.big.__file__, mapxml.refpack.__file__)
-        key = (source, tuple(slots.items()), screens, repr(shell.T),
+        key = (source, tuple(slots.items()), screens, repr(shell.T), repr(said),
                content_key(shell.__file__, apt_textures.__file__, Path(mapxml.__file__).with_name('apt_movie.py'),
                            shell.FONT, shell.VOSS))
         placeholders = picture is None and all(not slot[1] for slot in slots.values())
@@ -236,7 +246,7 @@ def reuse_shell_assets():
         # apt_files and its helpers read their source and donor streams from Apt.big.
         with pytest.MonkeyPatch.context() as patch:
             patch.setattr(mapxml, 'read_stream', read)
-            result = render(slots, picture, screens)
+            result = render(slots, picture, screens, said)
         if placeholders:
             rendered[key] = tuple(result)
         return result

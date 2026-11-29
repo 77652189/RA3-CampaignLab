@@ -8,8 +8,9 @@ width, height, ms per frame, import count, imports, export count, exports, -); a
 item starts with its type (1 action, 2 frame label, 3 place object, 4 remove object); a place object is
 (type, flags, depth, character, 2x2 matrix, translation, colour, -, ratio, name, clip depth, clip actions), 64 bytes.
 
-Only the main timeline is read (no sprites' own frames). Edits keep every size: a placement's floats are rewritten where
-they are, so the stream's relocation and import tables stay valid.
+Only the main timeline is read (no sprites' own frames). A placement's floats are rewritten where they are; hold() grows
+the file. The .apt's pointers are its own offsets (the stream relocates only the .apt's start), so either keeps the
+stream's relocation and import tables valid.
 
   m = movie(apt, const);  for it in placements(m): ...;  move(buf, it, (x, y))
 """
@@ -92,3 +93,14 @@ def place(buf, it, matrix, translate):
     """Rewrite placement `it`'s 2x2 matrix (a, b, c, d) and translation in `buf`."""
     assert it.flags & HAS_MATRIX, f'frame {it.frame} depth {it.depth}: no matrix to rewrite'
     struct.pack_into('<6f', buf, it.at + 16, *matrix, *translate)
+
+
+def hold(apt, const, holds):
+    """The .apt with `holds` {frame: n}: n empty frames (retail's (0, 0)) before each frame, where the timeline waits (sprites
+    keep playing their own frames). The longer frame table is appended and the movie points at it."""
+    off = _u(const, 20)
+    fc, fp = _u(apt, off + 8, 2)
+    table = b''.join(bytes(8 * holds.get(f, 0)) + apt[fp + 8 * f:fp + 8 * f + 8] for f in range(fc))
+    buf = bytearray(apt + bytes(-len(apt) % 4))
+    struct.pack_into('<2I', buf, off + 8, len(table) // 8, len(buf))
+    return bytes(buf) + table
