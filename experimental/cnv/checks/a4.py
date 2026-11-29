@@ -81,7 +81,10 @@ def scene(m, park=True, endings=False, trucks_up=True, long_run=False):
     start(t, m)
     if trucks_up:
         keep_up(t, m)
-    t.scripts.append(Script('Test - whole map', [], [('MAP_SWITCH_BORDER', 0)]))
+    # again at the hand-back: a 过场 ends by switching back to its phase's border (4aca0e0a), and off the border
+    # nothing fights (sim.on_map) -- the King left the wall alone
+    t.scripts += [Script('Test - whole map', [], [('MAP_SWITCH_BORDER', 0)]),
+                  Script('Test - whole map after', AFTER, [('MAP_SWITCH_BORDER', 0)])]
     if park:
         t.scripts.append(Script('Test - hold the convoy', [], [('SET_FLAG', f'CNV_{TAG}_Halted', 1)], once=False))
     # the counters are read off the screen against a dark ground (testbench/counters.py): the camera goes, once the
