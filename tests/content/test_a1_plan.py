@@ -15,7 +15,7 @@ def test_four_current_garrisons_trigger_the_prototype_only_once():
     role = lambda k: m.role(k).name  # noqa: E731
     held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
     light = held + ' light 4'
-    s.advance(440)  # beyond the opening and into the street fight
+    s.advance(700)  # beyond the opening (about 39 s, 15 frames a second) and into the street fight
     for man, plant in ((1, 1), (2, 4), (3, 5)):
         s.act('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', [role(f'peace {man}'), role(f'st_p{plant}')], 'test')
     s.advance(120)  # the objective's normal reveal delay
