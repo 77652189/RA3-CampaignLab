@@ -10,7 +10,8 @@ to a friendly crane, which rejects a neutral Conscript on named entry and right-
 A neutral Allied Guardian Tank returns 713 at a friendly Soviet Crane on
 both named entry and right-click. Right-click also recycles the Guardian
 when its owner sees the friendly Crane as an enemy.
-A neutral Allied Riptide ACV returns 563 on named entry at a friendly Crane.
+A neutral empty Allied Riptide ACV returns 563 at a friendly Crane on named
+entry and right-click.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -227,7 +228,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                         cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950),
                                  'k': lambda m: clicked(m, allied=True, one_way=True,
                                                         cross_vehicle='SovietAntiInfantryInfantry', cross_cost=None),
-                                 'l': redirected, 'm': lambda m: redirected(m, click=True)},
+                                 'l': redirected, 'm': lambda m: redirected(m, click=True),
+                                 'n': lambda m: clicked(m, allied=True, one_way=True,
+                                                        cross_vehicle='AlliedAntiInfantryVehicle', cross_cost=750)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

@@ -153,6 +153,19 @@ and all((r['State'], r['Wallet'], r['Ally Wallet']) == (21, 750, 0) for r in row
 """
 
 [[reading]]
+id = "right_click_recycles_an_empty_riptide_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "n", until = 92, script = "36 回收 Tank on 去 Crane on; 76 回收 Tank off 去 Crane off"}
+bench = "E359 CampRecycleN_mcp_1129_113855: State / Wallet / Ally Wallet f45–409 30/0/0, f618–979 21/750/0, f1185–1407 3/1313/0. The cross-owner box selection is sampled at f979 and the Crane right-click at f1185."
+proves = "After the same-owner Hammer refunds 750, a right-click sends the neutral empty Allied Riptide into the friendly Soviet Crane's approach area. It disappears and adds 563 to its owner's wallet. The Crane owner's wallet stays empty. The named replay checks the outcome; exact player input and entry timing are INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 409 and (r['State'], r['Wallet']) == (30, 0) for r in rows)
+and any(618 <= r['Frame'] <= 979 and (r['State'], r['Wallet']) == (21, 750) for r in rows)
+and 1185 <= rows[-1]['Frame'] <= 1407
+and (rows[-1]['State'], rows[-1]['Wallet']) == (3, 1313)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_apocalypse_for_1500_at_its_own_crane"
 scene = {build = "engine_cranerecycleapoc", check = "a", until = 15.5}
 bench = "E318 CampRecycleApA_mcp_1128_023359: Frame / Alive / Approach / Wallet f45–67 7/0/0, f75–82 7/1/0, f91 7/5/0, f98–105 6/5/750, f112–225 2/5/2250"
