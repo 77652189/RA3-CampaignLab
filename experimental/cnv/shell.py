@@ -186,9 +186,10 @@ def global_pictures(short, real, picture=None):
         out = orig.convert('RGBA').copy()
         inner = (260, 310)
         if real:
-            m = map_picture(1000, picture=picture).crop((120, 0, 880, 1000)).resize(inner, Image.LANCZOS)
+            # the built map is no placeholder, and its label had no `short`: A1's card read A4's "札幌雪祭（占位图）" (A456)
+            m = map_picture(1000, short, label=False, picture=picture).crop((120, 0, 880, 1000)).resize(inner, Image.LANCZOS)
             v = Image.open(VOSS).convert('RGBA').crop((120, 0, 1134, 1254)).resize(inner, Image.LANCZOS)
-            pics = [m, v, name_card(inner, [(short, 56, 110), (T['pic'], 34, 190)])]
+            pics = [m, v, name_card(inner, [(short, 56, 150)])]
         else:
             pics = [name_card(inner, [(short, 52, 110), (T['pic'], 34, 190)]),
                     name_card(inner, [(T['intel'], 56, 110), (T['pic'], 34, 190)]),
@@ -792,10 +793,14 @@ def _write_mp4(path, size, seconds, frame, fps=24):
 
 
 def intro_clip(k, title):
-    """4 seconds, 1280 x 720: dark blue, the title, a bar filling up (so a frozen picture is told from a playing one)."""
+    """4 seconds, 1280 x 720: dark blue, the mission's number fading in over its title (the player sees it: no placeholder
+    line, bar or seconds, A456)."""
+    import hashlib
     from PIL import Image, ImageDraw
     os.makedirs(WORK, exist_ok=True)
-    path = os.path.join(WORK, f'intro{k}.mp4' if T is TEXTS['zh'] else f'intro_en{k}.mp4')
+    # the cached clip is named by what it shows: one named by the slot alone kept 11-10's A1 title after it changed (A456)
+    said = hashlib.sha1('\n'.join(('v2', T['mission'].format(k=k), title)).encode('utf-8')).hexdigest()[:8]
+    path = os.path.join(WORK, f'intro{k}_{said}.mp4' if T is TEXTS['zh'] else f'intro_en{k}_{said}.mp4')
     seconds = 4
 
     def frame(t, i):
@@ -805,12 +810,8 @@ def intro_clip(k, title):
             c = int(10 + 40 * y / 720)
             d.line((0, y, 1280, y), fill=(c // 3, c // 2, c))
         a = min(1.0, t / 0.8)
-        centered(d, (640, 280), T['mission'].format(k=k), int(96 * (0.9 + 0.1 * a)), (int(255 * a),) * 3, stroke=4)
-        centered(d, (640, 400), title, 56, (200, 225, 255))
-        centered(d, (640, 480), T['intro'], 40, (160, 190, 230))
-        d.rectangle((240, 600, 1040, 624), outline=(200, 225, 255), width=3)
-        d.rectangle((244, 604, 244 + int(792 * t / seconds), 620), fill=(120, 190, 255))
-        centered(d, (640, 660), f'{t:4.1f} s', 28, (160, 190, 230))
+        centered(d, (640, 300), T['mission'].format(k=k), int(96 * (0.9 + 0.1 * a)), (int(255 * a),) * 3, stroke=4)
+        centered(d, (640, 420), title, 56, (200, 225, 255))
         return img
 
     if not os.path.exists(path):

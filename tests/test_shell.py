@@ -444,6 +444,24 @@ def test_the_talking_head_is_made_at_retails_size():
     assert to_vp6.SIZES['head'] == shell.HEAD_SIZE == (512, 288)
 
 
+def test_the_built_slots_overview_cards_are_its_own_and_none_says_placeholder(tmp_path, monkeypatch):
+    from PIL import Image
+    Image.new('RGB', (1254, 1254)).save(tmp_path / 'voss.png')
+    monkeypatch.setattr(shell, 'VOSS', str(tmp_path / 'voss.png'))
+    said, real = [], shell.map_picture
+    monkeypatch.setattr(shell, 'map_picture', lambda *a, **k: said.append(a[1:2] + (k.get('label', True),)) or real(*a, **k))
+    monkeypatch.setattr(shell, 'name_card', lambda inner, lines: said.extend(t for t, *_ in lines) or Image.new('RGBA', inner))
+    shell.global_pictures('金门不锁', True, picture=Image.new('L', (64, 64)))(Image.new('RGBA', (900, 340)))
+    assert said == [('金门不锁', False), '金门不锁']
+
+
+def test_a_retitled_mission_gets_a_new_intro_movie_not_the_cached_old_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(shell, 'WORK', str(tmp_path))
+    monkeypatch.setattr(shell, '_write_mp4', lambda path, *a: Path(path).write_bytes(b'x'))
+    monkeypatch.setattr(shell, '_to_vp6', lambda mp4, size: mp4)
+    assert shell.intro_clip(1, '金门不锁') != shell.intro_clip(1, '金门不锁·桥塔先后拆') != shell.intro_clip(2, '金门不锁')
+
+
 # package.build_mod (ADR 0016): the one outlet of packaging pours a ModSpec into the make_campnew pipeline and puts the
 # pipeline's globals back afterwards, so two builds in one process do not carry into each other.
 
