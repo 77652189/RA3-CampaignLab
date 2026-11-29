@@ -97,9 +97,9 @@ def yard(m):
             ('SET_COUNTER', 'YardApproach', 300), ('NAMED_USE_COMMANDBUTTON_ABILITY', spy, BRIBE),
             ('SET_FLAG', 'Yard Bribed', 1),
         ]),
+        # The engineer walks in from the alley's last bend open to fire, the recruits armed as the player's are.
         Script('Test - engineer approaches', [('COUNTER', 'YardTaken', 3, 8)], [
-            ('UNIT_CHANGE_OBJECT_STATUS', spy, 'UNATTACKABLE', 0),
-            ('UNIT_CHANGE_OBJECT_STATUS', engineer, 'UNATTACKABLE', 1),
+            ('UNIT_CHANGE_OBJECT_STATUS', spy, 'UNATTACKABLE', 0), *[quiet(n, 0) for n in muster],
             ('UNIT_TELEPORT_TO_WAYPOINT', engineer, m.mark('spy_return')),
             ('SET_MILLISECOND_TIMER', 'Yard Capture', 0.5),
         ]),
@@ -117,7 +117,7 @@ def yard(m):
                [('SET_REF_TO_NEREST_TEAM_OF_UNNAMED_TYPE_OWNED_BY_PLAYER', CONSCRIPT, p1, m.team('s1'), trained)],
                once=False),
         Script('Test - trained conscript', [('NAMED_NOT_DESTROYED', trained)],
-               [('SET_COUNTER', 'YardBarracks', 2), *[quiet(n, 0) for n in muster]]),
+               [('SET_COUNTER', 'YardBarracks', 2)]),
         Script('Test - take P6', [at('Yard P6')], [
             ('NAMED_EXIT_BUILDING', unit('garrison_p6')), ('NAMED_DELETE', unit('garrison_p6')),
             ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', unit('peace 2'), unit('st_p6')),
@@ -136,8 +136,15 @@ def yard(m):
     for man in muster:
         t.scripts.append(Script(f'Test - recruited {man}', [('FLAG', 'Yard Bribed', 1),
                                 ('NAMED_OWNED_BY_PLAYER', p1, man)], [('INCREMENT_COUNTER', 1, 'YardTaken')]))
+    # The forward yard's waves stop at the bribe (the plan's 直到): one sent after the first recruit sets 步行 to 9.
+    sent = 'CNV_A1_Wave_1_Sent'
+    t.scripts.append(Script('Test - waves at the bribe', [('COUNTER', 'YardTaken', 3, 1)],
+                            [('SET_COUNTER_TO_COUNTER', 'YardWavesAtBribe', sent)]))
+    t.scripts += [Script(f'Test - wave {i} after the bribe', [('COUNTER', 'YardTaken', 3, 1),
+                         ('COUNTER', 'YardWavesAtBribe', 2, i - 1), ('COUNTER', sent, 3, i)],
+                         [('SET_COUNTER', 'YardWalk', 9)]) for i in range(1, 13)]
     t.expect = [('电站', 0, 'ever==', 1), ('电站', 0, 'ever==', 2), ('收编', 0, 'ever>=', 8),
-                ('进度', 0, 'ever==', 312), ('步行', 0, 'ever==', 2)]
+                ('进度', 0, 'ever==', 312), ('步行', 0, 'ever==', 2), ('步行', 0, '<=', 3)]
     t.bench = [('bench_watch', dict(seconds=s, every=0.5, sheet=False, lines=4)) for s in (60, 78)]
     return t
 

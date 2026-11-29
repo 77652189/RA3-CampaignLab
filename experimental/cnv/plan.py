@@ -445,13 +445,9 @@ class Compiler:
             return [[('PLAYER_HAS_OBJECT_COMPARISON', p1, 3, 1, tmpl) if head == '建成' else
                      ('PLAYER_HAS_OBJECT_COMPARISON', p1, 2, 0, tmpl)]]
         if head == '还没':
-            # the opposite of something that, once it happened, stays happened (a phase begun, a goal done, a
-            # device's latched event): its one flag still 0
-            alts = self.cond(rest)
-            if len(alts) != 1 or not alts[0] or any(c[0] != 'FLAG' or c[2] != 1 for c in alts[0]):
-                raise PlanError(f'{s!r}: 还没 works on what latches once (段 …, 目标 … 完成, 进攻 … 开始, a device '
-                                f'event that stays): {rest!r} is not one')
-            return [[('FLAG', c[1], 0)] for c in alts[0]]
+            if '+' in rest:                         # 还没 (X + t) read as (还没 X) + t by a writer (review 2026-10-24)
+                raise PlanError(f'{s!r}: 还没 takes no time -- write [还没 X, Y + t] as two conditions')
+            return self.not_yet(rest)
         if head == '目标':
             title, _, what = rest.rpartition(' ')
             if what not in ('完成', '失败'):
@@ -468,6 +464,17 @@ class Compiler:
                 raise PlanError(f'{s!r}: no device {dev!r}: {sorted(self.devices)}')
             return self.devices[dev].cond(event, w[1:])
         raise PlanError(f'{s!r}: no such condition (plan.py lists them)')
+
+    def not_yet(self, c):
+        """还没 c: what stays happened once it happened (a phase begun, a goal done, a device's latched event) its
+        flag still 0; anything else -- a part owned, any of several -- latched here the first time it holds (A1: the
+        forward barracks' waves stop at the bribe, the musters owned, even if all of them die after)."""
+        alts = self.cond(c)
+        if len(alts) != 1 or not alts[0] or any(x[0] != 'FLAG' or x[2] != 1 for x in alts[0]):
+            flag = f'CNV_{self.tag}_Once_{self.uid()}'
+            self.when(f'Once {flag.rsplit("_", 1)[1]}', c, [('SET_FLAG', flag, 1)])
+            alts = [[('FLAG', flag, 1)]]
+        return [[('FLAG', x[1], 0)] for x in alts[0]]
 
     def losses(self, part):
         """A counter of how many of a group (or of parts listed with 、) are destroyed: one script per member adds 1
@@ -1246,8 +1253,9 @@ class Compiler:
         if stepped:
             self.when(f'Wave {k} more', extra['当'], [('SET_FLAG', more_flag, 1)])
         alive = [[('NAMED_NOT_DESTROYED', n)] for p in spec.get('来源') or [] for n in self.part_names(p)] or [[]]
-        if spec.get('直到') is not None:            # no more waves once it holds (one that latches: the AI took over)
-            alive = [alt + self.cond('还没 ' + str(spec['直到']).strip())[0] for alt in alive]
+        if spec.get('直到') is not None:            # no more waves once it first holds (the AI took over, a bribe)
+            until = self.not_yet(spec['直到'])[0]
+            alive = [alt + until for alt in alive]
         wp = self.mark(spec['从'])
         gaps = times(every) if every else (0.0,) * 3
         sooner = times(extra['每隔']) if extra.get('每隔') is not None else gaps

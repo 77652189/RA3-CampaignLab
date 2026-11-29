@@ -313,6 +313,21 @@ def test_waves_stop_once_the_enemy_ai_took_over():
         small(规则=[{'当': '敌方AI 醒来', '做': ['通报 醒了']}])                   # no 敌方AI to wake
 
 
+def test_until_latches_what_does_not_stay():
+    """直到 on what can stop holding (A1: any bribed muster ours -- they may die after): latched the first time it
+    holds, so the waves never come back; one latch for any of them."""
+    m = small(开局={'部队': [{'单位': '兵营', '在': 'north base', '阵营': '敌', '角色': 'camp'},
+                           {'单位': '帝国武士', '在': 'north base', '阵营': '敌', '角色': 'm 1'},
+                           {'单位': '帝国武士', '在': 'north base', '阵营': '敌', '角色': 'm 2'}]},
+              进攻=[{'名字': 'w', '开始': '开局', '兵': {'帝国武士': 1}, '从': 'north base', '打': 'camp',
+                    '每隔': '0:30', '最多': 2, '直到': {'任一': ['占领 m 1', '占领 m 2']}}])
+    latch = named(m, 'CNV ZZ - Once')
+    assert len(latch) == 2 and len({s.do[0] for s in latch}) == 1 and latch[0].do[0][0] == 'SET_FLAG'
+    flag = latch[0].do[0][1]
+    sends = [s for s in m.scripts if s.name.startswith('CNV ZZ - Wave 1 ') and 'start' not in s.name]
+    assert sends and all(('FLAG', flag, 0) in s.when for s in sends)
+
+
 def test_the_design_check_counts_the_enemy_ai_as_pressure():
     """敌方AI is a real attack in the beat sheet and the design check (retail's lasting pressure), from waking."""
     d = {'关卡': 'zz', '地图': 'niagara', '阵营': {'我': '盟军', '敌': '盟军'},
