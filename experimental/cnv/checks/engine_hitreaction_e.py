@@ -133,7 +133,62 @@ def check_rear(m):
     return t
 
 
-MISSION = {'engine_hitreaction_e': mission, 'engine_hitreaction_r': lambda: mission('CampHitReactR', math.pi)}
+def emperor_mission():
+    """Build y (A445): the retail JapanEmperor (HeavyDamageHitReactionLifeTimer 1.3 s, no thresholds, no death types,
+    no turning or GoIdle) versus the same less its HitReactionBehavior. Each (s1, 200 HP) stands 450 north of a p1
+    marker gun (engine_lift's: one 10 shot, range 200..500), is told at 2 s to walk to 200 north and takes the one
+    shot (UNRESISTABLE) at 3 s. Counts as engine_dogbite c: 起应 = until hurt x 1000 + until HIT_REACTION; 长到 =
+    frames HIT_REACTION is on x 1000 + until inside a 30 square at the goal.
+    Predicted (data, engine/combat/host.py hit_reaction_damage): On 应 = 起 + 1, 长 = ceil(1.3 x 15) = 20, 到 the
+    same as Off (no pause is in the data); Off 应 runs to the end, 长 = 0."""
+    from benches.weapon.target_effects.checks import engine_weaponfx
+    gun = engine_weaponfx()['shared'].gun('CNV_HRYGun', 10)
+    gun.xml = gun.xml.replace('DamageType="EXPLOSIVE"', 'DamageType="UNRESISTABLE"')
+    m = Mission(name='CampHitReactY', map=probe_range, units=[gun])
+    source = (Path(labpaths.SDK3) / 'SageXML/Japan/Units_SinglePlayerCampaign/JapanEmperor.xml').read_text(encoding='utf-8-sig')
+    for tag, lane in (('On', 'base'), ('Off', 'high')):
+        ident = 'CNVHRY' + tag
+        xml = source.replace('id="JapanEmperor"', f'id="{ident}"', 1)
+        if tag == 'Off':
+            xml, n = re.subn(r'<HitReactionBehavior\b.*?/>', '', xml, flags=re.S)
+            assert n == 1
+        m.units.append(Unit(ident, xml))
+        m.put(ident, lane + ' gun', 0, 450, side='s1', role=tag, name='HRY ' + tag, angle=4.7124)
+        m.put(gun.id, lane + ' gun', role=tag + ' gun', name='HRY ' + tag + ' gun', angle=1.5708)
+        m.waypoint('goal ' + tag, 'HRY Goal ' + tag, lane + ' gun', 0, 200)
+    return m
+
+
+def emperor_check(m):
+    from checks.engine_dogbite import _until
+    t = Test()
+    t.scripts = [Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_MILLISECOND_TIMER', 'HRY go', 2.0),
+                                             ('SET_MILLISECOND_TIMER', 'HRY fire', 3.0),
+                                             ('SET_MILLISECOND_TIMER', 'HRY stop', 3 + 4 / 15)])]
+    for tag, label in (('On', '原'), ('Off', '删')):
+        man, gun = 'HRY ' + tag, 'HRY ' + tag + ' gun'
+        reaction = ('UNIT_HAS_MODELCONDITION', man, 'HIT_REACTION')
+        t.areas['HRY Goal ' + tag] = square(*m.point('goal ' + tag), 30.0)
+        t.scripts += [Script('Test - quiet ' + tag, [], [('UNIT_CHANGE_OBJECT_STATUS', n, status('NO_ATTACK'), 1)
+                                                         for n in (man, gun)]),
+                      Script('Test - go ' + tag, [('TIMER_EXPIRED', 'HRY go')], [('MOVE_NAMED_UNIT_TO', man, 'HRY Goal ' + tag)]),
+                      Script('Test - fire ' + tag, [('TIMER_EXPIRED', 'HRY fire')],
+                             [('UNIT_CHANGE_OBJECT_STATUS', gun, status('NO_ATTACK'), 0), ('NAMED_ATTACK_NAMED', gun, man)]),
+                      Script('Test - stop ' + tag, [('TIMER_EXPIRED', 'HRY stop')],
+                             [('UNIT_CHANGE_OBJECT_STATUS', gun, status('NO_ATTACK'), 1)]),
+                      _until('HRY up ' + tag, 1000, ('UNIT_HEALTH', man, 3, 100)),
+                      _until('HRY up ' + tag, 1, reaction + ('NOT',)),
+                      _until('HRY on ' + tag, 1000, reaction),
+                      _until('HRY on ' + tag, 1, ('NAMED_INSIDE_AREA', man, 'HRY Goal ' + tag) + ('NOT',))]
+        t.counters += [('HRY up ' + tag, label + '起应'), ('HRY on ' + tag, label + '长到')]
+    t.expect = [('原长到', 18, '>=', 19000), ('原长到', 18, '<=', 21999), ('删长到', 18, '<=', 999)]
+    t.bench = [('bench_watch', dict(seconds=20, every=2, sheet=False, lines=4))]
+    return t
+
+
+MISSION = {'engine_hitreaction_e': mission, 'engine_hitreaction_r': lambda: mission('CampHitReactR', math.pi),
+           'engine_hitreaction_y': emperor_mission}
 CHECKS = {'engine_hitreaction_e': {'a': check, 'b': lambda m: check(m, corrected=True)},
-          'engine_hitreaction_r': {'r': check_rear}}
-CONTROL_ARMS = {'engine_hitreaction_e': ('On', 'Off'), 'engine_hitreaction_r': ('On', 'Off')}
+          'engine_hitreaction_r': {'r': check_rear}, 'engine_hitreaction_y': {'y': emperor_check}}
+CONTROL_ARMS = {'engine_hitreaction_e': ('On', 'Off'), 'engine_hitreaction_r': ('On', 'Off'),
+                'engine_hitreaction_y': ('On', 'Off')}

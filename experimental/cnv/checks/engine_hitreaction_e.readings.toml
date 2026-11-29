@@ -20,3 +20,28 @@ Also the ToggleState ArmorSet=PLAYER_UPGRADE armour (the off arm's 4 a shot). Th
 gives a shot more or less (simulator 84 for the bench's 83)"""
 expect = ["counter('E172Frame') == 180", "counter('E172Gate') == 15", "counter('E172OnHP') >= 93",
           "82 <= counter('E172OffHP') <= 86"]
+
+# y (build engine_hitreaction_y, A445): the retail JapanEmperor (1.3 s, no thresholds / death types / turning) On, the
+# same less its HitReactionBehavior Off; each walks from 450 to 200 north of a marker gun and takes its one 10 at 3 s.
+# 起应 = until hurt x 1000 + until HIT_REACTION; 长到 = frames HIT_REACTION is on x 1000 + until inside the goal square.
+# CampHitReactYY (11-28, work/logs/a445_hry.log, work/bench_results/engine_hitreaction_y__y.json): s3 47047 19066
+# 47066 66 ... s28 47336 19355 47355 355. With E172 / r and engine_dogbite c this covers the three retail hosts. Gaps:
+# the conscript's RotateToSourceIgnoreIdleCheck turn is not read (BITTEN comes only from the dog and the bear, both
+# kill the conscript inside the stun, so the turn shows nowhere); a repeated hit's refresh INFERRED.
+
+[[reading]]
+id = "y_the_emperor_reacts_nineteen_frames_to_any_hit"
+scene = {build = "engine_hitreaction_y", check = "y", until = 20, shot_clock = true}
+bench = "CampHitReactYY (A445): 原起应 47047 (hurt and HIT_REACTION the same frame 47), 原长到 // 1000 = 19 from s3 on; 删 the same hit, 删长到 // 1000 = 0 throughout"
+proves = "HitReactionBehavior HeavyDamageHitReactionLifeTimer with no RequiredDeathTypes: any damage (UNRESISTABLE) sets HIT_REACTION for trunc(1.3 x 15) = 19 frames, not ceil's 20 (engine/combat/host.py hit_reaction_damage); the module-less control never"
+item = "物体模块 Behaviors/HitReactionBehavior"
+expect = ["all(v // 1000 == 19 for v in win(5, 19, '原长到'))", "all(v // 1000 == 0 for v in win(3, 19, '删长到'))",
+          "win(5, 5, '原起应')[0] // 1000 == win(5, 5, '删起应')[0] // 1000 == 47"]
+
+[[reading]]
+id = "y_the_emperor_walks_250_slower_than_the_simulator"
+scene = {build = "engine_hitreaction_y", check = "y", until = 20, shot_clock = true}
+bench = "CampHitReactYY (A445): 原长到 / 删长到 % 1000 = 211 at s18 ... 355 at s28 -- neither emperor inside its goal square after the 250 walk ordered at 2 s, hit reaction or not"
+proves = "the emperor's walk (movement, R2's): the reaction makes no difference to it either way"
+mismatch = "sim both arrive at frame 225 (% 1000 stuck at 225 from s15); bench neither by frame 355 -- the emperor's locomotor or the order, not this module"
+expect = "win(19, 19, '原长到')[0] % 1000 >= 280 and win(19, 19, '删长到')[0] % 1000 >= 280"

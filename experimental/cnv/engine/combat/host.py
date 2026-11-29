@@ -574,7 +574,8 @@ class Damage:
         `by` at its turn rate (engine_hitreaction_r: shielded, a back hit once, then front hits). Animation unmodelled.
 
         A396 engine_dogbite c: the BITTEN hit is visible to scripts for 30 frames (2 s) and drops the pending walk
-        (GoIdleWhenDamaged). Repeated-hit refresh and other hits' precise lifetime are INFERRED.
+        (GoIdleWhenDamaged). A445 engine_hitreaction_y: the emperor's 1.3 s is 19 frames (truncated). Repeated-hit
+        refresh is INFERRED.
         Turning only when the reaction plays, the idle test and simultaneous qualifying hits are INFERRED.
         DeathType from projectile arrivals, DOTs and script damage remains a gap.
         """
@@ -588,7 +589,8 @@ class Damage:
                 if by is None:
                     return
             # Damage runs after scripts, so the first script-visible frame is the next one.
-            target.model_conditions['HIT_REACTION'] = frame + 1 + math.ceil(rule['seconds'] * simunits.LIFE_FPS)
+            # truncated: 1.3 s on 19 frames (engine_hitreaction_y), 2 s on 30
+            target.model_conditions['HIT_REACTION'] = frame + 1 + int(rule['seconds'] * simunits.LIFE_FPS)
             if rule['rotate'] and not target.path and not getattr(target.goal, 'alive', False):
                 target.face = math.atan2(by.y - target.y, by.x - target.x)
             if rule['go_idle']:

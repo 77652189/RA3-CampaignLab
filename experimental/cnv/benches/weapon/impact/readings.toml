@@ -38,9 +38,10 @@ expect = [
 ]
 
 # Bench readings of benches/weapon/impact/checks.py#engine_lift and benches/weapon/impact/checks.py#engine_liftretail (format: experimental/cnv/readings.py;
-# runner: tests/conformance). Status snapshots only (LIFTED_INTO_AIR at 7 s / 18 s, or ever latched): the lift's
-# frame timing (D50: trunc(TimeIncrement x 15) a hit, renewal capped at MaxTimeLifted) was never benched frame by
-# frame, so no reading carries 物体模块 Behaviors/LiftObjectUpdate (inventory.py keeps it 推断).
+# runner: tests/conformance). engine_lift / engine_liftretail are status snapshots (LIFTED_INTO_AIR at 7 s / 18 s, or
+# ever latched); engine_lift_probe counts the lifted frames frame by frame and carries 物体模块 Behaviors/LiftObjectUpdate.
+# Its gaps: renewal's MaxTimeLifted cap from module evidence only (D50), the 28 / 40 clearing edge INFERRED, the
+# landing weapon's damage, sideways drift while lifted.
 
 [[reading]]
 bench_id = "engine_lift"
@@ -57,6 +58,26 @@ scene = {build = "engine_lift", check = "landing", until = 22, shot_clock = true
 bench = "engine_lift landing (second bench): 1099 / 10001099 / 10001099 / 1099 -- the stock JapanCommandoSoftLanding on the caster's module clears the bit by 18 s, not by 7 s"
 proves = "LiftObjectUpdate SoftLandingWeapon: a 28-high lift's landing takes LIFTED_INTO_AIR off (simunits.LiftTimers: the fall from engine_lift_probe; the 28 / 40 edge INFERRED)"
 expect = "vals(rows)[-1] == [1099, 10001099, 10001099, 1099]"
+
+[[reading]]
+bench_id = "engine_lift_probe"
+id = "a_28_high_soft_landing_clears_28_frames_after_the_hit_and_a_bare_one_never"
+scene = {build = "engine_lift_probe", check = "fall", until = 13, shot_clock = true}
+bench = "CampLPFall_mcp_1111_202526 PASS (work/logs/a169_liftfall.log): lifted frames base / soft / bare / long 0 / 28 / 143 / 143 at s13-14, soft stuck at 28 from s6, bare and long still counting (the ra3ext probe: hit frame 93, soft released at 100 from +28, lands 120)"
+proves = "LiftObjectUpdate: TimeIncrement 0.5 s lifts 7 frames at LiftVelocity 4 (28 up), the SoftLandingWeapon's landing (knock-back's fall, 20 frames) clears LIFTED the frame after (7 + 20 + 1); without SoftLandingWeapon, or from 60 up, the bit stays (simunits.LiftTimers)"
+item = "物体模块 Behaviors/LiftObjectUpdate"
+let = {last = "vals(rows)[-1]", before = "vals(rows)[-3]"}
+expect = ["last[:2] == [0, 28]", "last[2] == last[3] > before[2]", "last[2] >= 60"]
+
+[[reading]]
+bench_id = "engine_lift_probe"
+id = "a_lift_capped_at_28_lands_soft_and_40_up_keeps_the_bit"
+scene = {build = "engine_lift_probe", check = "height", until = 13, shot_clock = true}
+bench = "CampLPHeight_mcp_1111_203104 PASS (work/logs/a169_liftheight.log): lifted frames lowlong / long / mid / soft 36 / 136 / 136 / 28 at s14, lowlong stuck at 36 from s7, long and mid still counting"
+proves = "LiftObjectUpdate MaxElevationFromGround: 1 s (15 frames) capped at 28 lands soft at 15 + 20 + 1 = 36; 0.7 s (10 frames, 40 up) and 1 s to 60 keep LIFTED (the 28 / 40 edge INFERRED: SOFT_TOP); the site does not matter (soft on long's old site, 28 again)"
+item = "物体模块 Behaviors/LiftObjectUpdate"
+let = {last = "vals(rows)[-1]", before = "vals(rows)[-3]"}
+expect = ["[last[0], last[3]] == [36, 28]", "last[1] == last[2] > before[1]", "last[1] >= 60"]
 
 [[reading]]
 bench_id = "engine_lift"
