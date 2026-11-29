@@ -166,9 +166,15 @@ def make(levels=(), test=False, lang='zh', folder=FOLDER, items=None, subtitles=
                 '\t</Includes>\n</AssetDeclaration>\n')
     _compile(os.path.join(data, 'mod.xml'), folder)
     cdata = os.path.join(BUILT, 'mods', folder.lower(), 'data', 'mod', 'cdata')
-    files = [(f'{d}\\{name}', open(os.path.join(cdata, name), 'rb').read())
-             for name in sorted(os.listdir(cdata)) if name.endswith('.cdata') for d in CDATA_DIRS]
     audio = {ev for ev, *_ in items}
+    # only our AudioFiles' audio: without the precompiled manifests in BUILT the builder compiles the referenced retail
+    # audio too (A447 2026-11-29: 96 files for 2 lines); the log names each compiled instance's id
+    import re
+    log = open(os.path.join(BUILT, f'_build_{folder}.log'), encoding='utf-8').read()
+    ids = {i for n, i in re.findall(r'(?:Compiling|copied from cache:) AudioFile:(\S+) \[[0-9a-f]+:([0-9a-f]+)\]', log) if n in audio}
+    files = [(f'{d}\\{name}', open(os.path.join(cdata, name), 'rb').read())
+             for name in sorted(os.listdir(cdata)) if name.endswith('.cdata') and name.split('.')[2] in ids
+             for d in CDATA_DIRS]
     assert len(files) == len(audio) * len(CDATA_DIRS), f'voice: {len(files)} audio files for {len(audio)} lines'
     events = {group or ev for ev, _, _, group in items}
     return Pack(f'DATA:{folder}/Data/voice.xml', files, events,

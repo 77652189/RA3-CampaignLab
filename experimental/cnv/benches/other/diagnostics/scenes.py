@@ -145,8 +145,12 @@ def _music_dyn_mission(**options):
 
     # hush (mod line, docs/story/changming.md step 3: silence at the lightning): the fight's sound held off HUSH s from
     # HUSH_AT, then back; 'bg' SUSPEND_BACKGROUND_SOUNDS alone, 'all' retail s04's sub-mission split (EVA off, music
-    # faded out, background suspended) with the ambient paused too
-    HUSH_AT, HUSH = (15.0, 30.0), 5.0          # twice, to know it in a recording whose mission start is not sure
+    # faded out, background suspended) with the ambient paused too. The first hush comes before the fight (music only),
+    # the second in it; a tone 1 s before each and 1 s after (MARKS) places them in the recording, and the counter
+    # CNV_Hush_Runs counts the hush scripts that ran (4)
+    # A447 CampHushAllA: the tanks walk till ~39 s before any fight is heard; a hush at 30 s had nothing to hold off
+    HUSH_AT, HUSH, HUSH_ENEMY_AT = (15.0, 45.0), 5.0, 25.0
+    MARKS = {'CNV_Mark_Pre': (4000, 0.5, None), 'CNV_Mark_Post': (4600, 0.5, None)}
     HUSHES = {'bg': ([('SUSPEND_BACKGROUND_SOUNDS',)], [('RESUME_BACKGROUND_SOUNDS',)]),
               'all': ([('EVA_SET_ENABLED_DISABLED', 0), ('PATH_MUSIC_FADE_OUT_MUSIC', 0.1), ('SUSPEND_BACKGROUND_SOUNDS',),
                        ('SOUND_AMBIENT_PAUSE',)],
@@ -157,20 +161,26 @@ def _music_dyn_mission(**options):
         """cue_at: a4's escort cue played then, before the fight (engine line: does a cue suspend the dynamic system?
         the program says it does, until it is turned on again). hush: a key of HUSHES."""
         start, cue = a4.EVENTS['start'][0], a4.EVENTS['escort'][0]
-        m = Mission(name=name, map=island, facts={'enemy at': ENEMY_AT, 'help at': HELP_AT},
-                    music=None if hush else pack.Later(_spy_pack if spy else _tracer_pack if tracer else a4.pack,
-                                                       {start} | ({cue} if cue_at is not None else set())))
+        enemy_at = HUSH_ENEMY_AT if hush else ENEMY_AT
+        m = Mission(name=name, map=island, facts={'enemy at': enemy_at, 'help at': HELP_AT},
+                    music=pack.Later(_spy_pack if spy else _tracer_pack if tracer else a4.pack,
+                                     {start} | ({cue} if cue_at is not None else set())))
         if cue_at is not None:
             m.scripts += [Script('CNV Music - Cue timer', [], [('SET_MILLISECOND_TIMER', 'CNV Music Cue', cue_at)]),
                           Script('CNV Music - Cue', [('TIMER_EXPIRED', 'CNV Music Cue')], [('PATH_MUSIC_PLAY_EVENT', cue)])]
         if hush is not None:
             off, on = HUSHES[hush]
+            m.voice, ran = TonePack(MARKS), [('INCREMENT_COUNTER', 1, 'CNV_Hush_Runs')]
             for k, at in enumerate(HUSH_AT, 1):
                 m.facts.update({f'hush {k}': at, 'hush': HUSH})
-                m.scripts += [Script(f'CNV Hush {k} - Timers', [], [('SET_MILLISECOND_TIMER', f'CNV Hush {k}', at),
-                                                                    ('SET_MILLISECOND_TIMER', f'CNV Hush {k} End', at + HUSH)]),
-                              Script(f'CNV Hush {k}', [('TIMER_EXPIRED', f'CNV Hush {k}')], off),
-                              Script(f'CNV Hush {k} End', [('TIMER_EXPIRED', f'CNV Hush {k} End')], on)]
+                times = {'': at, ' End': at + HUSH, ' Pre': at - 1, ' Post': at + HUSH + 1}
+                m.scripts += [Script(f'CNV Hush {k} - Timers', [], [('SET_MILLISECOND_TIMER', f'CNV Hush {k}{w}', t)
+                                                                    for w, t in times.items()]),
+                              Script(f'CNV Hush {k}', [('TIMER_EXPIRED', f'CNV Hush {k}')], off + ran),
+                              Script(f'CNV Hush {k} End', [('TIMER_EXPIRED', f'CNV Hush {k} End')], on + ran)]
+                # a probe's marks, not lines said: Test scripts, outside the dialogue outlet
+                m.scripts += [Script(f'Test - Hush {k}{w}', [('TIMER_EXPIRED', f'CNV Hush {k}{w}')],
+                                     [('PLAY_SOUND_EFFECT', 'CNV_Mark_' + w.strip())]) for w in (' Pre', ' Post')]
         m.waypoint('fight', 'CNV Music Fight', 'west field')
         m.waypoint('help', 'CNV Music Help', 'west shore')
         k = 0
@@ -190,9 +200,9 @@ def _music_dyn_mission(**options):
             for j in range(n):
                 help_.append((f'UNIT - CNV Music Help {j + 1}', tmpl))
         m.scripts += [
-            Script('CNV Music - Start', [], [('PATH_MUSIC_PLAY_EVENT', start)] * (not hush) + [
+            Script('CNV Music - Start', [], [('PATH_MUSIC_PLAY_EVENT', start),
                                              ('PATH_MUSIC_ENABLE_SPECIFIC_DYNAMIC_SYSTEM', a4.DYNAMIC_SYSTEM),
-                                             ('SET_MILLISECOND_TIMER', 'CNV Music Enemy', ENEMY_AT),
+                                             ('SET_MILLISECOND_TIMER', 'CNV Music Enemy', enemy_at),
                                              ('SET_MILLISECOND_TIMER', 'CNV Music Help', HELP_AT)]),
             Script('CNV Music - Enemy', [('TIMER_EXPIRED', 'CNV Music Enemy')],
                    m.order('attack_move', enemy, m.mark('fight'), 's1')),
@@ -214,7 +224,122 @@ def music_dyn():
         'hushbg': lambda: _music_dyn_mission(name='CampHushBg', tracer=True, hush='bg'),
         'hushall': lambda: _music_dyn_mission(name='CampHushAll', tracer=True, hush='all'),
     }
-    return dict(MISSION=MISSION)
+
+    def hush_test(m):
+        """Run at x1 with the game's audio recorded (work/re/scripts/a447_listen.py): the counters say the hush scripts
+        ran and when, the tones in the recording where."""
+        from parts import Script, Test
+        t = Test()
+        t.counters = [('CNV_Hush_Runs', '静音脚本'), ('CNV_Hush_Frame', '帧')]
+        t.scripts = [Script('Test - frame', [], [('INCREMENT_COUNTER', 1, 'CNV_Hush_Frame')], once=False)]
+        t.bench = [('bench_watch', dict(seconds=60, every=3, sheet=False, lines=2))]
+        t.expect = [('静音脚本', 0, 'ever==', 4)]
+        return t
+
+    return dict(MISSION=MISSION, CHECKS={'hushbg': {'a': hush_test}, 'hushall': {'a': hush_test}})
+
+
+class TonePack:
+    """Pure tones as our own sound events (experimental/voice/pack.py, compiled only when a build takes it), so a
+    recording finds each by its pitch. tones: {audio id: (Hz, seconds, unit voice group or None)}: a group is a unit's
+    voice event playing that audio; None, a sound event of the same name for PLAY_SOUND_EFFECT."""
+
+    def __init__(self, tones):
+        self.tones, self.made, self.strings = tones, None, {}
+        self.events = {g or ev for ev, (_, _, g) in tones.items()}
+        self.groups = {g for _, _, g in tones.values() if g}
+
+    def _make(self):
+        if self.made is None:
+            import os
+            import wave
+            import numpy as np
+            import labpaths
+            from experimental.voice import pack
+            here = os.path.join(labpaths.WORK, 'testbench', 'tones')
+            os.makedirs(here, exist_ok=True)
+            items = []
+            for ev, (hz, sec, group) in sorted(self.tones.items()):
+                t = np.arange(int(pack.RATE * sec)) / pack.RATE
+                x = 0.5 * np.sin(2 * np.pi * hz * t) * np.minimum(1, np.minimum(t, sec - t) / 0.01)
+                items.append((ev, os.path.join(here, ev + '.wav'), '', group))
+                with wave.open(items[-1][1], 'wb') as w:
+                    w.setnchannels(1)
+                    w.setsampwidth(2)
+                    w.setframerate(pack.RATE)
+                    w.writeframes((x * 32767).astype('<i2').tobytes())
+            self.made = pack.make(items=items, folder='CNVTones', subtitles=False)
+        return self.made
+
+    include = property(lambda self: self._make().include)
+    files = property(lambda self: self._make().files)
+    check = property(lambda self: self._make().check)
+
+
+def hum():
+    """Changming (docs/story/changming.md step 3): can the unit's voice set change mid-mission when the side's losses
+    pass a gate? Imperial warriors whose voiceSelect / voiceMove are tone A; GIVE_PLAYER_UPGRADE at GATE s gives them
+    USER_5 through a ModelConditionUpgrade, and a USER_5 Override in their ModelConditionSoundSelectorClientBehavior
+    makes both tone B. The bench selects them and orders a move before the gate and again after it, the game's audio
+    recorded (work/re/scripts/a447_listen.py): A A then B B if the switch works. Counters: gate (1 once given), frame."""
+    import re
+    from pathlib import Path
+
+    import labpaths
+    from maps import probe_range
+    from parts import Mission, Script, Test, Unit
+
+    GATE, UPGRADE, FLAG, N = 15.0, 'Upgrade_AlliedHighTechnology', 'USER_5', 4
+    TONES = {'CNV_Hum_A': (2000, 0.8, 'CNV_HumVoiceA'), 'CNV_Hum_B': (3000, 0.8, 'CNV_HumVoiceB')}
+    IDENT = 'CNVHumWarrior'
+
+    def unit():
+        xml = (Path(labpaths.SDK3) / 'SageXML/Japan/Units/JapanAntiInfantryInfantry.xml').read_text(encoding='utf-8-sig')
+        xml = xml.replace('id="JapanAntiInfantryInfantry"', f'id="{IDENT}"', 1)
+        for key, value in re.findall(r'<Define\s+name="([^"]+)"\s+value="([^"]+)"\s*/>', xml):
+            xml = xml.replace('$' + key, value)
+        xml = re.sub(r'<Defines>.*?</Defines>', '', xml, flags=re.S)
+        for kind in ('voiceSelect', 'voiceMove'):
+            xml, n = re.subn(rf'<AudioEntry Sound="[^"]+" AudioType="{kind}" />',
+                             f'<AudioEntry Sound="CNV_HumVoiceA" AudioType="{kind}" />', xml)
+            assert n == 1, kind
+        entries = ''.join(f'<AudioEntry Sound="CNV_HumVoiceB" AudioType="{k}" />' for k in ('voiceSelect', 'voiceMove'))
+        xml, n = re.subn(r'(<ModelConditionSoundSelectorClientBehavior id="BonzaiChargeVoice">)',
+                         rf'\1<Override RequiredFlags="{FLAG}"><AudioArrayVoice>{entries}</AudioArrayVoice></Override>', xml)
+        assert n == 1
+        xml, n = re.subn(r'(\s*</Behaviors>)', f'<ModelConditionUpgrade id="ModuleTag_CNVHum" AddConditionFlags="{FLAG}">'
+                         rf'<TriggeredBy>{UPGRADE}</TriggeredBy></ModelConditionUpgrade>\1', xml, count=1)
+        assert n == 1
+        return Unit(IDENT, xml)
+
+    def mission():
+        m = Mission(name='CampHum', map=probe_range, units=[unit()], facts={'gate': GATE})
+        m.voice = TonePack(TONES)
+        for j in range(N):
+            m.put(IDENT, 'base gun', 30 * (j % 2), 30 * (j // 2), name=f'CNV Hum {j + 1}', role=f'warrior {j + 1}')
+        m.waypoint('hum', 'CNV Hum', 'base gun')
+        m.scripts += [Script('CNV Hum - Timer', [], [('SET_MILLISECOND_TIMER', 'CNV Hum Gate', GATE)]),
+                      Script('CNV Hum - Gate', [('TIMER_EXPIRED', 'CNV Hum Gate')],
+                             [('GIVE_PLAYER_UPGRADE', m.player('p1'), UPGRADE), ('SET_COUNTER', 'CNV_Hum_Gate', 1)])]
+        return m
+
+    def orders(x, y):
+        return [('bench_click', dict(x=x - 200, y=y - 150)),                        # empty ground: deselect
+                ('bench_box', dict(x0=x - 60, y0=y - 60, x1=x + 90, y1=y + 90, look=True)),
+                ('bench_click', dict(x=x + 120, y=y + 15, right=True, look=True))]
+
+    def check(m):
+        t = Test()
+        t.counters = [('CNV_Hum_Gate', '门槛'), ('CNV_Hum_Frame', '帧')]
+        t.scripts = [Script('Test - frame', [], [('INCREMENT_COUNTER', 1, 'CNV_Hum_Frame')], once=False)]
+        x, y = m.point('hum')
+        t.bench = ([('bench_camera', dict(x=x, y=y))] + orders(x, y)
+                   + [('bench_wait', dict(seconds=20))] + orders(x + 120, y + 15)
+                   + [('bench_watch', dict(seconds=6, every=2, sheet=False, lines=2))])
+        t.expect = [('门槛', 0, 'ever==', 1)]
+        return t
+
+    return dict(MISSION={'hum': mission}, CHECKS={'hum': {'a': check}})
 
 
 def _music_route_mission(**options):
@@ -461,6 +586,6 @@ def shikigami():
 
 
 BENCHES = (
-    count_probes, engine_kingref, music_bench, music_dyn, music_route,
+    count_probes, engine_kingref, hum, music_bench, music_dyn, music_route,
     probe, render_war, shikigami,
 )
