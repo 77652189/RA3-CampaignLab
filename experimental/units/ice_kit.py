@@ -53,7 +53,10 @@ KITS = {
                                  ('02', 30, (0.0, 0.0), 0.4), ('06A', 200, (-0.5, 0.5), 0.35)]),
 }
 # Tripo props (tripo_unit.py prop_main: work/units/<unit>/game/<model>.png, _nrm.png, parts.json) in the same ice
-PROPS = {'CNIceSculpt': 'icesculpture', 'CNIceSculptHard': 'icesculpture', 'CNIceSculptBig': 'icesculpture'}
+PROPS = {'CNIceSculpt': 'icesculpture', 'CNIceSculptHard': 'icesculpture', 'CNIceSculptBig': 'icesculpture',
+         'CNCoitTower': 'coit'}
+# landmarks, not ice: the bake onto a retail light-stone building's median colour instead (Hunyuan bakes read white)
+STONE = {'CNCoitTower': 'NY_NYStockExchange'}
 # a prop made from another's bake: model -> (the bake's model, colour x per channel on top of the ice, size x). The
 # reinforced sculptures of A4's plazas 2 and 3 (docs/design/flow/a4.md: "颜色发暗、比别的厚一圈", nothing breaks
 # them): the same dragon in darker, greyer old ice, a size bigger, so they read apart from plaza 1's. Not bluer:
@@ -223,8 +226,12 @@ def prop(model):
     base, tint, size = VARIANTS.get(model, (model, (1.0, 1.0, 1.0), 1.0))
     bake = np.asarray(Image.open(os.path.join(src, base + '.png')).convert('RGB'), float)
     used = bake.max(axis=2) > 10
-    ice = np.asarray(Image.open(os.path.join(retail_texture.OUT, 'IL_Glacier01.png')).convert('RGB'), float) * DARK
-    k = np.median(ice.reshape(-1, 3), axis=0) / np.median(bake[used], axis=0) * tint
+    if base in STONE:
+        retail_texture.main([STONE[base]])
+        ref = np.asarray(Image.open(os.path.join(retail_texture.OUT, STONE[base] + '.png')).convert('RGB'), float)
+    else:
+        ref = np.asarray(Image.open(os.path.join(retail_texture.OUT, 'IL_Glacier01.png')).convert('RGB'), float) * DARK
+    k = np.median(ref.reshape(-1, 3), axis=0) / np.median(bake[used], axis=0) * tint
     out = np.where(used[..., None], np.clip(bake * k, 0, 255), bake).astype(np.uint8)
     Image.fromarray(out).save(os.path.join(src, model + 'Ice.png'))
     Image.new('L', out.shape[1::-1], 0).save(os.path.join(src, model + 'Ice_mask.png'))

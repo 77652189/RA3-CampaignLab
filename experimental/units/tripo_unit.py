@@ -48,6 +48,11 @@ UNITS = {
     # a map prop (prop_main): one piece, width = its larger side on the ground; no team colour, no bones
     'icesculpture': dict(glb='units/icesculpture/tripo/icesculpture_v1.glb', kind='prop', width=38,
                          budget=dict(PROP=1600), tex=512, model='CNIceSculpt'),
+    # A1's Coit Tower (Hunyuan 3D, 11-29), its lawn and trees stripped. Retail landmarks are ~3.5 units a metre
+    # (meshes: the Ivan bell tower 274 high for 81 m, the Liberty statue's top 352 for 93 m): Coit's 64 m -> 215.
+    # Budget as retail's (Ivan tower 7207 + 1758 fill, Liberty statue 6072 + 1036)
+    'coit': dict(glb='units/coit/hunyuan/coit_hy1.glb', kind='prop', strip=True, height=215,
+                 budget=dict(PROP=9000), tex=1024, model='CNCoitTower'),
     # a flying platform (platform_main): one piece with team colour and the bones its XML names; width 400 is a
     # first guess (the deck jump's radius is 150; the final size is the levels line's call)
     'libertyisle': dict(glb='units/libertyisle/tripo/libertyisle_v1.glb', kind='platform', width=400,
@@ -283,13 +288,17 @@ def prop_main(unit, cfg, out_dir):
     """A map prop: every part one piece, its larger side on the ground `width`, centred, ground at 0; collapsed to
     its budget, baked (colour, tangent normals), exported as one part PROP with no pivots (ice_kit.prop writes it)."""
     parts = import_parts(os.path.join(WORK, cfg['glb']))
+    for o in parts.values() if cfg.get('strip') else ():
+        strip_ground(o)
     lo_all, hi_all = bbox(list(parts.values()))
-    s = cfg['width'] / max(hi_all.x - lo_all.x, hi_all.y - lo_all.y)
+    s = cfg['height'] / (hi_all.z - lo_all.z) if 'height' in cfg else \
+        cfg['width'] / max(hi_all.x - lo_all.x, hi_all.y - lo_all.y)
     shift = Vector((-(lo_all.x + hi_all.x) / 2, -(lo_all.y + hi_all.y) / 2, -lo_all.z))
     for o in parts.values():
         o.data.transform(Matrix.Translation(shift))
         o.data.transform(Matrix.Scale(s, 4))
     hi = join(list(parts.values()), 'HI_PROP')
+    cfg['width'] = max(hi.dimensions.x, hi.dimensions.y)
     lo = low_copy(hi, 'PROP', cfg['budget']['PROP'], 1e-4 * cfg['width'])
     uv_atlas([lo])
     images, mat = bake([(hi, lo)], cfg['tex'], out_dir, cfg['model'])
@@ -334,7 +343,79 @@ def platform_main(unit, cfg, out_dir):
     print('done', out_dir, f'height {height:.1f}, core top {top:.1f}')
 
 
-PANEL_UP, PANEL_LIFT = 0.6, 8      # a panel face looks up and is at least faintly blue (drops the grey rim in its box)
+def face_colours(ob):
+    """Each face's colour (0..255 RGB) in the object's own sRGB texture, sampled at its mean UV."""
+    me = ob.data
+    n = len(me.polygons)
+    img = next(nd.image for m in me.materials if m and m.use_nodes for nd in m.node_tree.nodes
+               if nd.type == 'TEX_IMAGE' and nd.image and nd.image.colorspace_settings.name == 'sRGB')
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., :3] * 255
+    uv = np.zeros(len(me.loops) * 2)
+    me.uv_layers.active.data.foreach_get('uv', uv)
+    uv = uv.reshape(-1, 2)
+    start, total = np.zeros(n, int), np.zeros(n, int)
+    me.polygons.foreach_get('loop_start', start)
+    me.polygons.foreach_get('loop_total', total)
+    owner = np.repeat(np.arange(n), total)
+    u = np.zeros((n, 2))
+    np.add.at(u, owner, uv[np.concatenate([np.arange(s, s + t) for s, t in zip(start, total)])])
+    u /= total[:, None]
+    return px[np.clip((u[:, 1] % 1) * h, 0, h - 1).astype(int), np.clip((u[:, 0] % 1) * w, 0, w - 1).astype(int)]
+
+
+def strip_ground(ob, min_island=300):
+    """A generated landmark without its lot. The generators give one mesh with a lawn slab and trees, which eat the
+    triangle budget; retail models the building alone and the map sets trees round it. Deleted: the slab by height
+    (every face below its top, the most common height of the low upward faces, plus a hair), green faces (lawn,
+    leaves), then on the welded mesh every loose piece under min_island faces (trunks, leaf crumbs). Not by brown:
+    the tower's shadows went as soil; not by a piece's median colour: welded, the trees and the building are one."""
+    me = ob.data
+    n = len(me.polygons)
+    cen, nrm = np.zeros(n * 3), np.zeros(n * 3)
+    me.polygons.foreach_get('center', cen)
+    me.polygons.foreach_get('normal', nrm)
+    z, up = cen[2::3], nrm[2::3] > 0.9
+    lo, hi = z.min(), z.max()
+    low = z[up & (z < lo + 0.15 * (hi - lo))]
+    hist, edges = np.histogram(low, bins=200)
+    top = edges[hist.argmax() + 1] + 0.004 * (hi - lo)
+    colour = face_colours(ob)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    src = bm.faces.layers.int.new('src')
+    for f in bm.faces:
+        f[src] = f.index
+    # glTF splits every vertex on a UV seam: welded, or each UV chart counts as a loose piece
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6 * (hi - lo))
+    faces = list(bm.faces)
+    r, g, b = colour[:, 0], colour[:, 1], colour[:, 2]
+    green = (g > r + 4) & (g > b + 12)              # looser (g >= r, g > b + 6) took the pale stone too
+    slab = {f for f in faces if z[f[src]] < top or green[f[src]]}
+    seen, drop = set(slab), list(slab)
+    for f in faces:
+        if f in seen:
+            continue
+        island, todo = [], [f]
+        seen.add(f)
+        while todo:
+            x = todo.pop()
+            island.append(x)
+            for e in x.edges:
+                for y in e.link_faces:
+                    if y not in seen:
+                        seen.add(y)
+                        todo.append(y)
+        if len(island) < min_island:
+            drop += island
+    bmesh.ops.delete(bm, geom=drop, context='FACES')
+    bm.to_mesh(me)
+    bm.free()
+    print(f'strip_ground: slab top {top:.3f}, {len(slab)} slab and green faces, {len(drop) - len(slab)} in loose bits, '
+          f'{len(me.polygons)} kept')
+
+
+PANEL_UP, PANEL_LIFT = 0.6, 8     # a panel face looks up and is at least faintly blue (drops the grey rim in its box)
 
 
 def mark_panels(ob, boxes):
@@ -352,22 +433,8 @@ def mark_panels(ob, boxes):
     for lo, hi in boxes:
         inside |= np.all((cen >= lo) & (cen <= hi), axis=1)
     sel = inside & (nrm[:, 2] > PANEL_UP)
-    img = next(nd.image for m in me.materials if m and m.use_nodes for nd in m.node_tree.nodes
-               if nd.type == 'TEX_IMAGE' and nd.image and nd.image.colorspace_settings.name == 'sRGB')
-    w, h = img.size
-    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., :3] * 255
-    uv = np.zeros(len(me.loops) * 2)
-    me.uv_layers.active.data.foreach_get('uv', uv)
-    uv = uv.reshape(-1, 2)
-    start, total = np.zeros(n, int), np.zeros(n, int)
-    me.polygons.foreach_get('loop_start', start)
-    me.polygons.foreach_get('loop_total', total)
-    owner = np.repeat(np.arange(n), total)
-    u = np.zeros((n, 2))
-    np.add.at(u, owner, uv[np.concatenate([np.arange(s, s + t) for s, t in zip(start, total)])])
-    u /= total[:, None]
-    c = px[np.clip((u[:, 1] % 1) * h, 0, h - 1).astype(int), np.clip((u[:, 0] % 1) * w, 0, w - 1).astype(int)]
-    sel &= (c[:, 2] - np.maximum(c[:, 0], c[:, 1])) > PANEL_LIFT
+    c = face_colours(ob)
+    sel &=(c[:, 2] - np.maximum(c[:, 0], c[:, 1])) > PANEL_LIFT
     att = me.attributes.new('team', 'INT', 'FACE')
     att.data.foreach_set('value', sel.astype(int))
     print(f'panels on {ob.name}: {int(sel.sum())} faces in {len(boxes)} boxes')
