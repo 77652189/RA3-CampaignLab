@@ -199,6 +199,19 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wa
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_a_sickle_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "n", until = 15.5}
+bench = "E363 CampRecycleApN_mcp_1129_143251: State / Wallet / Ally Wallet f46–60 70/0/0, f69 74/0/0, f76–84 75/0/0, f91 35/675/0, f98–225 25/1425/0."
+proves = "The neutral Sickle and the same-owner Hammer approach their Cranes. The Sickle disappears and refunds 675 to the vehicle owner before the Hammer adds 750. The Sickle at the otherwise identical module-off Crane survives outside the approach area. The Crane owner's wallet stays empty. Exact entry and refund frames are INFERRED."
+expect = """
+(any(46 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (75, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (35, 675) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_crane_hostile_to_a_neutral_apocalypse_rejects_it"
 scene = {build = "engine_cranerecycleapoc", check = "d", until = 15.5}
 bench = "E324 CampRecycleApD_mcp_1128_072120: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f75–90 71/0/0, f98–225 61/750/0"
