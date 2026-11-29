@@ -34,7 +34,7 @@ def check(m, spawn=False):
     return t
 
 
-def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False):
+def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_hub=False):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
@@ -58,12 +58,23 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
         t.counters.append((counter, 'Cells'))
         t.scripts.append(Script('Test - reset wall cells', [], [('SET_COUNTER', counter, 0)], once=False))
         # Ground centers of the two E336 preview cells, using the fixed camera.
-        for bit, dx, dy in ((1, 29, 18), (2, 51, 35)):
-            area = f'Wall middle {bit}'
-            t.areas[area] = square(x + dx, y + dy, 12)
+        cells = [(1, 'Wall middle 1', 29, 18, 12), (2, 'Wall middle 2', 51, 35, 12)]
+        if kill_hub:
+            cells.append((4, 'Wall first hub', 0, 0, 13))
+        for bit, area, dx, dy, half in cells:
+            t.areas[area] = square(x + dx, y + dy, half)
             t.scripts.append(Script('Test - count ' + area, [
                 ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', p1, 3, 1, kindof('WALL_PIECE'), area)],
                 [('INCREMENT_COUNTER', bit, counter)], once=False))
+    if kill_hub:
+        timer = 'Wall removal delay'
+        t.scripts += [
+            Script('Test - connection settled', [('COUNTER', 'Wall funds', 2, 9960),
+                                                ('COUNTER', 'Wall status', 2, 2)],
+                   [('SET_TIMER', timer, 45)]),
+            Script('Test - kill first hub', [('TIMER_EXPIRED', timer)],
+                   [('UNIT_KILL_ALL_IN_AREA', p1, 'Wall first hub')]),
+        ]
     watch = dict(every=.5, sheet=False, lines=len(t.counters))
     button = ('bench_click', dict(x=1137, y=323, world=False))
     t.bench = [('bench_start', dict(hold=False)),
@@ -83,6 +94,8 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
     else:
         t.bench.append(('bench_click', dict(x=x + 150, y=y)))
     t.bench.append(('bench_watch', dict(watch, seconds=12)))
+    if kill_hub:
+        t.bench.append(('bench_watch', dict(watch, seconds=35, every=2)))
     return t
 
 
@@ -93,5 +106,7 @@ def connection_cells(m):
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
-                          'f': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True)},
+                          'f': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True),
+                          'g': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True,
+                                                      kill_hub=True)},
           'wallbuildoff': {'e': connection_cells}}

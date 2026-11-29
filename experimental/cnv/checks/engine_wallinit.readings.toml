@@ -53,6 +53,14 @@ expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds'], rows[-1]
 mismatch = "The simulator does not replay the player's wall placements, so it cannot reproduce the paid connection or the two new objects counted by status. See work/re/e338_wallstatus.md."
 
 [[reading]]
+id = "killing_the_first_wall_hub_leaves_the_connection_in_place"
+scene = {build = "wallbuildon", check = "g", until = 107}
+bench = "E339 CampWallOnG_mcp_1128_184051: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s60.8–62.93, then 3 / 2 / 9960 / 1 at s63.87–107.8. The first hub reaches 0 HP at f952; frame image 0059 shows the other hub and the wall still standing after the wreck has cleared."
+proves = "Killing the first hub with UNIT_KILL_ALL_IN_AREA clears its area bit (4), but the near middle area bit (1) and both WALL_SEGMENT counts persist. The rise in AlliedWallPiece ownership count does not match the number of standing hubs."
+expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (2, 2, 9960, 5) for r in rows) and all((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (3, 2, 9960, 1) for r in rows[-10:])"
+mismatch = "The simulator has no player wall placement replay, leaving no connected hubs for the area kill; the counters remain 0 / 0 / 10000 / 0. See work/re/e339_wallkill.md."
+
+[[reading]]
 id = "removing_the_wall_hub_module_preserves_placement_but_prevents_the_connection"
 scene = {build = "wallbuildoff", check = "e", until = 81}
 bench = "E337 CampWallOffE_mcp_1128_181124: hubs / segment templates / funds / cell mask 1 / 0 / 9990 / 0 at s35.47–61.0, then 2 / 0 / 9980 / 0 at s69.6–81.8 (logical seconds). Final image 0048 shows two separate hubs."
