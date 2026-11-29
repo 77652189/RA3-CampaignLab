@@ -122,9 +122,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     return t
 
 
-def clicked(m, *, allied=False, one_way=False,
-            crane_relation=FRIEND, tank_relation=NEUTRAL, cross_vehicle=None, cross_cost=1000):
-    """Right-click the two Cranes with a separate vehicle selected for each."""
+def parallel_lanes(m):
     x, y = m.site('switch gun')
     for tag, offset in (('on', -160), ('off', 160)):
         crane = m.find(m.role(f'crane {tag}').name)
@@ -132,6 +130,34 @@ def clicked(m, *, allied=False, one_way=False,
         crane.x = tank.x = x + offset
         crane.y, tank.y = y, y + 200
         m.waypoints[m.mark(tag)] = (crane.x, crane.y)
+    return x, y
+
+
+def redirected(m):
+    """Redirect one Hammer once both have approached their retail Cranes alive."""
+    parallel_lanes(m)
+    role = m.role('crane off')
+    role.template = m.find(role.name).template = 'SovietCrane'
+    t = check(m)
+    tank = m.role('tank off').name
+    retreat = 'Crane retreat'
+    px, py = m.point('off')
+    t.waypoints[retreat] = (px, py + 300)
+    t.areas[retreat] = square(*t.waypoints[retreat], 40)
+    t.scripts.extend([
+        Script('Test - redirect', [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
+               [('MOVE_NAMED_UNIT_TO', tank, retreat)]),
+        Script('Test - retreat arrived', [('NAMED_INSIDE_AREA', tank, retreat)],
+               [('INCREMENT_COUNTER', 4, 'Approach')]),
+    ])
+    t.expect = [('Alive', 15, '==', 2), ('Approach', 15, '==', 7), ('Wallet', 15, '==', 750)]
+    return t
+
+
+def clicked(m, *, allied=False, one_way=False,
+            crane_relation=FRIEND, tank_relation=NEUTRAL, cross_vehicle=None, cross_cost=1000):
+    """Right-click the two Cranes with a separate vehicle selected for each."""
+    x, y = parallel_lanes(m)
     if allied:
         role = m.role('crane off')
         crane = m.find(role.name)
@@ -180,7 +206,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'j': lambda m: clicked(m, allied=True, one_way=True, tank_relation=ENEMY,
                                                         cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950),
                                  'k': lambda m: clicked(m, allied=True, one_way=True,
-                                                        cross_vehicle='SovietAntiInfantryInfantry', cross_cost=None)},
+                                                        cross_vehicle='SovietAntiInfantryInfantry', cross_cost=None),
+                                 'l': redirected},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

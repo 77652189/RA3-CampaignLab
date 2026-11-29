@@ -10,6 +10,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_named_move_redirects_a_hammer_before_crane_recycling"
+scene = {build = "engine_cranerecycle", check = "l", until = 15.5}
+bench = "E351 CampRecycleL_mcp_1129_045935: Alive / Approach / Wallet f44–67 3/0/0, f74–90 3/3/0, f97–105 2/3/750, f112 onward 2/7/750 (Frame counter caps at 225)."
+proves = "Both same-owner Hammers approach their retail Cranes on named entry orders. A named move after both reach the approach areas sends the second Hammer to the retreat area alive. Only the unredirected Hammer is recycled, for 750. Exact approach and entry timing remain INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 67 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(74 <= r['Frame'] <= 90 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 3, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 7, 750))
+"""
+
+[[reading]]
 id = "a_damaged_hammer_still_refunds_750_at_its_own_crane"
 scene = {build = "engine_cranerecycle", check = "b", until = 15.5}
 bench = "E317 CampRecycleB_mcp_1127_220539: Alive / Health / Wallet f43–81 3/50/0, f88 3/54/0, f95–225 2/54/750"
