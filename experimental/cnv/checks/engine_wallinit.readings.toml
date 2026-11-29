@@ -1,4 +1,11 @@
 [[reading]]
+id = "the_preplaced_secondary_wall_is_counted_by_player_status"
+scene = {build = "engine_wallinit", check = "a", until = 16}
+bench = "E338 CampWallInitA_mcp_1128_182150: hub / segment / no module / WallStatus 10 / 11 / 10 / 1 from s1 to s16."
+proves = "The named preplaced secondary wall carries WALL_SEGMENT and the player-wide status count sees one matching object. The hub and no-module control lack the status."
+expect = "all((r['hub'], r['segment'], r['none'], r['WallStatus']) == (10, 11, 10, 1) for r in rows[2:])"
+
+[[reading]]
 id = "script_created_wall_segment_starts_with_the_secondary_status"
 scene = {build = "engine_wallinit", check = "b", until = 12}
 bench = "E295 CampWallInitB_mcp_1127_084212: hub / segment / no module 10 / 11 / 10 at s1-s13"
@@ -36,6 +43,14 @@ bench = "E337 CampWallOnE_mcp_1128_180615: hubs / segment templates / funds / ce
 proves = "When the confirmed placement builds a visible connection, the nearer middle area's WALL_PIECE condition becomes true. The farther area and the global AlliedWallSegmentPiece count stay zero."
 expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 0, 9960, 1)"
 mismatch = "The simulator does not replay the player's wall placements, leaving all occupancy counts zero and funds at 10000. See work/re/e337_wallcompare.md."
+
+[[reading]]
+id = "a_paid_wall_connection_adds_two_objects_with_wall_segment_status"
+scene = {build = "wallbuildon", check = "f", until = 81}
+bench = "E338 CampWallOnF_mcp_1128_182518: hubs / WallStatus / funds / cell mask 1 / 0 / 9990 / 0 at s37.93–61.4, then 2 / 2 / 9960 / 1 at s68.73–81.13 (logical seconds)."
+proves = "Confirming the paid connection raises the player-wide count of objects with WALL_SEGMENT by two. The nearer area's WALL_PIECE bit rises; the farther bit stays clear. The status count does not identify the templates or positions of the two objects."
+expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 2, 9960, 1)"
+mismatch = "The simulator does not replay the player's wall placements, so it cannot reproduce the paid connection or the two new objects counted by status. See work/re/e338_wallstatus.md."
 
 [[reading]]
 id = "removing_the_wall_hub_module_preserves_placement_but_prevents_the_connection"

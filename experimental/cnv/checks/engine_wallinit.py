@@ -5,7 +5,7 @@ identical no-module control do not. Rows encode alive*10 + WALL_SEGMENT.
 The no-module control inherits BaseWallPiece, whose effective modules contain
 no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilter.
 """
-from parts import Script, Test, kindof, square, status
+from parts import Script, Test, counted, kindof, square, status
 
 
 def check(m, spawn=False):
@@ -27,11 +27,14 @@ def check(m, spawn=False):
             Script('Test - segment ' + role, [('UNIT_HAS_OBJECT_STATUS', name, status('WALL_SEGMENT'))],
                    [('INCREMENT_COUNTER', 1, counter)], once=False)]
     t.expect = [('hub', 2, '==', 10), ('segment', 2, '==', 11), ('none', 2, '==', 10)]
-    t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=3))]
+    if not spawn:
+        counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
+        t.expect.append(('WallStatus', 2, '==', 1))
+    t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
 
-def construction(m, reselect=False, grid_axis=False, middle_cells=False):
+def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
@@ -41,6 +44,9 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False):
         ('MAP_REVEAL_ALL_PERM', p1), ('PLAYER_SET_MONEY', p1, 10000),
         ('MOVE_CAMERA_TO', 'Wall view', 0.5, 0.0, 1.0, 1.0)])]
     for label, template in [('Hubs', 'AlliedWallPiece'), ('Segments', 'AlliedWallSegmentPiece')]:
+        if segment_status and label == 'Segments':
+            counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=p1, most=4)
+            continue
         t.counters.append(('Wall ' + label, label))
         t.scripts.append(Script('Test - count wall ' + label, [], [
             ('SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER', template, p1, 'Wall ' + label)], once=False))
@@ -86,5 +92,6 @@ def connection_cells(m):
 
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
-                          'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells},
+                          'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
+                          'f': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True)},
           'wallbuildoff': {'e': connection_cells}}
