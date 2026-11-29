@@ -20,7 +20,7 @@ import math
 import re
 
 import engine.data.units as simunits
-from engine.combat import dot, leech, meta_impact
+from engine.combat import attach, dot, leech, meta_impact
 from engine.combat import projectile as flight
 from engine.combat import registry
 from engine.combat.range import in_range
@@ -282,7 +282,13 @@ def death_blast_due(world, frame, peers):
         peers.death_blasts.remove(d)
         _, x, y, dmg, typ, reach, affects, owner, by, *rest = d
         ally, ground_only, approach, structure, pulse, take = tuple(rest) + (1.0, False, None, 1.0, None, 0.0)[len(rest):]
-        for t in world.living():
+        living = world.living()
+        if pulse is not None and 'attach' in pulse:     # a FireWeaponUpdate's area attach (simbody.Life.fire)
+            picked = attach.around(pulse['attach'], x, y, by, living, lambda t: registry.standing(world, owner, t))
+            if picked:
+                EffectHost(None, world, peers).attach(by, *picked)
+            continue
+        for t in living:
             if math.hypot(t.x - x, t.y - y) > reach:
                 continue
             rel = registry.standing(world, owner, t)

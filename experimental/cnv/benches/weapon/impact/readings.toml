@@ -135,3 +135,21 @@ bench = "CampAttC4GateB_mcp_1116_031536: s8-s25 = 11 / 10024 / 15 / 10028 (work/
 proves = "only ForbiddenParentStatus deleted from the modules: the EXPLOSIVES_ATTACHED parent is linked and blown up as the normal one (the gate refuses the link, not the attack)"
 item = ["武器效果 AttachNugget:谭雅C4", "物体模块 Behaviors/AttachUpdate:谭雅C4"]
 expect = "vals(rows)[-1] == [11, 10024, 15, 10028]"
+
+[[reading]]
+bench_id = "engine_attachmine"
+id = "native_mine_attaches_where_it_is_born_and_a_forbidden_parent_takes_it_too"
+scene = {build = "engine_attachmine", check = "a", until = 14, shot_clock = true}
+bench = "CampAttMineA_mcp_1116_145613: s9-s19 = 111 / 110 / 111 / 110 (work/re/c_attachmine_report.md)"
+proves = "the retail SovietMagneticBomb made on the parent: its FireWeaponUpdate's AttachNugget (Radius 10, an area attach at its feet) with its whole retail AttachUpdate block (engine/modules/attach.py MINE) links it to the parent, a parent with a script-set SPECIAL_ARMOR_ACTIVE too (ForbiddenTargetObjectStatus does not gate this path); the deleted-nugget lanes never attach"
+item = "武器效果 AttachNugget:磁力炸弹"
+expect = "vals(rows)[-1] == [111, 110, 111, 110]"
+
+[[reading]]
+bench_id = "engine_attachmine"
+id = "native_mine_attaches_to_a_parent_with_all_three_forbidden_statuses"
+scene = {build = "engine_attachmine", check = "b", until = 14, shot_clock = true}
+bench = "CampMineGateB_mcp_1116_150137: s9-s19 = 111 / 110 / 7111 / 7110 (work/re/c_attachmine_report.md)"
+proves = "the parent holds AIRBORNE_TARGET, VEHICLE_ATTACHED and SPECIAL_ARMOR_ACTIVE (each latched before the mine is born) and the retained mine still attaches"
+item = "武器效果 AttachNugget:磁力炸弹"
+expect = "vals(rows)[-1] == [111, 110, 7111, 7110]"

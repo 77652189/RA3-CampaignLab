@@ -28,6 +28,34 @@ def ends_gone(world, child, parent, rule):
     return not child.alive or not parent.alive
 
 
+def takes(effect, t, standing_of):
+    """The nugget's SpecialObjectFilter: its kinds, ExcludeThing and Relationship (standing_of(t): to the shooter's
+    owner) take `t`."""
+    relation = {r.rstrip('S') for r in effect.get('relation', ())}
+    return not ((effect['include'] and not set(effect['include']) & t.kinds) or set(effect['exclude']) & t.kinds
+                or effect.get('things') and t.template.lower() in effect['things']
+                or relation and standing_of(t).rstrip('S') not in relation)
+
+
+def around(effects, x, y, by, living, standing_of):
+    """A FireWeaponUpdate's AttachNugget with a Radius over 1 (the retail magnetic mine's 10: engine_attachmine a / b),
+    fired at (x, y), its feet, with no target -> (parent, rule) to chain `by` to, or None: the nearest of `living`
+    within the Radius (centre to edge) that the nugget's filter and its AttachUpdate's rule (the mine's ObjectFilter)
+    take, neither end ATTACHED already. Its ForbiddenTargetObjectStatus is not read: on the bench a parent holding all
+    three listed bits took the mine (INFERRED: that status gates a hit target only, the area path has none)."""
+    if 'ATTACHED' in by.status:
+        return None
+    for effect in effects:
+        rule = by.attachment_rules.get(effect['module'])
+        near = rule and [(math.hypot(t.x - x, t.y - y) - t.radius, t.serial, t) for t in living
+                         if t is not by and 'ATTACHED' not in t.status and takes(effect, t, standing_of)
+                         and rule.get('include', t.kinds) & t.kinds and not rule.get('exclude', set()) & t.kinds]
+        near = [n for n in near or () if n[0] <= effect['radius']]
+        if near:
+            return min(near)[2], rule
+    return None
+
+
 @nugget('Attach', 'effect')
 class Attach:
     """Each attach effect ({module, forbidden, include, exclude}) whose filter the target passes (none of the
@@ -43,15 +71,10 @@ class Attach:
     def apply(self, context, effects):
         t, by, host = context.target, context.by, context.host
         for effect in effects:
-            relation = {r.rstrip('S') for r in effect.get('relation', ())}
-            if (set(effect['forbidden']) & t.status
-                    or (effect['include'] and not set(effect['include']) & t.kinds)
-                    or set(effect['exclude']) & t.kinds
-                    or effect.get('things') and t.template.lower() in effect['things']
-                    or relation and standing(context.world, by.owner, t).rstrip('S') not in relation):
+            if set(effect['forbidden']) & t.status or not takes(effect, t, lambda t: standing(context.world, by.owner, t)):
                 continue
             rule = by.attachment_rules.get(effect['module'])
-            if not rule or context.weapon.get('projectile') or context.n != 1:
+            if not rule or context.weapon.get('projectile') or context.n != 1 or effect.get('radius', 0) > 1:
                 context.gap('AttachNugget', '仅匹配已发布模块的直接单发附着已对拍；复杂模块/弹体未建模')
                 continue
             if not {'VEHICLE', 'STRUCTURE'} & t.kinds or t.surface != 'ground':

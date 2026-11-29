@@ -315,9 +315,8 @@ def test_infiltrator_ordinary_vision_configuration_keeps_timing_gap():
     assert 'AlliedNavalYard' not in share['template_ids']
     rows = _rows('InfiltratorContain')
     vision = next(r for r in rows if r['name'].endswith(':VISION'))
-    assert (vision['uses'], vision['all'], vision['state']) == (5, 5, inventory.GUESSED)
-    assert (inventory.MODULE, vision['name']) not in inventory.BENCHED_TESTS
-    assert 'strict xfail' in vision['why'] and 'work/re/e196_vision.md' in vision['why']
+    assert (vision['uses'], vision['all'], vision['state']) == (5, 5, inventory.BENCHED)    # A430's reading
+    assert 'readings.toml::' in vision['why']
     assert sum(r['uses'] for r in rows) == 34
     assert sum(r['all'] for r in rows) == 38
 

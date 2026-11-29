@@ -57,6 +57,10 @@ C4 = dict(CloseEnoughRange='1', Range='5', ParentStatus='MARCH_OF_DEATH',
           Flags=frozenset('ONE_ATTACH_PER_PARENT STICK_TO_PARENT TELEPORT DETACH_WHEN_IDLE'.split()))
 C4_KIDS = [('ObjectFilter', dict(Rule='ANY', Include='STRUCTURE VEHICLE', StatusBitFlagsExclude='AIRBORNE_TARGET',
                                  Relationship='ENEMIES ALLIES NEUTRAL'), 0)]
+# the retail magnetic mine's block (SovietMagneticBomb; engine_attachmine a / b): its own FireWeaponUpdate's area attach
+# (combat/attach.around) picks the parent, this filter too; nothing on the parent, ATTACHED on the mine
+MINE = dict(Range='10', Flags=frozenset('STICK_TO_PARENT USE_GEOMETRY TELEPORT'.split()))
+MINE_KIDS = [('ObjectFilter', dict(Rule='ANY', Include='VEHICLE STRUCTURE', Exclude='AIRCRAFT'), 0)]
 PARENT_KINDS = frozenset({'VEHICLE', 'AIRCRAFT', 'HUGE_VEHICLE'})
 FPS = 15
 SPEED = 150.0       # BaseRepairDrone's LocomotorSet Speed: REPAIR's only retail user (another drone's: INFERRED)
@@ -112,6 +116,10 @@ class AttachData(module.ModuleData):
             return cls(templates.attr(head, 'id'), dict(
                 flags=set(C4['Flags']), range=None, forbidden_parent=set((c4['ForbiddenParentStatus'] or '').split()),
                 child=set(C4['AttachedObjectStatus'].split()) | {'ATTACHED'}, parent={'MARCH_OF_DEATH'}))
+        if _native(head, inner, MINE, MINE_KIDS):
+            return cls(templates.attr(head, 'id'), dict(flags=set(MINE['Flags']), range=templates.num(MINE['Range']),
+                                                        include={'VEHICLE', 'STRUCTURE'}, exclude={'AIRCRAFT'},
+                                                        child={'ATTACHED'}, parent=set()))
         flags = set(templates.attr(head, 'Flags', 'STICK_TO_PARENT TELEPORT USE_GEOMETRY').split())
         if (inner.strip() or not FLAGS <= flags or flags - FLAGS - MORE_FLAGS
                 or set(re.findall(r'(\w+)\s*=', head)) - ATTRS):
