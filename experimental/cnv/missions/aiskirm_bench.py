@@ -435,6 +435,8 @@ AIDATA_RUNS = {'aiskad': {'Optimization_NumTeamsToRecruit': '0'},
                # (readers: work/re l4_aidata_readers; all five at once read as aiskoe, B 11-27)
                'aiskot': {'Optimization_TimeToCacheCanEnterTransport': '3600s'},
                'aiskoe': {'Optimization_NumEfficiencyUpdates': '0'},
+               'aiskoe1': {'Optimization_NumEfficiencyUpdates': '1'},   # aiskoe1 / aiskoci0: one off stock, the
+               'aiskoci0': {'Optimization_TimeToCacheCanReachImmobileTarget': '0s'},   # other way (B 11-28)
                # aiskocm / aiskoci / aiskock: the three that at once read off stock (aiskoc), one at a time
                'aiskocm': {'Optimization_TimeToCacheCanReachMobileTarget': '3600s'},
                'aiskoci': {'Optimization_TimeToCacheCanReachImmobileTarget': '3600s'},

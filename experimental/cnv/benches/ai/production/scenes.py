@@ -2040,6 +2040,8 @@ def aiskirm_bench():
         'aiskwp': lambda: mission('CampAISkWP', aidata=AIDATA_RUNS['aiskwp']),      # check fm: wealth five
         'aiskot': lambda: mission('CampAISkOT', aidata=AIDATA_RUNS['aiskot']),      # check fm: Optimization split
         'aiskoe': lambda: mission('CampAISkOE', aidata=AIDATA_RUNS['aiskoe']),      # check fm: Optimization split
+        'aiskoe1': lambda: mission('CampAISkOE1', aidata=AIDATA_RUNS['aiskoe1']),   # check fm: one update a frame
+        'aiskoci0': lambda: mission('CampAISkOCI0', aidata=AIDATA_RUNS['aiskoci0']),  # check fm: no reach cache
         'aiskocm': lambda: mission('CampAISkOCM', aidata=AIDATA_RUNS['aiskocm']),   # check fm: aiskoc one at a time
         'aiskoci': lambda: mission('CampAISkOCI', aidata=AIDATA_RUNS['aiskoci']),   # check fm: aiskoc one at a time
         'aiskock': lambda: mission('CampAISkOCK', aidata=AIDATA_RUNS['aiskock']),   # check fm: aiskoc one at a time

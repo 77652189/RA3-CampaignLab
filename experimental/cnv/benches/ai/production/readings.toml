@@ -1010,6 +1010,21 @@ expect = ["rows[-1]['激流到'] >= 3", "all(r['维和到'] == 0 for r in rows)"
 
 [[reading]]
 bench_id = "engine_aiskirm"
+id = "one_efficiency_update_a_frame_leaves_the_skirmish_team_as_stock"
+item = "AI 全局常量/AIData.Optimization_NumEfficiencyUpdates"
+scene = {build = "aiskoe1", check = "fm", until = 250}
+bench = """\
+B 11-28 aiskoe1 (CampAISkOE1Fm_mcp_1128_211255, PASS; Optimization_NumEfficiencyUpdates 1, stock 2) reads as aiskfon \
+run in the same batch (CampAISkFOnFm_mcp_1128_211422) to a second: 激流到 1 at s158 / s156, 3 at s185 / s186, 6 at \
+s216-s229 / s216-s230, 维和到 1 at s172 / s173, home again by s238 / s239, the next wave from s250 / s250. Half the \
+stock rate fills the efficiency table as well; only 0 (aiskoe, nothing ever filled in) splits it -- the simulator's \
+table filled at once stands for the stock 2"""
+proves = "simai: the skirmish attack team runs as stock with the efficiency table filled one entry a frame"
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
+expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+
+[[reading]]
+bench_id = "engine_aiskirm"
 id = "an_immobile_reach_cache_of_an_hour_brings_the_riders_in_with_the_riptides"
 scene = {build = "aiskoci", check = "fm", until = 268}
 bench = """\
@@ -1022,6 +1037,21 @@ proves = "simai: a can-reach answer for a building target held an hour sends the
 mismatch = "the simulator does not read the immobile reach cache: its aiskoci is stock -- riders 15 s behind, the next wave leaves"
 let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
 expect = ["pk - riptide <= 10", "all(r['激流在家'] >= 8 for r in rows[-20:])"]
+
+[[reading]]
+bench_id = "engine_aiskirm"
+id = "no_immobile_reach_cache_holds_the_riders_back"
+scene = {build = "aiskoci0", check = "fm", until = 268}
+bench = """\
+B 11-28 aiskoci0 (CampAISkOCI0Fm_mcp_1128_210936, PASS; Optimization_TimeToCacheCanReachImmobileTarget 0s, stock 2s) \
+reads off aiskfon run in the same batch (CampAISkFOnFm_mcp_1128_211422): 激流到 1 at s160 / s156, but 维和到 1 not \
+before s205 (aiskfon s173: 45 s behind the Riptides, not 15), all home by s217 (aiskfon s239). With aiskoci (an hour: \
+the riders with the Riptides) the longer the answer is kept, the sooner the riders come -- the stock 2 s cache is not \
+the same as none (work/re handoff-b, hypotheses)"""
+proves = "simai: with no can-reach cache for a building target the riders come 45 s behind the Riptides"
+mismatch = "the simulator does not read the immobile reach cache: its aiskoci0 is stock -- riders with the Riptides"
+let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["pk - riptide >= 30"]
 
 [[reading]]
 bench_id = "engine_aiskirm"

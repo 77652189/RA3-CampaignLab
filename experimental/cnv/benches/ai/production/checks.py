@@ -2998,6 +2998,8 @@ def engine_aiskirm():
               'aiskwp': {'fm': fm},
               'aiskot': {'fm': fm},
               'aiskoe': {'fm': fm},
+              'aiskoe1': {'fm': fm},
+              'aiskoci0': {'fm': fm},
               'aiskocm': {'fm': fm},
               'aiskoci': {'fm': fm},
               'aiskock': {'fm': fm},
