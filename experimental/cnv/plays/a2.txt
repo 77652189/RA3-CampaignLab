@@ -1,0 +1,114 @@
+# Cover the bridge and west dam while intercepting armour at the east road.
+# The play creates named groups at their defensive posts so the game script can address them.
+1 生产 AlliedAntiAirVehicleTech1 在 factory
+1 生产 AlliedAntiAirVehicleTech1 在 factory
+3 派 peace 去 bridgeNear
+3 派 dog 去 bridgeNear
+5 派 guardian 去 kiteReturn
+5 派 名字含 AlliedAntiVehicleVehicleTech3 去 kiteReturn
+5 走 名字含 AlliedSupportAircraft 去 kiteReturn
+6 造 AlliedAntiVehicleInfantry 在 westMuster
+10 生产 AlliedAntiNavalScout 在 naval yard
+10 生产 AlliedAntiNavalScout 在 naval yard
+11 造 AlliedAntiVehicleInfantry 在 westMuster
+16 造 AlliedAntiVehicleInfantry 在 westMuster
+30 走 名字含 AlliedEngineer 去 footYard
+45 造 AlliedAntiVehicleInfantry 在 westMuster
+50 造 AlliedAntiVehicleInfantry 在 westMuster
+55 造 AlliedAntiVehicleInfantry 在 westMuster
+55 生产 AlliedAntiNavalScout 在 naval yard
+55 生产 AlliedAntiNavalScout 在 naval yard
+75 造 AlliedAntiVehicleInfantry 在 highwayEarly
+80 造 AlliedAntiVehicleInfantry 在 highwayEarly
+85 造 AlliedAntiVehicleInfantry 在 highwayEarly
+110 造 AlliedAntiVehicleInfantry 在 highwayEarly
+110 生产 AlliedAntiAirVehicleTech1 在 factory
+110 生产 AlliedAntiAirVehicleTech1 在 factory
+115 造 AlliedAntiVehicleInfantry 在 highwayEarly
+120 造 AlliedAntiVehicleInfantry 在 highwayEarly
+140 派 名字含 AlliedAntiAirVehicleTech1 去 highwayEarly
+142 派 guardian 去 highwayEarly
+142 派 名字含 AlliedAntiVehicleVehicleTech3 去 kiteFire
+142 走 名字含 AlliedSupportAircraft 去 kiteFire
+180 生产 AlliedEngineer 在 barracks
+202 派 名字含 AlliedAntiVehicleVehicleTech3 去 kiteNorth
+207 派 名字含 AlliedAntiVehicleVehicleTech3 去 kiteFire
+285 派 名字含 AlliedAntiVehicleVehicleTech3 去 kiteNorth
+290 派 名字含 AlliedAntiVehicleVehicleTech3 去 kiteFire
+305 造 AlliedAntiVehicleInfantry 在 westMuster
+310 造 AlliedAntiVehicleInfantry 在 westMuster
+315 造 AlliedAntiVehicleInfantry 在 westMuster
+320 走 名字含 AlliedEngineer 去 footYard
+335 造 AlliedAntiVehicleInfantry 在 footYard
+340 造 AlliedAntiVehicleInfantry 在 footYard
+345 造 AlliedAntiVehicleInfantry 在 footYard
+
+# Tailrace defense: intercept Stingrays in the river before they climb onto the plant shelf.
+352 派 dolphin 去 @2630,2320
+352 派 名字含 AlliedAntiNavalScout 去 @2630,2320
+365 派 guardian 去 damFoot
+365 派 名字含 UNIT - SIM Made 去 damFoot
+376 派 dolphin 去 @2630,2320
+376 派 名字含 AlliedAntiNavalScout 去 @2630,2320
+385 造 AlliedAntiVehicleInfantry 在 footYard
+390 造 AlliedAntiVehicleInfantry 在 footYard
+394 占领 名字含 AlliedEngineer 进 dam f
+395 造 AlliedAntiVehicleInfantry 在 footYard
+395 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-1 SovietAntiNavyShipTech1 1
+397 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-1 SovietAntiNavyShipTech1 2
+399 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-1 SovietAntiNavyShipTech1 3
+401 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-1 SovietAntiNavyShipTech1 4
+407 派 名字含 AlliedAntiNavalScout 去 @2630,2320
+430 造 AlliedAntiGroundAircraft 在 campAirfield
+430 造 AlliedAntiGroundAircraft 在 campAirfield
+435 占领 名字含 AlliedEngineer 进 dam f
+440 生产 AlliedEngineer 在 barracks
+450 造 AlliedAntiGroundAircraft 在 campAirfield
+450 造 AlliedAntiGroundAircraft 在 campAirfield
+460 生产 AlliedAntiNavalScout 在 naval yard
+460 生产 AlliedAntiNavalScout 在 naval yard
+460 派 dolphin 去 @2630,2320
+460 派 名字含 AlliedAntiNavalScout 去 @2630,2320
+470 生产 AlliedAntiNavalScout 在 naval yard
+470 生产 AlliedAntiNavalScout 在 naval yard
+480 走 名字含 AlliedEngineer 去 footYard
+480 生产 AlliedAntiNavalScout 在 naval yard
+480 生产 AlliedAntiNavalScout 在 naval yard
+485 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-2 SovietAntiNavyShipTech1 1
+487 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-2 SovietAntiNavyShipTech1 2
+489 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-2 SovietAntiNavyShipTech1 3
+491 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-2 SovietAntiNavyShipTech1 4
+495 派 名字含 UNIT - SIM Made 去 endRockets
+497 派 名字含 AlliedAntiNavalScout 去 @2630,2320
+
+# Hit the V4s before they reach the overlook, then return to the tailrace for the last river wave.
+500 派 peace 去 beachReserve
+500 派 dog 去 beachReserve
+501 派 名字含 AlliedAntiVehicleVehicleTech1 去 westMuster
+505 派 名字含 AlliedAntiAirVehicleTech1 去 endRockets
+510 派 名字含 AlliedAntiAirVehicleTech1 去 endRockets
+510 派 名字含 AlliedAntiVehicleVehicleTech3 去 endRockets
+520 攻击 名字含 UNIT - SIM Made 打 rocket 1
+522 占领 名字含 AlliedEngineer 进 dam f
+525 攻击 名字含 UNIT - SIM Made 打 rocket 2
+530 攻击 名字含 UNIT - SIM Made 打 rocket 3
+535 生产 AlliedEngineer 在 barracks
+535 攻击 名字含 UNIT - SIM Made 打 rocket 4
+540 攻击 名字含 UNIT - SIM Made 打 rocket 5
+545 生产 AlliedEngineer 在 barracks
+550 派 名字含 UNIT - SIM Made 去 damFoot
+553 派 dolphin 去 @2630,2320
+553 派 名字含 AlliedAntiNavalScout 去 @2630,2320
+555 走 名字含 AlliedEngineer 去 damFoot
+560 派 名字含 AlliedAntiVehicleVehicleTech1 去 westMuster
+560 派 名字含 AlliedAntiAirVehicleTech1 去 overlook
+560 派 名字含 AlliedAntiVehicleVehicleTech3 去 overlook
+575 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-3 SovietAntiNavyShipTech1 1
+577 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-3 SovietAntiNavyShipTech1 2
+579 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-3 SovietAntiNavyShipTech1 3
+581 攻击 名字含 AlliedAntiNavalScout 打 名字含 UNIT - CNV A2 W3-3 SovietAntiNavyShipTech1 4
+585 占领 名字含 AlliedEngineer 进 dam f
+587 派 名字含 AlliedAntiNavalScout 去 @2630,2320
+590 占领 名字含 AlliedEngineer 进 dam f
+595 占领 名字含 AlliedEngineer 进 dam f
+600 占领 名字含 AlliedEngineer 进 dam f

@@ -30,6 +30,7 @@ CHECKS = {
     # A1, A8 as a player plays them (check '' = the level as played; plays/<level>.txt: orders only, nothing razed by the
     # script, the fight is the simulator's -- the quick `win` of the bench just razes the targets): won
     ('a1', ''): dict(script=os.path.join(HERE, 'plays', 'a1.txt'), ending='赢', counters=False),
+    ('a2', ''): dict(script=os.path.join(HERE, 'plays', 'a2.txt'), ending='赢', counters=False),
     ('a8', ''): dict(script=os.path.join(HERE, 'plays', 'a8.txt'), ending='赢', counters=False),
     # A3, A6, A7, A9, J7 the same way (11-08): won in the simulator; what it does not model is in handoff-phase4
     # (a3 stasis zones, a6 Athena cannon, a7 capture order, a9 dark-orb shield, j7 jamming)

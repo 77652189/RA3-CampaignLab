@@ -35,6 +35,7 @@ class CampaignMap:
             site.build = field.build
             site.facing = resources.sites([field])[f'{field.name} refinery'].facing
             self.FIELDS.append(field)
+        self.OBJECTS.extend(resources.objects(self.FIELDS))
         self.REGIONS = {name: tuple(square(*self.SITES[p['point']].at(), p['radius'])) if isinstance(p, dict)
                         else tuple(map(tuple, p)) for name, p in regions.items()}
         self._render = render
@@ -146,8 +147,10 @@ def _interface(built, padding):
         if key in named:
             raise DesignError(name, 'garrison', f'{block} already exported as {named[key]}')
         named[key] = name
+    deposits = {id(placement) for _, _, placement in built.ore.values()}
     objects = [(p.template, float(p.x), float(p.y), p.side, named.get((p.template, p.x, p.y), ''),
-                float(p.angle), None if p.flags is None else int(p.flags), float(p.z)) for p in built.placements()]
+                float(p.angle), None if p.flags is None else int(p.flags), float(p.z))
+               for p in built.placements() if id(p) not in deposits]
     fields = {pad: asdict(field) for pad, field, _ in built.ore.values()}
     regions = {name: dict(sorted(p.items())) if isinstance(p, dict) else p
                for name, p in mission.get('regions', {}).items()}

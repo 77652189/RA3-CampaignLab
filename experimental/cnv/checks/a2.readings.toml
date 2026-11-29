@@ -1,0 +1,41 @@
+# A2 on the generated dam map, bench 2026-11-29 (work/bench_results/a2__*.json).
+
+[[reading]]
+id = "the_bridge_wave_crosses_the_native_bridge"
+scene = {build = "a2", check = "routes", until = 120}
+bench = "After staging at bridgeFar, s25-s28 路线 1: a first-wave Conscript crossed bridgeCrossing; final 63"
+proves = "The plan's bridge force can move from the east camp to the west bridgehead over the map's native bridge."
+expect = "(counter('A2 Routes') & 1) == 1"
+mismatch = "sim 62, bench 63: the height-field route grid for a native map treats the water between the bridge endcaps as closed to infantry; the native game routes over the deck."
+
+[[reading]]
+id = "the_highway_river_and_lake_each_reach_their_approach"
+scene = {build = "a2", check = "routes", until = 120}
+bench = "路线 s31-s34 3, s37-s50 7, s52 15, s55-s121 63: west bridge 1, highway 2, river 4, beach 8, inland 16, V4 overlook 32"
+proves = "The first Apocalypse reaches the long slope, a river Stingray reaches the bend, a lake Stingray enters both the beach and dry inland approaches, and a V4 reaches the overlook."
+expect = "(counter('A2 Routes') & 62) == 62"
+
+[[reading]]
+id = "one_section_falls_before_the_second_loses_the_mission"
+scene = {build = "a2", check = "lose", until = 24}
+bench = "坝段损失 / 输了: s7-s16 1/0, then 2/0, then s20 2/1; counters go away from s21 at defeat"
+proves = "Two of the three named dam plants must be destroyed before A2 sets Mission Lost. The loss counter is read from the mission's loss script."
+expect = [
+    "any(r['坝段损失'] == 1 and r['输了'] == 0 for r in rows)",
+    "all(r['输了'] != 1 or r['坝段损失'] == 2 for r in rows)",
+    "counter('CNV_A2_Lost_1') == 2 and counter('Test Lost') == 1",
+]
+
+[[reading]]
+id = "only_the_plain_plant_sells_in_the_paired_sale"
+scene = {build = "a2", check = "lock", until = 36}
+bench = "电厂 s1-s19 3, s20-s37 1; both plants were present before the paired sale."
+proves = "The same script issues SELL_OBJECT to both Player_1 plants. The west dam plant (1, KindOf NOT_SELLABLE) remains; the ordinary plant (2) is sold."
+expect = ["win(1, 9, '电厂') == [3] * 9", "win(26, 35, '电厂') == [1] * 10"]
+
+[[reading]]
+id = "destroying_the_broadcast_station_reveals_the_map"
+scene = {build = "a2", check = "reveal", until = 39}
+bench = "视野 s1-s18 0, s19-s39 3; the s15 and s35 frames show the shroud clearing and the minimap still clear at s35"
+proves = "The real station's destruction runs MAP_REVEAL_ALL_PERM for Player_1. The infantry in the southwest and the ship at the north lake mouth contribute bits 1 and 2, both hidden before the kill."
+expect = ["win(1, 10, '视野') == [0] * 10", "win(30, 38, '视野') == [3] * 9"]

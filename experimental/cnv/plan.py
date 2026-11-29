@@ -148,6 +148,33 @@ class Phase:
     spec: dict
 
 
+def generated_mission(mapmod, name):
+    """Seed the exported interface and load the simulator's ground from the same native map."""
+    mission = mapmod.mission(name)
+    native = mission.map
+    if not hasattr(native, 'ground'):
+        import numpy as np
+        from mapscript import MapFile
+        from mapstudy import REAL, water_height
+        from mapterrain import HeightMap, SCALE, Tiles
+        from platprops import Ground
+
+        file = MapFile(native.game_file.read_bytes())
+        height = HeightMap(file)
+        shape = height.height, height.width
+        ground = Ground(e=np.asarray(height.elev, dtype=np.float32).reshape(shape) / SCALE)
+        tiles = Tiles(file, height.width)
+        field = np.frombuffer(tiles.extra, dtype=np.uint8, count=tiles.row_bytes * tiles.height)
+        blocked = np.unpackbits(field.reshape(tiles.height, tiles.row_bytes), axis=1, bitorder='little')
+        blocked = blocked[:, :height.width].astype(bool)
+        water = water_height(file)
+        native.DIMS = height.width, height.height, height.border
+        native.WATERLINE = water / (REAL * SCALE) if water is not None else -1e9
+        native.impassable = lambda: blocked
+        native.ground = lambda: ground
+    return mission
+
+
 class Compiler:
     """One plan -> one Mission. A condition compiles to alternatives, [[script condition, ...], ...]: any one
     alternative, all of its conditions; what happens once something held is latched in a flag."""
@@ -173,7 +200,9 @@ class Compiler:
                 raise PlanError(f'阵营 其他 {who}: 对我 / 对敌 is one of {sorted(RELATIONS)}')
             self.side[who], self.faction[f's{k}'] = f's{k}', spec.get('阵营')
             self.relation[f's{k}'] = tuple(rel)
-        self.m = Mission(name=name or langs.mod_name(self.tag, lang), map=mapmod)
+        mod_name = name or langs.mod_name(self.tag, lang)
+        self.m = (generated_mission(mapmod, mod_name) if hasattr(mapmod, 'STATE_BORDERS')
+                  else Mission(name=mod_name, map=mapmod))
         self.ctx = Ctx(self)            # what a device (devices/) is given instead of this compiler and the mission
         self.m.missing = []             # what the edition lacks (audio, subtitle text, translations): the build lists it
         self.n = 0
@@ -1229,15 +1258,22 @@ class Compiler:
             m.scripts += self.devices[target].attack(sorted(set(w['names'])))
 
     def via(self, spec, names, side, key, levels=ALL):
-        """先到 (a wave's or 出动's): there first, then the 打 order for them all once one of them is inside it (one
-        script a unit: it may fall). The scripts wait on a flag the send-off raises (the action returned) and the
-        first one in lowers (review 1125 V: troops placed inside it attacked before they were sent)."""
+        """One member reaching each waypoint sends the whole group on to the next leg, then to 打."""
+        stops = spec['先到']
+        if isinstance(stops, str):
+            stops = [stops]
         flag = f'CNV_{self.tag}_Via_{key}'.replace(' ', '_')
-        then = self.orders({**spec, '先到': None}, names, {'names': []}, side) + [('SET_FLAG', flag, 0)]
-        self.m.scripts += [Script(f'CNV {self.tag} - Via {key} {n + 1}',
-                                  [('FLAG', flag, 1), ('NAMED_INSIDE_AREA', obj, self.area(spec['先到']))],
-                                  then, levels=levels) for n, obj in enumerate(names)]
-        return [('SET_FLAG', flag, 1)]
+        for leg, (site, next_site) in enumerate(zip(stops, [*stops[1:], None]), 1):
+            area = self.area(site)
+            order = self.orders({**spec, '先到': next_site}, names, {'names': []}, side)
+            gate = f'{flag}_{leg}'
+            then = order + [('SET_FLAG', gate, 0)]
+            if next_site is not None:
+                then += [('SET_FLAG', f'{flag}_{leg + 1}', 1)]
+            self.m.scripts += [Script(f'CNV {self.tag} - Via {key} {leg} {n + 1}',
+                                      [('FLAG', gate, 1), ('NAMED_INSIDE_AREA', obj, area)],
+                                      then, levels=levels) for n, obj in enumerate(names)]
+        return [('SET_FLAG', f'{flag}_1', 1)]
 
     def pace_placed(self, a, groups, names, side):
         """齐步 for placed troops sent off (出动): every faster one is placed as its paced copy from the start (the bench
@@ -1300,7 +1336,8 @@ class Compiler:
         if spec.get('先到'):
             if target in self.devices or spec.get('齐步'):
                 raise PlanError(f'{spec.get("名字") or spec.get("出动")}: 先到 with a device target or 齐步')
-            return order('move', self.mark(spec['先到']))
+            stop = spec['先到']
+            return order('move', self.mark(stop if isinstance(stop, str) else stop[0]))
         if not target or target == '猎杀':
             return order('hunt')
         if target in self.devices:
