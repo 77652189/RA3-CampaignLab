@@ -249,6 +249,17 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1463
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_an_empty_riptide_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "j", until = 15.5}
+bench = "E358 CampRecycleApJ_mcp_1129_110141: State / Wallet / Ally Wallet f45–59 70/0/0, f68 74/0/0, f75–90 35/563/0, f97–225 25/1313/0"
+proves = "The neutral empty Riptide ACV approaches the friendly Soviet Crane on a named enter order and pays its owner 563. The same-owner Hammer adds 750. The module-off Apocalypse stays alive outside its approach area, and the Crane owner's wallet stays empty."
+expect = """
+(any((r['State'], r['Wallet']) == (35, 563) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1313)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

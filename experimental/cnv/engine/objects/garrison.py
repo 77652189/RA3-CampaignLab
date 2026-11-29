@@ -233,11 +233,12 @@ class Garrisons:
         return False                        # one of them dead: not sent (the port answers so: review 11-19 k #4)
 
     def recycle_refund(self, u, g):
-        """Soviet Crane refund for the verified vehicle templates (E308–E348)."""
+        """Soviet Crane refund for the verified vehicle templates."""
         # E333/E334: the explicit Scout inclusion applies to right-click and named entry despite NO_GARRISON.
         # E347/E348 verified named entry and right-click for the Guardian.
+        # E358 verified named entry for the empty Riptide. Right-click and passenger behavior are INFERRED.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
-                               'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1')
+                               'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
             return None
