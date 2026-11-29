@@ -138,7 +138,6 @@ def test_named_building_words_connect_named_roles_to_the_engine():
         ]},
         目标={'街区': {'占点': {
             '角色': ['west', 'east'], '需要': 2,
-            '信息框': {'信息框': 'factory'},
             '亮灯': {'单位': 'IL_RunwayLight01', '在': 'start', '半径': 30},
         }}},
         段=[{'名字': '一', '目标': ['街区']}],
@@ -164,14 +163,12 @@ def test_named_building_words_connect_named_roles_to_the_engine():
         assert on.do[0][:3] == ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', light, 'IL_RunwayLight01')
         assert off.when == [(*held, NOT), ('FLAG', light, 1)] and not off.once
         assert off.do[0] == ('NAMED_DELETE', light)
-    display = by_name[counter + ' display'].do[0]
-    assert display[:2] == ('DISPLAY_COUNTER', counter) and '2' in m.strings[display[2]]
-    for n in range(3):
-        info = by_name[f'{counter} display {n}']
-        assert info.when == [('COUNTER', counter, 2, n)]
-        assert info.do[0][:2] == ('NAMED_SHOW_INFOBOX', factory)
-        assert m.strings[info.do[0][2]] == f'街区 {n} / 2'
+    display, hide = by_name[counter + ' display'], by_name[counter + ' hide']
+    assert display.when == [('FLAG', goal.revealed, 1)] and display.do[0][:2] == ('DISPLAY_COUNTER', counter)
+    assert '2' in m.strings[display.do[0][2]] and hide.do == [('HIDE_COUNTER', counter)]
+    assert not any(a[0] == 'NAMED_SHOW_INFOBOX' for s in m.scripts for a in s.do)
     done = by_name['CNV ZZ - Goal Objective01 done']
+    assert ('SET_FLAG', hide.when[0][1], 1) in done.do
     assert ('COUNTER', counter, 3, 2) in done.when and ('FLAG', goal.revealed, 1) in done.when and done.once
     for on, condition in ((1, held_w), (0, (*held_w, NOT))):
         disable = by_name[f'CNV ZZ - Disable 1 {on}']

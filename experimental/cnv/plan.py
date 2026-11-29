@@ -58,6 +58,7 @@ RELATION_INDEX = {'Enemy': 0, 'Neutral': 1, 'Friend': 2}
 def relates(a, b, relation):
     """PLAYER_RELATES_PLAYER: player a's view of player b."""
     return ('PLAYER_RELATES_PLAYER', a, b, (RELATION_INDEX[relation], 0.0, relation))
+CUT = 0.1                                       # a 镜头 this short is a cut, not held to PAN_SPEED (opening_camera's too)
 CAMERA_MOVE, FOLLOW = 3.0, 4.0                 # a 镜头's move, a 跟随's hold (seconds) when the plan gives none
 FOLLOW_AT = 300.0                               # CAMERA_FOLLOW_NAMED's distance (retail: 300 behind Yuriko, 13 of 17)
 LOOK_MAX = 600.0
@@ -643,12 +644,14 @@ class Compiler:
             return [('UNIT_CHANGE_OBJECT_STATUS', n, 'IMMOBILE', int(on))
                     for n in self.part_names(a['锁住' if on else '放开'])]
         if '出动' in a:                            # placed troops sent off (retail: an ambush set out on time)
-            if not (a.get('打') or a.get('守')):
-                raise PlanError(f'action {a!r}: 出动 <role> with 打 <site / role / 猎杀> or 守 <site>')
+            if not (a.get('打') or a.get('守') or a.get('进')):
+                raise PlanError(f'action {a!r}: 出动 <role> with 打 <site / role / 猎杀>, 守 <site> or 进 <building>')
             if a.get('打') in self.devices:
                 raise PlanError(f'action {a!r}: 出动 can not 打 a device (a wave can)')
             groups = a['出动'] if isinstance(a['出动'], list) else [a['出动']]
             names = [n for g in groups for n in self.part_names(g)]
+            if a.get('进'):                         # walk in and garrison it (retail: troops run into houses on camera)
+                return [('NAMED_GARRISON_SPECIFIC_BUILDING', n, self.m.role(a['进']).name) for n in names]
             side = self.m.cast[self.parts(groups[0])[0]].side
             if a.get('齐步') in (True, '是'):
                 return self.pace_placed(a, groups, names, side)
@@ -714,7 +717,7 @@ class Compiler:
             return []
         self.view = name
         try:
-            return [('MOVE_CAMERA_TO', self.view_point('start'), 0.1, 0.0, 0.0, 0.0)]
+            return [('MOVE_CAMERA_TO', self.view_point('start'), CUT, 0.0, 0.0, 0.0)]
         finally:
             self.view = None
 
@@ -739,8 +742,8 @@ class Compiler:
         PAN_SPEED map units a second (a 2 s pan across 800 units looked like a jerk)."""
         secs = float(a.get('秒', CAMERA_MOVE))
         site = str(a['镜头'])
-        if prev is None or self.parts(site) or self.parts(prev) or site == prev:
-            return secs
+        if prev is None or secs <= CUT or self.parts(site) or self.parts(prev) or site == prev:
+            return secs                     # (retail's openings cut between far shots)
         s0, s1 = self.m.where(prev), self.m.where(site)
         return max(secs, math.hypot(s1.x - s0.x, s1.y - s0.y) / PAN_SPEED)
 
@@ -838,7 +841,8 @@ class Compiler:
                 secs = self.pan_seconds(step, prev)
                 nxt = self.chained(steps[i + 1:])
                 # pans that run into each other are linear at the join: eased only at the first start and last stop
-                at.setdefault(t, []).extend(self.camera(step, secs, 0.0 if joined else EASE, 0.0 if nxt else EASE))
+                ease = 0.0 if secs <= CUT else EASE
+                at.setdefault(t, []).extend(self.camera(step, secs, 0.0 if joined else ease, 0.0 if nxt else ease))
                 site = str(step['镜头'])
                 if not self.parts(site) and site not in looked and step.get('不揭') not in (True, '是'):
                     # the camera sees what the player has not explored (user 2026-11-02: the north camp showed no
@@ -1079,13 +1083,11 @@ class Compiler:
             m.scripts.append(Script(f'{label} count {k}', [held], [('INCREMENT_COUNTER', 1, counter)], once=False))
             if '亮灯' in spec:
                 self.hold_light(f'{label} light {k}', held, spec['亮灯'], k - 1, len(parts))
-        title = goal.title_text
-        m.scripts.append(Script(label + ' display', [],
-            [('DISPLAY_COUNTER', counter, self.text('SCRIPT', f'{title}（目标 {needed}）'))]))
-        if '信息框' in spec:
-            for n in range(len(parts) + 1):
-                box = self.action({**spec['信息框'], '文字': f'{title} {n} / {needed}'})
-                m.scripts.append(Script(f'{label} display {n}', [('COUNTER', counter, 2, n)], box, once=False))
+        # on the HUD only while the goal is up (user 11-29, A1: it showed from the start; an info box over a unit,
+        # sent every frame, flashed on the prototype and is gone)
+        m.scripts.append(Script(label + ' display', [('FLAG', goal.revealed, 1)],
+            [('DISPLAY_COUNTER', counter, self.text('SCRIPT', f'{goal.title_text}（目标 {needed}）'))]))
+        m.scripts.append(Script(label + ' hide', [('FLAG', self.goal_flag(goal, '完成'), 1)], [('HIDE_COUNTER', counter)]))
         return ('COUNTER', counter, 3, needed)
 
     def hold_light(self, name, held, spec, index, total):
@@ -1133,7 +1135,9 @@ class Compiler:
                     acts = self.action({'边界': self.d['边界']}) + acts
                 self.m.scripts.append(Script(f'CNV {self.tag} - Phase 1', [], acts))
                 cut = self.opening_camera()
-                if cut:
+                # a 过场 that opens on a 镜头 places the camera itself (user 11-29, A1: this cut took its first shot)
+                first = next((x for x in spec.get('过场') or [] if isinstance(x, dict) and {'镜头', '停', '跟随'} & set(x)), {})
+                if cut and '镜头' not in first:
                     self.when('Opening camera', f'段 {ph.name} + 0.5', cut)
             else:
                 prev = self.phases[ph.k - 1]

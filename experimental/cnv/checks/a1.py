@@ -133,4 +133,20 @@ def yard(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard}}
+def opening(m):
+    """The opening scene (user 11-29): a frame a second for the camera and the captions, the hand-back, and how many of
+    the two houses behind the forward barracks the conscripts ran into on camera (the house is the first passenger's)."""
+    t = Test(counters=[('OpenBack', '交还'), ('OpenIn', '进楼')])
+    s1 = m.player('s1')
+    t.scripts = [Script('Test - open zero', [], [('SET_COUNTER', 'OpenIn', 0), ('SET_COUNTER', 'OpenBack', 0)],
+                        once=False),
+                 Script('Test - open back', [('FLAG', HAND_BACK, 1)], [('SET_COUNTER', 'OpenBack', 1)], once=False)]
+    t.scripts += [Script(f'Test - open in {h}', [('NAMED_OWNED_BY_PLAYER', s1, m.role(h).name)],
+                         [('INCREMENT_COUNTER', 1, 'OpenIn')], once=False) for h in ('fwd_n_2', 'fwd_n_3')]
+    t.expect = [('交还', 0, 'ever==', 1), ('进楼', 0, 'ever==', 2)]
+    # menu_frames: the scene itself is archived (the watch starts only once the HUD is up)
+    t.bench = [('bench_start', dict(menu_frames=1)), ('bench_watch', dict(seconds=20, every=1, sheet=True, lines=2))]
+    return t
+
+
+CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening}}

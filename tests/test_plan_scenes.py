@@ -180,6 +180,17 @@ def test_a_camera_is_held_inside_the_playable_area_a_screen_from_its_edge():
     assert c.m.waypoints[name][0] >= x0 and c.m.views[name] == (x0, y0, x1, y1)
 
 
+def test_a_cut_is_not_held_to_the_pan_speed_and_placed_troops_can_walk_into_a_house():
+    """User 11-29 (A1): a scene back home from across the map was stretched to a 12 s pan of nothing; a 秒 of 0.1 is
+    a cut (retail's openings cut between far shots). 出动 .. 进 <building>: troops run into a house on camera."""
+    m = small(段=[{'名字': '一', '过场': [{'镜头': 'west field', '秒': 3}, {'镜头': 'north base', '秒': 0.1},
+                                     {'出动': 'camp', '进': 'camp'}, {'停': 1}]}])
+    acts = [a for s in named(m, 'CNV ZZ - Phase 1 scene') for a in s.do]
+    assert next(a for a in acts if a[0] == 'MOVE_CAMERA_TO')[2:] == (0.1, 0.0, 0.0, 0.0)
+    camp = m.cast['camp'].name
+    assert ('NAMED_GARRISON_SPECIFIC_BUILDING', camp, camp) in acts
+
+
 def test_the_first_picture_of_every_level_shows_no_black(monkeypatch):
     """K5 (I23, 2026-11-05): the camera the game starts with looks at the map's `start` site. A2's start was 430 from
     the west edge and past the north one, so the first minute had black at the top and top left (A9, A1, A6 too); the
@@ -191,6 +202,8 @@ def test_the_first_picture_of_every_level_shows_no_black(monkeypatch):
     m = plan.Compiler(plan.load('a9')).compile()        # (A2 moved to a map whose start is inside the view, 11-24)
     cut = next(a for s in m.scripts if s.name == 'CNV A9 - Opening camera' for a in s.do if a[0] == 'MOVE_CAMERA_TO')
     assert cut[1] == 'CNV A9 Cam start 950 880' and cut[1] in m.views and contract.camera_outside_the_view(m) == []
+    # A1's scene opens on a 镜头 of its own: no cut 0.5 s in to take its first shot (user 11-29)
+    assert not [s for s in plan.Compiler(plan.load('a1')).compile().scripts if s.name.endswith('Opening camera')]
     monkeypatch.setattr(plan.Compiler, 'opening_camera', lambda self: [])
     bare = plan.Compiler(plan.load('a9')).compile()
     assert 'first picture shows black' in ''.join(contract.start_camera_inside_the_view(bare))

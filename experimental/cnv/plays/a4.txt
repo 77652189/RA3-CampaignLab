@@ -101,9 +101,9 @@ CNV_A4_Phase_3+215 攻击 名字含 SIM Made 打 north power
 CNV_A4_Phase_3+250 攻击 名字含 -AlliedAnti 打 north command
 CNV_A4_Phase_3+250 攻击 名字含 SIM Made 打 north command
 # 4. 布防: after the cutscene (Phase_4+47) three groups to the three gun pads, one at each mouth, the engineers to the halt
-CNV_A4_Phase_4+50 派 名字含 Give 149 去 gun north
+CNV_A4_Phase_4+50 派 名字含 Give 147 去 gun north
 CNV_A4_Phase_4+50 派 名字含 SIM Made 去 gun plaza 3
-CNV_A4_Phase_4+50 派 名字含 Give 146 去 gun east
+CNV_A4_Phase_4+50 派 名字含 Give 144 去 gun east
 CNV_A4_Phase_4+50 派 名字含 A4 peacekeeper 去 gun east
 CNV_A4_Phase_4+50 派 名字含 A4 javelin 去 gun east
 CNV_A4_Phase_4+50 派 名字含 IceEngineer 去 halt
