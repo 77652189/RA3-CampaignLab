@@ -142,6 +142,41 @@ def yard(m):
     return t
 
 
+def hold(m):
+    """A457's play, scripted: six peacekeepers garrison P1 and the dog walks there at the hand-back, then nobody moves.
+    A second a reading of who holds P1 and what stands around it (A458: live, P1 empties ~30 s after it is taken)."""
+    held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
+    m.scripts = [s for s in m.scripts if not any(a[:2] == ('DISPLAY_COUNTER', held) for a in s.do)]
+    p1, s1 = m.player('p1'), m.player('s1')
+    unit = lambda part: m.role(part).name  # noqa: E731
+    plant, peace = unit('st_p1'), [unit(f'peace {i}') for i in range(1, 7)]
+    near, door = 'A1 Test P1 Reach', 'A1 Test P1'
+    t = Test(counters=[('HoldP1', '占活'), ('HoldHp', 'P1血'), ('HoldFoes', '兵熊'), ('HoldWash', '洗血')])
+    t.waypoints[door] = m.site('st_p1')
+    t.areas[near] = square(*t.waypoints[door], 250)
+    ladder = lambda tpl, n: ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 3, n, tpl, near)  # noqa: E731
+    # 占活: ones = peacekeepers alive, tens = P1 is the player's. 兵熊: conscripts in reach + 100 a bear.
+    t.scripts = [
+        Script('Test - hold P1', [('FLAG', HAND_BACK, 1)], [
+            *[('NAMED_GARRISON_SPECIFIC_BUILDING', man, plant) for man in peace],
+            ('MOVE_NAMED_UNIT_TO', unit('dog'), door), ('MOVE_NAMED_UNIT_TO', unit('spy'), m.mark('spy_start')),
+            ('MOVE_CAMERA_TO', door, 0.5, 0., 1., 1.)]),
+        Script('Test - read', [], [
+            ('SET_COUNTER', 'HoldP1', 0), ('SET_COUNTER', 'HoldFoes', 0),
+            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', plant, 'HoldHp'),
+            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', unit('wash_house'), 'HoldWash')], once=False),
+        Script('Test - P1 held', [('NAMED_OWNED_BY_PLAYER', p1, plant)], [('INCREMENT_COUNTER', 10, 'HoldP1')],
+               once=False),
+        *[Script(f'Test - alive {man}', [('NAMED_NOT_DESTROYED', man)], [('INCREMENT_COUNTER', 1, 'HoldP1')],
+                 once=False) for man in peace],
+        *[Script(f'Test - foes {tpl} {n}', [ladder(tpl, n)], [('INCREMENT_COUNTER', step, 'HoldFoes')], once=False)
+          for tpl, step, top in ((CONSCRIPT, 1, 20), ('SovietScoutInfantry', 100, 4)) for n in range(1, top + 1)],
+    ]
+    t.expect = [('占活', 0, 'ever==', 16)]
+    t.bench = [('bench_watch', dict(seconds=s, every=e, sheet=False, lines=4)) for s, e in ((40, 1), (60, .5), (100, 1))]
+    return t
+
+
 TARGETS = ('gate_test', 'lombard_test')
 GATE_REVEAL = 'p6_gate_reveal'
 MUSTER = (-80 / 3, 0, 80 / 3)
@@ -309,5 +344,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening}, 'a1old': {'play': play, 'open': opening},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'opening': opening, 'hold': hold}, 'a1old': {'play': play, 'open': opening},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}
