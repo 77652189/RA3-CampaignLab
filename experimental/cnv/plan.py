@@ -58,6 +58,7 @@ RELATION_INDEX = {'Enemy': 0, 'Neutral': 1, 'Friend': 2}
 def relates(a, b, relation):
     """PLAYER_RELATES_PLAYER: player a's view of player b."""
     return ('PLAYER_RELATES_PLAYER', a, b, (RELATION_INDEX[relation], 0.0, relation))
+PITCH_MIN = 0.5                                 # a 过场's 俯仰 / 缩放 rides a 镜头 this long or longer (A453: 0 s does nothing)
 CUT = 0.1                                       # a 镜头 this short is a cut, not held to PAN_SPEED (opening_camera's too)
 CAMERA_MOVE, FOLLOW = 3.0, 4.0                 # a 镜头's move, a 跟随's hold (seconds) when the plan gives none
 FOLLOW_AT = 300.0                               # CAMERA_FOLLOW_NAMED's distance (retail: 300 behind Yuriko, 13 of 17)
@@ -719,7 +720,11 @@ class Compiler:
         ps = self.parts(str(a['镜头']))
         if ps:
             return [('MOVE_CAMERA_TO_NAMED', self.m.cast[ps[0]].name, secs, 0.0, ease_in, ease_out)]
-        return [('MOVE_CAMERA_TO', self.view_point(str(a['镜头']), tight), secs, 0.0, ease_in, ease_out)]
+        zoom = min(float(a.get('缩放', 1.0)), 1.0)    # A454 b: ZOOM 0.6 showed ~1/0.6^2 the ground, the sides x zoom
+        at = self.view_point(str(a['镜头']), tight and zoom, a.get('偏移') or (0, 0))
+        if a.get('复位') in (True, '是'):          # the move back that also restores zoom, pitch and turn (A453)
+            return [('RESET_CAMERA', at, secs, ease_in, ease_out)]
+        return [('MOVE_CAMERA_TO', at, secs, 0.0, ease_in, ease_out)]
 
     def border_rect(self, name):
         borders = getattr(self.m.map, 'BORDERS', {})
@@ -759,7 +764,7 @@ class Compiler:
         finally:
             self.view = None
 
-    def view_point(self, site, tight=False):
+    def view_point(self, site, tight=False, off=(0, 0)):
         """The waypoint a camera move aims at: the site, held inside the view rect of the playable area in force (K5).
         A 过场 aims by its phase's border (self.view); any other camera by every border the level uses, since a rule
         can fire in any phase. Published as `CNV <tag> Cam <site> <x> <y>` with its rect in m.views."""
@@ -767,8 +772,9 @@ class Compiler:
             names = [self.view]
         else:
             names = sorted({self.d.get('边界') or 'whole'} | {p.spec['边界'] for p in self.phases if p.spec.get('边界')})
-        rect = self.view_rect(names, model.LETTERBOX_UNDER if tight else None)
+        rect = self.view_rect(names, tuple(h * tight for h in model.LETTERBOX_UNDER) if tight else None)  # x zoom
         x, y = self.m.waypoints[self.m.marks[site]] if site in self.m.marks else self.m.where(site).at()
+        x, y = x + float(off[0]), y + float(off[1])          # a 镜头's 偏移: what it frames beside the site
         x, y = min(max(x, rect[0]), rect[2]), min(max(y, rect[1]), rect[3])
         name = f'CNV {self.tag} Cam {site} {x:.0f} {y:.0f}'      # (an asset id: letters, digits and spaces only)
         self.m.waypoints[name] = (x, y)
@@ -858,6 +864,13 @@ class Compiler:
         talk, said = self.ctx.talk, []               # said: (when, actions) of each line, a script of its own
         looked = []                                # sites a 镜头 lifted the shroud at: shrouded again at the hand-back
         steps, prev, joined = list(ph.spec['过场']), None, False
+        # 镜头 aim inside the whole map (the first border) and the letterboxed picture; the last, the hand-back, inside
+        # the phase's border and play's picture (coordinator 11-29, A454: a scripted move ignores the border and black
+        # is drawn out of it, so the scene switches to the whole map; the last move is back in before the switch back)
+        hold = self.view
+        wide = next(iter(getattr(self.m.map, 'BORDERS', None) or {}), hold)
+        lastcam = max((i for i, s in enumerate(steps) if isinstance(s, dict) and '镜头' in s), default=-1)
+        tilted = False                              # a 俯仰 / 缩放 not yet undone (a 复位 undoes it)
         for i, step in enumerate(steps):
             if isinstance(step, dict) and '停' in step:
                 t += seconds(step['停'])
@@ -880,7 +893,17 @@ class Compiler:
                 nxt = self.chained(steps[i + 1:])
                 # pans that run into each other are linear at the join: eased only at the first start and last stop
                 ease = 0.0 if secs <= CUT else EASE
-                at.setdefault(t, []).extend(self.camera(step, secs, 0.0 if joined else ease, 0.0 if nxt else ease))
+                ein, eout = 0.0 if joined else ease, 0.0 if nxt else ease
+                self.view = hold if i == lastcam else wide
+                acts = self.camera(step, secs, ein, eout, tight=i != lastcam)
+                tilted = tilted and acts[0][0] != 'RESET_CAMERA'
+                for key, act in (('俯仰', 'PITCH_CAMERA'), ('缩放', 'ZOOM_CAMERA')):
+                    if key in step:                 # with the move, over its seconds and eases
+                        if secs < PITCH_MIN:
+                            raise PlanError(f'过场 {step!r}: {key} rides a 镜头 of {PITCH_MIN:g} s or more')
+                        acts.append((act, float(step[key]), secs, ein, eout))
+                        tilted = True
+                at.setdefault(t, []).extend(acts)
                 site = str(step['镜头'])
                 if not self.parts(site) and site not in looked and step.get('不揭') not in (True, '是'):
                     # the camera sees what the player has not explored (user 2026-11-02: the north camp showed no
@@ -908,8 +931,11 @@ class Compiler:
                 t, joined = t + talk.turn, False
                 continue
             at.setdefault(t, []).extend(self.action(step))
+        self.view = hold
         if t <= 0:
             raise PlanError(f'段 {ph.name} 过场: it takes no time -- a 镜头, 跟随 or 停 gives it its length')
+        if tilted:
+            raise PlanError(f'段 {ph.name} 过场: a 俯仰 / 缩放 not undone -- hand back with a 镜头 that has 复位: 是')
         fire, fire_end = self.ceasefire(ph) if ph.spec.get('停火') else ([], [])
         guard, guard_end = [], []
         for part in ph.spec.get('保护') or []:
@@ -919,9 +945,12 @@ class Compiler:
             ([('MAP_REVEAL_ALL_UNDO_PERM', self.m.player('p1'))] if look else []) + \
             [('MAP_UNDO_REVEAL_PERMANENTLY_AT_WAYPOINT', self.look_name(x)) for x in looked] + fire_end + guard_end + \
             [('SET_FLAG', self.scene_flag(ph), 1)]
+        switch = lastcam >= 0 and hold is not None and wide != hold
+        if switch:
+            end.append(('MAP_SWITCH_BORDER', list(self.m.map.BORDERS).index(hold)))
         at.setdefault(t, []).extend(end)
         now = [('SET_FLAG', talk.scening, 1), ('DISABLE_INPUT',), ('CAMERA_LETTERBOX_BEGIN',)] + fire + guard + \
-            at.pop(0.0, [])
+            ([('MAP_SWITCH_BORDER', 0)] if switch else []) + at.pop(0.0, [])
         for k, (when, acts) in enumerate(sorted(at.items())):
             self.when(f'Phase {ph.k + 1} scene {k + 1}', f'段 {ph.name} + {when:g}', acts)
         for k, (when, acts) in enumerate(said):         # a line starts when its time is up and the floor is free

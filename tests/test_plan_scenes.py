@@ -180,6 +180,32 @@ def test_a_camera_is_held_inside_the_playable_area_a_screen_from_its_edge():
     assert c.m.waypoints[name][0] >= x0 and c.m.views[name] == (x0, y0, x1, y1)
 
 
+def test_a_scene_films_the_whole_map_and_hands_back_inside_the_border():
+    """Coordinator 11-29 (A454: a scripted move ignores the border, black beyond it): a 过场 switches to the whole map,
+    its 镜头 aim a letterboxed half picture inside it, the last one (the hand-back) a play picture inside the phase's
+    border, before the switch back. 俯仰 / 缩放 ride a 镜头 and a 复位 undoes them."""
+    import model
+    pan = {'镜头': 'north base', '秒': 4, '俯仰': 0.5, '缩放': 0.8}
+    back = {'镜头': 'west field', '秒': 3, '复位': '是', '偏移': [0, -100]}
+    m = small(边界='west of the canal', 段=[{'名字': '一', '过场': [pan, {'停': 1}, back]}])
+    first = next(s for s in m.scripts if s.name == 'CNV ZZ - Phase 1').do
+    assert first.index(('MAP_SWITCH_BORDER', 0)) == first.index(('CAMERA_LETTERBOX_BEGIN',)) + 1
+    move = next(a for a in first if a[0] == 'MOVE_CAMERA_TO')
+    half = tuple(h * 0.8 for h in model.LETTERBOX_UNDER)        # a zoomed-in picture shows less ground
+    assert m.views[move[1]] == model.view_rect([m.map.BORDERS['whole']], half)
+    assert ('PITCH_CAMERA', 0.5, 4.0, 1.0, 1.0) in first and ('ZOOM_CAMERA', 0.8, 4.0, 1.0, 1.0) in first
+    acts = [a for s in named(m, 'CNV ZZ - Phase 1 scene') for a in s.do]
+    reset = next(a for a in acts if a[0] == 'RESET_CAMERA')
+    rect = model.view_rect([m.map.BORDERS['west of the canal']])
+    assert m.views[reset[1]] == rect and reset[3:] == (1.0, 1.0)
+    assert m.waypoints[reset[1]][1] == min(max(m.where('west field').y - 100, rect[1]), rect[3])
+    end = next(s.do for s in named(m, 'CNV ZZ - Phase 1 scene') if ('CAMERA_LETTERBOX_END',) in s.do)
+    assert ('MAP_SWITCH_BORDER', 1) in end and contract.camera_outside_the_view(m) == []
+    for bad in ([pan, {'镜头': 'west field', '秒': 3}], [{**pan, '秒': 0.1}, back]):
+        with pytest.raises(plan.PlanError):
+            small(段=[{'名字': '一', '过场': bad}])
+
+
 def test_a_cut_is_not_held_to_the_pan_speed_and_placed_troops_can_walk_into_a_house():
     """User 11-29 (A1): a scene back home from across the map was stretched to a 12 s pan of nothing; a 秒 of 0.1 is
     a cut (retail's openings cut between far shots). 出动 .. 进 <building>: troops run into a house on camera."""

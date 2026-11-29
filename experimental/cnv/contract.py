@@ -416,7 +416,7 @@ def camera_outside_the_view(m):
         if s.name.startswith('Test'):
             continue
         for name, *a in s.do:
-            if name != 'MOVE_CAMERA_TO':
+            if name not in ('MOVE_CAMERA_TO', 'RESET_CAMERA'):
                 continue
             rect, at = m.views.get(a[0]), m.waypoints.get(a[0])
             if rect is None or at is None:
