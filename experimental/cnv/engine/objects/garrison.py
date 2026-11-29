@@ -236,7 +236,7 @@ class Garrisons:
         """Soviet Crane refund for the verified vehicle templates."""
         # E333/E334: the explicit Scout inclusion applies to right-click and named entry despite NO_GARRISON.
         # E347/E348 verified named entry and right-click for the Guardian.
-        # E358 verified named entry for the empty Riptide. Right-click and passenger behavior are INFERRED.
+        # E358/E359 verified the empty Riptide's named entry and right-click. E360 verified named entry with one passenger.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle')
                 or g.template != 'SovietCrane'

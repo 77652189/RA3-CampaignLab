@@ -15,7 +15,7 @@ entry and right-click.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
-from parts import Script, Test, square
+from parts import Script, Test, square, status
 
 
 FRIEND = (2, 0.0, 'Friend')
@@ -121,6 +121,36 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     if damaged:
         t.expect += [(health, 0, 'ever==', 50)]
     t.bench = [('bench_watch', dict(seconds=37, every=.5, sheet=False, lines=4))]
+    return t
+
+
+def loaded_riptides(m):
+    """Compare a loaded Riptide at a friendly Crane and at the module-off control.
+
+    State adds 100/200 for the test passenger alive/enclosed, and 400/800
+    for the control passenger. The Riptide's KillPassengersOnDeath predicts
+    1570 before the orders and 1225 after recycling, with wallets 1313/0.
+    """
+    vehicle = 'AlliedAntiInfantryVehicle'
+    control = m.role('tank off')
+    control.template = m.find(control.name).template = vehicle
+    t = check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle,
+              cross_cost=750)
+    for tag, weight in (('apoc', 100), ('off', 400)):
+        tank = m.role(f'tank {tag}').name
+        crew = f'Passenger {tag}'
+        site = 'order gun' if tag == 'apoc' else 'high gun'
+        m.put('AlliedAntiInfantryInfantry', site, 70, 200, name=crew)
+        t.scripts.extend([
+            Script(f'Test - load {tag}', [('COUNTER', 'Frame', 2, 20)],
+                   [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', crew, tank)]),
+            Script(f'Test - passenger alive {tag}', [('NAMED_NOT_DESTROYED', crew)],
+                   [('INCREMENT_COUNTER', weight, 'Alive')], once=False),
+            Script(f'Test - passenger enclosed {tag}', [('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'))],
+                   [('INCREMENT_COUNTER', weight * 2, 'Alive')], once=False),
+        ])
+    t.expect = [('Frame', 0, 'ever==', 225), ('State', 0, 'ever==', 1570),
+                ('Wallet', 0, 'ever>=', 750), ('Ally Wallet', 15, '==', 0)]
     return t
 
 
@@ -247,6 +277,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                    cross_unit='AlliedAntiVehicleVehicleTech1', cross_cost=950),
               'j': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
                                    cross_unit='AlliedAntiInfantryVehicle', cross_cost=750),
+              'k': loaded_riptides,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
