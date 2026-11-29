@@ -28,3 +28,10 @@ bench = "A1Old214Yard, 2026-11-29, 225 街区: 工兵从巷尾步行到门前 ±
 proves = "贿赂后余下的集结队和北墙驻军在场，工兵可从巷尾走到兵营门。"
 expect = "counter('Engineer') == 2"
 mismatch = "222 版模拟器没有通过贿赂触发工兵进场，工兵 0。225 实机工兵 2。"
+
+[[reading]]
+id = "spy_walks_from_base_to_square_corner"
+scene = {build = "a1", check = "yard", until = 90}
+bench = "CampA1Yard, 2026-11-29 (dfc4d94c 的开局 + 原型机归平民): 间谍从基地走到广场东北角，看计数后约第 33 秒到、活着 (步行 2)；模拟器交还后约 25 秒到"
+proves = "A1 开局（广场不预驻军、熊守伦巴底）下，间谍从基地按玩家右键一样走到华盛顿广场东北角，活着到达（步行 2）。"
+expect = "counter('YardWalk') == 2"

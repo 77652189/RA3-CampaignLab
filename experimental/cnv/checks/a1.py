@@ -36,7 +36,7 @@ def play(m):
 def yard(m):
     """Read the live mission's ownership and visibility after real bribe, capture and training commands."""
     held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
-    t = Test(counters=[(held, '电站'), ('YardTaken', '收编'), ('YardEvidence', '进度')])
+    t = Test(counters=[(held, '电站'), ('YardTaken', '收编'), ('YardEvidence', '进度'), ('YardWalk', '步行')])
     m.scripts = [s for s in m.scripts if not any(a[:2] == ('DISPLAY_COUNTER', held) for a in s.do)]
     p1 = m.player('p1')
     unit = lambda part: m.role(part).name  # noqa: E731
@@ -51,19 +51,27 @@ def yard(m):
     # Inside the west lip: the ninth conscript (the north-east corner) is outside the stock 65 radius.
     t.waypoints[mouth] = m.site('forward_mouth', -13, 6)
     t.areas[mouth] = square(*t.waypoints[mouth], 5)
+    corner = 'A1 Test Corner'
+    t.areas[corner] = square(*m.point('spy_start'), 25)
     start = 'Yard Start'
     at = lambda what: ('TIMER_EXPIRED', what)  # noqa: E731
     quiet = lambda who, on=1: ('UNIT_CHANGE_OBJECT_STATUS', who, status('NO_ATTACK'), on)  # noqa: E731
+    # The spy walks from the base to the square's NE corner as a player would send it (A457: it was teleported,
+    # and the opening's garrisons killed it on that stretch in the live game). Walk: 1 sent, 2 there alive, 3 dead.
+    walking = ('COUNTER', 'YardWalk', 2, 1)
     t.scripts = [
         Script('Test - arm yard', hands, [
-            ('SET_MILLISECOND_TIMER', start, 2.0),
+            ('SET_COUNTER', 'YardWalk', 1), ('MOVE_NAMED_UNIT_TO', spy, m.mark('spy_start')),
             ('SET_MILLISECOND_TIMER', 'Yard P6', 29.0),
-            ('UNIT_TELEPORT_TO_WAYPOINT', spy, m.mark('spy_start')),
-            ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', donor, CONSCRIPT, m.team('s1'), donor),
             ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', sentry, CONSCRIPT, m.team('s1'), sentry),
-            *map(quiet, [donor, sentry, *muster]),
+            *map(quiet, [sentry, *muster]),
             ('MOVE_CAMERA_TO', m.mark('forward_rally'), 0.5, 0., 1., 1.),
         ]),
+        Script('Test - spy at the corner', [walking, ('NAMED_INSIDE_AREA', spy, corner)], [
+            ('SET_COUNTER', 'YardWalk', 2), ('SET_MILLISECOND_TIMER', start, 1.0),
+            ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', donor, CONSCRIPT, m.team('s1'), donor), quiet(donor),
+        ]),
+        Script('Test - spy lost on the walk', [walking, ('NAMED_DESTROYED', spy)], [('SET_COUNTER', 'YardWalk', 3)]),
         Script('Test - get disguise', [at(start)], [
             ('NAMED_ATTACK_NAMED', spy, donor),
             ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', unit('peace 1'), unit('st_p1')),
@@ -129,8 +137,8 @@ def yard(m):
         t.scripts.append(Script(f'Test - recruited {man}', [('FLAG', 'Yard Bribed', 1),
                                 ('NAMED_OWNED_BY_PLAYER', p1, man)], [('INCREMENT_COUNTER', 1, 'YardTaken')]))
     t.expect = [('电站', 0, 'ever==', 1), ('电站', 0, 'ever==', 2), ('收编', 0, 'ever>=', 8),
-                ('进度', 0, 'ever==', 312)]
-    t.bench = [('bench_watch', dict(seconds=78, every=0.5, sheet=False, lines=3))]
+                ('进度', 0, 'ever==', 312), ('步行', 0, 'ever==', 2)]
+    t.bench = [('bench_watch', dict(seconds=s, every=0.5, sheet=False, lines=4)) for s in (60, 78)]
     return t
 
 
