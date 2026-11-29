@@ -22,3 +22,20 @@ bench = "E355 CampBalloonA_mcp_1129_070517: the centre target stayed at 100% thr
 proves = "Damage begins after the wave has been above the target; the target's health then settles at 34%."
 expect = "win(12, 15, 'stock target HP') == [100] * 4 and win(17, 24, 'stock target HP') == [34] * 8"
 mismatch = "The replay does not reproduce the damage from the falling balloons. Their spread, flight and arrival effects are a gap; see work/re/e355_bombardarea.md."
+
+[[reading]]
+id = "the_bombardment_control_stays_empty_and_the_stock_areas_clear"
+scene = {build = "engine_bombardarea", check = "b", until = 25}
+bench = "E357 CampBalloonB_mcp_1129_093858: module-off area stayed empty at s3–26. All stock areas were empty at s23.40–26."
+proves = "The module-off control has no aircraft, and no aircraft remain in the sampled stock areas after the wave."
+expect = "win(3, 24, 'off balloons') == [0] * 22 and [win(24, 24, k) for k in ('balloons 25', 'balloons 50', 'stock balloons')] == [[0], [0], [0]]"
+
+[[reading]]
+id = "the_stock_balloon_wave_extends_beyond_the_50_box_before_it_clears"
+scene = {build = "engine_bombardarea", check = "b", until = 25}
+item = "物体模块 Behaviors/BombardAreaUpdate"
+bench = "E357 CampBalloonB_mcp_1129_093858: nested 25/50/100 boxes read 2/6/6 at s11.73–12.67 and 2/5/6 at s13.00–15.27."
+proves = "During the sampled six-aircraft plateau the 50 box lost one count while the 100 box still counted six."
+let = {boxes = "('balloons 25', 'balloons 50', 'stock balloons')"}
+expect = "[win(12, 12, k) for k in boxes] == [[2], [6], [6]] and [win(14, 15, k) for k in boxes] == [[2, 2], [5, 5], [6, 6]]"
+mismatch = "The replay has 0/0/0 in both windows because it does not generate the balloon wave. The bench gives area counts, not individual positions or heights; see work/re/e357_bombardspread.md."

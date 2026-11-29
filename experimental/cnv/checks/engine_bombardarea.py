@@ -33,7 +33,7 @@ def mission():
     return m
 
 
-def check(m):
+def check(m, *, spread=False):
     t = Test()
     x, y = m.site('base gun')
     setup = [('MAP_REVEAL_ALL_PERM', m.player('p1')),
@@ -46,15 +46,27 @@ def check(m):
         t.waypoints[lane] = x + dx, y
         t.areas[lane] = square(x + dx, y, 100)
         spawn.append(('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', 'Balloon beacon ' + lane, template, m.team('p1'), lane))
+        if spread and lane == 'stock':
+            for radius in (25, 50):
+                area = f'within {radius}'
+                t.areas[area] = square(x + dx, y, radius)
+                counted(area, f'balloons {radius}', t, kind=kindof('AIRCRAFT'), area=area, most=7)
         counted(lane, lane + ' balloons', t, kind=kindof('AIRCRAFT'), area=lane, most=7)
-        counted(lane + ' HP', lane + ' target HP', t, health=name)
+        if not spread:
+            counted(lane + ' HP', lane + ' target HP', t, health=name)
     t.scripts[:0] = [Script('Test - balloon setup', [], setup),
                     Script('Test - spawn beacons', [('TIMER_EXPIRED', 'Launch beacons')], spawn)]
-    t.expect = [('stock balloons', 3, 'ever>=', 1, 18), ('off balloons', 3, '==', 0, 23),
-                ('stock target HP', 3, 'ever<=', 99, 23), ('off target HP', 3, '==', 100, 23)]
-    t.bench = [('bench_watch', dict(seconds=23, every=.4, sheet=False, lines=4))]
+    t.expect = [('stock balloons', 3, 'ever>=', 1, 18), ('off balloons', 3, '==', 0, 23)]
+    if not spread:
+        t.expect += [('stock target HP', 3, 'ever<=', 99, 23), ('off target HP', 3, '==', 100, 23)]
+    t.bench = [('bench_watch', dict(seconds=23, every=.25 if spread else .4, sheet=False, lines=4))]
     return t
 
 
+def spread_check(m):
+    """Sample the stock balloon footprint in nested boxes without assuming a drop order."""
+    return check(m, spread=True)
+
+
 MISSION = {'engine_bombardarea': mission}
-CHECKS = {'engine_bombardarea': {'a': check}}
+CHECKS = {'engine_bombardarea': {'a': check, 'b': spread_check}}
