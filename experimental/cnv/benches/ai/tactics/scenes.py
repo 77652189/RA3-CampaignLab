@@ -985,7 +985,8 @@ def aihome_bench():
 
     WAKE_AT = 10.0
     KILL_AT = 35.0
-    WALK_KILL_AT = 12.0    # aihmgw*: the plant at 'outpost 2' is killed while the tanks walk to it
+    WALK_KILL_AT = 12.0    # aihmgw* / aihmgt*: the plant at 'outpost 2' is killed while the tanks walk to it
+    TEAM_IDLE = 8          # aihmgt*: MaxTeamIdleTime, longer than the micro UpdateTime (2 s)
     FOE_DIST = rb.FOE_DIST
     RADIUS = 1200
     NORTH = 1350.0          # base B from base A
@@ -1035,19 +1036,20 @@ def aihome_bench():
         return {'wake at': WAKE_AT, 'initial dual bases': True, 'north': NORTH, **kw}
 
 
-    def home(name, sort, preferred_not, plant='east gate', kill=KILL_AT, udist=None):
-        """The probe: a SimpleAttack team on the named plant, killed at `kill`, walks home by the criteria. udist: the
-        team's micro manager is StandardMicroManager_MEDIUM flattened with MaxUnitIdleTime 1 s and this
-        MaxUnitIdleDistanceChange."""
+    def home(name, sort, preferred_not, plant='east gate', kill=KILL_AT, micro=None):
+        """The probe: a SimpleAttack team on the named plant, killed at `kill`, walks home by the criteria. micro
+        (team idle s, unit idle s, field, value): the team's micro manager is StandardMicroManager_MEDIUM flattened
+        with these MaxTeamIdleTime / MaxUnitIdleTime and the field set to the value."""
         pid = PID + name[-3:]
         m = Mission(name=name, map=resources.measured(niagara),
                     facts=_facts(probe='home', **{'home sort': sort, 'home preferred not': preferred_not,
                                                   'kill plant at': kill, 'plant site': plant}))
         states = [NAMED, tp.state_xml('CNVStateTP', [('CNVHPlant', None)], 1, end='RETURN_HOME_AND_DISBAND')]
-        if udist is not None:
+        if micro is not None:
             from benches.ai.targets.scenes import aitarget_bench
-            ta = aitarget_bench()["shared"]
-            states = [ta._micro_xml(15, 1).replace('Change="30.0"', f'Change="{udist}"'), NAMED,
+            ta, (idle, unit_idle, field, value) = aitarget_bench()["shared"], micro
+            head, rest = ta._micro_xml(idle, unit_idle).split(f' {field}="')
+            states = [f'{head} {field}="{value}{rest[rest.index(chr(34)):]}', NAMED,
                       states[1].replace('StandardMicroManager_MEDIUM', ta.IDLE_ID)]
         crit = [f'    <DefaultTacticHomeBaseCriteria SortOrder="{sort}" PreferredNotBaseTypes="{preferred_not}"/>']
         xml = _wrap(states, pid, '', ['    <StrategicState id="CNVStateTP" State="CNVStateTP"/>', *crit])
@@ -1088,9 +1090,12 @@ def aihome_bench():
                'aihmgcl': lambda: home('CampAIHmGCl', 'PREFER_CLOSEST', 'CAPTURED'),
                'aihmgnw': lambda: home('CampAIHmGNw', 'PREFER_NEWEST', 'CAPTURED'),
                'aihmgno': lambda: home('CampAIHmGNo', 'PREFER_CLOSEST', 'OLDEST_OF_TYPE'),
-               'aihmgw30': lambda: home('CampAIHmGW30', 'PREFER_NEWEST', 'CAPTURED', 'outpost 2', WALK_KILL_AT, 30.0),
-               'aihmgw99': lambda: home('CampAIHmGW99', 'PREFER_NEWEST', 'CAPTURED', 'outpost 2', WALK_KILL_AT,
-                                        99999.0)}
+               **{f'aihmg{k}': (lambda k=k, v=v: home(f'CampAIHmG{k.upper()}', 'PREFER_NEWEST', 'CAPTURED', 'outpost 2',
+                                                      WALK_KILL_AT, v))
+                  for k, v in {'w30': (15, 1, 'MaxUnitIdleDistanceChange', 30.0),
+                               'w99': (15, 1, 'MaxUnitIdleDistanceChange', 99999.0),
+                               't50': (TEAM_IDLE, 600, 'MaxTeamIdleDistanceChange', 50.0),
+                               't99': (TEAM_IDLE, 600, 'MaxTeamIdleDistanceChange', 99999.0)}.items()}}
     return dict(MISSION=MISSION)
 
 

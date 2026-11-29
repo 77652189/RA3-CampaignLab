@@ -1162,7 +1162,8 @@ def engine_aihome():
     NEAR_PLANT = 300.0
     BIG = 2500.0
     FOE_DIST = 1000.0   # benches/ai/tactics/scenes.py#aihome_bench
-    HOME = {'aihomecl': 'B', 'aihmgnw': 'B', 'aihmgno': 'B', 'aihmgw30': 'B', 'aihmgw99': 'B'}      # aihmgcl: neither (bench), asserted on 到电厂
+    HOME = {'aihomecl': 'B', 'aihmgnw': 'B', 'aihmgno': 'B', 'aihmgw30': 'B', 'aihmgw99': 'B',
+            'aihmgt50': 'B', 'aihmgt99': 'B'}      # aihmgcl: neither (bench), asserted on 到电厂
 
 
     def a(m):
@@ -1200,7 +1201,8 @@ def engine_aihome():
 
 
     NAMES = {'aihomecl': 'CampAIHomeCl', 'aihmgcl': 'CampAIHmGCl', 'aihmgnw': 'CampAIHmGNw', 'aihmgno': 'CampAIHmGNo',
-             'aihmgw30': 'CampAIHmGW30', 'aihmgw99': 'CampAIHmGW99'}
+             'aihmgw30': 'CampAIHmGW30', 'aihmgw99': 'CampAIHmGW99', 'aihmgt50': 'CampAIHmGT50',
+             'aihmgt99': 'CampAIHmGT99'}
     CHECKS = {k: {'a': a} for k in NAMES}
     return dict(CHECKS=CHECKS)
 

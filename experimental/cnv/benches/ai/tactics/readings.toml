@@ -612,6 +612,19 @@ expect = "lo <= first('家B', lambda v: v == 4) <= hi"
 
 [[reading]]
 bench_id = "engine_aihome"
+id = "a_walking_team_is_idle_within_the_team_idle_distance"
+scene = {build = "aihmgt50", check = "a", until = 60}
+each = [{build = "aihmgt50", lo = 40, hi = 55}, {build = "aihmgt99", lo = 20, hi = 35}]
+item = "AI 微操/AIMicroManagerData.MaxTeamIdleDistanceChange"
+bench = """\
+2026-11-28, as aihmgw* but MaxTeamIdleTime 8 s and MaxUnitIdleTime 600 s in both, only MaxTeamIdleDistanceChange \
+50 / 99999: 50 -> 家B 4 from s46 (they walk on to the form-up point, then home); 99999 -> 家B 4 from s25 (home at \
+once; simulator s47 / s28)"""
+proves = "simai team idle stamp: it restarts only when the team centre moves more than MaxTeamIdleDistanceChange an update, so with a large one the walking team is idle and turns home when its target dies"
+expect = "lo <= first('家B', lambda v: v == 4) <= hi"
+
+[[reading]]
+bench_id = "engine_aihome"
 id = "reactive_defense_without_criteria_guards_the_newer_base"
 scene = {build = "aihomecl", check = "a", until = 30}
 bench = """\
