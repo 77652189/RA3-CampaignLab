@@ -10,6 +10,7 @@ The choices the readers make, here on the data (no weapon resolved -- that is th
 - counted: per slot, slots by kind (Hardpoint, Turret, HierarchicalTurret, Contained), the first line by Ordering
   (XML order among equals) with no Upgrade and no ObjectStatus, or with ConquerMetricsAlwaysCount (template_weapons:
   the skirmish AI's template rate)."""
+import math
 import re
 
 from engine.kernel import factory, interfaces, module
@@ -62,14 +63,21 @@ class WeaponLine(module.ModuleData):
 class WeaponSlot(module.ModuleData):
     """One WeaponSlot* element: its kind (the tag) and its lines in XML order."""
 
-    def __init__(self, kind='', lines=()):
+    def __init__(self, kind='', lines=(), arc=None):
         self.kind = kind
         self.lines = lines
+        self.arc = arc                  # TurretSettings (NaturalTurretAngle, MaxDeflectionAntiClockwise, ..Clockwise),
+        #                                 radians; None: it turns all round (both deflections 180d, the default)
 
     @classmethod
     def parse(cls, head, inner=''):
         """head: the slot's tag; inner: the slot element's text."""
-        return cls(head, tuple(WeaponLine.parse(h, i) for h, i in templates.blocks(inner, 'Weapon'))).seal()
+        turret = templates.child(inner, 'TurretSettings')
+        deg = lambda name, d: math.radians(templates.num((templates.attr(turret, name) or d).rstrip('d')))
+        arc = (deg('NaturalTurretAngle', '0'), deg('MaxDeflectionAntiClockwise', '180'),
+               deg('MaxDeflectionClockwise', '180'))
+        return cls(head, tuple(WeaponLine.parse(h, i) for h, i in templates.blocks(inner, 'Weapon')),
+                   arc if min(arc[1:]) < math.pi else None).seal()
 
     def pick(self):
         """The PRIMARY_WEAPON line's template, else the first line's (None for a slot with no line)."""
@@ -151,6 +159,25 @@ class WeaponSet(module.Module, interfaces.WeaponSet):
     def lines(self, i):
         """Held weapon `i` and its slot's other lines (others), in the order the slot tries them."""
         return (self.weapons[i],) + (self.others[i] if i < len(self.others) else ())
+
+    def faces(self, i, bearing):
+        """Held weapon `i`'s slot (the next slot in order naming its template) turns to `bearing` within its arc
+        (WeaponSlot.arc), or no slot's arc of a held weapon does (INFERRED: the body turns, unread). A439
+        engine_kingbits: the Mecha King's three katanas (0 / 120 / 240 d, +-5 / 55 / 55) cut one at a time."""
+        slots = self.data.slots if self.data is not None else ()
+        if not any(s.arc for s in slots):
+            return True
+        arcs, j = [], 0
+        for w in self.weapons:
+            while j < len(slots) and all(x.template != w.get('weapon_key') for x in slots[j].lines):
+                j += 1
+            arcs.append(slots[j].arc if j < len(slots) else None)
+            j += 1
+
+        def inside(arc):
+            d = (bearing - arc[0] + math.pi) % (2 * math.pi) - math.pi
+            return -arc[2] <= d <= arc[1]
+        return arcs[i] is None or inside(arcs[i]) or not any(a and inside(a) for a in arcs)
 
     def clip_clock(self, key):
         return (self.clocks or {}).get(key)

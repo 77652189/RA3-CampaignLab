@@ -294,15 +294,15 @@ def _drop(sim, b, power, p):
     ten round the spot after; the bombers themselves never (Sim.counted). CREATE_AT_EDGE_NEAR_SOURCE made them at
     the store, not at the map's edge 700 off (INFERRED: the source's place); each flies to the spot + its offset
     and empties there (garrison.eject). False when the OCL makes no such thing."""
-    own = sim.own
+    own, now = sim.own, sim.t
     module = simunits.ocl_power(b.template, power, own)
     drops = simgarrison.ocl_transports(module['OCL'], own) if module else []
     for template, dx, dy, eject in drops:
-        g = sim.add(free_name(sim, '#created', template), template, b.owner, b.x + dx, b.y + dy, at=sim.t)
+        g = sim.add(free_name(sim, '#created', template), template, b.owner, b.x + dx, b.y + dy, at=now)
         for name, n in simgarrison.initial_payload(template, own):
             for _ in range(n):
                 sim.garrison.put(sim.add(free_name(sim, '#created', name), name, b.owner, g.x, g.y,
-                                         at=sim.t), g, script=True)
+                                         at=now), g, script=True)
         sim.garrison.eject(g, None, (p[0] + dx, p[1] + dy), power=eject)
     if drops:
         sim.note('技能', f'{sim.label(b)} 放 {power}：{len(drops)} 架运输机从它那儿飞去')

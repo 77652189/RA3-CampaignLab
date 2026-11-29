@@ -1,6 +1,8 @@
 """AIUpdate's target rules (command family C1, ADR 0029): whom a shooter takes, no state of their own. The host lends
 its queries as `q` (hostile, in_range, can_hit, side_sees, shot_blocked, reach_of, relation; unshot, ai) and keeps what follows a
 pick: the fire queues, engaged, the WeaponSet's PER_TARGET lock (Sim.aim, first_shot); chases ask takes_by_itself."""
+import math
+
 import numpy as np
 
 from engine.kernel import interfaces
@@ -63,11 +65,13 @@ def picks(a, targets, aimable, tx, ty, q):
     order, pad, g = np.argsort(d, kind='stable'), max(targets[k].radius for k in ks), a.goal
     m = a.find(interfaces.WeaponSet) if getattr(a, 'modules', None) else None
     out, fired = [], []
+    faces = lambda i, t: m is None or m.faces(i, math.atan2(t.y - a.y, t.x - a.x) - a.angle)  # its turret's arc
     for i, w in enumerate(a.weapons):
         lines = m.lines(i) if m is not None else (w,)   # a slot fires the first of its lines that takes the target
         fired.append(w)
         v = next((v for v in lines if isinstance(g, type(a)) and g.alive and g.serial in aimable and q.in_range(a, g, v)
-                  and q.can_hit(v, g) and q.side_sees(a.owner, g) and not q.shot_blocked(a, g, v)), None)
+                  and q.can_hit(v, g) and q.side_sees(a.owner, g) and not q.shot_blocked(a, g, v)
+                  and faces(i, g)), None)
         if v is not None:
             out.append(g)
             fired[-1] = v
@@ -84,7 +88,8 @@ def picks(a, targets, aimable, tx, ty, q):
                 break
             t = targets[idx[j]]
             v = next((v for v in lines if q.in_range(a, t, v, d[j]) and takes_by_itself(a, t, q) and 'NON_AUTOACQUIRABLE'
-                      not in t.status and q.can_hit(v, t) and q.side_sees(a.owner, t) and not q.shot_blocked(a, t, v)), None)
+                      not in t.status and q.can_hit(v, t) and q.side_sees(a.owner, t) and not q.shot_blocked(a, t, v)
+                      and faces(i, t)), None)
             if v is not None:
                 out[-1], fired[-1] = t, v
                 break

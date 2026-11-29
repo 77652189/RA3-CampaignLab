@@ -840,6 +840,10 @@ class WeaponSet(Interface):
         the target (engine.orders.target.picks)."""
         raise NotImplementedError
 
+    def faces(self, i, bearing):
+        """Whether held weapon `i`'s turret may fire along `bearing` (radians off the thing's facing)."""
+        raise NotImplementedError
+
     def clip_clock(self, key):
         raise NotImplementedError
 
