@@ -678,3 +678,12 @@ def test_a_spawned_template_is_linked_by_name_unless_the_static_stream_has_it(mo
     assert c7.spawn_names([bomber, gi, store], own=[store]) == [bomber]
     monkeypatch.setattr(c7, 'SPAWNS', [])
     assert c7.spawn_names([bomber], own=[]) == []
+
+
+def test_a_whole_number_for_a_real_argument_lands_in_the_real_slot():
+    """The game reads a real argument's float slot only: SET_MILLISECOND_TIMER 'x', 2 (an int) was a 0 s timer (A453)."""
+    import struct
+    import mapscript
+    t, i, f = struct.unpack_from('<Iif', mapscript.encode_arg(mapscript.REAL, 2))
+    assert (t, i, f) == (mapscript.REAL, 0, 2.0)
+    assert struct.unpack_from('<Iif', mapscript.encode_arg(0, 2))[1:] == (2, 0.0)

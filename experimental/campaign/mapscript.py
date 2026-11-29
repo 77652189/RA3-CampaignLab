@@ -31,6 +31,7 @@ COORD3D = 16
 # name went out as index 0 -- every Neutral / Friend was Enemy (cnv plan.RELATION_INDEX; bench 11-09 pend_scripts9 rel)
 RELATION = 19
 RELATION_INDEX = {'Enemy': 0, 'Neutral': 1, 'Friend': 2}
+REAL = 1
 
 
 class Node:
@@ -434,6 +435,10 @@ def encode_arg(t, v):
         return struct.pack('<Ifff', t, *v)
     if t == RELATION and isinstance(v, str):
         v = (RELATION_INDEX[v], 0.0, v)
+    # a whole number for a real argument goes in the real slot: the game reads only that one (A453: timers given 2, 4,
+    # 8 s as ints all expired in the first frame)
+    if t == REAL and isinstance(v, int) and not isinstance(v, bool):
+        v = float(v)
     i, f, s = v if isinstance(v, tuple) else (0, 0.0, v) if isinstance(v, str) else (0, float(v), '') if isinstance(v, float) else (int(v), 0.0, '')
     return struct.pack('<Iif', t, i, f) + _pstr(s)
 

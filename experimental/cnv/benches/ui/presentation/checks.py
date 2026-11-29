@@ -79,7 +79,7 @@ def engine_camera():
 
 def engine_cutcam():
     """Engine measurement: what the scene camera actions do on screen -- duration, easing, zoom, turn, pitch, stacking,
-    the border (docs/engine/cutscene-camera.md has the table; A453). On A4's map (maps/sapporo.py), flat avenue at V3.
+    the border (docs/engine/camera.md has the table; A453). On A4's map (maps/sapporo.py), flat avenue at V3.
 
     Each variant is a timeline of steps; '第几步' counts them. The timers start when the bench's minimap click puts the
     camera on G (CAMERA_ENTERED_AREA): from mission time the whole timeline ran before the first frame (A453's first run). Frames every 0.25 s (bench_watch); the camera's motion
