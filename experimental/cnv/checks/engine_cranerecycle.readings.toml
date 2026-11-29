@@ -169,6 +169,16 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_leaves_the_conscript_outside_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "h", until = 15.5}
+bench = "E345 CampRecycleApH_mcp_1128_213618: State / Wallet / Ally Wallet f44–60 70/0/0, f71–83 71/0/0, f92–225 61/750/0"
+proves = "A neutral Conscript stays alive outside the approach area of a friendly Crane after a named enter order. The same-owner Hammer refunds 750. The module-off Apocalypse also stays alive outside its approach area."
+expect = """
+(all(r['State'] % 10 in (0, 1) and r['Ally Wallet'] == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 61, 750))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

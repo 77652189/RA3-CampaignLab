@@ -6,7 +6,8 @@ before the order also returns 750. An Apocalypse returns 1500 at its own
 crane or at a crane whose owner sees it as friendly, including when the tank
 owner sees the crane as neutral or enemy. A hostile crane rejects a neutral
 or hostile Apocalypse. A neutral Terror Drone returns 450 on a named order
-to a friendly crane. Refunds go to the vehicle owner. The module-off control
+to a friendly crane, which rejects a neutral Conscript on the same order.
+Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
 from parts import Script, Test, square
@@ -19,7 +20,7 @@ ENEMY = (0, 0.0, 'Enemy')
 
 def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
           crane_relation=FRIEND, tank_relation=NEUTRAL, click=False, cross_cost=2000,
-          cross_vehicle=None):
+          cross_unit=None):
     t = Test()
     player, frame, alive, approach, wallet = m.player('p1'), 'Frame', 'Alive', 'Approach', 'Wallet'
     t.counters = [(key, key) for key in (frame, alive, approach, wallet)]
@@ -53,9 +54,9 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
         if apocalypse:
             crane = m.role('crane apoc')
             crane.side = m.find(crane.name).side = 's2'
-            if cross_vehicle:
+            if cross_unit:
                 tank = m.role('tank apoc')
-                tank.template = m.find(tank.name).template = cross_vehicle
+                tank.template = m.find(tank.name).template = cross_unit
         elif not click:
             lanes.append(('ally', 4))
     if reverse_hammer:
@@ -100,7 +101,8 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
         t.expect += [('State', 0, 'ever==', 1005), (wallet, 0, 'ever==', 1500),
                      (other_wallet, 0, '==', 0)]
     elif allied and apocalypse:
-        state, refund = (25, 750 + cross_cost * 3 // 4) if crane_relation == FRIEND else (61, 750)
+        accepts_cross_unit = crane_relation == FRIEND and cross_cost is not None
+        state, refund = (25, 750 + cross_cost * 3 // 4) if accepts_cross_unit else (61, 750)
         t.expect += [('State', 15, '==', state), (wallet, 15, '==', refund),
                      (other_wallet, 15, '==', 0)]
     elif allied:
@@ -179,7 +181,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'f': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
                                    crane_relation=ENEMY, tank_relation=ENEMY),
               'g': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
-                                   cross_vehicle='SovietScoutVehicle', cross_cost=600),
+                                   cross_unit='SovietScoutVehicle', cross_cost=600),
+              'h': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
+                                   cross_unit='SovietAntiInfantryInfantry', cross_cost=None),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
