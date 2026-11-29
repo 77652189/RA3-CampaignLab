@@ -32,11 +32,15 @@ class SpecialPower:
             power = host.self_power(by.template, effect['power'], context.weapon.get('weapon_key'))
             if power is None:      # no matching module on caster: engine_spn order
                 continue
-            if not power or context.weapon.get('projectile') or context.n != 1 or (
+            shell = context.weapon.get('projectile') and not context.weapon.get('self_shell')   # the drone: A441
+            if not power or shell or context.n != 1 or (
                     power['reach'] and math.hypot(t.x - by.x, t.y - by.y) > power['reach']):
                 context.gap('SpecialPowerNugget', '仅直接单发、零冷却自身修正已对拍；其他技能处理器/弹体/范围待核')
                 continue
             if power.get('noop'):
+                continue
+            if power.get('idle'):       # A441 engine_burst a: the drone drops its attack where it landed
+                by.aiupdate.command('idle')
                 continue
             if power.get('curve'):      # A375: the OCL's bombing run
                 host.call_run(by, effect['power'], t, power['curve'], power['window'])

@@ -278,7 +278,7 @@ def table():
 
 
 # ---- combat: health, armour, weapons (sim.py's fight model; docs/engine: none of it settled on the bench yet)
-COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v56.json')    # v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
+COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v57.json')    # v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
                                                                     # (Flags ATTACK_NEEDS_LINE_OF_SIGHT)
 ARMOR = os.path.join(SAGEXML, 'GlobalData', 'Armor.xml')
 ARMOR_DEFAULT = 100.0           # a damage type an armour does not name: taken in full (a guess)
@@ -742,6 +742,7 @@ def _weapons(texts, base_table=None):
                 got['weapon_speed'] = _num(_attr(head, 'WeaponSpeed'))
             if _attr(head, 'ProjectileSelf') is not None:     # a melee one flies its shooter (the dog's pounce)
                 got['pounce'] = _attr(head, 'ProjectileSelf') == 'true' and _attr(head, 'MeleeWeapon') == 'true'
+                got['self_shell'] = _attr(head, 'ProjectileSelf') == 'true' and not got['pounce']
             got['weapon_key'] = wid
             if _attr(head, 'CanFireWhileMoving') is not None:     # schema default false (Sim.aim)
                 got['fire_moving'] = _attr(head, 'CanFireWhileMoving') == 'true'
@@ -858,6 +859,7 @@ def _resolve(w, weapons):
                 weapon_key=w.get('weapon_key'), **({'taper': w['taper']} if w.get('taper') else {}),
                 **({'at_self': True} if w.get('at_self') else {}),
                 **({'still': True} if not w.get('fire_moving') else {}),     # not on its way (Sim.aim)
+                **({'self_shell': True} if w.get('self_shell') else {}),     # the burst drone's leap (A441)
                 **({'pounce': dict(speed=w['weapon_speed'], dmg=weapons[w['warhead']]['damage'],
                                    type=weapons[w['warhead']]['type'], weapon_key=w['warhead'],
                                    landed=[m['modifier'] for m in special_weapon(w['warhead'])['modifiers']])}
@@ -2484,6 +2486,12 @@ def nugget_self_power(template, power, own=None):
                                  {'id', 'SpecialPowerTemplate', 'UpdateModuleStartsAttack'})
                         and not _chain(template, own, companion)):
                     return dict(noop=True, reach=rules['reach'])
+                # A441 engine_burst a: the burst drone's dummy (IdleWhenStartingPower alone) idles its caster
+                if (tag == 'SpecialPower' and not inner.strip() and rules and not rules['reload']
+                        and not rules['flags'] and _attr(h, 'IdleWhenStartingPower') == 'true'
+                        and set(re.findall(r'(\w+)\s*=', h)) == {'id', 'SpecialPowerTemplate', 'IdleWhenStartingPower'}
+                        and not _chain(template, own, companion)):
+                    return dict(idle=True, reach=rules['reach'])
                 if (tag != 'SpecialPower' or inner.strip() or not rules or rules['reload'] or rules['flags']
                         or set(re.findall(r'(\w+)\s*=', h)) - {'id', 'SpecialPowerTemplate', 'AttributeModifier', 'AttributeModifierAffectsSelf'}
                         or _attr(h, 'AttributeModifierAffectsSelf', 'false') != 'true'

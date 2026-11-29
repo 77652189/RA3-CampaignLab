@@ -131,11 +131,11 @@ def test_special_power_nugget_closure_conserves_retail_consumers():
     assert len(names) == len(set(names)) == 6
     assert sum(r['uses'] for r in rows) == retailmodules.weapon_census()['SpecialPowerNugget']['weapons']
     done = [r for r in rows if r['state'] == inventory.BENCHED]
-    assert sorted(r['name'] for r in done) == ['SpecialPowerNugget:变装消费者', 'SpecialPowerNugget:涂靶升级门槛',
-                                               'SpecialPowerNugget:轰炸消费者']
+    assert sorted(r['name'] for r in done) == sorted(['SpecialPowerNugget:变装消费者', 'SpecialPowerNugget:涂靶升级门槛',
+                                                      'SpecialPowerNugget:轰炸消费者', 'SpecialPowerNugget:附着dummy消费者'])
     done = [r for r in done if r['name'] == 'SpecialPowerNugget:涂靶升级门槛']
     assert done[0]['weapon_ids'] == ['AlliedAntiVehicleVehicleTech1TargetPainter']
-    assert sorted(r['uses'] for r in rows if r['state'] != inventory.BENCHED) == [1, 1]
+    assert sorted(r['uses'] for r in rows if r['state'] != inventory.BENCHED) == [1]
     forms = [n for n in retailmodules.effective_weapon_forms(done[0]['weapon_ids'][0])
              if retailmodules._tag(n) == 'SpecialPowerNugget']
     assert inventory.nugget_form_slice('SpecialPowerNugget', forms) == ':涂靶升级门槛'

@@ -684,6 +684,95 @@ def engine_attachmine():
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
+def engine_burst():
+    """Native burst drone (JapanScoutInfantry) ordered onto a Hammer: base retail, high AttachNugget deleted, order the
+    dummy SpecialPowerNugget deleted, removed both deleted (only the warhead copy differs). The drone NAMED_ATTACK_NAMEDs
+    its parent 60 north at 6 s; once it is inside the 25 square around the parent's start it gets NO_ATTACK (no second
+    leap by auto-acquire); at 12 s the parent drives 400 north. Packed: 10000 parent at goal by 17 s (not slowed) +
+    1000 drone alive + 100 drone at the landing square at 26 s + 10 drone at the goal at 26 s + 2 ever parent
+    VEHICLE_ATTACHED + 1 ever drone ATTACHED. PREDICT 1013 / 11100 / 1013 / 11010: the attached drone rides a 50 %
+    slowed parent (AttributeModifierAuraUpdate AffectAttacheeOnly); without the nugget the dummy power idles the drone
+    where it landed; without the power too it stays in its attack and follows (the module comment's case).
+    MEASURED CampBurstA_mcp_1128_181622 PASS: 3 / 0 / 3 / 0 from s7.0 (attached 0.5-1 s after the order),
+    3 / 10000 / 3 / 10000 from s17.33, 1013 / 11100 / 1013 / 11010 from s26.4 (work/logs/a441_burst_a.log)."""
+    import re
+    from pathlib import Path
+
+    from benches.weapon.firing.checks import engine_missile
+    missile = engine_missile()["shared"]
+    from maps import probe_range
+    from model import square, status
+    from parts import Mission, Script, Test, Unit
+
+    LANES = ('base', 'high', 'order', 'removed')
+    GUN, HEAD = 'JapanScoutInfantryAttachWeapon', 'JapanScoutInfantryAttachWeaponWarhead'
+
+    def mission():
+        root = Path(missile.SAGE)
+        native = (root/'Japan/Units/JapanScoutInfantry.xml').read_text(encoding='utf-8')
+        weapons = (root/'GlobalData/Weapon.xml').read_text(encoding='utf-8')
+        block = {w: re.search(r'<WeaponTemplate\s+id="'+w+r'".*?</WeaponTemplate>', weapons, re.S).group()
+                 for w in (GUN, HEAD)}
+        m = Mission(name='CampBurst', map=probe_range, units=[], facts={})
+        m.ext = True
+        for lane in LANES:
+            uid, gid, hid = ('CNV_Burst'+part+lane.title() for part in ('', 'Gun', 'Head'))
+            xml = native.replace('id="JapanScoutInfantry"', f'id="{uid}"', 1).replace(f'="{GUN}"', f'="{gid}"')
+            gun = block[GUN].replace(f'id="{GUN}"', f'id="{gid}"', 1).replace(f'="{HEAD}"', f'="{hid}"')
+            head = block[HEAD].replace(f'id="{HEAD}"', f'id="{hid}"', 1)
+            for gone, pattern in (('high', r'<AttachNugget\b.*?/>'), ('order', r'<SpecialPowerNugget\b.*?/>')):
+                if lane in (gone, 'removed'):
+                    head, n = re.subn(pattern, '', head, flags=re.S)
+                    assert n == 1
+            xml = xml.replace('</AssetDeclaration>', gun+head+'</AssetDeclaration>')
+            parent = missile.target('CNV_BurstParent'+lane.title(), health=100000)
+            m.units.extend((Unit(uid, xml, link=['WeaponTemplate:'+gid, 'WeaponTemplate:'+hid]), parent))
+            m.put(uid, lane+' gun', side='p1', angle=1.5708, name='Burst '+lane+' child')
+            m.put(parent.id, lane+' gun', 0, 60, side='s1', angle=1.5708, name='Burst '+lane+' parent')
+            for mark, dy in (('land', 60), ('goal', 460)):
+                m.waypoint(lane+' '+mark, 'Burst '+mark+' '+lane, lane+' gun', 0, dy)
+        return m
+
+    def check(m):
+        t = Test()
+        start = [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
+        for phase, at in (('Fire', 6.), ('Move', 12.), ('Slow', 17.), ('Late', 26.)):
+            start.append(('SET_MILLISECOND_TIMER', 'Burst '+phase, at))
+        fire, move = [], []
+        for lane in LANES:
+            child, parent = ['Burst '+lane+' '+role for role in ('child', 'parent')]
+            c = 'CNV_Burst_'+lane
+            t.counters.append((c, lane+' burst packed'))
+            land, goal = 'Burst land area '+lane, 'Burst goal area '+lane
+            t.areas[land], t.areas[goal] = square(*m.point(lane+' land'), 25), square(*m.point(lane+' goal'), 60)
+            start.extend(('UNIT_CHANGE_OBJECT_STATUS', who, 'NO_ATTACK', 1) for who in (child, parent))
+            fire.extend((('UNIT_CHANGE_OBJECT_STATUS', child, 'NO_ATTACK', 0), ('NAMED_ATTACK_NAMED', child, parent)))
+            move.append(('MOVE_NAMED_UNIT_TO', parent, m.mark(lane+' goal')))
+            t.scripts.append(Script('Test - landed '+lane, [('TIMER_EXPIRED', 'Burst Fire'),
+                                                            ('NAMED_INSIDE_AREA', child, land)],
+                                    [('UNIT_CHANGE_OBJECT_STATUS', child, 'NO_ATTACK', 1)]))
+            for weight, who, bit in ((1, child, 'ATTACHED'), (2, parent, 'VEHICLE_ATTACHED')):
+                t.scripts.append(Script('Test - ever '+lane+bit, [('NAMED_NOT_DESTROYED', who),
+                                        ('UNIT_HAS_OBJECT_STATUS', who, status(bit))], [('INCREMENT_COUNTER', weight, c)]))
+            for phase, weight, cond in (('Slow', 10000, ('NAMED_INSIDE_AREA', parent, goal)),
+                                        ('Late', 1000, ('NAMED_NOT_DESTROYED', child)),
+                                        ('Late', 100, ('NAMED_INSIDE_AREA', child, land)),
+                                        ('Late', 10, ('NAMED_INSIDE_AREA', child, goal))):
+                t.scripts.append(Script(f'Test - {phase} {lane}{weight}', [('TIMER_EXPIRED', 'Burst '+phase),
+                                        ('FLAG', 'Burst sampled '+phase, 0), cond], [('INCREMENT_COUNTER', weight, c)]))
+        for phase in ('Slow', 'Late'):
+            t.scripts.append(Script('Test - close '+phase, [('TIMER_EXPIRED', 'Burst '+phase)],
+                                    [('SET_FLAG', 'Burst sampled '+phase, 1)]))
+        t.scripts.insert(0, Script('Test - start', [], start))
+        t.scripts.extend((Script('Test - fire', [('TIMER_EXPIRED', 'Burst Fire')], fire),
+                          Script('Test - move', [('TIMER_EXPIRED', 'Burst Move')], move)))
+        t.expect = [(label, 27, '==', v, 28) for (_, label), v in zip(t.counters, (1013, 11100, 1013, 11010))]
+        t.bench = [('bench_watch', dict(seconds=28., every=.5, sheet=False, lines=4))]
+        return t
+
+    return dict(MISSION={'engine_burst': mission}, CHECKS={'engine_burst': {'a': check}})
+
+
 def engine_attachterror():
     """Native Terror Drone AttachNugget: retained/deleted nugget x live/killed parent.
 
@@ -1287,6 +1376,6 @@ def engine_liftretail():
 
 
 BENCHES = (
-    engine_attach, engine_attachc4, engine_attachmine, engine_attachterror,
+    engine_attach, engine_attachc4, engine_attachmine, engine_attachterror, engine_burst,
     engine_cryo, engine_lift, engine_lift_probe, engine_liftretail,
 )

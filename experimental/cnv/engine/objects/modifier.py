@@ -187,6 +187,9 @@ def aura_tick(world):
                 continue
             until = now + (m['frames'] or a['refresh'])
             inside = [p for c in e.find(interfaces.Contain) for p in c.passengers()] if a.get('contained') else None
+            if a.get('attachee'):   # AffectAttacheeOnly (A441 engine_burst a: the drone's parent at half speed): the
+                inside = [t for t in live if 'ATTACHED' in e.status and 'ATTACHED' not in t.status  # one it rides,
+                          and t is not e and (t.x, t.y) == (e.x, e.y)]     # where the link puts it each tick
             for t in live if inside is None else inside:      # AffectContainedOnly: its passengers, at any seat
                 if t is e and not a['self']:
                     continue

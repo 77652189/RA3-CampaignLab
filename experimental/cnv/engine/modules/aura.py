@@ -35,7 +35,8 @@ class AuraData(module.ModuleData):
                     'active': (templates.attr(head, 'InitiallyActive', 'true') or 'true').lower() != 'false',
                     'needs': set((templates.attr(head, 'RequiredObjectStatusFlags') or '').split()),
                     'self': (templates.attr(head, 'AllowSelf', 'false') or '').lower() == 'true',
-                    'contained': (templates.attr(head, 'AffectContainedOnly', 'false') or '').lower() == 'true'})
+                    'contained': (templates.attr(head, 'AffectContainedOnly', 'false') or '').lower() == 'true',
+                    'attachee': (templates.attr(head, 'AffectAttacheeOnly', 'false') or '').lower() == 'true'})
 
 
 @factory.module('AttributeModifierAuraUpdate')

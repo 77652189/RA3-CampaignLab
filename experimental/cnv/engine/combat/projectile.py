@@ -60,12 +60,17 @@ class Projectile:
     lands as a direct hit."""
 
     def payload(self, weapon):
-        return weapon.get('projectile') or weapon.get('pounce') or None
+        return (weapon.get('projectile') or weapon.get('pounce')
+                or (weapon.get('self_shell') and not weapon.get('dps')) or None)
 
     def apply(self, context, projectile):
         now = context.world.frame_now()
         if isinstance(projectile, dict):
             return pounce(context, projectile, now)
+        if projectile is True:      # a harmless self shell, the burst drone (A441 engine_burst a): it lands on the
+            t, by = context.target, context.by      # victim, its warhead a direct hit; the flight (attached 0.5-1 s
+            by.x, by.y, by.path, by.dest = t.x, t.y, [], None   # after the order on the bench) INFERRED as none
+            return False
         speed = context.speed(projectile)
         w = context.weapon
         if speed == NO_FLIGHT:

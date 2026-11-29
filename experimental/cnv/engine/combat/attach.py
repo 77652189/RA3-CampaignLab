@@ -74,7 +74,8 @@ class Attach:
             if set(effect['forbidden']) & t.status or not takes(effect, t, lambda t: standing(context.world, by.owner, t)):
                 continue
             rule = by.attachment_rules.get(effect['module'])
-            if not rule or context.weapon.get('projectile') or context.n != 1 or effect.get('radius', 0) > 1:
+            shell = context.weapon.get('projectile') and not context.weapon.get('self_shell')   # the drone: A441
+            if not rule or shell or context.n != 1 or effect.get('radius', 0) > 1:
                 context.gap('AttachNugget', '仅匹配已发布模块的直接单发附着已对拍；复杂模块/弹体未建模')
                 continue
             if not {'VEHICLE', 'STRUCTURE'} & t.kinds or t.surface != 'ground':

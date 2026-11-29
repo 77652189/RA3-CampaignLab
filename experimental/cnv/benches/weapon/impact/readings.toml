@@ -153,3 +153,20 @@ bench = "CampMineGateB_mcp_1116_150137: s9-s19 = 111 / 110 / 7111 / 7110 (work/r
 proves = "the parent holds AIRBORNE_TARGET, VEHICLE_ATTACHED and SPECIAL_ARMOR_ACTIVE (each latched before the mine is born) and the retained mine still attaches"
 item = "武器效果 AttachNugget:磁力炸弹"
 expect = "vals(rows)[-1] == [111, 110, 7111, 7110]"
+
+[[reading]]
+bench_id = "engine_burst"
+id = "burst_drone_rides_its_parent_and_the_dummy_power_idles_it_where_it_lands"
+scene = {build = "engine_burst", check = "a", until = 27, shot_clock = true}
+bench = "CampBurstA_mcp_1128_181622: s26.4-s30.8 = 1013 / 11100 / 1013 / 11010 (work/logs/a441_burst_a.log)"
+proves = "the retail burst drone ordered onto a Hammer leaps on it: its warhead's AttachNugget links it (drone ATTACHED, parent VEHICLE_ATTACHED, the drone rides the parent's 400 drive); the nugget deleted, the dummy SpecialPowerNugget idles it where it landed; both deleted, it stays on its attack and follows"
+item = ["武器效果 AttachNugget:爆破无人机", "武器效果 SpecialPowerNugget:附着dummy消费者"]
+expect = "vals(rows)[-1] == [1013, 11100, 1013, 11010]"
+
+[[reading]]
+bench_id = "engine_burst"
+id = "burst_drone_parent_drives_at_half_speed"
+scene = {build = "engine_burst", check = "a", until = 25, shot_clock = true}
+bench = "CampBurstA_mcp_1128_181622: s7.0-s16.67 = 3 / 0 / 3 / 0, s17.33-s25.73 = 3 / 10000 / 3 / 10000"
+proves = "the drone's AttributeModifierAuraUpdate AffectAttacheeOnly puts its 50 % SPEED on the parent it rides: the carrying Hammers are short of the goal 5 s after the drive, the free ones there"
+expect = "vals(rows)[-1] == [3, 10000, 3, 10000]"

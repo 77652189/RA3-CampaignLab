@@ -61,6 +61,14 @@ C4_KIDS = [('ObjectFilter', dict(Rule='ANY', Include='STRUCTURE VEHICLE', Status
 # (combat/attach.around) picks the parent, this filter too; nothing on the parent, ATTACHED on the mine
 MINE = dict(Range='10', Flags=frozenset('STICK_TO_PARENT USE_GEOMETRY TELEPORT'.split()))
 MINE_KIDS = [('ObjectFilter', dict(Rule='ANY', Include='VEHICLE STRUCTURE', Exclude='AIRCRAFT'), 0)]
+# the retail burst drone's block (JapanScoutInfantry; engine_burst a, A441): ATTACHED and NON_AUTOACQUIRABLE on the
+# drone, VEHICLE_ATTACHED on the parent; leech, move-order detach and the detach FX are not modelled (gap)
+DRONE = dict(AttachedObjectStatus='NON_AUTOACQUIRABLE NO_COLLISIONS', ParentStatus='VEHICLE_ATTACHED',
+             CloseEnoughRange='5.0', DetachFXList='FX_JAP_BurstDrone_Detach', Flags=frozenset(
+                 'ONE_ATTACH_PER_PARENT TELEPORT TELEPORT_AND_ALIGN_WITH_PARENT STICK_TO_PARENT '
+                 'LEECH_DAMAGE_FROM_PARENT MOVE_ORDER_FORCES_DETACH USE_GEOMETRY'.split()))
+DRONE_KIDS = [('ObjectFilter', dict(Rule='ANY', Include='VEHICLE HUGE_VEHICLE',
+                                    Relationship='ENEMIES ALLIES NEUTRAL'), 0)]
 PARENT_KINDS = frozenset({'VEHICLE', 'AIRCRAFT', 'HUGE_VEHICLE'})
 FPS = 15
 SPEED = 150.0       # BaseRepairDrone's LocomotorSet Speed: REPAIR's only retail user (another drone's: INFERRED)
@@ -120,6 +128,10 @@ class AttachData(module.ModuleData):
             return cls(templates.attr(head, 'id'), dict(flags=set(MINE['Flags']), range=templates.num(MINE['Range']),
                                                         include={'VEHICLE', 'STRUCTURE'}, exclude={'AIRCRAFT'},
                                                         child={'ATTACHED'}, parent=set()))
+        if _native(head, inner, DRONE, DRONE_KIDS):     # NO_COLLISIONS never given (engine_attach_nocoll n)
+            return cls(templates.attr(head, 'id'), dict(flags=set(DRONE['Flags']), range=None,
+                                                        child={'ATTACHED', 'NON_AUTOACQUIRABLE'},
+                                                        parent={'VEHICLE_ATTACHED'}))
         flags = set(templates.attr(head, 'Flags', 'STICK_TO_PARENT TELEPORT USE_GEOMETRY').split())
         if (inner.strip() or not FLAGS <= flags or flags - FLAGS - MORE_FLAGS
                 or set(re.findall(r'(\w+)\s*=', head)) - ATTRS):
