@@ -69,7 +69,7 @@ def compile_map(m):
               if isinstance(e, bytes) and e.startswith(b'GameObject:')}
     lint.run(EXTRA_TEMPLATES, EXTRA_ALL, placed=placed_templates(m) | linked,
              overrides=[n for n in OVERRIDE if ':' not in n])
-    text, unknown = mapxml.map_xml(m, GAME_MAP_ID, EXTRA_TEMPLATES, atlas=OWN_ATLAS, also=EXTRA_ALL,
+    text, unknown = mapxml.map_xml(m, GAME_MAP_ID, EXTRA_TEMPLATES, atlas=OWN_ATLAS, also=EXTRA_ALL, refs=c2.EXTRA_STATIC,
                                    made=SPAWNS)
     print('map.xml:', text.count('type="instance"'), 'object files; no definition (roads, waypoints):', unknown)
     rel = os.path.join('data', 'maps', 'official', c2.NEW_STEM)

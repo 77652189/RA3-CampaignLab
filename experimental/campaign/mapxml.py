@@ -345,7 +345,7 @@ def atlas_xml(m, gid):
             + '\n'.join(rows) + '\n\t</TerrainTextureAtlas>\n')
 
 
-def map_xml(m, gid, extra=None, atlas=False, also=(), made=()):
+def map_xml(m, gid, extra=None, atlas=False, also=(), made=(), refs=()):
     """(map.xml text, [templates without a SageXML definition]): Includes of the object XMLs the map places that
     the static streams lack (reference includes resolve everything else against the retail streams) + GameMap.
     `extra`: our own templates, {id: {'file': 'DATA:<path under the SDK's Mods folder>', 'EditorSorting': ...}}.
@@ -355,7 +355,9 @@ def map_xml(m, gid, extra=None, atlas=False, also=(), made=()):
     does not place: a retail one the static stream lacks gets its SageXML file included type="all", as retail's
     AlliedMapSpecific.xml does -- a type="instance" chain from a placed object brings in the OCL but not the
     GameObject it names (bench 2026-11-16, D180: CAMP_PowerStore_AlliedBomberDrop's OCL found no
-    CAMP_AlliedBomberAircraft_Infantry_1 and made nothing). Our own templates are `also`'s business."""
+    CAMP_AlliedBomberAircraft_Infantry_1 and made nothing). Our own templates are `also`'s business.
+    `refs`: the mod stream's own XMLs (sound packs), included type="reference" like the retail streams: a unit whose
+    voice names a pack's AudioEvent is otherwise compiled against an unknown asset and stays mute (A449, hum)."""
     index, static = dict(sage_index()), stream_names()
     ours = {k.lower() for k in (extra or {})}
     index.update({k.lower(): v for k, v in (extra or {}).items()})
@@ -370,6 +372,7 @@ def map_xml(m, gid, extra=None, atlas=False, also=(), made=()):
     inc = ['\t\t<Include type="reference" source="DATA:static.xml"/>',
            '\t\t<Include type="reference" source="DATA:global.xml"/>',
            '\t\t<Include type="reference" source="DATA:audio.xml"/>']
+    inc += [f'\t\t<Include type="reference" source="{s}"/>' for s in refs]
     inc += [f'\t\t<Include type="instance" source="{s}"/>' for s in files]
     inc += [f'\t\t<Include type="all" source="{s}"/>' for s in list(also) + run_time]
     text = ('<?xml version="1.0" encoding="UTF-8"?>\n'

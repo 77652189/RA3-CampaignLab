@@ -468,6 +468,7 @@ def build_mod(spec, out):
             c2.NEW_STEM, c2.NEW_DIR = stem, f'data\\maps\\official\\{stem}\\'
             c4.NEW_MAP = c2.NEW_DIR + stem + '.map'
             c7.MAP_MOD = f'{name}Map{slot}'
+            c2.EXTRA_STATIC = [p.include for _, p in spec.packs]       # the map's reference includes (mapxml refs)
             borders, drawn = _map_part(lv, c4, c6, c7, c2.SDK)
             files = c2.map_files()
             maps.append((files, drawn, c4.cache_entry()))

@@ -156,10 +156,12 @@ def _music_dyn_mission(**options):
                        ('SOUND_AMBIENT_PAUSE',)],
                       [('RESUME_BACKGROUND_SOUNDS',), ('SOUND_AMBIENT_RESUME',), ('PATH_MUSIC_FADE_IN_MUSIC', 0.1),
                        ('EVA_SET_ENABLED_DISABLED', 1)])}
+    FIGHT_SOUNDS = ('JAP_Tsunami_CannonFire', 'JAP_ImperialWarrior_WeaponFire_MachineGun', 'ALL_Peacekeeper_WeaponFire',
+                    'JAP_Tsunami_WeaponImpact')
 
     def mission(name='CampMusDyn', spy=False, tracer=False, cue_at=None, hush=None):
         """cue_at: a4's escort cue played then, before the fight (engine line: does a cue suspend the dynamic system?
-        the program says it does, until it is turned on again). hush: a key of HUSHES, or 'ev' (all, the music's event played again on the way back)."""
+        the program says it does, until it is turned on again). hush: a key of HUSHES, or 'ev' (all, the music's event played again on the way back), or 'dis' (ev with FIGHT_SOUNDS off by type)."""
         start, cue = a4.EVENTS['start'][0], a4.EVENTS['escort'][0]
         enemy_at = HUSH_ENEMY_AT if hush else ENEMY_AT
         m = Mission(name=name, map=island, facts={'enemy at': enemy_at, 'help at': HELP_AT},
@@ -169,9 +171,12 @@ def _music_dyn_mission(**options):
             m.scripts += [Script('CNV Music - Cue timer', [], [('SET_MILLISECOND_TIMER', 'CNV Music Cue', cue_at)]),
                           Script('CNV Music - Cue', [('TIMER_EXPIRED', 'CNV Music Cue')], [('PATH_MUSIC_PLAY_EVENT', cue)])]
         if hush is not None:
-            off, on = HUSHES['all' if hush == 'ev' else hush]
-            if hush == 'ev':  # A447: the fade-in alone did not bring the music back; play its event again
+            off, on = HUSHES['all' if hush in ('ev', 'dis') else hush]
+            if hush in ('ev', 'dis'):  # A447: the fade-in alone did not bring the music back; play its event again
                 on = on + [('PATH_MUSIC_PLAY_EVENT', start), ('PATH_MUSIC_ENABLE_SPECIFIC_DYNAMIC_SYSTEM', a4.DYNAMIC_SYSTEM)]
+            if hush == 'dis':  # A449: the fight's own sounds (three FireSounds, the tsunami shell's impact) off by type
+                off = off + [('SOUND_DISABLE_TYPE', s) for s in FIGHT_SOUNDS]
+                on = on + [('SOUND_ENABLE_TYPE', s) for s in FIGHT_SOUNDS]
             m.voice, ran = TonePack(MARKS), [('INCREMENT_COUNTER', 1, 'CNV_Hush_Runs')]
             for k, at in enumerate(HUSH_AT, 1):
                 m.facts.update({f'hush {k}': at, 'hush': HUSH})
@@ -226,6 +231,7 @@ def music_dyn():
         'hushbg': lambda: _music_dyn_mission(name='CampHushBg', tracer=True, hush='bg'),
         'hushall': lambda: _music_dyn_mission(name='CampHushAll', tracer=True, hush='all'),
         'hushev': lambda: _music_dyn_mission(name='CampHushEv', tracer=True, hush='ev'),
+        'hushdis': lambda: _music_dyn_mission(name='CampHushDis', tracer=True, hush='dis'),
     }
 
     def hush_test(m):
@@ -239,7 +245,7 @@ def music_dyn():
         t.expect = [('静音脚本', 0, 'ever==', 4)]
         return t
 
-    return dict(MISSION=MISSION, CHECKS={k: {'a': hush_test} for k in ('hushbg', 'hushall', 'hushev')})
+    return dict(MISSION=MISSION, CHECKS={k: {'a': hush_test} for k in ('hushbg', 'hushall', 'hushev', 'hushdis')})
 
 
 class TonePack:
@@ -296,13 +302,13 @@ def hum():
     TONES = {'CNV_Hum_A': (2000, 0.8, 'CNV_HumVoiceA'), 'CNV_Hum_B': (3000, 0.8, 'CNV_HumVoiceB')}
     IDENT = 'CNVHumWarrior'
 
-    def unit():
+    def unit(retail):
         xml = (Path(labpaths.SDK3) / 'SageXML/Japan/Units/JapanAntiInfantryInfantry.xml').read_text(encoding='utf-8-sig')
         xml = xml.replace('id="JapanAntiInfantryInfantry"', f'id="{IDENT}"', 1)
         for key, value in re.findall(r'<Define\s+name="([^"]+)"\s+value="([^"]+)"\s*/>', xml):
             xml = xml.replace('$' + key, value)
         xml = re.sub(r'<Defines>.*?</Defines>', '', xml, flags=re.S)
-        for kind in ('voiceSelect', 'voiceMove'):
+        for kind in () if retail else ('voiceSelect', 'voiceMove'):       # retail: his own lines before the gate
             xml, n = re.subn(rf'<AudioEntry Sound="[^"]+" AudioType="{kind}" />',
                              f'<AudioEntry Sound="CNV_HumVoiceA" AudioType="{kind}" />', xml)
             assert n == 1, kind
@@ -315,8 +321,8 @@ def hum():
         assert n == 1
         return Unit(IDENT, xml)
 
-    def mission():
-        m = Mission(name='CampHum', map=probe_range, units=[unit()], facts={'gate': GATE})
+    def mission(name='CampHum', retail=False):
+        m = Mission(name=name, map=probe_range, units=[unit(retail)], facts={'gate': GATE})
         m.voice = TonePack(TONES)
         for j in range(N):
             m.put(IDENT, 'base gun', 30 * (j % 2), 30 * (j // 2), name=f'CNV Hum {j + 1}', role=f'warrior {j + 1}')
@@ -342,7 +348,8 @@ def hum():
         t.expect = [('门槛', 0, 'ever==', 1)]
         return t
 
-    return dict(MISSION={'hum': mission}, CHECKS={'hum': {'a': check}})
+    return dict(MISSION={'hum': mission, 'humret': lambda: mission('CampHumRet', retail=True)},
+                CHECKS={'hum': {'a': check}, 'humret': {'a': check}})
 
 
 def _music_route_mission(**options):
