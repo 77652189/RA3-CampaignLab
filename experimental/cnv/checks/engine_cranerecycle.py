@@ -12,7 +12,7 @@ both named entry and right-click. Right-click also recycles the Guardian
 when its owner sees the friendly Crane as an enemy.
 A neutral empty Allied Riptide ACV returns 563 at a friendly Crane on named
 entry and right-click.
-A neutral Soviet Sickle returns 675 at a friendly Crane on named entry.
+A neutral Soviet Sickle or V4 returns 675 or 900 at a friendly Crane on named entry.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -169,13 +169,12 @@ def loaded_riptides(m, *, click=False):
     return t
 
 
-def sickles(m):
-    vehicle = 'SovietAntiInfantryVehicle'
+def matched_vehicles(m, vehicle, cost):
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
     crane = m.role('crane off')
     crane.side = m.find(crane.name).side = 's2'
-    return check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle, cross_cost=900)
+    return check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle, cross_cost=cost)
 
 
 def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
@@ -324,7 +323,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'k': loaded_riptides,
                'l': lambda m: loaded_riptides(m, click=True),
               'm': crane_turns_neutral,
-              'n': sickles,
+              'n': lambda m: matched_vehicles(m, 'SovietAntiInfantryVehicle', 900),
+              'o': lambda m: matched_vehicles(m, 'SovietAntiStructureVehicle', 1200),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
