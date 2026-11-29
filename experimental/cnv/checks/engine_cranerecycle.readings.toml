@@ -285,6 +285,20 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_riptide_and_kills_its_passenger"
+scene = {build = "engine_cranerecycleapoc", check = "l", until = 131, script = "34 回收 Tank on 去 Crane on; 72 回收 Tank apoc 去 Crane apoc; 110 回收 Tank off 去 Crane off"}
+bench = "E361 CampRecycleApL_mcp_1129_122735: State / Wallet / Ally Wallet f44–402 1570/0/0, f609–966 1561/750/0, f1172–1966 1225/1313/0. Box/click captures f402/609, f966/1172, f1533/1737. The last pair shows the control Riptide selected and its Crane highlighted."
+proves = "Both Riptides start loaded. The Hammer returns 750; the selected loaded Riptide right-clicks the friendly Crane and returns 563, with its passenger no longer alive or enclosed. The selected module-off control survives the click with its passenger still enclosed. Named replay checks the observed states and both wallets. Exact input and passenger death frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 402 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(609 <= r['Frame'] <= 966 and (r['State'], r['Wallet']) == (1561, 750) for r in rows)
+and any(1172 <= r['Frame'] <= 1533 and (r['State'], r['Wallet']) == (1225, 1313) for r in rows)
+and 1737 <= rows[-1]['Frame'] <= 1966
+and (rows[-1]['State'], rows[-1]['Wallet']) == (1225, 1313)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

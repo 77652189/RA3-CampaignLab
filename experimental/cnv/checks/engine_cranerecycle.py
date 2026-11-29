@@ -30,7 +30,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     player, frame, alive, approach, wallet = m.player('p1'), 'Frame', 'Alive', 'Approach', 'Wallet'
     t.counters = [(key, key) for key in (frame, alive, approach, wallet)]
     orders = []
-    frame_cap = 225 if not click else 1800 if allied else 900
+    frame_cap = 225 if not click else 2400 if apocalypse else 1800 if allied else 900
     t.scripts = [
         Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', player), ('PLAYER_SET_MONEY', player, 0)]),
         Script('Test - frame', [('COUNTER', frame, 0, frame_cap)],
@@ -124,7 +124,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     return t
 
 
-def loaded_riptides(m):
+def loaded_riptides(m, *, click=False):
     """Compare a loaded Riptide at a friendly Crane and at the module-off control.
 
     State adds 100/200 for the test passenger alive/enclosed, and 400/800
@@ -134,13 +134,23 @@ def loaded_riptides(m):
     vehicle = 'AlliedAntiInfantryVehicle'
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
-    t = check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle,
+    if click:
+        tags = ('on', 'apoc', 'off')
+        x, y = parallel_lanes(m, zip(tags, (-320, 0, 320)))
+        control_crane = m.role('crane off')
+        control_crane.side = m.find(control_crane.name).side = 's2'
+    t = check(m, allied=True, one_way=True, apocalypse=True, click=click, cross_unit=vehicle,
               cross_cost=750)
+    if click:
+        t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
+        click_lanes(m, t, x, y, tags)
     for tag, weight in (('apoc', 100), ('off', 400)):
         tank = m.role(f'tank {tag}').name
         crew = f'Passenger {tag}'
         site = 'order gun' if tag == 'apoc' else 'high gun'
-        m.put('AlliedAntiInfantryInfantry', site, 70, 200, name=crew)
+        px, py = m.point(tag)
+        sx, sy = m.site(site)
+        m.put('AlliedAntiInfantryInfantry', site, px - sx + 70, py - sy + 200, name=crew)
         t.scripts.extend([
             Script(f'Test - load {tag}', [('COUNTER', 'Frame', 2, 20)],
                    [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', crew, tank)]),
@@ -151,12 +161,16 @@ def loaded_riptides(m):
         ])
     t.expect = [('Frame', 0, 'ever==', 225), ('State', 0, 'ever==', 1570),
                 ('Wallet', 0, 'ever>=', 750), ('Ally Wallet', 15, '==', 0)]
+    if click:
+        t.expect = [('State', 0, 'ever==', 1570), ('Wallet', 0, 'ever==', 750),
+                    ('Wallet', 0, 'ever==', 1313), ('State', 0, 'ever==', 1225),
+                    ('Ally Wallet', 0, '==', 0)]
     return t
 
 
-def parallel_lanes(m):
+def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
     x, y = m.site('switch gun')
-    for tag, offset in (('on', -160), ('off', 160)):
+    for tag, offset in lanes:
         crane = m.find(m.role(f'crane {tag}').name)
         tank = m.find(m.role(f'tank {tag}').name)
         crane.x = tank.x = x + offset
@@ -219,8 +233,7 @@ def clicked(m, *, allied=False, one_way=False,
         role.template = m.find(role.name).template = cross_vehicle
     t = check(m, allied=allied, one_way=one_way, click=True,
               crane_relation=crane_relation, tank_relation=tank_relation, cross_cost=cross_cost)
-    t.waypoints['Crane view'] = (x, y + 100)
-    t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
+    click_lanes(m, t, x, y, ('on', 'off'))
     if allied:
         # The far tank moved before selection in the first run. Reset it after alliances settle.
         t.waypoints['Ally lane start'] = (x + 160, y + 200)
@@ -228,19 +241,24 @@ def clicked(m, *, allied=False, one_way=False,
                                for tag in ('on', 'off'))
         t.scripts.append(Script('Test - stage ally lane', [('COUNTER', 'Frame', 2, 45)],
                                 [('MOVE_NAMED_UNIT_TO', m.role('tank off').name, 'Ally lane start')]))
+    if not allied:
+        t.expect = [('Alive', 0, 'ever==', 2), ('Wallet', 0, 'ever==', 750)]
+    return t
+
+
+def click_lanes(m, t, x, y, tags):
+    t.waypoints['Crane view'] = (x, y + 100)
+    t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
     watch = dict(every=.5, sheet=False, lines=4)
     t.bench = [('bench_watch', dict(watch, seconds=2)),
                ('bench_view', dict(x=x, y=y + 100, look=True))]
-    for tag in ('on', 'off'):
+    for tag in tags:
         px, py = m.point(tag)
         t.bench.extend([
             ('bench_box', dict(x0=px - 38, y0=py + 162, x1=px + 38, y1=py + 238)),
             ('bench_click', dict(x=px, y=py, right=True)),
             ('bench_watch', dict(watch, seconds=6)),
         ])
-    if not allied:
-        t.expect = [('Alive', 0, 'ever==', 2), ('Wallet', 0, 'ever==', 750)]
-    return t
 
 
 CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked,
@@ -278,6 +296,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'j': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
                                    cross_unit='AlliedAntiInfantryVehicle', cross_cost=750),
               'k': loaded_riptides,
+               'l': lambda m: loaded_riptides(m, click=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
