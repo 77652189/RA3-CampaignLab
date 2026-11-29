@@ -38,6 +38,7 @@
 | 写测试（分几层、放哪、怎么加一条台上读数） | `docs/engine/testing.md`（ADR 0035） |
 | 清单和进度 | `python -I -X utf8 experimental/cnv/inventory.py`；原版 27 关：`experimental/cnv/inventory_retail.py` |
 | 其他各线（shell、units、story、music、render、simui） | `docs/<线>/handoff.md` |
+| 关卡策划（11-29 设：把剧情、地图、任务、配音编排成玩家每一分钟看到/听到/做的；每关节拍分镜，游戏内截图验收） | `docs/level/handoff.md` |
 | EA 已经给过的（说明书、SDK 文档、按地方成套的物件库、地面贴图表） | `docs/research/first-party.md` |
 | 为什么这么定 | `docs/adr/README.md` |
 | 总控 | `work/re/handoff-coord.md` |
