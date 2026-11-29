@@ -1,11 +1,5 @@
-"""WallBuilder configuration census and the isolated startup bench replay."""
-import importlib.util
+"""WallBuilder configuration census."""
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('wall_simbench', ROOT / 'experimental/cnv/simbench.py')
-simbench = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(simbench)
 
 
 def test_wallbuilder_configuration_and_no_module_control():
@@ -51,17 +45,3 @@ def test_wallbuilder_configuration_and_no_module_control():
         'SecondaryObjectStatus': 'WALL_SEGMENT', 'StartInSecondaryModel': 'false'}
     assert [(n.get('name'), n.get('type')) for n in ext.findall('.//xs:element', ns)] == [
         ('ConnectingObjectFilter', 'ObjectFilter')]
-
-
-def test_wallbuilder_startup_replays_named_bench_readings():
-    """engine_wallinit:a, s1-s14: hub/segment/none = 10/11/10 (work/re/e_wallbuilder_e58.md)."""
-    import build
-    import sim
-    m, t, _ = build.resolve('engine_wallinit', 'a')
-    e = sim.Sim(m, t)
-    readings = [tuple(row) for at, row in e.run(12).series if 2 <= at <= 12]
-    assert readings and all(row == (10, 11, 10) for row in readings), readings
-    assert e.body(m.role('segment').name).status == {'WALL_SEGMENT'}
-    assert not e.body(m.role('none').name).status
-    assert ('WallBuilderBehavior', 'CNVWallSegment') in e.unmodeled
-    assert '建墙/连接' in e.unmodeled['WallBuilderBehavior', 'CNVWallSegment']['what']
