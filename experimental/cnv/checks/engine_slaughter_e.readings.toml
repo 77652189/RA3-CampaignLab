@@ -5,44 +5,44 @@
 [[reading]]
 id = "the_carriers_show_no_drone_in_either_count"
 scene = {build = "engine_slaughter_e", check = "a", until = 41}
-bench = "E170 a and b (b counts AIRCRAFT in place of DRONE): both runs 完成帧 600, 宿主存活 11, 攻击期数量 0, 返航后数量 0"
-proves = "a negative baseline only: the counts the map encodes see no drone at f180 or f600 with or without the module -- not evidence that sortie, return or the container's consumption is modelled (inventory TODO stays)"
+bench = "E170 a (DRONE meter; not rerun after the A454 fix: the meter cannot see AlliedAttackDrone, KindOf AIRCRAFT): 完成帧 600, 宿主存活 11, 攻击期数量 0, 返航后数量 0"
+proves = "the DRONE KindOf meter sees no AlliedAttackDrone (its KindOf is AIRCRAFT); b counts the same runs as AIRCRAFT"
 expect = ["counter('E170Frame') == 600", "counter('E170Hosts') == 11",
           "all(r['攻击期数量'] == 0 and r['返航后数量'] == 0 for r in rows)"]
 
 [[reading]]
-id = "the_carriers_show_no_aircraft_either"
+id = "carriers_have_four_drones_out_at_f180_and_five_at_f600"
 scene = {build = "engine_slaughter_e", check = "b", until = 41}
-bench = "the same as a, counted as AIRCRAFT: 600 / 11 / 0 / 0"
-proves = "a negative baseline only (as a)"
+bench = "A460 CampSlaughterEB (0b5f2744, after the A454 fix): 完成帧 600, 宿主存活 11, 攻击期数量 44 (4 + 4x10), 返航后数量 55 (5 + 5x10). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "both carriers (with and without SlaughterHordeContain), told NAMED_ATTACK_NAMED at f60 at a held SovietAntiAirShip, have 4 drones up at f180 and 5 at f600 (the target deleted at f240)"
+mismatch = "sim: the carrier never launches (AlliedAntiStructureAttackDrones reads as 0 damage, WeaponOCLNugget gap, simcoverage); 攻击期数量 0, 返航后数量 0; bench 44 / 55"
 expect = ["counter('E170Frame') == 600", "counter('E170Hosts') == 11",
-          "all(r['攻击期数量'] == 0 and r['返航后数量'] == 0 for r in rows)"]
+          "rows[-1]['攻击期数量'] == 44 and rows[-1]['返航后数量'] == 55"]
 
 [[reading]]
-id = "neither_carrier_sends_a_drone_at_the_held_ship"
+id = "both_carriers_hit_the_held_ship_and_only_the_stripped_drones_stay_out"
 scene = {build = "engine_slaughter_p", check = "p", until = 41}
-bench = "CampSlaughterPP_mcp_1123_221011: f600, OnLate 0, OffLate 0, gate 48 (hosts alive only: no drone hit the target, no p1 AIRCRAFT in either area f60-f240)"
-proves = """a negative baseline (the third, with E170 a / b): the carrier told NAMED_ATTACK_NAMED at a held SovietAntiAirShip \
-500 off launches nothing, so the container is never reached -- not evidence about SlaughterHordeContain (inventory TODO stays)"""
-expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 48",
-          "all(r['原版晚段帧'] == 0 and r['删模块晚段帧'] == 0 for r in rows)"]
+bench = "A460 CampSlaughterPP (0b5f2744, after the A454 fix): f600, gate 15 from the first frame read (both hit, both out) then 63 (hosts alive); OnLate 0, OffLate 300 (every frame f300-f600). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "both arms launch and hit the held ship; after it is deleted (f240) the retail carrier's drones are gone from the air by f300 while the copy without SlaughterHordeContain keeps one up every frame f300-f600"
+mismatch = "sim: the carrier never launches (AlliedAntiStructureAttackDrones reads as 0 damage, WeaponOCLNugget gap, simcoverage); gate 48 (hosts alive only), OffLate 0; bench 63 / 300"
+expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
+          "all(r['原版晚段帧'] == 0 for r in rows)", "rows[-1]['删模块晚段帧'] == 300"]
 
 [[reading]]
-id = "no_carrier_sends_a_drone_even_the_retail_one_at_a_plant"
+id = "every_carrier_lane_sends_and_hits_ship_or_plant"
 scene = {build = "engine_slaughter_q", check = "q", until = 41}
-bench = "CampSlaughterQQ_mcp_1123_223650: f600, 出机位 0, 命中位 0 (retail carrier at a ship, retail at a SovietPowerPlant ashore, the clone at the plant; told NAMED_ATTACK_NAMED at f300, the frames s18-s25 show the carrier still on the water, nothing on its deck or in the air)"
-proves = """a negative baseline (the fourth): not the target (the weapon's RequiredAntiMask defaults to ANTI_GROUND ANTI_WATER \
-ANTI_STRUCTURE and a plant ashore draws nothing either), not the clone (the retail carrier is as dark) -- the scripted \
-attack order does not start this weapon; the container is never reached (inventory TODO stays)"""
-expect = ["counter('E170Frame') == 600", "all(r['出机位'] == 0 and r['命中位'] == 0 for r in rows)"]
+bench = "A460 CampSlaughterQQ (0b5f2744, after the A454 fix): f600, 出机位 7 from s20, 命中位 7 from s23 (order at f300). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "the scripted attack order starts the drone weapon at a ship and at a plant ashore, retail carrier or the copy alike"
+mismatch = "sim: the carrier never launches (AlliedAntiStructureAttackDrones reads as 0 damage, WeaponOCLNugget gap, simcoverage); 出机位 0, 命中位 0; bench 7 / 7"
+expect = ["counter('E170Frame') == 600", "rows[-1]['出机位'] == 7 and rows[-1]['命中位'] == 7"]
 
 [[reading]]
-id = "the_retail_carrier_sends_no_drone_even_by_hand"
+id = "the_retail_carrier_ordered_by_hand_hits_and_takes_its_drones_in"
 scene = {build = "engine_slaughter_r", check = "r", until = 101}
-bench = "CampSlaughterRR_mcp_1123_225828: the bench boxed the carrier (s26, its portrait up) and right-clicked the plant's dome (s40); f1500, gate 0, since-hit 0, late 0 to s123 -- the carrier never moves, nothing leaves its deck"
-proves = """a negative baseline (the fifth): not the scripted order either -- a player's own attack order at a plant 350 off \
-(inside the weapon's 200-1000) draws no sortie; the container is never reached (inventory TODO stays)"""
-expect = ["counter('E170Frame') == 1500", "all(r['前置位'] == 0 and r['删后有机帧'] == 0 for r in rows)"]
+bench = "A460 CampSlaughterRR (0b5f2744, after the A454 fix; the bench boxes the carrier and right-clicks the plant): f1500, gate 1 at s40, 3 at s48, 7 from s50; since-hit to 400; late 0 throughout. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "a player's attack order at a plant 350 off launches, hits, and 60-240 frames after the plant is deleted no drone is up (taken back in)"
+mismatch = "sim: the carrier never launches (AlliedAntiStructureAttackDrones reads as 0 damage, WeaponOCLNugget gap, simcoverage); gate 0, since-hit 0 (the sim run has no bench click either); bench 7 / 400"
+expect = ["counter('E170Frame') == 1500", "rows[-1]['前置位'] == 7", "all(r['删后有机帧'] == 0 for r in rows)"]
 
 [[reading]]
 id = "no_carrier_lane_sends_a_drone_and_the_athena_control_is_dark_too"
@@ -122,17 +122,19 @@ expect = ["counter('E291Frame') == 1050 and rows[-1]['出机位'] == 7",
           "all(r['原版机'] == 0 and r['删模块机'] == 1 for r in rows if r['完成帧'] >= 650)"]
 
 [[reading]]
-id = "stock_producer_death_probe_never_reaches_the_sortie_gate"
+id = "stock_drones_die_with_their_carrier"
 scene = {build = "engine_droneproducer_on", check = "a", until = 55}
-bench = "E306 CampDroneOnA_mcp_1127_144318: f45-f870, both aircraft counts and the kill/death gate stay at 0."
-proves = "This setup never reaches the paired sortie prerequisite for killing a producer. It provides no observation of DieOnProducerDeathUpdate after a producer dies. See work/re/e306_droneproducer.md."
-expect = ["counter('E306Frame') >= 800",
-          "all(r['门'] == r['击毁侧'] == r['存活侧'] == 0 for r in rows)"]
+bench = "A460 CampDroneOnA (0b5f2744, after the A454 fix): gate 0 to f614, 2 from f622 (both lanes up, the kill host killed); kill lane 1 at f622 then 0 from f629 to f871; keep lane up to 5, cycling. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "DieOnProducerDeathUpdate: the stock drones of a killed carrier are gone within a few frames; the other carrier's keep flying"
+mismatch = "sim: the carrier never launches (AlliedAntiStructureAttackDrones reads as 0 damage, WeaponOCLNugget gap, simcoverage); gate 0, both lanes 0 to f811; bench gate 2 from f622"
+expect = ["counter('E306Frame') >= 800", "any(r['门'] == 2 for r in rows)",
+          "all(r['击毁侧'] == 0 for r in rows if r['帧'] >= 640)", "max(r['存活侧'] for r in rows) == 5"]
 
 [[reading]]
-id = "stripped_producer_death_probe_never_reaches_the_sortie_gate"
+id = "stripped_drones_outlive_their_carrier"
 scene = {build = "engine_droneproducer_off", check = "a", until = 55}
-bench = "E306 CampDroneOffA_mcp_1127_144711: f45-f870, both aircraft counts and the kill/death gate stay at 0."
-proves = "Removing DieOnProducerDeathUpdate does not make this setup reach the paired sortie prerequisite. With neither build reaching it, post-death drone survival is unmeasured. See work/re/e306_droneproducer.md."
-expect = ["counter('E306Frame') >= 800",
-          "all(r['门'] == r['击毁侧'] == r['存活侧'] == 0 for r in rows)"]
+bench = "A460 CampDroneOffA (0b5f2744, after the A454 fix): gate 0 to f612, 2 from f620; kill lane 1 from f620 to f890; keep lane up to 5, cycling. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "with DieOnProducerDeathUpdate removed a drone of the killed carrier stays up (the control for the stock run)"
+mismatch = "sim: the carrier never launches (AlliedAntiStructureAttackDrones reads as 0 damage, WeaponOCLNugget gap, simcoverage); gate 0, both lanes 0 to f811; bench gate 2 from f620"
+expect = ["counter('E306Frame') >= 800", "any(r['门'] == 2 for r in rows)",
+          "all(r['击毁侧'] == 1 for r in rows if r['门'] == 2)", "max(r['存活侧'] for r in rows) == 5"]

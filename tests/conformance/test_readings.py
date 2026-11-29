@@ -35,7 +35,8 @@ def lib():
 def _rows_of(w):
     import build                                   # on the path once simai is loaded
     labels = [lab for _, lab in w.sim.test.counters]
-    return ([t for t, _ in w.sim.series], [dict(zip(labels, v)) for _, v in w.sim.series], dict(w.sim.counters),
+    counters = {name: 0 for name, _ in w.sim.test.counters} | dict(w.sim.counters)   # never set reads 0, as in game
+    return ([t for t, _ in w.sim.series], [dict(zip(labels, v)) for _, v in w.sim.series], counters,
             build.judge(w.sim.test, w.sim.series), [r for b in w.brains.values() for r in b.rec['frames']],
             [o for b in w.brains.values() for o in b.rec['orders']])
 

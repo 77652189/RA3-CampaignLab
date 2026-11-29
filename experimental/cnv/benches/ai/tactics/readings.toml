@@ -166,7 +166,7 @@ id = "cannot_ignore_keeps_both_and_the_air_target"
 scene = {build = "aicantig", check = "r", until = 65, teams = true}
 bench = """\
 C 11-13 aicantig:r (CampCantIgR_mcp_1113_030033 ra3ext CNVTeams lines, carrier frames): two members from f21, the \
-air target from f51, held through f1771 with two members and micro state 8, never cleared (work/re/c_cannot_report.md)"""
+air target from f51, held through f1771 with two members and micro state 8, never cleared (work/re/c_cannot_report.md). A460 rerun after the A454 whole-number fix (the 10 s wake timer was written as 0; CampCantIgR_mcp_1129_134915, ra3ext team lines): two members from f21, never cleared to f2100; the target frames are not in this log (tgt -1, no tgt: lines). NOTES frames stand."""
 proves = "simai CannotAttackTargetReaction=Ignore: the team keeps its unreachable target and its members"
 item = "AI 战略状态/AIStrategicStateDefinition.CannotAttackTargetReaction"
 let = {held = "(lambda t: t[next(i for i, r in enumerate(t) if len(r['members']) == 2 and r['target'] == 'UNIT - CNV Cannot Air'):])([r for r in teams() if r['state_key'] == 'CNVCannot'])"}
@@ -178,7 +178,7 @@ id = "cannot_disband_clears_the_team_and_it_recruits_again"
 scene = {build = "aicantdi", check = "r", until = 65, teams = true}
 bench = """\
 C 11-13 aicantdi:r (CampCantDiR_mcp_1113_025859): the air target at f51, zero members and no target at f95, two \
-again at f97, the air target again at f127; clearing and recruiting again repeat to f1937 (the frames are no rule)"""
+again at f97, the air target again at f127; clearing and recruiting again repeat to f1937 (the frames are no rule). A460 rerun after the A454 whole-number fix (the 10 s wake timer was written as 0; CampCantDiR_mcp_1129_135041, ra3ext team lines): two from f21, 0 at f95, two again f97, repeating to f2077; the target frames are not in this log (tgt -1, no tgt: lines). NOTES frames stand."""
 proves = "simai CannotAttackTargetReaction=Disband: the team holding an unreachable target is emptied, then recruits again"
 let = {held = "(lambda t: t[next(i for i, r in enumerate(t) if len(r['members']) == 2 and r['target'] == 'UNIT - CNV Cannot Air'):])([r for r in teams() if r['state_key'] == 'CNVCannot'])", cleared = "next(i for i, r in enumerate(held) if not r['members'])"}
 expect = "any(len(r['members']) == 2 for r in held[cleared + 1:])"
@@ -189,7 +189,7 @@ id = "cannot_treat_like_success_takes_the_ground_yard"
 scene = {build = "aicantsu", check = "r", until = 65, teams = true}
 bench = """\
 C 11-13 aicantsu:r (CampCantSuR_mcp_1113_030206): the air target at f51, the target changed at f92 to the map's \
-only enemy ground structure (base yard), micro state 6 on it at f500"""
+only enemy ground structure (base yard), micro state 6 on it at f500. A460 rerun after the A454 whole-number fix (the 10 s wake timer was written as 0; CampCantSuR_mcp_1129_135207, ra3ext team lines): two from f21, micro state 6 on a target from f500; the target frames are not in this log (tgt -1, no tgt: lines). NOTES frames stand."""
 proves = "simai CannotAttackTargetReaction=TreatLikeSuccess (EndBehavior RAMPAGE): the team leaves the air target for the enemy's ground structure and fights it"
 let = {held = "(lambda t: t[next(i for i, r in enumerate(t) if len(r['members']) == 2 and r['target'] == 'UNIT - CNV Cannot Air'):])([r for r in teams() if r['state_key'] == 'CNVCannot'])"}
 expect = "any(r['target'] not in (None, 'UNIT - CNV Cannot Air') and r['state'] == 6 for r in held)"
