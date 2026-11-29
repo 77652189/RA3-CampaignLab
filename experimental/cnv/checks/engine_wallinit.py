@@ -31,8 +31,8 @@ def check(m, spawn=False):
     return t
 
 
-def construction(m, reselect=False):
-    """Place a retail hub, then try a nearby endpoint. A fresh wall order should connect the two."""
+def construction(m, reselect=False, grid_axis=False):
+    """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
     x, y = m.site('legs start')
@@ -56,11 +56,19 @@ def construction(m, reselect=False):
                button,
                ('bench_click', dict(x=x, y=y)),
                ('bench_watch', dict(watch, seconds=5))]
-    if reselect:
+    if reselect or grid_axis:
         t.bench.append(button)
-    t.bench += [('bench_click', dict(x=x + 150, y=y)), ('bench_watch', dict(watch, seconds=12))]
+    if grid_axis:
+        # Centers on the placement grid visible with this fixed camera.
+        t.bench += [('bench_box', dict(x0=651, y0=350, x1=741, y1=284, world=False)),
+                    ('bench_watch', dict(watch, seconds=2)),
+                    ('bench_click', dict(x=741, y=284, world=False))]
+    else:
+        t.bench.append(('bench_click', dict(x=x + 150, y=y)))
+    t.bench.append(('bench_watch', dict(watch, seconds=12)))
     return t
 
 
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)},
-          'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True)}}
+          'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
+                          'd': lambda m: construction(m, grid_axis=True)}}

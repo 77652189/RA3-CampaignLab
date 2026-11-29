@@ -20,3 +20,11 @@ bench = "E335 CampWallOnB_mcp_1128_132504: hubs / segments / funds 1 / 0 / 9990 
 proves = "Selecting the wall button again accepts the second placement. These two clicks 150 world units apart leave two paid retail Allied hubs with no intervening segments; the connection prerequisites are unresolved."
 expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds']) == (2, 0, 9980)"
 mismatch = "The simulator does not replay either paid wall placement (0 / 0 / 10000); see work/re/e335_wallbuild.md."
+
+[[reading]]
+id = "confirming_a_grid_aligned_wall_preview_builds_a_paid_connection"
+scene = {build = "wallbuildon", check = "d", until = 80}
+bench = "E336 CampWallOnD_mcp_1128_175425: before confirming, f920 has a two-cell connection preview and counters 1 / 0 / 9990 (frame image 0026); f1032–1219 show 2 / 0 / 9960, with a solid wall between the hubs in image 0050."
+proves = "The grid-aligned preview persists after releasing the drag. Clicking its endpoint builds the second hub and a visible connection for 30 total. The middle counter counts the AlliedWallSegmentPiece template and stays zero even when the connection is visible."
+expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds']) == (2, 0, 9960)"
+mismatch = "The simulator does not replay paid wall placement (0 / 0 / 10000); the live connection is visible even though its template count is zero. See work/re/e336_wallgrid.md."
