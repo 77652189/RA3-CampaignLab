@@ -820,17 +820,18 @@ def intro_clip(k, title):
 
 
 def head_clip():
-    """8 seconds, 512 x 288 like retail's AMB*.vp6 (the overview's frame is 16:9; a square clip was stretched into it):
-    Voss's portrait with a slow zoom and a sway (no lips: a still stands in for the talking video)."""
+    """90 seconds, 512 x 288 like retail's AMB*.vp6 (the overview's frame is 16:9; a square clip was stretched into it):
+    Voss's portrait with a slow zoom and a sway (no lips: a still stands in for the talking video). The overview does
+    not loop it: an 8 s clip left the frame black for the ~50 s a player stays there (A456), so it outlasts the screen."""
     import math
     from PIL import Image
     os.makedirs(WORK, exist_ok=True)
-    path = os.path.join(WORK, 'voss_head169.mp4')
+    path = os.path.join(WORK, 'voss_head169_90s.mp4')
     src = Image.open(VOSS).convert('RGB')
     w, h = HEAD_SIZE
 
     def frame(t, i):
-        z = 1.0 + 0.012 * t
+        z = 1.0 + 0.05 * (1 - math.cos(t * math.pi / 16)) / 2      # in and out again every 32 s, never past 1.05
         bw = min(src.width, src.height * w / h) * 0.95 / z
         bh = bw * h / w
         cx = src.width / 2 + 10 * math.sin(t * 1.3)
@@ -838,7 +839,7 @@ def head_clip():
         return src.resize((w, h), Image.LANCZOS, box=box)
 
     if not os.path.exists(path):
-        _write_mp4(path, (w, h), 8, frame)
+        _write_mp4(path, (w, h), 90, frame)
     return _to_vp6(path, 'head')
 
 

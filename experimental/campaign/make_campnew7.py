@@ -148,7 +148,8 @@ def map_files():
     for n in names:
         count[n.split(':')[0]] = count.get(n.split(':')[0], 0) + 1
     print('linked stream:', len(E), 'instances', count)
-    print('  unresolved references:', [f'{t:08x}:{i:08x}' for t, i in missing], '; older layout:', stale[:10])
+    print('  unresolved references:', [f'{t:08x}:{i:08x} (from {", ".join(v.name.decode() for v in own + list(library.values()) if (t, i) in v.refs)})'
+                                       for t, i in missing], '; older layout:', stale[:10])
     keep = {p: v for p, v in files.items() if not p.split('\\')[-1].lower().startswith('map.')}
     for x, v in zip(('manifest', 'bin', 'relo', 'imp'), (man, b, r, i)):
         keep[c2.NEW_DIR + 'map.' + x] = v
