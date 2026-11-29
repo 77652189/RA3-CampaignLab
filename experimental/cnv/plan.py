@@ -1151,9 +1151,10 @@ class Compiler:
             if '亮灯' in spec:
                 self.hold_light(f'{label} light {k}', held, spec['亮灯'], k - 1, len(parts))
         # on the HUD only while the goal is up (user 11-29, A1: it showed from the start; an info box over a unit,
-        # sent every frame, flashed on the prototype and is gone)
+        # sent every frame, flashed on the prototype and is gone). The game prints the value after the label.
+        caption = spec.get('计数') or f'{goal.title_text}（共需 {needed}）：'
         m.scripts.append(Script(label + ' display', [('FLAG', goal.revealed, 1)],
-            [('DISPLAY_COUNTER', counter, self.text('SCRIPT', f'{goal.title_text}（目标 {needed}）'))]))
+            [('DISPLAY_COUNTER', counter, self.text('SCRIPT', caption))]))
         m.scripts.append(Script(label + ' hide', [('FLAG', self.goal_flag(goal, '完成'), 1)], [('HIDE_COUNTER', counter)]))
         return ('COUNTER', counter, 3, needed)
 
