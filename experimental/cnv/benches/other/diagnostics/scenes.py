@@ -159,7 +159,7 @@ def _music_dyn_mission(**options):
 
     def mission(name='CampMusDyn', spy=False, tracer=False, cue_at=None, hush=None):
         """cue_at: a4's escort cue played then, before the fight (engine line: does a cue suspend the dynamic system?
-        the program says it does, until it is turned on again). hush: a key of HUSHES."""
+        the program says it does, until it is turned on again). hush: a key of HUSHES, or 'ev' (all, the music's event played again on the way back)."""
         start, cue = a4.EVENTS['start'][0], a4.EVENTS['escort'][0]
         enemy_at = HUSH_ENEMY_AT if hush else ENEMY_AT
         m = Mission(name=name, map=island, facts={'enemy at': enemy_at, 'help at': HELP_AT},
@@ -169,7 +169,9 @@ def _music_dyn_mission(**options):
             m.scripts += [Script('CNV Music - Cue timer', [], [('SET_MILLISECOND_TIMER', 'CNV Music Cue', cue_at)]),
                           Script('CNV Music - Cue', [('TIMER_EXPIRED', 'CNV Music Cue')], [('PATH_MUSIC_PLAY_EVENT', cue)])]
         if hush is not None:
-            off, on = HUSHES[hush]
+            off, on = HUSHES['all' if hush == 'ev' else hush]
+            if hush == 'ev':  # A447: the fade-in alone did not bring the music back; play its event again
+                on = on + [('PATH_MUSIC_PLAY_EVENT', start), ('PATH_MUSIC_ENABLE_SPECIFIC_DYNAMIC_SYSTEM', a4.DYNAMIC_SYSTEM)]
             m.voice, ran = TonePack(MARKS), [('INCREMENT_COUNTER', 1, 'CNV_Hush_Runs')]
             for k, at in enumerate(HUSH_AT, 1):
                 m.facts.update({f'hush {k}': at, 'hush': HUSH})
@@ -223,6 +225,7 @@ def music_dyn():
         'musicdyncue': lambda: _music_dyn_mission(name='CampMusDynC', tracer=True, cue_at=20.0),
         'hushbg': lambda: _music_dyn_mission(name='CampHushBg', tracer=True, hush='bg'),
         'hushall': lambda: _music_dyn_mission(name='CampHushAll', tracer=True, hush='all'),
+        'hushev': lambda: _music_dyn_mission(name='CampHushEv', tracer=True, hush='ev'),
     }
 
     def hush_test(m):
@@ -236,7 +239,7 @@ def music_dyn():
         t.expect = [('静音脚本', 0, 'ever==', 4)]
         return t
 
-    return dict(MISSION=MISSION, CHECKS={'hushbg': {'a': hush_test}, 'hushall': {'a': hush_test}})
+    return dict(MISSION=MISSION, CHECKS={k: {'a': hush_test} for k in ('hushbg', 'hushall', 'hushev')})
 
 
 class TonePack:
