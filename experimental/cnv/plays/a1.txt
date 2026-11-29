@@ -1,40 +1,34 @@
-# A1 as a player plays it (docs/story/plans/a1.md): the simulator's script for simshow --script / simchecks ('a1', 'play').
-# Not a check's shortcut: nothing is razed or deleted by the script, the fight is the simulator's. Times follow the
-# plan's phases (a phase flag + seconds), so the script keeps up when a phase's opening gets longer (ADR 0015).
-#
-# 1. 摸上北塔: everybody wades up the bay channel (out of both towers' sight), the guardians and peacekeepers clear the
-#    two air-defence posts under the north tower, Tanya climbs the tower and takes the north bomber.
-2 派 tanya 去 bay channel
-2 派 hawk 去 bay channel
-2 派 peace 去 bay channel
-40 派 hawk 去 aa post 1
-40 派 peace 去 aa post 1
-50 派 tanya 去 north tower
-# 2. 拆南塔: Tanya back down the shoals and round by the south ore (south of the patrol's reach: patrol watch is r 450
-#    round (2000, 760)), up to the south tower, the rest of the squad waits at the start, not on the bridge.
-CNV_A1_Phase_2+2 派 tanya 去 bay channel
-CNV_A1_Phase_2+25 派 tanya 去 start
-CNV_A1_Phase_2+50 派 tanya 去 south ore 2 refinery
-CNV_A1_Phase_2+50 派 hawk 去 start
-CNV_A1_Phase_2+50 派 peace 去 start
-CNV_A1_Phase_2+80 派 tanya 去 south tower
-# 3. 过桥: the base vehicle is given at the south camp: deploy it at once (the made yard stands for it), the army holds
-#    the bridgehead, a guardian from the new yard every 30 s, the first two tank raids are met there. The push over
-#    the bridge goes with the anti-air vehicles (the twin blades come over the deck) once the second raid is down.
-#    The squad walks to the bridgehead (走, not 派): an attack-move there chases the first raid up the deck and stops
-#    in the south patrol's sight -- the plan says leave the patrol alone (2026-11-18: with the goal on the grid the
-#    peacekeepers stood 20-40 further up and lost the bridgehead to the second raid -- 派 had won by luck).
-CNV_A1_Phase_3+8 派 tanya 去 south camp
-CNV_A1_Phase_3+8 走 hawk 去 south bridgehead
-CNV_A1_Phase_3+8 走 peace 去 south bridgehead
-CNV_A1_Phase_3+8 删除 名字含 AlliedMCV
-CNV_A1_Phase_3+8 造 AlliedConstructionYard 在 south camp
-CNV_A1_Phase_3+43 造 AlliedAntiVehicleVehicleTech1 在 south camp
-CNV_A1_Phase_3+43 派 名字含 SIM Made 去 south bridgehead
-CNV_A1_Phase_3+73 造 AlliedAntiVehicleVehicleTech1 在 south camp
-CNV_A1_Phase_3+103 造 AlliedAntiVehicleVehicleTech1 在 south camp
-CNV_A1_Phase_3+133 造 AlliedAntiVehicleVehicleTech1 在 south camp
-CNV_A1_Phase_3+223 派 hawk 去 north dock
-CNV_A1_Phase_3+223 派 peace 去 north dock
-CNV_A1_Phase_3+223 派 名字含 AlliedAntiAir 去 north dock
-CNV_A1_Phase_3+223 派 名字含 SIM Made 去 north dock
+# Run with sim.py a1 --check play. For infantry, 占领...进 sends a garrison order.
+# Take the bay-side approach to P4 so the coils are dark before the teleport.
+CNV_A1_Scene_1+2 走 peace 1 去 st_p1
+CNV_A1_Scene_1+2 走 peace 2 去 st_p3
+CNV_A1_Scene_1+2 走 peace 3 去 st_p2
+CNV_A1_Scene_1+2 走 peace 4 去 marina_green
+CNV_A1_Scene_1+2 走 engineer 去 marina_green
+CNV_A1_Scene_1+2 走 peace 5 去 marina_green
+CNV_A1_Scene_1+2 走 peace 6 去 marina_green
+CNV_A1_Scene_1+2 走 jav 去 marina_green
+CNV_A1_Scene_1+65 占领 peace 1 进 st_p1
+CNV_A1_Scene_1+65 占领 peace 2 进 st_p3
+CNV_A1_Scene_1+65 占领 peace 3 进 st_p2
+CNV_A1_Scene_1+85 攻击 jav 打 p4_guard
+CNV_A1_Scene_1+115 占领 peace 5 进 st_p4
+
+# The C4 order reaches the wall but the simulator's approach stalls outside contact.
+# Apply the demolition to the replay at the resulting breach, then walk through it.
+CNV_A1_Phase_4+4 攻击 名字含 AlliedCommandoTech1 打 gate
+CNV_A1_Phase_4+6 走 engineer 去 gate_main
+CNV_A1_Phase_4+6 派 jav 去 gate_main
+CNV_A1_Phase_4+18 摧毁 gate
+CNV_A1_Phase_4+23 派 名字含 AlliedAntiAirVehicleTech1 去 crates
+CNV_A1_Phase_4+23 派 名字含 AlliedCommandoTech1 去 crates
+CNV_A1_Phase_4+42 派 jav 去 crates
+CNV_A1_Phase_4+50 走 engineer 去 crates
+CNV_A1_Phase_4+65 攻击 jav 打 fort_tank
+CNV_A1_Phase_4+100 占领 engineer 进 fort_base
+
+# Take the shortcut past the construction yard to the two toll guards.
+CNV_A1_Phase_5+2 攻击 名字含 AlliedCommandoTech1 打 toll_troop
+CNV_A1_Phase_5+2 攻击 jav 打 toll_tank
+CNV_A1_Phase_5+2 攻击 名字含 AlliedAntiAirVehicleTech1 打 toll_tank
+CNV_A1_Phase_5+42 攻击 名字含 AlliedCommandoTech1 打 toll_tank

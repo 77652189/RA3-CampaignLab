@@ -159,7 +159,8 @@ class Compiler:
         mapmod = importlib.import_module(f'maps.{data["地图"]}')
         sides = data.get('阵营', {})
         self.faction = {'p1': sides.get('我', '盟军'), 's1': sides.get('敌', '苏联')}
-        self.side = {'我': 'p1', '敌': 's1'}
+        self.faction['civ'] = self.faction['p1']
+        self.side = {'我': 'p1', '敌': 's1', '平民': 'civ'}
         # more sides (其他: {name: faction}, or {name: {阵营, 对我, 对敌}}): the map's idle players s2, s3 ..., neutral
         # to both at the start unless 对我 / 对敌 say 盟友 or 敌人 (retail Odessa, Stalingrad: the transports a side of
         # their own, allied, the player can not order them)
@@ -659,7 +660,7 @@ class Compiler:
             return [('NAMED_TRANSFER_OWNERSHIP_PLAYER', n, p1) for n in self.part_names(a['转给我'])]
         if '翻脸' in a:                             # a side of 其他 turns on the player (and the player on it)
             x = self.side.get(a['翻脸'])
-            if x in (None, 'p1', 's1'):
+            if x not in self.relation:
                 raise PlanError(f'翻脸 {a["翻脸"]!r}: a side of 阵营 其他 ({sorted(self.side)})')
             return [relates(m.player(x), p1, 'Enemy'), relates(p1, m.player(x), 'Enemy')]
         if '失败' in a:
@@ -936,29 +937,36 @@ class Compiler:
                 m.scripts.append(Script(f'CNV {self.tag} - Money' + ('' if levels == ALL else
                                                                      f' {TAGS[levels.index(True)]}'),
                                         [], [('PLAYER_SET_MONEY', m.player('p1'), v)], levels=levels))
-        extra = [s for s in self.side.values() if s not in ('p1', 's1')]
+        extra = self.relation
         if extra:
             rel = [relates(m.player(a), m.player(b), self.relation[x][k // 2])
                    for x in extra for k, (a, b) in enumerate(((x, 'p1'), ('p1', x), (x, 's1'), ('s1', x)))]
             m.scripts.append(Script(f'CNV {self.tag} - Sides', [], rel))
+        garrisons = []
         for spec in start.get('部队') or []:
             who = spec.get('阵营', '我')
             if who not in self.side:
                 raise PlanError(f'部队 {spec}: 阵营 {who!r} is none of {sorted(self.side)} (more sides: 阵营: 其他)')
             side = self.side[who]
             tmpl = self.unit(spec['单位'], side)
-            if spec.get('不能卖') in (True, '是'):       # the player cannot sell it (units/unsellable.py)
+            if spec.get('不能卖') in (True, '是') or spec.get('只可摧毁') in (True, '是'):
                 from units import unsellable
-                u = unsellable.copy(tmpl)
-                tmpl = u.id
+                destroy_only = spec.get('只可摧毁') in (True, '是')
+                u = unsellable.copy(tmpl, tag='DestroyOnly' if destroy_only else 'NoSell')
                 if u.id not in {x.id for x in m.units}:
+                    if destroy_only:
+                        u.xml, removed = re.subn(r'<xi:include\s+href="DATA:Includes/GenericEngineerContain.xml"\s*/>',
+                                                 '', u.xml)
+                        if removed != 1:
+                            raise PlanError(f'只可摧毁 {tmpl}: expected one GenericEngineerContain include')
                     m.units.append(u)
+                tmpl = u.id
             ns = counts(spec.get('数量', 1))
             n = max(ns)
             dx0, dy0 = spec.get('偏移', (0, 0))
             role = spec.get('角色', '')
             levels = self.difficulty(spec, f'部队 {spec}')
-            if not role and (spec.get('守') or len(set(ns)) > 1 or levels != ALL or spec.get('无敌')):
+            if not role and (spec.get('守') or len(set(ns)) > 1 or levels != ALL or spec.get('无敌') or spec.get('驻守')):
                 role = f'{tmpl} {self.uid()}'           # named: a script orders or deletes them
             base = role if role.isascii() else f'Part {self.uid()}'
             parts = [f'{role} {j + 1}' if role and n > 1 else role for j in range(n)]
@@ -981,6 +989,13 @@ class Compiler:
             if spec.get('守') and role:
                 m.scripts.append(Script(f'CNV {self.tag} - Guard {base}', [],
                                         self.ctx.order('guard', self.part_names(role), self.area(spec['守']), side)))
+
+            if spec.get('驻守'):
+                garrisons.extend((man, spec['驻守']) for man in objs)
+        if garrisons:
+            m.scripts.append(Script(f'CNV {self.tag} - Initial garrisons', [],
+                [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', man, m.role(house).name)
+                 for man, house in garrisons]))
 
     def place_scenery(self):
         """布景: [{单位, 在: <地点>, 偏移: [[dx, dy], ...], 阵营: 平民, 朝向}] -- unnamed props placed by a site, one per
@@ -1036,9 +1051,11 @@ class Compiler:
             g.show = tuple(show)
             gate = [('FLAG', g.revealed, 1), ('FLAG', self.goal_flag(g, '完成'), 0),
                     ('FLAG', self.goal_flag(g, '失败'), 0)]
-            if g.spec.get('完成'):
-                self.when(f'Goal {g.name.split()[0]} done', g.spec['完成'],
-                          self.m.done(g.name) + [('SET_FLAG', self.goal_flag(g, '完成'), 1)], gate=gate)
+            threshold = [self.hold_points(g)] if '占点' in g.spec else []
+            finish = '开局' if threshold else g.spec.get('完成')
+            if finish:
+                self.when(f'Goal {g.name.split()[0]} done', finish,
+                          self.m.done(g.name) + [('SET_FLAG', self.goal_flag(g, '完成'), 1)], gate=gate + threshold)
             if g.spec.get('失败'):
                 self.when(f'Goal {g.name.split()[0]} failed', g.spec['失败'],
                           self.m.failed(g.name) + [('SET_FLAG', self.goal_flag(g, '失败'), 1)], gate=gate)
@@ -1046,6 +1063,44 @@ class Compiler:
                 if off:
                     self.when(f'Goal {g.name.split()[0]} marker {j + 1}', off, self.m.markers(g.name, on=False, only=ps),
                               gate=gate)
+
+    def hold_points(self, goal):
+        m, spec = self.m, goal.spec['占点']
+        if goal.spec.get('完成'):
+            raise PlanError(f'目标 {goal.title_text}: 占点 already defines 完成')
+        label = f'CNV {self.tag} - Hold {goal.name.split()[0]}'
+        counter = goal.held_counter = label
+        parts, needed = spec['角色'], spec['需要']
+        if not isinstance(needed, int) or not 1 <= needed <= len(parts) or len(parts) != len(set(parts)):
+            raise PlanError(f'目标 {goal.title_text} 占点: need distinct roles and a reachable integer 需要')
+        m.scripts.append(Script(label + ' reset', [], [('SET_COUNTER', counter, 0)], once=False))
+        for k, part in enumerate(parts, 1):
+            held = ('NAMED_OWNED_BY_PLAYER', m.player('p1'), m.role(part).name)
+            m.scripts.append(Script(f'{label} count {k}', [held], [('INCREMENT_COUNTER', 1, counter)], once=False))
+            if '亮灯' in spec:
+                self.hold_light(f'{label} light {k}', held, spec['亮灯'], k - 1, len(parts))
+        title = goal.title_text
+        m.scripts.append(Script(label + ' display', [],
+            [('DISPLAY_COUNTER', counter, self.text('SCRIPT', f'{title}（目标 {needed}）'))]))
+        if '信息框' in spec:
+            for n in range(len(parts) + 1):
+                box = self.action({**spec['信息框'], '文字': f'{title} {n} / {needed}'})
+                m.scripts.append(Script(f'{label} display {n}', [('COUNTER', counter, 2, n)], box, once=False))
+        return ('COUNTER', counter, 3, needed)
+
+    def hold_light(self, name, held, spec, index, total):
+        m, side = self.m, self.side[spec.get('阵营', '我')]
+        template = self.unit(spec['单位'], side)
+        radius, angle = spec['半径'], math.pi / 2 - math.tau * index / total
+        m.waypoint(name, name, spec['在'], radius * math.cos(angle), radius * math.sin(angle))
+        m.spawns.add(template)
+        m.scripts.extend([
+            Script(name + ' on', [held, ('FLAG', name, 0)], [
+                ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', name, template, m.team(side), name),
+                ('SET_FLAG', name, 1)], once=False),
+            Script(name + ' off', [(*held, NOT), ('FLAG', name, 1)],
+                   [('NAMED_DELETE', name), ('SET_FLAG', name, 0)], once=False),
+        ])
 
     def setup_phases(self):
         for k, spec in enumerate(self.d.get('段') or []):
@@ -1255,6 +1310,13 @@ class Compiler:
         return order('attack_move', self.mark(target))
 
     def compile_rules(self):
+        m = self.m
+        for k, (house, parts) in enumerate((self.d.get('占领停用') or {}).items(), 1):
+            held = ('NAMED_OWNED_BY_PLAYER', m.player('p1'), m.role(house).name)
+            targets = [name for part in parts for name in self.part_names(part)]
+            for on in (1, 0):
+                m.scripts.append(Script(f'CNV {self.tag} - Disable {k} {on}', [held if on else (*held, NOT)],
+                    [('NAMED_SET_DISABLED', name, 'SCRIPT_DISABLED', on) for name in targets], once=False))
         for k, r in enumerate(self.d.get('规则') or []):
             # once only: a script not done once runs every frame its condition holds (review 2026-10-24: a 给 made
             # the same named unit frame after frame), and "each time it holds again" needs its opposite; again and
@@ -1401,7 +1463,7 @@ class Compiler:
         if self.d.get('胜利'):
             # a main objective with no 完成 of its own (protect someone, hold out) is done by the win itself: ticked
             # before the mission ends (simstatic: a main objective nothing ticks is a wiring fault, 2026-10-27)
-            held = [g for g in m.objectives if not g.bonus and not g.spec.get('完成')]
+            held = [g for g in m.objectives if not g.bonus and not (g.spec.get('完成') or '占点' in g.spec)]
             tick = [a for g in held for a in m.done(g.name) + [('SET_FLAG', self.goal_flag(g, '完成'), 1)]]
             m.endings += [s.name for s in self.when('Win', self.d['胜利'], tick + self.action('胜利'),
                                                     gate=self.ctx.ending_gate())]

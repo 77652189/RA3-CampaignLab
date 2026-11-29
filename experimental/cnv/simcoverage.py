@@ -685,6 +685,14 @@ KNOWN = {
     ('命令', '停火/站位'): first('a1', '停火/站位', '玩家下不了停火/站位命令：模拟器有 NO_ATTACK 状态但玩家没有停火 / 站位命令：单位一律自由开火（玩家的兵：A'),
     ('a3', '命令', '占领'): first('a3', '占领', '玩家下不了占领命令：工程师占领只有脚本动作（NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAM'),
     ('a4', '命令', '占领'): first('a4', '占领', '玩家下不了占领命令：工程师占领只有脚本动作（NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAM'),
+    # ---- A1 rewritten 11-28 (spy bribe, conscripts' Molotovs, engineer capture, garrisons): checked on the bench (a1:yard)
+    ('a1', '命令', '占领'): first('a1', '占领', '玩家下不了占领命令：工程师占领只有脚本动作和剧本动词"占领"（瞬间易主）'),
+    ('a1', '命令', '驻扎进建筑'): first('a1', '驻扎进建筑', '玩家下不了驻扎进建筑命令：脚本能驻扎，玩家下不了'),
+    ('a1', '命令', '技能 SpecialPower_Bribe'): first('a1', '技能 SpecialPower_Bribe', 'AlliedInfiltrationInfantry 的原版特殊能力：模拟器只记日志、没有效果（台上 a1:yard 读过）'),
+    ('a1', '命令', '技能 SpecialPower_InfantryDisguise'): first('a1', '技能 SpecialPower_InfantryDisguise', 'AlliedInfiltrationInfantry 的原版特殊能力：模拟器只记日志、没有效果'),
+    ('a1', '武器', 'AlliedInfiltrationInfantry'): first('a1', 'AlliedInfiltrationInfantry', '少读了 AlliedInfiltrationInfantryDisguiser: 伤害读成 0（SpecialPowerNugget）'),
+    ('a1', '脚本动作', 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleMolotovCocktailSpecialPower'):
+        first('a1', 'Command_ToggleMolotovCocktailSpecialPower', '燃烧瓶开关只记进时间线（special power），没有效果'),
     ('命令', '守卫'): first('a1', '守卫', '玩家下不了守卫命令：Sim.order_guard 只给脚本用，simproxy 没有 guard 命令（玩家的兵：Al'),
     ('命令', '技能 Command_CNV_Burrower_burrow'): first('s5', '技能 Command_CNV_Burrower_burrow', 'CNV_Burrower 的"burrow"：玩家能点，但模拟器只记日志、没有效果（order_power 只对造结构 '),
     ('命令', '技能 Command_CNV_ChronoLag_deploy'): first('a3', '技能 Command_CNV_ChronoLag_deploy', 'CNV_ChronoLag 的"deploy"：玩家能点，但模拟器只记日志、没有效果（order_power 只对造结构'),

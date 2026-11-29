@@ -27,8 +27,6 @@ CHECKS = {
     ('a4_before', 'placed'): dict(script='', ending=None, counters=True),
     ('a4_before', 'smash'): dict(script='不打', ending=None, counters=True),
     ('a4_before', 'ambush'): dict(script='不打', ending=None, counters=True),
-    # A1: the squad walks to the south bridgehead and no patrol falls (I20); the mission goes on
-    ('a1', 'walk'): dict(script='', ending=None, counters=False),
     # A1, A8 as a player plays them (check '' = the level as played; plays/<level>.txt: orders only, nothing razed by the
     # script, the fight is the simulator's -- the quick `win` of the bench just razes the targets): won
     ('a1', ''): dict(script=os.path.join(HERE, 'plays', 'a1.txt'), ending='赢', counters=False),

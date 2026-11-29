@@ -14,8 +14,9 @@ import glossary  # noqa: E402
 import plan  # noqa: E402
 import sim  # noqa: E402
 import simstatic  # noqa: E402
+from engine.data.units import engineer_contain  # noqa: E402
 from maps import festival  # noqa: E402
-from parts import Mission, Script  # noqa: E402
+from parts import NOT, Mission, Script  # noqa: E402
 
 TWO_KINDS = '兵少于 3 标枪兵、多功能步兵车'
 
@@ -125,3 +126,58 @@ def test_the_flow_scripts_unit_names_resolve_through_the_glossary():
     assert glossary.template('镰刀机甲', '苏联') == 'SovietAntiInfantryVehicle'
     assert glossary.template('天狗机甲', '帝国') == 'JapanAntiInfantryVehicle'
     assert glossary.template('鹰击者VX', '帝国') == 'JapanAntiAirVehicleTech1'
+
+
+def test_named_building_words_connect_named_roles_to_the_engine():
+    m = level(
+        开局={'部队': [
+            {'单位': '帝国武士', '在': 'start', '角色': 'guard', '阵营': '敌', '驻守': 'east'},
+            {'单位': 'MJ_Structure_02', '在': 'start', '角色': 'west', '阵营': '平民'},
+            {'单位': 'MJ_Structure_02', '在': 'north base', '角色': 'east', '阵营': '平民'},
+            {'单位': 'AlliedBarracks', '在': 'start', '角色': 'factory', '只可摧毁': '是'},
+        ]},
+        目标={'街区': {'占点': {
+            '角色': ['west', 'east'], '需要': 2,
+            '信息框': {'信息框': 'factory'},
+            '亮灯': {'单位': 'IL_RunwayLight01', '在': 'start', '半径': 30},
+        }}},
+        段=[{'名字': '一', '目标': ['街区']}],
+        占领停用={'west': ['factory']},
+    )
+    by_name = {s.name: s for s in m.scripts}
+    west, east, guard, factory = (m.role(p).name for p in ('west', 'east', 'guard', 'factory'))
+    assert m.role('east').side == 'civ'
+    assert by_name['CNV ZZ - Initial garrisons'].do == [
+        ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', guard, east)]
+    held_w, held_e = [('NAMED_OWNED_BY_PLAYER', m.player('p1'), house) for house in (west, east)]
+    goal = m.objectives[0]
+    counter = goal.held_counter
+    reset = by_name[counter + ' reset']
+    assert reset.do == [('SET_COUNTER', counter, 0)] and not reset.once
+    for i, held in enumerate((held_w, held_e), 1):
+        count = by_name[f'{counter} count {i}']
+        assert count.when == [held] and not count.once
+        assert count.do == [('INCREMENT_COUNTER', 1, counter)]
+        light = f'{counter} light {i}'
+        on, off = by_name[light + ' on'], by_name[light + ' off']
+        assert on.when == [held, ('FLAG', light, 0)] and not on.once
+        assert on.do[0][:3] == ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', light, 'IL_RunwayLight01')
+        assert off.when == [(*held, NOT), ('FLAG', light, 1)] and not off.once
+        assert off.do[0] == ('NAMED_DELETE', light)
+    display = by_name[counter + ' display'].do[0]
+    assert display[:2] == ('DISPLAY_COUNTER', counter) and '2' in m.strings[display[2]]
+    for n in range(3):
+        info = by_name[f'{counter} display {n}']
+        assert info.when == [('COUNTER', counter, 2, n)]
+        assert info.do[0][:2] == ('NAMED_SHOW_INFOBOX', factory)
+        assert m.strings[info.do[0][2]] == f'街区 {n} / 2'
+    done = by_name['CNV ZZ - Goal Objective01 done']
+    assert ('COUNTER', counter, 3, 2) in done.when and ('FLAG', goal.revealed, 1) in done.when and done.once
+    for on, condition in ((1, held_w), (0, (*held_w, NOT))):
+        disable = by_name[f'CNV ZZ - Disable 1 {on}']
+        assert disable.when == [condition] and not disable.once
+        assert disable.do == [('NAMED_SET_DISABLED', factory, 'SCRIPT_DISABLED', on)]
+    template = m.role('factory').template
+    own = {u.id: u.xml for u in m.units}
+    assert engineer_contain('AlliedBarracks') and engineer_contain(template, own) is None
+    assert '+NOT_SELLABLE' in own[template] and 'CommandSet="AlliedBarracksCommandSet"' in own[template]
