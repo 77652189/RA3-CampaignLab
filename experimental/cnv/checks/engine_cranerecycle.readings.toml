@@ -119,6 +119,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_leaves_the_conscript_outside_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "k", until = 92, script = "38.7 回收 Tank on 去 Crane on; 75.7 回收 Tank off 去 Crane off"}
+bench = "E350 CampRecycleK_mcp_1129_033918: State / Wallet / Ally Wallet f45–403 30/0/0, f609–1396 21/750/0. The Conscript is selected at f971 and the friendly Crane is highlighted at the right-click sample f1175."
+proves = "A neutral Conscript right-clicks a Soviet Crane whose owner sees it as friendly. The Conscript stays alive outside the approach area. Only the same-owner Hammer is recycled, paying its owner 750."
+expect = """
+(any(45 <= r['Frame'] <= 403 and (r['State'], r['Wallet'], r['Ally Wallet']) == (30, 0, 0) for r in rows)
+and any(609 <= r['Frame'] <= 971 and (r['State'], r['Wallet'], r['Ally Wallet']) == (21, 750, 0) for r in rows)
+and 1306 <= rows[-1]['Frame'] <= 1396
+and all((r['State'], r['Wallet'], r['Ally Wallet']) == (21, 750, 0) for r in rows if r['Frame'] >= 1175))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_apocalypse_for_1500_at_its_own_crane"
 scene = {build = "engine_cranerecycleapoc", check = "a", until = 15.5}
 bench = "E318 CampRecycleApA_mcp_1128_023359: Frame / Alive / Approach / Wallet f45–67 7/0/0, f75–82 7/1/0, f91 7/5/0, f98–105 6/5/750, f112–225 2/5/2250"

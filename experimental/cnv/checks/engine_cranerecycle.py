@@ -6,7 +6,7 @@ before the order also returns 750. An Apocalypse returns 1500 at its own
 crane or at a crane whose owner sees it as friendly, including when the tank
 owner sees the crane as neutral or enemy. A hostile crane rejects a neutral
 or hostile Apocalypse. A neutral Terror Drone returns 450 on a named order
-to a friendly crane, which rejects a neutral Conscript on the same order.
+to a friendly crane, which rejects a neutral Conscript on named entry and right-click.
 A neutral Allied Guardian Tank returns 713 at a friendly Soviet Crane on
 both named entry and right-click. Right-click also recycles the Guardian
 when its owner sees the friendly Crane as an enemy.
@@ -96,7 +96,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     if click and allied:
         t.expect = [(frame, 0, 'ever>=', 1300), (wallet, 0, 'ever==', 750),
                     (other_wallet, 0, '==', 0)]
-        if crane_relation == FRIEND:
+        if crane_relation == FRIEND and cross_cost is not None:
             t.expect.append((wallet, 0, 'ever==', 750 + (cross_cost * 3 + 2) // 4))
         else:
             t.expect += [('State', 87, '==', 21), (wallet, 87, '==', 750)]
@@ -178,7 +178,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'i': lambda m: clicked(m, allied=True, one_way=True,
                                                         cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950),
                                  'j': lambda m: clicked(m, allied=True, one_way=True, tank_relation=ENEMY,
-                                                        cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950)},
+                                                        cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950),
+                                 'k': lambda m: clicked(m, allied=True, one_way=True,
+                                                        cross_vehicle='SovietAntiInfantryInfantry', cross_cost=None)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
