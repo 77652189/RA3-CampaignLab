@@ -973,7 +973,9 @@ def _effective(el, index):
 
 def reached(roots, index):
     """{item name: group} over every asset the roots (elements) reach: down their inheritance and every attribute
-    value or text naming another asset (a state, tactic, team, heuristic, micro manager, build or budget state ...)."""
+    value or text naming another asset (a state, tactic, team, heuristic, micro manager, build or budget state ...).
+    A name of the element's own chain (its id, PersonalityType, inheritFrom) is not followed: the parent on its own
+    would bring back the children the child removed (the Balanced styles' Cleanup state, CleanupMicroManager's team)."""
     names, seen, todo = {}, set(), list(roots)
     while todo:
         el = todo.pop()
@@ -991,7 +993,7 @@ def reached(roots, index):
             words = [w for v in d.attrib.values() for w in v.split()] + ((d.text or '').split())
             for w in words:
                 w = w.split(':')[-1]
-                if w in index and id(index[w]) not in seen:
+                if w in index and id(index[w]) not in seen and index[w] not in chain:
                     todo.append(index[w])
     return names
 
