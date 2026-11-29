@@ -1,5 +1,33 @@
 # 单位线交接
 
+## 2026-11-29 重开：建模线（每天用混元 3D 免费额度做模型）
+
+用户 11-29 试玩 A1 白盒（楼是占位的，看不出旧金山）后重开这条线：地标、新单位、布景物件都要建模，每天用混元的免费额度做几个，积少成多。需求以关卡策划线的分镜（`docs/level/`）为准。
+
+**混元 3D 网页版（11-29 实测）**：
+- 每天 5 次免费生成（页面右上角"今日剩余生成次数"），只有"立即生成"扣次数；多视图（2–8 张：正、背、左、右、顶、底、左 45°、右 45°）、贴图、GLB 导出都含在免费里。只出整块网格（没有分部件）；会动的部件按零散小块切（`work/units/tripo_batch/split_turret.py`、`split_cyl.py`）。
+- 11-29 改版成"3D Studio"：模型 V3.6，面数可选 2M / 1.5M / 1M / 500k / 50k；另有"图生低模""低模拓扑""组件拆分""UV 展开""纹理绘制"（是否扣次数还没试）。旧地址 `/creation` 已 404，高模生成在 `/studio/creation/model/high`。
+- 生成一次约 13 分钟（11-29 北京时间下午，2M 面）。第一次 13 分钟后报"服务器爆满，请稍后再试"、生成失败；当时次数显示扣了 1，刷新后退回 5，**失败不扣次数**。`hy_job.py` 遇到失败会截图退出，可以直接重跑；高峰期可能要避开（北京时间白天）。
+- 每天能做几个：额度 5 个，一个地标要 1 次（失败重试不扣），实际卡在参考图审图和导进游戏，按每天 2–3 个地标 + 2 个备选版本排。
+- 导出 GLB；导进游戏走旧路线：GLB → `tripo_unit.py <名>`（Blender 后台，`kind='prop'`：按占地宽度缩放、减面到预算、烘焙颜色和法线）→ `to_w3x.convert` 写 W3X 进 `Art/` → 物体 XML 引用模型 → 测试关截图。混元贴图偏白偏亮，进游戏前要按原版调色（`faction_grade.py` 的思路，地标没有阵营色）。
+- 怎么跑：`sh work/units/tripo_batch/start_chrome.sh` 的同一个配置目录（调试端口 9333，用户在那个 Chrome 里登录过混元，登录还在）→ `python -I -X utf8 work/units/hunyuan/hy_job.py <名> <work/units 下的四视图目录> [面数]`。页面没有"今日剩余生成次数"（没登录）就停下报总控。不注册、不登录、不付费、不点同意。
+- 参考图：`work/units/hunyuan/concept_sf.py <名>`（Codex 调 GPT 出 2×2 四视图，`concept_gpt.views` 切成 front / left / right / back），每个地标出 a / b 两版挑优；风格提示要中等明度、不要纯白（游戏阳光下会发白）。
+
+**清单（按优先级）**：
+| # | 东西 | 用在哪 | 现状 |
+|---|---|---|---|
+| 1 | 科伊特塔（电报山顶白色凹槽圆柱塔 + 低矮门楼） | A1 | 四视图 a 胜（`work/units/coit_a/gpt/v1.png`）→ 混元 1M 面 → `work/units/coit/hunyuan/coit_hy1.glb`（99 万面，一个网格，颜色 / 金属粗糙度 / 法线三张 JPEG 贴图；预览 `coit_preview.png`：凹槽、拱窗、门楼、前院圆台和雕像、树都在）。**还没导进游戏** |
+| 2 | 艺术宫（湖边圆顶 + 两翼弧形柱廊） | A1 | 四视图 a、b 都已出（`work/units/palace_a|palace_b/gpt/v1.png`）：b 的绿圆顶醒目但两翼柱廊偏短；a 还没审 |
+| 3 | 伦巴底街弯道花坛段 | A1 | 建议不建模：弯道是地形，花坛和树篱用原版灌木（`Civilian/*/Shrubbery`）摆，由地图工具做；分镜要特写时再说 |
+| 4 | 保险车、游隼（设计见 `docs/story/units.md`） | A2 | 游隼 11-17 已有混元模型并切好炮塔（`work/units/falcon_hy/split/falcon_hy1_split.glb`，可读性检查通过），只差 `tripo_unit.py` 加 `kind='split'` 条目接进游戏，不用再花次数；保险车待出四视图 |
+| 5 | 布景 | 按分镜 | 原版 Civilian 38 套里没有旧金山；先查原版（纽约、圣莫尼卡、科德角的美式街景件），没有的再建模 |
+
+**下一步（按顺序）**：
+1. 科伊特塔进游戏：`tripo_unit.py` 的 `UNITS` 加 `'coit': dict(glb='units/coit/hunyuan/coit_hy1.glb', kind='prop', width=<占地>, budget=dict(PROP=<面数>), tex=1024, model='CNCoitTower')`（占地按 A1 `st_p6` 一带的地形和原版纽约地标 `NY_Liberty` 的尺寸定；面数参考原版地标），Blender 跑 → 照 `ice_kit.prop` 写 W3X（不压成冰色，改成往原版民用建筑的亮度靠）→ 物体 XML 照原版 `NY_Liberty` → 测试关（照 `ice_look.py`）摆它 + 一辆原版坦克作比例 → `bench_look` 截图。验收：显示出来、比例对、颜色不突兀。
+2. 艺术宫：审 a / b，挑一版送混元（`hy_job.py palace <views> 1M`），同样进游戏。
+3. 游隼接进游戏（不花次数）；保险车出四视图。
+4. 试"图生低模"（50k 面或更低，可能省掉减面烘焙这步），看扣不扣次数。
+
 分支 `claude/units-models-b50716`，做完一件报总控，由总控验收后合进 main。工具代码在 `experimental/units/`，大文件在 `work/units/`、`work/reference/`（不进 git）。
 
 ## 硬约束
