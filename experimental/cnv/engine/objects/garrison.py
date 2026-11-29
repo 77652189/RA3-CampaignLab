@@ -233,10 +233,11 @@ class Garrisons:
         return False                        # one of them dead: not sent (the port answers so: review 11-19 k #4)
 
     def recycle_refund(self, u, g):
-        """Soviet Crane refund for the verified vehicle templates (E308–E334)."""
+        """Soviet Crane refund for the verified vehicle templates (E308–E347)."""
         # E333/E334: the explicit Scout inclusion applies to right-click and named entry despite NO_GARRISON.
+        # E347 verified named entry for the Guardian; right-click eligibility is INFERRED.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
-                               'SovietScoutVehicle')
+                               'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
             return None
@@ -252,7 +253,8 @@ class Garrisons:
         if simunits._chain(g.template, self.templates, read) != '75%':
             return None
         cost, _ = simunits.production(u.template, self.templates)
-        return cost * 3 // 4
+        # E347: 75% of 950 pays 713. Other fractional refunds are INFERRED.
+        return (cost * 3 + 2) // 4
 
     def send_recycle(self, u, g):
         if self.recycle_refund(u, g) is None or not self.send(u, g):

@@ -179,6 +179,16 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 61, 750)
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_a_neutral_guardian_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "i", until = 15.5}
+bench = "E347 CampRecycleApI_mcp_1128_232621: State / Wallet / Ally Wallet f42–64 70/0/0, f73 75/0/0, f82–89 35/713/0, f97–225 25/1463/0"
+proves = "The neutral Allied Guardian Tank approaches the friendly Soviet Crane on a named enter order and pays its owner 713 (75% of 950 rounded up at the half). The same-owner Hammer adds 750. The module-off Apocalypse stays alive outside its approach area, and the Crane owner's wallet stays empty."
+expect = """
+(all(r['State'] % 10 in (0, 1, 4, 5) and r['Ally Wallet'] == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1463))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

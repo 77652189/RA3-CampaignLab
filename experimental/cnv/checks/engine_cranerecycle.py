@@ -7,6 +7,7 @@ crane or at a crane whose owner sees it as friendly, including when the tank
 owner sees the crane as neutral or enemy. A hostile crane rejects a neutral
 or hostile Apocalypse. A neutral Terror Drone returns 450 on a named order
 to a friendly crane, which rejects a neutral Conscript on the same order.
+A neutral Allied Guardian Tank returns 713 at a friendly Soviet Crane.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -102,7 +103,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
                      (other_wallet, 0, '==', 0)]
     elif allied and apocalypse:
         accepts_cross_unit = crane_relation == FRIEND and cross_cost is not None
-        state, refund = (25, 750 + cross_cost * 3 // 4) if accepts_cross_unit else (61, 750)
+        state, refund = (25, 750 + (cross_cost * 3 + 2) // 4) if accepts_cross_unit else (61, 750)
         t.expect += [('State', 15, '==', state), (wallet, 15, '==', refund),
                      (other_wallet, 15, '==', 0)]
     elif allied:
@@ -184,6 +185,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                    cross_unit='SovietScoutVehicle', cross_cost=600),
               'h': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
                                    cross_unit='SovietAntiInfantryInfantry', cross_cost=None),
+              'i': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
+                                   cross_unit='AlliedAntiVehicleVehicleTech1', cross_cost=950),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
