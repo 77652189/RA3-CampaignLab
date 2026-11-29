@@ -1,0 +1,15 @@
+[[reading]]
+id = "mirage_splash_is_equal_at_retail_and_extended_laser_lifetimes"
+scene = {build = "engine_laserscatter", check = "a", until = 13}
+bench = "E354 CampLaserScatA_mcp_1129_065457: retail node count / splash HP and long node count / splash HP were 0/100/0/100 at logic s3.00–5.27 and 0/93/0/93 at s5.60–14.07."
+proves = "Both splash targets take the same measured damage when changing the source node's LaserLifetime from 0.5 s to 3 s. The INERT area counts remain zero while splash is seen."
+expect = "[(rows[times.index(s)]['retail nodes'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['long nodes'], rows[times.index(s)]['long splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
+mismatch = "Sim ends 0/100/0/100: the Mirage scatter path does not damage the secondary target in this replay. The counter is not a node-lifecycle probe; see work/re/e354_laserscatter.md."
+
+[[reading]]
+id = "mirage_splash_survives_removal_of_the_source_laser_scatter_module"
+scene = {build = "engine_laserscatter", check = "b", until = 13}
+bench = "E354 CampLaserScatB_mcp_1129_065802: retail node count / splash HP and off node count / splash HP were 0/100/0/100 at logic s3.00–5.27 and 0/93/0/93 at s5.53–14.07."
+proves = "Removing LaserScatterUpdate from the source node leaves the measured splash damage intact. The weapon retains its stock endpoint creation configuration."
+expect = "[(rows[times.index(s)]['retail nodes'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['off nodes'], rows[times.index(s)]['off splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
+mismatch = "Sim ends 0/100/0/100 across the two lanes, without the measured secondary-target damage; see work/re/e354_laserscatter.md."
