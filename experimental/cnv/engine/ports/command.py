@@ -67,7 +67,7 @@ KINDS = frozenset({
     'exit', 'power', 'toggle', 'stance', 'build', 'place', 'unpack', 'sell', 'buy_science', 'hunt', 'flee',
     'auto_acquire', 'face', 'set_lifetime', 'fill_body', 'collect_crate', 'recycle'})
 VERB = {'attack_move': '派', 'move': '走', 'attack': '攻击', 'power': '放', 'capture': '占领', 'build': '生产',
-        'buy_science': '买', 'collect_crate': '拾取', 'recycle': '回收', 'sell': '卖'}
+        'buy_science': '买', 'collect_crate': '拾取', 'recycle': '回收', 'sell': '卖', 'place': '放置'}
 KIND = {v: k for k, v in VERB.items()}
 # the kinds `do` has a route for (the rest: R3 13e-13f, with their givers): the line verbs', and the script actions'
 # (13d-1 the orders; 13d-2 the buttons: unpack, toggle); face (Generals' AI command list has AICMD_FACE_POSITION;
@@ -182,6 +182,8 @@ def text(cmd):
         if not cmd.target:
             raise ValueError("build: its script line names the factory (a sidebar build is do's only)")
         return f'生产 {cmd.template} 在 {cmd.target}{by}'
+    if cmd.kind == 'place':
+        return f'放置 {cmd.template} 在 {cmd.place}'
     if len(cmd.units) != 1:
         raise ValueError(f'{cmd.kind}: a script line names one address (it may name several units)')
     who = cmd.units[0]
@@ -199,8 +201,8 @@ def event(cmd, at):
     verb, by = VERB[cmd.kind], f'{BY_PLAYER}{cmd.player}' if cmd.player else ''
     if cmd.kind == 'buy_science':
         return (at, verb, cmd.arg('science') + by)
-    if cmd.kind == 'build':
-        return (at, verb, cmd.template, cmd.target + by)
+    if cmd.kind in ('build', 'place'):
+        return (at, verb, cmd.template, cmd.place or cmd.target + by)
     who = cmd.units[0]
     tail = {'attack_move': (cmd.place,), 'move': (cmd.place,),
             'attack': (cmd.target + (f' {FORCE}' if cmd.force else ''),),
@@ -240,6 +242,8 @@ def command(e, by='script', named=None):
     if kind == 'build':
         factory, player = split(verb, rest[1], named)
         return Command(kind, by, player=player, template=rest[0], target=factory)
+    if kind == 'place':
+        return Command(kind, by, template=rest[0], place=rest[1])
     if kind in ('attack_move', 'move'):
         return Command(kind, by, units=(rest[0],), place=rest[1])
     if kind == 'power':
@@ -428,6 +432,9 @@ class Commands:
             return player
         return self._w.human if who in ('player', 'proxy') else None
 
+    def _player(self, cmd):                  # in whose name: the command's player, else the human
+        return cmd.player or self._w.human
+
     def _held(self, cmd, bodies):
         """The ones of `bodies` a pin still stands for: living, and the giver's (`_giver`)."""
         owner = self._giver(cmd.by)
@@ -613,7 +620,7 @@ class Commands:
             return False, f'{w.label(f)} 现在造不了 {cmd.template}'
         if not cmd.target and cmd.arg('target_serial') is None:     # the player's sidebar click (simproxy): the
             # shortest queue that builds it; a serial alone is that factory's (review 1120ee P2 #4), not the sidebar's
-            if w.order_build(cmd.player or w.human, cmd.template):
+            if w.order_build(self._player(cmd), cmd.template):
                 return True, ''
             return False, f'没有工厂现在造得了 {cmd.template}'
         if cmd.arg('target_serial') is not None:    # the AI's / the SimUI menu's: the template off that factory's
@@ -624,7 +631,7 @@ class Commands:
         f = self._target(cmd, lambda n: next(iter(w.pick(n)), None))   # the AI's: by serial (11-19b N03)
         if f is None:
             why = f'找不到工厂 {cmd.target}'
-        elif not w.order_build(cmd.player or w.human, tmpl, factory=f):
+        elif not w.order_build(self._player(cmd), tmpl, factory=f):
             why = f'{w.label(f)} 现在造不了 {tmpl}（不是玩家的、不造它、科技或禁造）'
         else:
             return True, ''
@@ -633,7 +640,7 @@ class Commands:
 
     def _buy_science(self, cmd):
         w, science = self._w, cmd.arg('science')
-        player = cmd.player or w.human
+        player = self._player(cmd)
         book = w.books.get(player)
         if book and book.buy(science, w.frame_now()):
             w.note('协议', f'玩家买了 {science}（剩 {book.points} 点）')
@@ -809,11 +816,18 @@ class Commands:
     def _place(self, cmd):
         """A structure set down at `pos` (`('name', n)`, `('team', t)`, `('angle', radians)`): INFERRED -- in the game a dozer / the yard
         builds it there; the skirmish AI's yard job sets it down whole the frame it is done, as before (AI line / step
-        G to measure). The giver keeps its own books (made, trace, its note, the free unit)."""
-        w = self._w
-        b = w.add(cmd.arg('name'), cmd.template, cmd.player, cmd.pos[0], cmd.pos[1],
+        G to measure). The giver keeps its own books (made, trace, its note, the free unit). The player's (a line's
+        `放置 T 在 P`, A444): the full T waiting in the player's yard queue set down, snapped (Production.place); not modelled:
+        the legal ground, the unpacking, a refinery's free miner."""
+        w, (x, y), angle, player, name = self._w, self._spot(cmd), cmd.arg('angle'), self._player(cmd), cmd.arg('name')
+        if not cmd.by.startswith('ai'):
+            spot = w.production.place(player, cmd.template, x, y)
+            if spot is None:
+                return False, f'没有造好等着放的 {cmd.template}'
+            name, x, y, angle = spot[:3] + (angle if spot[3] is None else spot[3],)
+        b = w.add(name, cmd.template, player, x, y,
                   by='skirmish AI' if cmd.by.startswith('ai') else cmd.by, at=w.t, team=cmd.arg('team', ''))
-        b.angle = float(cmd.arg('angle', b.angle))      # ('angle', radians): the facing it is set down with
+        b.angle = float(b.angle if angle is None else angle)      # ('angle', radians): the facing it is set down with
         if w.blocks(b):
             w.reblock()
         w.change()

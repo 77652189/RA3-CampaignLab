@@ -2874,16 +2874,18 @@ class _ProductionTemplates:
         key = ('production_buttons', selected, tuple(own.values())) if own else ('production_buttons', selected)
         if key not in _reads:
             sets, cmds = _commands(own)
-            units, orders, research = [], [], []
+            units, orders, research, yard = [], [], [], []
             for button in sets.get(selected, ()):
                 kind, target = cmds.get(button, ('', None))
-                if kind == 'UNIT_BUILD':
+                if kind == 'CONSTRUCTION_YARD_CONSTRUCT' and target:
+                    yard.append(target)
+                elif kind == 'UNIT_BUILD':
                     orders.append((button, target))
                     if target:
                         units.append(target)
                 elif kind in ('OBJECT_UPGRADE', 'PLAYER_UPGRADE') and target:
                     research.append((target, kind.split('_')[0]))
-            _reads[key] = tuple(units), tuple(orders), tuple(research)
+            _reads[key] = tuple(units), tuple(orders), tuple(research), tuple(yard)
         return _reads[key]
 
 
@@ -2907,30 +2909,29 @@ def command_set(structure, upgrades=(), own=None):
     return base or ''
 
 
-def menu(factory, own=None, upgrades=()):
-    """The units a structure builds: its CommandSet's UNIT_BUILD commands' objects, in the sidebar's order."""
-    units, _, _ = _ProductionTemplates.buttons(factory, own, upgrades)
-    return list(units)
+def menu(factory, own=None, upgrades=(), yard=False):
+    """The units a structure builds: its CommandSet's UNIT_BUILD commands' objects, in the sidebar's order (yard: the
+    structures its CONSTRUCTION_YARD_CONSTRUCT commands queue, A444)."""
+    return list(_ProductionTemplates.buttons(factory, own, upgrades)[3 if yard else 0])
 
 
 def build_button(factory, template, own=None, upgrades=()):
     """The factory's UNIT_BUILD command that builds `template` (Command_ConstructAlliedEngineer), None when its
     CommandSet has none (the other way: built)."""
-    _, orders, _ = _ProductionTemplates.buttons(factory, own, upgrades)
+    orders = _ProductionTemplates.buttons(factory, own, upgrades)[1]
     return next((button for button, target in orders if target == template), None)
 
 
 def built(factory, button, own=None, upgrades=()):
     """The template the factory's `button` builds (a UNIT_BUILD command of its CommandSet), else None."""
-    _, orders, _ = _ProductionTemplates.buttons(factory, own, upgrades)
+    orders = _ProductionTemplates.buttons(factory, own, upgrades)[1]
     return next((target for command, target in orders if command == button), None)
 
 
 def upgrade_menu(structure, own=None, upgrades=()):
     """The upgrades a structure's buttons buy (OBJECT_UPGRADE: the structure's own; PLAYER_UPGRADE: the player's), as
     [(upgrade, 'OBJECT' | 'PLAYER')] in the sidebar's order."""
-    _, _, research = _ProductionTemplates.buttons(structure, own, upgrades)
-    return list(research)
+    return list(_ProductionTemplates.buttons(structure, own, upgrades)[2])
 
 
 UPGRADES = os.path.join(SAGEXML, 'GlobalData', 'upgrade.xml')

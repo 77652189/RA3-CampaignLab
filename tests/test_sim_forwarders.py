@@ -95,15 +95,15 @@ SIM_SURFACE = {
                       'reblock*2 relation*6 relations*4 shot_clock t*7 toggles_of topples used*18 weapon_upgrades world*21 '
                       'xml_of*6',   # objects.bridge (A315): the ManagerBody gap / own / blocks_of moved out of Sim.add
     'engine.orders': '_field _fire_obstacles act acting*5 aim areas blocks body*3 can_hit*4 change*5 engineer_entry*2 fight_field fire_spot firing*3 frame_now*9 gap garrison*2 ground*2 hostile hunts*5 in_range label*10 living*6 members mid_aims mm*2 note*8 own*12 point*2 powers_off production reach*5 relation seen seq*7 short_of_power shot_blocked*4 side_sees*4 team_targets*3 toggles_of used*14 wallet waypoints*8 who world*3 xml_of*2',
-    'engine.players': '_life add*3 banned blocks bodies*4 build_frames emp_book frame_now*3 label note own*4 '
+    'engine.players': '_life add*3 banned blocks bodies*3 build_frames emp_book frame_now*3 label note own '
                       'produce_out reblock relations script_disabled t*3 unit_construction_disabled upgrade_done wallet*2 world',
     'engine.ports': 'act*2 add*2 add_team_lookup advance ai ai_paused ai_priorities ai_switches anchored*3 areas '
                     'attachments banned base_construction_disabled blocks*2 bodies*6 body*2 books*2 border box_at '
                     'can_build can_hit change*2 countdowns counters death_blasts emp_disabled ending*2 ending_line enemy engineer_entry '
                     'events*4 expected_damage factories firing flags foe frame_now*9 garrison*8 ground*2 happen*2 '
-                    'human*5 income input label*3 late_captions leap_press living log*2 looks m*7 markers mm*3 money '
+                    'human*3 income input label*3 late_captions leap_press living log*2 looks m*7 markers mm*3 money '
                     'movement_power_press note*4 objectives offers*2 order_build*3 own panel_at pending pick*4 '
-                    'player_ups players point*6 power*2 production*5 proto reblock relations sample*2 seen sees '
+                    'player_ups players point*6 power*2 production*4 proto reblock relations sample*2 seen sees '
                     'self_power_press series short_of_power side_sees spellbook_ready step*2 t*2 take_personality team_targets text '
                     'timers unknown unmodeled*2 upgrade_sellers wallet waypoints wfire_press who world',
     'engine.script': '_life*2 _tier_held act*4 active*7 add*5 ai*4 ai_paused*2 ai_priorities ai_switches all_revealed areas*11 '

@@ -1062,10 +1062,10 @@ class Sim:
         return rule
 
     # ---- production: the second hook for simproxy's player (docs/engine/production.md, bench 2026-11-05)
-    def factories(self, owner):
-        """The owner's living structures that build units (their CommandSet has UNIT_BUILD buttons)."""
-        return [b for b in self.living() if b.owner == owner and 'STRUCTURE' in b.kinds and not b.scenery
-                and simunits.menu(b.template, self.own, b.upgrades)]
+    def factories(self, owner, yard=False):
+        """The owner's living structures that build units (their CommandSet has UNIT_BUILD buttons; yard: or structures)."""
+        return [b for b in self.living() if b.owner == owner and 'STRUCTURE' in b.kinds and not b.scenery and any(
+            simunits.menu(b.template, self.own, b.upgrades, y) for y in {False, yard})]
 
     def holds_upgrade(self, owner, up, factory=None):
         """Whether `factory` (else any of owner's structures) has the upgrade a unit's NeededUpgrade asks for. A PLAYER
@@ -1169,8 +1169,8 @@ class Sim:
             self.used.add('production')
             self.note('生产', f'{self.who(owner)} 在 {self.label(b)} 买 {template}（{cost}，{secs:g} 秒）')
             return True
-        fs = [f for f in self.factories(owner) if template in simunits.menu(f.template, self.own, f.upgrades)
-              and self.can_build(owner, template, f, ban=not press) and (factory is None or f is factory)
+        fs = [f for f in self.factories(owner, 1) if any(template in simunits.menu(f.template, self.own, f.upgrades, y)
+              for y in (0, 1)) and self.can_build(owner, template, f, ban=not press) and (factory is None or f is factory)
               and self.production.admits(f, template)]       # an airfield's spots (engine/modules/parking.py)
         if not fs:
             return False
@@ -2422,9 +2422,9 @@ def parse_script(text):
         elif rest.startswith('旗标 '):
             name, v = rest[3:].rsplit(None, 1)
             out.append((when(t), '旗标', name.strip(), int(v)))
-        elif rest.startswith('生产 ') and ' 在 ' in rest:
+        elif rest[:3] in ('生产 ', '放置 ') and ' 在 ' in rest:      # 放置 T 在 P: the full T set down there (A444)
             what, _, where = rest[3:].rpartition(' 在 ')     # `... 由 P`: in that player's name (kept whole, as 攻击's)
-            out.append((when(t), '生产', what.strip(), where.strip()))
+            out.append((when(t), rest[:2], what.strip(), where.strip()))
         elif rest.startswith('造 '):
             what, _, where = rest[2:].partition(' 在 ')
             angle = 0.0

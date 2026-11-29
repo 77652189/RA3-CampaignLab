@@ -11,6 +11,7 @@ import numpy as np
 import engine.world.handle as simworld
 from engine.data import units as simunits
 from engine.kernel import interfaces
+from engine.ports import templates
 from engine.ports.readonly import view
 
 REPLACE_FRAMES = 6             # a ReplaceSelfSpecialAbility at its point: the replacement 6 frames on (engine_build a)
@@ -21,6 +22,32 @@ PEERS = frozenset({'wallet', 'build_frames', 'upgrade_done', 'produce_out', 'ban
 
 def f32(x):
     return float(np.float32(x))
+
+
+def snap(own, bodies, template, x, y):
+    """AssistedPlacementBehavior (A444, bench engine_assistplace_e b): a click within SnappingDistance of a pad -- a
+    RequirementObjectFilter Include object's AssistedPlacementInfoBehavior SuggestedOffset, turned with it -- goes to
+    the nearest pad, facing its object (FACING_TOWARDS; FACING_AWAY the other way); without the module it stays, its
+    facing default. (x, y, angle or None). INFERRED: the pad exactly, the facing unstepped; ALLOW_SHROUDED, Rule and
+    Exclude not read."""
+    hint = simunits.module_blocks(template, 'AssistedPlacementBehavior', own)
+    if not hint:
+        return x, y, None
+    head, inner = hint[0]
+    kinds, pads = templates.words(templates.child(inner, 'RequirementObjectFilter'), 'Include'), []
+    for b in bodies:
+        info = simunits.module_blocks(b.template, 'AssistedPlacementInfoBehavior', own) \
+            if b.alive and kinds & set(b.kinds) else ()
+        if info:
+            off = templates.child(info[0][1], 'SuggestedOffset')
+            ox, oy = (templates.num(templates.attr(off, k)) for k in 'xy')
+            dx, dy = ox * math.cos(b.angle) - oy * math.sin(b.angle), ox * math.sin(b.angle) + oy * math.cos(b.angle)
+            pads.append((math.hypot(b.x + dx - x, b.y + dy - y), b, dx, dy))
+    d, b, dx, dy = min(pads, key=lambda p: p[0], default=(math.inf, None, 0, 0))
+    if d > templates.num(templates.attr(head, 'SnappingDistance')):
+        return x, y, None
+    away = math.pi if 'FACING_AWAY' in templates.words(head, 'PlacementHint') else 0.0
+    return b.x + dx, b.y + dy, math.atan2(-dy, -dx) + away
 
 
 class Peers:
@@ -44,6 +71,13 @@ class Production:
         self.placing = []               # (frame, structure, owner, team, x, y, by): a builder's, to put down (R5)
         self.pack_hold = {}             # a yard packing's frames held after, by serial (review 1119p #3: unsorted)
         self.gifts = []                 # (due, unit, owner, x, y, team): free units brought, out when due (bring)
+
+    @property
+    def own(self):                     # the mission's own XML, the host's (one read point)
+        return self.world.own
+
+    def _factory(self, serial):
+        return simworld.held(self.world, self.world.world.numbered.get(serial))
 
     def queue(self, serial, job):
         """Sim.order_build's job at the end of the factory's queue."""
@@ -73,14 +107,15 @@ class Production:
             return
         for fr in range(start, frame + 1):
             for serial in list(self.queues):
-                f, q = simworld.held(world, world.world.numbered.get(serial)), self.queues[serial]
+                f, q = self._factory(serial), self.queues[serial]
                 if f is None or not f.alive or not q:
                     del self.queues[serial]
                     continue
                 if serial in peers.script_disabled:
                     continue                # NAMED_SET_DISABLED on: nothing paid, nothing out (engine_baseban e)
-                create, rally, door = simunits.exit_of(f.template, world.own)
-                for job in [j for j in q if j['full'] is not None and fr >= j['full'] + (0 if 'upgrade' in j else door)]:
+                create, rally, door = simunits.exit_of(f.template, self.own)
+                for job in [j for j in q if j['full'] is not None and fr >= j['full'] + (0 if 'upgrade' in j else door)
+                            and not self.waits(f, j)]:
                     if not peers.wallet.instal(job['owner'], job, 100.0):
                         continue            # a file's full job not paid up (simbattlefield) waits for its rest
                     q.remove(job)
@@ -98,6 +133,23 @@ class Production:
                 job['progress'] = nxt
                 if nxt >= 100.0:
                     job['full'] = fr
+
+    def waits(self, f, job):
+        """A yard's structure (CONSTRUCTION_YARD_CONSTRUCT) full in the queue waits there to be placed, holding the line
+        (bench engine_place a: the Allied plant full at s13.7, none until the place click)."""
+        return job['template'] in simunits.menu(f.template, self.own, f.upgrades, yard=True)
+
+    def place(self, owner, template, x, y):
+        """The player's place click (A444): the full `template` waiting at the head of one of owner's yards' queues
+        taken off; (its name, x, y, angle or None) where it goes (snap), None: none waits."""
+        for serial, q in self.queues.items():
+            f = self._factory(serial)
+            if f is not None and q and q[0]['owner'] == owner and q[0]['template'] == template and \
+                    q[0]['full'] is not None and self.waits(f, q[0]):
+                q.pop(0)
+                return (simworld.free_name(self.world, '#placed', template),) + snap(
+                    self.own, self.world.bodies.values(), template, x, y)
+        return None
 
     def jobs(self, serial):
         """The factory's jobs in order, read only ({'template', 'owner', 'cost', 'secs', 'progress' (per cent,
@@ -122,10 +174,10 @@ class Production:
         f's ParkingPlaceBehavior spots (engine/modules/parking.py; none: 0) outnumber the planes of that kind it made
         still alive and those in its queue (bench engine_parking: 4 of 5 presses made, none without the module)."""
         kind = 'LIMITED_PRODUCTION_AIRCRAFT'
-        if kind not in simunits.stats(template, self.world.own)['kinds']:
+        if kind not in simunits.stats(template, self.own)['kinds']:
             return True
         kept = sum(1 for b in self.world.bodies.values() if b.alive and b.made_by == f.name and kind in b.kinds) + sum(
-            1 for j in self.queues.get(f.serial, ()) if kind in simunits.stats(j['template'], self.world.own)['kinds'])
+            1 for j in self.queues.get(f.serial, ()) if kind in simunits.stats(j['template'], self.own)['kinds'])
         return kept < sum(p.spots for p in f.find(interfaces.Parking))
 
     def held(self, job):
@@ -162,7 +214,7 @@ class Production:
         """A structure the skirmish AI's yard set down whole brings its free unit -- a refinery its miner, by name
         (INFERRED, bench aiopen 采矿车) -- out at `due` (its UnpackTime on, the giver's: bench aiopen 667 = refinery
         + 60), 60 south of (x, y) on `team`; another structure nothing."""
-        if 'REFINERY' in simunits.stats(structure, self.world.own)['kinds']:
+        if 'REFINERY' in simunits.stats(structure, self.own)['kinds']:
             unit = structure.replace('Refinery', 'Miner')
             if simunits.table().get(unit.lower()):
                 self.gifts.append((due, unit, owner, x, y, team))
@@ -186,11 +238,12 @@ class Production:
             _, structure, owner, team, x, y, was = d
             by = was.name
             if was.replace:                         # engine_unpack: the replacement takes its name and health share
-                if not was.alive or world.bodies.get(by) is not was:
+                bodies = world.bodies
+                if not was.alive or bodies.get(by) is not was:
                     continue
                 share = was.hp / was.max_hp if was.max_hp else 1.0
                 self.peers._life().delete(world, was, f'展开成 {structure}')
-                world.bodies[simworld.free_name(world, '#packed', by)] = world.bodies.pop(by)
+                bodies[simworld.free_name(world, '#packed', by)] = bodies.pop(by)
                 n = world.add(by, structure, owner, was.x, was.y, by=by, at=world.t)
                 n.set_hp(n.max_hp * share, tell=False)
                 hold = self.pack_hold.pop(was.serial, 0)

@@ -1,54 +1,54 @@
 # Bench readings of benches/economy/construction/checks.py#engine_assistplace_e (format: experimental/cnv/readings.py; runner: tests/conformance).
 # E169 (work/re/e169_assistplace.md): the retail refinery and a copy without its placement-hint include; the refinery
-# queued from the sidebar, then a click 30 off the hint pad.
+# queued from the sidebar, then a click 30 off the hint pad. The scenes' scripts stand for the clicks (A444): the
+# sidebar queue at 1 s; a's place click was refused on the bench (red preview: bench_camera off ~100), so a gives none.
 
 [[reading]]
 bench_id = "engine_assistplace_e"
 id = "no_refinery_stands_with_the_hint"
-scene = {build = "assistpon", check = "a", until = 60}
+scene = {build = "assistpon", check = "a", until = 60, script = "1 生产 AlliedRefinery 在 yard"}
 bench = "E169 assistpon:a: 采样完成 / 矿场总数 / 提示位数量 0 throughout (to s191); the preview stayed red"
-proves = "a negative baseline only: no refinery was placed -- not evidence for or against snapping (placement acceptance was not established; inventory TODO stays)"
+proves = "a yard's structure full in the queue waits there to be placed: paid up, it does not come out at the yard"
 expect = ["all(r['采样完成'] == 0 and r['矿场总数'] == 0 and r['提示位数量'] == 0 for r in rows)"]
 
 [[reading]]
 bench_id = "engine_assistplace_e"
 id = "no_refinery_stands_without_it_either"
-scene = {build = "assistpoff", check = "a", until = 60}
+scene = {build = "assistpoff", check = "a", until = 60, script = "1 生产 AlliedRefinery 在 yard"}
 bench = "E169 assistpoff:a (only the include removed): the same, 0 / 0 / 0 throughout (to s267)"
-proves = "a negative baseline only (as assistpon)"
+proves = "the same without the hint (as assistpon)"
 expect = ["all(r['采样完成'] == 0 and r['矿场总数'] == 0 and r['提示位数量'] == 0 for r in rows)"]
 
 [[reading]]
 bench_id = "engine_assistplace_e"
 id = "the_sidebar_queue_pays_the_refinery"
-scene = {build = "assistpon", check = "a", until = 60}
+scene = {build = "assistpon", check = "a", until = 60, script = "1 生产 AlliedRefinery 在 yard"}
 bench = "E169 assistpon:a: 资金 10000 -> 8000 over about 30 s of the queue (wall s22-s52), then 8000 to the end; assistpoff the same"
-proves = "the bench's sidebar queue clicks are paid -- a UI-input baseline, not an AssistedPlacement rule"
+proves = "the sidebar's refinery is queued at the construction yard (CONSTRUCTION_YARD_CONSTRUCT) and paid as it builds"
 expect = "min(r['资金'] for r in rows) == 8000"
-mismatch = "sim 10000 throughout: the simulator does not replay the bench's sidebar queue / placement clicks; bench 8000"
 
 [[reading]]
 bench_id = "engine_assistplace_e"
 id = "the_hint_snaps_the_refinery_to_the_pad"
-scene = {build = "assistpon", check = "b", until = 60}
+scene = {build = "assistpon", check = "b", until = 70, script = "1 生产 AlliedRefinery 在 yard; 61 放置 AlliedRefinery 在 @3030,4200"}
 bench = """assistpon:b, run_queue CampAsstOnB_mcp_1123_082312: 资金 / 矿场总数 / 提示位20内 / 点击处数量 10000 0 0 0 to s20, \
 paid to 8000, then 8000 1 1 0 from s61 (the click 30 east of the pad at 60.9 s) to s193; frame 21: the refinery in the \
 screen's middle (the pad), its dock turned to the node north-east"""
 proves = """AssistedPlacementBehavior (SnappingDistance 50, FACING_TOWARDS): a click 30 off the ore's suggested pad puts the \
-refinery within 20 of the pad (not within 8 of the click), turned to face the node -- against assistpoff:b, same input"""
+refinery within 20 of the pad (not within 8 of the click) -- against assistpoff:b, same input. The turn to the node (the \
+simulator: 45 degrees, north-east) is the frame's, no counter reads it"""
+item = "物体模块 Behaviors/AssistedPlacementBehavior"
 expect = ["rows[-1]['矿场总数'] == 1", "rows[-1]['提示位20内'] == 1", "rows[-1]['点击处数量'] == 0"]
-mismatch = "sim 矿场总数 0 throughout: the simulator does not replay the bench's sidebar queue / placement clicks; bench 1 1 0 from s61"
 
 [[reading]]
 bench_id = "engine_assistplace_e"
 id = "without_the_hint_it_stays_by_the_click"
-scene = {build = "assistpoff", check = "b", until = 60}
+scene = {build = "assistpoff", check = "b", until = 70, script = "1 生产 AlliedRefinery 在 yard; 62.5 放置 AlliedRefinery 在 @3030,4200"}
 bench = """assistpoff:b (only the hint include removed), CampAsstOffB_mcp_1123_081929: 8000 1 0 0 from s62 (the same click at \
 62.5 s) to s206; frame 20: the refinery right of the middle, under the click, in its default facing (not turned to the node)"""
 proves = """the control: with the module gone the same click is not pulled to the pad (0 within 20) -- it stands by the click, \
 though not within 8 of the computed click point (the bench's screen-to-world error)"""
 expect = ["rows[-1]['矿场总数'] == 1", "rows[-1]['提示位20内'] == 0"]
-mismatch = "sim 矿场总数 0 throughout: the simulator does not replay the bench's sidebar queue / placement clicks; bench 1 0 0 from s62"
 
 # Bench readings of benches/economy/construction/checks.py#engine_bankcapture (format: experimental/cnv/readings.py; runner: tests/conformance).
 # 证据 bits are frame-locked samples taken by the check's own scripts (its docstring), the rows only the HUD seconds.
