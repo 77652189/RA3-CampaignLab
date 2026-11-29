@@ -51,6 +51,12 @@ class Later:
     def __bool__(self):                 # an edition with none of its lines delivered has no pack to build
         return bool(self.items)
 
+    def add(self, items):
+        """More (event, wav, text, None) lines in this pack (the campaign shell's briefing narration: one mod, one pack)."""
+        assert self.made is None, 'voice pack already made'
+        self.items += items
+        self.events |= {ev for ev, *_ in items}
+
     def find(self, who, text):
         return self.said.get((str(who), str(text)))
 

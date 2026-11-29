@@ -136,6 +136,32 @@ def test_the_briefing_narration_events_are_renamed_to_ours_with_the_same_length_
     assert strings['DIALOGEVENT:CNV_SHELL_I_040200'].endswith(info[4]['objectives'][0])
 
 
+def test_a_recorded_narration_line_is_spoken_only_while_it_says_the_screens_words_and_joins_the_mods_one_voice_pack(
+        tmp_path, monkeypatch):
+    import json
+    from experimental.voice import pack
+    here = tmp_path / 'zh' / 'SHELL'
+    here.mkdir(parents=True)
+    (here / 'manifest.json').write_text(json.dumps([{'event': 'CNV_SHELL_I_010100', 'text': '旧'},
+                                                    {'event': 'CNV_SHELL_I_010200', 'text': '对'}]), encoding='utf-8')
+    for n in (1, 2):
+        (here / f'CNV_SHELL_I_010{n}00.wav').write_bytes(b'')
+    monkeypatch.setattr(pack, 'DELIVERED', str(tmp_path))
+    strings = {'DIALOGEVENT:CNV_SHELL_I_010100': '新', 'DIALOGEVENT:CNV_SHELL_I_010200': '对'}
+    items = shell.narration_voice(strings, 'zh')
+    assert [ev for ev, *_ in items] == ['CNV_SHELL_I_010200'] and not shell.narration_voice(strings, 'intl')
+
+    class Level:            # a level's voice pack (voice_link.Later): the narration goes in it, not into a second pack
+        def __init__(self):
+            self.items = []
+
+        def add(self, more):
+            self.items += more
+    level = Level()
+    assert shell.with_narration((('voice', level), ('video', None)), items, 'zh') == (('voice', level), ('video', None))
+    assert level.items == items and shell.with_narration((), [], 'zh') == ()
+
+
 def _briefing(k):
     """Slot k's objective briefing as the shell builds it: (its movie, its .apt, the .apt + constants bytes)."""
     import apt_movie

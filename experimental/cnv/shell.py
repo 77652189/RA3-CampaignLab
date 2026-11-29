@@ -395,7 +395,8 @@ PLACEHOLDER_TARGETS = ((0.30, 0.62), (0.72, 0.36))
 
 def new_event(old, slot=None):
     """Retail's narration event of a briefing line -> ours (same length: it is a name inside the screen's script constants).
-    Ours is no audio event at all, so nothing is spoken; its subtitle label (DIALOGEVENT:<name>) holds our text. In slot
+    Its subtitle label (DIALOGEVENT:<name>) holds our text; it is spoken when the line is recorded (narration_voice), an
+    event of the mod's voice pack, else it is no audio event and nothing is. In slot
     `slot`'s screen the template's lines become that slot's lines in the order they play (CNV_SHELL_I_<slot><n>00).
     The script's table of the other missions' lines, all three campaigns' (never played here), goes to CNV_SHELL_X<side>...,
     no label: no retail subtitle is left reachable from the screen."""
@@ -423,6 +424,34 @@ def narration_strings(info):
     """{DIALOGEVENT:<our name>: text}: each slot's five lines (narration_lines) under the names its screen plays."""
     return {f'DIALOGEVENT:CNV_SHELL_I_{k:02d}{n:02d}00': text for k, m in info.items()
             for n, text in enumerate(narration_lines(m), 1)}
+
+
+def narration_voice(strings, lang):
+    """The recorded narration (RA3-ChineseVoice work/campaign/<lang>/SHELL: CNV_SHELL_I_<slot><n>00.wav + manifest.json):
+    [(event, wav, text, None)] of the lines whose recording says what the screen shows now (strings: narration_strings).
+    A line written anew since it was recorded stays silent and is printed; an edition with no recordings is silent."""
+    from experimental.voice import pack
+    here = os.path.join(pack.DELIVERED, lang, 'SHELL')
+    if not os.path.exists(os.path.join(here, 'manifest.json')):
+        return []
+    with open(os.path.join(here, 'manifest.json'), encoding='utf-8') as f:
+        said = {e['event']: e['text'] for e in json.load(f)}
+    stale = sorted(ev for ev, t in said.items() if strings.get(f'DIALOGEVENT:{ev}', t) != t)
+    if stale:
+        print(f'shell: narration recorded for other words, left silent: {stale}')
+    return [(ev, os.path.join(here, ev + '.wav'), t, None) for ev, t in sorted(said.items())
+            if strings.get(f'DIALOGEVENT:{ev}') == t and os.path.exists(os.path.join(here, ev + '.wav'))]
+
+
+def with_narration(packs, items, lang):
+    """packs ((kind, pack), ...) with the recorded narration `items` in the mod's one voice pack: a level's, else a new one."""
+    if not items:
+        return packs
+    import voice_link
+    have = dict(packs).get('voice')
+    voice = have or voice_link.Later([], lang)
+    voice.add(items)
+    return packs if have else packs + (('voice', voice),)
 
 
 def _geometry_rect(prefix, number=3):
@@ -909,6 +938,7 @@ def contribute(spec, lang='zh'):
     packs = tuple((k, video if k == 'video' else p) for k, p in spec.packs)
     if 'video' not in dict(spec.packs):
         packs += (('video', video),)
+    packs = with_narration(packs, narration_voice(sp.strings, lang), lang)
     spec = with_more(spec, strings=sp.strings, overrides=sp.overrides, prefix_overrides=sp.prefix_overrides,
                      big_files=sp.files, map_files=sp.map_files)
     import langs
@@ -948,7 +978,8 @@ def campaign(levels, name=None, lang='zh', fallback=()):
     video = video_pack.Later({**clips, **sp.clips})                     # written in build_mod's lock
     maps = {k: f'data{B}maps{B}official{B}{s}{B}{s}.map' for k, (_, _, s) in built.items()}
     spec = ModSpec(name=name, mission='+'.join(lv.mission for _, lv in sorted(levels.items())),
-                   packs=tuple((kind, p) for kind, (_, p) in packs.items()) + (('video', video),),
+                   packs=with_narration(tuple((kind, p) for kind, (_, p) in packs.items()), narration_voice(sp.strings, lang),
+                                        lang) + (('video', video),),
                    levels=tuple((k, replace(lv, map_files=lv.map_files + (sp.drawn[k],))) for k, lv in sorted(levels.items())),
                    slot={'slot': sp.slot, 'attrs': sp.attrs, 'others': sp.others, 'maps': maps, **sp.template},
                    launcher=False, strings_base=langs.edition(lang)['strings_base'])
