@@ -675,16 +675,21 @@ bench_id = "engine_aiignore_rule"
 id = "ignore_rule_team_state_and_target"
 scene = {build = "aiignrany", check = "r", until = 33, teams = true}
 each = [{build = "aiignrany", state = 0, foe = true}, {build = "aiignrall", state = 8, foe = false},
-        {build = "aiignrinc", state = 8, foe = false}, {build = "aiignrexc", state = 0, foe = true}]
+        {build = "aiignrinc", state = 8, foe = false}, {build = "aiignrexc", state = 0, foe = true},
+        {build = "aiignsts", state = 0, foe = true}, {build = "aiignstf", state = 8, foe = false}]
 bench = """\
 E118 aiignrany:r / aiignrall:r (one run each, ra3ext CNVTeams lines, game frames): the micro team of two \
 (CNVStateMicro) at f406 and f421 -- ANY state 0 with a target, ALL state 8 with none; both two members at \
 f376 / f391 in the same places, the prerequisite latch 0 (work/re e118_ignore_rule.md). \
 B 11-24 aiignrinc:r / aiignrexc:r (one run each, PASS, the same lines): Include ENGINEER state 8 target -1 at \
 f376-436; Exclude ENGINEER state 8 at f376 / f391, then state 0 at f406 (target an engineer) and f421 (the other); \
-both two members at f376 / f391 in the same places"""
-proves = "simai IgnoreTargets.Rule / Include / Exclude: the micro team ignores an engineer the filter passes (IgnoreTargets ObjectFilter as the team filters: Exclude kinds block before ALL, ANY needs an Include kind) -- ANY with kinds the engineer lacks and ALL Exclude ENGINEER let it be the enemy and AlphaStrike's state 0 follows (an enemy engineer within 200 of the AI's barracks); ALL and ANY Include ENGINEER drop it, the team stays 8 with no enemy (B 11-21 b1121_ignore.md)"
-item = ["AI 微操/IgnoreTargets.Rule", "AI 微操/IgnoreTargets.Include", "AI 微操/IgnoreTargets.Exclude"]
+both two members at f376 / f391 in the same places. \
+B 11-28 aiignsts:r / aiignstf:r (ANY Include ENGINEER StatusBitFlags UNDER_IRON_CURTAIN; stf sets the status on \
+the engineers as they appear; one run each, PASS): sts state 8 to f391, state 0 from f392 (target an engineer, \
+the other from f408) to f436; stf state 8 target -1 f376-436; first hurt f396 / f397"""
+proves = "simai IgnoreTargets.Rule / Include / Exclude / StatusBitFlags (the whole object test: the template AND one of the status bits, b1128_ignstatus.md): the micro team ignores an engineer the filter passes (IgnoreTargets ObjectFilter as the team filters: Exclude kinds block before ALL, ANY needs an Include kind) -- ANY with kinds the engineer lacks and ALL Exclude ENGINEER let it be the enemy and AlphaStrike's state 0 follows (an enemy engineer within 200 of the AI's barracks); ALL and ANY Include ENGINEER drop it, the team stays 8 with no enemy (B 11-21 b1121_ignore.md)"
+item = ["AI 微操/IgnoreTargets.Rule", "AI 微操/IgnoreTargets.Include", "AI 微操/IgnoreTargets.Exclude",
+        "AI 微操/IgnoreTargets.StatusBitFlags"]
 let = {seen = "[(r['frame'], r['state'], r['foe_id'] is not None) for r in teams() if r['state_key'] == 'CNVStateMicro' and len(r['members']) == 2 and r['frame'] in (406, 421)]"}
 expect = "seen == [(406, state, foe), (421, state, foe)]"
 

@@ -1532,13 +1532,16 @@ def aimicro_bench():
         return m
 
 
-    def ignore_rule(name, rule, mask='Include="NEUTRAL_TECH TIME_BOMB"'):
+    CURTAIN_MASK = 'Include="ENGINEER" StatusBitFlags="UNDER_IRON_CURTAIN"'   # VindicatorMicroManager's StatusBitFlags
+
+    def ignore_rule(name, rule, mask='Include="NEUTRAL_TECH TIME_BOMB"', curtain=False):
         """Retail EASY inclusion mask, with only ANY/ALL varied on the same carrier.
 
         Engineers have neither NEUTRAL_TECH nor TIME_BOMB. ANY should allow them,
         ALL should ignore them; ordinary attacks may still bypass micro selection.
         The other masks: ANY Include ENGINEER ignores them; ALL Exclude ENGINEER
         does not (the Exclude kinds block before ALL lets everything through).
+        curtain: the engineers get UNDER_IRON_CURTAIN as they appear (a StatusBitFlags mask must meet it too).
         Keep distance zero fixed; this does not reopen its paused boundary probe.
         """
         m = ignore_distance(name, 0, observe=True)
@@ -1546,6 +1549,9 @@ def aimicro_bench():
             '<IgnoreTargets Rule="ANY"><IncludeThing>AlliedEngineer</IncludeThing></IgnoreTargets>',
             f'<IgnoreTargets Rule="{rule}" {mask}/>'), asset)
             for path, text, asset in m.assets]
+        if curtain:
+            s = next(s for s in m.scripts if s.name == 'Ignore - targets')
+            s.do += [('UNIT_CHANGE_OBJECT_STATUS', n, 'UNDER_IRON_CURTAIN', 1) for n in m.cnv_named.values()]
         return m
 
 
@@ -1557,6 +1563,8 @@ def aimicro_bench():
                'aiignrall': lambda: ignore_rule('CampIgnRuleAll', 'ALL'),
                'aiignrinc': lambda: ignore_rule('CampIgnRuleInc', 'ANY', 'Include="ENGINEER"'),
                'aiignrexc': lambda: ignore_rule('CampIgnRuleExc', 'ALL', 'Exclude="ENGINEER"'),
+               'aiignsts': lambda: ignore_rule('CampIgnSts', 'ANY', CURTAIN_MASK),
+               'aiignstf': lambda: ignore_rule('CampIgnStf', 'ANY', CURTAIN_MASK, curtain=True),
                'aiegon': lambda: engage_clock('CampAIEgOn', True),
                'aiegoff': lambda: engage_clock('CampAIEgOff', False),
                'aimicupfast': lambda: update_time('CampMicUpFast', 0.5),

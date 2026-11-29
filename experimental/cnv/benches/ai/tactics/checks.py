@@ -1325,7 +1325,7 @@ def engine_aiignore_rule():
         return t
 
 
-    CHECKS = {name: {'r': probe} for name in ('aiignrany', 'aiignrall', 'aiignrinc', 'aiignrexc')}
+    CHECKS = {name: {'r': probe} for name in ('aiignrany', 'aiignrall', 'aiignrinc', 'aiignrexc', 'aiignsts', 'aiignstf')}
     return dict(CHECKS=CHECKS)
 
 

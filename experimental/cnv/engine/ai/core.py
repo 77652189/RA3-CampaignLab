@@ -1272,7 +1272,7 @@ class Brain:
                            b.sight or b.vision,
                            'STRUCTURE' in b.kinds, rate_of(b))
             f.body = b
-            f.template, f.kinds = b.template, frozenset(b.kinds)
+            f.template, f.kinds, f.status = b.template, frozenset(b.kinds), frozenset(b.status)
             f.radius = b.radius                     # the search circle reaches its edge (work/re d149, bench airett)
             f.can_fire = lambda other: any(observe.can_hit(w, other.body) and simrange.in_range(b, other.body, w)
                                            for w in b.weapons)
