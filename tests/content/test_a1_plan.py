@@ -85,7 +85,7 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
         assert dressed.cast[role] == expected
     strongpoints = {white.role(role).name: obj for role, obj in a1old.STRONGPOINTS.items() if role in white.cast}
     templates = {role.name: role.template for role in dressed.cast.values()}
-    assert [obj for obj in dressed.objects if obj.template != 'TH_rainbow_bridgeB01'] == [
+    assert [obj for obj in dressed.objects if obj.template != 'CNV_GoldenGate'] == [
         replace(o, template=templates.get(o.name, o.template),
                 angle=strongpoints[o.name].angle if o.name in strongpoints else o.angle)
         for o in white.objects]
@@ -97,9 +97,21 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
     # The live yard check passed with the original P7 shell and no new props at its door.
     assert [(o.name, o.template) for o in placed if o.template.startswith('MJ_')] == [
         (dressed.role('st_p7').name, 'MJ_Structure_02')]
-    assert not any(o.template == 'HB_Bridge_02' for o in placed)
-    bridge, = (o for o in placed if o.template == 'TH_rainbow_bridgeB01')
+    assert not any(o.template in ('HB_Bridge_02', 'TH_rainbow_bridgeB01') for o in placed)
+    bridge, = (o for o in placed if o.template == 'CNV_GoldenGate')
     assert bridge.flags not in (16, 32) and bridge.props['z'] > 0
+    assert any(unit.id == bridge.template for unit in dressed.units)
+
+    from mapterrain import CELL
+
+    _, _, pad = dressed.map.DIMS
+    heights = dressed.map.ground().e
+
+    def height(site):
+        x, y = dressed.site(site)
+        return heights[round(y / CELL) + pad, round(x / CELL) + pad]
+
+    assert height('bridge_end') == height('toll') == height('bridgehead')
 
     def capacity(template):
         return max((ContainData.parse(head, body).rule['max']
@@ -121,6 +133,8 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
         assert (house.x, house.y) == white.site(name)
         assert house not in dressed.map.OBJECTS  # Plan places and names its own cast object once.
         assert dressed.strongpoint(name) == dressed.role(name).name
+        if i <= 3:
+            assert house.template == 'OD_Warehouse01'
 
 
 def test_losing_both_starting_buildings_before_retake_loses():

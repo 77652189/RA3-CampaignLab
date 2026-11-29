@@ -8,7 +8,7 @@ import struct
 
 GROUND_CHUNKS = ('HeightMapData', 'BlendTileData', 'GlobalWaterSettings',
                  'StandingWaterAreas', 'RiverAreas', 'StandingWaveAreas')
-WATER_SCENERY = 'TH_rainbow_bridgeB01'
+WATER_SCENERY = 'CNV_GoldenGate'
 
 
 class CampaignMap:
@@ -72,6 +72,10 @@ class CampaignMap:
 
     def place_water_scenery(self, mission):
         # Placed over water at an explicit elevation. The dry-ground map lint is for structures and bridge landings.
+        if self.water_scenery:
+            from units.landmark import golden_gate
+
+            mission.units.append(golden_gate())
         for obj in self.water_scenery:
             site = next((name for name, point in self.SITES.items() if point.at() == (obj.x, obj.y)), None)
             if site is None:
