@@ -37,7 +37,7 @@ def mission():
     return m
 
 
-def construction(enabled=True):
+def construction(enabled=True, max_segments=None):
     from checks.engine_modulebatch import native
 
     yard = native('AlliedConstructionYard', 'Structures', 'CNVWallYard')
@@ -47,19 +47,26 @@ def construction(enabled=True):
                                '<LogicCommandSet id="CNVWallMenu"><Cmd>Command_ConstructAlliedWall</Cmd>'
                                '</LogicCommandSet></AssetDeclaration>')
     yard.link.append('LogicCommandSet:CNVWallMenu')
-    m = Mission(name='CampWallOn' if enabled else 'CampWallOff', map=probe_range, units=[yard])
+    name = 'CampWallOn' if enabled else 'CampWallOff'
+    if max_segments is not None:
+        name = f'CampWallMax{max_segments}'
+    m = Mission(name=name, map=probe_range, units=[yard])
     m.put(yard.id, 'legs start', 0, -200, role='yard')
     m.spawns.update(('AlliedWallPiece', 'AlliedWallSegmentPiece'))
-    if not enabled:
+    if not enabled or max_segments is not None:
         hub = native('AlliedWallPiece', 'Structures', 'AlliedWallPiece')
-        hub.xml, count = re.subn(r'<WallBuilderBehavior\b.*?</WallBuilderBehavior>', '', hub.xml, flags=re.S)
+        pattern = r'<WallBuilderBehavior\b.*?</WallBuilderBehavior>' if not enabled else 'MaxNumSegments="10"'
+        replacement = '' if not enabled else f'MaxNumSegments="{max_segments}"'
+        hub.xml, count = re.subn(pattern, replacement, hub.xml, flags=re.S)
         assert count == 1
         link = 'GameObject:AlliedWallPiece'
-        m.assets.append(('CNVWallOff.xml', hub.xml, link))
+        m.assets.append(('CNVWallOff.xml' if not enabled else 'CNVWallMax.xml', hub.xml, link))
         m.replaces.append(link)
     m.ext = True
     return m
 
 
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
-           'wallbuildoff': lambda: construction(enabled=False)}
+           'wallbuildoff': lambda: construction(enabled=False),
+           'wallmax10': lambda: construction(max_segments=10),
+           'wallmax1': lambda: construction(max_segments=1)}

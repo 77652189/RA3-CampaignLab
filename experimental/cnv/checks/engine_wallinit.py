@@ -103,10 +103,15 @@ def connection_cells(m):
     return construction(m, grid_axis=True, middle_cells=True)
 
 
+def connection_status(m):
+    return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
+
+
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True)},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
-                          'f': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True),
+                          'f': connection_status,
                           'g': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True,
                                                       kill_hub=True)},
-          'wallbuildoff': {'e': connection_cells}}
+          'wallbuildoff': {'e': connection_cells},
+          'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status}}

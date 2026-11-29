@@ -53,6 +53,16 @@ expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds'], rows[-1]
 mismatch = "The simulator does not replay the player's wall placements, so it cannot reproduce the paid connection or the two new objects counted by status. See work/re/e338_wallstatus.md."
 
 [[reading]]
+id = "max_num_segments_one_prevents_the_two_cell_connection"
+scenes = {ten = {build = "wallmax10", check = "a", until = 83}, one = {build = "wallmax1", check = "a", until = 80}}
+bench = "E340 CampWallMax10A_mcp_1128_190009 / CampWallMax1A_mcp_1128_190445: hubs / WallStatus / funds / cell mask 1 / 0 / 9990 / 0 after the first placement in both runs, then 2 / 2 / 9960 / 1 at s71–83 with 10 and 2 / 0 / 9980 / 0 at s68.13–80.53 with 1."
+proves = "Changing only MaxNumSegments from 10 to 1 leaves both hub placements accepted at the same clicks. At 1, the second order pays only for the hub and registers no WALL_SEGMENT or middle occupancy for this two-cell alignment."
+expect = ["all(any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (1, 0, 9990, 0) for r in rows) for rows in (ten, one))",
+          "(ten[-1]['Hubs'], ten[-1]['WallStatus'], ten[-1]['Funds'], ten[-1]['Cells']) == (2, 2, 9960, 1)",
+          "(one[-1]['Hubs'], one[-1]['WallStatus'], one[-1]['Funds'], one[-1]['Cells']) == (2, 0, 9980, 0)"]
+mismatch = "The simulator does not replay wall placement clicks. Both replays stay at 0 / 0 / 10000 / 0, so the MaxNumSegments comparison cannot be reproduced. See work/re/e340_wallmax.md."
+
+[[reading]]
 id = "killing_the_first_wall_hub_leaves_the_connection_in_place"
 scene = {build = "wallbuildon", check = "g", until = 107}
 bench = "E339 CampWallOnG_mcp_1128_184051: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s60.8–62.93, then 3 / 2 / 9960 / 1 at s63.87–107.8. The first hub reaches 0 HP at f952; frame image 0059 shows the other hub and the wall still standing after the wreck has cleared."
