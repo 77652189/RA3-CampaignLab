@@ -77,6 +77,85 @@ def engine_camera():
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
+def engine_cutcam():
+    """Engine measurement: what the scene camera actions do on screen -- duration, easing, zoom, turn, pitch, stacking,
+    the border (docs/engine/cutscene-camera.md has the table; A453). On A4's map (maps/sapporo.py), flat avenue at V3.
+
+    Each variant is a timeline of steps; '第几步' counts them. The timers start when the bench's minimap click puts the
+    camera on G (CAMERA_ENTERED_AREA): from mission time the whole timeline ran before the first frame (A453's first run). Frames every 0.25 s (bench_watch); the camera's motion
+    is read off the archived frames by matching ground features frame to frame (scratchpad tool, the doc says how).
+    a: MOVE_CAMERA_TO cut / 4 s linear / ease 1+1 / ease 2+2 / shutter 1 / a second move mid-move / move + zoom in
+       one script / RESET_CAMERA with time / PLAYER_CAMERA_MOVE_TO.  b: ZOOM_CAMERA out and in, RESET after zoom,
+       ROTATE_CAMERA a quarter turn and retail's half turn in 1.9 s, SETUP_CAMERA (retail 0.75 / 0.75).
+    c: PITCH_CAMERA as the units line wrote it (0.3 in 0.5 s, no scene), retail's (1.85 at once), in a letterbox
+       scene with time and ease, a move after it, then the player's minimap click (bench_camera) mid-scene.
+    d: the border (corridor, y >= 1700): a scripted move to y 1250 outside it, plain / in a scene / with the border
+       switched to the whole map and back while the camera is out (retail's intro way).
+    """
+    from maps import sapporo
+    from parts import Mission, Script, Test
+    from checks.probe_view import open_in_view
+
+    PTS = {'B': (2830.0, 2225.0), 'W': (2230.0, 2225.0), 'N': (2530.0, 2525.0), 'O': (2830.0, 1250.0), 'G': (3000.0, 3000.0)}
+    WP = {k: f'Test Cut {k}' for k in PTS}
+    MOVE = lambda p, *a: ('MOVE_CAMERA_TO', WP[p], *map(float, a))
+    RESET = lambda p, *a: ('RESET_CAMERA', WP[p], *map(float, a))
+    LB, LE = ('CAMERA_LETTERBOX_BEGIN',), ('CAMERA_LETTERBOX_END',)
+    STEPS = {   # variant: [(mission second, actions)]
+        'a': [(2, [RESET('B', 0, 0, 0)]), (4, [MOVE('W', 4, 0, 0, 0)]), (10, [MOVE('B', 4, 0, 1, 1)]),
+              (16, [MOVE('W', 4, 0, 2, 2)]), (22, [MOVE('B', 4, 1, 0, 0)]), (28, [MOVE('W', 6, 0, 0, 0)]),
+              (31, [MOVE('N', 2, 0, 0, 0)]), (36, [MOVE('B', 4, 0, 1, 1), ('ZOOM_CAMERA', 0.6, 4.0, 1.0, 1.0)]),
+              (42, [RESET('W', 3, 1, 1)]), (47, [('PLAYER_CAMERA_MOVE_TO', 'Player_1', WP['B'], 3.0, 0.0, 1.0, 1.0)])],
+        'b': [(2, [RESET('B', 0, 0, 0)]), (4, [('ZOOM_CAMERA', 0.6, 3.0, 0.0, 0.0)]),
+              (9, [('ZOOM_CAMERA', 1.4, 3.0, 1.0, 1.0)]), (14, [RESET('B', 0, 0, 0)]),
+              (16, [('ROTATE_CAMERA', 0.25, 3.0, 0.0, 0.0)]), (21, [('ROTATE_CAMERA', 0.5, 1.9, 0.0, 0.0)]),
+              (25, [RESET('B', 0, 0, 0)]), (27, [('SETUP_CAMERA', WP['B'], 0.75, 0.75, WP['W'])]),
+              (31, [RESET('B', 0, 0, 0)])],
+        'c': [(2, [RESET('B', 0, 0, 0)]), (4, [('PITCH_CAMERA', 0.3, 0.5, 0.0, 0.0)]),
+              (8, [('PITCH_CAMERA', 1.85, 0.0, 0.0, 0.0)]), (12, [RESET('B', 0, 0, 0)]), (13, [LB]),
+              (14, [('PITCH_CAMERA', 0.5, 3.0, 0.0, 0.0)]), (20, [('PITCH_CAMERA', 1.5, 3.0, 1.0, 1.0)]),
+              (26, [MOVE('W', 3, 0, 1, 1)]), (32, [LE]), (34, [RESET('B', 0, 0, 0)])],
+        'd': [(2, [RESET('B', 0, 0, 0)]), (4, [MOVE('O', 3, 0, 1, 1)]), (9, [MOVE('B', 0, 0, 0, 0)]),
+              (11, [LB, MOVE('O', 3, 0, 1, 1)]), (16, [LE]), (19, [MOVE('B', 0, 0, 0, 0)]),
+              (21, [('MAP_SWITCH_BORDER', 0), LB, MOVE('O', 3, 0, 1, 1)]), (26, [('MAP_SWITCH_BORDER', 1), LE])],
+    }
+    CLICK_AT = 29      # c: the player's minimap click on W, mid-scene, between the move's end and the letterbox's
+
+
+    def mission():
+        m = Mission(name='CampCutCam', map=sapporo, facts={})
+        return open_in_view(m, 'CutCam')
+
+
+    def timeline(v):
+        def check(m):
+            t = Test()
+            t.waypoints.update({WP[k]: p for k, p in PTS.items()})
+            gx, gy = PTS['G']
+            t.areas['Test Cut Go'] = [(gx - 250, gy - 250), (gx + 250, gy - 250), (gx + 250, gy + 250), (gx - 250, gy + 250)]
+            t.counters.append(('Test Step', '第几步'))
+            first = [('MAP_SWITCH_BORDER', 1)] if v == 'd' else []
+            t.scripts.append(Script('Test - start', [], first + [('MAP_REVEAL_ALL_PERM', m.player('p1')),
+                                                                 ('SET_COUNTER', 'Test Step', 0)]))
+            for k, (at, acts) in enumerate(STEPS[v], 1):
+                t.scripts += [Script(f'Test - step {k} timer', [('CAMERA_ENTERED_AREA', 'Test Cut Go')], [('SET_MILLISECOND_TIMER', f'Test Cut {k}', at)]),
+                              Script(f'Test - step {k}', [('TIMER_EXPIRED', f'Test Cut {k}')],
+                                     acts + [('SET_COUNTER', 'Test Step', k)])]
+            end = STEPS[v][-1][0] + 5
+            t.expect.append(('第几步', end - 1, 'ever==', len(STEPS[v])))
+            watch = lambda s: ('bench_watch', dict(seconds=s, every=0.25, sheet=False, lines=1))
+            go = ('bench_camera', dict(x=PTS['G'][0], y=PTS['G'][1], look=False))
+            t.bench = [go] + ([watch(CLICK_AT), ('bench_camera', dict(x=PTS['W'][0], y=PTS['W'][1], look=False)),
+                        watch(end - CLICK_AT)] if v == 'c' else [watch(end)])
+            return t
+        return check
+
+
+    MISSION = {'engine_cutcam': mission}
+    CHECKS = {'engine_cutcam': {v: timeline(v) for v in STEPS}}
+    return dict(MISSION=MISSION, CHECKS=CHECKS)
+
+
 def engine_caption():
     """Engine unit test: when does the caption strip clear, and is the tutorial text box a strip that does not stack?
 
@@ -1141,5 +1220,5 @@ def voice():
     return dict(CHECKS=CHECKS)
 
 
-BENCHES = (engine_camera, engine_caption, engine_dialog, engine_eyes, engine_joypad, engine_letterbox,
+BENCHES = (engine_camera, engine_cutcam, engine_caption, engine_dialog, engine_eyes, engine_joypad, engine_letterbox,
            engine_markobj, engine_mousehud, engine_radar, engine_scripts5, movie, scene, voice)
