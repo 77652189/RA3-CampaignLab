@@ -54,9 +54,9 @@ KITS = {
 }
 # Tripo props (tripo_unit.py prop_main: work/units/<unit>/game/<model>.png, _nrm.png, parts.json) in the same ice
 PROPS = {'CNIceSculpt': 'icesculpture', 'CNIceSculptHard': 'icesculpture', 'CNIceSculptBig': 'icesculpture',
-         'CNCoitTower': 'coit', 'CNFineArts': 'palace'}
+         'CNCoitTower': 'coit', 'CNFineArts': 'palace', 'CNTransamerica': 'pyramid', 'CNPeterPaul': 'church'}
 # landmarks, not ice: the bake brought to a retail light-stone building's brightness instead (Hunyuan bakes read white)
-STONE = {'CNCoitTower': 'NY_NYStockExchange', 'CNFineArts': 'NY_NYStockExchange'}
+STONE = {m: 'NY_NYStockExchange' for m in ('CNCoitTower', 'CNFineArts', 'CNTransamerica', 'CNPeterPaul')}
 # a prop made from another's bake: model -> (the bake's model, colour x per channel on top of the ice, size x). The
 # reinforced sculptures of A4's plazas 2 and 3 (docs/design/flow/a4.md: "颜色发暗、比别的厚一圈", nothing breaks
 # them): the same dragon in darker, greyer old ice, a size bigger, so they read apart from plaza 1's. Not bluer:

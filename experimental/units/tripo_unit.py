@@ -59,6 +59,13 @@ UNITS = {
     # A1's Palace of Fine Arts (Hunyuan from one 3/4 view, 11-29): rotunda 49 m -> 170 by the same scale
     'palace': dict(glb='units/palace/hunyuan/palace_hy1.glb', low='units/palace/hunyuan/palace_low1.glb', kind='prop',
                    strip=True, height=170, budget=dict(PROP=9000), tex=1024, model='CNFineArts'),
+    # A1's Transamerica Pyramid and Saints Peter and Paul (Hunyuan from one 3/4 view, 11-30). The church's towers
+    # 58 m -> 195 by the same scale; the pyramid's 260 m would be 880 and fill the RTS view, so half that (430,
+    # still twice Coit; the levels line's call at A1's review)
+    'pyramid': dict(glb='units/pyramid/hunyuan/pyramid_hy1.glb', low='units/pyramid/hunyuan/pyramid_low1.glb',
+                    kind='prop', strip=True, height=430, budget=dict(PROP=9000), tex=1024, model='CNTransamerica'),
+    'church': dict(glb='units/church/hunyuan/church_hy1.glb', low='units/church/hunyuan/church_low1.glb',
+                   kind='prop', strip=True, height=195, budget=dict(PROP=9000), tex=1024, model='CNPeterPaul'),
     # a flying platform (platform_main): one piece with team colour and the bones its XML names; width 400 is a
     # first guess (the deck jump's radius is 150; the final size is the levels line's call)
     'libertyisle': dict(glb='units/libertyisle/tripo/libertyisle_v1.glb', kind='platform', width=400,
