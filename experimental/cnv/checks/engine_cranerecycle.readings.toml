@@ -21,6 +21,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_player_move_redirects_a_hammer_before_crane_recycling"
+scene = {build = "engine_cranerecycle", check = "m", until = 15.5, script = "4.8 回收 Tank off 去 Crane off; 7.1 走 Tank off 去 Crane retreat"}
+bench = "E352 CampRecycleM_mcp_1129_063157: Alive / Approach / Wallet f40–65 3/0/0, f80–89 3/1/0, f94 2/1/750, f99–150 2/3/750, f157–362 2/7/750. Selection, Crane click, and ground click captured at f65/f80/f114; the f99 sample triggered the ground click."
+proves = "A selected same-owner Hammer approaches after a right-click on its retail Crane. A second right-click on the retreat point after the approach is observed sends it away alive. The named-order control is recycled for 750. Replay inputs are placed inside the captured brackets; their exact frames are INFERRED."
+expect = """
+(any(40 <= r['Frame'] <= 65 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(99 <= r['Frame'] <= 114 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 3, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (2, 7, 750))
+"""
+
+[[reading]]
 id = "a_damaged_hammer_still_refunds_750_at_its_own_crane"
 scene = {build = "engine_cranerecycle", check = "b", until = 15.5}
 bench = "E317 CampRecycleB_mcp_1127_220539: Alive / Health / Wallet f43–81 3/50/0, f88 3/54/0, f95–225 2/54/750"

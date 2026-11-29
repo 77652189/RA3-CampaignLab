@@ -133,23 +133,42 @@ def parallel_lanes(m):
     return x, y
 
 
-def redirected(m):
-    """Redirect one Hammer once both have approached their retail Cranes alive."""
-    parallel_lanes(m)
+def redirected(m, *, click=False):
+    """Redirect one Hammer after it reaches its retail Crane's approach area.
+
+    Run the live click variant with RA3_BENCH_SPEED=1.1 to leave time for the second click.
+    """
+    x, y = parallel_lanes(m)
     role = m.role('crane off')
     role.template = m.find(role.name).template = 'SovietCrane'
-    t = check(m)
+    t = check(m, click=click)
     tank = m.role('tank off').name
     retreat = 'Crane retreat'
     px, py = m.point('off')
     t.waypoints[retreat] = (px, py + 300)
     t.areas[retreat] = square(*t.waypoints[retreat], 40)
-    t.scripts.extend([
-        Script('Test - redirect', [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
-               [('MOVE_NAMED_UNIT_TO', tank, retreat)]),
-        Script('Test - retreat arrived', [('NAMED_INSIDE_AREA', tank, retreat)],
-               [('INCREMENT_COUNTER', 4, 'Approach')]),
-    ])
+    if click:
+        m.ext = True
+        t.waypoints['Crane view'] = (x, y + 100)
+        t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
+        t.scripts.append(Script('Test - enter control', [('COUNTER', 'Frame', 2, 45)],
+                                [('NAMED_GARRISON_SPECIFIC_BUILDING', m.role('tank on').name,
+                                  m.role('crane on').name)]))
+        watch = dict(every=.2, sheet=False, lines=4)
+        # The pause menu round-trip can outlast the approach window.
+        t.bench = [('bench_start', dict(hold=False)),
+                   ('bench_view', dict(x=x, y=y + 100)),
+                   ('bench_box', dict(x0=px - 38, y0=py + 162, x1=px + 38, y1=py + 238)),
+                   ('bench_click', dict(x=px, y=py, right=True)),
+                   ('bench_watch', dict(watch, seconds=4, until='c3==2|c3==3')),
+                   ('bench_click', dict(x=px, y=py + 300, right=True)),
+                   ('bench_watch', dict(watch, seconds=16, every=.5))]
+    else:
+        t.scripts.append(
+            Script('Test - redirect', [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
+                   [('MOVE_NAMED_UNIT_TO', tank, retreat)]))
+    t.scripts.append(Script('Test - retreat arrived', [('NAMED_INSIDE_AREA', tank, retreat)],
+                            [('INCREMENT_COUNTER', 4, 'Approach')]))
     t.expect = [('Alive', 15, '==', 2), ('Approach', 15, '==', 7), ('Wallet', 15, '==', 750)]
     return t
 
@@ -207,7 +226,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                         cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950),
                                  'k': lambda m: clicked(m, allied=True, one_way=True,
                                                         cross_vehicle='SovietAntiInfantryInfantry', cross_cost=None),
-                                 'l': redirected},
+                                 'l': redirected, 'm': lambda m: redirected(m, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
