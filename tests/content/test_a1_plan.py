@@ -62,9 +62,10 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
     from engine.modules.contain import ContainData
     from engine.objects.garrison import TAGS
     from maps import a1old
+    from missions import a1
 
-    white, _, _ = build.resolve('a1', '')
-    dressed, _, _ = build.resolve('a1old', '')
+    white = a1.mission('CampA1', 'a1mc')  # the white box A1 ran on before the default moved to a1old (11-29)
+    dressed, _, _ = build.resolve('a1', '')
     assert white.map.__name__ == 'maps.a1mc' and dressed.map.__name__ == 'maps.a1old'
     assert build.parts.contract(dressed) == []
     assert dressed.map.BORDERS == white.map.BORDERS
