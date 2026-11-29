@@ -8,6 +8,7 @@ import struct
 
 GROUND_CHUNKS = ('HeightMapData', 'BlendTileData', 'GlobalWaterSettings',
                  'StandingWaterAreas', 'RiverAreas', 'StandingWaveAreas')
+WATER_SCENERY = 'TH_rainbow_bridgeB01'
 
 
 class CampaignMap:
@@ -25,6 +26,8 @@ class CampaignMap:
         self.SITES = {key: Site(*xy, what=what, **details.get(key, {})) for key, (xy, what) in points.items()}
         self.OBJECTS = [Obj(template, x, y, side=side, name=name, angle=angle, flags=flags, props={'z': z})
                         for template, x, y, side, name, angle, flags, z in objects]
+        self.water_scenery = [o for o in self.OBJECTS if o.template == WATER_SCENERY and o.props['z']]
+        self.OBJECTS = [o for o in self.OBJECTS if o not in self.water_scenery]
         self.STRONGPOINTS = {o.name: o for o in self.OBJECTS if o.name}
         self.PLAYERS = island.PLAYERS
         self.TEAMS = {**island.TEAMS, **{side: f'{p}/team{p}' for side, p in island.SPARE.items()}}
@@ -53,6 +56,7 @@ class CampaignMap:
         from model import Mission, Script, view_rect
 
         m = Mission(name=name, map=self)
+        self.place_water_scenery(m)
         for point in self.SITES:
             m.waypoint(point, point, point)
         m.areas.update({name: list(poly) for name, poly in self.REGIONS.items()})
@@ -65,6 +69,14 @@ class CampaignMap:
             m.views[mark] = view_rect([list(self.BORDERS.values())[self.STATE_BORDERS['base']]])
             m.scripts.append(Script('Map design opening camera', [], [('MOVE_CAMERA_TO', mark, .5, 0., 1., 1.)]))
         return m
+
+    def place_water_scenery(self, mission):
+        # Placed over water at an explicit elevation. The dry-ground map lint is for structures and bridge landings.
+        for obj in self.water_scenery:
+            site = next((name for name, point in self.SITES.items() if point.at() == (obj.x, obj.y)), None)
+            if site is None:
+                raise ValueError(f'{obj.template} at ({obj.x:g}, {obj.y:g}) needs a published map point')
+            mission.put(obj.template, site, side=obj.side, angle=obj.angle, props=obj.props)
 
     def terrain(self, m):
         import make_campnew18 as c18

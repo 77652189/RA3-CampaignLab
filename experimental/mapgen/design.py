@@ -311,12 +311,13 @@ class Design:
     def _read_fixed(self):
         names = set()
         for name, spec in self.fixed.items():
-            _fields(spec, name, 'template at', 'angle side name')
+            _fields(spec, name, 'template at', 'angle side name z')
             _text(spec['template'], name, 'template')
             _position(spec['at'], name)
             angle = spec.get('angle', 0)
             _need(type(angle) in (int, float) and -2 * math.pi <= angle <= 2 * math.pi,
                   name, 'angle', 'expected radians within one turn')
+            _number(spec.get('z', 0), name, 'height above ground')
             _ref(spec.get('side', 'neutral'), ('neutral', 'civ', 'p1', 's1'), name, 'side')
             if 'name' in spec:
                 _id(spec['name'], name)

@@ -7,6 +7,7 @@ from parts import Mission, Script, square
 
 
 MOLOTOV = 'Command_ToggleMolotovCocktailSpecialPower'
+A1OLD_CONVOY_SPEED = 27.0  # Bridgehead is the exit. Keep the lead truck's original interception window.
 
 
 class A1Compiler(plan.Compiler):
@@ -20,7 +21,9 @@ class A1Compiler(plan.Compiler):
         vars(native).update(vars(mapmod))
         native.game_file = mapmod.MAP.game_file
         plan.load_generated_ground(native)
-        return Mission(name=name, map=native)
+        m = Mission(name=name, map=native)
+        mapmod.MAP.place_water_scenery(m)
+        return m
 
     def action(self, action):
         if isinstance(action, dict) and action.get('揭开') == 'p6_gate_reveal':
@@ -83,6 +86,15 @@ class A1Compiler(plan.Compiler):
                     replacements[obj.name] = new
             m.map.OBJECTS = [o for o in m.map.OBJECTS if o.name not in replacements]
             m.map.STRONGPOINTS = {key: replacements.get(obj.name, obj) for key, obj in strongpoints.items()}
+        if m.map.__name__ == 'maps.a1old':
+            # The breakable plug belongs to the mission. The generator checks the opening after it is blown.
+            gates = [m.role(part) for part in ('gate_s', 'gate', 'gate_n')]
+            plug = {gate.name for gate in gates}
+            for gate in gates:
+                gate.template = 'NY_FortWall02'
+            for obj in m.objects:
+                if obj.name in plug:
+                    obj.template = 'NY_FortWall02'
         self.when('Gate flanks', '摧毁 gate', [('NAMED_DELETE', m.role(p).name) for p in ('gate_s', 'gate_n')])
         convoy = self.devices['车队']
         paths = getattr(m.map, 'PATHS', None)
@@ -112,6 +124,9 @@ def mission(name='CampA1', map_name=None):
     data = plan.load('a1')
     if map_name is not None:
         data = {**data, '地图': map_name}
+    if data.get('地图') == 'a1old':
+        devices = data['机关']
+        data['机关'] = {**devices, '车队': {**devices['车队'], '速度': A1OLD_CONVOY_SPEED}}
     return A1Compiler(data, name).compile()
 
 
@@ -119,6 +134,7 @@ def probe_scene():
     from maps import a1old
 
     m = Mission(name='A1Old214', map=a1old, units=[])
+    a1old.MAP.place_water_scenery(m)
     m.waypoint('st_p6', 'A1 Probe st_p6', 'st_p6')
     mark = m.mark('st_p6')
     m.views[mark] = view_rect([m.map.BORDERS['whole']])

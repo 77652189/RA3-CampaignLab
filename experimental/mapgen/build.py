@@ -206,7 +206,8 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
         native = (*ground.pieces, *(placement for _, _, placement in ore.values()))
         fixed = tuple(roads.Placement(spec['template'], *spec['at'], spec.get('angle', 0.),
                                       flags=None, side=spec.get('side', 'neutral'),
-                                      name=spec.get('name', '')) for spec in sketch.fixed.values())
+                                      name=spec.get('name', ''), z=spec.get('z', 0.))
+                      for spec in sketch.fixed.values())
         assets.register_fixed(fixed)
         if level != 'sketch':
             if road_kit is not None:

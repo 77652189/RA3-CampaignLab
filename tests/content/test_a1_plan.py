@@ -68,21 +68,38 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
     assert white.map.__name__ == 'maps.a1mc' and dressed.map.__name__ == 'maps.a1old'
     assert build.parts.contract(dressed) == []
     assert dressed.map.BORDERS == white.map.BORDERS
-    assert dressed.areas == white.areas and dressed.waypoints == white.waypoints
+    bridgehead = dressed.site('bridgehead')
+    assert dressed.site('road exit') == bridgehead
+    assert dressed.areas == white.areas | {'CNV A1 Exit Area': list(a1old.REGIONS['CNV A1 Exit Area'])}
+    assert dressed.waypoints == white.waypoints | {'CNV A1 Exit': bridgehead}
     assert dressed.links == white.links and dressed.labels == white.labels
     assert dressed.cast.keys() == white.cast.keys()
     for role, original in white.cast.items():
         strongpoint = a1old.STRONGPOINTS.get(role)
-        expected = replace(original, template=strongpoint.template) if strongpoint else original
+        if strongpoint:
+            expected = replace(original, template=strongpoint.template)
+        elif role in ('gate_s', 'gate', 'gate_n'):
+            expected = replace(original, template='NY_FortWall02')
+        else:
+            expected = original
         assert dressed.cast[role] == expected
     strongpoints = {white.role(role).name: obj for role, obj in a1old.STRONGPOINTS.items() if role in white.cast}
-    assert dressed.objects == [replace(o, template=strongpoints[o.name].template, angle=strongpoints[o.name].angle)
-                               if o.name in strongpoints else o for o in white.objects]
+    templates = {role.name: role.template for role in dressed.cast.values()}
+    assert [obj for obj in dressed.objects if obj.template != 'TH_rainbow_bridgeB01'] == [
+        replace(o, template=templates.get(o.name, o.template),
+                angle=strongpoints[o.name].angle if o.name in strongpoints else o.angle)
+        for o in white.objects]
     assert [s.do for s in dressed.scripts] == [s.do for s in white.scripts]
     for name, site in white.map.SITES.items():
-        assert (dressed.where(name).at(), dressed.where(name).r) == (site.at(), site.r)
-    plants = {f'st_p{i}' for i in range(1, 8)}
-    assert {o.name for o in a1old.OBJECTS if o.template == 'MJ_Structure_02'} <= plants
+        expected = white.where('bridgehead') if name == 'road exit' else site
+        assert (dressed.where(name).at(), dressed.where(name).r) == (expected.at(), expected.r)
+    placed = [*dressed.map.OBJECTS, *dressed.objects]
+    # The live yard check passed with the original P7 shell and no new props at its door.
+    assert [(o.name, o.template) for o in placed if o.template.startswith('MJ_')] == [
+        (dressed.role('st_p7').name, 'MJ_Structure_02')]
+    assert not any(o.template == 'HB_Bridge_02' for o in placed)
+    bridge, = (o for o in placed if o.template == 'TH_rainbow_bridgeB01')
+    assert bridge.flags not in (16, 32) and bridge.props['z'] > 0
 
     def capacity(template):
         return max((ContainData.parse(head, body).rule['max']
@@ -93,10 +110,11 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
         if role in by_name and (seats := capacity(by_name[role].template)):
             assert (obj.x, obj.y) == (by_name[role].x, by_name[role].y)
             assert capacity(obj.template) >= seats
-    for key in ('fwd_n_2', 'fwd_n_3', 'fwd_cover', 'wash_guard', 'wash_house'):
+    for key in ('fwd_n_2', 'fwd_n_3', 'fwd_cover'):
+        assert a1old.STRONGPOINTS[key].template == 'HB_House04'
+    for key in ('wash_guard', 'wash_house'):
         template = a1old.STRONGPOINTS[key].template
-        assert template.startswith('HB_')
-        assert capacity(template) >= capacity('MJ_Structure_02') > 0
+        assert template.startswith('SA_') and capacity(template) >= capacity('MJ_Structure_02') > 0
     for i in range(1, 8):
         name = f'st_p{i}'
         house = a1old.STRONGPOINTS[name]
