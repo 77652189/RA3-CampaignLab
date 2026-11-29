@@ -599,6 +599,19 @@ expect = "(all(r['家B'] == 0 for r in rows) and rows[-1]['到电厂'] == 4 and 
 
 [[reading]]
 bench_id = "engine_aihome"
+id = "walking_members_count_idle_within_the_unit_idle_distance"
+scene = {build = "aihmgw30", check = "a", until = 60}
+each = [{build = "aihmgw30", lo = 40, hi = 55}, {build = "aihmgw99", lo = 20, hi = 35}]
+item = "AI 微操/AIMicroManagerData.MaxUnitIdleDistanceChange"
+bench = """\
+2026-11-28, the plant at outpost 2 killed at 12 s while the tanks walk to the form-up point (MaxUnitIdleTime 1 s in \
+both): MaxUnitIdleDistanceChange 30 -> 家B 4 from s47 (they walk on, turn at the form-up point); 99999 -> 家B 4 from \
+s25 (they turn at once; simulator s47 / s28)"""
+proves = "simai unit idle record: a member moving less than MaxUnitIdleDistanceChange an update gains idle time, so the walking team is ready and turns home when its target dies"
+expect = "lo <= first('家B', lambda v: v == 4) <= hi"
+
+[[reading]]
+bench_id = "engine_aihome"
 id = "reactive_defense_without_criteria_guards_the_newer_base"
 scene = {build = "aihomecl", check = "a", until = 30}
 bench = """\

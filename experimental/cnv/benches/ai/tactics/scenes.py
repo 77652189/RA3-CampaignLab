@@ -985,6 +985,7 @@ def aihome_bench():
 
     WAKE_AT = 10.0
     KILL_AT = 35.0
+    WALK_KILL_AT = 12.0    # aihmgw*: the plant at 'outpost 2' is killed while the tanks walk to it
     FOE_DIST = rb.FOE_DIST
     RADIUS = 1200
     NORTH = 1350.0          # base B from base A
@@ -1034,21 +1035,28 @@ def aihome_bench():
         return {'wake at': WAKE_AT, 'initial dual bases': True, 'north': NORTH, **kw}
 
 
-    def home(name, sort, preferred_not):
-        """The probe: a SimpleAttack team on the named plant, killed at KILL_AT, walks home by the criteria."""
+    def home(name, sort, preferred_not, plant='east gate', kill=KILL_AT, udist=None):
+        """The probe: a SimpleAttack team on the named plant, killed at `kill`, walks home by the criteria. udist: the
+        team's micro manager is StandardMicroManager_MEDIUM flattened with MaxUnitIdleTime 1 s and this
+        MaxUnitIdleDistanceChange."""
         pid = PID + name[-3:]
         m = Mission(name=name, map=resources.measured(niagara),
                     facts=_facts(probe='home', **{'home sort': sort, 'home preferred not': preferred_not,
-                                                  'kill plant at': KILL_AT}))
-        state = tp.state_xml('CNVStateTP', [('CNVHPlant', None)], 1, end='RETURN_HOME_AND_DISBAND')
+                                                  'kill plant at': kill, 'plant site': plant}))
+        states = [NAMED, tp.state_xml('CNVStateTP', [('CNVHPlant', None)], 1, end='RETURN_HOME_AND_DISBAND')]
+        if udist is not None:
+            from benches.ai.targets.scenes import aitarget_bench
+            ta = aitarget_bench()["shared"]
+            states = [ta._micro_xml(15, 1).replace('Change="30.0"', f'Change="{udist}"'), NAMED,
+                      states[1].replace('StandardMicroManager_MEDIUM', ta.IDLE_ID)]
         crit = [f'    <DefaultTacticHomeBaseCriteria SortOrder="{sort}" PreferredNotBaseTypes="{preferred_not}"/>']
-        xml = _wrap([NAMED, state], pid, '', ['    <StrategicState id="CNVStateTP" State="CNVStateTP"/>', *crit])
+        xml = _wrap(states, pid, '', ['    <StrategicState id="CNVStateTP" State="CNVStateTP"/>', *crit])
         m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': f'AIPersonalityDefinition:{pid}'}
         m.assets.append((f'{pid}.xml', xml, f'AIPersonalityDefinition:{pid}'))
         m.cnv_units = (tp.TANK,)
         m.spawns |= {tp.TANK}
         _yards(m)
-        m.put('AlliedPowerPlant', 'east gate', 0.0, 0.0, name=PLANT, role='plant')
+        m.put('AlliedPowerPlant', plant, 0.0, 0.0, name=PLANT, role='plant')
         for k in range(4):
             m.put(tp.TANK, 'east base', -200.0, 160.0 + 70.0 * k, side='s1', angle=3.1416,
                   name=f'UNIT - CNV AI Tank {k + 1}', role=f'ai guardian {k + 1}')
@@ -1079,7 +1087,10 @@ def aihome_bench():
     MISSION = {'aihomecl': lambda: reactive('CampAIHomeCl'),
                'aihmgcl': lambda: home('CampAIHmGCl', 'PREFER_CLOSEST', 'CAPTURED'),
                'aihmgnw': lambda: home('CampAIHmGNw', 'PREFER_NEWEST', 'CAPTURED'),
-               'aihmgno': lambda: home('CampAIHmGNo', 'PREFER_CLOSEST', 'OLDEST_OF_TYPE')}
+               'aihmgno': lambda: home('CampAIHmGNo', 'PREFER_CLOSEST', 'OLDEST_OF_TYPE'),
+               'aihmgw30': lambda: home('CampAIHmGW30', 'PREFER_NEWEST', 'CAPTURED', 'outpost 2', WALK_KILL_AT, 30.0),
+               'aihmgw99': lambda: home('CampAIHmGW99', 'PREFER_NEWEST', 'CAPTURED', 'outpost 2', WALK_KILL_AT,
+                                        99999.0)}
     return dict(MISSION=MISSION)
 
 

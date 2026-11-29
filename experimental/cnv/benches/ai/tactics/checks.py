@@ -1162,7 +1162,7 @@ def engine_aihome():
     NEAR_PLANT = 300.0
     BIG = 2500.0
     FOE_DIST = 1000.0   # benches/ai/tactics/scenes.py#aihome_bench
-    HOME = {'aihomecl': 'B', 'aihmgnw': 'B', 'aihmgno': 'B'}      # aihmgcl: neither (bench), asserted on 到电厂
+    HOME = {'aihomecl': 'B', 'aihmgnw': 'B', 'aihmgno': 'B', 'aihmgw30': 'B', 'aihmgw99': 'B'}      # aihmgcl: neither (bench), asserted on 到电厂
 
 
     def a(m):
@@ -1182,7 +1182,7 @@ def engine_aihome():
             t.areas['CNV HB FoeBig'] = square(fx, fy, BIG)
             counted('CNV_HB_ALIVE', '敌存活', t, template=unit, area='CNV HB FoeBig', player=p1)
         else:
-            px, py = m.site('east gate')
+            px, py = m.site(m.facts['plant site'])
             t.areas['CNV HB Plant'] = square(px, py, NEAR_PLANT)
             counted('CNV_HB_PLANT', '到电厂', t, template=unit, area='CNV HB Plant', player=s1)
             kill = m.facts['kill plant at']
@@ -1199,7 +1199,8 @@ def engine_aihome():
         return next(k for k, n in NAMES.items() if n == m.name)
 
 
-    NAMES = {'aihomecl': 'CampAIHomeCl', 'aihmgcl': 'CampAIHmGCl', 'aihmgnw': 'CampAIHmGNw', 'aihmgno': 'CampAIHmGNo'}
+    NAMES = {'aihomecl': 'CampAIHomeCl', 'aihmgcl': 'CampAIHmGCl', 'aihmgnw': 'CampAIHmGNw', 'aihmgno': 'CampAIHmGNo',
+             'aihmgw30': 'CampAIHmGW30', 'aihmgw99': 'CampAIHmGW99'}
     CHECKS = {k: {'a': a} for k in NAMES}
     return dict(CHECKS=CHECKS)
 
