@@ -8,7 +8,8 @@ owner sees the crane as neutral or enemy. A hostile crane rejects a neutral
 or hostile Apocalypse. A neutral Terror Drone returns 450 on a named order
 to a friendly crane, which rejects a neutral Conscript on the same order.
 A neutral Allied Guardian Tank returns 713 at a friendly Soviet Crane on
-both named entry and right-click.
+both named entry and right-click. Right-click also recycles the Guardian
+when its owner sees the friendly Crane as an enemy.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -175,6 +176,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'h': lambda m: clicked(m, allied=True, one_way=True,
                                                         cross_vehicle='SovietScoutVehicle', cross_cost=600),
                                  'i': lambda m: clicked(m, allied=True, one_way=True,
+                                                        cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950),
+                                 'j': lambda m: clicked(m, allied=True, one_way=True, tank_relation=ENEMY,
                                                         cross_vehicle='AlliedAntiVehicleVehicleTech1', cross_cost=950)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
