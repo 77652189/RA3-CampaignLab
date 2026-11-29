@@ -433,6 +433,7 @@ def test_the_ai_level_scope_page_is_generated_from_the_items(tmp_path, monkeypat
     # the wake's SET_ALL (plan.py) turns the personality's enemy sort off: its items are none of the levels'
     assert not {(inventory_ai.PART, n) for ns in inventory_ai.SCRIPT_GATED.values() for n in ns} & set(scope)
     assert (inventory_ai.PART, inventory_ai.CRATE_GATED[0]) not in scope    # no level of ours has a crate
+    assert (inventory_ai.PART, inventory_ai.SECONDARY_GATED[0]) not in scope  # nor gives its AI a Cryocopter
     want = inventory_ai.render_levels(xs, scope)
     state = {(i['part'], i['name']): i['state'] for i in xs}
     rows = page_rows(want)

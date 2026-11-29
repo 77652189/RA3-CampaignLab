@@ -997,17 +997,20 @@ def reached(roots, index):
 
 
 def level_ai(levels=LEVELS):
-    """[(level, ai player, faction template, personality xml, [(action or condition, args)] on the AI player, crates)]
-    for the levels whose plan has an enemy AI (plan.py compile_ai); crates: a template placed or named in a script
-    has "crate" in its name (every crate retail has: Neutral/Crates, the spawner, Shiro's secret files)."""
+    """[(level, ai player, faction template, personality xml, [(action or condition, args)] on the AI player, crates,
+    secondary)] for the levels whose plan has an enemy AI (plan.py compile_ai); crates: a template placed or named in
+    a script has "crate" in its name (every crate retail has: Neutral/Crates, the spawner, Shiro's secret files);
+    secondary: the AI player can field a SECONDARY unit (made on one of its teams by script, or its faction's with a
+    construction yard in the level to reach the unit's tech)."""
     import importlib
     import parts
     out = []
     for lv in levels:
         m = importlib.import_module(f'missions.{lv}').mission()
         mm = parts.merged(m)
-        crates = any('crate' in str(x).lower() for x in [o.template for o in list(getattr(m.map, 'OBJECTS', []))
-                     + list(mm.objects)] + [a for s in mm.scripts for c in list(s.when) + list(s.do) for a in c[1:]])
+        placed = [o.template for o in list(getattr(m.map, 'OBJECTS', [])) + list(mm.objects)]
+        crates = any('crate' in str(x).lower() for x in placed + [a for s in mm.scripts
+                                                                   for c in list(s.when) + list(s.do) for a in c[1:]])
         for side, spec in m.sides.items():
             pid = spec.get('aiPersonality', '').split(':')[-1]
             xml = next((x for _, x, aid in m.assets if aid.endswith(':' + pid)), None)
@@ -1016,7 +1019,11 @@ def level_ai(levels=LEVELS):
             player = m.player(side)
             used = [(a[0], a[1:]) for s in m.scripts for a in list(s.when) + list(s.do)
                     if isinstance(a, tuple) and player in a[1:]]
-            out.append((lv, player, spec['playerFaction'], xml, used, crates))
+            ours = [str(x) for s in m.scripts for a in list(s.when) + list(s.do) if isinstance(a, tuple)
+                    for x in a[1:] if any(str(y) == player or str(y).startswith(player + '/') for y in a[1:])]
+            secondary = any(t in x for x in ours for t in SECONDARY) or any(
+                f == spec['playerFaction'] and any('ConstructionYard' in t for t in placed) for f in SECONDARY.values())
+            out.append((lv, player, spec['playerFaction'], xml, used, crates, secondary))
     return out
 
 
@@ -1045,6 +1052,10 @@ SCRIPT_GATED = {'SKIRMISH_AI_SET_ALL_ENEMY_PLAYERS_PRIORITIES': ['人格/AIPerso
 # What a level without crates never reads: the idle team's crate pickup looks for a crate near a member and does
 # nothing without one (read, work/re/l4_state8.md 1.5)
 CRATE_GATED = ['微操/AIMicroManagerData.CanCollectCratesWhenIdle']
+# What only a micro team with a DoesSecondaryDamage member reads (attack and cleanup target scoring: the target's
+# frozen fraction, work/re b1128_secdmg.md): retail's one such unit, the Cryocopter, on Upgrade_AlliedTech2
+SECONDARY = {'AlliedSupportAircraft': 'PlayerTemplate:Allies'}
+SECONDARY_GATED = ['微操/AIMicroManagerData.MaxSecondaryDamageFraction']
 
 
 def level_scope(levels=LEVELS):
@@ -1053,12 +1064,13 @@ def level_scope(levels=LEVELS):
     index = assets()
     glob = [el for el in index.values() if _local(el.tag) == 'AIData']
     scope = collections.defaultdict(set)
-    for lv, player, faction, xml, used, crates in level_ai(levels):
+    for lv, player, faction, xml, used, crates, secondary in level_ai(levels):
         root = ET.fromstring(xml.encode('utf-8'))
         mine = [el for el in root if el.get('id')]
         army = [el for el in index.values() if _local(el.tag) == 'ArmyDefinition' and el.get('Side') == faction]
         off = set().union(*(gated_off(el, index) for el in mine if _local(el.tag) == 'AIPersonalityDefinition'),
-                          *(SCRIPT_GATED.get(what, ()) for what, _ in used), () if crates else CRATE_GATED)
+                          *(SCRIPT_GATED.get(what, ()) for what, _ in used), () if crates else CRATE_GATED,
+                          () if secondary else SECONDARY_GATED)
         for name in set(reached(mine + army + glob, index)) - off:
             scope[(PART, name)].add(lv)
         for what, _ in used:
