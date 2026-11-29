@@ -253,10 +253,14 @@ class _Layout:
     def tool(self, template, path, width, *, hard=False):
         # Keep each pair consecutive in ObjectsList; common XY forms the bend.
         for a, b in pairwise(path):
-            if math.dist(a, b) < 1e-6:
+            length = math.dist(a, b)
+            if length < 1e-6:
                 continue
             self.region(_ribbon((a, b), width), self.verges if hard else self.paved)
-            self.objects.extend(tool_segment(template, a, b, hard=hard))
+            # Short hard-ended verges can render wedges far beyond their sockets.
+            # Use the existing terrain paving alone when the strip is shorter than it is wide.
+            if not hard or length >= width:
+                self.objects.extend(tool_segment(template, a, b, hard=hard))
 
     def verge(self, path, width, headings=None):
         name, size, (trim, trim_size) = VERGES[self.kit]

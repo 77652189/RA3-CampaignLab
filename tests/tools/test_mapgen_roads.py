@@ -52,6 +52,23 @@ def test_ports_and_t_piece():
             assert math.cos(port.heading - other.heading) == pytest.approx(-1)
 
 
+def test_short_verge_segments_keep_the_paved_ground():
+    ground = terrain.expand(terrain.TerrainPlan(base_steps=4), {}, 81, 81, 0)
+    # An extra vertex splits four units off the straight. The T's outer trim
+    # also overhangs its perpendicular sockets, giving short backward legs.
+    d = sketch([[50, 400], [54, 400], [750, 400]], [[400, 400], [400, 750]])
+    result = roads.expand(d, ground, 0, KIT)
+    sidewalk, width, (trim, trim_width) = roads.VERGES[KIT]
+    widths = {sidewalk: width, trim: trim_width}
+    markers = [p for p in result.placements if p.template in widths]
+    pairs = list(zip(markers[::2], markers[1::2], strict=True))
+    assert any(a.template == trim and (a.x, b.x) == pytest.approx((54, 350)) for a, b in pairs)
+    assert not [(a, b) for a, b in pairs if math.hypot(a.x - b.x, a.y - b.y) < widths[a.template]]
+    # Both the outside of the T and the four-unit tip still get paved ground.
+    assert result.paved[47, 47] and not result.carriageway[47, 47]
+    assert result.paved[47, 5] and not result.carriageway[47, 5]
+
+
 def test_unjoinable_names_road_and_location():
     ground = terrain.expand(terrain.TerrainPlan(base_steps=4), {}, 81, 81, 0)
     with pytest.raises(design.DesignError, match=r'branch .*\(400, 400\).*3 junction arms'):
