@@ -144,6 +144,7 @@ class Garrisons:
                                     # boxes (B5 review g #1: a thing made under its name since neither drops nor takes
                                     # the job)
         self.flying = []            # [lands at, passenger body, the spot]
+        self.turned = {}            # host serial -> the ones it had no room for, standing round it (_turn_away)
         self.leaving = []           # emptied hosts whose eject runs them off (RunOffMapWhenDone): L5's flee_due's
 
     def _box(self, b):
@@ -549,8 +550,8 @@ class Garrisons:
                     owner = u.owner
                     self.kill(u, '起重机回收')
                     self.credit(owner, refund)
-            else:
-                self.put(u, g)
+            elif not self.put(u, g) and not contain(g, TRANSPORT):
+                self._turn_away(u, g, r)
         for box in list(self.boxes.values()):
             g, held = box.thing, box.passengers()       # the host itself (a thing made under its name since: not it)
             for u in [u for u in held if not u.alive]:
@@ -564,6 +565,18 @@ class Garrisons:
                 u.x, u.y = self.spot(u, g)
             self.hurt(g)
         self._throw()
+
+    def _turn_away(self, u, g, r):
+        """u had no room in g: it does not walk on to the centre but takes its place round the building's side,
+        the turned-away spread evenly from u's way in (A459 bench a1:hold 四面: five turned from a one-place house
+        stood on more than one side, one on the side opposite their way in; the spots are INFERRED)."""
+        turned = self.turned.setdefault(g.serial, [])
+        turned[:] = [v for v in turned if v.alive and v.serial not in self.where]
+        coming = sum(1 for v, h, *rest in self.going.values() if h is g and not rest)
+        a = math.atan2(u.y - g.y, u.x - g.x) + 2 * math.pi * len(turned) / (len(turned) + 1 + coming)
+        turned.append(u)
+        u.path = []
+        simlocomotion.go_to(self.world, u, (g.x + r * math.cos(a), g.y + r * math.sin(a)))
 
     def hurt(self, g):
         """At or under the REALLYDAMAGED line (and not GARRISONABLE_UNTIL_DESTROYED): everyone out. A script's damage

@@ -31,3 +31,23 @@ def test_garrison_approach_enters_with_a_route_still_pending_at_the_building_edg
     s.garrison.due()
     assert b.serial not in s.garrison.going and s.garrison.held(house) == [b]
     assert 'ENCLOSED' in b.script_status and b.path == [] and b.goal is None
+
+
+def test_a_man_turned_away_from_a_full_house_stops_at_its_side():
+    """A459 (bench a1:hold): the five P1 had no room for stood around it, not on its centre."""
+    s = simsmall.small_world(model=False)
+    house = s.add('house', 'AM_Apartments_01', 'PlyrCivilian', 1400, 2500)
+    for k in range(s.garrison.box(house)['max']):
+        assert s.garrison.put(s.add(f'in {k}', 'AlliedAntiInfantryInfantry', 'Player_1', 1400, 2500), house, script=True)
+    b = s.add('walker', 'AlliedAntiInfantryInfantry', 'Player_1', 1240, 2500)
+    locomotor.write(s.world, b, speed=120)
+    assert s.garrison.send(b, house)
+    s.move()
+    s.t = 0.5
+    s.move()
+    s.garrison.due()
+    assert b.serial not in s.garrison.going and b not in s.garrison.held(house)
+    assert b.dest[0] < 1380 and abs(b.dest[1] - 2500) < 1e-6     # its side, on its way in: not the centre
+    second = s.add('second', 'AlliedAntiInfantryInfantry', 'Player_1', 1240, 2500)
+    s.garrison._turn_away(second, house, 50.0)                     # the next one round the other side
+    assert second.dest[0] > 1440

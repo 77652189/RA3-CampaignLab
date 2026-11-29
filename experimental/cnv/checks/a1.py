@@ -151,9 +151,14 @@ def hold(m):
     unit = lambda part: m.role(part).name  # noqa: E731
     plant, peace = unit('st_p1'), [unit(f'peace {i}') for i in range(1, 7)]
     near, door = 'A1 Test P1 Reach', 'A1 Test P1'
-    t = Test(counters=[('HoldP1', '占活'), ('HoldHp', 'P1血'), ('HoldFoes', '兵熊'), ('HoldWash', '洗血')])
+    t = Test(counters=[('HoldP1', '占活'), ('HoldHp', 'P1血'), ('HoldFoes', '兵熊'), ('HoldSide', '四面')])
     t.waypoints[door] = m.site('st_p1')
     t.areas[near] = square(*t.waypoints[door], 250)
+    # 四面 (A459): peacekeepers standing by each side of P1, digits +x / +y / -x / -y (80 off the centre, 45 square)
+    x0, y0 = t.waypoints[door]
+    sides = [(f'A1 Test P1 side {k}', 10 ** (3 - k), dx, dy) for k, (dx, dy) in enumerate(((80, 0), (0, 80), (-80, 0), (0, -80)))]
+    for area, _, dx, dy in sides:
+        t.areas[area] = square(x0 + dx, y0 + dy, 45)
     ladder = lambda tpl, n: ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 3, n, tpl, near)  # noqa: E731
     # 占活: ones = peacekeepers alive, tens = P1 is the player's. 兵熊: conscripts in reach + 100 a bear.
     t.scripts = [
@@ -162,15 +167,17 @@ def hold(m):
             ('MOVE_NAMED_UNIT_TO', unit('dog'), door), ('MOVE_NAMED_UNIT_TO', unit('spy'), m.mark('spy_start')),
             ('MOVE_CAMERA_TO', door, 0.5, 0., 1., 1.)]),
         Script('Test - read', [], [
-            ('SET_COUNTER', 'HoldP1', 0), ('SET_COUNTER', 'HoldFoes', 0),
-            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', plant, 'HoldHp'),
-            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', unit('wash_house'), 'HoldWash')], once=False),
+            ('SET_COUNTER', 'HoldP1', 0), ('SET_COUNTER', 'HoldFoes', 0), ('SET_COUNTER', 'HoldSide', 0),
+            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', plant, 'HoldHp')], once=False),
         Script('Test - P1 held', [('NAMED_OWNED_BY_PLAYER', p1, plant)], [('INCREMENT_COUNTER', 10, 'HoldP1')],
                once=False),
         *[Script(f'Test - alive {man}', [('NAMED_NOT_DESTROYED', man)], [('INCREMENT_COUNTER', 1, 'HoldP1')],
                  once=False) for man in peace],
         *[Script(f'Test - foes {tpl} {n}', [ladder(tpl, n)], [('INCREMENT_COUNTER', step, 'HoldFoes')], once=False)
           for tpl, step, top in ((CONSCRIPT, 1, 20), ('SovietScoutInfantry', 100, 4)) for n in range(1, top + 1)],
+        *[Script(f'Test - side {area[-1]} {n}', [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p1, 3, n,
+                                                   'AlliedAntiInfantryInfantry', area)],
+                 [('INCREMENT_COUNTER', step, 'HoldSide')], once=False) for area, step, _, _ in sides for n in range(1, 6)],
     ]
     t.expect = [('占活', 0, 'ever==', 16)]
     t.bench = [('bench_watch', dict(seconds=s, every=e, sheet=False, lines=4)) for s, e in ((40, 1), (60, .5), (100, 1))]

@@ -73,7 +73,7 @@ SIM = {
     'life': {'lose_of': CACHE, 'blasts_of': CACHE, 'made_of': CACHE},
     'garrison': {'world': WIRE, 'move': WIRE, 'templates': ALIAS, 'kill': WIRE, 'credit': WIRE, 'relation': WIRE,
                  'boxes': STATE, 'where': STATE, 'seat': STATE, 'going': STATE, 'log': STATE,
-                 'ejecting': STATE, 'flying': STATE, 'leaving': STATE},
+                 'ejecting': STATE, 'flying': STATE, 'turned': STATE, 'leaving': STATE},
     'infiltrators': {'world': WIRE, 'peers': WIRE, 'wallet': WIRE, 'going': STATE, 'off_until': STATE,
                      'observers': STATE, 'unit_observers': STATE, 'paralyzed_until': STATE, 'attack_until': STATE},
     'lift_timers': {'remaining': STATE, 'height': STATE, 'landing': STATE, 'landed': STATE},
