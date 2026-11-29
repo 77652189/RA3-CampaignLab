@@ -2986,6 +2986,8 @@ def engine_aiskirm():
               'aiskhv1': {'hv': hv},
               'aiskhv0': {'hv': hv},
               'aiskhv0f': {'hv': hv},
+              'aiskhv0c': {'hv': hv},
+              'aiskhv1c': {'hv': hv},
               'aiskad': {'a': a},
               'aiskfon': {'fm': fm},
               'aiskfof': {'fm': fm},

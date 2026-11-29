@@ -2191,5 +2191,20 @@ one miner killed s94) no miner home either"""
 proves = "simai tactics: the harvester team's retreat with IsHarvesterManager false (work/re/b1128_harvester.md)"
 expect = "max(r['矿车在家'] for r in rows) == 0"
 mismatch = """\
-simai: state 1 (retreat) -- one miner home s79-s101. Whether the bench's copy holds the miners at all (team log) \
-is not read yet; the table of guesses is in work/re/b1128_harvester.md"""
+simai: one miner home s79-s101 -- the retreat goes to home(ai). The bench's retreat (aiskhv0c team log, f1156) goes \
+to the refinery by the ore (the two members' dests centre on it), the nearest base structure (RetreatBaseCriteria \
+PREFER_CLOSEST, the pick not read); work/re/b1128_harvester.md"""
+
+[[reading]]
+bench_id = "engine_aiskirm"
+id = "the_harvester_flag_keeps_the_harvester_team_out_of_retreat"
+scene = {build = "aiskhv0", check = "hv", until = 110, teams = true}
+each = [{build = "aiskhv1", flag = true}, {build = "aiskhv0", flag = false}]
+bench = """\
+B 11-28 team log (CampAISkHv0CHv_mcp_1128_162121, aiskhv0c = aiskhv0 + the log): the copy team holds both miners \
+(f821, f1121); the raid puts it in micro state 1 at f1156 (secs 17.6 at f1426). aiskhv1c (true, \
+CampAISkHv1CHv_mcp_1128_162610): state 7 from f828 (the first miner) to f2028, never 1"""
+proves = "simai tactics: IsHarvesterManager true -> state 7 before the retreat test; false -> the retreat (state 1)"
+let = {retreat = "any(r['state'] == 1 for r in teams() if r['state_key'] == 'CNVHarvCtl')"}
+expect = "retreat == (not flag)"
+item = "AI 微操/AIMicroManagerData.IsHarvesterManager"

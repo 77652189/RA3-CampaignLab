@@ -1864,13 +1864,13 @@ def aiskirm_bench():
     )
 
 
-    def harvest(name, manager, hold=True):
+    def harvest(name, manager, hold=True, observe=False):
         """aiskhv1 / aiskhv0 (check hv): retail HarvesterController swapped for a copy whose micro is
         HarvesterMicroManager flattened (the type does not inherit) with RetreatMinDistanceFromBase 0 and
         IsHarvesterManager `manager`; 60 s after the wake four Peacekeepers of the player's (HOLD_FIRE) appear 180
         south of the east ore."""
         from parts import Script
-        m, pid, mm = mission(name), 'CNVHarv', 'CNVHarvMicro'
+        m, pid, mm = mission(name, observe=observe), 'CNVHarv', 'CNVHarvMicro'
         flags = ' '.join(f'{k}="{v}"' for k, v in (
             ('UpdateTime', '0.5s'), ('MaxTeamIdleTime', '15s'), ('MaxTeamIdleDistanceChange', '50.0'),
             ('MaxUnitIdleTime', '10s'), ('MaxUnitIdleDistanceChange', '20.0'), ('EnemySearchDistanceVisionMultiplier', '1.25'),
@@ -1921,6 +1921,8 @@ def aiskirm_bench():
         'aiskhv1': lambda: harvest('CampAISkHv1', True),
         'aiskhv0': lambda: harvest('CampAISkHv0', False),
         'aiskhv0f': lambda: harvest('CampAISkHv0F', False, hold=False),     # the raiders fire
+        'aiskhv0c': lambda: harvest('CampAISkHv0', False, observe=True),    # + team log (mod CampAISkHv0C)
+        'aiskhv1c': lambda: harvest('CampAISkHv1', True, observe=True),
         'aiskxn': lambda: mission('CampAISkXN', carrier='name'),   # D 105: the carrier's rename alone
         'aiskxo': lambda: mission('CampAISkXO', carrier='ext'),    # D 105: ra3ext loaded, stock yard, no host
         'aiskirmlow': lambda: mission('CampAISkLow', money=15000),
