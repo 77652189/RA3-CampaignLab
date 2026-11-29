@@ -7,6 +7,10 @@ and an OCL CreateObject nugget call that -- nothing a script does.
 Prediction: a placed S07 sent by script over two enemy tanks (s1, NO_ATTACK, on its path) bombs nothing: both stay at
 100 % while it passes over them, there and back. Counters: the two tanks' health, 1 while the bomber is over the far one.
 """
+import re
+from pathlib import Path
+
+import labpaths
 from maps import probe_range
 from parts import Mission, Script, Test, counted, square
 
@@ -45,5 +49,61 @@ def check(m):
     return t
 
 
-MISSION = {'engine_strafe_e': mission}
-CHECKS = {'engine_strafe_e': {'a': check}}
+SEED = 'JapanFinalSquadronSeed_L1'
+PLANE = 'JapanFinalSquadronAircraft'
+POWER = 'SpecialPowerFinalSquadron_L1'
+
+
+def squadron():
+    """Stock level-one power: the OCL sends five aircraft through the approach.
+
+    The seed has radius 50 and allows two attacks per eligible target. Removing
+    its chooser should leave the OCL flight intact and reduce focused damage.
+    The aircraft keep their own chooser (radius 100), so damage may persist.
+    """
+    m = Mission(name='CampSquadron', map=probe_range, units=[])
+    m.ext = True
+    m.spawns.update((SEED, PLANE))
+    m.waypoint('strike', 'Squadron strike', 'pace goal')
+    m.put('JapanConstructionYard', 'pace goal', 0, 1350, role='yard')
+    for role, dx in (('inner', 25), ('outer', 160)):
+        m.put(TANK, 'pace goal', dx, 0, side='s1', role=role, name='Squadron ' + role)
+    return m
+
+
+def squadron_check(m, remove=False):
+    if remove:
+        source = Path(labpaths.SDK3) / f'SageXML/Japan/Props/{SEED}.xml'
+        xml, edits = re.subn(r'\s*<StrafeAreaTargetChooser\b.*?</StrafeAreaTargetChooser>', '',
+                            source.read_text(encoding='ascii'), flags=re.S)
+        assert edits == 1
+        link = 'GameObject:' + SEED
+        m.assets.append((source.name, xml, link))
+        m.replaces.append(link)
+    t, player = Test(), m.player('p1')
+    x, y = m.point('strike')
+    setup = [('MAP_REVEAL_ALL_PERM', player), ('SET_MILLISECOND_TIMER', 'Squadron go', 3.0)]
+    for role in ('inner', 'outer'):
+        name = m.role(role).name
+        setup.append(('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1))
+        counted(role, role + ' HP', t, health=name)
+    for area, dy, radius in (('near', 0, 220), ('far', 800, 275)):
+        t.areas[area] = square(x, y + dy, radius)
+        label = 'near aircraft + seed' if area == 'near' else 'far aircraft'
+        counted(area, label, t, template=PLANE, area=area, player=player, most=6)
+    # Pack the seed flag into the near counter to fit the four HUD lines.
+    t.scripts.append(Script('Test - add seed flag',
+                            [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', player, 3, 1, SEED, 'near')],
+                            [('INCREMENT_COUNTER', 100, 'near')], once=False))
+    t.scripts[:0] = [Script('Test - squadron setup', [], setup),
+                     Script('Test - squadron cast', [('TIMER_EXPIRED', 'Squadron go')],
+                            [('PLAYER_FIRE_SPECIAL_POWER_AT_WAYPOINT', player, POWER, m.mark('strike'))])]
+    t.expect = [('near aircraft + seed', 3, 'ever>=', 101, 17)]
+    t.bench = [('bench_camera', dict(x=x, y=y, look=False)),
+               ('bench_watch', dict(seconds=23, every=.25, sheet=False, lines=len(t.counters)))]
+    return t
+
+
+MISSION = {'engine_strafe_e': mission, 'engine_squadron_e': squadron}
+CHECKS = {'engine_strafe_e': {'a': check},
+          'engine_squadron_e': {'a': squadron_check, 'b': lambda m: squadron_check(m, remove=True)}}

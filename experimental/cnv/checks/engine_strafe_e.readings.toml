@@ -8,3 +8,29 @@ scene = {build = "engine_strafe_e", check = "a", until = 34}
 bench = "血近 血远 头顶: s15-s19 100 100 0, s20 100 100 1 (over the far tank), s21-s54 100 100 0 -- the way back not seen over it (a jet's turn off the 100 square, not read)"
 proves = "sim no StrafeAreaUpdate on a placed S07 (program: only an OCL nugget sets its target): it flies over both tanks, both whole"
 expect = ["any(v[2] == 1 for v in vals(rows))", "all(v[:2] == [100, 100] for v in vals(rows))"]
+
+[[reading]]
+id = "level_one_final_squadron_stock_target_health"
+item = "物体模块 Behaviors/StrafeAreaTargetChooser"
+scene = {build = "engine_squadron_e", check = "a", until = 24}
+bench = "E356 CampSquadronA_mcp_1129_092732: inner/outer HP 48/100 from logic s16.60 to s39.67. Five aircraft self-hit to zero HP near the strike point on f116-f121."
+proves = "The stock level-one power strikes the inner target in this setup. Damage events expose impact frames and positions; target assignment remains a gap."
+expect = "win(17, 23, 'inner HP') == [48] * 7"
+mismatch = "Replay gives 40/100 in the same window. It schedules crash damage but does not reproduce the aircraft and their guns; see work/re/e356_strafechooser.md."
+
+[[reading]]
+id = "level_one_final_squadron_without_seed_chooser_target_health"
+item = "物体模块 Behaviors/StrafeAreaTargetChooser"
+scene = {build = "engine_squadron_e", check = "b", until = 24}
+bench = "E356 CampSquadronB_mcp_1129_093010: inner/outer HP 49/100 from logic s16.67 to s39.87. Five aircraft self-hit to zero HP near the strike point on f115-f125."
+proves = "Aircraft sorties and inner-target damage persist with the seed chooser removed from the map asset. This run leaves the independent contribution of each chooser unresolved."
+expect = "win(17, 23, 'inner HP') == [49] * 7"
+mismatch = "Replay still gives the stock approximation of 40/100 with the seed chooser removed; see work/re/e356_strafechooser.md."
+
+[[reading]]
+id = "level_one_final_squadron_late_areas_empty_and_outer_target_whole"
+scenes = {stock = {build = "engine_squadron_e", check = "a", until = 24}, removed = {build = "engine_squadron_e", check = "b", until = 24}}
+bench = "E356 both runs: late HUD samples from logic s16.67 through s39.67 had zero near aircraft, far aircraft and seed flag. Outer target HP was 100%."
+proves = "The late sampled window is empty and the outer target remains whole in both runs. In-flight area counts remain a gap."
+expect = ["all(r['near aircraft + seed'] == r['far aircraft'] == 0 for scene in (stock, removed) for r in scene[17:24])",
+          "all(r['outer HP'] == 100 for scene in (stock, removed) for r in scene[17:24])"]
