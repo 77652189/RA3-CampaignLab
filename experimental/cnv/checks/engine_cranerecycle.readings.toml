@@ -209,6 +209,17 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wa
 """
 
 [[reading]]
+id = "withdrawing_friendship_on_approach_prevents_recycling"
+scene = {build = "engine_cranerecycleapoc", check = "m", until = 15.5}
+bench = "E362 CampRecycleApM_mcp_1129_135452: Frame / State / Wallet / Ally Wallet at f74–83 71/0/0, f90 83/0/0, f98–225 73/750/0. Same layout and order as E320 (check c), with the relation change on approach."
+proves = "The switch to Neutral runs with the Apocalypse alive inside the approach area and before any refund. It remains alive through f225 and only the same-owner Hammer pays 750. E320's unchanged friendship pays 2250. The exact eligibility check frame is INFERRED."
+expect = """
+(any((r['State'], r['Wallet']) == (83, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 73, 750)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_friendly_crane_recycles_an_apocalypse_whose_owner_is_hostile"
 scene = {build = "engine_cranerecycleapoc", check = "e", until = 15.5}
 bench = "E325 CampRecycleApE_mcp_1128_075747: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–83 71/0/0, f90 75/0/0, f97–106 65/750/0, f113–225 25/2250/0"

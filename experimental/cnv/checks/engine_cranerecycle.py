@@ -179,6 +179,22 @@ def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
     return x, y
 
 
+def crane_turns_neutral(m):
+    """Withdraw the Crane's friendship once the ordered Apocalypse reaches its approach area."""
+    t = check(m, allied=True, one_way=True, apocalypse=True)
+    tank = m.role('tank apoc').name
+    t.scripts.append(Script('Test - withdraw friendship', [
+        ('NAMED_NOT_DESTROYED', tank), ('NAMED_INSIDE_AREA', tank, 'Crane approach apoc'),
+    ], [
+        ('PLAYER_RELATES_PLAYER', m.player('s2'), m.player('p1'), NEUTRAL),
+        ('INCREMENT_COUNTER', 8, 'Approach'),
+    ]))
+    # State contains living bits 2 + 4 and latched approach/switch bits 1 + 4 + 8.
+    t.expect = [('Frame', 0, 'ever==', 225), ('State', 15, '==', 73),
+                ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
+    return t
+
+
 def redirected(m, *, click=False):
     """Redirect one Hammer after it reaches its retail Crane's approach area.
 
@@ -297,6 +313,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                    cross_unit='AlliedAntiInfantryVehicle', cross_cost=750),
               'k': loaded_riptides,
                'l': lambda m: loaded_riptides(m, click=True),
+              'm': crane_turns_neutral,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
