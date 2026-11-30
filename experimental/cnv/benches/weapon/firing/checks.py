@@ -2713,7 +2713,7 @@ def engine_reorder():
     from parts import Script, Test, counted, square
 
     # same order as benches/weapon/firing/scenes.py#engine_reorder (architecture test G5: a check does not import missions)
-    OLD = ('once', 'every', 'bare', 'tank', 'move', 'alt', 'late')
+    OLD = ('once', 'every', 'bare', 'tank', 'move', 'alt', 'late', 'shut', 'swap')
     DT = ('dt1', 'dtev', 'dtevg')
     TU = ('tu1', 'tuev', 'tuevg')
     VARIANTS = OLD + DT + TU
@@ -2777,13 +2777,15 @@ def engine_reorder():
         timers = [('SET_MILLISECOND_TIMER', 'Test Make', 1.0), ('SET_MILLISECOND_TIMER', 'Test Go', 2.0)]
         if v == 'late':
             timers.append(('SET_MILLISECOND_TIMER', 'Test Late', 6.0))
-        t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', p1),
-                                                     ('UNIT_CHANGE_OBJECT_STATUS', TANK, 'NO_ATTACK', 1)] + timers))
+        swap = v == 'swap'      # shut / swap: no reveal; swap: the wall neutral at 0 s, back to the player at 1 s
+        t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', p1)] * (v not in ('shut', 'swap'))
+                                + [('UNIT_CHANGE_OBJECT_STATUS', TANK, 'NO_ATTACK', 1)] + timers))
         t.scripts.append(Script('Test - make', [('TIMER_EXPIRED', 'Test Make')],
                                 [('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', ATK, 'AlliedAntiVehicleVehicleTech1',
-                                  m.team('s1'), m.mark('s')), ('UNIT_SET_TEAM', ATK, team)]))
+                                  m.team('s1'), m.mark('s')), ('UNIT_SET_TEAM', ATK, team)]
+                                + [('NAMED_TRANSFER_OWNERSHIP_PLAYER', WALL, p1)] * swap))
         go = ('TIMER_EXPIRED', 'Test Go')
-        if v == 'once':
+        if v in ('once', 'shut', 'swap'):
             t.scripts.append(Script('Test - order', [go], wall_o))
         elif v == 'every':
             t.scripts.append(Script('Test - order', [go], wall_o, once=False))

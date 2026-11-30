@@ -565,6 +565,18 @@ proves = "sim.Sim.order_attack: a Guardian under every-frame orders walks and fi
 let = {hp = "next(k for k in rows[0] if '血' in k)", hurt = "next(i for i, r in enumerate(rows) if i >= 1 and r[hp] < 100)"}
 expect = "abs(hurt - bench_s) <= 3"
 
+[[reading]]
+bench_id = "engine_reorder"
+id = "a_named_attack_on_a_target_its_player_never_saw_is_taken"
+scene = {build = "reorder_shut", check = "frames", until = 26}
+each = [{build = "reorder_shut", until = 26, bench_s = 10}, {build = "reorder_swap", until = 26, bench_s = 10}]
+bench = "run_queue 11-30 (head 78da18ee) reorder_shut / reorder_swap, row for row as reorder_once: 近墙 from s8, 墙血 96 at s10, 64 at s26"
+proves = """TEAM_ATTACK_NAMED from s1 on the wall 900 away, with no MAP_REVEAL_ALL_PERM (shut) and with the wall placed \
+civilian and handed to the player at 1 s (swap): taken all the same -- an unseen target, or one whose owner changed \
+unseen, does not drop the order (A475 H1 / H3 rejected; A467's drop rule taken out)"""
+let = {hp = "next(k for k in rows[0] if '血' in k)", hurt = "next(i for i, r in enumerate(rows) if i >= 1 and r[hp] < 100)"}
+expect = "abs(hurt - bench_s) <= 3"
+
 # Bench readings of benches/weapon/firing/checks.py#engine_wfire (format: experimental/cnv/readings.py; runner: tests/conformance).
 # WeaponFireSpecialAbilityUpdate: the ability goes off after its unpack and holds the caster through its pack.
 

@@ -83,7 +83,7 @@ def engine_reorder():
     WALL = 'CNV_ReoWall'
     TANK = 'AlliedAntiVehicleVehicleTech1'
     S, W, T, M = (0.0, -400.0), (0.0, 500.0), (250.0, 500.0), (0.0, 200.0)
-    OLD = ('once', 'every', 'bare', 'tank', 'move', 'alt', 'late')
+    OLD = ('once', 'every', 'bare', 'tank', 'move', 'alt', 'late', 'shut', 'swap')
     DT = ('dt1', 'dtev', 'dtevg')      # detour: a barrier row at y = 50, open only at the east end
     TU = ('tu1', 'tuev', 'tuevg')      # turn: walk east to P (west was the sea), then attack W2 (due north of P, a 90 degree turn)
     VARIANTS = OLD + DT + TU
@@ -103,7 +103,8 @@ def engine_reorder():
         m = Mission(name=name, map=island, facts={'variant': VARIANTS.index(variant)})
         m.units += [iw.wall(WALL, length=60, shape='square', lifetime=None)]
         m.crew('Reo', 's1')
-        m.put(WALL, 'west field', *W, role='wall', name='UNIT - CNV Reo Wall')
+        m.put(WALL, 'west field', *W, role='wall', name='UNIT - CNV Reo Wall',
+              **({'side': 'civ'} if variant == 'swap' else {}))     # swap: civilian, the player's from 1 s (A475)
         m.put(TANK, 'west field', *T, role='tank', name='UNIT - CNV Reo Tank')
         for part, label, at in (('s', 'S', S), ('mid', 'Mid', (0.0, 0.0)), ('near', 'Near', (0.0, 330.0)), ('m', 'M', M)):
             m.waypoint(part, f'CNV Reo {label}', 'west field', *at)
