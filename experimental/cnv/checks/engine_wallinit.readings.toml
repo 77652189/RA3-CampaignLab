@@ -20,6 +20,13 @@ proves = "All three unnamed wall controls appear in their respective spawn areas
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 1)]"
 
 [[reading]]
+id = "killing_the_preplaced_secondary_wall_clears_its_status_from_the_player_count"
+scene = {build = "engine_wallinit", check = "d", until = 19}
+bench = "E372 CampWallInitD_mcp_1129_210522: hub / segment / no module / WallStatus at logic s2.93–5.87: 10 / 11 / 10 / 1; s6.93–21.07: 10 / 0 / 0 / 0."
+proves = "After NAMED_KILL hits the preplaced secondary wall and the no-module control, both stop satisfying the named checks. The untouched hub survives and the player-wide WALL_SEGMENT count falls from one to zero by the next sample."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 7, 12, 18)] == [(10, 11, 10, 1)] + [(10, 0, 0, 0)] * 3"
+
+[[reading]]
 id = "one_wall_order_places_one_paid_hub"
 scene = {build = "wallbuildon", check = "a", until = 59}
 bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"

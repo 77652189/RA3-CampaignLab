@@ -55,6 +55,23 @@ def unnamed(m):
     return t
 
 
+def killed(m):
+    """Kill a preplaced segment and the no-module control, leaving the hub intact."""
+    m.ext = True
+    t = check(m)
+    timer = 'Wall kill delay'
+    t.scripts[:0] = [
+        Script('Test - start wall kill timer', [], [('SET_TIMER', timer, 90)]),
+        Script('Test - kill wall controls', [('TIMER_EXPIRED', timer)], [
+            ('NAMED_KILL', m.role(role).name) for role in ('segment', 'none')]),
+    ]
+    t.expect = [(*entry, 5) for entry in t.expect] + [
+        (label, 12, '==', value) for label, value in
+        [('hub', 10), ('segment', 0), ('none', 0), ('WallStatus', 0)]]
+    t.bench[0][1]['seconds'] = 18
+    return t
+
+
 def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_hub=False):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
@@ -128,7 +145,7 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed},
+CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,
