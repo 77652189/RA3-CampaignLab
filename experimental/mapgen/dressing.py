@@ -11,7 +11,7 @@ import re
 import numpy as np
 from scipy.ndimage import distance_transform_edt
 
-from experimental.mapgen.buildings import Footprint, NO_PATH_BLOCK, Shape, closest_cells, fits, geometry_shapes
+from experimental.mapgen.buildings import Footprint, NO_PATH_BLOCK, Shape, closest_cells, fits, geometry_shapes, seals
 from experimental.mapgen.design import DesignError, point_in_ring, signed_area_twice
 from experimental.mapgen.library import (
     CITY_LOTS, DOCK_ANCHORS, DOCK_CARGO, TOWN_USES, child_recipe, place_recipe, read_shape, road_tools, sdk_xml,
@@ -246,6 +246,8 @@ class _Finish:
                 _guard(prop, kind, footprint, self.lanes)
             except DesignError:
                 return False  # A candidate may miss its site; the output below is checked independently.
+            if footprint and kind not in NO_PATH_BLOCK and seals(self.ground, self.border, self.obstacles + shapes, footprint):
+                return False  # a parked truck closing a nook (city-blocks 251)
             shapes.extend(footprint)
         feature = re.sub(r'[^A-Za-z0-9_-]+', '-', facade.split(' (', 1)[0]).strip('-') or 'prop'
         for prop in props:

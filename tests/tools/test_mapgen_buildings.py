@@ -158,3 +158,17 @@ def test_missing_rowhouse_contents_fail_the_generic_check(planner, monkeypatch):
         layout = Layout((('row', group),))
         result = MapBuild(plan, ground, None, layout, planner.design, None, (), generated=generated)
         assert result.check_relations()['row.contents'].status == expected
+
+
+def test_a_lot_building_may_not_close_a_yard_unless_it_leaves_a_retail_opening():
+    from types import SimpleNamespace
+    from experimental.mapgen.buildings import Shape
+    flat = np.zeros((100, 100))
+    planner = BuildingPlanner.__new__(BuildingPlanner)
+    planner.ground, planner.border = SimpleNamespace(raw=flat + 1, waterline=flat, blocked=flat > 0), 0
+    box = lambda x, y, hx, hy: Shape('BOX', (x, y, 0.), hx, hy, 10.)
+    planner.obstacles = (box(390, 500, 10, 110), box(500, 610, 110, 10), box(500, 390, 110, 10))  # a yard open east
+    assert planner._seals((box(610, 500, 10, 110),))        # shut
+    assert planner._seals((box(610, 484.25, 10, 94.25),))   # a 21.5 gap: under the 25 opening
+    assert not planner._seals((box(610, 480, 10, 90),))     # a 30 gap
+    assert not planner._seals((box(800, 500, 10, 110),))    # elsewhere

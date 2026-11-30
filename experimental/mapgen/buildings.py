@@ -7,9 +7,10 @@ import math
 import random
 
 import numpy as np
+from scipy.ndimage import label
 
 from experimental.mapgen.campaign_writer import rules
-from experimental.mapgen.design import DesignError, point_in_ring
+from experimental.mapgen.design import ROUTING_CELL, DesignError, point_in_ring
 from experimental.mapgen.library import (BUILDING_USES, CITY_KIT, CITY_LOTS, RECIPE_USES, child_recipe, sdk_xml,
                                          style_section)
 from experimental.mapgen.roads import frontages
@@ -17,6 +18,10 @@ from experimental.mapgen.terrain import CELL
 
 EPS = 1e-7
 SETBACK = 6
+# Retail neighbours touch (gap <= 5) or leave a way: H 740 / S 96 pairs >= 25 apart, 40 / 24 between 5 and 25
+# (city-blocks 251, work/logs/cb251_retail_pockets.log). A generated building keeps such a way out of any yard.
+OPENING = 25.
+SEAL_REACH = 400.
 
 
 def _rotate(x, y, c, s):
@@ -349,6 +354,8 @@ class BuildingPlanner:
         foundation, miss = self._foundation(shapes, x, y)
         if miss[0] > EPS:
             return None, miss
+        if mask is not None and self._seals(shapes):
+            return None, (OPENING, 'rings off open ground')
         garrisonable = self._garrisonable(block, template)
         if garrisonable and self.design.commitments.get('garrisons') == 'fixed':
             self.ungarrisoned.add(template.name)
@@ -356,6 +363,9 @@ class BuildingPlanner:
         blocking = self.library['blocking'].get(template.name.casefold(), {}).get('cls', 'unknown')
         return Building(template.name, x, y, angle, street, mask is None, placement,
                         collision, foundation, garrisonable, blocking), None
+
+    def _seals(self, shapes):
+        return seals(self.ground, self.border, self.obstacles, shapes)
 
     def protagonist(self, block):
         spec = self.design.blocks[block]
@@ -480,6 +490,42 @@ def long_side_front(shapes):
     width = max(s.center[0] + s.support(1, 0) for s in shapes) - min(s.center[0] - s.support(1, 0) for s in shapes)
     depth = max(s.center[1] + s.support(0, 1) for s in shapes) - min(s.center[1] - s.support(0, 1) for s in shapes)
     return math.pi / 2 if width >= depth else 0.
+
+
+_LAND = {}
+
+
+def seals(ground, border, obstacles, shapes):
+    """Whether `shapes` cut open ground near them off from the rest (checks.pockets on the routing lattice, within
+    SEAL_REACH): cells that reached the window's edge before and do not after, on ground that itself reaches it.
+    Obstacles grow by half of OPENING less a lattice step, so a way left must be OPENING wide."""
+    step = int(ROUTING_CELL // CELL)
+    if _LAND.get('of') is not ground:
+        land = (ground.raw > ground.waterline) & ~ground.blocked
+        h, w = (n // step for n in land.shape)
+        _LAND.update(of=ground, land=land[:h * step, :w * step].reshape(h, step, w, step).all(axis=(1, 3)))
+    lo, hi = ([f(s.center[k] + sign * s.support(k == 0, k == 1) for s in shapes) for k in (0, 1)]
+              for f, sign in ((min, -1), (max, 1)))
+    (i0, j0), (i1, j1) = ([max(0, min(n, int((v + sign * SEAL_REACH) / ROUTING_CELL + border / step)))
+                           for v, n in zip(edge, _LAND['land'].shape[::-1])] for edge, sign in ((lo, -1), (hi, 1)))
+    land = _LAND['land'][j0:j1 + 1, i0:i1 + 1]
+    y, x = (np.indices(land.shape) * step + np.array([[[j0 * step]], [[i0 * step]]]) - border) * CELL
+    pad = (OPENING - ROUTING_CELL) / 2
+    near = (x.min() - pad, y.min() - pad, x.max() + pad, y.max() + pad)
+    free = land.copy()
+    for s in obstacles:
+        r = math.hypot(s.half_x, s.half_y)
+        if near[0] - r <= s.center[0] <= near[2] + r and near[1] - r <= s.center[1] <= near[3] + r:
+            free &= ~s.contains(x, y, pad)
+    after = free.copy()
+    for s in shapes:
+        after &= ~s.contains(x, y, pad)
+
+    def outside(mask):
+        parts = label(mask, structure=np.ones((3, 3), bool))[0]
+        edge = np.unique(np.concatenate((parts[0], parts[-1], parts[:, 0], parts[:, -1])))
+        return np.isin(parts, edge[edge > 0])
+    return bool((after & ~outside(after) & outside(free) & outside(land)).any())
 
 
 def closest_cells(mask, border):

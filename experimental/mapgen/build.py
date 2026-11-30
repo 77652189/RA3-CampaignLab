@@ -338,6 +338,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                 spec = sketch.blocks[name]
                 mask = (ground.owners == owner) & ~clear
                 groups[name] = planner.contents(name, mask, frontage)
+                planner.obstacles += tuple(s for b in groups[name] for s in b.placement + b.collision)  # _seals
                 inferred = sum(b.template.casefold() not in planner.fronts for b in groups[name])
                 if name in generated and inferred:  # counted: fronts from buildings.long_side_front (INFERRED)
                     generated[name]['inferred_fronts'] = inferred
