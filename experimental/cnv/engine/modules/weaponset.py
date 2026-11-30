@@ -17,6 +17,9 @@ from engine.kernel import factory, interfaces, module
 from engine.ports import templates
 
 UPGRADE_BIT = 'UPGRADE:'            # a <Weapon Upgrade="X"> line's need is the bit UPGRADE_BIT + x (lower case)
+# A unit's first clip loads from its creation (docs/engine/weapons.md 0); only this launcher's is modelled (w2;
+# INFERRED: its load edge is unmeasured, other weapons still start loaded).
+CARRIER_DRONE_LAUNCHER = 'AlliedAntiStructureAttackDrones'
 ORDERING = ('PRIMARY_WEAPON', 'SECONDARY_WEAPON', 'TERTIARY_WEAPON', 'QUATERNARY_WEAPON', 'QUINARY_WEAPON',
             'NO_WEAPON')            # the SDK's WeaponSlotType enumeration, the order the asset sorts a slot's lines by
 COUNTED_KINDS = ('WeaponSlotHardpoint', 'WeaponSlotTurret', 'WeaponSlotHierarchicalTurret', 'WeaponSlotContained')
@@ -117,7 +120,7 @@ class WeaponSetUpdateData(module.ModuleData):
 
 
 @factory.module('WeaponSetUpdate')
-class WeaponSet(module.Module, interfaces.WeaponSet):
+class WeaponSet(module.Module, interfaces.WeaponSet, interfaces.Create):
     """The weapons a thing holds and its slots (step W2; the fields `weapons` / `slots` the thing had, by the same
     names in the frame record). The host arms it when it makes the thing (Sim.add, simbody.fill: the template's
     weapons, simunits.fight, and slots, simunits.weapon_sets) and its modifier pass holds what the status picks
@@ -130,7 +133,7 @@ class WeaponSet(module.Module, interfaces.WeaponSet):
     DATA = WeaponSetUpdateData
     JOINED = True       # review r P2: two blocks (a child adding a set of another id) make one module, armed with what
     #                     the readers read walking every block (INFERRED: how the game fires two sets is unmeasured)
-    STATE =('weapons', 'others', 'slots', 'clocks', 'pre_locks', 'fire_gate', 'boosts')
+    STATE =('weapons', 'others', 'slots', 'clocks', 'pre_locks', 'fire_gate', 'boosts', 'drone_activation')
     RECORDED = ('weapons', 'slots')
     weapons = []        # the held weapons (never changed in place: a new list each write)
     others = ()         # per held weapon its slot's other lines the status allows (simunits.pick_weapons' lines;
@@ -143,6 +146,15 @@ class WeaponSet(module.Module, interfaces.WeaponSet):
     fire_gate = None    # target serial -> no fire dealt at it before this second (simdamage.deal). INFERRED: one gate
     #                     per shooter and target, its other weapons on that target wait with it (first_shot)
     boosts = None       # weapon key -> its next volley's damage factor (start_clip: a charged shot's; spend_boost)
+    drone_activation = None  # first load starts at creation for a carrier launcher made during play (w2)
+
+    def on_create(self, frame):
+        if getattr(self.thing, 'made_by', '') and any(line.template == CARRIER_DRONE_LAUNCHER
+                                                     for slot in self.data.slots for line in slot.lines):
+            self.drone_activation = frame
+
+    def on_build_complete(self):
+        pass
 
     def held(self):
         return self.weapons
@@ -187,14 +199,13 @@ class WeaponSet(module.Module, interfaces.WeaponSet):
             self.clocks = {}
         self.clocks[key] = clock
 
-    def start_clip(self, key, weapon, t, old, cycle, pitch=0.0):
-        """Weapon `key`'s clip clock starting anew at second `t` (Sim.shots_due: its first, or after an idle gap;
-        `old`: the clock it had): its first shot one frame after the order, an AimWeapon's (interfaces.Aim) more at a
-        high `pitch`. A ChargeWeaponUpdate on the thing
-        (interfaces.Charge), idle since the old cycle's end, moves the start back by the part charged of the first
-        shot's pre-attack (whole frames) and holds its damage boost for that shot (boost)."""
+    def start_clip(self, key, weapon, t, old, cycle, pitch=0.0, *, just_loaded=False):
+        """Start the clip clock one frame after aim, or on the frame the first load finishes under an active aim.
+        AimWeapon can add time at a high `pitch`. ChargeWeaponUpdate moves the start back by the charged share of
+        preattack (whole frames) and holds the shot's damage boost."""
         aim = self.thing.find(interfaces.Aim)
-        c = [t + (1 + (aim.hold(pitch) if aim is not None else 0)) / 15, t]
+        delay = (0 if just_loaded else 1) + (aim.hold(pitch) if aim is not None else 0)
+        c = [t + delay / 15, t]
         charge = self.thing.find(interfaces.Charge)
         if charge is not None:
             cut, factor = charge.spend(t, old[0] + cycle if old else None)

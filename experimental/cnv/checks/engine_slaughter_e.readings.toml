@@ -111,7 +111,7 @@ id = "both_carriers_launch_five_and_kill_their_ships"
 scene = {build = "engine_slaughter_v", check = "w", until = 72}
 bench = "CampSlaughterVW_mcp_1127_070738: after the f600 orders, AIRCRAFT peak 0->5 placed (f622-f652 samples), 3->8 built (f659-f690). ua: first damage f662 and f692, second f670 and f700; both ships read 0% by f706."
 proves = "both carrier origins sortie and kill the same target type. Yard completion is unnecessary for launch in this setup. The built lane has three repair aircraft before the command; the region peak increases by five. See work/re/e290_slaughter_h4.md for the timing and counter limits."
-mismatch = "sim (A463 sortie): the placed target drops at f646 (row 43) and the built at f646 too, bench rows 44-45 / 46-47; peaks 5000 / 7000, bench 5000 / 8000 -- straight flight and an instant warhead bring each drone back before the fifth is out (INFERRED, engine/modules/drone.py)"
+mismatch = "Sim first target HP drops at f646 / f676 (rows 43 / 45), bench rows 44-45 / 46-47. Peaks are 5000 / 7000, bench 5000 / 8000. Initial clip loading delays the built launch, but the sim's straight flight and instant warhead kill its target before its fifth launch (INFERRED, engine/modules/drone.py)."
 expect = ["rows[-1]['预摆'] == 5000 and rows[-1]['现造'] == 8000",
           "44 <= first('预摆', lambda v: v % 1000 < 100) <= 45",
           "46 <= first('现造', lambda v: v % 1000 < 100) <= 47"]
@@ -132,7 +132,7 @@ id = "the_built_carrier_enters_the_first_sortie_later_than_the_placed_carrier"
 scene = {build = "engine_slaughter_v", check = "w2", until = 49, shot_clock = true}
 bench = "CampSortieW2_mcp_1130_084020: first near carrier / near target / in whole lane, placed 618/652/618, built 656/681/656. Both hulls in their carrier squares; both ATTACKING at f618. The built preattack-or-fire bit is clear at f638 and set at f643; FIRING_A is clear at f652 and set at f657. Damage log: placed f662/f670, built f691/f700; each target reads 100/50/0%."
 proves = "The built lane's first additional AIRCRAFT is seen around its carrier on the same script frame as in the whole lane, 38 frames after the placed lane. The built carrier's firing state is also later. Regional and model-state reads do not time native order acceptance or OCL creation independently."
-mismatch = "Sim first near carrier / near target / in the lane: placed 618/643/618, built 618/635/618. Target HP changes at script frames 645/652 and 637/644 respectively; the native carrier model-condition bits are not reproduced. Bench 618/652/618 and 656/681/656; HP changes follow damage at 662/670 and 691/700."
+mismatch = "Sim first near carrier / near target / in the lane: placed 618/643/618, built 656/673/656. The built launcher activates at f490, loads for 150 frames, then preattacks for 15. Both launches match the bench, but the aircraft enter the target squares 9 / 8 frames early. The final packed state and HP match (392000000)."
 expect = ["rows[-1]['预摆'] == 618652618 and rows[-1]['现造'] == 656681656",
           "rows[-1]['状态血量'] == 392000000"]
 

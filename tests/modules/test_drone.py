@@ -33,3 +33,15 @@ def test_a_dead_carriers_drones_die_with_it():
     s.world.kill(s.bodies['carrier'], 'test')
     s.advance(2)
     assert not _drones(s)
+
+
+def test_a_new_carrier_loads_its_first_clip_before_preattack():
+    owner, ship = 'Player_1', 'AlliedAntiStructureShip'
+    s = simsmall.small_world([('yard', 'AlliedNavalYard', owner, 1400.0, 2400.0),
+                              ('plant', 'SovietPowerPlant', 'Soviet_1', 1400.0, 2750.0)], model=False)
+    s.produce_out(s.bodies['yard'], {'owner': owner, 'template': ship}, (0, 0), None)
+    carrier = next(b for b in s.bodies.values() if b.template == ship)
+    assert s.commands.do(Command('attack', units=(carrier.name,), target='plant')) == (True, '')
+    s.advance(170)
+    launches = [round(b.made_at * s.fps) + 1 for b in s.bodies.values() if b.template == 'AlliedAttackDrone']
+    assert min(launches) == 165  # 150 frames of initial reload, then 15 of preattack

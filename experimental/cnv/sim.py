@@ -2002,19 +2002,19 @@ class Sim:
         simdamage.suppression_tick(self, simdamage.Peers(self))
 
     def shots_due(self, b, w, dt, target=None):
-        """How many of weapon `w`'s clip-clock shots of body `b` land in [self.t, self.t + dt): the clip is a
-        schedule (simunits._shot_times, then the reload), each cycle `w['cycle']` long, one shot after another as
-        long as the weapon has a target every window. After an idle gap (no target in the previous window) a
-        cycle that has run out starts anew now, pre-attack first; one still running (a reload, a part-spent clip)
-        goes on by the clock. Round 2 of engine line C (bench: the coil one tank per ~125 frames). The clock is the
-        body's WeaponSet's (step W3: WeaponSet.clip_clock)."""
+        """Clip-clock shots in [self.t, self.t + dt). After an aim gap a spent cycle restarts with preattack.
+        A cycle still running keeps its clock (WeaponSet.clip_clock; bench: coil kills one tank per ~125 frames)."""
         t0, t1 = self.t, self.t + dt
         eps = 1e-6
         m = kernel_weaponset.of(self.world, b, self.clock.frame)
-        # Attribute refresh may copy a weapon to scale its range. Keep that
-        # weapon's clip running across copies; distinct retail guns stay apart (a keyless one, made by hand: its slot).
+        # Keep clocks across range-scaled copies, by template key (or slot for a keyless weapon).
         key = w.get('weapon_key') or next((k for k, x in enumerate(b.weapons) if x is w), -1)
         c = m.clip_clock(key)
+        first_load = None
+        if c is None and key == kernel_weaponset.CARRIER_DRONE_LAUNCHER and m.drone_activation is not None:
+            first_load = m.drone_activation + simunits._frames(simunits.weapon_table(self.own)[key]['reload'])
+            if self.clock.frame < first_load:
+                return 0
         cycle = w['cycle']
         if b.level_rate != 1.0:
             if (w.get('weapon_key') == 'AlliedAntiVehicleVehicleTech3PrismCannon_Veteran'
@@ -2027,8 +2027,8 @@ class Sim:
             else:
                 self.gap(GAP_UPGRADE, 'LevelUpUpgrade/rate-clock', '该武器的等级射速计时未对拍')
         if c is None or (t0 - c[1] > dt * 1.5 and c[0] + cycle <= t0 + eps):
-            c = m.start_clip(key, w, t0, c, cycle, simbody.aim_pitch(self.ground.z, self.own, b, target))
-            # [this cycle's start, the last window with a target]; the first object hit 1 frame after the order (engine_emp)
+            c = m.start_clip(key, w, t0, c, cycle, simbody.aim_pitch(self.ground.z, self.own, b, target),
+                             just_loaded=self.clock.frame == first_load)
         else:
             c[1] = t0
             while c[0] + cycle <= t0 + eps:             # chained: the next cycle starts where this one ends
