@@ -41,6 +41,10 @@ CHECKS = {
     # since the ground ways are pulled straight (engine line A round 112, Ground.pull) it razes all 9 and wins at 12:15
     ('a9', ''): dict(script=os.path.join(HERE, 'plays', 'a9.txt'), ending='赢', counters=False),
     ('j7', ''): dict(script=os.path.join(HERE, 'plays', 'j7.txt'), ending='赢', counters=False),
+    # A1: the spy branch with the bribe and the capture switched straight to the player (says: the first caption with
+    # that text from 1 s before the counter's first whole-second reading of the value to 5 s after)
+    ('a1', 'yard'): dict(script='', ending=None, counters=True, until=200.0,
+                         says=[('燃烧瓶', '收编', 9), ('兵营拿下了', '兵营', 1)]),
     # A5: the gates hold the fleet till the guards are dead, then it sails and two at the sea win
     ('a5', 'hold'): dict(script='', ending=None, counters=True),
     ('a5', 'win'): dict(script='', ending='赢', counters=True),
@@ -81,7 +85,7 @@ def run(level, check):
     import build
     spec = CHECKS[(level, check)]
     m, t, _ = build.resolve(level, check)
-    obs = play(m, t, spec['script'])
+    obs = play(m, t, spec['script'], spec.get('until', UNTIL))
     lines, ok = [obs.ending_line()], True
     ending = obs.ending()
     got = ending[0] if ending else None
@@ -92,14 +96,21 @@ def run(level, check):
         judged, status = build.report(t, obs.series())
         lines += judged
         ok = ok and status == 0
+    for text, label, value in spec.get('says', ()):
+        k = [c[1] for c in t.counters].index(label)
+        at = next((sec for sec, v in obs.series() if (v[k] or 0) >= value), None)
+        said = [sec for sec, kind, x in obs.log() if kind == '通报' and text in x][:1]
+        if at is None or not said or not at - 1 <= said[0] <= at + 5:
+            ok = False
+            lines.append(f'FAIL 含“{text}”的通报应在{label}到 {value} 后 5 秒内：{label}到的时刻 {at}，通报 {said}')
     return ok, lines
 
 
-def play(m, t, script):
-    """The harness: the check's mission run in the simulator to UNTIL; the run's Observe (engine/ports/observe.py)."""
+def play(m, t, script, until=UNTIL):
+    """The harness: the check's mission run in the simulator to `until`; the run's Observe (engine/ports/observe.py)."""
     import sim
     from engine.ports.observe import Observe
-    return Observe(sim.Sim(m, t, script=script).run(UNTIL))
+    return Observe(sim.Sim(m, t, script=script).run(until))
 
 
 def main():
