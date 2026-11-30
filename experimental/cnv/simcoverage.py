@@ -292,7 +292,7 @@ def weapon_items(inf):
                 lost.append(f'{p}: 武器模板找不到')
                 continue
             r = simunits._resolve(w, table)               # its warhead's or its OCL's damage too, as the fight reads it
-            if r['dps'] > 0 and r['range'] > 0:
+            if (r['dps'] > 0 or r.get('drones')) and r['range'] > 0:     # drones: their sortie hits (A463)
                 continue
             why = ', '.join(nuggets_of(p, inf.own)) or '没有伤害块'
             lost.append(f'{p}: 伤害读成 0（{why}）' if r['range'] > 0 else f'{p}: 射程读成 0（{why}）')
@@ -647,7 +647,6 @@ KNOWN = {
     ('j7', '升级', 'CNV_Jammer:状态 WEAPON_UPGRADED_01'): J7,
     ('j7', '脚本动作', 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_CNV_Jammer_jam'): J7,
     # ---- the first census (2026-11-08): everything else it found, not looked at yet, to be assigned
-    ('武器', 'AlliedAntiStructureShip'): first('a5', 'AlliedAntiStructureShip', '读空 AlliedAntiStructureAttackDrones: 伤害读成 0（WeaponOCLNugget）'),
     ('武器', 'AlliedSupportAircraft'): first('a7', 'AlliedSupportAircraft', '读空 AlliedSupportAircraftCryobeam: 伤害读成 0（ActivateLaserNugget'),
     ('武器', 'CNV_Liberty'): first('a7', 'CNV_Liberty', '读空 CNV_LibertyDrones: 武器模板找不到'),
     ('武器', 'JapanCommandoTech1'): first('j3', 'JapanCommandoTech1', '读空 JapanCommandoTech1PsyonicCrush: 伤害读成 0（ActivateLiftObject'),

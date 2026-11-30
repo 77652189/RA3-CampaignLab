@@ -48,6 +48,7 @@ LAYER_OF = {
     'engine.combat.grapple': 3,                                                                 # E226
     'engine.combat.attribute_modifier': 3, 'engine.combat.sweep': 3, 'engine.combat.meta_impact': 3,     # N3c, N3d, N3e
     'engine.combat.dot': 3, 'engine.combat.contained': 3, 'engine.combat.secondary': 3,     # N2b
+    'engine.combat.drone': 3,                                                              # A463
     'engine.combat.suppression': 3, 'engine.combat.paralyze': 3,
     'engine.combat.range': 3,          # the weapon reach rules (R3 13f-2b)
     'engine.players.tech': 4, 'engine.players.money': 4,

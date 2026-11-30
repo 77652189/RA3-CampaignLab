@@ -273,6 +273,7 @@ def armed(weapon):
 def power_only(weapon):
     """A weapon whose payload is a power call alone (no damage, no modifier): fired on an order's target only, never
     on one taken by itself (orders/target.picks; A443 INFERRED: no bench reads an idle spy, AutoAcquireEnemiesWhenIdle
-    YES, beside a foe, so it keeps the old idle behaviour)."""
-    return bool(weapon.get('special_powers') and not weapon['dps'] > 0 and not any(
+    YES, beside a foe, so it keeps the old idle behaviour). A carrier's drone launcher too (A463; engine_slaughter_u
+    d: a quiet Athena, the other OCL-only gun, picks no plant 350 off)."""
+    return bool((weapon.get('special_powers') or weapon.get('drones')) and not weapon['dps'] > 0 and not any(
         weapon.get(k) for k in ('hit_modifiers', 'inform', 'unmodeled_effects')))   # Natasha's bomber call: not this

@@ -102,10 +102,9 @@ def test_the_probe_tells_a_known_name_from_a_made_up_one():
 
 
 def test_a_weapon_read_as_none_is_caught():
-    # a weapon the simulator reads empty although the XML declares it: the aircraft carrier's drones (an OCL nugget
-    # making a unit; the Athena's OCL, an effect firing a weapon, is read since 11-08)
-    got = [i for i in sc.weapon_items(sc.info('a5')) if i.name == 'AlliedAntiStructureShip']
-    assert got and 'WeaponOCLNugget' in got[0].text
+    # the aircraft carrier's drones (an OCL nugget making a unit) are read since A463 (their sortie hits), the Athena's
+    # OCL (an effect firing a weapon) since 11-08
+    assert not [i for i in sc.weapon_items(sc.info('a5')) if i.name == 'AlliedAntiStructureShip']
     assert not [i for i in sc.weapon_items(sc.info('a6')) if i.name == 'AlliedAntiStructureVehicle']
     inf = sc.info('a6')
     # and one that really has none (an engineer, a miner) is not

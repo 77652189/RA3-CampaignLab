@@ -278,7 +278,7 @@ def table():
 
 
 # ---- combat: health, armour, weapons (sim.py's fight model; docs/engine: none of it settled on the bench yet)
-COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v57.json')    # v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
+COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v58.json')    # v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
                                                                     # (Flags ATTACK_NEEDS_LINE_OF_SIGHT)
 ARMOR = os.path.join(SAGEXML, 'GlobalData', 'Armor.xml')
 ARMOR_DEFAULT = 100.0           # a damage type an armour does not name: taken in full (a guess)
@@ -863,6 +863,8 @@ def _resolve(w, weapons):
                 **({'at_self': True} if w.get('at_self') else {}),
                 **({'still': True} if not w.get('fire_moving') else {}),     # not on its way (Sim.aim)
                 **({'self_shell': True} if w.get('self_shell') else {}),     # the burst drone's leap (A441)
+                **({'drones': [t for n, t in _ocl_table().get(w['ocl'], []) for _ in range(n)]}
+                   if w.get('ocl') and not dmg else {}),        # the carrier's: made, not a damage round (A463)
                 **({'pounce': dict(speed=w['weapon_speed'], dmg=weapons[w['warhead']]['damage'],
                                    type=weapons[w['warhead']]['type'], weapon_key=w['warhead'],
                                    landed=[m['modifier'] for m in special_weapon(w['warhead'])['modifiers']])}

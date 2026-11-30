@@ -272,8 +272,8 @@ NOTES = {
         'TriggeredBy 是弱引用，编译后只存名字哈希 Upgrade_PowerPlantTurbine；触发判断拿这个哈希去宿主已有升级集合里按值查。'
         '全局 / 静态流和 40 张战役图的数据流、脚本里除这两条 TriggeredBy 外没有任何东西带这个哈希（升级表里没有这个模板），'
         '没人能授予；E175 台上脚本授予也从没持有、供电不变（readings.toml#engine_powerupgrade_e）。模拟器不建模，等价'),
-    (MODULE, 'Behaviors/SlaughterHordeContain'): (GUESSED, 'E308/E309/E316 原版苏联起重机：同主、双向友好、起重机方友好而铁锤方中立时，铁锤经具名进入后靠近、消失，返 750 给坦克所有者；关系对调或删模块时铁锤不靠近且存活。checks/engine_cranerecycle.readings.toml 按名回放；接近距离、准确帧和死亡派发 INFERRED，敌对或隐式关系、其他载具、玩家点击及 AI 回收仍 gap。E291 航母 f621 双侧各 1 架且成对删目标门为 7，f643 起区域余量 0/1，模拟器未出机，保留 mismatch；子机归属及停车仍缺观测，见 work/re/e291_slaughter_return.md'),
-    (MODULE, 'Behaviors/DieOnProducerDeathUpdate'): (TODO, 'A460 重跑（旧构建把补血 100 写成 0%，E306 的全 0 是假象）：原版无人机在母舰被击毁后几帧内消失，删模块的一架留到 f890（checks/engine_slaughter_e.readings.toml 末两条）；模拟器航母不出机（WeaponOCLNugget 缺口），读数标 mismatch。见 work/re/e306_droneproducer.md。'),
+    (MODULE, 'Behaviors/SlaughterHordeContain'): (GUESSED, 'E308/E309/E316 原版苏联起重机：同主、双向友好、起重机方友好而铁锤方中立时，铁锤经具名进入后靠近、消失，返 750 给坦克所有者；关系对调或删模块时铁锤不靠近且存活。checks/engine_cranerecycle.readings.toml 按名回放；接近距离、准确帧和死亡派发 INFERRED，敌对或隐式关系、其他载具、玩家点击及 AI 回收仍 gap。A463 航母一侧：回到活航母且过滤认它的无人机被收走（engine/modules/drone.py），engine_slaughter_p 对拍；y 收回比台上早约 10 帧（直线飞、弹头瞬到，INFERRED）仍 mismatch；子机停车仍缺观测，见 work/re/e291_slaughter_return.md'),
+    
     (MODULE, 'Behaviors/CaptureSpecialAbilityUpdate'): (NA, '没人触发（A403）：它的特殊能力只收 KindOf CAPTURABLE，'
         '原版只有 CaptureFlag / ControlPoint，原版 27 关和我们 9 关都没摆；谭雅没有占领键。台上原版 / 只删本模块的工程师'
         '按占领键或进驻占建筑一样（checks/engine_capture.readings.toml）。E151 对旗子下令没换主，没追'),
