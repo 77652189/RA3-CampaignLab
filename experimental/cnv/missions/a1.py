@@ -116,11 +116,14 @@ class A1Compiler(plan.Compiler):
                 route = paths[lane]
                 m.waypoint(stop, f'A1 Toll Stop {j}', stop)
             m.path(lane, *(self.mark(point) for point in route))
-            roll = next(s for s in m.scripts if s.name == f'CNV A1 - Roll {j}')
-            roll.when = [('FLAG', flag, 1)]
-            roll.once = True
-            roll.do = [a for a in roll.do if a[0] == 'UNIT_SET_TEAM']
-            roll.do.append(('NAMED_FOLLOW_WAYPOINTS', role.name, lane))
+            # the lane through the jam to the toll, once; the device's roll to the exit only after 车队.继续
+            k, roll = next((k, s) for k, s in enumerate(m.scripts) if s.name == f'CNV A1 - Roll {j}')
+            m.scripts.insert(k, Script(f'CNV A1 - Lane {j}', [('FLAG', flag, 1), ('FLAG', convoy.halted, 0)],
+                                       [a for a in roll.do if a[0] == 'UNIT_SET_TEAM'] +
+                                       [('NAMED_FOLLOW_WAYPOINTS', role.name, lane)]))
+            roll.when = roll.when + [('FLAG', convoy.resumed, 1)]
+            safe = next(s for s in m.scripts if s.name == f'CNV A1 - Safe {j}')    # Berezin's trucks: no escort's
+            safe.do = [a for a in safe.do if not (a[0] == 'SET_FLAG' and a[1].startswith('CNV_A1_Show_'))]  # notice
         for part in ('spy_start', 'spy_bend', 'spy_alley', 'spy_hill', 'spy_corner', 'spy_return', 'forward_mouth',
                      'gate_main', 'forward_rally'):
             self.mark(part)
