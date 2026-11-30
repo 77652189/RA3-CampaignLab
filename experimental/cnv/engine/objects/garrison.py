@@ -240,10 +240,11 @@ class Garrisons:
         # E358/E359 verified the empty Riptide's named entry and right-click. E360 verified named entry with one passenger.
         # E370 verified the Tsunami's named entry on land. Right-click and water approaches are INFERRED.
         # E371/E374 verified named entry and the campaign-cost refund for the empty IFV. Right-click is INFERRED.
+        # E379 verified the Imperial ore collector's named entry on land. Right-click and water approaches are INFERRED.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
-                               'SovietMiner', 'AlliedMiner', 'AlliedAntiVehicleVehicleTech3',
+                               'SovietMiner', 'AlliedMiner', 'JapanMiner', 'AlliedAntiVehicleVehicleTech3',
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):

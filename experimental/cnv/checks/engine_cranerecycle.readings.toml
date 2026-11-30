@@ -429,6 +429,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_an_imperial_ore_collector_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "x", until = 15.5}
+bench = "E379 CampRecycleApX_mcp_1130_005830: State / Wallet / Ally Wallet f44–66 70/0/0, f75–89 71/0/0, f97–112 61/750/0, f119–135 65/750/0, f143–225 25/1800/0."
+proves = "The same-owner Hammer is recycled first and returns 750. The neutral Imperial ore collector approaches the friendly Crane on land and returns another 1050 to the vehicle owner. The collector at the module-off Crane survives outside its approach area. Exact approach and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 66 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (61, 750) for r in rows)
+and any((r['State'], r['Wallet']) == (65, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1800)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_riptide_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "l", until = 131, script = "34 回收 Tank on 去 Crane on; 72 回收 Tank apoc 去 Crane apoc; 110 回收 Tank off 去 Crane off"}
 bench = "E361 CampRecycleApL_mcp_1129_122735: State / Wallet / Ally Wallet f44–402 1570/0/0, f609–966 1561/750/0, f1172–1966 1225/1313/0. Box/click captures f402/609, f966/1172, f1533/1737. The last pair shows the control Riptide selected and its Crane highlighted."
