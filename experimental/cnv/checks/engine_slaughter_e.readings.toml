@@ -128,6 +128,25 @@ expect = ["counter('E291Frame') == 1050 and rows[-1]['出机位'] == 7",
           "all(r['原版机'] == 0 and r['删模块机'] == 1 for r in rows if r['完成帧'] >= 650)"]
 
 [[reading]]
+id = "the_built_carrier_enters_the_first_sortie_later_than_the_placed_carrier"
+scene = {build = "engine_slaughter_v", check = "w2", until = 49, shot_clock = true}
+bench = "CampSortieW2_mcp_1130_084020: first near carrier / near target / in whole lane, placed 618/652/618, built 656/681/656. Both hulls in their carrier squares; both ATTACKING at f618. The built preattack-or-fire bit is clear at f638 and set at f643; FIRING_A is clear at f652 and set at f657. Damage log: placed f662/f670, built f691/f700; each target reads 100/50/0%."
+proves = "The built lane's first additional AIRCRAFT is seen around its carrier on the same script frame as in the whole lane, 38 frames after the placed lane. The built carrier's firing state is also later. Regional and model-state reads do not time native order acceptance or OCL creation independently."
+mismatch = "Sim first near carrier / near target / in the lane: placed 618/643/618, built 618/635/618. Target HP changes at script frames 645/652 and 637/644 respectively; the native carrier model-condition bits are not reproduced. Bench 618/652/618 and 656/681/656; HP changes follow damage at 662/670 and 691/700."
+expect = ["rows[-1]['预摆'] == 618652618 and rows[-1]['现造'] == 656681656",
+          "rows[-1]['状态血量'] == 392000000"]
+
+[[reading]]
+id = "the_retail_drone_remains_beside_the_carrier_for_21_frames_after_target_deletion"
+scene = {build = "engine_slaughter_y", check = "y2", until = 49, shot_clock = true}
+bench = "CampSortieY2_mcp_1130_084357: paired deletion stamped f618; the retail 30-square, 60-square and whole lane each read 1 with last-change f618 on the f620/624/629/634 samples. All three read 0 with last-change f639 and stay there through f757. Frames 38-42 show the drone over the deck and then gone."
+proves = "The retail aircraft remains in the smallest host square for 21 script frames following paired deletion, and all three regions clear together. This sees neither an exit from the host square nor a distinct landing or containment event."
+mismatch = "Bench deletion at 618 and all three regions clear at 639. Sim deletion at 618, counts 1 during 618-619, all clear at 620."
+expect = ["counter('E252Delete') == 618",
+          "any(r['舰旁'] == 618618011 and r['外区'] == 618001 for r in rows)",
+          "rows[-1]['舰旁'] == 639639000 and rows[-1]['外区'] == 639000"]
+
+[[reading]]
 id = "stock_drones_die_with_their_carrier"
 scene = {build = "engine_droneproducer_on", check = "a", until = 55}
 bench = "A460 CampDroneOnA (0b5f2744, after the A454 fix): gate 0 to f614, 2 from f622 (both lanes up, the kill host killed); kill lane 1 at f622 then 0 from f629 to f871; keep lane up to 5, cycling. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."

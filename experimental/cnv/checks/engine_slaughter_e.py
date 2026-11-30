@@ -531,6 +531,84 @@ def check_y(m):
     return t
 
 
+def _sortie_pack(t, meter, *parts, base=1000):
+    actions = [('SET_COUNTER_TO_COUNTER', meter, parts[0])]
+    for part in parts[1:]:
+        actions += [('COUNTER_MATH_VALUE', meter, 2, base), ('COUNTER_MATH_COUNTER', meter, 0, part)]
+    t.scripts.append(Script(f'Test - pack {meter}', [], actions, once=False))
+
+
+def _sortie_watch(m, t, x, y):
+    m.name = 'CampSortie'
+    t.expect = [('帧', 0, 'ever>=', 720)]
+    s8.watch(t, 60., .5)
+    opening = t.bench[0]
+    opening[1]['until'] = 'c1>=560'
+    s8.watch(t, 11., 1 / 15)
+    t.bench[:0] = [('bench_camera', dict(x=x, y=y, look=False)), opening]
+    return t
+
+
+def _sortie_point(m, role):
+    obj = next(o for o in m.objects if o.name == m.role(role).name)
+    return obj.x, obj.y
+
+
+def check_w2(m):
+    """First AIRCRAFT frames: near carrier / near target / in lane; then state bits and both HP percentages."""
+    t, p1 = check_v(m, controlled=True), m.player('p1')
+    frame, state = 'E251Frame', 'E252State'
+    t.counters = [(frame, '帧'), ('E252placed', '预摆'), ('E252built', '现造')]
+    # Read current HP from w's HP scripts, without adding w's historical peak.
+    t.scripts = [s for s in t.scripts if not s.name.endswith(' show')]
+    yard_x, yard_y = _sortie_point(m, 'yard')
+    states = [(256, ('COUNTER', 'E251Gate', 2, 7))]
+    for i, (lane, host, (x, y), baseline) in enumerate((
+        ('placed', m.role('placed').name, _sortie_point(m, 'placed'), 0),
+        # North is the yard's local +x. SDK rally 90, then 40 past it in the simulator.
+        ('built', 'UNITRef - CNV E251 Built', (yard_x, yard_y + 130), 3),
+    )):
+        near, target, outer = (f'E252 {lane} near', f'E252 {lane} target', f'E251 {lane}')
+        t.areas[near] = square(x, y, 60)
+        t.areas[target] = square(*_sortie_point(m, lane + ' target'), 150)
+        states.extend((2**(4*i + j), ('UNIT_HAS_MODELCONDITION', host, condition)) for j, condition in
+                      enumerate(('ATTACKING', 'FIRING_OR_PREATTACK_A', 'FIRING_A')))
+        states.append((2**(4*i + 3), ('NAMED_INSIDE_AREA', host, near)))
+        stamps = [f'E252{lane}{j}' for j in range(3)]
+        for stamp, area, count in zip(stamps, (near, target, outer), (1, 1, baseline + 1)):
+            air = ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', p1, 3, count, kindof('AIRCRAFT'), area)
+            t.scripts.append(Script(f'Test - stamp {stamp}', [('COUNTER', frame, 3, 600),
+                                    ('COUNTER', frame, 0, 1000), air], [('SET_COUNTER_TO_COUNTER', stamp, frame)]))
+        _sortie_pack(t, 'E252' + lane, *stamps)
+    s8.total(t, state, '状态血量', states)
+    t.counters[-1] = ('E252Health', '状态血量')
+    _sortie_pack(t, 'E252Health', state, 'E251Meterplaced', 'E251Meterbuilt')
+    return _sortie_watch(m, t, yard_x, yard_y + 260)
+
+
+def check_y2(m):
+    """Retail AIRCRAFT in 30, 60 and whole-lane squares, each with the frame its count last changed."""
+    t = check_y(m)
+    frame, deleted, inner, near, outer = 'E291Frame', 'E252Delete', 'E252Inner', 'E252Near', 'E291AirOn'
+    delete = next(s for s in t.scripts if s.name == 'Test - remove both targets')
+    delete.do.append(('SET_COUNTER_TO_COUNTER', deleted, frame))
+    x, y = _sortie_point(m, 'On host')
+    for meter, radius in ((inner, 30), (near, 60)):
+        t.areas[meter] = square(x, y, radius)
+        counted(meter, '', t, area=meter, kind=kindof('AIRCRAFT'), player=m.player('p1'), most=5)
+    for meter in (inner, near, outer):
+        before = meter + 'Before'
+        t.scripts.append(Script(f'Test - change {meter}', [('COUNTER', frame, 0, 1000),
+                                ('COUNTER_COUNTER', meter, 5, before)],
+                                [('SET_COUNTER_TO_COUNTER', meter + 'At', frame),
+                                 ('SET_COUNTER_TO_COUNTER', before, meter)], once=False))
+    _sortie_pack(t, 'E252NearCounts', near, inner, base=10)
+    _sortie_pack(t, 'E252NearRead', near + 'At', inner + 'At', 'E252NearCounts')
+    _sortie_pack(t, 'E252OuterRead', outer + 'At', outer)
+    t.counters = [(frame, '帧'), (deleted, '删靶'), ('E252NearRead', '舰旁'), ('E252OuterRead', '外区')]
+    return _sortie_watch(m, t, x, y + 100)
+
+
 def mission_producer(strip=False):
     """Keep E291's water positions and use retail carriers on both lanes."""
     m = Mission(name='CampDrone' + ('Off' if strip else 'On'), map=infiltrator_batch, ext=True)
@@ -594,8 +672,8 @@ CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=T
           'engine_slaughter_p': {'p': check_p}, 'engine_slaughter_q': {'q': check_q},
           'engine_slaughter_r': {'r': check_r}, 'engine_slaughter_s': {'s': check_s, 't': lambda m: check_s(m, True)},
           'engine_slaughter_u': {'u': check_u},
-          'engine_slaughter_v': {'v': check_v, 'w': lambda m: check_v(m, controlled=True)},
-          'engine_slaughter_y': {'y': check_y},
+          'engine_slaughter_v': {'v': check_v, 'w': lambda m: check_v(m, controlled=True), 'w2': check_w2},
+          'engine_slaughter_y': {'y': check_y, 'y2': check_y2},
           'engine_droneproducer_on': {'a': check_producer}, 'engine_droneproducer_off': {'a': check_producer}}
 # Each arm's drones are counted by its own player, so the hosts (and targets) swap sides: a confound, held here
 # as the one freedom; both arms read 0 (a negative baseline). Put both on p1 and count by area when E170 reopens.
