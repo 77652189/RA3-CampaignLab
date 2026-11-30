@@ -669,6 +669,19 @@ SPLIT_STILL = {'Physics': '模板上没有 AIUpdate 类模块（不能下命令�
                           '另算（DynamicsUpdate、MetaImpactNugget）；原版字段全是默认（E 线 work/re/e_na_physics_mcu.md）'}
 
 
+DECK_NUGGET_FORM = 'SpecialPowerNugget:存取消费者'
+
+
+def storage_nugget_form(signatures, storage_powers):
+    """A plain power nugget whose template is served by a store/send module."""
+    for _, attrs, text, children in signatures:
+        fields = dict(attrs)
+        if (text or children or set(fields) - {'id', 'SpecialPowerTemplate'}
+                or fields.get('SpecialPowerTemplate') not in storage_powers):
+            return ''
+    return DECK_NUGGET_FORM if signatures else ''
+
+
 def nugget_form_slice(ntype, forms, at_self=False):
     """Partition weapons, never occurrences. Every effective form must fit the measured slice. at_self: the weapon's
     DamageDealtAtSelfPosition (retailmodules.weapon_at_self).

@@ -8,7 +8,8 @@
 id = "b_the_deck_jumps_after_the_unpack_and_the_crew_a_frame_later_telefragged_on_a_parked_tank"
 scene = {build = "engine_libjump", check = "b", until = 5}
 item = ["物体模块 Behaviors/TeleportSpecialAbilityUpdate",
-        "脚本动作 NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:SpecialPower_CNV_ChronoDeck"]
+        "脚本动作 NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:SpecialPower_CNV_ChronoDeck",
+        "武器效果 SpecialPowerNugget:存取消费者"]
 bench = "CampLibJump b (run_queue 11-27): s1: 29 20009 19010 19 | s2: 42 33009 32010 32"
 proves = """TeleportSpecialAbilityUpdate: the cast's SourceWeapon stores the deck at once (the runner ordered west the \
 same frame is gone from the 150 by the send and stays behind: GetObjectsCurrentlyAtStorePosition); UnpackTime 0.5 s \
@@ -21,7 +22,7 @@ expect = ["at(25)['第二行'] == 9 + 1000 * (at(25)['帧数'] - 9)", "at(25)['�
 [[reading]]
 id = "a_the_crew_lands_a_frame_after_the_liberty_and_the_runner_stays"
 scene = {build = "engine_libjump", check = "a", until = 5}
-item = ["物体模块 Behaviors/TeleportSpecialAbilityUpdate"]
+item = ["物体模块 Behaviors/TeleportSpecialAbilityUpdate", "武器效果 SpecialPowerNugget:存取消费者"]
 bench = "CampLibJump a (run_queue 11-27): s1: 29 20009 19010 19 | s2: 43 34009 33010 33"
 proves = """TeleportSpecialAbilityUpdate with nothing at T: the Liberty in T from the 10th frame, G1 and G2 (its deck) \
 alive in T from the 11th at their offsets, the runner never (the Liberty overhead kills no one landing under it)"""

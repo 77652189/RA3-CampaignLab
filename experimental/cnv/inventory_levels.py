@@ -27,6 +27,7 @@ sys.path[:0] = [p for p in (HERE, os.path.join(os.path.dirname(HERE), 'campaign'
 
 import retailmodules as rm                       # noqa: E402
 from contain_audit import signature              # noqa: E402
+from inventory import DECK_NUGGET_FORM, storage_nugget_form  # noqa: E402
 
 LEVELS = [f'a{k}' for k in range(1, 10)]         # the Allied 9 (missions/a1.py ...), as inventory_ai.LEVELS
 OUT = os.path.join(ROOT, 'docs', 'engine', 'inventory-levels-a.md')
@@ -45,6 +46,7 @@ INERT = {
 # our own features (retail never uses them, so the inventory has no item): (part, name) -> (state, why). Each one a level
 # reaches is a 0-use row of the page (one not listed: 未做); a held reading's `item` makes it 已对拍 (apply_declared).
 OWN = {
+    (NUGGET, DECK_NUGGET_FORM): (TODO, '自由号甲板起跳存、落地送（engine_libjump）'),
     (MODULE, 'Behaviors/TeleportSpecialAbilityUpdate'): (TODO, '自由号跳跃（engine/modules/teleport.py，engine_libjump）'),
     (ACTION, 'NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:SpecialPower_CNV_ChronoDeck'): (TODO, '脚本让自由号跳（engine_libjump）'),
     (MODULE, 'Behaviors/TeleportToCasterSpecialPower'): (TODO, '信标拉回（specialpower.PullToCaster，engine_bcnpull）'),
@@ -231,13 +233,19 @@ def level_uses(level):
     seeds = placed | {n for n in named if n.lower() in objs}
     got_o, got_w = reach(seeds, objs, weapons)
     retail, retail_weapons = retail_tables()
+    storage_powers = set()
     for k in sorted(got_o):
         for (g, t), sigs in by_type(effective(k, objs)).items():
             twin = objs[k] is not retail.get(k) and retail_twin(objs[k][0], g, t, sigs)
             out[(MODULE, f'{g}/{t}')].add(twin or objs[k][0])
+            if t in ('StoreObjectsSpecialPower', 'TeleportStoredObjectsSpecialPower'):
+                storage_powers.update(v for _, attrs, _, _ in sigs for a, v in attrs if a == 'SpecialPowerTemplate')
     for k in sorted(got_w):
+        custom = weapons[k] is not retail_weapons.get(k)
         for (g, t), sigs in by_type(nugget_mods(k, weapons)).items():
-            twin = weapons[k] is not retail_weapons.get(k) and retail_twin(weapons[k][0], g, t, sigs)
+            twin = custom and retail_twin(weapons[k][0], g, t, sigs)
+            if custom and not twin and t == 'SpecialPowerNugget':
+                t = storage_nugget_form(sigs, storage_powers) or t
             out[(NUGGET, t)].add(twin or weapons[k][0])
     missing = sorted(t for t in placed if t.lower() not in objs)
     return out, missing

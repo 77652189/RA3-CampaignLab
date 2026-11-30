@@ -152,6 +152,12 @@ def test_special_power_nugget_closure_conserves_retail_consumers():
         assert inventory.nugget_form_slice('SpecialPowerNugget', changed) == ''
 
 
+def test_special_power_nugget_deck_triggers_have_storage_consumer_form():
+    from inventory_levels import level_uses
+    uses, _ = level_uses('a7')
+    assert uses['武器效果', 'SpecialPowerNugget:存取消费者'] == {'CNV_DeckStoreTrigger', 'CNV_DeckSendTrigger'}
+
+
 def test_special_power_nugget_retail_active_consumer_is_not_silently_ignored():
     """A real active companion must remain a gap, unlike the commented retail beam."""
     import build
