@@ -18,3 +18,24 @@ scenes = {m = {build = "engine_a1hold", check = "mol", until = 30, shot_clock = 
 bench = "bench 11-28 屋内 存活 切换 归属 (digits base high order removed switch, ones first) from s19: mol 33030 33030 101 11010, ai 3330 3330 10001 1110; a death about every 6 s"
 proves = "SovietAntiInfantryInfantry Molotov (DamageContainedNugget MaxUnitsToDamage 1): toggled, ordered or idle, it kills a garrison inside one at a time and the empty house goes back to the civilians; untoggled (the AK47) it harms no passenger and Soviet_1's AI does not toggle it"
 expect = "[[r[25][k] for k in ('屋内', '存活', '切换', '归属')] for r in (m, a)] == [[33030, 33030, 101, 11010], [3330, 3330, 10001, 1110]]"
+
+# A472 (A1's dock warehouse), bench 11-30 run engine_a1clr__clr (PASS, 155 s); the bench's s runs ~2 s ahead.
+[[reading]]
+id = "a1clr_javelins_and_peacekeepers_drive_a_warehouse_garrison_out_alive_at_a_third_and_stop"
+scene = {build = "engine_a1clr", check = "clr", until = 75}
+bench = "bench 11-30 人 血J 血P: s1 3222222 85 96 | s5 3222222 61 93 | s9 222222 37 89 | s10 222220 30 87 | s11-s64 222220 28 (P 1 %/s: s34 63, s63 33) | s65-s76 222200 28 32"
+proves = "OD_Warehouse01 (BaseCivilianStructureMedium =$CIV_HEALTH_MEDIUM 3000, StructureArmor ROCKET 150 % GUN 50 %) garrisoned: three Javelins take ~7 %/s, three Peacekeepers ~1 %/s; at the REALLYDAMAGED line (a third) both passengers come out alive at once (none hurt inside), the empty house goes back to the civilians and the unforced attackers stop (~30 % left)"
+expect = [
+  "[rows[s]['人'] % 1000 for s in (11, 14, 66, 72)] == [222, 220, 220, 200]",
+  "rows[72]['人'] // 1000 % 1000 == 222",
+  "26 <= rows[40]['血J'] <= 33 and 30 <= rows[72]['血P'] <= 34",
+  "abs(rows[36]['血P'] - 64) <= 4",
+]
+
+[[reading]]
+id = "a1clr_a_firing_warehouse_garrison_outlasts_three_javelins_200_off"
+scene = {build = "engine_a1clr", check = "clr", until = 75}
+bench = "bench 11-30 duel 人 // 10**6 (Javelins alive), 血D: s1-s5 3 85..61 | s6-s8 1 56..51 | s9- 0 48"
+proves = "two conscripts in OD_Warehouse01 free to fire against three Javelins 200 south ordered to attack it: the Javelins die, the house keeps its garrison at about half health"
+expect = "rows[40]['人'] // 10**6 == 0 and rows[40]['人'] % 1000 // 100 == 2 and rows[40]['血D'] <= 55"
+mismatch = "模拟器楼剩 65 %（标枪兵 0:03、0:07、0:09 各死一个，第一个开打前就死）；台上 48 %（两个约 s6 一起死、最后一个 s9，换到计时器约晚 2 秒；前 5 秒三人满火力，掉血和 jav 车道一样）。模拟器驻军从 0 秒就开火、杀得早。假设（没分开）：台上脚本塞进楼的兵要过一阵才开火，或驻楼射程按楼的外缘算得比模拟器近。要一局记驻军第一枪时刻、标枪兵摆 150 / 250 两档的台子"

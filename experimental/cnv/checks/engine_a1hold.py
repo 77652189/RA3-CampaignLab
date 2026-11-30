@@ -134,7 +134,60 @@ def mol_test(m, plan=None):
     return t
 
 
-MISSION = {'engine_a1hold': mission}
+CLR = {'jav': ('base', 'AlliedAntiVehicleInfantry', True), 'pk': ('high', ALLY, True),
+       'duel': ('order', 'AlliedAntiVehicleInfantry', False)}       # lane: (pad, the three attackers, inside silenced)
+
+
+def clr_mission():
+    """clr (A472, A1's dock warehouse): per lane an OD_Warehouse01 (BaseCivilianStructureMedium: 3000 health,
+    StructureArmor ROCKET 150 % GUN 50 %) with two of Soviet_2's (no AI) conscripts put in at the start, three
+    attackers 200 south told NAMED_ATTACK_NAMED at 2 s: jav three Javelins, pk three Peacekeepers (the two inside
+    NO_ATTACK in both), duel three Javelins against a garrison free to fire. 人 (four counter lines only): passengers
+    ENCLOSED (jav 1, pk 10, duel 100) + passengers alive (1000, 10000, 100000) + duel attackers alive (1000000);
+    血J 血P 血D the houses' health percent.
+    Predicted from the data: a Javelin 46.9 dps ROCKET x 150 % -> three take 2000 (to the 33.3 % REALLYDAMAGED line)
+    in ~9.5 s, both out alive at once (DamagePercentToUnits none), the house the civilians' then and the order dropped
+    (A462: a civilian house is not attacked unforced), ~33 % left; Peacekeepers 26.1 dps GUN x 50 % -> ~51 s; duel:
+    the garrison's 254 outranges the Javelin's 175 -- who wins is the sim's fight model (A466: 16/s a conscript)."""
+    m = Mission(name='CampA1Clr', map=probe_range, units=[], facts={})
+    for lane, (pad, who, _) in CLR.items():
+        m.put('OD_Warehouse01', pad + ' gun', 0.0, 1700.0, side='civ', role=f'wh {lane}', name=_house(lane))
+        for j in range(2):
+            m.put(SOV, pad + ' gun', -40.0 + 80.0 * j, 1950.0, side='s2', role=f'in {lane} {j}',
+                  name=f'{_house(lane)} In {j}')
+        for j in range(3):
+            m.put(who, pad + ' gun', -60.0 + 60.0 * j, 1500.0, role=f'at {lane} {j}', name=f'{_house(lane)} At {j}')
+    return m
+
+
+def clr_test(m):
+    t = Test()
+    p1 = m.player('p1')
+    ins = {lane: [f'{_house(lane)} In {j}' for j in range(2)] for lane in CLR}
+    ats = {lane: [f'{_house(lane)} At {j}' for j in range(3)] for lane in CLR}
+    start = [('MAP_REVEAL_ALL_PERM', p1), ('SET_MILLISECOND_TIMER', 'Test Order', 2.0)]
+    start += [a for lane, (_, _, mute) in CLR.items() for n in ins[lane]
+              for a in ([('UNIT_CHANGE_OBJECT_STATUS', n, 'NO_ATTACK', 1)] if mute else [])
+              + [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', n, _house(lane))]]
+    t.scripts.append(Script('Test - start', [], start))
+    t.scripts.append(Script('Test - order', [('TIMER_EXPIRED', 'Test Order')],
+                            [('NAMED_ATTACK_NAMED', n, _house(lane)) for lane in CLR for n in ats[lane]]))
+    step = {lane: 10 ** i for i, lane in enumerate(CLR)}
+    _total(t, 'CNV_A1C_Men', '人', [(step[lane], ('UNIT_HAS_OBJECT_STATUS', n, status('ENCLOSED')))
+                                   for lane in CLR for n in ins[lane]]
+           + [(1000 * step[lane], ('NAMED_NOT_DESTROYED', n)) for lane in CLR for n in ins[lane]]
+           + [(10 ** 6, ('NAMED_NOT_DESTROYED', n)) for n in ats['duel']])
+    hp = [(f'CNV_A1C_Hp{k}', f'血{k[0].upper()}') for k in CLR]
+    t.counters += hp
+    t.scripts.append(Script('Test - hp', [], [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', _house(lane), c)
+                                              for lane, (c, _) in zip(CLR, hp)], once=False))
+    t.expect = [('人', 0, 'ever>=', 1, RUN['clr'])]
+    t.bench = [('bench_watch', dict(seconds=RUN['clr'], every=1, sheet=False, lines=4))]
+    return t
+
+
+RUN['clr'] = 75.0
+MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission}
 # ai: three of s1's untoggled ordered (does Soviet_1's AI pick the Molotov for an order?), Soviet_2's toggled ordered.
 # Bench 11-28 (A431; a swapped run too, CampA1HoldSwp: the lane does not matter): mol and ai, every toggled conscript
 # (ordered or not, s1's or s2's) burns its house's three out one at a time, a death about every 6 s (3 x 50), all dead
@@ -144,4 +197,5 @@ MISSION = {'engine_a1hold': mission}
 # (A432: the warhead's contained nugget reaches the weapon; an ANTI_GARRISON shooter takes an occupied house idle).
 AI = {'base': (True, True), 'high': (False, True), 'order': (False, True), 'removed': (False, True),
       'switch': (True, True)}
-CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)}}
+CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)},
+          'engine_a1clr': {'clr': clr_test}}
