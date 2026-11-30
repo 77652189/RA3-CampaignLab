@@ -16,3 +16,7 @@ __pycache__/
 
 # per-machine Claude Code settings (the ra3bench MCP approval)
 .claude/settings.local.json
+
+# Codex queue workspace (local only)
+shared/
+*.stackdump
