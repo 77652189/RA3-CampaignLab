@@ -454,6 +454,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_only_the_grounded_tengu"
+scene = {build = "engine_cranerecycleapoc", check = "aa", until = 15.5}
+bench = "E382 CampRecycleApAa_mcp_1130_025427: State / Wallet / Ally Wallet f44–52 170/0/0, f60 172/0/0, f67 152/600/0, f75–89 153/600/0, f98–225 143/1350/0."
+proves = "After identical named entry orders at friendly Soviet Cranes, the grounded Tengu approaches and refunds 600, and the airborne Tengu stays alive and never enters its approach area. Its AIRBORNE_TARGET bit contributes 100 to State. The same-owner Hammer refunds 750. Refunds go to the vehicle owner; exact approach and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 52 and (r['State'], r['Wallet']) == (170, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (153, 600) for r in rows)
+and all(r['State'] % 10 in (0, 1, 2, 3) and r['Ally Wallet'] == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 143, 1350))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_mecha_tengu_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "z", until = 130, script = "39 回收 Tank on 去 Crane on; 76 回收 Tank apoc 去 Crane apoc; 114 回收 Tank off 去 Crane off"}
 bench = "E381 CampRecycleApZ_mcp_1130_021516: State / Wallet / Ally Wallet f44–396 70/0/0, f603–961 61/750/0, f1166–1957 25/1350/0. Box/click captures f396/603, f961/1166, f1530/1736."

@@ -195,6 +195,23 @@ def matched_vehicles(m, vehicle, cost, *, click=False):
     return t
 
 
+def airborne_tengu(m):
+    """Order two identical Tengus into friendly Cranes after one takes off."""
+    t = matched_vehicles(m, 'JapanAntiInfantryVehicle', None)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    tank = m.role('tank apoc').name
+    t.scripts.extend([
+        Script('Test - take off', [('COUNTER', 'Frame', 2, 10)],
+               [('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_JAIV_Transform')]),
+        Script('Test - airborne', [('UNIT_HAS_OBJECT_STATUS', tank, status('AIRBORNE_TARGET'))],
+               [('INCREMENT_COUNTER', 100, 'Alive')], once=False),
+    ])
+    t.expect = [('State', 15, '==', 143), ('Wallet', 15, '==', 1350),
+                ('Ally Wallet', 15, '==', 0)]
+    return t
+
+
 def ifv_purchase(m):
     """Measure one factory order's net debit with no income or recycling orders."""
     player, vehicle = m.player('p1'), 'AlliedAntiAirVehicleTech1'
@@ -377,6 +394,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'x': lambda m: matched_vehicles(m, 'JapanMiner', 1400),
               'y': lambda m: matched_vehicles(m, 'JapanAntiInfantryVehicle', 800),
               'z': lambda m: matched_vehicles(m, 'JapanAntiInfantryVehicle', 800, click=True),
+              'aa': airborne_tengu,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

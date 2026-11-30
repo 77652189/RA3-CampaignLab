@@ -56,7 +56,7 @@ import engine.modules.locomotor as locomotor
 import engine.objects.locomotion as simlocomotion
 import engine.objects.modifier as simmodifier
 from engine.objects.body import top
-from engine.kernel import interfaces
+from engine.kernel import interfaces, module
 
 TAGS = ('GarrisonContain', 'ContestableGarrisonContain')
 TRANSPORT = ('TransportContain',)
@@ -243,7 +243,7 @@ class Garrisons:
         # E370 verified the Tsunami's named entry on land. Right-click and water approaches are INFERRED.
         # E371/E374 verified named entry and the campaign-cost refund for the empty IFV. Right-click is INFERRED.
         # E379 verified the Imperial ore collector's named entry on land. Right-click and water approaches are INFERRED.
-        # E380 verified Mecha Tengu named entry on land. Right-click and water approaches are INFERRED.
+        # E380/E381 verified Mecha Tengu named entry and right-click on land. E382 excludes a Tengu in flight.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
@@ -251,7 +251,7 @@ class Garrisons:
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
                                'JapanAntiInfantryVehicle')
                 or g.template != 'SovietCrane'
-                or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
+                or module.AIRBORNE in (module.status_now(u) | u.script_status)):
             return None
         # E320/E324/E325: use the crane owner's relation to the tank owner.
         # INFERRED for a Hammer whose owner is hostile to a friendly crane.
