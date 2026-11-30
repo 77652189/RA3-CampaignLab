@@ -54,6 +54,10 @@ CHECKS = {
     # 码头两路: the west barracks attacked 10 s after the hand-back (0:45) starts both dock lines before any plant;
     # each barracks killed stops its own line; the bonus is done with both down
     ('a1', 'docks'): dict(script='不打; 55 打 sov_dock_w', ending=None, counters=True, until=310.0),
+    # 里应外合: four plants switched in turn bring Tanya to the pad; the gate down and the fortress ours (not one alone)
+    # start 桥头 and the convoy; the lines on arrival and on the gate
+    ('a1', 'fort'): dict(script='不打', ending=None, counters=True, until=200.0,
+                         says=[('谭雅已经在门里了', '谭', 1), ('门开了', '门', 1)]),
     # A5: the gates hold the fleet till the guards are dead, then it sails and two at the sea win
     ('a5', 'hold'): dict(script='', ending=None, counters=True),
     ('a5', 'win'): dict(script='', ending='赢', counters=True),

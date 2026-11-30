@@ -328,6 +328,42 @@ def docks(m):
     return t
 
 
+def fort(m):
+    """里应外合's wiring in the simulator (simchecks, fight off): at the hand-back P1, P5, P4, P6 go to the player 5 s
+    apart (the fourth starts the segment), the gate is killed at +60, fort_base switched to the player at +90.
+    段 = 1 里应外合 begun + 10 桥头 begun + 100 桥头 begun with the fortress not ours or the gate up; 谭 = Tanya by the
+    teleporter; 门 = the gate down; 车 = the first truck left the convoy yard."""
+    p1, unit = m.player('p1'), (lambda part: m.role(part).name)  # noqa: E731
+    plants, gate, base = [unit(f'st_p{k}') for k in (1, 5, 4, 6)], unit('gate'), unit('fort_base')
+    t = Test(counters=[('FortStage', '段'), ('FortTanya', '谭'), ('FortGate', '门'), ('FortTruck', '车')])
+    t.areas['A1 Test Pad'] = square(*m.site('tele_pad'), 300)
+    t.areas['A1 Test Yard'] = square(*m.site('convoy_yard'), 200)
+    at = lambda what: ('TIMER_EXPIRED', what)  # noqa: E731
+    t.scripts = [
+        Script('Test - fort go', [('FLAG', HAND_BACK, 1)], [
+            *[('SET_MILLISECOND_TIMER', f'Fort {k}', s) for k, s in (('0', 5.0), ('1', 10.0), ('2', 15.0), ('3', 20.0),
+                                                                    ('gate', 60.0), ('base', 90.0))]]),
+        *[Script(f'Test - fort {k}', [at(f'Fort {k}')], [('NAMED_TRANSFER_OWNERSHIP_PLAYER', n, p1)])
+          for k, n in enumerate(plants)],
+        Script('Test - fort gate', [at('Fort gate')], [('NAMED_KILL', gate)]),
+        Script('Test - fort base', [at('Fort base')], [('NAMED_TRANSFER_OWNERSHIP_PLAYER', base, p1)]),
+        Script('Test - fort read', [], [('SET_COUNTER', c, 0) for c in ('FortStage', 'FortTanya', 'FortGate', 'FortTruck')],
+               once=False),
+        *[Script(f'Test - fort {k}', cond, [('INCREMENT_COUNTER', step, counter)], once=False)
+          for k, (cond, step, counter) in enumerate((
+              ([('FLAG', 'CNV_A1_Phase_4', 1)], 1, 'FortStage'), ([('FLAG', 'CNV_A1_Phase_5', 1)], 10, 'FortStage'),
+              ([('FLAG', 'CNV_A1_Phase_5', 1), ('NAMED_OWNED_BY_PLAYER', p1, base, NOT)], 100, 'FortStage'),
+              ([('FLAG', 'CNV_A1_Phase_5', 1), ('NAMED_NOT_DESTROYED', gate)], 100, 'FortStage'),
+              ([('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p1, 3, 1, 'AlliedCommandoTech1', 'A1 Test Pad')],
+               1, 'FortTanya'),
+              ([('NAMED_DESTROYED', gate)], 1, 'FortGate'),
+              ([('NAMED_OUTSIDE_AREA', unit('truck 1'), 'A1 Test Yard')], 1, 'FortTruck')))],
+    ]
+    t.expect = [('段', 0, 'ever==', 11), ('段', 0, '<', 100), ('谭', 0, 'ever==', 1), ('门', 0, 'ever==', 1),
+                ('车', 0, 'ever==', 1)]
+    return t
+
+
 def split(m):
     """Pressure on a split hold: three peacekeepers into P1, three into P5, javelins and the dog to P1's door at the
     hand-back, then nobody moves. 占 = 100000 the dog + 10000 a javelin alive + 1000 P5 ours + 100 P1 ours + 10 a P5
@@ -578,5 +614,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fort': fort, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}
