@@ -282,6 +282,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_an_imperial_king_oni_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "t", until = 15.5}
+bench = "E369 CampRecycleApT_mcp_1129_193632: State / Wallet / Ally Wallet f33–57 70/0/0, f64 74/0/0, f72 75/0/0, f81–90 35/1500/0, f98–225 25/2250/0."
+proves = "The neutral King Oni returns 1500 to its owner before the same-owner Hammer returns 750. The King Oni at the module-off Crane survives outside the approach area, and the Crane owner's wallet stays empty. Exact approach and refund frames are INFERRED."
+expect = """
+(any(33 <= r['Frame'] <= 57 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (35, 1500) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 2250)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_crane_hostile_to_a_neutral_apocalypse_rejects_it"
 scene = {build = "engine_cranerecycleapoc", check = "d", until = 15.5}
 bench = "E324 CampRecycleApD_mcp_1128_072120: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f75–90 71/0/0, f98–225 61/750/0"

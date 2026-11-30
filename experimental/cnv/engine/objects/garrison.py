@@ -241,7 +241,8 @@ class Garrisons:
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
-                               'SovietMiner', 'AlliedMiner', 'AlliedAntiVehicleVehicleTech3')
+                               'SovietMiner', 'AlliedMiner', 'AlliedAntiVehicleVehicleTech3',
+                               'JapanAntiVehicleVehicleTech3')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
             return None
