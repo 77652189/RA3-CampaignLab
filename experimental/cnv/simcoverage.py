@@ -409,10 +409,15 @@ def power_modelled(power, inf):
     return power in sim.SUPERWEAPON_HITS or power in sim.CURTAIN or any(       # the spy's bribe (a1:yard)
         templates.attr(head, 'SpecialPowerTemplate') == power for u in getattr(inf, 'human_templates', ())
         for head, _ in simunits.module_blocks(u, 'DominateEnemySpecialPower', inf.own)) or \
-        power == 'SpecialPower_JAIV_Transform' and any(
-            templates.attr(head, 'SpecialPowerTemplate') == power for u in inf.human_templates     # a toggle's
-            for head, _ in simunits.module_blocks(u, 'ToggleStatusSpecialAbilityUpdate', inf.own)) or \
+        power == 'SpecialPower_JAIV_Transform' and toggles(power, inf.human_templates, inf) or \
         any(simunits.assemble(u, power, inf.own) for u in inf.own)
+
+
+def toggles(power, among, inf):
+    """Some template of `among` has a toggle (ToggleStatusSpecialAbilityUpdate) firing `power`: a script's button
+    press of it moves the toggle (engine/objects/toggle.press, engine_toggle a-f); the player's click only the Tengu's."""
+    return bool(power) and any(templates.attr(head, 'SpecialPowerTemplate') == power for u in among
+                               for head, _ in simunits.module_blocks(u, 'ToggleStatusSpecialAbilityUpdate', inf.own))
 
 
 def name_state(kind, name, args, inf):
@@ -463,7 +468,8 @@ def script_items(inf):
                 elif name == 'UNIT_CHANGE_OBJECT_STATUS' and args[1:2] and key.split(':', 1)[1] not in modelled:
                     out.append(Item(inf.name, ACTION, key, f'状态位 {key.split(":", 1)[1]} 只记下来；模拟器只认 {sorted(modelled)}'))
                 elif name in ('NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT', 'NAMED_USE_COMMANDBUTTON_ABILITY') and \
-                        len(args) > 1 and not (name == 'NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT' and power_modelled(args[1], inf)):
+                        len(args) > 1 and not (power_modelled(args[1], inf) if name == 'NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT'
+                                               else toggles(simunits.command_power(args[1], inf.own), inf.templates, inf)):
                     out.append(Item(inf.name, ACTION, key, f'{args[1]} 只记进时间线（special power），没有效果'))
     return out
 
@@ -694,8 +700,6 @@ KNOWN = {
     ('a1', '命令', '驻扎进建筑'): first('a1', '驻扎进建筑', '玩家下不了驻扎进建筑命令：脚本能驻扎，玩家下不了'),
     ('a1', '命令', '技能 SpecialPower_InfantryDisguise'): first('a1', '技能 SpecialPower_InfantryDisguise', 'AlliedInfiltrationInfantry 的原版特殊能力：模拟器只记日志、没有效果'),
     ('a1', '武器', 'AlliedInfiltrationInfantry'): first('a1', 'AlliedInfiltrationInfantry', '少读了 AlliedInfiltrationInfantryDisguiser: 伤害读成 0（SpecialPowerNugget）'),
-    ('a1', '脚本动作', 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleMolotovCocktailSpecialPower'):
-        first('a1', 'Command_ToggleMolotovCocktailSpecialPower', '燃烧瓶开关只记进时间线（special power），没有效果'),
     ('a2', '命令', '占领'): first('a2', '占领', '工程师占领的剧本命令瞬间易主，没有还原实机的进楼过程'),
     ('命令', '技能 SpecialPower_RecallAllAircraft'): first('a2', '技能 SpecialPower_RecallAllAircraft', '机场召回飞机只记日志、没有效果'),
     ('命令', '技能 SpecialPower_PrimageDisguise'): first('a2', '技能 SpecialPower_PrimageDisguise', '幻影坦克伪装只记日志、没有效果'),

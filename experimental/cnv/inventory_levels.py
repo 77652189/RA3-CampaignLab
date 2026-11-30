@@ -50,7 +50,9 @@ OWN = {
     (MODULE, 'Behaviors/TeleportToCasterSpecialPower'): (TODO, '信标拉回（specialpower.PullToCaster，engine_bcnpull）'),
     (ACTION, 'NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:SpecialPower_CNV_IceEngineer_Freeze'): (GUESSED, '冰冻工程师走去造墙'
                                                                                           '（act_ability.script_cast）'),
-    (ACTION, 'UNIT_CHANGE_OBJECT_STATUS:IMMOBILE'): (GUESSED, '状态位模拟器认（命令不动 IMMOBILE 的），没有自己的读数'),
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleMolotovCocktailSpecialPower'): (TODO, '脚本给动员兵切燃烧瓶'
+                                                                                          '（toggle.press，engine_toggle b）'),
+    (ACTION, 'UNIT_CHANGE_OBJECT_STATUS:IMMOBILE'): (GUESSED,'状态位模拟器认（命令不动 IMMOBILE 的），没有自己的读数'),
 }
 
 
