@@ -2888,6 +2888,7 @@ class _ProductionTemplates:
                         units.append(target)
                 elif kind in ('OBJECT_UPGRADE', 'PLAYER_UPGRADE') and target:
                     research.append((target, kind.split('_')[0]))
+                    orders.append((button, target))     # a press buys it as the click does (Sim.order_build)
             _reads[key] = tuple(units), tuple(orders), tuple(research), tuple(yard)
         return _reads[key]
 
@@ -2919,8 +2920,8 @@ def menu(factory, own=None, upgrades=(), yard=False):
 
 
 def build_button(factory, template, own=None, upgrades=()):
-    """The factory's UNIT_BUILD command that builds `template` (Command_ConstructAlliedEngineer), None when its
-    CommandSet has none (the other way: built)."""
+    """The factory's UNIT_BUILD (or upgrade) command that builds / buys `template` (Command_ConstructAlliedEngineer),
+    None when its CommandSet has none (the other way: built)."""
     orders = _ProductionTemplates.buttons(factory, own, upgrades)[1]
     return next((button for button, target in orders if target == template), None)
 

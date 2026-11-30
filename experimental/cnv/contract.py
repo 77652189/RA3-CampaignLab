@@ -24,6 +24,7 @@ RETAIL_COMMANDS = {'Command_UnPackJapanEgg',          # serialized retail a04/j0
                    'Command_UnPackJapanNavalYardEgg',  # SDK JapanNavalYardEggCommandSet; engine_eggnav
                    'Command_CaptureBuilding',           # an engineer takes a building (AlliedEngineerCommandSet)
                    'Command_ActivateBribeSpecialPower',  # the spy's bribe (engine_dominate_e)
+                   'Command_PurchaseAlliedTech2',       # the outpost's / yard's Tech2 (engine_techbuy b)
                    'Command_ToggleArmorUp',            # retail SovietMiner's reactive armor (InformTarget control)
                    'Command_UnPackAlliedMCV',           # the MCV deploys (AlliedMCVCommandSet)
                    'Command_UnPackSovietMCV', 'Command_UnPackJapanMCV',     # the same ReplaceSelfSpecialAbility

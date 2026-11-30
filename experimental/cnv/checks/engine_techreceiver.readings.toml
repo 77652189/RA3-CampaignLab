@@ -9,3 +9,10 @@ bench = "E167 (bench 11-14): on / off both frame 330, baseline / grant / removed
 proves = "物体模块 TechUpgradeReceiver: the retail war factory's Level2 receiver takes the yard's Tech2 within its 600 radius, not beyond, and loses it when the yard goes; the factory without the include never holds it"
 item = "物体模块 Behaviors/TechUpgradeReceiver"
 expect = ["[counter(c) for c in ('E167Frame', 'E167Base', 'E167Grant', 'E167Gone')] == [330, 15, 15, 15]"]
+
+[[reading]]
+id = "player_buys_tech2_at_the_outpost_and_the_barracks_lights_the_spy"
+scene = {build = "engine_techbuy", check = "b", until = 40}
+bench = "CampTechBuyB_mcp_1130_013205 (A471)：f30 脚本按前哨站 Command_PurchaseAlliedTech2 和兵营间谍键；从 f30 数帧：buy 226 (前哨站有 Tech2)、recv 226 (兵营同帧收到，两个持有者)、spy 387 (按下后 161 帧间谍出门)；f30 那一下间谍键在 Tech2 前没造出东西。模拟器 227 / 227 / 388"
+proves = "玩家 (脚本按键同玩家点击) 在前哨站买 Upgrade_AlliedTech2：1500、15 秒 (upgrade.xml)，要 AlliedRefinery；买完 600 内的兵营同帧收到 (AlliedTechUpgradeReceiverLevel2)，间谍按钮亮、Tech2 前按不出来。按键走 units.build_button / built 的升级按钮 → Sim.order_build 的升级队列"
+expect = ["224 <= counter('TBBuy') <= 228", "counter('TBRecv') == counter('TBBuy')", "158 <= counter('TBSpy') - counter('TBBuy') <= 164"]
