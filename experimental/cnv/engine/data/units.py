@@ -3005,8 +3005,20 @@ def production(template, own=None):
     """(cost, seconds): BuildCost Amount and BuildTime of the template's XML ((0, 0.0) where it writes none)."""
     key = _ProductionTemplates.key('production_cost_time', template, own)
     if key not in _reads:
+        stock, campaign_cost = None, None
+        if template.lower() == 'alliedantiairvehicletech1':
+            # E374: the SDK index points at the base IFV, but the campaign uses the cost override.
+            # Apply it to the stock template only, preserving explicit mission XML and base BuildTime.
+            path = os.path.join(SAGEXML, 'Includes', 'CampaignOverrides', 'CampaignOverrides.xml')
+            if os.path.isfile(path):
+                stock = _xml(template)
+                override = _block_of(_text(path), template)
+                campaign_cost = re.search(r'<BuildCost\b[^>]*\bAmount="([\d.]+)"', override)
+
         def read(xml):
             cost = re.search(r'<BuildCost\b[^>]*\bAmount="([\d.]+)"', xml)
+            if campaign_cost and xml == stock:
+                cost = campaign_cost
             secs = re.search(r'\bBuildTime="([\d.]+)"', xml)
             return int(float(cost.group(1))) if cost else 0, float(secs.group(1)) if secs else 0.0
         _reads[key] = _inherited(template, own, read, (0, 0.0))

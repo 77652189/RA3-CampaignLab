@@ -19,11 +19,11 @@ A neutral Allied Prospector returns 750 there on named entry.
 A neutral Allied Mirage Tank returns 1200 there on named entry.
 A neutral Imperial King Oni returns 1500 there on named entry.
 A neutral Imperial Tsunami Tank on land returns 750 there on named entry.
-A neutral empty Allied IFV returns 675 there on named entry (SDK-based prediction: 600).
+A neutral empty Allied IFV returns 675 there on named entry, 75% of its 900 campaign cost.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
-from parts import Script, Test, square, status
+from parts import Script, Test, counted, square, status
 
 
 FRIEND = (2, 0.0, 'Friend')
@@ -184,6 +184,29 @@ def matched_vehicles(m, vehicle, cost):
     return check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle, cross_cost=cost)
 
 
+def ifv_purchase(m):
+    """Measure one factory order's net debit with no income or recycling orders."""
+    player, vehicle = m.player('p1'), 'AlliedAntiAirVehicleTech1'
+    m.put('AlliedWarFactory', 'switch gun', name='IFV factory')
+    m.put('AlliedPowerPlant', 'switch gun', 0, -240)
+    m.spawns.add(vehicle)
+    t = Test()
+    t.counters = [('Frame', 'Frame'), ('Wallet', 'Wallet'), ('Order', 'Order')]
+    t.scripts = [
+        Script('Test - start', [], [('PLAYER_SET_MONEY', player, 2000)]),
+        Script('Test - frame', [], [('INCREMENT_COUNTER', 1, 'Frame')], once=False),
+        Script('Test - wallet', [], [('SET_PLAYER_MONEY_TO_COUNTER', player, 'Wallet')], once=False),
+        Script('Test - buy IFV', [('COUNTER', 'Frame', 3, 60)],
+               [('SET_COUNTER', 'Order', 1),
+                ('NAMED_USE_COMMANDBUTTON_ABILITY', 'IFV factory', 'Command_Construct' + vehicle)]),
+    ]
+    counted('IFVs', 'IFVs', t, template=vehicle, player=player)
+    t.expect = [('Wallet', 0, 'ever==', 2000), ('Wallet', 28, '==', 1100),
+                ('Order', 28, '==', 1), ('IFVs', 28, '==', 1)]
+    t.bench = [('bench_watch', dict(seconds=35, every=.5, sheet=False, lines=4))]
+    return t
+
+
 def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
     x, y = m.site('switch gun')
     for tag, offset in lanes:
@@ -338,8 +361,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               's': lambda m: matched_vehicles(m, 'AlliedAntiVehicleVehicleTech3', 1600),
               't': lambda m: matched_vehicles(m, 'JapanAntiVehicleVehicleTech3', 2000),
               'u': lambda m: matched_vehicles(m, 'JapanAntiVehicleVehicleTech1', 1000),
-              # E371: SDK build cost predicts 600; the bench refunded 675.
-              'v': lambda m: matched_vehicles(m, 'AlliedAntiAirVehicleTech1', 800),
+              'v': lambda m: matched_vehicles(m, 'AlliedAntiAirVehicleTech1', 900),
+              'w': ifv_purchase,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
