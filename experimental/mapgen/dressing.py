@@ -384,7 +384,7 @@ class _Finish:
         cargo = tuple(t for t in DOCK_CARGO if self.assets.get(t))
         if not mask.any() or not cargo:
             return
-        # A cargo bay fits a 60-unit stack with a cell of clearance on either side.
+        # Service anchors keep their original quay setbacks.
         bay = 8 * CELL
         ux, uy, heading, _ = _axes(*frontage)
         row, col = np.nonzero(mask)
@@ -396,6 +396,10 @@ class _Finish:
         bands = np.linspace(along.min(), along.max() + CELL, yards + 1)
         budget = len(DOCK_ANCHORS) * yards + math.ceil(np.ptp(along) / bay + 1) * math.ceil(np.ptp(across) / bay + 1)
         self.child_mask = mask
+        aprons = []
+        lane = 4 * CELL  # vehicle lane, measured between the edges of cargo rows
+        quay_v = frontage[0][1] * ux - frontage[0][0] * uy
+        inland = 1 if across.mean() > quay_v else -1
 
         def place(palette, candidates, turns):
             templates = [t for t in palette if self.assets.get(t)]
@@ -403,7 +407,15 @@ class _Finish:
             for i in candidates:
                 for template in templates:
                     angle = heading + rng.choice(turns) * math.pi / 2
-                    if self.put(block, 'dock cargo', budget, (Piece(template, float(x[i]), float(y[i]), angle),)):
+                    at = float(x[i]), float(y[i])
+                    prop = Piece(template, *at, angle)
+                    if self.put(block, 'dock cargo', budget, (prop,)):
+                        if palette == DOCK_ANCHORS[1]:
+                            shapes = self.assets.posed(prop).collision
+                            depth = max(s.support(-uy, ux) for s in shapes) + 2 * lane
+                            apron = Shape('BOX', (*_offset(at, heading, 0, inland * depth / 2), 0.),
+                                          lane, depth / 2, 0., heading)
+                            aprons.append(apron)
                         return
 
         for lo, hi in pairwise(bands):
@@ -411,11 +423,44 @@ class _Finish:
             for depth, palette in zip((2 * bay, bay / 2, 3 * bay, bay, bay), DOCK_ANCHORS):
                 order = np.argsort(abs(shore[cells] - depth) + abs(along[cells] - (lo + hi) / 2) / 2)
                 place(palette, cells[order], (0, 2) if palette == DOCK_ANCHORS[1] else (1, 3))
-        for u in np.arange(along.min() + bay / 2, along.max(), bay):
-            for v in np.arange(across.min() + bay / 2, across.max(), bay):
-                distance = (along - u) ** 2 + (across - v) ** 2
-                cells = np.flatnonzero(distance <= (bay / 4) ** 2)
-                place(cargo, cells[np.argsort(distance[cells])], (0, 0, 2, 2, 1, 3))
+
+        # The Tokyo stack models occupy three adjacent bays; their single boxes occupy one.
+        singles, stacks = ([t for t in cargo if (self.assets.get(t).collision[0].height > 25) == stacked]
+                           for stacked in (False, True))
+        angle = heading + math.pi / 2
+        rows = []
+        clearance = defaultdict(float)
+        for rel in self.sketch.relations.values():
+            for name in rel.get('within', ()):
+                clearance[name] = max(clearance[name], rel.get('clearance', 0.))
+        cargo_lanes = [replace(route, half_width=route.half_width + clearance[route.name] + CELL_PAD)
+                       for route in self.lanes if clearance[route.name]]
+        depth = (across - quay_v) * inland
+        rack_depth = max(2 * self.assets.get(t).collision[0].half_x for t in cargo)
+        for v in np.arange(depth.min() + rack_depth / 2 + CELL, depth.max(), rack_depth + lane):
+            for u in np.arange(along.min(), along.max(), 2 * CELL):
+                at = _offset((0, 0), heading, u, quay_v + v * inland)
+                for count in range(6, 2, -1):
+                    templates = [rng.choice(singles) for _ in range(count)]
+                    if stacks and count > 3:
+                        templates[:3] = [rng.choice(stacks)]
+                    props, length, half_depth = [], 0., 0.
+                    for template in templates:
+                        box = self.assets.get(template).collision[0]
+                        ox, oy, _ = box.center
+                        point = _offset(at, heading, length + box.half_y + oy, -ox)
+                        props.append(Piece(template, *point, angle))
+                        length += 2 * box.half_y
+                        half_depth = max(half_depth, box.half_x)
+                    row_box = Shape('BOX', (*_offset(at, heading, length / 2, 0), 0.),
+                                    length / 2, half_depth, 0., heading)
+                    if any(row_box.gap(r) < lane for r in rows) or any(row_box.gap(a) <= 0 for a in aprons):
+                        continue
+                    if any(route.touches(row_box) for route in cargo_lanes):
+                        continue
+                    if self.put(block, 'dock cargo', budget, props):
+                        rows.append(row_box)
+                        break
         self.child_mask = None
 
     def strip(self, block, name, a, b, treatment, rng, *, kerb=0., anchored=False, outside=False):
