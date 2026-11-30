@@ -494,6 +494,33 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_tsunami_comes_ashore_and_recycles_at_a_friendly_crane"
+scene = {build = "engine_cranerecyclebay", check = "a", until = 15.5}
+bench = "E383 CampRecycleBayA_mcp_1130_052126: State / Wallet / Ally Wallet f44–59 370/0/0, f67–74 371/0/0, f83–97 361/750/0, f105–112 365/750/0, f121–225 325/1500/0."
+proves = "Two Tsunamis register in the wet starting squares before named entry. The land control recycles first. The other Tsunami approaches from the water, enters the dry approach square and pays its owner another 750. The identical module-off Tsunami survives outside its Crane's approach square. Exact shoreline crossing and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (370, 0) for r in rows)
+and any(83 <= r['Frame'] <= 97 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
+and any(105 <= r['Frame'] <= 112 and (r['State'], r['Wallet']) == (365, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 325, 1500)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "a_tsunami_crosses_the_steep_trench_bank_to_recycle"
+scene = {build = "engine_cranerecycleshore", check = "a", until = 15.5}
+bench = "E383 CampRecycleSeaA_mcp_1130_051822: State / Wallet / Ally Wallet f45–74 370/0/0, f83–90 371/0/0, f98–136 361/750/0, f143–150 365/750/0, f158–225 325/1500/0."
+proves = "Both wet start areas register before the named orders. The Tsunami from the steep trench enters the dry approach square and brings the vehicle owner's wallet from 750 to 1500. The module-off Tsunami survives outside its Crane's approach square. The exact route and crossing frame are INFERRED."
+mismatch = "The simulator stops in the disconnected trench routing grid and ends at 361/750/0; the game ends at 325/1500/0. See work/re/e383_craneshore.md."
+expect = """
+(any(45 <= r['Frame'] <= 74 and (r['State'], r['Wallet']) == (370, 0) for r in rows)
+and any(98 <= r['Frame'] <= 136 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
+and any(143 <= r['Frame'] <= 150 and (r['State'], r['Wallet']) == (365, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 325, 1500)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

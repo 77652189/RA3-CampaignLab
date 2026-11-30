@@ -212,6 +212,22 @@ def airborne_tengu(m):
     return t
 
 
+def tsunami_from_water(m):
+    """Compare named entry for two Tsunamis in the water and one on dry land."""
+    t = matched_vehicles(m, 'JapanAntiVehicleVehicleTech1', 1000)
+    for tag, weight in (('apoc', 100), ('off', 200)):
+        tank = m.role(f'tank {tag}').name
+        placement = m.find(tank)
+        area = f'Wet start {tag}'
+        t.areas[area] = square(placement.x, placement.y, 30)
+        t.scripts.append(Script(f'Test - wet start {tag}',
+                                [('COUNTER', 'Frame', 0, 44), ('NAMED_INSIDE_AREA', tank, area)],
+                                [('INCREMENT_COUNTER', weight, 'Approach')]))
+    t.expect = [('State', 0, 'ever==', 370), ('State', 15, '==', 325),
+                ('Wallet', 15, '==', 1500), ('Ally Wallet', 15, '==', 0)]
+    return t
+
+
 def ifv_purchase(m):
     """Measure one factory order's net debit with no income or recycling orders."""
     player, vehicle = m.player('p1'), 'AlliedAntiAirVehicleTech1'
@@ -399,4 +415,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
               'c': lambda m: check(m, allied=True, one_way=True),
-          }}
+          },
+          'engine_cranerecycleshore': {'a': tsunami_from_water},
+          'engine_cranerecyclebay': {'a': tsunami_from_water}}

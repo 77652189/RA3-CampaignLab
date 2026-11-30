@@ -240,7 +240,8 @@ class Garrisons:
         # E333/E334: the explicit Scout inclusion applies to right-click and named entry despite NO_GARRISON.
         # E347/E348 verified named entry and right-click for the Guardian.
         # E358/E359 verified the empty Riptide's named entry and right-click. E360 verified named entry with one passenger.
-        # E370 verified the Tsunami's named entry on land. Right-click and water approaches are INFERRED.
+        # E370/E383 verified the Tsunami's named entry from land and across a gentle shore.
+        # Right-click is INFERRED; steep-bank routing still differs from the bench (E383 reading).
         # E371/E374 verified named entry and the campaign-cost refund for the empty IFV. Right-click is INFERRED.
         # E379 verified the Imperial ore collector's named entry on land. Right-click and water approaches are INFERRED.
         # E380/E381 verified Mecha Tengu named entry and right-click on land. E382 excludes a Tengu in flight.
