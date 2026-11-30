@@ -242,6 +242,9 @@ def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=N
         if crane_relation == FRIEND:
             t.expect += [('State', 0, 'ever==', 370), ('State', 0, 'ever==', 361),
                          ('State', 0, 'ever==', 325)]
+        elif tank_relation == ENEMY:
+            t.expect = [('Frame', 0, 'ever>=', 1300), ('Wallet', 0, 'ever==', 750),
+                        ('Wallet', 87, '==', 750), ('Ally Wallet', 87, '==', 0)]
         else:
             # The module-off click can move ashore; the normal Crane refuses entry.
             t.expect = [('Frame', 0, 'ever>=', 1300), ('State', 0, 'ever==', 370),
@@ -452,4 +455,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'e': lambda m: tsunami_from_water(m, click=True,
                                                                       crane_relation=ENEMY, tank_relation=FRIEND),
                                      'f': lambda m: tsunami_from_water(m, click=True, tank_relation=FRIEND),
-                                     'g': lambda m: tsunami_from_water(m, click=True, crane_relation=NEUTRAL)}}
+                                     'g': lambda m: tsunami_from_water(m, click=True, crane_relation=NEUTRAL),
+                                     'h': lambda m: tsunami_from_water(m, click=True,
+                                                                      crane_relation=ENEMY, tank_relation=ENEMY)}}
