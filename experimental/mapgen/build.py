@@ -331,6 +331,9 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                 spec = sketch.blocks[name]
                 mask = (ground.owners == owner) & ~clear
                 groups[name] = planner.contents(name, mask, frontage)
+                inferred = sum(b.template.casefold() not in planner.fronts for b in groups[name])
+                if name in generated and inferred:  # counted: fronts from buildings.long_side_front (INFERRED)
+                    generated[name]['inferred_fronts'] = inferred
                 if spec['use'] == 'parking':
                     recipe = library.child_recipe(catalogue, kits[name], 'parking')
                     parking[name] = dressing.parking_bays(recipe, sage, mask, border, frontage, flat=profile_flat)

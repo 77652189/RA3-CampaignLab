@@ -184,8 +184,8 @@ class BuildingPlanner:
     """Expand with a kit per block and measured local front bearings (template to radians).
 
     A protagonist names a kit template, or asks for any building or any garrisonable
-    building. Only templates with a measured front are candidates. The origin and
-    rotation published here are the ones to give to the map writer (zero Z offset).
+    building. A template with no measured front takes long_side_front (INFERRED). The origin
+    and rotation published here are the ones to give to the map writer (zero Z offset).
     """
 
     def __init__(self, design, ground, library, kits, fronts, sage, border, obstacles=(), *, flat=None):
@@ -249,7 +249,7 @@ class BuildingPlanner:
                 raise DesignError(block, 'buildings', f'{template.name}: {exc}') from exc
         return self._garrisons[template.name]
 
-    def _palette(self, block, require_front, kit=None):
+    def _palette(self, block, kit=None):
         kit = kit or self.kits.get(block)
         if kit not in self.library['kits']:
             raise DesignError(block, 'buildings', f'no civilian kit {kit!r}')
@@ -257,10 +257,11 @@ class BuildingPlanner:
         choices = []
         for entry in sorted(entries, key=lambda e: e['template']):
             name, g = entry['template'], entry['geometry']
-            front = self.fronts.get(name.casefold())
-            if g and g['footprint'] and (front is not None or not require_front):
-                template = _Template(name, entry['source'], front or 0.,
-                                     geometry_shapes(g['footprint']), geometry_shapes(g['shapes']))
+            if g and g['footprint']:
+                placement = geometry_shapes(g['footprint'])
+                front = self.fronts.get(name.casefold())
+                template = _Template(name, entry['source'], long_side_front(placement) if front is None else front,
+                                     placement, geometry_shapes(g['shapes']))
                 if self.design.commitments.get('garrisons') != 'fixed' or not self._garrisonable(block, template):
                     choices.append(template)
         random.Random(self.design.block_seed(block)).shuffle(choices)
@@ -364,7 +365,7 @@ class BuildingPlanner:
             raise DesignError(block, 'buildings', f'{request!r}: choose a dry block')
         ring = self.rings[block]
         rings = (ring, *(self.rings[k] for k, v in self.design.blocks.items() if v.get('parent') == block))
-        palette = self._palette(block, require_front=bool(frontage))
+        palette = self._palette(block)
         key = request.strip().casefold()
         candidates = [t for t in palette if t.name.casefold() == key]
         if key in {'building', '楼'}:
@@ -372,8 +373,7 @@ class BuildingPlanner:
         elif key in {'garrison', 'garrisonable', '驻军楼'}:
             candidates = [t for t in palette if self._garrisonable(block, t)]
         if not candidates:
-            needed = 'a footprint and measured front' if frontage else 'a footprint'
-            raise DesignError(block, 'buildings', f'{request!r}: no kit candidate with {needed}')
+            raise DesignError(block, 'buildings', f'{request!r}: no kit candidate with a footprint')
         anchor = spec['at']
         tightest = (math.inf, '', '')
         if not frontage:
@@ -407,12 +407,12 @@ class BuildingPlanner:
         listed = style_section(self.library, self.kits[block], 'lot_buildings').get(kind)
         names = {name.casefold(): count for name, count in
                  (listed or child_recipe(self.library, self.kits[block], use)['contents']['buildings']).items()}
-        palette = self._palette(block, require_front=bool(frontage))
-        candidates = [t for t in palette if t.name.casefold() in names]
+        candidates = [t for t in self._palette(block) if t.name.casefold() in names]
         if not candidates:
             # Left open as a yard; the build counts it (never a random pick from the whole kit).
-            self.unlisted[block] = 'no measured front' if frontage and any(
-                t.name.casefold() in names for t in self._palette(block, require_front=False)) else 'no listed building'
+            kit = {e['template'].casefold() for e in self.library['kits'][self.kits[block]]['buildings']}
+            self.unlisted[block] = ('no listed building' if not names.keys() & kit else 'listed buildings garrison'
+                                    if self.design.commitments.get('garrisons') == 'fixed' else 'no listed footprint')
             return ()
         rng = random.Random(self.design.block_seed(block))
         candidates.sort(key=lambda t: rng.random() ** (1 / names.get(t.name.casefold(), 1)), reverse=True)
@@ -456,7 +456,7 @@ class BuildingPlanner:
     def city_infill(self, block, mask, front, anchor, gap):
         """Fit a surveyed building without adding a garrison slot."""
         counts = CITY_LOTS['buildings']
-        candidates = [t for t in self._palette(block, require_front=False, kit=CITY_KIT)
+        candidates = [t for t in self._palette(block, kit=CITY_KIT)
                       if t.name in counts and not self._garrisonable(block, t)]
         rng = random.Random(self.design.block_seed(block))
         candidates.sort(key=lambda t: rng.random() ** (1 / counts[t.name]), reverse=True)
@@ -466,6 +466,16 @@ class BuildingPlanner:
                 if b:
                     return (b,)
         return ()
+
+
+def long_side_front(shapes):
+    """INFERRED front of an unmeasured template: a long side, the same one for every copy (+y if wider in x, else +x).
+
+    Heidelberg's measured fronts all lie on a long side, but on either of the two (fronts.json).
+    """
+    width = max(s.center[0] + s.support(1, 0) for s in shapes) - min(s.center[0] - s.support(1, 0) for s in shapes)
+    depth = max(s.center[1] + s.support(0, 1) for s in shapes) - min(s.center[1] - s.support(0, 1) for s in shapes)
+    return math.pi / 2 if width >= depth else 0.
 
 
 def closest_cells(mask, border):

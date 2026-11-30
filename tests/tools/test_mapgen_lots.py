@@ -15,11 +15,16 @@ def test_mine_fenced_and_textured_lots_without_roads(monkeypatch):
     fence = dict(template='TestFence', cell=(5, 6), x=65, y=55, angle=0, flags=0, props={}, footprint=())
     house = dict(template='T_House01', cell=(4, 2), x=25, y=45, angle=0, flags=0, props={},
                  footprint=({'Type': 'BOX', 'MajorRadius': 10, 'MinorRadius': 10},))
+    # A defensive tower in the same lot occupies it but is no lot building (not a size-classed civilian house).
+    tower = dict(house, template='T_Tower01', cell=(4, 4), x=45, footprint=())
+    folder = 'sdk/SageXML/Civilian/Test_T/Buildings/'
+    catalogue = {'t_house01': [(folder + 'T_House01.xml', {'inheritFrom': 'BaseCivilianStructureSmall'})],
+                 't_tower01': [(folder + 'T_Tower01.xml', {'inheritFrom': 'BaseCivilianStructureNoGarrison'})]}
     monkeypatch.setattr(retail, 'model_vertices', lambda _: np.array([[0, -45], [0, 45]]))
     m = retail.RetailMap({}, base, land, ('TestGrass', 'TestPaving'), base,
-                         np.array(['grass', 'paving'])[base], ~land, land, [fence, house], roads, ~land, [], [])
+                         np.array(['grass', 'paving'])[base], ~land, land, [fence, house, tower], roads, ~land, [], [])
     spec = dict(exclude=[], uses={'park': [2]}, default_use='residential')
-    measured = list(lot_miner.measure(m, spec, 36, 30, {}, {'t'}, {}))
+    measured = list(lot_miner.measure(m, spec, 36, 30, catalogue, {'t'}, {}))
 
     # The west/east faces have 13/12 columns of nine land cells. The road has its own column and row.
     assert [b['cells'] for b, _ in measured] == [117, 108]

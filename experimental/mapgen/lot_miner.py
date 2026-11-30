@@ -47,6 +47,8 @@ NON_SCENE = re.compile(
     r'startposition|^cin_|^audio_|^light_|proxy|placeholder|^camera|^dummy|wallpiece|^cnc_|^neutral|radar|'
     r'supplydropzone|fortress|^generic|landingzone')
 NON_BUILDING = re.compile(r'statue|fountain|bigtree|bigcask|sculpture|obelisk|tank|bus|shuttle|truck|car0|auto0')
+# A lot lists only the SDK's size-classed civilian houses; towers, guns, landmarks, crushables and tech still occupy it.
+LOT_BUILDING = re.compile(r'BaseCivilianStructure(?:Tiny|Small|Medium|Large|XLarge)')
 DECAL = re.compile(r'sidewalk|line|trim|marking|road|track|crosswalk|parking|footpath|border|bricks|decal|segment|path|strip')
 NEUTRAL = {'', 'PlyrCivilian', 'PlyrNeutral', 'PlyrCreeps'}
 NEUTRAL_NAMES = {s.lower() for s in NEUTRAL} | {'worldbuilder'}
@@ -380,7 +382,8 @@ def _lots(labels, family, base, names, road, distance, water, shore, members, ba
         lot_type = _lot_type(ground, roles, buildings, hit_edges, parking_cells / count, (adjacent & water).any())
         texture = names[Counter(base[lot]).most_common(1)[0][0]]
         depth = round(float(np.ptp(distance[lot])) + CELL)
-        yield Lot(lot_type, int(count), front, depth, texture, sides, buildings, pieces, scatter, empty,
+        listed = Counter(o['template'] for o in inside if o.get('listed'))
+        yield Lot(lot_type, int(count), front, depth, texture, sides, listed, pieces, scatter, empty,
                   bool((lot & shore).any()))
 
 
@@ -390,6 +393,11 @@ def measure(m, map_spec, min_cells, clearance, catalogue, prefixes, parking_mode
     objects = [o | {'role': _role(o, catalogue, prefixes, parking_models)} for o in m.objects
                if 0 <= o['cell'][0] < h and 0 <= o['cell'][1] < w]
     objects = [o for o in objects if o['role']]
+    for o in objects:
+        if o['role'] == 'building':
+            _, node = (catalogue.get(o['template'].lower()) or [('', {})])[0]
+            o['listed'] = (bool(LOT_BUILDING.fullmatch(node.get('inheritFrom', '')))
+                           and 'DONT_HIDE_IF_FOGGED' not in node.get('KindOf', ''))
     walls, park, samples = _signatures(m, objects)
     for name, j, i in m.parking_models:
         deck = np.zeros(m.base.shape, bool)

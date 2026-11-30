@@ -131,6 +131,13 @@ def test_lot_buildings_list_the_kit_and_an_empty_list_leaves_a_counted_yard(plan
     style['lot_buildings'] = {'house': {'T_HouseAlt': 1}}
     houses = planner.contents('row', ground.owners == index, fronts)
     assert houses and {h.template for h in houses} == {'T_HouseAlt'}
+    # An unmeasured template still lands, its long side (+y: the house is wider in x) to the street (INFERRED).
+    del planner.fronts['t_housealt']
+    assert [t.front for t in planner._palette('row') if t.name == 'T_HouseAlt'] == [math.pi / 2]
+    assert {h.template for h in planner.contents('row', ground.owners == index, fronts)} == {'T_HouseAlt'}
+    planner.design.commitments['garrisons'] = 'fixed'
+    assert planner.contents('row', ground.owners == index, fronts) == ()
+    assert planner.unlisted == {'row': 'listed buildings garrison'}
     style['lot_buildings'] = {'house': {'Other_Kit_House': 1}}
     assert planner.contents('row', ground.owners == index, fronts) == ()
     assert planner.unlisted == {'row': 'no listed building'}
