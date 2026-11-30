@@ -294,6 +294,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_an_imperial_tsunami_on_land_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "u", until = 15.5}
+bench = "E370 CampRecycleApU_mcp_1129_194737: State / Wallet / Ally Wallet f42–57 70/0/0, f65 74/0/0, f73–80 75/0/0, f87 35/750/0, f94–225 25/1500/0."
+proves = "On land, the neutral Tsunami Tank returns 750 to its owner before the same-owner Hammer returns another 750. The Tsunami at the module-off Crane survives outside the approach area, and the Crane owner's wallet stays empty. Exact approach and refund frames are INFERRED."
+expect = """
+(any(42 <= r['Frame'] <= 57 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (35, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1500)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_crane_hostile_to_a_neutral_apocalypse_rejects_it"
 scene = {build = "engine_cranerecycleapoc", check = "d", until = 15.5}
 bench = "E324 CampRecycleApD_mcp_1128_072120: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f75–90 71/0/0, f98–225 61/750/0"

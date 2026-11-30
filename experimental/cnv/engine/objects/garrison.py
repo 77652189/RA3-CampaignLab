@@ -238,11 +238,12 @@ class Garrisons:
         # E333/E334: the explicit Scout inclusion applies to right-click and named entry despite NO_GARRISON.
         # E347/E348 verified named entry and right-click for the Guardian.
         # E358/E359 verified the empty Riptide's named entry and right-click. E360 verified named entry with one passenger.
+        # E370 verified the Tsunami's named entry on land. Right-click and water approaches are INFERRED.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
                                'SovietMiner', 'AlliedMiner', 'AlliedAntiVehicleVehicleTech3',
-                               'JapanAntiVehicleVehicleTech3')
+                               'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
             return None
