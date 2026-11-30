@@ -699,3 +699,15 @@ expect = [
     "hit('段2', 3, 8) and hit('段3', 3, 8)",
     "all(r['段2'] in (0, 3) and r['段3'] in (0, 3) for t, r in chg) and rows[-1]['段2'] == 3",
 ]
+
+# Bench readings of lock in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance). The A5 lock:
+# the fleet held by script status IMMOBILE (A5 Phase 1 / Phase 3), an assault destroyer sent past the gate every 4 s.
+
+[[reading]]
+bench_id = "lock"
+id = "lock_an_immobile_ship_never_sails_and_goes_once_let_go"
+item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:IMMOBILE"
+scenes = {held = {build = "lock", check = "shut", until = 76}, freed = {build = "lock", check = "open", until = 50}}
+bench = "shut (IMMOBILE all run, MOVE_NAMED_UNIT_TO every 4 s from s5): 船到了 0 s15-s90; open (IMMOBILE 0 and the gate deleted at s30): 0 s15-s39, 1 at s42 (read every 3 s; bench 11-30 run_queue lock:shut / lock:open, round 473)"
+proves = "sim Sim.move: a unit with status IMMOBILE does not move on an order; cleared, the next order takes it (sim s43)"
+expect = ["all(r['船到了'] == 0 for r in held)", "40 <= (first('船到了', rows=freed) or 0) <= 44"]
