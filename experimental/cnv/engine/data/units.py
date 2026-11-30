@@ -1419,7 +1419,8 @@ def manager_proxy_health(template, own=None):
 def wall_builder_start(template, own=None):
     """Startup only: engine_wallinit:a/b/c measured the default WALL_SEGMENT bit for preplaced, named and unnamed walls.
 
-    Construction, connections, limits and nondefault status/model flags are gaps.
+    wallinitalt:a measured a preplaced NO_ATTACK override. Other status values
+    are INFERRED. Construction, connections, limits and model flags are gaps.
     Nearest declaration supplies StartInSecondaryModel (retail segments write it).
     INFERRED outside those profiles: defaults on the nearest declaration; arbitrary
     inherited field overrides have not been compared.

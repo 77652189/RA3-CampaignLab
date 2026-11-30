@@ -34,6 +34,13 @@ proves = "After NAMED_TRANSFER_OWNERSHIP_PLAYER, the preplaced secondary wall re
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 7, 12, 18)] == [(10, 11, 1, 0)] + [(10, 11, 0, 1)] * 3"
 
 [[reading]]
+id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
+scene = {build = "wallinitalt", check = "a", until = 13}
+bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."
+proves = "With SecondaryObjectStatus=NO_ATTACK on both wall modules, only the wall with StartInSecondaryModel=true has NO_ATTACK. The player-wide WALL_SEGMENT count stays zero."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 0)] * 3"
+
+[[reading]]
 id = "one_wall_order_places_one_paid_hub"
 scene = {build = "wallbuildon", check = "a", until = 59}
 bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"

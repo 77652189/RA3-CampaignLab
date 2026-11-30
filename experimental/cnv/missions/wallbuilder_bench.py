@@ -7,7 +7,7 @@ from maps import festival, probe_range
 from parts import Mission, Unit
 
 
-def wall(mode):
+def wall(mode, secondary_status=None):
     name = 'CNVWall' + mode.title()
     with open(os.path.join(labpaths.SDK3, 'SageXML', 'Allied', 'Structures',
                            'AlliedWallPiece.xml'), encoding='utf-8-sig') as f:
@@ -19,16 +19,19 @@ def wall(mode):
     if mode == 'none':
         replacement = ''
     else:
-        replacement = module.replace('MaxNumSegments="10"',
-                                     'MaxNumSegments="10" StartInSecondaryModel="%s"' %
-                                     ('true' if mode == 'segment' else 'false'))
+        attrs = f'MaxNumSegments="10" StartInSecondaryModel="{str(mode == "segment").lower()}"'
+        if secondary_status:
+            attrs += f' SecondaryObjectStatus="{secondary_status}"'
+        replacement = module.replace('MaxNumSegments="10"', attrs)
     xml = re.sub(pattern, lambda _: replacement, xml, flags=re.S)
     return Unit(name, xml, what='WallBuilder initialization ' + mode)
 
 
-def mission():
-    units = [wall(mode) for mode in ('hub', 'segment', 'none')]
-    m = Mission(name='CampWallInit', map=festival, units=units, facts={})
+def mission(secondary_status=None):
+    units = [wall(mode, secondary_status) for mode in ('hub', 'segment', 'none')]
+    name = 'CampWallAlt' if secondary_status else 'CampWallInit'
+    m = Mission(name=name, map=festival, units=units, facts={})
+    m.ext = secondary_status is not None
     for i, unit in enumerate(units):
         role = ('hub', 'segment', 'none')[i]
         dy = (i - 1) * 300
@@ -67,6 +70,7 @@ def construction(enabled=True, max_segments=None):
 
 
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
+           'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),
            'wallbuildoff': lambda: construction(enabled=False),
            'wallmax10': lambda: construction(max_segments=10),
            'wallmax1': lambda: construction(max_segments=1),

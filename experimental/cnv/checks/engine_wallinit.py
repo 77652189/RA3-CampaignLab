@@ -1,14 +1,15 @@
-"""WallBuilderBehavior startup for preplaced walls (a) and script-created walls (b).
+"""WallBuilderBehavior startup, including the wallinitalt NO_ATTACK override.
 
 Data prediction: StartInSecondaryModel=true sets WALL_SEGMENT; false and the
-identical no-module control do not. Rows encode alive*10 + WALL_SEGMENT.
+identical no-module control do not. With an override, only that status is set.
+Named rows encode alive*10 + the checked status.
 The no-module control inherits BaseWallPiece, whose effective modules contain
 no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilter.
 """
 from parts import Script, Test, counted, kindof, square, status
 
 
-def check(m, spawn=False, roles=('hub', 'segment', 'none')):
+def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
     t = Test()
     t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
     for role in roles:
@@ -24,12 +25,12 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none')):
             Script('Test - reset ' + role, [], [('SET_COUNTER', counter, 0)], once=False),
             Script('Test - alive ' + role, [('NAMED_NOT_DESTROYED', name)],
                    [('INCREMENT_COUNTER', 10, counter)], once=False),
-            Script('Test - segment ' + role, [('UNIT_HAS_OBJECT_STATUS', name, status('WALL_SEGMENT'))],
+            Script('Test - segment ' + role, [('UNIT_HAS_OBJECT_STATUS', name, status(secondary_status))],
                    [('INCREMENT_COUNTER', 1, counter)], once=False)]
     t.expect = [(role, 2, '==', 11 if role == 'segment' else 10) for role in roles]
     if not spawn:
         counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
-        t.expect.append(('WallStatus', 2, '==', 1))
+        t.expect.append(('WallStatus', 2, '==', int(secondary_status == 'WALL_SEGMENT')))
     t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
@@ -165,6 +166,7 @@ def connection_status(m):
 
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
+          'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK')},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,
