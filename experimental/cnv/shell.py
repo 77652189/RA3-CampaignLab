@@ -984,14 +984,35 @@ def contribute(spec, lang='zh'):
                    launcher=False, strings_base=langs.edition(lang)['strings_base'])
 
 
+def _campaign_voice(packs, lang):
+    """Compile the already resolved lines together, keeping the subtitles requested by the levels."""
+    from filecmp import cmp
+    from voice_link import Later
+
+    voice = Later([], lang)
+    items = {}
+    for pack in packs:
+        if not isinstance(pack, Later):
+            raise SystemExit('shell: cannot merge voice packs without resolved voice lines')
+        for item in pack.items:
+            ev, wav, text, group = item
+            previous = items.setdefault(ev, item)
+            if previous[2:] != (text, group) or (previous[1] != wav and not cmp(previous[1], wav, shallow=False)):
+                raise SystemExit(f'shell: voice item {ev} has different content across levels')
+        voice.subtitled.update(pack.subtitled)
+    voice.add(list(items.values()))
+    voice.texts.update({f'DIALOGEVENT:{ev}': text for ev, _, text, group in voice.items if not group})
+    return voice
+
+
 def campaign(levels, name=None, lang='zh', fallback=()):
     """The campaign shell with a level of ours in each of `levels`' slots (I16: the release shell carries every Allied
     level, not one): {slot: the level's ModSpec (package.spec_of, no shell)} -> the mod's ModSpec, its levels in
     ModSpec.levels (package.build_mod builds each map into its own folder, package.level_stem) and every slot's
-    template on its map (make_campnew2.SHELL 'maps'). The levels' labels and packs go into the one mod: a label two
-    levels give different texts, or a second music / voice pack, stops the build (one mod has one of each); their
-    movies join the shell's in one video pack. `fallback`: the slots whose level has no edition `lang` (another
-    edition stands in, build.campaign_levels says so): a label they share with a level of the edition keeps that
+    template on its map (make_campnew2.SHELL 'maps'). The shell replaces single-level slot labels. A clash in the
+    remaining labels or a second music pack stops the build. The levels' movies and voice lines each join one pack.
+    `fallback`: the slots whose level has no edition `lang` (another edition stands in, build.campaign_levels says
+    so): a label they share with a level of the edition keeps that
     level's text (AUTOSAVE:CNVCAMPAIGN in English, not Chinese)."""
     from dataclasses import replace
     from package import ModSpec, level_stem, with_more
@@ -1000,24 +1021,31 @@ def campaign(levels, name=None, lang='zh', fallback=()):
     name = name or NAME + langs.edition(lang)['suffix']
     built = {k: (lv.map_name, lv.goals, level_stem(k)) for k, lv in levels.items()}
     sp = make_slots(built, lang, later=True)
-    strings, clips, packs = {}, {}, {}
+    superseded = {key for key in sp.strings if key.partition(':')[2].split('_', 1)[0] == label(1)}
+    strings, clips, packs, voices = {}, {}, {}, []
     for k, lv in sorted(levels.items(), key=lambda kv: (kv[0] in fallback, kv[0])):    # the edition's own levels first
-        clash = sorted(x for x in lv.strings if x in strings and strings[x] != lv.strings[x])
+        labels = lv.strings.keys() - superseded
+        clash = sorted(x for x in labels if x in strings and strings[x] != lv.strings[x])
         if clash and k not in fallback:
             raise SystemExit(f'shell: slot {k} ({lv.mission}) gives labels another level has a different text: {clash[:8]}')
-        strings.update({x: v for x, v in lv.strings.items() if x not in strings})
+        strings.update({x: v for x, v in lv.strings.items() if x in labels and x not in strings})
         for kind, p in lv.packs:
             if kind == 'video':
                 clips.update(p.clips)
+            elif kind == 'voice':
+                voices.append(p)
+                packs.setdefault(kind, (k, p))
             elif kind in packs:
                 raise SystemExit(f'shell: slot {packs[kind][0]} and slot {k} both bring a {kind} pack: one mod has one')
             else:
                 packs[kind] = (k, p)
+    if len(voices) > 1:
+        packs['voice'] = (packs['voice'][0], _campaign_voice(voices, lang))
+    mod_packs = tuple((kind, p) for kind, (_, p) in packs.items())
     video = video_pack.Later({**clips, **sp.clips})                     # written in build_mod's lock
     maps = {k: f'data{B}maps{B}official{B}{s}{B}{s}.map' for k, (_, _, s) in built.items()}
     spec = ModSpec(name=name, mission='+'.join(lv.mission for _, lv in sorted(levels.items())),
-                   packs=with_narration(tuple((kind, p) for kind, (_, p) in packs.items()), sp.narration, lang)
-                   + (('video', video),),
+                   packs=with_narration(mod_packs, sp.narration, lang) + (('video', video),),
                    levels=tuple((k, replace(lv, map_files=lv.map_files + (sp.drawn[k],))) for k, lv in sorted(levels.items())),
                    slot={'slot': sp.slot, 'attrs': sp.attrs, 'others': sp.others, 'maps': maps, **sp.template},
                    launcher=False, strings_base=langs.edition(lang)['strings_base'])

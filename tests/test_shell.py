@@ -602,20 +602,50 @@ def test_a_campaign_of_levels_carries_each_on_its_own_map_and_keeps_the_editions
     """shell.campaign: each level in its slot on its own map folder (package.level_stem), every label of every level in the
     one mod; a label a stand-in level (another edition) shares keeps the edition's text, and a clash between two levels
     of the edition stops the build."""
+    replaced = ('MissionName:CNV01', 'MissionName:CNV01_Short', 'BriefingSummary:CNV01', 'MISSIONOBJ:CNV01_1')
     a = package.ModSpec(name='a', mission='CampA2', map_name='hoover', goals=((2000.0, 2000.0),),
-                        strings={'AUTOSAVE:X': 'New campaign', 'A2:only': 'two'})
+                        strings={**dict.fromkeys(replaced, 'two'), 'AUTOSAVE:X': 'New campaign', 'A2:only': 'two'})
     b = package.ModSpec(name='b', mission='CampA8', map_name='island', goals=((3400.0, 2200.0), (1300.0, 2300.0)),
-                        strings={'AUTOSAVE:X': '新战役', 'A8:only': 'eight'})
+                        strings={**dict.fromkeys(replaced, 'eight'), 'AUTOSAVE:X': '新战役', 'A8:only': 'eight'})
     with reuse_shell_assets():
         sp = shell.campaign({2: a, 8: b}, 'CampX', 'intl', fallback={8})
+        b.strings['AUTOSAVE:X'] = a.strings['AUTOSAVE:X']
+        same_edition = shell.campaign({2: a, 8: b}, 'CampX', 'intl')
+        b.strings['AUTOSAVE:X'] = '新战役'
     assert [k for k, _ in sp.levels] == [2, 8] and sp.slot['slot'] == 2
     assert sp.slot['maps'] == {k: f'data{B}maps{B}official{B}{package.level_stem(k)}{B}{package.level_stem(k)}.map'
                                for k in (2, 8)}
     assert sp.strings['AUTOSAVE:X'] == 'New campaign' and sp.strings['A8:only'] == 'eight'
+    info = shell.missions()
+    assert tuple(same_edition.strings[k] for k in replaced) == (
+        info[1]['title'], shell.short_of(info[1]), info[1]['briefing'], info[1]['objectives'][0])
     assert all(len(lv.map_files) == 1 for _, lv in sp.levels)  # each level's own screens, drawn from its own map
     with reuse_shell_assets(), pytest.raises(SystemExit, match='AUTOSAVE:X'):
         shell.campaign({2: a, 8: b}, 'CampX', 'intl')
     shell.use_lang('zh')
+
+
+def test_campaign_unites_voice_items_and_rejects_conflicting_ids(monkeypatch):
+    from voice_link import Later
+
+    monkeypatch.setattr(shell, 'make_slots', lambda built, *_args, **_kwargs: shell.Shell(drawn=dict.fromkeys(built)))
+    a_line = ('CNV_A1_001', 'a.wav', 'one', None)
+    shared = ('CNV_UNIT_001', 'unit.wav', '', 'CNV_Unit_VoiceSelect')
+    b_line = ('CNV_A4_001', 'b.wav', 'four', None)
+    a, b = Later([]), Later([])
+    a.add([a_line, shared])
+    b.add([b_line, shared])
+    a.subtitled.add(a_line[0])
+    b.subtitled.add(b_line[0])
+    levels = {1: package.ModSpec(name='a', mission='CampA1', packs=(('voice', a),)),
+              4: package.ModSpec(name='b', mission='CampA4', packs=(('voice', b),))}
+
+    voices = [p for kind, p in shell.campaign(levels).packs if kind == 'voice']
+    assert len(voices) == 1 and voices[0].items == [a_line, shared, b_line]
+    assert voices[0].strings == {'DIALOGEVENT:CNV_A1_001': 'one', 'DIALOGEVENT:CNV_A4_001': 'four'}
+    b.items[-1] = (*shared[:2], 'different text', shared[3])
+    with pytest.raises(SystemExit, match=shared[0]):
+        shell.campaign(levels)
 
 
 @needs_game
