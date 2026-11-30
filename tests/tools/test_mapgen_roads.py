@@ -246,8 +246,9 @@ def test_city_defaults_to_placed_roads_and_paved_ground(tmp_path, monkeypatch):
     data = sketch([[100, 500], [700, 500]]).data
     del data['roads']
     data['blocks']['west']['use'] = 'residential'
-    street = {'line': [[100, 500], [700, 500]], 'width': 80, 'texture': 'Grass_Heidelberg01'}
-    data['corridors'] = {'street': street}
+    street = {'line': [[100, 500], [600, 500]], 'width': 100, 'texture': 'Grass_Heidelberg01'}
+    neighbour = dict(street, line=[[300, 555], [700, 555]], width=50)
+    data['corridors'] = {'street': street, 'neighbour': neighbour}
     design_file, library_file = tmp_path / 'design.json', tmp_path / 'library.json'
     design_file.write_text(json.dumps(data), encoding='utf-8')
     monkeypatch.setattr(build, 'CONTAINER', (85, 85, 0))
@@ -264,9 +265,18 @@ def test_city_defaults_to_placed_roads_and_paved_ground(tmp_path, monkeypatch):
     built = build.build(design_file, library_file, kit=KIT)
     assert built.roadbed.kit == CITY_KIT
     assert {p.template for p in built.roadbed.placements} == {
-        'ST_StreetSegment05', 'TokyoHarborRoad02', 'HavanaWhiteLine01', 'HawaiiSidewalk01', 'StalingradBricksTrim01'}
+        'TokyoHarborRoad01', 'TokyoHarborRoad02', 'HavanaWhiteLine01', 'HawaiiSidewalk01', 'StalingradBricksTrim01'}
+    assert built.check_relations()['roadbed:parallel'].status == 'pass'
+    for piece in built.roadbed.placements:
+        if piece.template == 'TokyoHarborRoad01':
+            assert piece.y == 500
+        if piece.template == 'TokyoHarborRoad02':
+            assert piece.y == 555 and piece.x > 600
+        if piece.template == 'HavanaWhiteLine01':
+            assert piece.y == 500 or (piece.y == 555 and piece.x > 600)
     y, x = np.indices(built.ground.raw.shape) * terrain.CELL
-    assert np.array_equal(built.roadbed.carriageway, roads.corridor_mask(street, x, y))
+    assert np.array_equal(built.roadbed.carriageway, roads.corridor_mask(street, x, y)
+                          | roads.corridor_mask(neighbour, x, y))
     assert built.ground.textures[50, 40] == 'Asphalt02'
     assert built.ground.textures[20, 40] == 'Pavement_CapeCod01'
     for use in ('residential', 'oldtown', 'commercial', 'industrial', 'square'):

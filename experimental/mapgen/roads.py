@@ -131,6 +131,7 @@ SURFACES = {'alley': ('MtRushmoreRoad02', 40, (0,)),
 # S9 New York: ST05 mesh spans 100 along local Y and stays within 34 of its axis.
 # HavanaWhiteLine01 has a 5-unit tool width and a 150-unit median stroke.
 CITY_STRAIGHT = ('ST_StreetSegment05', 100, 68)
+CITY_WIDE = ('TokyoHarborRoad01', 57)  # Roads.xml
 CITY_LINE = ('HavanaWhiteLine01', 5, 150)
 
 
@@ -463,16 +464,12 @@ def _straight_run(layout, road, a, b, start, end, tier, bends):
             tool_line(template, breadth, sign * (edge + breadth / 2), p, hard=True)
             edge += breadth
     if layout.kit == CITY_KIT:
-        name, breadth, _ = SURFACES[CITY_KIT]
-        for offset in _city_surface_offsets(width):
-            tool_line(name, breadth, offset, p)
-        _city_line(layout, p, q)
-        if tier != 'street':
-            return
+        name, breadth = _city_surface(width)
+        if width >= breadth:
+            tool_line(name, breadth, 0, p)
+            _city_line(layout, p, q)
+        return
     straight, pitch, crosswalk = STRAIGHTS[tier]
-    if layout.kit == CITY_KIT:
-        straight, pitch, width = CITY_STRAIGHT
-        crosswalk = None
     cursor = p
     while a not in bends and b not in bends:
         remaining = math.dist(cursor, q)
@@ -512,7 +509,7 @@ def _straight_run(layout, road, a, b, start, end, tier, bends):
             at = (_move(cursor, heading, -pad), _move(q, heading, pad))
             quad_origins = tuple(design.subtract(p, (half, half)) for p in _ribbon(at, width))
             layout.region(quad_origins, layout.model_gaps)
-        elif layout.kit != CITY_KIT:
+        else:
             name, size, offsets = SURFACES[tier]
             for offset in offsets:
                 tool_line(name, size, offset, cursor)
@@ -556,12 +553,25 @@ def unpainted_roads(sketch):
             yield road
 
 
-def _city_surface_offsets(width):
-    _, breadth, center = SURFACES[CITY_KIT]
-    if width < 2 * breadth:
-        return center if width >= breadth else ()
-    offset = (width - breadth) / 2
-    return -offset, offset
+def _city_surface(width):
+    return CITY_WIDE if width >= CITY_WIDE[1] else SURFACES[CITY_KIT][:2]
+
+
+def parallel_overlap(a, b, p, q, width):
+    """Interval along a–b where a neighbouring centreline draws a parallel road."""
+    angle = _heading(a, b)
+    # A neighbour that drifts by more than half a narrow road per city tile
+    # meets the road as a junction, rather than running beside it.
+    if abs(math.sin(_turn(angle, _heading(p, q)))) * CITY_STRAIGHT[1] > SURFACES[CITY_KIT][1] / 2:
+        return None
+    (start, near), (end, far) = sorted(_rotate(design.subtract(r, a), -angle) for r in (p, q))
+    if abs(far - near) > 1e-6:
+        limits = sorted(start + (side - near) * (end - start) / (far - near) for side in (-width, width))
+        start, end = max(start, limits[0]), min(end, limits[1])
+    elif abs(near) >= width - 1e-6:
+        return None
+    start, end = max(0., start), min(math.dist(a, b), end)
+    return (start, end) if end - start > 1e-6 else None
 
 
 def _city_line(layout, a, b):
@@ -579,17 +589,30 @@ def _city_corridors(sketch, ground, border, mask, flat):
                 for a, b in pairwise(spec['line'])]
     dry = (ground.raw > ground.waterline) & ~ground.blocked
     supported = dry if flat is None else flat & dry & (ground.raw > ground.waterline + 10 * rules.RAW_PER_OURS)
-    surface, surface_width, _ = SURFACES[CITY_KIT]
-    model, pitch, model_width = CITY_STRAIGHT
+    segments.sort(key=lambda run: (-run[2], -math.dist(*run[:2])))
+    axes = []
     for i, (a, b, width) in enumerate(segments):
         length, angle = math.dist(a, b), _heading(a, b)
         stations = np.linspace(0, length, math.ceil(2 * length / terrain.CELL) + 1)
         tx, ty = _unit(angle)
+        visible = np.ones(stations.shape, bool)
+        for p, q, other_width in axes:
+            overlap = parallel_overlap(a, b, p, q, max(width, other_width))
+            if overlap:
+                lo, hi = overlap
+                visible &= (stations < lo) | (stations > hi)
+
+        def intervals(inside):
+            return np.flatnonzero(np.diff(np.r_[False, inside, False])).reshape(-1, 2)
+
+        axes.extend((_move(a, angle, stations[first]), _move(a, angle, stations[end - 1]), width)
+                    for first, end in intervals(visible) if end - first > 1)
 
         def runs(offset, breadth, clip):
             x, y = a[0] + tx * stations - ty * offset, a[1] + ty * stations + tx * offset
             cols, rows = (np.rint(values / terrain.CELL).astype(int) + border for values in (x, y))
             inside = (cols >= 0) & (cols < dry.shape[1]) & (rows >= 0) & (rows < dry.shape[0])
+            inside &= visible
             inside[inside] &= supported[rows[inside], cols[inside]]
             if clip:
                 for j, (p, q, other_width) in enumerate(segments):
@@ -597,21 +620,15 @@ def _city_corridors(sketch, ground, border, mask, flat):
                         along, across = terrain.strip_coordinates(x, y, p, terrain.unit_direction(np.subtract(q, p)))
                         beyond = along - np.clip(along, 0, math.dist(p, q))
                         inside &= np.hypot(across, beyond) > (other_width + breadth) / 2
-            for first, end in np.flatnonzero(np.diff(np.r_[False, inside, False])).reshape(-1, 2):
+            for first, end in intervals(inside):
                 yield (x[first], y[first]), (x[end - 1], y[end - 1])
 
-        for offset in _city_surface_offsets(width):
-            for p, q in runs(offset, surface_width, False):
+        surface, surface_width = _city_surface(width)
+        if width >= surface_width:
+            for p, q in runs(0, surface_width, False):
                 layout.tool(surface, (p, q), surface_width)
-        for p, q in runs(0, CITY_LINE[1], True):
-            _city_line(layout, p, q)
-            if width >= model_width:
-                for d in range(0, math.floor(math.dist(p, q) / pitch) * pitch, pitch):
-                    start, end = (_move(p, angle, d + offset) for offset in (0, pitch))
-                    center = design.midpoint(start, end)
-                    col, row = (round(p / terrain.CELL) + border for p in center)
-                    if supported[row, col] and layout.dry_flat(_ribbon((start, end), model_width)):
-                        layout.objects.append(Placement(model, *center, angle - math.pi / 2))
+            for p, q in runs(0, CITY_LINE[1], True):
+                _city_line(layout, p, q)
         for sign in (-1, 1):
             edge = width / 2
             for template, breadth in _verge_tools(CITY_KIT):

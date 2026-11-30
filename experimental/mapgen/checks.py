@@ -3,18 +3,20 @@
 from collections import Counter
 from dataclasses import dataclass
 from html import escape
-from itertools import pairwise
-from math import ceil, dist, floor, inf, isfinite, sqrt
+from itertools import combinations, pairwise
+from math import ceil, cos, dist, floor, inf, isfinite, sin, sqrt
 from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt, label
 
 from experimental.mapgen.buildings import FOOT_ONLY_BLOCK, NO_PATH_BLOCK, Shape
-from experimental.mapgen.library import BUILDING_USES, TOWN_USES
+from experimental.mapgen.library import BUILDING_USES, CITY_KIT, TOWN_USES
 from experimental.mapgen.campaign_writer import rules
 from experimental.mapgen.design import OPEN_PURPOSES, ROAD_WIDTH, ROUTING_CELL, DesignError
-from experimental.mapgen.roads import corridor_mask, crosses_water, unpainted_roads
+from experimental.mapgen.roads import (
+    CITY_STRAIGHT, CITY_WIDE, SURFACES, corridor_mask, crosses_water, parallel_overlap, unpainted_roads,
+)
 from experimental.mapgen.terrain import CELL, polygon_mask, strip_mask
 
 
@@ -527,13 +529,29 @@ def check_dressing_routes(sketch, ground, roadbed, layout, border, frame, before
             raise DesignError(name, 'dressing', f'scenery changes lane {name}')
 
 
+def parallel_road_pairs(placements):
+    """Count overlapping city carriageway pieces from the actual placements."""
+    widths = dict((SURFACES[CITY_KIT][:2], CITY_WIDE))
+    model, pitch, width = CITY_STRAIGHT
+    pieces = [((a.x, a.y), (b.x, b.y), widths[a.template]) for a, b in pairwise(placements)
+              if a.template == b.template and a.template in widths and a.flags & 6 == 2 and b.flags & 6 == 4]
+    for p in placements:
+        if p.template == model:
+            dx, dy = -sin(p.angle) * pitch / 2, cos(p.angle) * pitch / 2
+            pieces.append(((p.x - dx, p.y - dy), (p.x + dx, p.y + dy), width))
+    return sum(bool(parallel_overlap(a, b, p, q, max(w, v)))
+               for (a, b, w), (p, q, v) in combinations(pieces, 2))
+
+
 def evaluate(sketch, ground, roadbed, layout, border, frame, footprints=(), *, sketch_only=False,
              has_road_kit=False):
     """Answer named orders and check open routes on the exported geometry."""
-    if not sketch.relations:
-        return {}
     dependencies = _layout_dependencies(sketch, has_road_kit) if sketch_only else None
     answers, grids = {}, {}
+    if roadbed is not None and roadbed.kit == CITY_KIT:
+        pairs = parallel_road_pairs(roadbed.placements)
+        answers['roadbed:parallel'] = Answer('fail' if pairs else 'pass', f'间距小于路宽的平行路件对：{pairs}', (),
+                                             '把相邻路件合成一条路。' if pairs else '')
     for name, relation in sketch.relations.items():
         state = relation.get('state', 'base')
         held = sketch.order_held(state, relation.get('order'))
