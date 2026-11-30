@@ -369,10 +369,11 @@ def fort(m):
     return t
 
 
-def bridge(m, late=0.0):
+def bridge(m, late=0.0, over=0):
     """桥头's wiring in the simulator (simchecks, fight off): fort's run into 桥头, then both escorts at the toll killed
-    20 s after the convoy stopped there (early) or `late` s after it was sent on (escape: trucks over by then; midway:
-    still on the road to convoy_escape, so they stop where they are). 桥 = 1 桥头 begun + 10 收尾 begun;
+    20 s after the convoy stopped there (early) or `late` s after it was sent on, the trucks leaving the toll one by
+    one (escape: all `over` by then; partial: one over, the next on the road, the last not gone; midway: the first
+    still on the road to convoy_escape, so it stops where it is). 桥 = 1 桥头 begun + 10 收尾 begun;
     到 = trucks at convoy_escape; 停 = 1 the convoy stopped + 10 sent on; 标 = 1 the objective done + 10 the bonus."""
     t = fort(m)
     unit = lambda part: m.role(part).name  # noqa: E731
@@ -390,9 +391,9 @@ def bridge(m, late=0.0):
               ('CNV_A1_Halted', 1, 'BridgeHalt'), ('CNV_A1_Resumed', 10, 'BridgeHalt'),
               (done['截住大桥车队'], 1, 'BridgeGoal'), (done['一车都不放走'], 10, 'BridgeGoal')))],
     ]
-    over = late > MIDWAY                    # (until: the win ends the readings)
-    t.expect = [('桥', 0, 'ever==', 11), ('标', 0, 'ever==', 1 if over else 11)] + (
-        [('到', 0, 'ever>=', 1), ('停', 0, 'ever>=', 10), ('标', 0, '<', 10, 240)] if over else
+    t.expect = [('桥', 0, 'ever==', 11), ('标', 0, 'ever==', 1 if over else 11)] + (   # (until: the win ends the readings)
+        [('到', 0, 'ever==', over), ('到', 0, '<', over + 1, 280), ('停', 0, 'ever>=', 10), ('标', 0, '<', 10, 240)]
+        if over else
         [('到', 0, '<', 1, 270), ('停', 0, 'ever==', 11)] if late else
         [('到', 0, '<', 1, 220), ('停', 0, 'ever==', 1), ('停', 0, '<', 10, 220)])
     return t
@@ -402,7 +403,11 @@ MIDWAY = 5.0
 
 
 def escape(m):
-    return bridge(m, late=30.0)
+    return bridge(m, late=40.0, over=3)
+
+
+def partial(m):
+    return bridge(m, late=14.0, over=1)
 
 
 def midway(m):
@@ -659,5 +664,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fort': fort, 'bridge': bridge, 'escape': escape, 'midway': midway, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fort': fort, 'bridge': bridge, 'escape': escape, 'partial': partial, 'midway': midway, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}
