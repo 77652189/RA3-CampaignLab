@@ -466,6 +466,20 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 143, 135
 """
 
 [[reading]]
+id = "right_click_recycles_an_empty_bullfrog_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "ab", until = 129.33, script = "39 回收 Tank on 去 Crane on; 76 回收 Tank apoc 去 Crane apoc; 113 回收 Tank off 去 Crane off"}
+bench = "E393 CampRecycleApAb_mcp_1130_140406: State / Wallet / Ally Wallet f44–394 70/0/0, f598–953 61/750/0, f1158–1940 25/1425/0. Box/click captures f394/598, f953/1158 and f1516/1720."
+proves = "On land, right-clicking the friendly Crane recycles the selected empty neutral Bullfrog and adds 675 to its owner's wallet after the Hammer returns 750. The Bullfrog at the module-off Crane survives outside the approach area after its right-click. The Crane owner's wallet stays empty. The exact input, approach and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 394 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any(598 <= r['Frame'] <= 953 and (r['State'], r['Wallet']) == (61, 750) for r in rows)
+and any(1158 <= r['Frame'] <= 1516 and (r['State'], r['Wallet']) == (25, 1425) for r in rows)
+and 1720 <= rows[-1]['Frame'] <= 1940
+and all((r['State'], r['Wallet']) == (25, 1425) for r in rows if r['Frame'] >= 1720)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_mecha_tengu_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "z", until = 130, script = "39 回收 Tank on 去 Crane on; 76 回收 Tank apoc 去 Crane apoc; 114 回收 Tank off 去 Crane off"}
 bench = "E381 CampRecycleApZ_mcp_1130_021516: State / Wallet / Ally Wallet f44–396 70/0/0, f603–961 61/750/0, f1166–1957 25/1350/0. Box/click captures f396/603, f961/1166, f1530/1736."

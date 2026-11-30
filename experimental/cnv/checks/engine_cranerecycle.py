@@ -13,7 +13,7 @@ when its owner sees the friendly Crane as an enemy.
 A neutral empty Allied Riptide ACV returns 563 at a friendly Crane on named
 entry and right-click.
 A neutral Soviet Sickle or V4 returns 675 or 900 at a friendly Crane on named entry.
-A neutral empty Soviet Bullfrog returns 675 there on named entry.
+A neutral empty Soviet Bullfrog on land returns 675 there on named entry and right-click.
 A neutral Soviet ore collector returns 1050 there on named entry.
 A neutral Allied Prospector returns 750 there on named entry.
 A neutral Allied Mirage Tank returns 1200 there on named entry.
@@ -455,6 +455,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'y': lambda m: matched_vehicles(m, 'JapanAntiInfantryVehicle', 800),
               'z': lambda m: matched_vehicles(m, 'JapanAntiInfantryVehicle', 800, click=True),
               'aa': airborne_tengu,
+              'ab': lambda m: matched_vehicles(m, 'SovietAntiAirShip', 900, click=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
