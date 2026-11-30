@@ -14,7 +14,7 @@ from scipy.ndimage import distance_transform_edt
 from experimental.mapgen.buildings import Footprint, NO_PATH_BLOCK, Shape, closest_cells, fits, geometry_shapes
 from experimental.mapgen.design import DesignError, point_in_ring, signed_area_twice
 from experimental.mapgen.library import (
-    CITY_LOTS, DOCK_CARGO, DOCK_CRANE, TOWN_USES, child_recipe, place_recipe, read_shape, road_tools, sdk_xml,
+    CITY_LOTS, DOCK_ANCHORS, DOCK_CARGO, TOWN_USES, child_recipe, place_recipe, read_shape, road_tools, sdk_xml,
     style_section, texture_kit, weighted,
 )
 from experimental.mapgen.roads import street_edges, tool_segment
@@ -380,24 +380,42 @@ class _Finish:
                     break
         self.child_mask = None
 
-    def dress_dock(self, block, mask, rng):
+    def dress_dock(self, block, mask, frontage, rng):
         cargo = tuple(t for t in DOCK_CARGO if self.assets.get(t))
-        # Cargo works the quay. Leave the interior available for routes between piers and streets.
-        bay = 100
-        apron = mask & (distance_transform_edt(self.ground.raw > self.ground.waterline) * CELL <= bay)
-        budget = np.count_nonzero(apron) // (int(bay / CELL) ** 2)
-        if not cargo or not budget:
+        if not mask.any() or not cargo:
             return
+        # A cargo bay fits a 60-unit stack with a cell of clearance on either side.
+        bay = 8 * CELL
+        ux, uy, heading, _ = _axes(*frontage)
+        row, col = np.nonzero(mask)
+        x, y = (col - self.border) * CELL, (row - self.border) * CELL
+        along, across = x * ux + y * uy, y * ux - x * uy
+        shore = distance_transform_edt(self.ground.raw > self.ground.waterline)[row, col] * CELL
+        # Service yards need several bays of quay frontage. Work each yard independently.
+        yards = max(1, int(np.ptp(along) // (6 * bay)))
+        bands = np.linspace(along.min(), along.max() + CELL, yards + 1)
+        budget = len(DOCK_ANCHORS) * yards + math.ceil(np.ptp(along) / bay + 1) * math.ceil(np.ptp(across) / bay + 1)
         self.child_mask = mask
-        candidates = [((i - self.border) * CELL, (j - self.border) * CELL) for j, i in np.argwhere(apron)]
-        rng.shuffle(candidates)
-        anchors = [DOCK_CRANE] if self.assets.get(DOCK_CRANE) else []
-        for template in anchors + rng.choices(cargo, k=budget):
-            for _ in range(min(SET_PIECE_BUDGET ** 2, len(candidates))):
-                at = candidates.pop()
-                angle = rng.randrange(8) * math.pi / 4
-                if self.put(block, 'dock cargo', budget + 1, (Piece(template, *at, angle),)):
-                    break
+
+        def place(palette, candidates, turns):
+            templates = [t for t in palette if self.assets.get(t)]
+            rng.shuffle(templates)
+            for i in candidates:
+                for template in templates:
+                    angle = heading + rng.choice(turns) * math.pi / 2
+                    if self.put(block, 'dock cargo', budget, (Piece(template, float(x[i]), float(y[i]), angle),)):
+                        return
+
+        for lo, hi in pairwise(bands):
+            cells = np.flatnonzero((lo <= along) & (along < hi) & (row % 2 == 0) & (col % 2 == 0))
+            for depth, palette in zip((2 * bay, bay / 2, 3 * bay, bay, bay), DOCK_ANCHORS):
+                order = np.argsort(abs(shore[cells] - depth) + abs(along[cells] - (lo + hi) / 2) / 2)
+                place(palette, cells[order], (0, 2) if palette == DOCK_ANCHORS[1] else (1, 3))
+        for u in np.arange(along.min() + bay / 2, along.max(), bay):
+            for v in np.arange(across.min() + bay / 2, across.max(), bay):
+                distance = (along - u) ** 2 + (across - v) ** 2
+                cells = np.flatnonzero(distance <= (bay / 4) ** 2)
+                place(cargo, cells[np.argsort(distance[cells])], (0, 0, 2, 2, 1, 3))
         self.child_mask = None
 
     def strip(self, block, name, a, b, treatment, rng, *, kerb=0., anchored=False, outside=False):
@@ -517,13 +535,13 @@ def _sample(value, rng):
 
 
 def expand(sketch, ground, roadbed, layout, library, kits, sage, border, frame=None, *, assets=None,
-           native=(), children=None, city=None, pads=None):
+           native=(), children=None, city=None, reserved=None, dock_routes=None):
     """Place kit scenery after ground, roads, paint and building lock have been resolved."""
     assets = assets or Assets(library, sage)
     children = children or {}
     finish = _Finish(sketch, ground, roadbed, layout, assets, kits, border, frame, native, children)
-    if pads:
-        finish.reserved |= np.logical_or.reduce([mask for _, mask in pads.values()])
+    if reserved is not None:
+        finish.reserved |= reserved
         finish.unreserved = ~finish.reserved
     edges = defaultdict(list)
     for edge_name in sketch.borders:
@@ -601,9 +619,14 @@ def expand(sketch, ground, roadbed, layout, library, kits, sage, border, frame=N
             y, x = (np.indices(ground.raw.shape) - border) * CELL
             ring = np.asarray(sketch.rings[block][:-1], dtype=float)
             mask = polygon_mask(ring, x, y) & finish.dry & ~ground.hidden & ~finish.reserved
+            if dock_routes is not None:
+                mask &= ~dock_routes
             if roadbed is not None:
                 mask &= ~roadbed.paved
-            finish.dress_dock(block, mask, Random(f'{sketch.block_seed(block)}:dock'))
+            quay = [(a, b) for a, b, left, right, _, hard in edges[block]
+                    if hard or sketch.blocks.get(right if left == block else left, {}).get('kind') == 'water']
+            frontage = max(quay or list(pairwise(sketch.rings[block])), key=lambda edge: math.dist(*edge))
+            finish.dress_dock(block, mask, frontage, Random(f'{sketch.block_seed(block)}:dock'))
         if frame is not None and (treatment := recipe.get('frame')):
             frame_rng = Random(f'{sketch.block_seed(block)}:frame')
             for edge, sides in sketch.sides.items():

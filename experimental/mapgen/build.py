@@ -13,6 +13,12 @@ from experimental.mapgen.campaign_writer import CONTAINER, MapFile, labpaths, ma
 
 
 @dataclass(frozen=True)
+class BasePads:
+    sites: dict  # site -> (paving texture, posed building footprints)
+    named: tuple[buildings.Shape, ...]  # other placed mission objects to keep clear
+
+
+@dataclass(frozen=True)
 class MapBuild:
     plan: terrain.TerrainPlan
     ground: terrain.Ground
@@ -204,7 +210,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
     and scenery. Road_kit supplies model roads; fronts gives measured civilian
     front angles in radians. Sketch stops at terrain, layout adds roads and buildings,
     and full adds surface paint, dressing and mood. Dump_children exports generated block entries.
-    Base_pads gives site -> (paving texture, posed boxes from the compiled mission).
+    Base_pads supplies the compiled mission's paving sites and named footprints.
     """
     if level not in ('sketch', 'layout', 'full'):
         raise ValueError(f'Unknown map build level: {level!r}')
@@ -242,6 +248,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
     profile_flat = None
     generated, children, parking, city = {}, {}, {}, {}
     pads, pad_areas = {}, {}
+    reserved = None
     if sketch is not None:
         sage = Path(labpaths.SDK3) / 'SageXML'
         assets = dressing.Assets(catalogue, sage)
@@ -283,12 +290,13 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             groups = {name: (planner.protagonist(name),) for name, spec in sorted(sketch.blocks.items())
                       if 'protagonist' in spec}
             y, x = (np.indices(ground.raw.shape) - border) * terrain.CELL
-            for site, (texture, shapes) in (base_pads or {}).items():
+            for site, (texture, shapes) in (base_pads.sites if base_pads else {}).items():
                 if site not in sketch.points:
                     raise design.DesignError(site, 'base pad', 'requires a published point')
+                ring = np.asarray(sketch.rings[sketch.points[site]['block']][:-1], dtype=float)
                 box = buildings.base_footprint(shapes)
-                # Three grid cells of apron around the aligned footprint.
-                mask = box.contains(x, y, pad=3 * terrain.CELL)
+                mask = (box.contains(x, y, pad=3 * terrain.CELL)
+                        & terrain.polygon_mask(ring, x, y))
                 pads[site] = texture, mask
                 pad_areas[site] = 4 * box.half_x * box.half_y
             clear = np.zeros_like(ground.blocked)
@@ -300,8 +308,13 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                     half = rel['side'] / 2 + terrain.CELL / 2
                     clear |= (abs(x - px) <= half) & (abs(y - py) <= half)
             occupied = clear.copy()
-            for _, mask in pads.values():
-                occupied |= mask
+            if base_pads:
+                reserved = np.zeros_like(clear)
+                for _, mask in pads.values():
+                    reserved |= mask
+                for shape in base_pads.named:
+                    reserved |= shape.contains(x, y, pad=terrain.CELL / 2)
+                occupied |= reserved
             if fixed:
                 for shape in obstacles:
                     occupied |= shape.contains(x, y, pad=terrain.CELL / 2)
@@ -349,8 +362,11 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
         # Roads and paint see the real backdrop before the frame closes it to movement.
         ground = frame.close(ground)
         if level == 'full':
+            dock_routes = (checks.dock_route_cells(sketch, ground, roadbed, layout, border, frame, footprints)
+                           if any(spec['use'] == 'dock' for spec in sketch.blocks.values()) else None)
             dressed = dressing.expand(sketch, ground, roadbed, layout, catalogue, kits, sage, border, frame,
-                                       assets=assets, native=footprints, children=children, city=city, pads=pads)
+                                       assets=assets, native=footprints, children=children, city=city,
+                                       reserved=reserved, dock_routes=dock_routes)
             checks.check_dressing_routes(sketch, ground, roadbed, layout, border, frame,
                                          footprints, dressed.footprints)
             ground, footprints, slots = dressed.ground, dressed.footprints, dressed.slots

@@ -28,7 +28,7 @@ GARRISON_VISION = 600.
 SHIP_DEPTH = 35.
 ROUTE_STRIDE = int(ROUTING_CELL / CELL)
 UNITS = {'foot': '步兵', 'vehicle': '车辆', 'amphibian': '两栖单位', 'ship': '舰艇'}
-# A7 Tokyo Harbor, Japan01: 362 paved cells / 10,968 square units of SDK box envelope = 3.30.
+# A7 Tokyo Harbor, Japan01: 36,200 square units of paving / 10,968 of SDK box envelope = 3.30.
 BASE_PAD_LIMIT = 3.5
 
 
@@ -288,21 +288,30 @@ class _Grid:
         return Witness(name, self.world(cell),
                        f'航道水深 {depth[cell] / rules.RAW_PER_WORLD:g}，舰艇需要 {SHIP_DEPTH:g}')
 
-    def length(self, who, source, goal, via=None, *, without=()):
+    def length(self, who, source, goal, via=None, *, without=(), keep=None):
         """Route distance using weighted diagonal grid legs."""
         from skimage.graph import MCP_Geometric
 
-        best = inf
+        best, path = inf, ()
         for grid, (start, end) in self.route_layers(who, (source, goal), without):
             search = MCP_Geometric(np.where(grid, ROUTING_CELL, np.inf))
             if via is None:
                 value = search.find_costs([end], [start])[0][start]
+                if keep is not None and value < best:
+                    path = search.traceback(start)
             else:
-                through = self.route_area(via)
+                through = np.nonzero(self.route_area(via))
                 outbound = search.find_costs([start])[0][through]
-                inbound = search.find_costs([end])[0][through]
-                value = (outbound + inbound).min(initial=inf)
+                return_search = MCP_Geometric(np.where(grid, ROUTING_CELL, np.inf))
+                inbound = return_search.find_costs([end])[0][through]
+                costs = outbound + inbound
+                value = costs.min(initial=inf)
+                if keep is not None and value < best:
+                    mid = tuple(axis[costs.argmin()] for axis in through)
+                    path = search.traceback(mid) + return_search.traceback(mid)
             best = min(best, value)
+        if path:
+            keep[tuple(zip(*path))] = True
         return best
 
     def height(self, x, y):
@@ -378,19 +387,21 @@ class _Grid:
                 and all(square.gap(s) >= 0 for obj in self.occupants for s in obj.placement))
 
 
-def _route_values(grid, rel, *, distances=False):
+def _route_values(grid, rel, *, distances=False, keep=None):
     who, goal = rel['who'], rel['to']
     if rel['type'] == '谁先到':
-        return tuple(grid.length(who, rel[start], goal) for start in ('a', 'b'))
+        return tuple(grid.length(who, rel[start], goal, keep=keep) for start in ('a', 'b'))
     start = rel['from']
     if rel['type'] == '绕多远':
-        return grid.length(who, start, goal), grid.length(who, start, goal, rel['via'])
+        return grid.length(who, start, goal, keep=keep), grid.length(who, start, goal, rel['via'], keep=keep)
     paths = (rel['without'],) if 'without' in rel else ()
     def measure(cuts):
         if rel.keys() & {'within', 'clearance', 'outside_range'}:
             value = grid.lane_length(rel, cuts)
             return value if distances else isfinite(value)
-        return (grid.length if distances else grid.reachable)(who, start, goal, without=cuts)
+        if distances:
+            return grid.length(who, start, goal, without=cuts, keep=keep)
+        return grid.reachable(who, start, goal, without=cuts)
 
     values = (measure(paths),)
     if 'only_via' in rel:
@@ -507,6 +518,26 @@ def _requires_layout(grid, rel, dependencies):
 
 def _unexpanded(sketch, state):
     return any(table[state] != table['base'] for table in (sketch.state_pass, sketch.state_heights))
+
+
+def dock_route_cells(sketch, ground, roadbed, layout, border, frame, footprints):
+    """Keep one shortest path per land reading free when filling open dock yards."""
+    reserved = np.zeros_like(ground.blocked)
+    grids = {}
+    for rel in sketch.relations.values():
+        state = rel.get('state', 'base')
+        if rel.get('who') not in ('foot', 'vehicle', 'amphibian') or _unexpanded(sketch, state):
+            continue
+        if sketch.order_held(state, rel.get('order')) or rel.keys() & {'within', 'clearance', 'outside_range'}:
+            continue
+        key = frame.state_view(sketch, state, border)
+        if key not in grids:
+            grids[key] = _Grid(sketch, ground, roadbed, layout, border, frame, footprints, state)
+        grid = grids[key]
+        height, width = grid.grids['foot'][0].shape
+        stride = ROUTE_STRIDE
+        _route_values(grid, rel, distances=True, keep=reserved[:height * stride:stride, :width * stride:stride])
+    return reserved
 
 
 def check_dressing_routes(sketch, ground, roadbed, layout, border, frame, before, after):

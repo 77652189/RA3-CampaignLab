@@ -119,13 +119,11 @@ def geometry_shapes(entries):
 
 
 def base_footprint(shapes):
-    """Enclose the laid-out building boxes in axes aligned with the base's first building."""
-    angle = shapes[0].angle
-    c, s = math.cos(angle), math.sin(angle)
-    corners = np.array([_rotate(*at, c, -s) for shape in shapes for at, _ in shape.edges()])
-    lo, hi = corners.min(axis=0), corners.max(axis=0)
-    x, y = _rotate(*((lo + hi) / 2), c, s)
-    return Shape('BOX', (x, y, 0.), *((hi - lo) / 2), 0., angle)
+    """Enclose the posed SDK footprints in map axes."""
+    centers = np.array([shape.center[:2] for shape in shapes])
+    radii = np.array([(shape.support(1, 0), shape.support(0, 1)) for shape in shapes])
+    lo, hi = (centers - radii).min(axis=0), (centers + radii).max(axis=0)
+    return Shape('BOX', (*((lo + hi) / 2), 0.), *((hi - lo) / 2), 0.)
 
 
 NO_PATH_BLOCK = {'none', 'none?', 'topple', 'foot_topple_noshape'}

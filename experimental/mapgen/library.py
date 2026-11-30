@@ -59,10 +59,14 @@ CITY_LOTS = {
     'furniture': {'SA_BUSSTOP': 12, 'NY_MAILBOX01': 9, 'NY_POST': 12, 'NY_NEWSTAND01': 13},
 }
 
-# Tokyo Harbor's non-garrison dock equipment. Put the large anchor down before the cargo.
-DOCK_CRANE = 'TH_harbor_crane01'
+# SDK dock equipment, storage and service props.
+DOCK_ANCHORS = (('OD_Warehouse01', 'GI_Warehouse_01'),
+                ('TH_harbor_crane01', 'VL_Harbor_Crane01'),
+                ('ST_SovietFence01', 'TH_Fence01'),
+                ('SA_Truck01', 'SA_Truck02', 'SA_Truck03'),
+                ('ST_SovietCrate01', 'TH_JapanCrate01'))
 DOCK_CARGO = ('TH_CargoContainer01', 'TH_CargoContainer02', 'TH_CargoContainer03',
-              'TH_CargoContainer04', 'TH_CargoContainer05', 'TH_CargoContainer06')
+              'TH_CargoContainer04', 'TH_CargoContainer05', 'TH_CargoContainer06', 'ST_CargoContainer05')
 
 
 def texture_kit(kit):

@@ -1,5 +1,6 @@
 from dataclasses import replace
 import json
+import math
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -85,11 +86,17 @@ def test_sketch_relations_survive_layout_and_native_build(tmp_path, monkeypatch)
     assert full.check_relations() == layout.check_relations()
     assert full.check_relations()['channel'] == answers['channel']
 
-    box = Shape('BOX', (650., 670., 0.), 45., 45., 0.)
-    fitted = builder.build(source, library, kit='Test_T', base_pads={'muster': ('Apron', (box,))})
+    box = Shape('BOX', (970., 670., 0.), 45., 45., 0., math.pi / 4)
+    pads = builder.BasePads({'muster': ('Apron', (box,))}, ())
+    fitted = builder.build(source, library, kit='Test_T', base_pads=pads)
     assert fitted.check_relations()['muster.base_pad'].status == 'pass'
-    assert fitted.pad_areas['muster'] == (22500, 8100)
-    assert np.count_nonzero(fitted.ground.textures == 'Apron') == 225
+    paved, footprint = fitted.pad_areas['muster']
+    assert footprint == pytest.approx(16200)
+    # The rotated box plus apron spans 19 by 19 cells before clipping at x=1000.
+    expected = np.zeros(size[:2], dtype=bool)
+    expected[58:77, 88:101] = True
+    np.testing.assert_array_equal(fitted.ground.textures == 'Apron', expected)
+    assert paved == 24700
     assert base_pad_areas({'muster': (200000, 8100)})['muster.base_pad'].status == 'fail'
 
     container = _container(*size)
