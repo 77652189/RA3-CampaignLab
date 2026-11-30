@@ -29,6 +29,7 @@ class MapBuild:
     ore: dict = field(default_factory=dict)  # node ID -> (pad ID, field, native placement)
     generated: dict = field(default_factory=dict)
     fixed: tuple = ()
+    pad_areas: dict = field(default_factory=dict)  # site -> (paved area, footprint area)
 
     @property
     def border_index(self):
@@ -42,7 +43,7 @@ class MapBuild:
                                self.footprints, sketch_only=self.level == 'sketch', has_road_kit=self.has_road_kit)
         return answers | checks.child_contents(self.plan, self.ground, self.layout, self.scenery,
                                                 self.sketch.child_specs.keys() | self.generated.keys(),
-                                                self.level, CONTAINER[2])
+                                                self.level, CONTAINER[2]) | checks.base_pad_areas(self.pad_areas)
 
     def require_full(self):
         if self.level != 'full':
@@ -195,7 +196,7 @@ def _city_infill(sketch, ground, roadbed, planner, blocks, children, generated, 
 
 
 def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, road_kit=None, fronts=None,
-          level='full', dump_children=None):
+          level='full', dump_children=None, base_pads=None):
     """Expand a v2 design or terrain-only plan against the asset library.
 
     Design faces define the playable ground and supply the grade at a dry
@@ -203,6 +204,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
     and scenery. Road_kit supplies model roads; fronts gives measured civilian
     front angles in radians. Sketch stops at terrain, layout adds roads and buildings,
     and full adds surface paint, dressing and mood. Dump_children exports generated block entries.
+    Base_pads gives site -> (paving texture, posed boxes from the compiled mission).
     """
     if level not in ('sketch', 'layout', 'full'):
         raise ValueError(f'Unknown map build level: {level!r}')
@@ -239,6 +241,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
     fixed = ()
     profile_flat = None
     generated, children, parking, city = {}, {}, {}, {}
+    pads, pad_areas = {}, {}
     if sketch is not None:
         sage = Path(labpaths.SDK3) / 'SageXML'
         assets = dressing.Assets(catalogue, sage)
@@ -280,6 +283,14 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             groups = {name: (planner.protagonist(name),) for name, spec in sorted(sketch.blocks.items())
                       if 'protagonist' in spec}
             y, x = (np.indices(ground.raw.shape) - border) * terrain.CELL
+            for site, (texture, shapes) in (base_pads or {}).items():
+                if site not in sketch.points:
+                    raise design.DesignError(site, 'base pad', 'requires a published point')
+                box = buildings.base_footprint(shapes)
+                # Three grid cells of apron around the aligned footprint.
+                mask = box.contains(x, y, pad=3 * terrain.CELL)
+                pads[site] = texture, mask
+                pad_areas[site] = 4 * box.half_x * box.half_y
             clear = np.zeros_like(ground.blocked)
             for spec in sketch.corridors.values():
                 clear |= roads.corridor_mask(spec, x, y)
@@ -289,6 +300,8 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                     half = rel['side'] / 2 + terrain.CELL / 2
                     clear |= (abs(x - px) <= half) & (abs(y - py) <= half)
             occupied = clear.copy()
+            for _, mask in pads.values():
+                occupied |= mask
             if fixed:
                 for shape in obstacles:
                     occupied |= shape.contains(x, y, pad=terrain.CELL / 2)
@@ -327,19 +340,23 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             layout = buildings.Layout(tuple((name, groups.get(name, ())) for name in sorted(sketch.blocks)))
     if level == 'full':
         ground = paint.paint(plan, catalogue, ground, roadbed, sketch.corridors if sketch is not None else None,
-                             border=border)
+                             border=border, pads=pads)
+        pad_areas = {name: (terrain.CELL ** 2 * np.count_nonzero(mask & (ground.textures == texture)),
+                            pad_areas[name]) for name, (texture, mask) in pads.items()}
+    else:
+        pad_areas = {}
     if sketch is not None:
         # Roads and paint see the real backdrop before the frame closes it to movement.
         ground = frame.close(ground)
         if level == 'full':
             dressed = dressing.expand(sketch, ground, roadbed, layout, catalogue, kits, sage, border, frame,
-                                       assets=assets, native=footprints, children=children, city=city)
+                                       assets=assets, native=footprints, children=children, city=city, pads=pads)
             checks.check_dressing_routes(sketch, ground, roadbed, layout, border, frame,
                                          footprints, dressed.footprints)
             ground, footprints, slots = dressed.ground, dressed.footprints, dressed.slots
             scenery = (*dressed.pieces, *(mark for marks in parking.values() for mark in marks))
     built = MapBuild(plan, ground, roadbed, layout, sketch, frame, scenery, atmosphere, footprints, slots,
-                    level, road_kit is not None, ore, generated, fixed)
+                    level, road_kit is not None, ore, generated, fixed, pad_areas)
     if dump_children is not None:
         Path(dump_children).write_text(json.dumps(generated, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
     return built

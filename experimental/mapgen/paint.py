@@ -42,7 +42,7 @@ def _palette(kits, kit, kind, label, rng, count, policy):
     raise ValueError(f'block {label}: missing texture for {kit}/{kind} (fallback {fallback})')
 
 
-def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0):
+def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0, pads=None):
     """Materialize each block's Surface on terrain.expand's ownership and geometry masks."""
     kits = library.get('texture_kits', {})
     catalogue = {entry['id']: (kit, kind, entry) for kit, classes in kits.items()
@@ -157,6 +157,11 @@ def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0):
             if len(soils) == 1 and owners <= soil_owners:
                 flank = rules.edit_region(ramp) & ground.ramp_edges & cliff
                 textures[(ramp | flank) & ~ground.hidden] = soils.pop()
+
+    for site, (texture, mask) in (pads or {}).items():
+        name = _named(catalogue, site, texture)
+        textures[mask & (ground.raw > ground.waterline) & ~ground.hidden & ~ground.blocked & ~ground.ramp] = name
+        fixed.add(name)
 
     road_material = asphalt = None
     city = roadbed is not None and roadbed.kit == CITY_KIT

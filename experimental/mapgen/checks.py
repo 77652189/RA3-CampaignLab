@@ -28,6 +28,8 @@ GARRISON_VISION = 600.
 SHIP_DEPTH = 35.
 ROUTE_STRIDE = int(ROUTING_CELL / CELL)
 UNITS = {'foot': '步兵', 'vehicle': '车辆', 'amphibian': '两栖单位', 'ship': '舰艇'}
+# A7 Tokyo Harbor, Japan01: 362 paved cells / 10,968 square units of SDK box envelope = 3.30.
+BASE_PAD_LIMIT = 3.5
 
 
 @dataclass(frozen=True)
@@ -679,3 +681,10 @@ def child_contents(plan, ground, layout, scenery, children, level, border):
         answers[f'{name}.contents'] = Answer(status, f'{name}（{use}）配方内容', (name,),
                                              '' if ok else f'需要 {wanted}，实际 {found}。')
     return answers
+
+
+def base_pad_areas(areas):
+    return {f'{site}.base_pad': Answer('pass' if 0 < paved <= BASE_PAD_LIMIT * footprint else 'fail',
+                                     f'{site} 基地铺地为占地的 {paved / footprint:.2f} 倍（上限 {BASE_PAD_LIMIT:g}）',
+                                     (site,))
+            for site, (paved, footprint) in areas.items()}

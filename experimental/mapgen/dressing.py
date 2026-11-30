@@ -9,14 +9,16 @@ from random import Random
 import re
 
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 
 from experimental.mapgen.buildings import Footprint, NO_PATH_BLOCK, Shape, closest_cells, fits, geometry_shapes
 from experimental.mapgen.design import DesignError, point_in_ring, signed_area_twice
 from experimental.mapgen.library import (
-    CITY_LOTS, TOWN_USES, child_recipe, place_recipe, read_shape, road_tools, sdk_xml, style_section, texture_kit, weighted,
+    CITY_LOTS, DOCK_CARGO, DOCK_CRANE, TOWN_USES, child_recipe, place_recipe, read_shape, road_tools, sdk_xml,
+    style_section, texture_kit, weighted,
 )
 from experimental.mapgen.roads import street_edges, tool_segment
-from experimental.mapgen.terrain import CELL, Ground, Piece, profile_object_ground
+from experimental.mapgen.terrain import CELL, Ground, Piece, polygon_mask, profile_object_ground
 
 
 # WorldBuilder limits ornamental set pieces to six members.
@@ -378,6 +380,26 @@ class _Finish:
                     break
         self.child_mask = None
 
+    def dress_dock(self, block, mask, rng):
+        cargo = tuple(t for t in DOCK_CARGO if self.assets.get(t))
+        # Cargo works the quay. Leave the interior available for routes between piers and streets.
+        bay = 100
+        apron = mask & (distance_transform_edt(self.ground.raw > self.ground.waterline) * CELL <= bay)
+        budget = np.count_nonzero(apron) // (int(bay / CELL) ** 2)
+        if not cargo or not budget:
+            return
+        self.child_mask = mask
+        candidates = [((i - self.border) * CELL, (j - self.border) * CELL) for j, i in np.argwhere(apron)]
+        rng.shuffle(candidates)
+        anchors = [DOCK_CRANE] if self.assets.get(DOCK_CRANE) else []
+        for template in anchors + rng.choices(cargo, k=budget):
+            for _ in range(min(SET_PIECE_BUDGET ** 2, len(candidates))):
+                at = candidates.pop()
+                angle = rng.randrange(8) * math.pi / 4
+                if self.put(block, 'dock cargo', budget + 1, (Piece(template, *at, angle),)):
+                    break
+        self.child_mask = None
+
     def strip(self, block, name, a, b, treatment, rng, *, kerb=0., anchored=False, outside=False):
         _, _, angle, length = _axes(a, b)
         budget = SET_PIECE_BUDGET * treatment.get('anchor_budget' if anchored else 'budget', 1)
@@ -495,16 +517,19 @@ def _sample(value, rng):
 
 
 def expand(sketch, ground, roadbed, layout, library, kits, sage, border, frame=None, *, assets=None,
-           native=(), children=None, city=None):
+           native=(), children=None, city=None, pads=None):
     """Place kit scenery after ground, roads, paint and building lock have been resolved."""
     assets = assets or Assets(library, sage)
     children = children or {}
     finish = _Finish(sketch, ground, roadbed, layout, assets, kits, border, frame, native, children)
+    if pads:
+        finish.reserved |= np.logical_or.reduce([mask for _, mask in pads.values()])
+        finish.unreserved = ~finish.reserved
     edges = defaultdict(list)
-    for border in sketch.borders:
-        for section in sketch.border_sections(border):
+    for edge_name in sketch.borders:
+        for section in sketch.border_sections(edge_name):
             for block in filter(None, section[2:4]):
-                edges[block].append((*section, border in sketch.quays))
+                edges[block].append((*section, edge_name in sketch.quays))
     heights = sketch.state_heights['base']
     for block, spec in sketch.blocks.items():
         kit = kits[block]
@@ -572,6 +597,13 @@ def expand(sketch, ground, roadbed, layout, library, kits, sage, border, frame=N
                     finish.node(block, f'cliff corner {point}', point, angle, rng, nodes['cliff_corner'])
         if not town:
             finish.fill(block, recipe, rng)
+        if spec['use'] == 'dock':
+            y, x = (np.indices(ground.raw.shape) - border) * CELL
+            ring = np.asarray(sketch.rings[block][:-1], dtype=float)
+            mask = polygon_mask(ring, x, y) & finish.dry & ~ground.hidden & ~finish.reserved
+            if roadbed is not None:
+                mask &= ~roadbed.paved
+            finish.dress_dock(block, mask, Random(f'{sketch.block_seed(block)}:dock'))
         if frame is not None and (treatment := recipe.get('frame')):
             frame_rng = Random(f'{sketch.block_seed(block)}:frame')
             for edge, sides in sketch.sides.items():

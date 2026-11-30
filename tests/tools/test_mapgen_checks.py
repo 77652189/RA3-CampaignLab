@@ -11,7 +11,7 @@ from experimental.campaign.mapscript import Node
 from experimental.mapgen import build as builder, paint, roads, terrain
 from experimental.mapgen.build import MapBuild
 from experimental.mapgen.buildings import Footprint, Layout, Shape
-from experimental.mapgen.checks import draw_failures
+from experimental.mapgen.checks import base_pad_areas, draw_failures
 from experimental.mapgen.campaign_writer import rules
 from experimental.mapgen.design import Design, DesignError
 from experimental.mapgen.export import export
@@ -40,7 +40,7 @@ def test_sketch_relations_survive_layout_and_native_build(tmp_path, monkeypatch)
                                          'geometry': {'footprint': [shape], 'shapes': [shape]}}],
                             'props': [], 'destructibles': []}},
         'blocking': {'t_house': {'cls': 'all'}},
-        'texture_kits': {'Test': {'Grass': material('Grass_Heidelberg01'),
+        'texture_kits': {'Test': {'Grass': material('Grass_Heidelberg01'), 'Road': material('Apron'),
                                   'Sand': material('Sand_SantaMonica01')}},
     }))
     source = tmp_path / 'design.json'
@@ -84,6 +84,13 @@ def test_sketch_relations_survive_layout_and_native_build(tmp_path, monkeypatch)
     full = expand('full')
     assert full.check_relations() == layout.check_relations()
     assert full.check_relations()['channel'] == answers['channel']
+
+    box = Shape('BOX', (650., 670., 0.), 45., 45., 0.)
+    fitted = builder.build(source, library, kit='Test_T', base_pads={'muster': ('Apron', (box,))})
+    assert fitted.check_relations()['muster.base_pad'].status == 'pass'
+    assert fitted.pad_areas['muster'] == (22500, 8100)
+    assert np.count_nonzero(fitted.ground.textures == 'Apron') == 225
+    assert base_pad_areas({'muster': (200000, 8100)})['muster.base_pad'].status == 'fail'
 
     container = _container(*size)
     container.name_id('Object')

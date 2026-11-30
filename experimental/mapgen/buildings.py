@@ -118,6 +118,16 @@ def geometry_shapes(entries):
     return tuple(shapes)
 
 
+def base_footprint(shapes):
+    """Enclose the laid-out building boxes in axes aligned with the base's first building."""
+    angle = shapes[0].angle
+    c, s = math.cos(angle), math.sin(angle)
+    corners = np.array([_rotate(*at, c, -s) for shape in shapes for at, _ in shape.edges()])
+    lo, hi = corners.min(axis=0), corners.max(axis=0)
+    x, y = _rotate(*((lo + hi) / 2), c, s)
+    return Shape('BOX', (x, y, 0.), *((hi - lo) / 2), 0., angle)
+
+
 NO_PATH_BLOCK = {'none', 'none?', 'topple', 'foot_topple_noshape'}
 FOOT_ONLY_BLOCK = {'foot', 'foot_topple'}
 
