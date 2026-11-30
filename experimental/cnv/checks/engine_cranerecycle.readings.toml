@@ -225,6 +225,27 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_an_empty_bullfrog_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "p", until = 15.5}
+bench = "E365 CampRecycleApP_mcp_1129_160501: State / Wallet / Ally Wallet f43–59 70/0/0, f67 74/0/0, f73 75/0/0, f81–89 35/675/0, f96–225 25/1425/0."
+proves = "The empty neutral Bullfrog approaches the friendly Crane, disappears, and refunds 675 before the same-owner Hammer adds 750. The Bullfrog at the module-off Crane survives outside the approach area. The Crane owner's wallet stays empty. Exact frames, right-click entry and loaded Bullfrog behavior remain INFERRED."
+expect = """
+(any(43 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (75, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (35, 675) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "the_empty_bullfrog_reaches_its_crane_approach_before_the_hammer"
+scene = {build = "engine_cranerecycleapoc", check = "p", until = 15.5}
+bench = "E365 CampRecycleApP_mcp_1129_160501: f67 74/0/0, f73 75/0/0."
+proves = "The Bullfrog alone is in approach range at f67."
+expect = "any((r['State'], r['Wallet'], r['Ally Wallet']) == (74, 0, 0) for r in rows)"
+mismatch = "The one-second replay records state 70 at f61 and 75 at f76, with no sample of 74. See work/re/handoff-e-archive.md, E365."
+
+[[reading]]
 id = "a_crane_hostile_to_a_neutral_apocalypse_rejects_it"
 scene = {build = "engine_cranerecycleapoc", check = "d", until = 15.5}
 bench = "E324 CampRecycleApD_mcp_1128_072120: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f75–90 71/0/0, f98–225 61/750/0"

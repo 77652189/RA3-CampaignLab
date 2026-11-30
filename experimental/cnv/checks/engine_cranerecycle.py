@@ -13,6 +13,7 @@ when its owner sees the friendly Crane as an enemy.
 A neutral empty Allied Riptide ACV returns 563 at a friendly Crane on named
 entry and right-click.
 A neutral Soviet Sickle or V4 returns 675 or 900 at a friendly Crane on named entry.
+A neutral empty Soviet Bullfrog returns 675 there on named entry.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -325,6 +326,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'm': crane_turns_neutral,
               'n': lambda m: matched_vehicles(m, 'SovietAntiInfantryVehicle', 900),
               'o': lambda m: matched_vehicles(m, 'SovietAntiStructureVehicle', 1200),
+              'p': lambda m: matched_vehicles(m, 'SovietAntiAirShip', 900),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

@@ -240,7 +240,7 @@ class Garrisons:
         # E358/E359 verified the empty Riptide's named entry and right-click. E360 verified named entry with one passenger.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
-                               'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle')
+                               'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
             return None
