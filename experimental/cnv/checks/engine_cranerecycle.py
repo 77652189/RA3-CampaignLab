@@ -14,6 +14,7 @@ A neutral empty Allied Riptide ACV returns 563 at a friendly Crane on named
 entry and right-click.
 A neutral Soviet Sickle or V4 returns 675 or 900 at a friendly Crane on named entry.
 A neutral empty Soviet Bullfrog on land returns 675 there on named entry and right-click.
+A Bullfrog starting in a shallow bay also returns 675 on named entry.
 A loaded Bullfrog on land also returns 675 on right-click, killing its passenger.
 A neutral Soviet ore collector returns 1050 there on named entry.
 A neutral Allied Prospector returns 750 there on named entry.
@@ -224,12 +225,13 @@ def airborne_tengu(m, *, click=False):
     return t
 
 
-def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
+def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL,
+                       vehicle='JapanAntiVehicleVehicleTech1', cost=1000):
     """Hold the land order fixed and compare entry orders from two wet starts."""
     if crane_relation != FRIEND:
         crane = m.role('crane on')
         crane.side = m.find(crane.name).side = 'p1'
-    t = matched_vehicles(m, 'JapanAntiVehicleVehicleTech1', 1000, click=click, shore=True,
+    t = matched_vehicles(m, vehicle, cost, click=click, shore=True,
                          crane_relation=crane_relation, tank_relation=tank_relation)
     for tag, weight in (('apoc', 100), ('off', 200)):
         tank = m.role(f'tank {tag}').name
@@ -256,7 +258,7 @@ def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=N
                         ('Ally Wallet', 87, '==', 0)]
     else:
         t.expect = [('State', 0, 'ever==', 370), ('State', 15, '==', 325),
-                    ('Wallet', 15, '==', 1500), ('Ally Wallet', 15, '==', 0)]
+                    ('Wallet', 15, '==', 750 + (cost * 3 + 2) // 4), ('Ally Wallet', 15, '==', 0)]
     return t
 
 
@@ -478,4 +480,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'f': lambda m: tsunami_from_water(m, click=True, tank_relation=FRIEND),
                                      'g': lambda m: tsunami_from_water(m, click=True, crane_relation=NEUTRAL),
                                      'h': lambda m: tsunami_from_water(m, click=True,
-                                                                      crane_relation=ENEMY, tank_relation=ENEMY)}}
+                                                                      crane_relation=ENEMY, tank_relation=ENEMY),
+                                     'i': lambda m: tsunami_from_water(m, vehicle='SovietAntiAirShip', cost=900)}}
