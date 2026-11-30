@@ -26,6 +26,7 @@ from checks.engine_modulebatch import native
 from checks import engine_scripts8 as s8
 from maps import infiltrator_batch
 from parts import Mission, Script, Test, Unit, counted, kindof, square
+from units import liberty
 
 
 def carrier(ident, strip=False, hardpoint=False):
@@ -104,6 +105,31 @@ def check(m, corrected=False):
 
 def check_p(m):
     """Build p: both arms p1, each counted in its own area (module docstring)."""
+    return held_ship_check(m, 1)
+
+
+def mission_liberty():
+    m = Mission(name='CampLiberty', map=infiltrator_batch, units=[], ext=True)
+    for tag, dx in [('On', -1800), ('Off', 0)]:
+        u = liberty.liberty(id='CNV_Liberty' + tag, tag=tag, drones_home=tag == 'On')
+        m.units.append(u)
+        m.put(u.id, 'ship', dx, 0, role=tag + ' host', name='E170 ' + tag + ' host')
+        m.put('SovietAntiAirShip', 'ship', dx, 500, side='s1', role=tag + ' target', name='E170 ' + tag + ' target')
+        m.waypoint(tag + ' mid', 'E170 ' + tag + ' mid', 'ship', dx, 250)
+    m.spawns.add('AlliedAttackDrone')
+    return m
+
+
+def check_liberty(m):
+    # OCL drones do not register on the type meter. Each lane has one Liberty of its own (AIRCRAFT).
+    t = held_ship_check(m, 2)
+    s8.watch(t, 65., .5)
+    x, y = m.point('On mid')
+    t.bench.insert(0, ('bench_camera', dict(x=x, y=y, look=False)))
+    return t
+
+
+def held_ship_check(m, air_minimum):
     t = Test()
     t.counters = [('E170Frame', '完成帧'), ('E170OnLate', '原版晚段帧'),
                   ('E170OffLate', '删模块晚段帧'), ('E170Gate', '前置位')]
@@ -114,7 +140,7 @@ def check_p(m):
     for tag, weight in [('On', 1), ('Off', 2)]:
         host, victim, area = m.role(tag + ' host').name, m.role(tag + ' target').name, 'E170 ' + tag
         t.areas[area] = square(*m.point(tag + ' mid'), 850)
-        air = ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', p1, 3, 1, kindof('AIRCRAFT'), area)
+        air = ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', p1, 3, air_minimum, kindof('AIRCRAFT'), area)
         t.scripts += [
             Script('Test - quiet ' + tag, [], [
                 ('UNIT_CHANGE_OBJECT_STATUS', host, 'NO_ATTACK', 1),
@@ -559,10 +585,12 @@ def check_producer(m):
 
 
 MISSION = {'engine_slaughter_e': mission, 'engine_slaughter_p': lambda: mission('CampSlaughterP', ('p1', 'p1')),
+           'engine_slaughter_liberty': mission_liberty,
            'engine_slaughter_q': mission_q, 'engine_slaughter_r': mission_r, 'engine_slaughter_s': mission_s,
            'engine_slaughter_u': mission_u, 'engine_slaughter_v': mission_v, 'engine_slaughter_y': mission_y,
            'engine_droneproducer_on': mission_producer, 'engine_droneproducer_off': lambda: mission_producer(True)}
 CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=True)},
+          'engine_slaughter_liberty': {'l': check_liberty},
           'engine_slaughter_p': {'p': check_p}, 'engine_slaughter_q': {'q': check_q},
           'engine_slaughter_r': {'r': check_r}, 'engine_slaughter_s': {'s': check_s, 't': lambda m: check_s(m, True)},
           'engine_slaughter_u': {'u': check_u},

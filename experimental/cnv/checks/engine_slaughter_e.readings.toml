@@ -28,6 +28,15 @@ expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
           "all(r['原版晚段帧'] == 0 for r in rows)", "rows[-1]['删模块晚段帧'] == 300"]
 
 [[reading]]
+id = "only_the_liberty_with_drone_home_clears_its_lane"
+scene = {build = "engine_slaughter_liberty", check = "l", until = 41}
+bench = "CampLibertyL_mcp_1130_045016: both held ships first take 150 damage at f195; both are deleted at script f240. At script f600 the counters are 600 / 0 / 300 / 63 (frame, home late frames, stripped late frames, gate)."
+proves = "Both Liberty variants launch and hit. With drones_home enabled the lane has no extra AIRCRAFT throughout f300-f599; with it disabled there is at least one extra every frame. The regional count includes one Liberty per lane and does not identify parking slots."
+mismatch = "sim f600: 0 / 0 / 48, no sortie on either side. The launcher has the drone OCL but its inherited InformTargetNugget makes the weapon fail the armed check."
+expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
+          "all(r['原版晚段帧'] == 0 for r in rows)", "rows[-1]['删模块晚段帧'] == 300"]
+
+[[reading]]
 id = "every_carrier_lane_sends_and_hits_ship_or_plant"
 scene = {build = "engine_slaughter_q", check = "q", until = 41}
 bench = "A460 CampSlaughterQQ (0b5f2744, after the A454 fix): f600, 出机位 7 from s20, 命中位 7 from s23 (order at f300). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
