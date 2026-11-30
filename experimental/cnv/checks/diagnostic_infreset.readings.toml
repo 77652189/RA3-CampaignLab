@@ -21,3 +21,10 @@ scene = {build = "engine_infreset_a1_enemy", check = "c", until = 13}
 bench = "c，f59 间谍仍活，f74 起被消耗；s8–s14 为 150 / 0 / 1 / 100。"
 proves = "同一座无敌建筑归敌方时接纳并消耗玩家间谍，建筑原主满血；未采到驻军占用。"
 expect = ["rows[0]['间谍'] == 1", "vals(rows[-3:]) == [[150, 0, 1, 100]] * 3"]
+
+[[reading]]
+id = "infreset_a1_enemy_prototype_consumes_two_spies_in_order"
+scene = {build = "engine_infreset_a1_enemy", check = "d", until = 16}
+bench = "d：s1–2 两名存活（9），s3–10 仅第二名存活（8），s11–14 两名消耗（0）；原主 1、血量 100。初判 s10 已消耗第二名，实测该样仍为 8。"
+proves = "同一座敌方超时空传送仪在 f30 与 f150 分别收到具名渗透命令，依次消耗两名玩家间谍。精确入楼帧、其他间隔和实际冷却仍未对拍。"
+expect = ["rows[0]['间谍'] == 9", "any(row['间谍'] == 8 for row in rows)", "vals(rows[-3:]) == [[150, 0, 1, 100]] * 3", "all(row['原主'] == 1 and row['血量'] == 100 for row in rows)"]

@@ -140,14 +140,18 @@ class Infiltrators:
                 and spy.template == 'AlliedInfiltrationInfantry')
 
     def reset_rule(self, target, rule):
-        """Retail Iron Curtain and Chronosphere first entry only."""
+        """Retail Iron Curtain and Chronosphere RESET entry signatures."""
         config = {key: value for key, value in rule.items() if key not in ('xmlns', 'id')}
         return target.template in ('SovietSuperWeapon', 'AlliedSuperWeapon') and config == {'Effect': 'RESET'}
 
     def reset_entry_measured(self, spy, target):
         world = self.world
-        return (spy.owner == world.human and spy.template == 'AlliedInfiltrationInfantry'
-                and not self.entered(target, 'reset'))
+        if spy.owner != world.human or spy.template != 'AlliedInfiltrationInfantry':
+            return False
+        if not self.entered(target, 'reset'):
+            return True
+        # E387 measured one repeat at the Chronosphere. Other order spacing is INFERRED.
+        return target.template == 'AlliedSuperWeapon' and not self.entered(target, 'reset_repeat')
 
     def money_rule(self, target, rule):
         """E193: one retail Allied refinery transfer; income blocking is a gap."""
@@ -350,7 +354,7 @@ class Infiltrators:
                 if not self.reset_entry_measured(spy, target):
                     world.gap('InfiltratorContain', target.template, 'RESET入楼时资格变化未对拍')
                     continue
-                self.mark(target, 'reset')
+                self.mark(target, 'reset_repeat' if self.entered(target, 'reset') else 'reset')
                 # E61 observes entry, not an independent remaining cooldown.
                 # Never interpret the short ready interruption as a reload time.
                 world.gap('InfiltratorContain', target.template,

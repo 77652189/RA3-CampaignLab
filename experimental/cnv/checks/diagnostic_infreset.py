@@ -99,6 +99,21 @@ def check_prototype(m, click=False):
     return t
 
 
+def check_prototype_repeat(m):
+    """Send a second spy after the first has entered the enemy Chronosphere."""
+    second = 'Reset second spy'
+    m.put('AlliedInfiltrationInfantry', 'west field', 60, -180, name=second)
+    t = check_prototype(m)
+    t.scripts.extend([
+        Script('Test - second spy alive', [('NAMED_NOT_DESTROYED', second)],
+               [('INCREMENT_COUNTER', 8, 'ResetSpy')], once=False),
+        Script('Test - second enter', [('COUNTER', 'ResetFrame', 3, 150)],
+               [('NAMED_GARRISON_SPECIFIC_BUILDING', second, m.role('prototype').name)]),
+    ])
+    t.expect[-1:] = [('间谍', 0, 'ever==', 8), ('间谍', 0, 'ever==', 0)]
+    return t
+
+
 CHECKS = {'engine_infreset': {'a': check, 'b': lambda m: check(m, late=True)},
           'engine_infreset_a1': {'a': check_prototype, 'b': lambda m: check_prototype(m, click=True)},
-          'engine_infreset_a1_enemy': {'c': check_prototype}}
+          'engine_infreset_a1_enemy': {'c': check_prototype, 'd': check_prototype_repeat}}
