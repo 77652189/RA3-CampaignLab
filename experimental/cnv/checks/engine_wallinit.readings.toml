@@ -56,11 +56,19 @@ expect = "[tuple(rows[i][k] for k in ('Hubs', 'Segments', 'Funds')) for i in (ti
 
 [[reading]]
 id = "confirming_a_grid_aligned_wall_preview_builds_a_paid_connection"
-scene = {build = "wallbuildon", check = "d", until = 80}
+scene = {build = "wallbuildon", check = "d", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 64 生产 AlliedWallPiece 在 yard; 66.5 放置 AlliedWallPiece 在 @574,1553"}
 bench = "E336 CampWallOnD_mcp_1128_175425: before confirming, f920 has a two-cell connection preview and counters 1 / 0 / 9990 (frame image 0026); f1032–1219 show 2 / 0 / 9960, with a solid wall between the hubs in image 0050."
-proves = "The grid-aligned preview persists after releasing the drag. Clicking its endpoint builds the second hub and a visible connection for 30 total. The middle counter counts the AlliedWallSegmentPiece template and stays zero even when the connection is visible."
-expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds']) == (2, 0, 9960)"
-mismatch = "The simulator does not replay paid wall placement (0 / 0 / 10000); the live connection is visible even though its template count is zero. See work/re/e336_wallgrid.md."
+proves = "The grid-aligned preview persists after releasing the drag. Clicking its endpoint builds the second hub and a visible connection for 30 total. The middle counter counts the AlliedWallSegmentPiece template and stays zero even when the connection is visible. Replay order frames and the endpoint world coordinates are INFERRED."
+expect = "tuple(rows[times.index(60)][k] for k in ('Hubs', 'Segments', 'Funds')) == (1, 0, 9990) and tuple(rows[-1][k] for k in ('Hubs', 'Segments', 'Funds')) == (2, 0, 9960)"
+mismatch = "The replay places two paid hubs but does not build or charge for the connection: 2 / 0 / 9980 instead of 2 / 0 / 9960. See work/re/e378_wallclick.md."
+
+[[reading]]
+id = "clicking_the_same_grid_endpoint_without_dragging_builds_the_connection"
+scene = {build = "wallbuildon", check = "h", until = 70, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 54 放置 AlliedWallPiece 在 @574,1553"}
+bench = "E378 CampWallOnH_mcp_1130_001919: hubs / segment templates / funds / cell mask 1 / 0 / 9990 / 0 at s36.2–51.13, then 2 / 0 / 9960 / 1 at s58.4–70.53 (logical seconds)."
+proves = "Reselecting the wall button and clicking the same grid endpoint as E337 builds a paid connection without dragging. The near area registers WALL_PIECE and the segment template count stays zero. Replay order frames and the endpoint world coordinates are INFERRED."
+expect = "tuple(rows[times.index(40)][k] for k in ('Hubs', 'Segments', 'Funds', 'Cells')) == (1, 0, 9990, 0) and tuple(rows[-1][k] for k in ('Hubs', 'Segments', 'Funds', 'Cells')) == (2, 0, 9960, 1)"
+mismatch = "The replay accepts both placements but ends at 2 / 0 / 9980 / 0. The simulator lacks the grid connection and its payment. See work/re/e378_wallclick.md."
 
 [[reading]]
 id = "a_paid_wall_connection_registers_a_wall_piece_in_the_nearer_middle_area"

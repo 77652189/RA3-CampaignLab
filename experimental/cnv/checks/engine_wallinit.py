@@ -91,7 +91,8 @@ def transferred(m):
     return t
 
 
-def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_hub=False):
+def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_hub=False,
+                 drag_preview=True):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
@@ -145,8 +146,9 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
         t.bench.append(button)
     if grid_axis:
         # Centers on the placement grid visible with this fixed camera.
-        t.bench += [('bench_box', dict(x0=651, y0=350, x1=741, y1=284, world=False)),
-                    ('bench_watch', dict(watch, seconds=2)),
+        if drag_preview:
+            t.bench.append(('bench_box', dict(x0=651, y0=350, x1=741, y1=284, world=False)))
+        t.bench += [('bench_watch', dict(watch, seconds=2)),
                     ('bench_click', dict(x=741, y=284, world=False))]
     else:
         t.bench.append(('bench_click', dict(x=x + 150, y=y)))
@@ -171,7 +173,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,
                           'g': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True,
-                                                      kill_hub=True)},
+                                                      kill_hub=True),
+                          'h': lambda m: construction(m, grid_axis=True, middle_cells=True, drag_preview=False)},
           'wallbuildoff': {'e': connection_cells},
           'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status},
           'wallmax2': {'a': connection_status}, 'wallmax3': {'a': connection_status}}
