@@ -35,6 +35,8 @@ from plantime import (ALL, ONE, TAGS, PlanError, by_level, counts, number, per, 
 PLANS = os.path.join(ROOT, 'docs', 'story', 'plans')
 LEVELS = ('简单', '普通', '困难')
 SPACING = 60.0                                  # between units placed together
+DIAGONALS = {'东北': 1, '西北': 3, '西南': -3, '东南': -1}   # x pi/4: retail base buildings face only these four
+GAPS = {'紧凑': 20.0, '宽松': 190.0}            # between a 基地's boxes: retail A8 barracks-plant 110; A3, A6 ~300 apart
 PACE_ARRIVE = 250.0                             # half-side of the area a 齐步 force is released in (a wave stops short of the point)
 DEFAULT_AREA = 150.0                           # half-side of a site's trigger area when the site has no radius
 CHRONO_FLASH = 'fxprop_chronoflash'             # retail's chrono flash prop (its FX plays on create, lives 1 s)
@@ -1021,7 +1023,7 @@ class Compiler:
                    for x in extra for k, (a, b) in enumerate(((x, 'p1'), ('p1', x), (x, 's1'), ('s1', x)))]
             m.scripts.append(Script(f'CNV {self.tag} - Sides', [], rel))
         garrisons = []
-        for spec in start.get('部队') or []:
+        for spec in self.bases(start.get('部队') or []):
             who = spec.get('阵营', '我')
             if who not in self.side:
                 raise PlanError(f'部队 {spec}: 阵营 {who!r} is none of {sorted(self.side)} (more sides: 阵营: 其他)')
@@ -1074,6 +1076,61 @@ class Compiler:
             m.scripts.append(Script(f'CNV {self.tag} - Initial garrisons', [],
                 [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', man, m.role(house).name)
                  for man, house in garrisons]))
+
+    def bases(self, specs):
+        """部队, a 基地 entry ({基地: [兵营, {单位: 电厂, 角色: ...}], 在, 偏移, 朝向: 西北, 疏密: 紧凑 | 宽松}, its other keys
+        given to every building) spelled out one building an entry, laid out as retail lays out a pre-placed base (level
+        line 11-29, work/retailref: A2, A3, A6, A8): every building at one 45-degree facing; the others in a row across
+        it, left to right as listed seen along the facing, their Geometry boxes a gap apart; the power plants after
+        them in touching columns of two standing back to back."""
+        out = []
+        for spec in specs:
+            if '基地' not in spec:
+                out.append(spec)
+                continue
+            if spec.get('朝向', '西北') not in DIAGONALS or spec.get('疏密', '紧凑') not in GAPS:
+                raise PlanError(f'基地 {spec}: 朝向 one of {sorted(DIAGONALS)}, 疏密 one of {sorted(GAPS)}')
+            a = DIAGONALS[spec.get('朝向', '西北')] * math.pi / 4
+            (fx, fy), gap = (math.cos(a), math.sin(a)), GAPS[spec.get('疏密', '紧凑')]
+            shared = {k: v for k, v in spec.items() if k not in ('基地', '偏移', '朝向', '疏密')}
+            members = [{**shared, **(b if isinstance(b, dict) else {'单位': b})} for b in spec['基地']]
+            boxes, row, plants = [], [], []
+            for b in members:
+                if b.get('阵营', '我') not in self.side or '数量' in b:
+                    raise PlanError(f'基地 {spec}: {b} -- one building, 阵营 one of {sorted(self.side)}')
+                tmpl = self.unit(b['单位'], self.side[b.get('阵营', '我')])
+                boxes.append(self.footprint(tmpl))
+                (plants if 'PowerPlant' in tmpl else row).append(len(boxes) - 1)
+            slots = [[(i, 0.0, a)] for i in row] + [
+                [(k[0], boxes[k[0]][0], a), (k[1], -boxes[k[1]][0], a + math.pi)] if len(k) == 2 else [(k[0], 0.0, a)]
+                for k in (plants[j:j + 2] for j in range(0, len(plants), 2))]
+            halves = [max(boxes[i][1] for i, _, _ in slot) for slot in slots]
+            gaps = [gap if k <= len(row) else 0.0 for k in range(1, len(slots))]     # plant columns touch
+            across = -(sum(halves) + sum(gaps) / 2)                                  # centred on 在 + 偏移
+            dx0, dy0 = spec.get('偏移', (0, 0))
+            for slot, half, after in zip(slots, halves, gaps + [0.0]):
+                across += half
+                for i, ahead, facing in slot:
+                    out.append({**members[i], '偏移': (dx0 + fx * ahead + fy * across, dy0 + fy * ahead - fx * across),
+                                '朝向': math.atan2(math.sin(facing), math.cos(facing))})
+                across += half + after
+        return out
+
+    def footprint(self, tmpl):
+        """(half depth along its facing, half width across): a building's Geometry BOX (MajorRadius, MinorRadius), from
+        the mission's own copy up its inheritFrom chain."""
+        import engine.data.units as su
+        own, t = {u.id: u.xml for u in self.m.units}, tmpl
+        for _ in range(10):
+            x = su._xml(t, own)
+            shape = re.search(r'<Geometry\b.*?<Shape\b([^>]*)>', x or '', re.S)
+            if shape:
+                major, minor = (re.search(rf'\b{n}\s*=\s*"([\d.]+)"', shape.group(1)) for n in ('MajorRadius', 'MinorRadius'))
+                return float(major.group(1)), float((minor or major).group(1))
+            t = su.parent(x, t)
+            if not t:
+                break
+        raise PlanError(f'基地: {tmpl} has no Geometry box to lay it out by')
 
     def place_scenery(self):
         """布景: [{单位, 在: <地点>, 偏移: [[dx, dy], ...], 阵营: 平民, 朝向}] -- unnamed props placed by a site, one per
