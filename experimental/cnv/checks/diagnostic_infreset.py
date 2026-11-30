@@ -17,7 +17,7 @@ cooldown are unresolved; no RESET model or module coverage is claimed.
 Original predictions intentionally remain failing. Paused after two runs;
 see work/re/e_infreset_e61.md and strict xfail named replays.
 """
-from parts import Script, Test, counted
+from model import Script, Test, counted, status
 
 POWER = 'SpecialPowerIronCurtain'
 
@@ -56,4 +56,49 @@ def check(m, late=False):
     return t
 
 
-CHECKS = {'engine_infreset': {'a': check, 'b': lambda m: check(m, late=True)}}
+def check_prototype(m, click=False):
+    """A1 sets UNATTACKABLE. The RESET include defaults to ENEMIES, even with that status set."""
+    t = Test(counters=[('ResetFrame', '帧'), ('ResetSpy', '间谍')])
+    spy, building = m.role('spy').name, m.role('prototype').name
+    side = m.role('prototype').side
+    t.scripts = [
+        Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player()),
+                                    ('UNIT_CHANGE_OBJECT_STATUS', building, 'UNATTACKABLE', 1)]),
+        Script('Test - frame', [('COUNTER', 'ResetFrame', 0, 150)],
+               [('INCREMENT_COUNTER', 1, 'ResetFrame')], once=False),
+        Script('Test - occupied', [('UNIT_HAS_OBJECT_STATUS', building, status('CONTAINER_OCCUPIED'))],
+               [('SET_COUNTER', 'ResetOccupied', 1)]),
+        Script('Test - spy zero', [], [('SET_COUNTER', 'ResetSpy', 0)], once=False),
+    ]
+    # Alive 1; ever occupied 2; selected 4 (bench input witness).
+    for bit, cond in ((1, ('NAMED_NOT_DESTROYED', spy)), (2, ('COUNTER', 'ResetOccupied', 2, 1)),
+                      (4, ('NAMED_SELECTED', spy))):
+        t.scripts.append(Script(f'Test - spy {bit}', [cond], [('INCREMENT_COUNTER', bit, 'ResetSpy')], once=False))
+    counted('ResetOwner', '原主', t, owner=building, player=m.player(side))
+    counted('ResetHealth', '血量', t, health=building)
+
+    watch = dict(every=1, sheet=False, lines=4)
+    t.bench = []
+    if click:
+        x, y = m.point('spy')
+        bx, by = m.point('prototype')
+        view = (x, (y + by) / 2)
+        t.waypoints['Reset view'] = view
+        t.scripts.append(Script('Test - view', [('COUNTER', 'ResetFrame', 3, 15)],
+                                [('MOVE_CAMERA_TO', 'Reset view', 0.5, 0.0, 1.0, 1.0)]))
+        t.bench = [('bench_watch', dict(watch, seconds=2)),
+                   ('bench_view', dict(x=view[0], y=view[1], look=True)),
+                   ('bench_box', dict(x0=x - 45, y0=y - 40, x1=x + 45, y1=y + 40, look=True)),
+                   ('bench_click', dict(x=bx, y=by, right=True, look=True))]
+    else:
+        t.scripts.append(Script('Test - enter', [('COUNTER', 'ResetFrame', 3, 30)],
+                                [('NAMED_GARRISON_SPECIFIC_BUILDING', spy, building)]))
+    t.bench.append(('bench_watch', dict(watch, seconds=13)))
+    t.expect = [('帧', 0, 'ever==', 150), ('原主', 2, '==', 1), ('血量', 2, '==', 100)]
+    t.expect.append(('间谍', 0, 'ever==', 5) if click else ('间谍', 10, '==', int(side == 'civ')))
+    return t
+
+
+CHECKS = {'engine_infreset': {'a': check, 'b': lambda m: check(m, late=True)},
+          'engine_infreset_a1': {'a': check_prototype, 'b': lambda m: check_prototype(m, click=True)},
+          'engine_infreset_a1_enemy': {'c': check_prototype}}

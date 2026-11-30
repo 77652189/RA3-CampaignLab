@@ -1,0 +1,23 @@
+# 实机 2026-11-30（work/bench_results/engine_infreset_a1*__*.json）。
+# 计数器顺序：帧、间谍位（存活 1、曾占用 2、选中 4）、原主、血量百分比。
+
+[[reading]]
+id = "infreset_a1_civilian_prototype_refuses_a_scripted_spy"
+scene = {build = "engine_infreset_a1", check = "a", until = 13}
+bench = "a，f30 具名进入，首样 f46 无占用；s8–s14 为 150 / 1 / 1 / 100。"
+proves = "默认 ENEMIES 筛选拒绝玩家间谍进入平民的无敌超时空传送仪；间谍存活，建筑原主满血。"
+expect = "vals(rows[-3:]) == [[150, 1, 1, 100]] * 3"
+
+[[reading]]
+id = "infreset_a1_civilian_prototype_refuses_a_right_clicked_spy"
+scene = {build = "engine_infreset_a1", check = "b", until = 13}
+bench = "b 第二局，框选后 s39.7 右键命中楼模型，s48–s61 为 150 / 5 / 1 / 100；画面可见间谍仍在楼外。"
+proves = "实机右键也未让间谍渗透平民原型。回放只核对存活、占用、原主与血量，不注入鼠标和选中状态。"
+expect = "vals(rows[-3:]) == [[150, 1, 1, 100]] * 3"
+
+[[reading]]
+id = "infreset_a1_enemy_prototype_consumes_the_scripted_spy"
+scene = {build = "engine_infreset_a1_enemy", check = "c", until = 13}
+bench = "c，f59 间谍仍活，f74 起被消耗；s8–s14 为 150 / 0 / 1 / 100。"
+proves = "同一座无敌建筑归敌方时接纳并消耗玩家间谍，建筑原主满血；未采到驻军占用。"
+expect = ["rows[0]['间谍'] == 1", "vals(rows[-3:]) == [[150, 0, 1, 100]] * 3"]

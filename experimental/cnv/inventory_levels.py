@@ -42,6 +42,8 @@ INERT = {
                                              'B 答 work/re/b1127_a419.md 第 1 节）'),
     (MODULE, 'Behaviors/PrematureDischargeSpecialPower'): (('a4',), 'AI 盖的高级防御塔落在不跑微操的默认队伍，脚本不按、'
                                                            '玩家占不了（INFERRED，同上第 2 节）'),
+    (MODULE, 'Behaviors/InfiltratorContain:RESET'): (('a1',), 'engine_infreset_a1 a/b 实测玩家间谍被平民原型拒入，'
+                                                     '关内无其他符合渗透筛选的单位，也无原型换主或入楼脚本'),
 }
 # our own features (retail never uses them, so the inventory has no item): (part, name) -> (state, why). Each one a level
 # reaches is a 0-use row of the page (one not listed: 未做); a held reading's `item` makes it 已对拍 (apply_declared).
@@ -282,7 +284,9 @@ def expand_forms(items, scope):
         if part == MODULE and name in module_split:
             for lv, examples in lvs.items():
                 for template in examples:
-                    expanded[(part, module_split[name].get(template.lower(), name))][lv].add(template)
+                    key = (part, module_split[name].get(template.lower(), name))
+                    if lv not in INERT.get(key, ((),))[0]:
+                        expanded[key][lv].add(template)
             continue
         if part == NUGGET and name in split:
             for lv, examples in lvs.items():

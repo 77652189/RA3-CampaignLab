@@ -255,7 +255,7 @@ def test_spy_superweapon_reset_unmeasured_entry_reports_gap(variant):
     if variant == 'config':
         s.infiltrators.spec(target)['BlockedDuration'] = '3s'
     elif variant == 'host':
-        target.template = 'AlliedSuperWeapon'
+        target.template = 'JapanSuperWeapon'
     elif variant == 'spy':
         spy.template = 'JapanInfiltrationInfantry'
     elif variant == 'player':

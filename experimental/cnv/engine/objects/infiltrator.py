@@ -14,8 +14,8 @@ units of those kinds at entry: each shows 0/1/1/1/1 for UnitDuration, then every
 units around it are seen every pass. Units made after entry and repeated entry are unmeasured.
 E201 port VISION measures local same/third-owner sight and a blocked second spy.
 Exact activation and the XML blocking expiry remain INFERRED.
-E195 RESET only consumes the hostile spy at a Soviet Iron Curtain; readiness
-and actual cooldown remain unresolved. Entry reach/clock remain INFERRED.
+RESET first entry consumes the hostile spy at a Soviet Iron Curtain (E195) or
+Allied Chronosphere (engine_infreset_a1_enemy:c); readiness and actual cooldown remain unresolved.
 Entry reach/clock remain INFERRED; the discovery trace uses an entry-relative clock.
 L2 (ADR 0029, docs/engine/sim-layers.md): the world is reached only through simworld.WORLD_API (`world`), the host's
 other parts through `peers` (Peers: the names in PEERS, read when used; a body's end is the kernel World's), the money through simmoney.Money (`wallet`:
@@ -140,9 +140,9 @@ class Infiltrators:
                 and spy.template == 'AlliedInfiltrationInfantry')
 
     def reset_rule(self, target, rule):
-        """E195 retail Iron Curtain entry only; cooldown/ready remain gaps."""
+        """Retail Iron Curtain and Chronosphere first entry only."""
         config = {key: value for key, value in rule.items() if key not in ('xmlns', 'id')}
-        return target.template == 'SovietSuperWeapon' and config == {'Effect': 'RESET'}
+        return target.template in ('SovietSuperWeapon', 'AlliedSuperWeapon') and config == {'Effect': 'RESET'}
 
     def reset_entry_measured(self, spy, target):
         world = self.world

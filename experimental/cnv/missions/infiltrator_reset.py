@@ -1,6 +1,8 @@
 """Retail Iron Curtain RESET: separate enemy and friendly owners, powered pads."""
-from maps import probe_range
-from parts import Mission
+from types import SimpleNamespace
+
+from maps import island, probe_range
+from model import Mission
 
 
 def mission():
@@ -15,4 +17,17 @@ def mission():
     return m
 
 
-MISSION = {'engine_infreset': mission}
+def prototype(enemy=False):
+    bench_map = SimpleNamespace(**vars(probe_range))
+    bench_map.PLAYERS = {**probe_range.PLAYERS, 'civ': island.NEUTRAL['civ']}
+    m = Mission(name='CampInfA1', map=bench_map, units=[])
+    m.put('AlliedSuperWeapon', 'west field', side='s1' if enemy else 'civ',
+          role='prototype', name='Reset prototype')
+    m.put('AlliedInfiltrationInfantry', 'west field', 0, -180, role='spy', name='Reset spy')
+    m.waypoint('prototype', 'Reset prototype pad', 'west field')
+    m.waypoint('spy', 'Reset spy pad', 'west field', 0, -180)
+    return m
+
+
+MISSION = {'engine_infreset': mission, 'engine_infreset_a1': prototype,
+           'engine_infreset_a1_enemy': lambda: prototype(enemy=True)}
