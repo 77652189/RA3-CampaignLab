@@ -88,6 +88,7 @@ class _Grid:
                 solid |= mask
         # The swim layer has no deck. An amphibian on land can take the separate land route.
         vehicle = (land & ~solid) | deck
+        self.terrain = land | deck          # open before any object stands on it (pockets)
         self.grids = {'foot': ((land & ~foot) | deck,), 'vehicle': (vehicle,),
                       'ship': (ship & ~solid,), 'amphibian': (swim & ~solid, vehicle)}
         self.masks, self.fine_routes = {}, {}
@@ -613,6 +614,33 @@ def evaluate(sketch, ground, roadbed, layout, border, frame, footprints=(), *, s
         status = 'pending' if pending else 'pass' if ok else 'fail'
         answers[name] = Answer(status, sentence, places, pending or ('' if ok else decision), witness)
     return answers
+
+
+def pockets(sketch, ground, roadbed, layout, border, frame, footprints=()):
+    return _pockets(_Grid(sketch, ground, roadbed, layout, border, frame, footprints))
+
+
+def _pockets(grid):
+    """Open cells the terrain joins to a larger open area but the objects shut off (buildings and dressing closing a
+    ring, city-blocks 251): each terrain area must stay one open area for foot and for vehicles."""
+    eight, out = np.ones((3, 3), bool), {}
+    terrain = label(grid.terrain, structure=eight)[0].ravel()
+    step = ROUTE_STRIDE
+    for who in ('foot', 'vehicle'):
+        parts, n = label(grid.grids[who][0], structure=eight)
+        ids, first, sizes = np.unique(parts.ravel(), return_index=True, return_counts=True)
+        largest = {}
+        for p, t, size in zip(ids[1:], terrain[first[1:]], sizes[1:]):
+            if size > largest.get(t, (0, 0))[0]:
+                largest[t] = size, p
+        main = {p for _, p in largest.values()}
+        shut = [(int(size), divmod(int(f), parts.shape[1])) for p, f, size in zip(ids[1:], first[1:], sizes[1:])
+                if p not in main]
+        at = [(float(grid.x[0, i * step]), float(grid.y[j * step, 0]), size) for size, (j, i) in shut]
+        out[f'pockets.{who}'] = Answer('fail' if at else 'pass', f'{who} 被物件围死的格子：{sum(s for *_, s in at)}'
+                                       f'（{len(at)} 处，x, y, 格数：{at[:6]}）', (),
+                                       '别让布景和楼围成闭合圈。' if at else '')
+    return out
 
 
 def draw_failures(sketch, answers, path):

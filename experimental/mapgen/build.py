@@ -52,6 +52,11 @@ class MapBuild:
                                                 self.sketch.child_specs.keys() | self.generated.keys(),
                                                 self.level, CONTAINER[2]) | checks.base_pad_areas(self.pad_areas)
 
+    def check_pockets(self):
+        """{'pockets.foot' / 'pockets.vehicle': Answer}: open ground the objects ring off (checks.pockets)."""
+        return checks.pockets(self.sketch, self.ground, self.roadbed, self.layout, CONTAINER[2], self.frame,
+                              self.footprints)
+
     def require_full(self):
         if self.level != 'full':
             raise ValueError(f'Native map export requires a full build (got {self.level})')

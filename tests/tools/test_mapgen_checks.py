@@ -484,3 +484,20 @@ def test_playable_state_checks_the_exported_border_and_its_margin():
     }
     answers = _expanded(Design(data)).check_relations()
     assert {name: a.status for name, a in answers.items()} == dict.fromkeys(data['relations'], 'pass')
+
+
+def test_pockets_flag_open_ground_the_objects_ring_off_but_not_terrain_islands():
+    from types import SimpleNamespace
+    from experimental.mapgen.checks import ROUTE_STRIDE, _pockets
+    terrain = np.ones((9, 12), bool)
+    terrain[:, 9] = False                       # a cliff: the strip east of it is its own terrain area, not a pocket
+    open_ = terrain.copy()
+    open_[2:7, 2:7] = False                     # a ring of houses and dressing ...
+    open_[4, 4] = True                          # ... round one open cell
+    step = ROUTE_STRIDE
+    x, y = np.arange(12 * step)[None, :] * 10., np.arange(9 * step)[:, None] * 10.
+    grid = SimpleNamespace(terrain=terrain, grids={'foot': (open_,), 'vehicle': (terrain,)}, x=x, y=y)
+    answers = _pockets(grid)
+    assert answers['pockets.vehicle'].status == 'pass'
+    assert answers['pockets.foot'].status == 'fail'
+    assert '(40.0 * step, 40.0 * step, 1)'.replace('40.0 * step', str(4 * step * 10.)) in answers['pockets.foot'].sentence
