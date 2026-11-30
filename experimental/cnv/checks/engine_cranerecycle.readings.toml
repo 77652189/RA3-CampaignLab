@@ -567,6 +567,21 @@ and all(r['State'] % 10 in (0, 1, 3) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_tsunami_from_water_with_mutual_friendship"
+scene = {build = "engine_cranerecyclebay", check = "f", until = 93.14, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
+bench = "E389 CampRecycleBayF_mcp_1130_103233: State / Wallet / Ally Wallet f44–58 370/0/0, f67–74 371/0/0, f153–398 361/750/0, f603 365/750/0, f735–967 325/1500/0, f1174–1397 327/1500/0. The two right-clicks are bracketed by captures at f398/603 and f967/1174."
+proves = "With mutual friendship, the selected Tsunami reaches the dry approach area and refunds 750 to its owner after right-clicking the Crane. The module-off Tsunami reaches its dry approach area, survives and adds no refund. The replay represents its click as a move. The exact input, crossing and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 58 and (r['State'], r['Wallet']) == (370, 0) for r in rows)
+and any(153 <= r['Frame'] <= 398 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
+and any(398 < r['Frame'] < 735 and (r['State'], r['Wallet']) == (365, 750) for r in rows)
+and any(735 <= r['Frame'] <= 967 and (r['State'], r['Wallet']) == (325, 1500) for r in rows)
+and 1174 <= rows[-1]['Frame'] <= 1397
+and all((r['State'], r['Wallet']) == (327, 1500) for r in rows if r['Frame'] >= 1174)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_tsunami_crosses_the_steep_trench_bank_to_recycle"
 scene = {build = "engine_cranerecycleshore", check = "a", until = 15.5}
 bench = "E383 CampRecycleSeaA_mcp_1130_051822: State / Wallet / Ally Wallet f45–74 370/0/0, f83–90 371/0/0, f98–136 361/750/0, f143–150 365/750/0, f158–225 325/1500/0."

@@ -450,4 +450,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'd': lambda m: tsunami_from_water(m, click=True,
                                                                       crane_relation=NEUTRAL, tank_relation=FRIEND),
                                      'e': lambda m: tsunami_from_water(m, click=True,
-                                                                      crane_relation=ENEMY, tank_relation=FRIEND)}}
+                                                                      crane_relation=ENEMY, tank_relation=FRIEND),
+                                     'f': lambda m: tsunami_from_water(m, click=True, tank_relation=FRIEND)}}
