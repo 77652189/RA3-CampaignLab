@@ -454,6 +454,20 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_mecha_tengu_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "z", until = 130, script = "39 回收 Tank on 去 Crane on; 76 回收 Tank apoc 去 Crane apoc; 114 回收 Tank off 去 Crane off"}
+bench = "E381 CampRecycleApZ_mcp_1130_021516: State / Wallet / Ally Wallet f44–396 70/0/0, f603–961 61/750/0, f1166–1957 25/1350/0. Box/click captures f396/603, f961/1166, f1530/1736."
+proves = "A right-click on the friendly Crane recycles the selected neutral Mecha Tengu on land after the same-owner Hammer control. It adds 600 to the vehicle owner's wallet; the Crane owner's wallet stays empty. The selected module-off Tengu survives outside the approach area after its right-click. The named replay uses inputs inside the captured windows; exact order and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 396 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any(603 <= r['Frame'] <= 961 and (r['State'], r['Wallet']) == (61, 750) for r in rows)
+and any(1166 <= r['Frame'] <= 1530 and (r['State'], r['Wallet']) == (25, 1350) for r in rows)
+and 1736 <= rows[-1]['Frame'] <= 1957
+and (rows[-1]['State'], rows[-1]['Wallet']) == (25, 1350)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_riptide_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "l", until = 131, script = "34 回收 Tank on 去 Crane on; 72 回收 Tank apoc 去 Crane apoc; 110 回收 Tank off 去 Crane off"}
 bench = "E361 CampRecycleApL_mcp_1129_122735: State / Wallet / Ally Wallet f44–402 1570/0/0, f609–966 1561/750/0, f1172–1966 1225/1313/0. Box/click captures f402/609, f966/1172, f1533/1737. The last pair shows the control Riptide selected and its Crane highlighted."

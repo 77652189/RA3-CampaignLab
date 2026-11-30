@@ -21,7 +21,7 @@ A neutral Imperial King Oni returns 1500 there on named entry.
 A neutral Imperial Tsunami Tank on land returns 750 there on named entry.
 A neutral empty Allied IFV returns 675 there on named entry, 75% of its 900 campaign cost.
 A neutral Imperial ore collector on land returns 1050 there on named entry.
-A neutral Mecha Tengu on land returns 600 there on named entry.
+A neutral Mecha Tengu on land returns 600 there on named entry and right-click.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -178,12 +178,21 @@ def loaded_riptides(m, *, click=False):
     return t
 
 
-def matched_vehicles(m, vehicle, cost):
+def matched_vehicles(m, vehicle, cost, *, click=False):
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
     crane = m.role('crane off')
     crane.side = m.find(crane.name).side = 's2'
-    return check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle, cross_cost=cost)
+    tags = ('on', 'apoc', 'off')
+    if click:
+        x, y = parallel_lanes(m, zip(tags, (-320, 0, 320)))
+    t = check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle, cross_cost=cost,
+              click=click)
+    if click:
+        t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
+        click_lanes(m, t, x, y, tags)
+        t.expect += [('State', 0, 'ever==', 70), ('State', 0, 'ever==', 61), ('State', 125, '==', 25)]
+    return t
 
 
 def ifv_purchase(m):
@@ -367,6 +376,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'w': ifv_purchase,
               'x': lambda m: matched_vehicles(m, 'JapanMiner', 1400),
               'y': lambda m: matched_vehicles(m, 'JapanAntiInfantryVehicle', 800),
+              'z': lambda m: matched_vehicles(m, 'JapanAntiInfantryVehicle', 800, click=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
