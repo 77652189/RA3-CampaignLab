@@ -507,6 +507,21 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_tsunami_that_starts_in_water"
+scene = {build = "engine_cranerecyclebay", check = "b", until = 93.3, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
+bench = "E384 CampRecycleBayB_mcp_1130_060147: State / Wallet / Ally Wallet f44–59 370/0/0, f161–406 361/750/0, f611 365/750/0, f743–970 325/1500/0, f1175–1400 327/1500/0. Box/click captures f406/611 and f970/1175 show both selected tanks and highlighted Cranes."
+proves = "The selected Tsunami right-clicks the friendly Crane from the water, reaches dry land and refunds another 750 to the tank owner. The module-off Tsunami also reaches its dry approach area after its click but survives without a refund. The replay uses a plain move to represent the control's approach. Exact click, crossing and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (370, 0) for r in rows)
+and any(161 <= r['Frame'] <= 406 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
+and any(406 < r['Frame'] < 743 and (r['State'], r['Wallet']) == (365, 750) for r in rows)
+and any(743 <= r['Frame'] <= 970 and (r['State'], r['Wallet']) == (325, 1500) for r in rows)
+and 1175 <= rows[-1]['Frame'] <= 1400
+and (rows[-1]['State'], rows[-1]['Wallet']) == (327, 1500)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_tsunami_crosses_the_steep_trench_bank_to_recycle"
 scene = {build = "engine_cranerecycleshore", check = "a", until = 15.5}
 bench = "E383 CampRecycleSeaA_mcp_1130_051822: State / Wallet / Ally Wallet f45–74 370/0/0, f83–90 371/0/0, f98–136 361/750/0, f143–150 365/750/0, f158–225 325/1500/0."

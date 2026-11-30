@@ -35,7 +35,7 @@ ENEMY = (0, 0.0, 'Enemy')
 
 def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
           crane_relation=FRIEND, tank_relation=NEUTRAL, click=False, cross_cost=2000,
-          cross_unit=None):
+          cross_unit=None, scripted_lane=None):
     t = Test()
     player, frame, alive, approach, wallet = m.player('p1'), 'Frame', 'Alive', 'Approach', 'Wallet'
     t.counters = [(key, key) for key in (frame, alive, approach, wallet)]
@@ -83,17 +83,18 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
         lanes.append(('reverse', 8))
     for tag, bit in lanes:
         tank, crane = m.role(f'tank {tag}').name, m.role(f'crane {tag}').name
-        orders.append(('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane))
+        if not click or tag == scripted_lane:
+            orders.append(('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane))
         area = f'Crane approach {tag}'
         t.areas[area] = square(*m.point(tag), 145)
-        ready = [('COUNTER', frame, 3, 225)] if click and allied else []
+        ready = [('COUNTER', frame, 3, 225)] if click and allied and tag != scripted_lane else []
         t.scripts.extend([
             Script(f'Test - live tank {tag}', [('NAMED_NOT_DESTROYED', tank)],
                    [('INCREMENT_COUNTER', bit * alive_scale, alive)], once=False),
             Script(f'Test - approach {tag}', ready + [('NAMED_INSIDE_AREA', tank, area)],
                    [('INCREMENT_COUNTER', bit, approach)]),
         ])
-    if not click:
+    if orders:
         t.scripts.append(Script('Test - enter', [('COUNTER', frame, 2, 45)], orders))
     if damaged:
         tank = m.role('tank on').name
@@ -178,17 +179,17 @@ def loaded_riptides(m, *, click=False):
     return t
 
 
-def matched_vehicles(m, vehicle, cost, *, click=False):
+def matched_vehicles(m, vehicle, cost, *, click=False, shore=False):
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
     crane = m.role('crane off')
     crane.side = m.find(crane.name).side = 's2'
     tags = ('on', 'apoc', 'off')
-    if click:
+    if click and not shore:
         x, y = parallel_lanes(m, zip(tags, (-320, 0, 320)))
     t = check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle, cross_cost=cost,
-              click=click)
-    if click:
+              click=click, scripted_lane='on' if shore else None)
+    if click and not shore:
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
         click_lanes(m, t, x, y, tags)
         t.expect += [('State', 0, 'ever==', 70), ('State', 0, 'ever==', 61), ('State', 125, '==', 25)]
@@ -212,9 +213,9 @@ def airborne_tengu(m):
     return t
 
 
-def tsunami_from_water(m):
-    """Compare named entry for two Tsunamis in the water and one on dry land."""
-    t = matched_vehicles(m, 'JapanAntiVehicleVehicleTech1', 1000)
+def tsunami_from_water(m, *, click=False):
+    """Hold the land order fixed and compare entry orders from two wet starts."""
+    t = matched_vehicles(m, 'JapanAntiVehicleVehicleTech1', 1000, click=click, shore=True)
     for tag, weight in (('apoc', 100), ('off', 200)):
         tank = m.role(f'tank {tag}').name
         placement = m.find(tank)
@@ -223,8 +224,15 @@ def tsunami_from_water(m):
         t.scripts.append(Script(f'Test - wet start {tag}',
                                 [('COUNTER', 'Frame', 0, 44), ('NAMED_INSIDE_AREA', tank, area)],
                                 [('INCREMENT_COUNTER', weight, 'Approach')]))
-    t.expect = [('State', 0, 'ever==', 370), ('State', 15, '==', 325),
-                ('Wallet', 15, '==', 1500), ('Ally Wallet', 15, '==', 0)]
+    if click:
+        x, y = m.point('apoc')
+        # The hull sits above the underwater terrain projection.
+        click_lanes(m, t, x - 200, y - 100, ('apoc', 'off'), box_radius=90)
+        t.expect += [('State', 0, 'ever==', 370), ('State', 0, 'ever==', 361),
+                     ('State', 0, 'ever==', 325)]
+    else:
+        t.expect = [('State', 0, 'ever==', 370), ('State', 15, '==', 325),
+                    ('Wallet', 15, '==', 1500), ('Ally Wallet', 15, '==', 0)]
     return t
 
 
@@ -345,7 +353,7 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def click_lanes(m, t, x, y, tags):
+def click_lanes(m, t, x, y, tags, *, box_radius=38):
     t.waypoints['Crane view'] = (x, y + 100)
     t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
     watch = dict(every=.5, sheet=False, lines=4)
@@ -353,8 +361,10 @@ def click_lanes(m, t, x, y, tags):
                ('bench_view', dict(x=x, y=y + 100, look=True))]
     for tag in tags:
         px, py = m.point(tag)
+        tank = m.find(m.role(f'tank {tag}').name)
         t.bench.extend([
-            ('bench_box', dict(x0=px - 38, y0=py + 162, x1=px + 38, y1=py + 238)),
+            ('bench_box', dict(x0=tank.x - box_radius, y0=tank.y - box_radius,
+                              x1=tank.x + box_radius, y1=tank.y + box_radius)),
             ('bench_click', dict(x=px, y=py, right=True)),
             ('bench_watch', dict(watch, seconds=6)),
         ])
@@ -417,4 +427,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'c': lambda m: check(m, allied=True, one_way=True),
           },
           'engine_cranerecycleshore': {'a': tsunami_from_water},
-          'engine_cranerecyclebay': {'a': tsunami_from_water}}
+          'engine_cranerecyclebay': {'a': tsunami_from_water,
+                                     'b': lambda m: tsunami_from_water(m, click=True)}}
