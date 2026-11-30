@@ -339,3 +339,16 @@ def test_natasha_calls_her_bombing_run_on_the_default_clock_too(shot_down):
         s.act('NAMED_KILL', [next(b.name for b in s.bodies.values() if b.template == 'Soviet_BombingRun')], None)
     s.advance(85)
     assert s.bodies['t'].alive == shot_down
+
+
+def test_the_players_bribe_takes_the_foes_round_the_spy_then_waits_its_reload():
+    # a1:yard: the player's press (order_power, the power at a spot) takes as the script's button does
+    # (engine_dominate_e a: within 65, not 90); the click then waits the 10 s ReloadTime (INFERRED)
+    import engine.testing.small as simsmall
+    s = simsmall.small_world([('spy', 'AlliedInfiltrationInfantry', 'Player_1', 1000.0, 1000.0),
+                              ('near', 'SovietAntiVehicleInfantry', 'Soviet_1', 1040.0, 1000.0),
+                              ('far', 'SovietAntiVehicleInfantry', 'Soviet_1', 1000.0, 1090.0)], model=False)
+    spy, bribe = s.bodies['spy'], 'SpecialPower_Bribe'
+    assert simability.order_power(s, simorder.Peers(s), spy, bribe, (spy.x, spy.y)) == (True, None)
+    assert [s.bodies[n].owner for n in ('near', 'far')] == ['Player_1', 'Soviet_1']
+    assert simability.order_power(s, simorder.Peers(s), spy, bribe, (spy.x, spy.y))[1] == 'reloading'

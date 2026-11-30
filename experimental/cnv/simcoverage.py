@@ -406,7 +406,9 @@ def refined(name, args):
 def power_modelled(power, inf):
     """A script's special power the simulator acts on: a superweapon's blast, the Iron Curtain / Nanoswarm, a unit's
     assemble-a-structure power."""
-    return power in sim.SUPERWEAPON_HITS or power in sim.CURTAIN or \
+    return power in sim.SUPERWEAPON_HITS or power in sim.CURTAIN or any(       # the spy's bribe (a1:yard)
+        templates.attr(head, 'SpecialPowerTemplate') == power for u in getattr(inf, 'human_templates', ())
+        for head, _ in simunits.module_blocks(u, 'DominateEnemySpecialPower', inf.own)) or \
         power == 'SpecialPower_JAIV_Transform' and any(
             templates.attr(head, 'SpecialPowerTemplate') == power for u in inf.human_templates     # a toggle's
             for head, _ in simunits.module_blocks(u, 'ToggleStatusSpecialAbilityUpdate', inf.own)) or \
@@ -648,7 +650,6 @@ KNOWN = {
     ('j7', '脚本动作', 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_CNV_Jammer_jam'): J7,
     # ---- the first census (2026-11-08): everything else it found, not looked at yet, to be assigned
     ('武器', 'AlliedSupportAircraft'): first('a7', 'AlliedSupportAircraft', '读空 AlliedSupportAircraftCryobeam: 伤害读成 0（ActivateLaserNugget'),
-    ('武器', 'CNV_Liberty'): first('a7', 'CNV_Liberty', '读空 CNV_LibertyDrones: 武器模板找不到'),
     ('武器', 'JapanCommandoTech1'): first('j3', 'JapanCommandoTech1', '读空 JapanCommandoTech1PsyonicCrush: 伤害读成 0（ActivateLiftObject'),
     ('武器', 'JapanLightTransportVehicle'): first('a4', 'JapanLightTransportVehicle', '读空 JapanLightTransportVehicleDisguiser: 伤害读成 0（SpecialPowerN'),
     ('武器', 'SovietAntiVehicleVehicleTech3'): first('a3', 'SovietAntiVehicleVehicleTech3', '少读了 SovietAntiVehicleVehicleTech3Harpoon: 伤害读成 0（GrapplingHo'),
@@ -691,7 +692,6 @@ KNOWN = {
     # ---- A1 rewritten 11-28 (spy bribe, conscripts' Molotovs, engineer capture, garrisons): checked on the bench (a1:yard)
     ('a1', '命令', '占领'): first('a1', '占领', '玩家下不了占领命令：工程师占领只有脚本动作和剧本动词"占领"（瞬间易主）'),
     ('a1', '命令', '驻扎进建筑'): first('a1', '驻扎进建筑', '玩家下不了驻扎进建筑命令：脚本能驻扎，玩家下不了'),
-    ('a1', '命令', '技能 SpecialPower_Bribe'): first('a1', '技能 SpecialPower_Bribe', 'AlliedInfiltrationInfantry 的原版特殊能力：模拟器只记日志、没有效果（台上 a1:yard 读过）'),
     ('a1', '命令', '技能 SpecialPower_InfantryDisguise'): first('a1', '技能 SpecialPower_InfantryDisguise', 'AlliedInfiltrationInfantry 的原版特殊能力：模拟器只记日志、没有效果'),
     ('a1', '武器', 'AlliedInfiltrationInfantry'): first('a1', 'AlliedInfiltrationInfantry', '少读了 AlliedInfiltrationInfantryDisguiser: 伤害读成 0（SpecialPowerNugget）'),
     ('a1', '脚本动作', 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleMolotovCocktailSpecialPower'):

@@ -6,6 +6,7 @@ import engine.data.units as simunits
 import engine.objects.locomotion as simlocomotion
 import engine.objects.modifier as simmodifier
 import engine.objects.toggle as simtoggle
+from engine.kernel import interfaces
 from engine.objects.power import AI_POWERS, UNPACK_POWER, start_reload
 
 PEERS = frozenset({'act', 'garrison', 'powers_off', 'production', 'short_of_power', 'toggles_of'})
@@ -55,6 +56,8 @@ def order_power(world, peers, b, power, pos):
     world.waypoints[spot] = (x, y)
     peers.act('NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT', [b.name, power, spot], None, unit=b)    # b itself casts: by
     # its name, a script reference of that name cast in its place (11-19 same-name sweep S4)
+    if any(m.power() == power for m in b.find(interfaces.Dominate)):    # the bribe: the click waits its ReloadTime
+        _reload(world, b, power)            # (a script's press heeds none: engine_dominate_e d; INFERRED for the click)
     return True, None
 
 
@@ -72,8 +75,13 @@ def order_transform(world, peers, b, power):
         return False, why
     if not simtoggle.press(world, b, 'Command_JAIV_Transform', peers.short_of_power):
         return False, 'not a toggle of his'
-    start_reload(world, b, power, world.frame_now() + simunits.power_rules(b.template, power, world.own)['reload'])
+    _reload(world, b, power)
     return True, None
+
+
+def _reload(world, b, power):
+    """The player's press starts its power's ReloadTime (power_refusal's gate)."""
+    start_reload(world, b, power, world.frame_now() + simunits.power_rules(b.template, power, world.own)['reload'])
 
 
 def ai_player_power(world, units, command, pos, death_blasts):

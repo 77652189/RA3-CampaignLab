@@ -173,10 +173,11 @@ def named_buttons(sim, name, a, script, unit=None):
                 b.damage(b.hp - back[2])
             else:
                 b.mend(back[2] - b.hp)
-    elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY' and body(a[0]) and body(a[0]).alive and any(
-            m.power() == cpower for m in body(a[0]).find(interfaces.Dominate)):
-        # engine_dominate_e (E216): the spy's bribe takes the enemies around it the press's frame
-        b = body(a[0])
+    elif name in ('NAMED_USE_COMMANDBUTTON_ABILITY', 'NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT') and body(a[0]) and \
+            body(a[0]).alive and any(m.power() == (cpower or a[1]) for m in body(a[0]).find(interfaces.Dominate)):
+        # engine_dominate_e (E216): the spy's bribe takes the enemies around it the press's frame; the player's
+        # press (order_power) comes as the power at a spot, taken around the spy all the same (a1:yard)
+        b, cpower = body(a[0]), cpower or a[1]
         _seen(sim, b.owner, cpower, b.serial)
         hand_over(sim, [t for m in b.find(interfaces.Dominate) if m.power() == cpower
                         for t in m.taken(list(things), lambda x, y, w: stands(sim, x, y, w))], b.owner, '被收买')

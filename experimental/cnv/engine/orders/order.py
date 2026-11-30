@@ -79,9 +79,8 @@ def order_move(world, peers, b, where, attacking, given=(), skip=(), face=None, 
     if b:
         simability.stop_flee(b)             # INFERRED: any move order takes the run over, as STOP does
         m = b.aiupdate                      # ... and a waypoint path (order_follow sets it again after its legs)
-        m.follow = m.ground_fire = None     # ... and a fire at the ground
-        if m.mode == 'collect_crate':
-            m.goal = None
+        m.follow = m.ground_fire = None     # ... and a fire at the ground, and its target (a1:yard: the spy, sent
+        m.goal = None                       # on once disguised, walks the alley; it kept the donor and went back)
         m.mode, m.ordered = 'attack' if attacking else 'move', False
         p = world.point(where) if isinstance(where, str) else where
         if p is not None and b.alive and b.speed > 0 and not exact:

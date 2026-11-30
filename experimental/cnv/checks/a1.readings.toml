@@ -59,3 +59,10 @@ scene = {build = "a1old", check = "fall", until = 240}
 bench = "a1old:fall, 2026-11-29 (44cba1ba + 本检查，work/bench_results/a1old__fall.json)，看计数秒：一个维和 s19 进 P1、一个 s21 进 P5 (在 1111)；海岸坦克 s43 起打 P5，P5血 100->33 到 s67，s67 楼里那人没了、P5 归平民 (在 1100) 后坦克活着 (敌 1xx) 却不再打，P5血 33 到 s310；P1 楼里那人 s55 被燃烧瓶烧死、P1 归平民，P1血 98，之后 250 秒里 250 内一直有 1-7 个动员兵，P1血 98 不动。两栋都没塌。模拟器改前：坦克和燃烧瓶兵照打归了平民的楼，P5 交还后约 76 秒塌、P1 约 247 秒塌；改后 P5 停 33、P1 停 98 (楼里人没的时刻：P5 交还后约 69 秒、P1 约 81 秒，台上 67 / 55)"
 proves = "不是强制攻击的攻击命令 (脚本 NAMED_ATTACK_NAMED、AI 队伍的攻击)，目标楼空了归平民 (不再是敌人) 就不打了 (engine.orders.target.picks 认 hostile；强制攻击照打，aiupdate.forced)。MJ_Structure_02 本身 1000 血、0 血就塌 (DestroyDie + MJ_Structure_02_Collapse)，所以只有玩家的楼会被打塌：塌之前楼里没人就停手。停手后坦克做什么 INFERRED (留在原地)。"
 expect = ["any(row['在'] == 1111 for row in rows)", "any(row['在'] == 1100 and row['P5血'] < 50 for row in rows)", "all(row['在'] // 100 == 11 and row['P5血'] >= 25 for row in rows)", "rows[-1]['P1血'] >= 90"]
+
+[[reading]]
+id = "bribe_at_the_mouth_takes_eight_of_the_muster"
+scene = {build = "a1", check = "yard", until = 120}
+bench = "CampA1Yard, 2026-11-29 (88e9b7c3, work/bench_results/a1__yard.json), 看计数秒: 间谍 s1 从基地出发、s27 到广场东北角 (步行 2)，拿到伪装走后巷，s38 在院口内沿按一次贿赂，收编 0 -> 8 (进度 210 -> 310)。模拟器 (A464 起): 交还后约 28 秒到角、约 40 秒贿赂，收编 8"
+proves = """DominateEnemySpecialPower (DominateRadius 65) 在院口内沿一按收编集结队 9 人里的 8 人 (东北角那人在 65 外)；拿到伪装后的移动命令带间谍离开伪装对象走后巷 (移动命令取消攻击目标：engine.orders.order.order_move 清 goal；改前间谍每 4 秒被拉回伪装对象身边，进度停在 110)。之后清院、燃烧瓶烧楼、工兵占兵营 (进度 1312) 模拟器没走到 (停在 310)，不在本条"""
+expect = ["any(row['收编'] == 8 for row in rows)", "all(row['收编'] <= 8 for row in rows)", "any(row['进度'] == 310 for row in rows)"]
