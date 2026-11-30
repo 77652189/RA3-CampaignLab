@@ -1,16 +1,21 @@
+from dataclasses import replace
 import json
+from pathlib import Path
 from runpy import run_path
 from struct import unpack_from
 from types import SimpleNamespace
+from xml.etree import ElementTree as ET
 
 import numpy as np
+import pytest
 
 from experimental.mapgen import build as builder, paint
 from experimental.mapgen.build import MapBuild
-from experimental.mapgen.buildings import Layout
-from experimental.mapgen.campaign_writer import MapFile, mapterrain
+from experimental.mapgen.buildings import Building, Foundation, Layout
+from experimental.mapgen.campaign_writer import MapFile, labpaths, mapterrain
 from experimental.mapgen.design import Design
 from experimental.mapgen.export import CampaignMap, _interface, module_bytes
+from experimental.mapgen.roads import Placement
 from experimental.mapgen.terrain import DesignFrame, TerrainPlan, expand
 from test_mapgen_terrain import _container
 
@@ -72,6 +77,45 @@ def test_exported_mission_interface(tmp_path):
     assert contract(mission) == []
     mission.scripts.append(Script('Test - missing mark', [], [('MOVE_NAMED_UNIT_TO', 'Scout', 'missing')]))
     assert contract(mission) == ["Test - missing mark: MOVE_NAMED_UNIT_TO waypoint 'missing' not published"]
+
+
+def test_export_registers_one_no_garrison_copy_for_layout_houses(monkeypatch):
+    from model import Unit
+    from units import unsellable
+
+    sketch = Design({'version': 2, 'blocks': {'town': {'at': [150, 150], 'height': 3, 'use': 'park'}},
+                     'borders': {'frame': {'line': [[0, 0], [300, 0], [300, 300], [0, 300], [0, 0]]}}})
+    frame = DesignFrame(np.empty((40, 40), dtype=bool), (0, 0, 30, 30))
+    house = Building('T_House', 120, 150, 0., '', False, (), (), Foundation(0, 0, 0), False, 'all')
+    layout = Layout((('town', (house, replace(house, x=180))),))
+    scenery = Placement('T_House', 180, 150, 0.)
+    fixed = Placement('T_House', 120, 150, 0., name='fixed')
+    built = MapBuild(TerrainPlan(), SimpleNamespace(pieces=()), None, layout, sketch, frame, (scenery,),
+                     fixed=(fixed,), ungarrisoned=frozenset({'T_House'}))
+    monkeypatch.setattr(unsellable, 'no_garrison', lambda template: Unit(f'CNV_NoGarrison_{template}', ''))
+
+    native = CampaignMap('Generated.py', **_interface(built, 0))
+    assert [(o.template, o.name) for o in native.OBJECTS] == [
+        ('CNV_NoGarrison_T_House', ''), ('CNV_NoGarrison_T_House', ''), ('T_House', ''), ('T_House', 'fixed')]
+    assert [u.id for u in native.mission('Generated').units] == ['CNV_NoGarrison_T_House']
+
+
+def test_no_garrison_uses_retail_building_xml():
+    from units.unsellable import no_garrison
+
+    if not Path(labpaths.SDK3).is_dir():
+        pytest.skip('Retail SDK missing')
+    unit = no_garrison('SA_Store03')
+    assert unit.id == 'CNV_NoGarrison_SA_Store03'
+    assert 'xmlns:xai="uri:ea.com:eala:asset:instance"' in unit.xml.partition('<AssetDeclaration')[2].split('>')[0]
+    obj = ET.fromstring(unit.xml).find('{*}GameObject')
+    assert obj.get('id') == unit.id
+    behaviors = obj.find('{*}Behaviors')
+    removes = behaviors.findall('{*}ContestableGarrisonContain')
+    assert removes == [behaviors[0]]
+    assert removes[0].attrib == {'id': 'ModuleTag_Garrison', '{uri:ea.com:eala:asset:instance}joinAction': 'Remove'}
+    with pytest.raises(ValueError, match='TH_ShinzoHouse: declares ModuleTag_Garrison locally'):
+        no_garrison('TH_ShinzoHouse')
 
 
 def test_full_export_replaces_template_texture_table():

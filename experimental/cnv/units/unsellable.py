@@ -4,26 +4,41 @@ the retail file under `CNV_NoSell_<template>`. Bench: checks/blackcanyon.py `sel
 not stop SELL_OBJECT; the kind does). copy(template, kind, tag) adds another kind the same way (Husk's bench:
 `CNV_Husk_OilDerrick`, KindOf +HUSK).
 
-Published: copy (a Unit).
+Published: copy, no_garrison (each a Unit).
 """
-import os
+from pathlib import Path
 
 import labpaths
 from parts import Unit
 from units.icewall import sub1
 
-SAGE = os.path.join(labpaths.SDK3, 'SageXML')
+SAGE = Path(labpaths.SDK3) / 'SageXML'
 
 
 def copy(template, kind='NOT_SELLABLE', tag='NoSell'):
-    for faction in sorted(os.listdir(SAGE)):
-        p = os.path.join(SAGE, faction, 'Structures', template + '.xml')
-        if os.path.exists(p):
+    for folder in ('*/Structures', 'Civilian/*/Buildings'):
+        paths = sorted(SAGE.glob(f'{folder}/{template}.xml'))
+        if paths:
             break
     else:
-        raise ValueError(f'{template}: no retail structure file (SageXML/*/Structures)')
+        raise ValueError(f'{template}: no retail structure or civilian building file under SageXML')
     id_ = f'CNV_{tag}_{template}'
-    x = open(p, encoding='utf-8-sig').read()
+    x = paths[0].read_text(encoding='utf-8-sig')
     x = sub1(x, f'id="{template}"', f'id="{id_}"')
-    x = sub1(x, 'KindOf="', f'KindOf="+{kind} ')
+    if kind is not None:
+        x = sub1(x, 'KindOf="', f'KindOf="+{kind} ')
     return Unit(id_, x)
+
+
+def no_garrison(template) -> Unit:
+    unit = copy(template, kind=None, tag='NoGarrison')
+    x = unit.xml
+    if 'id="ModuleTag_Garrison"' in x:
+        raise ValueError(f'{template}: declares ModuleTag_Garrison locally')
+    if 'href="../' in x:
+        raise ValueError(f'{template}: relative href cannot be copied')
+    if 'xmlns:xai=' not in x.partition('<AssetDeclaration')[2].partition('>')[0]:
+        x = sub1(x, '<AssetDeclaration', '<AssetDeclaration xmlns:xai="uri:ea.com:eala:asset:instance"')
+    unit.xml = sub1(x, '<Behaviors>', '<Behaviors>\n\t\t\t'
+                    '<ContestableGarrisonContain id="ModuleTag_Garrison" xai:joinAction="Remove"/>')
+    return unit

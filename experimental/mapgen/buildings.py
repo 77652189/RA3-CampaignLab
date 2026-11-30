@@ -195,6 +195,7 @@ class BuildingPlanner:
         self.sage, self.border, self.obstacles = sage, border, obstacles
         self.flat = flat
         self.unlisted = {}  # block -> why no kit building was a candidate
+        self.ungarrisoned = set()
         self._sdk = {}
         self._garrisons = {}
         self.rings = {name: tuple((float(x), float(y)) for x, y in ring)
@@ -260,10 +261,8 @@ class BuildingPlanner:
             if g and g['footprint']:
                 placement = geometry_shapes(g['footprint'])
                 front = self.fronts.get(name.casefold())
-                template = _Template(name, entry['source'], long_side_front(placement) if front is None else front,
-                                     placement, geometry_shapes(g['shapes']))
-                if self.design.commitments.get('garrisons') != 'fixed' or not self._garrisonable(block, template):
-                    choices.append(template)
+                choices.append(_Template(name, entry['source'], long_side_front(placement) if front is None else front,
+                                         placement, geometry_shapes(g['shapes'])))
         random.Random(self.design.block_seed(block)).shuffle(choices)
         return choices
 
@@ -351,6 +350,9 @@ class BuildingPlanner:
         if miss[0] > EPS:
             return None, miss
         garrisonable = self._garrisonable(block, template)
+        if garrisonable and self.design.commitments.get('garrisons') == 'fixed':
+            self.ungarrisoned.add(template.name)
+            garrisonable = False
         blocking = self.library['blocking'].get(template.name.casefold(), {}).get('cls', 'unknown')
         return Building(template.name, x, y, angle, street, mask is None, placement,
                         collision, foundation, garrisonable, blocking), None
@@ -360,17 +362,20 @@ class BuildingPlanner:
         request = spec.get('protagonist')
         if request is None:
             return None
+        key = request.strip().casefold()
+        garrison = key in {'garrison', 'garrisonable', '驻军楼'}
+        if garrison and self.design.commitments.get('garrisons') == 'fixed':
+            raise DesignError(block, 'buildings', f'{request!r}: garrisons are fixed')
         frontage = self.frontages[block]
         if spec.get('kind') == 'water':
             raise DesignError(block, 'buildings', f'{request!r}: choose a dry block')
         ring = self.rings[block]
         rings = (ring, *(self.rings[k] for k, v in self.design.blocks.items() if v.get('parent') == block))
         palette = self._palette(block)
-        key = request.strip().casefold()
         candidates = [t for t in palette if t.name.casefold() == key]
         if key in {'building', '楼'}:
             candidates = palette
-        elif key in {'garrison', 'garrisonable', '驻军楼'}:
+        elif garrison:
             candidates = [t for t in palette if self._garrisonable(block, t)]
         if not candidates:
             raise DesignError(block, 'buildings', f'{request!r}: no kit candidate with a footprint')
@@ -411,8 +416,7 @@ class BuildingPlanner:
         if not candidates:
             # Left open as a yard; the build counts it (never a random pick from the whole kit).
             kit = {e['template'].casefold() for e in self.library['kits'][self.kits[block]]['buildings']}
-            self.unlisted[block] = ('no listed building' if not names.keys() & kit else 'listed buildings garrison'
-                                    if self.design.commitments.get('garrisons') == 'fixed' else 'no listed footprint')
+            self.unlisted[block] = 'no listed footprint' if names.keys() & kit else 'no listed building'
             return ()
         rng = random.Random(self.design.block_seed(block))
         candidates.sort(key=lambda t: rng.random() ** (1 / names.get(t.name.casefold(), 1)), reverse=True)

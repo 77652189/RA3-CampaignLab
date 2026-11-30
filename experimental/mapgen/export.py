@@ -1,6 +1,6 @@
 """Write a design's native maps and its generated CNV map module."""
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from pprint import pformat
 import struct
@@ -9,6 +9,7 @@ import struct
 GROUND_CHUNKS = ('HeightMapData', 'BlendTileData', 'GlobalWaterSettings',
                  'StandingWaterAreas', 'RiverAreas', 'StandingWaveAreas')
 WATER_SCENERY = 'CNV_GoldenGate'
+NO_GARRISON = 'CNV_NoGarrison_'
 
 
 class CampaignMap:
@@ -57,6 +58,11 @@ class CampaignMap:
 
         m = Mission(name=name, map=self)
         self.place_water_scenery(m)
+        copies = {o.template for o in self.OBJECTS if o.template.startswith(NO_GARRISON)}
+        if copies:
+            from units.unsellable import no_garrison
+
+            m.units.extend(no_garrison(t.removeprefix(NO_GARRISON)) for t in sorted(copies))
         for point in self.SITES:
             m.waypoint(point, point, point)
         m.areas.update({name: list(poly) for name, poly in self.REGIONS.items()})
@@ -175,6 +181,14 @@ def _interface(built, padding):
         if key in named:
             raise DesignError(name, 'garrison', f'{block} already exported as {named[key]}')
         named[key] = name
+    if built.ungarrisoned:
+        copies = {(b.template, b.x, b.y): NO_GARRISON + b.template
+                  for group in houses.values() for b in group if b.template in built.ungarrisoned}
+        # Rename on the export's layout so coincident fixed objects or scenery keep their original template.
+        blocks = tuple((block, tuple(replace(b, template=template)
+                                     if (template := copies.get((b.template, b.x, b.y))) else b for b in group))
+                       for block, group in built.layout.blocks)
+        built = replace(built, layout=replace(built.layout, blocks=blocks))
     deposits = {id(placement) for _, _, placement in built.ore.values()}
     objects, derricks = [], []
     for p in built.placements():

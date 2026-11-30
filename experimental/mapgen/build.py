@@ -36,6 +36,7 @@ class MapBuild:
     generated: dict = field(default_factory=dict)
     fixed: tuple = ()
     pad_areas: dict = field(default_factory=dict)  # site -> (paved area, footprint area)
+    ungarrisoned: frozenset = frozenset()
 
     @property
     def border_index(self):
@@ -242,6 +243,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             raise design.DesignError('$', 'terrain_profile', 'profile supplies the complete terrain geometry')
         ground = terrain.apply_profile(ground, sketch.terrain_profile, *CONTAINER)
     layout, roadbed = buildings.Layout(()), None
+    ungarrisoned = frozenset()
     frame, scenery, footprints, slots = None, (), (), {}
     ore = {}
     fixed = ()
@@ -357,6 +359,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                                     x, y, flat=profile_flat)
             plan = replace(plan, blocks=tuple(updated))
             layout = buildings.Layout(tuple((name, groups.get(name, ())) for name in sorted(sketch.blocks)))
+            ungarrisoned = frozenset(planner.ungarrisoned)
     if level == 'full':
         ground = paint.paint(plan, catalogue, ground, roadbed, sketch.corridors if sketch is not None else None,
                              border=border, pads=pads)
@@ -383,7 +386,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             footprints, slots = dressed.footprints, dressed.slots
             scenery = (*dressed.pieces, *(mark for marks in parking.values() for mark in marks))
     built = MapBuild(plan, ground, roadbed, layout, sketch, frame, scenery, atmosphere, footprints, slots,
-                    level, road_kit is not None, ore, generated, fixed, pad_areas)
+                    level, road_kit is not None, ore, generated, fixed, pad_areas, ungarrisoned)
     if dump_children is not None:
         Path(dump_children).write_text(json.dumps(generated, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
     return built

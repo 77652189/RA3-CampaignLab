@@ -91,10 +91,13 @@ def test_no_fit_reports_block_and_tightest_miss(planner):
         planner(depth=125).protagonist('south')
 
 
-def test_fixed_garrisons_allow_scanned_houses_only_as_fixed_placements(planner):
+def test_fixed_garrisons_allow_named_protagonists_without_garrison(planner):
+    with pytest.raises(DesignError, match=r'south.*buildings.*garrisons are fixed'):
+        planner(south='garrison', fixed_garrisons=True).protagonist('south')
     locked = planner(fixed_garrisons=True)
-    with pytest.raises(DesignError, match=r'south.*T_House.*no kit candidate'):
-        locked.protagonist('south')
+    house = locked.protagonist('south')
+    assert house.template == 'T_House' and not house.garrisonable
+    assert locked.ungarrisoned == {'T_House'}
     assert locked.protagonist('north').template == 'T_Shop'
     locked.flat = np.zeros_like(locked.ground.blocked)
     with pytest.raises(DesignError, match='surveyed foundation relief'):
@@ -131,13 +134,15 @@ def test_lot_buildings_list_the_kit_and_an_empty_list_leaves_a_counted_yard(plan
     style['lot_buildings'] = {'house': {'T_HouseAlt': 1}}
     houses = planner.contents('row', ground.owners == index, fronts)
     assert houses and {h.template for h in houses} == {'T_HouseAlt'}
+    assert all(h.garrisonable for h in houses) and not planner.ungarrisoned
     # An unmeasured template still lands, its long side (+y: the house is wider in x) to the street (INFERRED).
     del planner.fronts['t_housealt']
     assert [t.front for t in planner._palette('row') if t.name == 'T_HouseAlt'] == [math.pi / 2]
     assert {h.template for h in planner.contents('row', ground.owners == index, fronts)} == {'T_HouseAlt'}
     planner.design.commitments['garrisons'] = 'fixed'
-    assert planner.contents('row', ground.owners == index, fronts) == ()
-    assert planner.unlisted == {'row': 'listed buildings garrison'}
+    houses = planner.contents('row', ground.owners == index, fronts)
+    assert houses and {(h.template, h.garrisonable) for h in houses} == {('T_HouseAlt', False)}
+    assert planner.ungarrisoned == {'T_HouseAlt'} and not planner.unlisted
     style['lot_buildings'] = {'house': {'Other_Kit_House': 1}}
     assert planner.contents('row', ground.owners == index, fronts) == ()
     assert planner.unlisted == {'row': 'no listed building'}
