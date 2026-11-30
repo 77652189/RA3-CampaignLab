@@ -394,9 +394,11 @@ class Garrisons:
         return _at(g, self.seat.get(u.serial, (0.0, 0.0)))
 
     def _set_down(self, u, x, y):
-        """u put at (x, y) with no way left (its Locomotor's) and no goal (its AIUpdate's: dropped alone)."""
+        """u put at (x, y) with no way left nor where it was sent (its Locomotor's: a man walked in on a plain move
+        and seated off the centre is not held_up, he fires; A466 bench a1:hold: the six in P1 clear each wave in 2-3 s)
+        and no goal (its AIUpdate's: dropped alone)."""
         u.x, u.y = x, y
-        locomotor.write(None, u, path=[])
+        locomotor.write(None, u, path=[], dest=None)
         if u.goal is not None:
             u.aiupdate.command('goal')
 

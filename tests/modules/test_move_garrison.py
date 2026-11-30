@@ -1,6 +1,9 @@
 """An approach stays pending until movement reaches entry range."""
+import math
+
 import engine.testing.small as simsmall
 from engine.modules import locomotor  # noqa: E402
+from engine.orders import order as simorder  # noqa: E402
 
 
 def test_garrison_approach_enters_with_a_route_still_pending_at_the_building_edge():
@@ -31,6 +34,20 @@ def test_garrison_approach_enters_with_a_route_still_pending_at_the_building_edg
     s.garrison.due()
     assert b.serial not in s.garrison.going and s.garrison.held(house) == [b]
     assert 'ENCLOSED' in b.script_status and b.path == [] and b.goal is None
+
+
+def test_a_man_walked_in_and_seated_off_the_centre_is_not_held_up():
+    """A466 (bench a1:hold): the six peacekeepers walked into P1 (OD_Warehouse01, seats off its centre) clear each
+    conscript wave in 2-3 s; still on their plain move to the centre (held_up) they never fired."""
+    s = simsmall.small_world(model=False)
+    house = s.add('house', 'OD_Warehouse01', 'PlyrCivilian', 1400, 2500)
+    b = s.add('walker', 'AlliedAntiInfantryInfantry', 'Player_1', 1240, 2500)
+    locomotor.write(s.world, b, speed=400)
+    assert s.garrison.send(b, house) and b.mode == 'move'
+    s.move()
+    s.garrison.due()
+    assert s.garrison.held(house) == [b] and math.dist((b.x, b.y), (house.x, house.y)) > simorder.ARRIVE
+    assert not simorder.held_up(b)
 
 
 def test_a_man_turned_away_from_a_full_house_stops_at_its_side():
