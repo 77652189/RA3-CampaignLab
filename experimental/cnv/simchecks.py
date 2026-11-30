@@ -51,6 +51,9 @@ CHECKS = {
     # 抢电站 with the plants switched to the player one by one: waves, the tank and the bear sent, the lines on capture
     ('a1', 'grab'): dict(script='不打', ending=None, counters=True, until=180.0,
                          says=[('通电了', '占', 1), ('线圈都灭了', '占', 3), ('伦巴底街', '占', 14)]),
+    # 码头两路: the west barracks attacked 10 s after the hand-back (0:45) starts both dock lines before any plant;
+    # each barracks killed stops its own line; the bonus is done with both down
+    ('a1', 'docks'): dict(script='不打; 55 打 sov_dock_w', ending=None, counters=True, until=310.0),
     # A5: the gates hold the fleet till the guards are dead, then it sails and two at the sea win
     ('a5', 'hold'): dict(script='', ending=None, counters=True),
     ('a5', 'win'): dict(script='', ending='赢', counters=True),

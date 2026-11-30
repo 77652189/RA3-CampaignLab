@@ -292,6 +292,42 @@ def grab(m):
     return t
 
 
+def docks(m):
+    """码头两路's wiring in the simulator (simchecks, fight off; the attack on the west barracks is the run script's
+    '打', 10 s after the hand-back): P1 switched to the player at +40 (the segment begins), the east barracks killed at
+    +100, the west at +170. 东波 / 西波 = dock waves sent; 码头 = 1 east down + 10 west down + 100 the bonus done +
+    1000 done with the west still up; 查 = 100 an east wave was out before P1 was ours (the attack started them) + 1 an
+    east wave after its barracks fell + 10 a west one."""
+    p1, unit = m.player('p1'), (lambda part: m.role(part).name)  # noqa: E731
+    east, west, plant = unit('sov_dock_e'), unit('sov_dock_w'), unit('st_p1')
+    done = next(f'CNV_A1_{g.name.split()[0]}_Done' for g in m.objectives if g.title_text == '摧毁码头兵营')
+    t = Test(counters=[('DockEast', '东波'), ('DockWest', '西波'), ('DockDown', '码头'), ('DockAfter', '查')])
+    at = lambda what: ('TIMER_EXPIRED', what)  # noqa: E731
+    sent = {'East': 'CNV_A1_Wave_2_Sent', 'West': 'CNV_A1_Wave_3_Sent'}
+    t.scripts = [
+        Script('Test - docks go', [('FLAG', HAND_BACK, 1)], [
+            *[('SET_MILLISECOND_TIMER', f'Docks {k}', s) for k, s in (('P1', 40.0), ('East', 100.0), ('West', 170.0))]]),
+        Script('Test - docks P1', [at('Docks P1')], [('NAMED_TRANSFER_OWNERSHIP_PLAYER', plant, p1),
+                                                     ('SET_COUNTER_TO_COUNTER', 'DockEarly', sent['East'])]),
+        *[Script(f'Test - docks kill {k}', [at(f'Docks {k}')], [('SET_COUNTER_TO_COUNTER', f'Dock{k}At', sent[k]),
+                                                                 ('NAMED_KILL', n)]) for k, n in (('East', east), ('West', west))],
+        Script('Test - docks read', [], [('SET_COUNTER', 'DockDown', 0),
+                                         ('SET_COUNTER_TO_COUNTER', 'DockEast', sent['East']),
+                                         ('SET_COUNTER_TO_COUNTER', 'DockWest', sent['West'])], once=False),
+        *[Script(f'Test - docks down {k}', cond, [('INCREMENT_COUNTER', step, 'DockDown')], once=False)
+          for k, (cond, step) in enumerate(((([('NAMED_DESTROYED', east)]), 1), ([('NAMED_DESTROYED', west)], 10),
+                                            ([('FLAG', done, 1)], 100),
+                                            ([('FLAG', done, 1), ('NAMED_NOT_DESTROYED', west)], 1000)))],
+        # a wave sent after its barracks fell: the count at the kill is i - 1, the count now i
+        *[Script(f'Test - docks after {k} {i}', [('NAMED_DESTROYED', n), ('COUNTER', f'Dock{k}At', 2, i - 1),
+                                                 ('COUNTER', sent[k], 3, i)], [('INCREMENT_COUNTER', step, 'DockAfter')])
+          for k, n, step in (('East', east, 1), ('West', west, 10)) for i in range(1, 14)],
+        Script('Test - docks early', [('COUNTER', 'DockEarly', 3, 1)], [('INCREMENT_COUNTER', 100, 'DockAfter')]),
+    ]
+    t.expect = [('码头', 0, 'ever==', 111), ('码头', 0, '<', 1000), ('查', 0, 'ever==', 100), ('查', 0, '<=', 100)]
+    return t
+
+
 def split(m):
     """Pressure on a split hold: three peacekeepers into P1, three into P5, javelins and the dog to P1's door at the
     hand-back, then nobody moves. 占 = 100000 the dog + 10000 a javelin alive + 1000 P5 ours + 100 P1 ours + 10 a P5
@@ -542,5 +578,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}
