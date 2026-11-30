@@ -152,4 +152,7 @@ def test_losing_both_starting_buildings_before_retake_loses():
     assert s.ending is None
     s.act('NAMED_KILL', [m.role('home_power').name], 'test')
     s.advance(75)
+    assert s.ending is None
+    s.act('NAMED_KILL', [m.role('home_power_2').name], 'test')
+    s.advance(75)
     assert s.ending and s.ending[0] == '输'

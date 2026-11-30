@@ -255,6 +255,53 @@ def hold(m):
     return t
 
 
+def split(m):
+    """Pressure on a split hold: three peacekeepers into P1, three into P5, javelins and the dog to P1's door at the
+    hand-back, then nobody moves. 占 = 100000 the dog + 10000 a javelin alive + 1000 P5 ours + 100 P1 ours + 10 a P5
+    peacekeeper alive + 1 a P1 one; 敌 = conscripts in reach of P1 + 100 one in reach of P5 + 1000 the coast tank alive
+    + 10000 it at home (150) + 100000 it near P5 (450)."""
+    held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
+    m.scripts = [s for s in m.scripts if not any(a[:2] == ('DISPLAY_COUNTER', held) for a in s.do)]
+    p1, s1 = m.player('p1'), m.player('s1')
+    unit = lambda part: m.role(part).name  # noqa: E731
+    one, five, door = unit('st_p1'), unit('st_p5'), 'A1 Test P1'
+    peace, jav = [unit(f'peace {i}') for i in range(1, 7)], [unit(f'jav {i}') for i in range(1, 4)]
+    t = Test(counters=[('SplitUp', '占'), ('SplitHp1', 'P1血'), ('SplitHp5', 'P5血'), ('SplitFoes', '敌')])
+    t.waypoints[door] = m.site('st_p1')
+    for k in (1, 5):
+        t.areas[f'A1 Test P{k} Reach'] = square(*m.site(f'st_p{k}'), 250)
+    dock_x, dock_y = m.site('sov_dock_e')
+    t.areas['A1 Test Tank Home'] = square(dock_x + 187, dock_y - 250, 150)
+    t.areas['A1 Test Tank P5'] = square(*m.site('st_p5'), 450)
+    up = [(('NAMED_NOT_DESTROYED', man), 1 if i < 3 else 10) for i, man in enumerate(peace)] + \
+         [(('NAMED_NOT_DESTROYED', man), 10000) for man in jav] + [(('NAMED_NOT_DESTROYED', unit('dog')), 100000),
+                                                                   (('NAMED_OWNED_BY_PLAYER', p1, one), 100),
+                                                                   (('NAMED_OWNED_BY_PLAYER', p1, five), 1000)]
+    foes = [(('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 3, n, CONSCRIPT, f'A1 Test P{k} Reach'), step)
+            for k, step, top in ((1, 1, 20), (5, 100, 9)) for n in range(1, top + 1)]
+    t.scripts = [
+        Script('Test - split go', [('FLAG', HAND_BACK, 1)], [
+            *[('NAMED_GARRISON_SPECIFIC_BUILDING', man, one if i < 3 else five) for i, man in enumerate(peace)],
+            *[('MOVE_NAMED_UNIT_TO', man, door) for man in jav + [unit('dog')]],
+            ('MOVE_NAMED_UNIT_TO', unit('spy'), m.mark('spy_start')), ('MOVE_CAMERA_TO', door, 0.5, 0., 1., 1.)]),
+        Script('Test - split read', [], [
+            ('SET_COUNTER', 'SplitUp', 0), ('SET_COUNTER', 'SplitFoes', 0),
+            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', one, 'SplitHp1'),
+            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', five, 'SplitHp5')], once=False),
+        *[Script(f'Test - split {k}', [cond], [('INCREMENT_COUNTER', step, counter)], once=False)
+          for k, (cond, step, counter) in enumerate([(c, s, 'SplitUp') for c, s in up] +
+                                                    [(c, s, 'SplitFoes') for c, s in foes] +
+                                                    [(('NAMED_NOT_DESTROYED', unit('coast_tank')), 1000, 'SplitFoes'),
+                                                     (('NAMED_INSIDE_AREA', unit('coast_tank'), 'A1 Test Tank Home'),
+                                                      10000, 'SplitFoes'),
+                                                     (('NAMED_INSIDE_AREA', unit('coast_tank'), 'A1 Test Tank P5'),
+                                                      100000, 'SplitFoes')])],
+    ]
+    t.expect = [('占', 0, 'ever==', 131133)]
+    t.bench = [('bench_watch', dict(seconds=s, every=e, sheet=False, lines=4)) for s, e in ((40, 1), (60, 1), (120, 1), (120, 2))]
+    return t
+
+
 def fall(m):
     """A461: do the plant houses fall? One peacekeeper into P1 and one into P5 at the hand-back (P1 holds one), the rest
     stay home: the plan's coast tank shoots P5 (抢电站 + 10 s), the Molotov men burn P1 empty and on.
@@ -458,5 +505,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}
