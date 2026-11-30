@@ -369,17 +369,18 @@ def fort(m):
     return t
 
 
-def bridge(m, late=False):
+def bridge(m, late=0.0):
     """桥头's wiring in the simulator (simchecks, fight off): fort's run into 桥头, then both escorts at the toll killed
-    20 s after the convoy stopped there (early) or 10 s after it was sent on (late). 桥 = 1 桥头 begun + 10 收尾 begun;
-    到 = trucks at the bridge end; 停 = 1 the convoy stopped + 10 sent on; 标 = 1 the objective done + 10 the bonus."""
+    20 s after the convoy stopped there (early) or `late` s after it was sent on (escape: trucks over by then; midway:
+    still on the road to convoy_escape, so they stop where they are). 桥 = 1 桥头 begun + 10 收尾 begun;
+    到 = trucks at convoy_escape; 停 = 1 the convoy stopped + 10 sent on; 标 = 1 the objective done + 10 the bonus."""
     t = fort(m)
     unit = lambda part: m.role(part).name  # noqa: E731
     done = {g.title_text: f'CNV_A1_{g.name.split()[0]}_Done' for g in m.objectives}
     t.counters = [('BridgeStage', '桥'), ('BridgeArrived', '到'), ('BridgeHalt', '停'), ('BridgeGoal', '标')]
     t.scripts += [
         Script('Test - bridge kill at', [('FLAG', 'CNV_A1_Resumed' if late else 'CNV_A1_Halted', 1)],
-               [('SET_MILLISECOND_TIMER', 'Bridge kill', 10.0 if late else 20.0)]),
+               [('SET_MILLISECOND_TIMER', 'Bridge kill', late or 20.0)]),
         Script('Test - bridge kill', [('TIMER_EXPIRED', 'Bridge kill')], [('NAMED_KILL', unit(r)) for r in ('toll_tank', 'toll_troop')]),
         Script('Test - bridge read', [], [('SET_COUNTER', c, 0) for c in ('BridgeStage', 'BridgeHalt', 'BridgeGoal')] +
                [('SET_COUNTER_TO_COUNTER', 'BridgeArrived', 'CNV_A1_Arrived')], once=False),
@@ -389,14 +390,23 @@ def bridge(m, late=False):
               ('CNV_A1_Halted', 1, 'BridgeHalt'), ('CNV_A1_Resumed', 10, 'BridgeHalt'),
               (done['截住大桥车队'], 1, 'BridgeGoal'), (done['一车都不放走'], 10, 'BridgeGoal')))],
     ]
-    t.expect = [('桥', 0, 'ever==', 11), ('标', 0, 'ever==', 1 if late else 11)] + (
-        [('到', 0, 'ever>=', 1), ('停', 0, 'ever>=', 10), ('标', 0, '<', 10, 240)] if late else    # (until: the win
-        [('到', 0, '<', 1, 220), ('停', 0, 'ever==', 1), ('停', 0, '<', 10, 220)])         # ends the readings)
+    over = late > MIDWAY                    # (until: the win ends the readings)
+    t.expect = [('桥', 0, 'ever==', 11), ('标', 0, 'ever==', 1 if over else 11)] + (
+        [('到', 0, 'ever>=', 1), ('停', 0, 'ever>=', 10), ('标', 0, '<', 10, 240)] if over else
+        [('到', 0, '<', 1, 270), ('停', 0, 'ever==', 11)] if late else
+        [('到', 0, '<', 1, 220), ('停', 0, 'ever==', 1), ('停', 0, '<', 10, 220)])
     return t
 
 
+MIDWAY = 5.0
+
+
 def escape(m):
-    return bridge(m, late=True)
+    return bridge(m, late=30.0)
+
+
+def midway(m):
+    return bridge(m, late=MIDWAY)
 
 
 def split(m):
@@ -649,5 +659,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fort': fort, 'bridge': bridge, 'escape': escape, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fort': fort, 'bridge': bridge, 'escape': escape, 'midway': midway, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}

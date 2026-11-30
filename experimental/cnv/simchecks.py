@@ -59,10 +59,12 @@ CHECKS = {
     ('a1', 'fort'): dict(script='不打', ending=None, counters=True, until=200.0,
                          says=[('谭雅已经在门里了', '谭', 1), ('门开了', '门', 1)]),
     # 桥头: the convoy stops at the toll; the escort killed while it waits -- no truck over, the bonus done; killed
-    # after the countdown sent it on -- trucks over, the objective done without the bonus, the line on how many
+    # after the countdown sent it on -- trucks over, the objective done without the bonus, the line on how many;
+    # killed while they are on the bridge -- they stop where they are, none over, the bonus done
     ('a1', 'bridge'): dict(script='不打', ending='赢', counters=True, until=300.0, says=[('堵在收费站', '停', 1)]),
     ('a1', 'escape'): dict(script='不打', ending='赢', counters=True, until=300.0,
                            says=[('车流散了', '停', 10), ('过了桥', '标', 1)]),
+    ('a1', 'midway'): dict(script='不打', ending='赢', counters=True, until=300.0, says=[('车流散了', '停', 10)]),
     # A5: the gates hold the fleet till the guards are dead, then it sails and two at the sea win
     ('a5', 'hold'): dict(script='', ending=None, counters=True),
     ('a5', 'win'): dict(script='', ending='赢', counters=True),

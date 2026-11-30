@@ -7,7 +7,7 @@ from parts import Mission, Script, square
 
 
 MOLOTOV = 'Command_ToggleMolotovCocktailSpecialPower'
-A1OLD_CONVOY_SPEED = 27.0  # Bridgehead is the exit. Keep the lead truck's original interception window.
+A1OLD_CONVOY_SPEED = 27.0  # convoy_escape on the bridge is the exit. Keep the lead truck's original interception window.
 
 
 class A1Compiler(plan.Compiler):
@@ -79,6 +79,10 @@ class A1Compiler(plan.Compiler):
         # Bind the plan's named areas to their exported polygons, including the convoy device's exit.
         regions = getattr(m.map, 'REGIONS', {})
         m.areas.update({name: list(regions[name]) for name in m.areas.keys() & regions.keys()})
+        if 'convoy_escape' in m.map.SITES:      # the trucks get away on the Golden Gate deck, past the toll
+            cv, escape = self.devices['车队'].cv, m.where('convoy_escape')
+            m.waypoints[cv.exit] = m.site('convoy_escape')
+            m.areas[cv.exit_area] = square(escape.x, escape.y, escape.r)
         # The generated map supplies the mesh and frontage. The plan owns the script names and sides.
         if strongpoints := getattr(m.map, 'STRONGPOINTS', {}):
             placed = {o.name: o for o in m.objects if o.name}

@@ -69,14 +69,14 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
     assert white.map.__name__ == 'maps.a1mc' and dressed.map.__name__ == 'maps.a1old'
     assert build.parts.contract(dressed) == []
     assert dressed.map.BORDERS == white.map.BORDERS
-    bridgehead = dressed.site('bridgehead')
-    assert dressed.site('road exit') == bridgehead
-    assert dressed.areas == white.areas | {'CNV A1 Exit Area': list(a1old.REGIONS['CNV A1 Exit Area'])}
+    escape = dressed.site('convoy_escape')  # the trucks get away on the bridge deck, past the map's road exit
+    assert dressed.site('road exit') == dressed.site('bridgehead') != escape
+    assert dressed.areas == white.areas | {'CNV A1 Exit Area': build.parts.square(*escape, 60)}
     white_gate, = (name for name in white.views if ' Cam gate_main ' in name)
     waypoints = white.waypoints.copy()
     x, y = waypoints.pop(white_gate)
     gate_view = f'CNV A1 Cam gate_main {x:.0f} {y - 250:.0f}'
-    assert dressed.waypoints == waypoints | {gate_view: (x, y - 250), 'CNV A1 Exit': bridgehead}
+    assert dressed.waypoints == waypoints | {gate_view: (x, y - 250), 'CNV A1 Exit': escape}
     assert dressed.links == white.links and dressed.labels == white.labels
     assert dressed.cast.keys() == white.cast.keys()
     for role, original in white.cast.items():
