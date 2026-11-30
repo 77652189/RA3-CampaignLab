@@ -80,7 +80,8 @@ def picks(a, targets, aimable, tx, ty, q):
             fired[-1] = v
             continue
         out.append(None)
-        if a.mode != 'attack' and ('YES' not in a.acquire or 'NO_AUTO_ACQUIRE' in a.status):   # A310 statusbits n
+        if a.mode != 'attack' and ('YES' not in a.acquire or 'NO_AUTO_ACQUIRE' in a.status) \
+                or q.garrison.settling(a):          # A310 statusbits n; a passenger just in (A472b)
             continue
         if isinstance(g, type(a)) and g.alive and g.serial in aimable and any(q.can_hit(v, g) for v in lines) \
                 and getattr(a.aiupdate, 'ordered', False):

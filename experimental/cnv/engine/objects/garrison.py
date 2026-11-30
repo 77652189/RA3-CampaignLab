@@ -66,6 +66,7 @@ EJECT_FLIGHT = 2.0             # INFERRED from bench 11-10 engine_transport load
 REALLY_DAMAGED = 33.333333      # ActiveBody.xsd MaxHealthReallyDamagedPercentage's default (percent)
 ENTER_REACH = 20.0              # INFERRED: in at the building's side (its round + this; as Sim.capture_due's)
 ARRIVE = 10.0                   # INFERRED: StartAbilityRange 0's "there" (a frame of the bomber's flight, 150 / 15)
+SETTLE = 12                     # frames; INFERRED from A472b bench engine_a1fire gar (settling)
 INSIDE_STATUS = frozenset({'IMMOBILE', 'UNATTACKABLE'})     # INFERRED: a passenger neither walks nor is shot at
                                                             # by itself (the building takes the hits)
 CIV = 'PlyrCivilian'
@@ -135,6 +136,7 @@ class Garrisons:
                                     # name has none of the old one's passengers (step B4c-3, INFERRED)
         self.where = {}             # passenger serial -> building body
         self.seat = {}              # passenger serial -> its seat (x, y) off the house's centre at angle 0 (seats())
+        self.since = {}             # passenger serial -> its frames left to settle (settling; due counts them down)
         self.going = {}             # serial -> (the body, the building body it was sent into) (the AI's walk); both
                                     # by the thing picked, not its name (11-19 same-name sweep: a thing made under the
                                     # name since is neither inside nor on its way, INFERRED)
@@ -353,6 +355,7 @@ class Garrisons:
         bits = (sp['status'] | INSIDE_STATUS) - u.script_status
         free = [s for s in seats(g.template) if s not in [self.seat.get(p.serial) for p in held]] if house else ()
         self.seat[u.serial] = random.Random(f'seat {len(self.log)}').choice(free) if free else (0.0, 0.0)
+        self.since[u.serial] = SETTLE
         box.let_in(u, bits)
         self.where[u.serial] = g
         self.going.pop(u.serial, None)
@@ -393,6 +396,13 @@ class Garrisons:
         if bones:
             u.x, u.y = self.spot(u, g)
 
+    def settling(self, u):
+        """u went into a house less than SETTLE frames ago: it takes no target by itself yet (A472b bench
+        engine_a1fire gar: two conscripts put in at the start first hit a Javelin in reach at frames 10-16, the
+        simulator at 1; the AK's PreAttackDelay is 2 frames). INFERRED: the program's first scan of a passenger not
+        read, nor whether one that walked in waits the same."""
+        return u.serial in self.since
+
     def spot(self, u, g):
         """Where the passenger u of g stands: its seat turned with g (a transport's riders, g's spot)."""
         return _at(g, self.seat.get(u.serial, (0.0, 0.0)))
@@ -413,6 +423,7 @@ class Garrisons:
         if g is None:
             return False
         self.seat.pop(u.serial, None)
+        self.since.pop(u.serial, None)
         box = self.boxes.get(g.serial)
         u.script_status -= box.let_out(u) if box is not None else frozenset()
         held = box.passengers() if box is not None else []
@@ -536,6 +547,7 @@ class Garrisons:
         """Once a frame: the ones sent in that have got there; a building at or under its REALLYDAMAGED line empties;
         the dead inside are let go of."""
         world = self.world
+        self.since = {s: n - 1 for s, n in self.since.items() if n > 1}
         for key, (u, g, *recycle) in list(self.going.items()):
             if not u.alive or not g.alive or world.bodies.get(u.name) is not u:     # dead, or out of the world
                 del self.going[key]

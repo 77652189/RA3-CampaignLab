@@ -149,14 +149,20 @@ def clr_mission():
     in ~9.5 s, both out alive at once (DamagePercentToUnits none), the house the civilians' then and the order dropped
     (A462: a civilian house is not attacked unforced), ~33 % left; Peacekeepers 26.1 dps GUN x 50 % -> ~51 s; duel:
     the garrison's 254 outranges the Javelin's 175 -- who wins is the sim's fight model (A466: 16/s a conscript)."""
-    m = Mission(name='CampA1Clr', map=probe_range, units=[], facts={})
-    for lane, (pad, who, _) in CLR.items():
+    return _warehouses('CampA1Clr', [(lane, pad, who, 200.0) for lane, (pad, who, _) in CLR.items()])
+
+
+def _warehouses(name, lanes):
+    """Per lane (lane, pad, attacker, distance): an OD_Warehouse01, two of Soviet_2's conscripts by it, three
+    attackers `distance` south of its centre."""
+    m = Mission(name=name, map=probe_range, units=[], facts={})
+    for lane, pad, who, far in lanes:
         m.put('OD_Warehouse01', pad + ' gun', 0.0, 1700.0, side='civ', role=f'wh {lane}', name=_house(lane))
         for j in range(2):
             m.put(SOV, pad + ' gun', -40.0 + 80.0 * j, 1950.0, side='s2', role=f'in {lane} {j}',
                   name=f'{_house(lane)} In {j}')
         for j in range(3):
-            m.put(who, pad + ' gun', -60.0 + 60.0 * j, 1500.0, role=f'at {lane} {j}', name=f'{_house(lane)} At {j}')
+            m.put(who, pad + ' gun', -60.0 + 60.0 * j, 1700.0 - far, role=f'at {lane} {j}', name=f'{_house(lane)} At {j}')
     return m
 
 
@@ -186,8 +192,47 @@ def clr_test(m):
     return t
 
 
-RUN['clr'] = 75.0
-MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission}
+GAR = {'g150': ('base', 150.0, False), 'g250': ('high', 250.0, False), 'g200': ('order', 200.0, True)}
+
+
+def gar_mission():
+    """gar (A472b: clr's duel, whom the garrison shoots and from when): two of Soviet_2's conscripts put in a warehouse
+    at the start, free to fire; three Javelins 150 / 250 south NO_ATTACK, or 200 south ordered on the house at 2 s
+    (clr duel). 满150 满250 满200: each Javelin j's frames at full health (the frame it is first hit) x 1000**j;
+    活: the Javelins alive, digit 3k + j (lanes 150 250 200, ones first).
+    Predicted from the data (SovietAntiInfantryInfantry's AK, garrisoned 16/s on a Javelin, A466; Javelin 100
+    health): first hit at frame ~1 (the garrison idle-acquires a foe in reach at once), one Javelin down per ~3 s
+    (6.25 s if the two take one each); 250 is in reach from the south seats (~95 off the centre)."""
+    return _warehouses('CampA1Fire', [(lane, pad, 'AlliedAntiVehicleInfantry', far)
+                                     for lane, (pad, far, _) in GAR.items()])
+
+
+def gar_test(m):
+    t = Test()
+    ats = {lane: [f'{_house(lane)} At {j}' for j in range(3)] for lane in GAR}
+    start = [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_MILLISECOND_TIMER', 'Test Order', 2.0)]
+    start += [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', f'{_house(lane)} In {j}', _house(lane))
+              for lane in GAR for j in range(2)]
+    start += [('UNIT_CHANGE_OBJECT_STATUS', n, 'NO_ATTACK', 1) for lane, (*_, fight) in GAR.items() if not fight
+              for n in ats[lane]]
+    t.scripts.append(Script('Test - start', [], start))
+    t.scripts.append(Script('Test - order', [('TIMER_EXPIRED', 'Test Order')],
+                            [('NAMED_ATTACK_NAMED', n, _house(lane)) for lane, (*_, fight) in GAR.items() if fight
+                             for n in ats[lane]]))
+    for k, lane in enumerate(GAR):
+        c = f'CNV_A1G_Full{k}'
+        t.counters.append((c, f'满{lane[1:]}'))
+        t.scripts += [Script(f'Test - {c} {j}', [('UNIT_HEALTH', n, 3, 100)], [('INCREMENT_COUNTER', 1000 ** j, c)],
+                             once=False) for j, n in enumerate(ats[lane])]
+    _total(t, 'CNV_A1G_Alive', '活', [(10 ** (3 * k + j), ('NAMED_NOT_DESTROYED', n))
+                                     for k, lane in enumerate(GAR) for j, n in enumerate(ats[lane])])
+    t.expect = [('活', 0, 'ever>=', 1, RUN['gar'])]
+    t.bench = [('bench_watch', dict(seconds=RUN['gar'], every=1, sheet=False, lines=4))]
+    return t
+
+
+RUN['clr'], RUN['gar'] = 75.0, 30.0
+MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire': gar_mission}
 # ai: three of s1's untoggled ordered (does Soviet_1's AI pick the Molotov for an order?), Soviet_2's toggled ordered.
 # Bench 11-28 (A431; a swapped run too, CampA1HoldSwp: the lane does not matter): mol and ai, every toggled conscript
 # (ordered or not, s1's or s2's) burns its house's three out one at a time, a death about every 6 s (3 x 50), all dead
@@ -198,4 +243,4 @@ MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission}
 AI = {'base': (True, True), 'high': (False, True), 'order': (False, True), 'removed': (False, True),
       'switch': (True, True)}
 CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)},
-          'engine_a1clr': {'clr': clr_test}}
+          'engine_a1clr': {'clr': clr_test}, 'engine_a1fire': {'gar': gar_test}}

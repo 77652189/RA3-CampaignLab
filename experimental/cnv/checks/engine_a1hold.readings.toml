@@ -38,4 +38,15 @@ scene = {build = "engine_a1clr", check = "clr", until = 75}
 bench = "bench 11-30 duel 人 // 10**6 (Javelins alive), 血D: s1-s5 3 85..61 | s6-s8 1 56..51 | s9- 0 48"
 proves = "two conscripts in OD_Warehouse01 free to fire against three Javelins 200 south ordered to attack it: the Javelins die, the house keeps its garrison at about half health"
 expect = "rows[40]['人'] // 10**6 == 0 and rows[40]['人'] % 1000 // 100 == 2 and rows[40]['血D'] <= 55"
-mismatch = "模拟器楼剩 65 %（标枪兵 0:03、0:07、0:09 各死一个，第一个开打前就死）；台上 48 %（两个约 s6 一起死、最后一个 s9，换到计时器约晚 2 秒；前 5 秒三人满火力，掉血和 jav 车道一样）。模拟器驻军从 0 秒就开火、杀得早。假设（没分开）：台上脚本塞进楼的兵要过一阵才开火，或驻楼射程按楼的外缘算得比模拟器近。要一局记驻军第一枪时刻、标枪兵摆 150 / 250 两档的台子"
+mismatch = "模拟器楼剩 58 %（A472b 后；之前 65 %）；台上 48 %。A472b 台子 engine_a1fire gar 分开了：驻军第一枪台上第 10～16 帧（已修，garrison.settling），射程够到 250（不是射程）；剩下的差在选目标——台上两个驻军各打一个，两个标枪兵约 s6 一起死，模拟器两人座位都抽到楼东边（Python 随机数，INFERRED），先集火一个（0:05 死）。座位是游戏的随机数，没法逐局对上"
+
+# A472b, bench 11-30 run engine_a1fire__gar (PASS, 138 s); the bench's s1 is frame ~45.
+[[reading]]
+id = "a1fire_a_garrison_put_in_takes_its_first_foe_about_a_second_later_and_reaches_250"
+scene = {build = "engine_a1fire", check = "gar", until = 30}
+bench = "bench 11-30 满150 满250 满200 (frames at full x 1000**j) 活 (digits): s10- 123015016 10064106 16116015 0; first hits f15 f16 | f10 | f15 f16; 250's one at a time (f10, f64, f106), 150's and 200's two at once"
+proves = "two conscripts put in OD_Warehouse01 by script first hit a Javelin in reach 10-16 frames on (the AK's PreAttackDelay is 2), 150, 200 or 250 south of its centre: all nine dead by s10"
+expect = [
+  "all(9 <= min(rows[25][k] // 1000 ** j % 1000 for j in range(3)) <= 17 for k in ('满150', '满250', '满200'))",
+  "rows[20]['活'] == 0",
+]

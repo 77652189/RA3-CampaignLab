@@ -41,8 +41,8 @@ id = "p1_turned_away_stand_round_it_and_shoot_the_molotov_men"
 scene = {build = "a1", check = "hold", until = 240}
 bench = "CampA1Hold, 2026-11-29 (f6246ee2 + 四面计数): 四面 (楼四个侧面 80 外 45 见方里的维和，位依次 +x/+y/-x/-y) 进楼后静止 1100，三波动员兵 (s51 / s106 / s161) 每波进 250 内 2-3 秒就清零，楼里那人第三波 (s163) 才死，P1血 98 -> 96 -> 94 后不再掉。模拟器 A459 前：被拒的 5 人走到楼心叠在一起 (四面 0005)，离东边 237 处的燃烧瓶兵 232 > 视野 200，不打，楼烧到 0"
 proves = "ContainMax 1 的楼被拒的 5 人不进楼心，绕楼站开 (连和来路相反的一侧也有人)；站在燃烧瓶兵那侧的人在视野 200 内，自己追上去打 (AutoAcquireEnemiesWhenIdle)，楼外有人守着楼就烧不空。站点 INFERRED (garrison._turn_away 按来路均匀分开)。"
-expect = ["any(row['四面'] // 1000 >= 1 and row['四面'] // 100 % 10 >= 1 for row in rows)", "all(row['P1血'] >= 90 for row in rows)"]
-mismatch = "场景变了，不是模拟器不符：1228d2ee 起 a1 / a1old 的 P1 换成 OD_Warehouse01，6 人全进楼、没人被拒 (模拟器 四面 103/203)；本条的台读数是 MJ_Structure_02 时的，没有场景再造得出这栋楼，要重录或删 (交总控)"
+expect = ["rows[-1]['四面'] == 1100", "all(row['P1血'] >= 90 for row in rows)"]
+mismatch = "（A472b 把 expect 从'有一行 +x、+y 都有人'收紧成台上原文的'静止 1100'：驻军进楼后先等 12 帧再索敌，座位 s105 短暂挪到东侧，旧的松条件凑巧成立）场景变了，不是模拟器不符：1228d2ee 起 a1 / a1old 的 P1 换成 OD_Warehouse01，6 人全进楼、没人被拒 (模拟器 四面 103/203)；本条的台读数是 MJ_Structure_02 时的，没有场景再造得出这栋楼，要重录或删 (交总控)"
 
 [[reading]]
 id = "p1_six_inside_shoot_each_wave"
