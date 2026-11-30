@@ -246,6 +246,18 @@ expect = "any((r['State'], r['Wallet'], r['Ally Wallet']) == (74, 0, 0) for r in
 mismatch = "The one-second replay records state 70 at f61 and 75 at f76, with no sample of 74. See work/re/handoff-e-archive.md, E365."
 
 [[reading]]
+id = "a_named_enter_order_recycles_a_soviet_ore_collector_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "q", until = 15.5}
+bench = "E366 CampRecycleApQ_mcp_1129_173651: State / Wallet / Ally Wallet f40–64 70/0/0, f71–85 71/0/0, f92–108 61/750/0, f116–138 65/750/0, f145–225 25/1800/0."
+proves = "The Hammer returns 750 before the neutral Soviet ore collector returns 1050 to the same vehicle owner. The collector at the module-off Crane survives outside the approach area. The Crane owner's wallet stays empty. Exact approach and refund frames are INFERRED."
+expect = """
+(any(40 <= r['Frame'] <= 64 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (65, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1800)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_crane_hostile_to_a_neutral_apocalypse_rejects_it"
 scene = {build = "engine_cranerecycleapoc", check = "d", until = 15.5}
 bench = "E324 CampRecycleApD_mcp_1128_072120: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f75–90 71/0/0, f98–225 61/750/0"
