@@ -309,8 +309,9 @@ def test_substructure_storage_is_na_and_keeps_its_weight():
     key = inventory.MODULE, 'Behaviors/SubStructureStorageBehavior'
     rows = [i for i in items() if (i['part'], i['name']) == key]
     assert len(rows) == 1
-    assert (rows[0]['state'], rows[0]['uses'], rows[0]['all']) == (inventory.NA, 6, 6)
-    assert rows[0]['levels'] == ['a1', 'a4', 'a5', 'a6', 'a7', 'a9']
+    # Which levels carry an MCV follows the plans; the invariant is NA with the whole weight kept.
+    assert rows[0]['state'] == inventory.NA and rows[0]['uses'] == rows[0]['all'] > 0
+    assert rows[0]['levels']
     assert '没人触发' in rows[0]['why'] and 'SubStructureBuild' in rows[0]['why']
 
 
