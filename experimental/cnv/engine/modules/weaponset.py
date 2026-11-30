@@ -275,5 +275,7 @@ def power_only(weapon):
     on one taken by itself (orders/target.picks; A443 INFERRED: no bench reads an idle spy, AutoAcquireEnemiesWhenIdle
     YES, beside a foe, so it keeps the old idle behaviour). A carrier's drone launcher too (A463; engine_slaughter_u
     d: a quiet Athena, the other OCL-only gun, picks no plant 350 off)."""
-    return bool((weapon.get('special_powers') or weapon.get('drones')) and not weapon['dps'] > 0 and not any(
-        weapon.get(k) for k in ('hit_modifiers', 'inform', 'unmodeled_effects')))   # Natasha's bomber call: not this
+    drones = weapon.get('drones')   # a launcher's AI warning does not stop it (engine_slaughter_liberty l, A476)
+    rest = [e for e in weapon.get('unmodeled_effects', ()) if not (drones and e == 'InformTargetNugget')]
+    return bool((weapon.get('special_powers') or drones) and not weapon['dps'] > 0 and not rest
+                and not weapon.get('hit_modifiers') and not (weapon.get('inform') and not drones))  # Natasha's bomber call: not this
