@@ -22,6 +22,8 @@ A neutral Imperial Tsunami Tank on land returns 750 there on named entry.
 From the water, a Tsunami also refunds 750 on right-click when its owner sees
 the friendly Crane as an enemy. At the module-off Crane it fires from outside
 the approach area and survives.
+With friendship reversed, the normal Crane leaves the Tsunami in the water;
+the module-off Crane's right-click lets the other Tsunami move ashore.
 A neutral empty Allied IFV returns 675 there on named entry, 75% of its 900 campaign cost.
 A neutral Imperial ore collector on land returns 1050 there on named entry.
 A neutral Mecha Tengu on land returns 600 there on named entry and right-click.
@@ -182,7 +184,8 @@ def loaded_riptides(m, *, click=False):
     return t
 
 
-def matched_vehicles(m, vehicle, cost, *, click=False, shore=False, tank_relation=NEUTRAL):
+def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
+                     crane_relation=FRIEND, tank_relation=NEUTRAL):
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
     crane = m.role('crane off')
@@ -191,7 +194,8 @@ def matched_vehicles(m, vehicle, cost, *, click=False, shore=False, tank_relatio
     if click and not shore:
         x, y = parallel_lanes(m, zip(tags, (-320, 0, 320)))
     t = check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle, cross_cost=cost,
-              click=click, scripted_lane='on' if shore else None, tank_relation=tank_relation)
+              click=click, scripted_lane='on' if shore else None,
+              crane_relation=crane_relation, tank_relation=tank_relation)
     if click and not shore:
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
         click_lanes(m, t, x, y, tags)
@@ -216,10 +220,13 @@ def airborne_tengu(m):
     return t
 
 
-def tsunami_from_water(m, *, click=False, tank_relation=NEUTRAL):
+def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Hold the land order fixed and compare entry orders from two wet starts."""
+    if crane_relation == NEUTRAL:
+        crane = m.role('crane on')
+        crane.side = m.find(crane.name).side = 'p1'
     t = matched_vehicles(m, 'JapanAntiVehicleVehicleTech1', 1000, click=click, shore=True,
-                         tank_relation=tank_relation)
+                         crane_relation=crane_relation, tank_relation=tank_relation)
     for tag, weight in (('apoc', 100), ('off', 200)):
         tank = m.role(f'tank {tag}').name
         placement = m.find(tank)
@@ -232,8 +239,14 @@ def tsunami_from_water(m, *, click=False, tank_relation=NEUTRAL):
         x, y = m.point('apoc')
         # The hull sits above the underwater terrain projection.
         click_lanes(m, t, x - 200, y - 100, ('apoc', 'off'), box_radius=90)
-        t.expect += [('State', 0, 'ever==', 370), ('State', 0, 'ever==', 361),
-                     ('State', 0, 'ever==', 325)]
+        if crane_relation == FRIEND:
+            t.expect += [('State', 0, 'ever==', 370), ('State', 0, 'ever==', 361),
+                         ('State', 0, 'ever==', 325)]
+        else:
+            # The module-off click can move ashore; the normal neutral Crane refuses entry.
+            t.expect = [('Frame', 0, 'ever>=', 1300), ('State', 0, 'ever==', 370),
+                        ('State', 0, 'ever==', 361), ('State', 87, '==', 363), ('Wallet', 87, '==', 750),
+                        ('Ally Wallet', 87, '==', 0)]
     else:
         t.expect = [('State', 0, 'ever==', 370), ('State', 15, '==', 325),
                     ('Wallet', 15, '==', 1500), ('Ally Wallet', 15, '==', 0)]
@@ -433,4 +446,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
           'engine_cranerecycleshore': {'a': tsunami_from_water},
           'engine_cranerecyclebay': {'a': tsunami_from_water,
                                      'b': lambda m: tsunami_from_water(m, click=True),
-                                     'c': lambda m: tsunami_from_water(m, click=True, tank_relation=ENEMY)}}
+                                     'c': lambda m: tsunami_from_water(m, click=True, tank_relation=ENEMY),
+                                     'd': lambda m: tsunami_from_water(m, click=True,
+                                                                      crane_relation=NEUTRAL, tank_relation=FRIEND)}}
