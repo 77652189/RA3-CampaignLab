@@ -79,7 +79,7 @@ def team_discovered(sim, name, a):
 
 
 def type_sighted(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (viewer, type, player): ENEMY_SIGHTED's range query with a type in place of the relation -- 看见 37 -> 39:
     # the Peacekeeper only once it came within watch's sight, the viewer itself counts (lone, alone: on), the
     # type in any case. A list made by OBJECTLIST_ADDOBJECTTYPE never matched (&16 off all run, the same list

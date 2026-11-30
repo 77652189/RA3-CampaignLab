@@ -14,8 +14,10 @@ from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 def test_meta_statusgate_controls_remove_only_xml_status_exclusion():
     import build
-    from checks.engine_knock_relation import retail_shock
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_relation
+    retail_shock = engine_knock_relation()["shared"].retail_shock
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     for check in ('a', 'b'):
         m, t, _ = build.resolve('engine_knock_statusgate', check)
@@ -52,7 +54,8 @@ def test_meta_statusgate_replays_native_dispatch_and_path(check, lane, frame, de
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_statusgate', check)
     e = sim.Sim(m, t)

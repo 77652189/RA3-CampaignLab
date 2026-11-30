@@ -14,8 +14,10 @@ from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 def test_meta_grid_controls():
     import build
-    from checks import engine_knock_kindgate as kg
-    from checks import engine_knock_grid as grid
+    from benches.weapon.impact.checks import engine_knock_kindgate
+    kg = engine_knock_kindgate()["shared"]
+    from benches.weapon.impact.checks import engine_knock_grid
+    grid = engine_knock_grid()["shared"]
 
     m, _, _ = build.resolve('engine_knock_kindgate', 'b')
     baseline = next(u.xml for u in m.units if u.id == kg.NONINF)
@@ -59,8 +61,10 @@ def _replay(check, lane, monkeypatch, verify_noninf=False):
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_objectgate import BIT
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_objectgate
+    BIT = engine_knock_objectgate()["shared"].BIT
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_grid', check)
     e = sim.Sim(m, t)

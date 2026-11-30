@@ -15,8 +15,12 @@ from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 def test_meta_objectgate_controls_isolate_forbidden_object_status():
     import build
     from model import status
-    from checks.engine_knock_objectgate import BIT, payload
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_objectgate
+    knock_objectgate = engine_knock_objectgate()["shared"]
+    BIT = knock_objectgate.BIT
+    payload = knock_objectgate.payload
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     for check in ('a', 'b'):
         m, t, _ = build.resolve('engine_knock_objectgate', check)
@@ -52,8 +56,10 @@ def test_meta_objectgate_replays_native_dispatch_and_path(check, lane, frame, de
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_objectgate import BIT
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_objectgate
+    BIT = engine_knock_objectgate()["shared"].BIT
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_objectgate', check)
     e = sim.Sim(m, t)
@@ -99,7 +105,8 @@ def test_meta_objectgate_replays_native_dispatch_and_path(check, lane, frame, de
 
 def test_meta_objectgate_retains_unmeasured_combinations_as_gaps():
     import engine.data.units as simunits
-    from checks.engine_knock_objectgate import payload
+    from benches.weapon.impact.checks import engine_knock_objectgate
+    payload = engine_knock_objectgate()["shared"].payload
 
     for shock in (payload().replace('LEECHED_TARGET_ACTIVE', 'NO_ATTACK'),
                   payload().replace('<MetaImpactNugget', '<MetaImpactNugget ShockWaveArc="180d"'),

@@ -486,7 +486,7 @@ def chase_step(world, peers, a, fired, near):
 
 
 def attack_chase(world, peers, a, fired, near):
-    """An attack-mover's own chase (bench 2026-11-10 engine_wayatk atk2, checks/engine_wayatk.py: a Guardian on an
+    """An attack-mover's own chase (bench 2026-11-10 engine_wayatk atk2, benches/script/orders/checks.py#engine_wayatk: a Guardian on an
     attack path, an enemy 220 beside the leg -- beyond the weapon's 196.6 from the path, within VisionRange 200 +
     its radius 23.3 -- steps up to it, fires from s6 (atk's, 150 off: s4), and goes on to B once it is dead (s22,
     atk s21); engine_acquire am260 / am400: 260 / 400 beside the path, no turn). Generals AIAttackMoveToState /

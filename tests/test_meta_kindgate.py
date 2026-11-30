@@ -14,8 +14,10 @@ from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 def test_meta_kindgate_controls():
     import build
-    from checks import engine_knock_kindgate as kg
-    from checks import engine_knock_probe as probe
+    from benches.weapon.impact.checks import engine_knock_kindgate
+    kg = engine_knock_kindgate()["shared"]
+    from benches.weapon.impact.checks import engine_knock_probe
+    probe = engine_knock_probe()["shared"]
 
     for check in ('a', 'b'):
         m, t, _ = build.resolve('engine_knock_kindgate', check)
@@ -36,7 +38,8 @@ def test_meta_kindgate_controls():
 
 def test_meta_kindgate_parses_only_measured_combo():
     import engine.data.units as simunits
-    from checks.engine_knock_kindgate import payload
+    from benches.weapon.impact.checks import engine_knock_kindgate
+    payload = engine_knock_kindgate()["shared"].payload
 
     def parse(xml):
         return simunits._weapons(['<WeaponTemplate id="combo"><Nuggets>' + xml +
@@ -89,8 +92,10 @@ def _replay(check, lane, delta, monkeypatch, verify_noninf=False):
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_objectgate import BIT
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_objectgate
+    BIT = engine_knock_objectgate()["shared"].BIT
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_kindgate', check)
     e = sim.Sim(m, t)

@@ -207,7 +207,7 @@ def type_selected(sim, name, a):
 
 
 def named_building_is_empty(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (object): a living garrison holding nobody -- 驻军 1 -> 3: H2 empty again once its man was ordered out;
     # H3 killed reads false (gone), as do a barracks and a tank (no garrison). A transport INFERRED as these
     b = sim.body(a[0])
@@ -216,7 +216,7 @@ def named_building_is_empty(sim, name, a):
 
 
 def built_by_player(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (type, player): the player owns one, however it came (建造 6 from the start: a placed Guardian and
     # barracks count; 23 once the engineer is out, a state -- 帧 +15 a second); a killed one still counts
     # while it lies (the engineer ~7 s after UNIT_KILL_ALL_IN_AREA; its linger INFERRED from the template)
@@ -226,7 +226,7 @@ def built_by_player(sim, name, a):
 
 
 def player_destroyed_n_buildings_player(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (player, n, opponent): false, always -- 摧毁 0 all run (round 240, benches/script/control/checks.py#engine_razed all, bench 11-15
     # CampRazedAll_mcp_1115_030516), n 0 too, while the player's tanks razed two of the opponent's plants and
     # the opponent one of the player's. Generals' evaluatePlayerDestroyedNOrMoreBuildings is the same stub
@@ -234,7 +234,7 @@ def player_destroyed_n_buildings_player(sim, name, a):
 
 
 def skirmish_player_has_comparison_garrisoned(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (player, comparison, n): n against the player's men inside garrisons -- the men, not the buildings
     # (驻军, same run: two men in one building read == 2, a third in another >= 3, then 2 / 1 / 0 as they
     # leave; another player's man counts for his own). Men in a transport INFERRED not counted
@@ -244,7 +244,7 @@ def skirmish_player_has_comparison_garrisoned(sim, name, a):
 
 
 def player_has_comparison_unit_kind(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (player, comparison, n, KindOf): n against EVERY player's living objects of the KindOf, as the
     # _IN_TRIGGER_AREA one reads -- engine_kind all (round 244, bench 11-15 CampKindAll_mcp_1115_045506) 种
     # 11 -> 15 -> 6 -> 22: four FS_FACTORY (two each) fail Player_1 == 2 and Soviet_4 <= 3, Soviet_4 >= 1
@@ -255,7 +255,7 @@ def player_has_comparison_unit_kind(sim, name, a):
 
 
 def player_lost_object_type(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (player, type or object list): Generals' evaluatePlayerLostObjectType -- ONE stored count per (player,
     # type string), the player's living objects of the type(s); every reader stores the count it finds and is
     # true when it is below the one stored, so a drop is one frame's truth for the first reader only (engine_kind
@@ -270,7 +270,7 @@ def player_lost_object_type(sim, name, a):
 
 
 def named_destroyed_by_objecttype(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (object, killer's type): false, always -- engine_kind all / by (round 244, bench 11-15
     # CampKindAll_mcp_1115_045506, CampKindBy_mcp_1115_045838): 毁 / 坦 / 王 0 all run on counters that add
     # every evaluation (one frame would show) while NAMED_DESTROYED saw all four die -- Tanya's pistols on an engineer, a
@@ -280,7 +280,7 @@ def named_destroyed_by_objecttype(sim, name, a):
 
 
 def building_garrisonned_by_object_type(sim, name, a):
-    # retail batch 6 (round 245, checks/engine_enter.py all)
+    # retail batch 6 (round 245, benches/script/orders/checks.py#engine_enter all)
     # (building, type, player): the building holds a living one of that type (case ignored) owned by that
     # player -- 驻类 13 -> 4: the conscript's own player only, dropped the moment NAMED_EXIT_BUILDING runs
     g = sim.body(a[0])
@@ -292,7 +292,7 @@ def building_garrisonned_by_object_type(sim, name, a):
 
 
 def player_has_comparison_unit_type_in_trigger_area_completely_built(sim, name, a):
-    # retail batch 6 (round 245, checks/engine_enter.py all)
+    # retail batch 6 (round 245, benches/script/orders/checks.py#engine_enter all)
     # (player, comparison, n, type, area): the _IN_TRIGGER_AREA count of the player's own (建成 21 -> 31:
     # Soviet_4's plant counts for Soviet_4 only; lower case too); a plant made by script counts at once,
     # while it unpacks. One under construction (a player's placed one) would be left out: INFERRED, not

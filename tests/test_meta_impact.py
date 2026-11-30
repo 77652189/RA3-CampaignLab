@@ -24,8 +24,12 @@ def test_meta_impact_arc_probe_has_one_retail_payload_and_one_unfiltered_control
     import xml.etree.ElementTree as ET
     import build
     import sim
-    from checks.engine_knock_arc import retail_shock
-    from checks.engine_knock_probe import ORDER, name
+    from benches.weapon.impact.checks import engine_knock_arc
+    retail_shock = engine_knock_arc()["shared"].retail_shock
+    from benches.weapon.impact.checks import engine_knock_probe
+    knock_probe = engine_knock_probe()["shared"]
+    ORDER = knock_probe.ORDER
+    name = knock_probe.name
 
     m, t, _ = build.resolve('engine_knock_arc', 'a')
     e = sim.Sim(m, t)
@@ -63,7 +67,8 @@ def test_meta_impact_arc_probe_replays_plain_neighbour_and_retains_filter_gap():
     """
     import build
     import sim
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_arc', 'a')
     e = sim.Sim(m, t)
@@ -181,7 +186,8 @@ def test_meta_impact_collision_event_replays_engine_knock_probe_neighbour_five_f
     """
     import build
     import sim
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_probe', check)
     e = sim.Sim(m, t)
@@ -234,7 +240,8 @@ def test_meta_impact_straight_projectile_dispatches_on_arrival_not_launch(monkey
     import re
     import build
     import sim
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
     from benches.weapon.target_effects.checks import engine_shot
     SHELL = engine_shot()["shared"].SHELL
 
@@ -282,7 +289,8 @@ def test_meta_impact_straight_projectile_dispatches_on_arrival_not_launch(monkey
 def test_meta_impact_dispatch_retains_nondefault_physics_and_outside_radius_gaps():
     import build
     import sim
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_probe', 'land')
     e = sim.Sim(m, t)
@@ -310,7 +318,11 @@ def test_meta_impact_dispatch_retains_nondefault_physics_and_outside_radius_gaps
 def _knock_water(check, centre=None):
     import build
     import sim
-    from checks.engine_knock_water import CHECK_LANES, LANES, name
+    from benches.weapon.impact.checks import engine_knock_water
+    knock_water = engine_knock_water()["shared"]
+    CHECK_LANES = knock_water.CHECK_LANES
+    LANES = knock_water.LANES
+    name = knock_water.name
 
     lane = CHECK_LANES[check][0]
     m, t, _ = build.resolve('engine_knock_water', check)
@@ -380,7 +392,11 @@ def test_physics_p3_a_hammer_lands_on_the_plus_10_grid_and_drowns_within_10_of_t
     and edge's bank top (20 over) do not; the curves down to lower ground match the engine's frames
     (simunits.meta_impact_trajectory)."""
     import sim
-    from checks.engine_knock_water import CHECK_LANES, DEAD, name
+    from benches.weapon.impact.checks import engine_knock_water
+    knock_water = engine_knock_water()["shared"]
+    CHECK_LANES = knock_water.CHECK_LANES
+    DEAD = knock_water.DEAD
+    name = knock_water.name
 
     centre, bodies = KNOCK_WATER_TANK[check]
     lane = CHECK_LANES[check][0]
@@ -418,8 +434,10 @@ def test_physics_p3_a_shock_under_the_hammers_resistance_90_launches_nothing(che
     0.63 x 90 = 57; at 89 none (no ra3ext `shock` line) -- and the ones that fly land as the engine's `build` lines say
     (simunits.meta_impact_resistance, engine/combat/meta_impact.launch)."""
     import engine.data.units as simunits
-    from checks.engine_knock_probe import PROBE_TANK
-    from checks.engine_knock_water import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    PROBE_TANK = engine_knock_probe()["shared"].PROBE_TANK
+    from benches.weapon.impact.checks import engine_knock_water
+    name = engine_knock_water()["shared"].name
 
     e, _, _ = _knock_water(check, KNOCK_WATER_TANK['edge'][0])
     assert simunits.meta_impact_resistance(PROBE_TANK, e.own) == 90
@@ -445,7 +463,8 @@ def test_meta_impact_omitted_z_replays_engine_knock_z_tall_neighbour():
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_z', 'a')
     gun = next(u for u in m.units if u.id == 'CNV_KnockRocket')
@@ -499,7 +518,8 @@ def test_meta_impact_delay_probe_keeps_phase_gap_and_publishes_projectiles(lane,
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_delay', 'a')
     e = sim.Sim(m, t)
@@ -539,7 +559,8 @@ def test_meta_impact_delay_queue_replays_engine_knock_delay_due_frames(lane, col
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_delay', 'a')
     e = sim.Sim(m, t)
@@ -587,7 +608,8 @@ def test_meta_impact_delayed_collision_replays_observed_shock_frame(lane, collis
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_delay', 'a')
     e = sim.Sim(m, t)
@@ -644,7 +666,11 @@ def test_physics_a_knocked_man_keeps_still_38_frames_after_landing_then_walks_hi
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import MOVE, ORDER, name
+    from benches.weapon.impact.checks import engine_knock_probe
+    knock_probe = engine_knock_probe()["shared"]
+    MOVE = knock_probe.MOVE
+    ORDER = knock_probe.ORDER
+    name = knock_probe.name
 
     m, t, _ = build.resolve('engine_knock_probe', check)
     e = sim.Sim(m, t)
@@ -684,7 +710,8 @@ def test_physics_p4_a_knocked_man_fires_his_order_while_lying_before_he_stands()
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_probe', 'fire')
     e = sim.Sim(m, t)
@@ -718,7 +745,8 @@ def test_physics_p4b_a_knocked_man_does_not_fire_in_the_air_with_the_target_in_r
     curve is the engine's own (probe lines 176, 177, 187, 199)."""
     import math
     import sim
-    from checks.engine_knock_water import name
+    from benches.weapon.impact.checks import engine_knock_water
+    name = engine_knock_water()["shared"].name
 
     m, t, _ = build_farfire()
     e = sim.Sim(m, t)
@@ -768,7 +796,8 @@ def test_physics_p4b_an_attack_order_kept_through_the_knock_walks_at_landing_plu
     + 38 plus simunits.KNOCK_ATTACK_WAIT 12, not a turn. (Where he stops to fire, centre 171.6 / 164.2 off, gap 140 /
     133, deeper in than the simulator's range edge, is not modelled.)"""
     import sim
-    from checks.engine_knock_water import name
+    from benches.weapon.impact.checks import engine_knock_water
+    name = engine_knock_water()["shared"].name
 
     m, t, _ = build_farfire(check)
     e = sim.Sim(m, t)
@@ -921,8 +950,10 @@ def test_meta_impact_relation_probe_changes_only_relationship():
     import re
     import xml.etree.ElementTree as ET
     import build
-    from checks.engine_knock_relation import retail_shock
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_relation
+    retail_shock = engine_knock_relation()["shared"].retail_shock
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_relation', 'a')
     original = ET.fromstring(retail_shock())
@@ -956,7 +987,8 @@ def test_meta_impact_relation_collision_replays_observed_selection(lane, collisi
     """
     import build
     import sim
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_relation', 'a')
     e = sim.Sim(m, t)
@@ -993,7 +1025,8 @@ def test_meta_impact_relation_rejects_missing_source_and_ineligible_bodies(gate)
     """Synthetic safety checks; native status timing remains an unmeasured gap."""
     import build
     import sim
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_relation', 'a')
     e = sim.Sim(m, t)
@@ -1020,7 +1053,8 @@ def test_meta_impact_relation_rejects_missing_source_and_ineligible_bodies(gate)
                                   'FutureField="1"'])
 def test_meta_impact_relation_keeps_unmeasured_payload_variants_as_gaps(extra):
     import engine.data.units as simunits
-    from checks.engine_knock_relation import retail_shock
+    from benches.weapon.impact.checks import engine_knock_relation
+    retail_shock = engine_knock_relation()["shared"].retail_shock
 
     payload = retail_shock().replace('<MetaImpactNugget', '<MetaImpactNugget ' + extra, 1)
     w = simunits._weapons(['<WeaponTemplate id="gap"><Nuggets>' + payload +

@@ -14,8 +14,10 @@ from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 def test_meta_nocoll_controls_change_only_observed_neighbour_status():
     import build
-    from checks.engine_knock_relation import retail_shock
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_relation
+    retail_shock = engine_knock_relation()["shared"].retail_shock
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     for check in ('a', 'b'):
         m, t, _ = build.resolve('engine_knock_nocoll', check)
@@ -54,7 +56,8 @@ def test_meta_nocoll_replays_native_status_dispatch_and_neighbour_path(
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_nocoll', check)
     e = sim.Sim(m, t)

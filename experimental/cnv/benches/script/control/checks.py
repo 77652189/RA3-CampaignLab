@@ -6,7 +6,7 @@ FACE_Y = 4700.0
 
 def engine_acts2():
     """Retail-campaign actions, batch 2 (round 212; the gaps of `inventory_retail.py --part 脚本动作`, the program read in
-    work/re/d115_script_semantics.md 12, 13, 14, 27). Missions on maps/probe_border.py as checks/engine_acts.py (its SLOT
+    work/re/d115_script_semantics.md 12, 13, 14, 27). Missions on maps/probe_border.py as benches/script/orders/checks.py#engine_acts (its SLOT
     places, clear of probe_range's lanes and start); enemies on Soviet_4. What the simulator predicts is in brackets.
 
       seq     UNIT_EXECUTE_SEQUENTIAL_SCRIPT at 1 s, the scripts subroutines:
@@ -194,7 +194,7 @@ def engine_acts2():
 def engine_acts5():
     """Retail-campaign actions, batch 5 (round 215; the gaps of `inventory_retail.py --part 脚本动作`): model conditions by
     number, a player's whole hand-over, the player's own auto-acquire, a move to the nearest of a type, a guard from a
-    point. Mission on maps/probe_border.py as checks/engine_acts4.py ('stop row' offsets, enemies on Soviet_4 / 5, nobody
+    point. Mission on maps/probe_border.py as benches/script/orders/checks.py#engine_acts4 ('stop row' offsets, enemies on Soviet_4 / 5, nobody
     fires unless told). What the simulator predicts is in brackets.
 
       mc    the player's conscripts mc1 / mc2. 1 s: UNIT_SET_MODELCONDITION(mc1, 1, 1), (mc2, 2, 1); 8 s: (mc1, 1, 0),

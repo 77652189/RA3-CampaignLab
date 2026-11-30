@@ -31,7 +31,8 @@ def test_meta_filter_replays_native_ground_dispatch(check, lane, frame, centre, 
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     velocities = dict(velocities)
     if check == 'b':

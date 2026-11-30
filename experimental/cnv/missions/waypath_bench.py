@@ -1,4 +1,4 @@
-"""Attack waypoint scenes (checks/engine_wayatk.py), sharing marks with the movement waypoint bench.
+"""Attack waypoint scenes (benches/script/orders/checks.py#engine_wayatk), sharing marks with the movement waypoint bench.
 
 The player's Guardian tanks (weapon 150, vision 200) start in the west field. Tank 1 is on crew W1, 2 and 3 on W23.
 The check places an enemy tank (s1) beside the A -> B leg to vary its distance.

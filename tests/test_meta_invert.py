@@ -15,8 +15,12 @@ def test_meta_invert_probe_keeps_retail_filter_and_changes_only_inversion():
     import re
     import xml.etree.ElementTree as ET
     import build
-    from checks.engine_knock_invert import retail_shock
-    from checks.engine_knock_probe import PROBE_TANK, name
+    from benches.weapon.impact.checks import engine_knock_invert
+    retail_shock = engine_knock_invert()["shared"].retail_shock
+    from benches.weapon.impact.checks import engine_knock_probe
+    knock_probe = engine_knock_probe()["shared"]
+    PROBE_TANK = knock_probe.PROBE_TANK
+    name = knock_probe.name
 
     m, t, _ = build.resolve('engine_knock_invert', 'a')
     original = ET.fromstring(retail_shock())
@@ -49,7 +53,8 @@ def test_meta_invert_velocity_replays_native_neighbour(lane, centre, velocity):
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_invert', 'b')
     e = sim.Sim(m, t)
@@ -66,7 +71,8 @@ def test_meta_invert_plain_probe_retains_unsupported_filter_and_vertical_variant
     import re
     import build
     import engine.data.units as simunits
-    from checks.engine_knock_invert import retail_shock
+    from benches.weapon.impact.checks import engine_knock_invert
+    retail_shock = engine_knock_invert()["shared"].retail_shock
 
     m, _, _ = build.resolve('engine_knock_invert', 'b')
     gun = next(u for u in m.units if u.id == 'CNV_KnockYuri')
@@ -102,7 +108,8 @@ def test_meta_invert_collision_replays_native_neighbour_frames(lane, collision, 
     """
     import build
     import sim
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_invert', 'b')
     e = sim.Sim(m, t)
@@ -131,7 +138,8 @@ def test_meta_invert_retail_filter_replays_native_landing(lane, collision, centr
     """Original filtered check a moved both neighbours; ground eligibility now replays."""
     import build
     import sim
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_invert', 'a')
     e = sim.Sim(m, t)

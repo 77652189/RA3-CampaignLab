@@ -148,7 +148,7 @@ def mission_hot_spot_active(sim, name, a):
 
 
 def team_can_path_to_waypoint(sim, name, a):
-    # retail batch 4 (round 238, checks/engine_sighted.py all)
+    # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (team, waypoint): every living member has a way to the waypoint itself -- engine_cast all (round 242,
     # bench 11-15 CampCastAll_mcp_1115_040813) 路 21 -> 5: two Guardians to land yes, to the trench's water
     # no (no snap to the bank), a lone Bullfrog to the water yes, a Guardian + a Bullfrog to the water no, an
@@ -161,7 +161,7 @@ def team_can_path_to_waypoint(sim, name, a):
 
 
 def team_outside_area_entirely(sim, name, a):
-    # retail batch 6 (round 245, checks/engine_enter.py all)
+    # retail batch 6 (round 245, benches/script/orders/checks.py#engine_enter all)
     # (team, area, k): not (INSIDE_ENTIRELY or INSIDE_PARTIALLY), Generals evaluateTeamOutsideAreaEntirely --
     # 区外 11 / 30 / 15: a team never made (absent) reads outside, k 1 (a Guardian has no WATER) outside all
     # along, the emptied team outside everything
@@ -170,7 +170,7 @@ def team_outside_area_entirely(sim, name, a):
 
 
 def team_entered_area_partially(sim, name, a):
-    # retail batch 6 (round 245, checks/engine_enter.py all)
+    # retail batch 6 (round 245, benches/script/orders/checks.py#engine_enter all)
     return sim.team_entered(a)
 
 

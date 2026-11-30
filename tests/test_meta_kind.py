@@ -15,8 +15,13 @@ from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 def test_meta_kind_controls_preserve_real_kind_and_only_remove_inclusion():
     import build
     import labpaths
-    from checks.engine_knock_relation import retail_shock
-    from checks.engine_knock_probe import name, PROBE, PROBE_TANK
+    from benches.weapon.impact.checks import engine_knock_relation
+    retail_shock = engine_knock_relation()["shared"].retail_shock
+    from benches.weapon.impact.checks import engine_knock_probe
+    knock_probe = engine_knock_probe()["shared"]
+    name = knock_probe.name
+    PROBE = knock_probe.PROBE
+    PROBE_TANK = knock_probe.PROBE_TANK
 
     for check in ('a', 'b'):
         m, t, _ = build.resolve('engine_knock_kind', check)
@@ -53,7 +58,8 @@ def test_meta_kind_replays_native_dispatch_health_and_neighbour_path(
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_kind', check)
     e = sim.Sim(m, t)
@@ -103,7 +109,8 @@ def test_meta_kind_empty_any_replays_native_no_dispatch(lane, monkeypatch):
     import build
     import sim
     import engine.data.units as simunits
-    from checks.engine_knock_probe import name
+    from benches.weapon.impact.checks import engine_knock_probe
+    name = engine_knock_probe()["shared"].name
 
     m, t, _ = build.resolve('engine_knock_kind', 'b')
     e = sim.Sim(m, t)

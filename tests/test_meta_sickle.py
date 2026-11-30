@@ -13,7 +13,8 @@ from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 def test_meta_sickle_controls_preserve_real_leap_and_only_remove_meta():
     import build
-    from checks import engine_knock_sickle as s
+    from benches.weapon.impact.checks import engine_knock_sickle
+    s = engine_knock_sickle()["shared"]
 
     a, ta, _ = build.resolve('engine_knock_sickle', 'a')
     b, tb, _ = build.resolve('engine_knock_sickle', 'b')
@@ -34,7 +35,8 @@ def test_meta_sickle_controls_preserve_real_leap_and_only_remove_meta():
 
 def test_meta_sickle_cease_fire_controls_preserve_damage_and_repeat_after_leap():
     import build
-    from checks import engine_knock_sickle as s
+    from benches.weapon.impact.checks import engine_knock_sickle
+    s = engine_knock_sickle()["shared"]
 
     for baseline, held in [('a', 'c'), ('b', 'd')]:
         old, _, _ = build.resolve('engine_knock_sickle', baseline)
@@ -61,7 +63,8 @@ def test_meta_sickle_replays_real_landing_dispatch_and_path(check, lane, x, monk
     import build
     import sim
     import engine.data.units as simunits
-    from checks import engine_knock_sickle as s
+    from benches.weapon.impact.checks import engine_knock_sickle
+    s = engine_knock_sickle()["shared"]
 
     m, t, _ = build.resolve('engine_knock_sickle', check)
     e = sim.Sim(m, t)
@@ -110,7 +113,8 @@ def test_meta_sickle_replays_real_landing_dispatch_and_path(check, lane, x, monk
 def test_meta_sickle_native_leap_arrival_remains_gap():
     import build
     import sim
-    from checks import engine_knock_sickle as s
+    from benches.weapon.impact.checks import engine_knock_sickle
+    s = engine_knock_sickle()["shared"]
 
     m, t, _ = build.resolve('engine_knock_sickle', 'a')
     e = sim.Sim(m, t)
@@ -169,7 +173,8 @@ def test_meta_sickle_zero_health_notification_source_replay(check, source):
     """
     import build
     import sim
-    from checks import engine_knock_sickle as s
+    from benches.weapon.impact.checks import engine_knock_sickle
+    s = engine_knock_sickle()["shared"]
 
     m, t, _ = build.resolve('engine_knock_sickle', check)
     e = sim.Sim(m, t)

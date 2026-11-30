@@ -191,3 +191,117 @@ scene = {build = "engine_burst", check = "a", until = 25, shot_clock = true}
 bench = "CampBurstA_mcp_1128_181622: s7.0-s16.67 = 3 / 0 / 3 / 0, s17.33-s25.73 = 3 / 10000 / 3 / 10000"
 proves = "the drone's AttributeModifierAuraUpdate AffectAttacheeOnly puts its 50 % SPEED on the parent it rides: the carrying Hammers are short of the goal 5 s after the drive, the free ones there"
 expect = "vals(rows)[-1] == [3, 10000, 3, 10000]"
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_arc (format: experimental/cnv/readings.py; runner: tests/conformance).
+# engine_knock_kami (A393): counters yuri man, yuri near, rocket man, rocket near -- still on the spot (a 3 box);
+# yuri's V4 carries the kamikaze's MetaImpactNugget verbatim, rocket's without ShockWaveArc; near 12 east.
+
+[[reading]]
+bench_id = "engine_knock_arc"
+id = "the_kamikazes_arc_shock_at_a_projectiles_detonation_reaches_no_one"
+scene = {build = "engine_knock_kami", check = "a", until = 20, shot_clock = true}
+bench = "CampKKamiA_mcp_1126_211950 (11-26, A393): 1 1 1 1 to s10.87, 1 1 0 0 from s11.73 to the end; ra3ext: rocket's two shocked at frame 174 (centre the detonation (2300, 3750, 219)), yuri's none -- as predicted from engine_knock_arc b"
+proves = "engine/data/units MetaImpact parse (Arc + LEECHED_TARGET_ACTIVE + STUNNED*, no filter) + engine/combat/meta_impact.launch: an arc shock at a projectile's detonation shocks no grounded body; without the arc the same shock knocks both"
+item = "武器效果 MetaImpactNugget:弹体爆心弧"
+expect = ["vals(rows)[-1] == [1, 1, 0, 0]", "vals(rows)[10] == [1, 1, 1, 1]"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_delay (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Counters (b): rocket hit, strong hit (full-health script frames, +1000 at the 1% loss), rocket home, strong home
+# (script frames each neighbour still on its spot). a's raw trajectory is in work/re/c_meta_delay/ (private).
+
+[[reading]]
+bench_id = "engine_knock_delay"
+id = "a_delayed_shock_goes_off_its_delay_plus_one_frames_after_the_collision"
+scene = {build = "engine_knock_delay", check = "b", until = 20, shot_clock = true}
+bench = "CampKDB_mcp_1125_184149 (A380): 1174 / 1173 / 204 / 192 from s14 to the end (the shocks 204 / 192 as a's raw ra3ext.log); sim 1169 / 1169 / 199 / 188 -- its rocket lands 5 / 4 frames early (the curve's arrival, not this slice)"
+proves = "MetaImpactNugget ShockwaveDelaySeconds (engine/combat/meta_impact: detonate queues, tick sends; simunits.meta_impact_delay_frames): the shock waits ceil(float32 seconds * 15) + 1 frames from the collision -- 1.9 s 30, 1.2 s 19 -- at the collision's centre; damage stays immediate"
+item = "武器效果 MetaImpactNugget:普通延迟"
+let = {v = "vals(rows)[-1]"}
+expect = ["v[0] > 1000 and v[1] > 1000", "v[2] - (v[0] - 1000) == 30", "v[3] - (v[1] - 1000) == 19"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_filter (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Counters (check c): yuri home, rocket home -- 1 Hammer + 2 infantry + 4 near + 8 Tesla Trooper for each one still
+# on its spot (a 3 box).
+# yuri carries MagneticSingularityWeapon's MetaImpactNugget verbatim (inverted, Rule ALL Exclude AIRCRAFT INFANTRY,
+# IncludeThing Terror Drone / Tesla Trooper, StatusBitFlagsExclude UNDER_IRON_CURTAIN); rocket the same without the
+# filter. 'near' is an iron-curtained Hammer 80 east of the victim.
+
+[[reading]]
+bench_id = "engine_knock_filter"
+id = "c_the_magnetic_singularity_pulls_the_hammer_and_tesla_trooper_not_infantry_or_the_iron_curtain"
+scene = {build = "engine_knock_filter", check = "c", until = 24, shot_clock = true}
+bench = "CampKFilterC_mcp_1126_230211 (11-26, A394, head cd21d5a8): 15 15 to s11.53, 6 0 from s12.0 to s27.2 -- as predicted (yuri: the infantry and the iron-curtained Hammer stay; rocket: all four pulled)"
+proves = "engine/data/units MetaImpact parse + engine/combat/meta_impact.launch: InvertShockWave pulls; SpecialObjectFilter Rule ALL Exclude AIRCRAFT INFANTRY with IncludeThing (Terror Drone, Tesla Trooper) over the kind exclusion, StatusBitFlagsExclude UNDER_IRON_CURTAIN rejects the iron-curtained Hammer; without the filter all four are pulled"
+item = "武器效果 MetaImpactNugget:磁暴反向筛选"
+expect = ["vals(rows)[-1] == [6, 0]", "vals(rows)[5] == [15, 15]"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_oni (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Counters: melee in, melee out, rush beyond, rush before -- each man still on his spot (a 3 box), 1 / 0.
+# Each shock's centre and speed is in the run's ra3ext.log and the check's docstring (module test:
+# tests/modules/test_nugget_meta_impact_self.py).
+
+[[reading]]
+bench_id = "engine_knock_oni"
+id = "king_onis_arc_shocks_go_off_at_its_feet_and_reach_82_degrees_off_its_line"
+scene = {build = "engine_knock_oni", check = "a", until = 12, shot_clock = true}
+bench = "CampKOniA_mcp_1126_211718 (11-26, A393): 1 1 1 1 to s5.87, 0 0 0 0 from s6.6 to the end (one shot at frame 92); predicted 0 1 0 1 (half-angle arc / 2, the rush centred on its target): wrong"
+proves = "engine/data/units MetaImpact parse (Arc + LEECHED_TARGET_ACTIVE + STUNNED* + Rule ANY Include INFANTRY) + engine/combat/meta_impact.launch / host: an instant arc shock is centred on the shooter's feet with or without DamageDealtAtSelfPosition, the arc's half-angle is the arc (135d takes the man 82 deg off)"
+item = ["武器效果 MetaImpactNugget:鬼王瞬发弧"]
+expect = ["vals(rows)[-1] == [0, 0, 0, 0]", "vals(rows)[5] == [1, 1, 1, 1]"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_psy (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Counters: yuri near, yuri tank, rocket near, rocket tank -- script frames each neighbour (a man 40 east, a
+# 0-resistance Hammer copy 40 west of the rocket's target) still on its spot.
+
+[[reading]]
+bench_id = "engine_knock_psy"
+id = "a_the_psyonic_blasts_rule_none_infantry_filter_shocks_the_man_not_the_tank"
+scene = {build = "engine_knock_psy", check = "a", until = 23, shot_clock = true}
+bench = "engine_knock_psy__a (11-26, A391, head 41a16f4f): yuri near 190 from s13.07, yuri tank 196 ... 347 at s23 (never moves); rocket (the filter removed) near 191, tank 190 from s13.07. Predicted the other way (NONE = none of the kinds): wrong"
+proves = "engine/data/units MetaImpact parse + engine/combat/meta_impact.launch: SpecialObjectFilter Rule NONE Include INFANTRY (+ StatusBitFlagsExclude NO_COLLISIONS) shocks infantry only; ShockWaveClearRadius false (the SDK default) changes nothing; the 1 s delay as Katana's"
+item = "武器效果 MetaImpactNugget:步兵筛选延迟"
+expect = ["len(set(win(15, 22, 'yuri near'))) == 1", "win(22, 22, 'yuri tank')[0] > win(15, 15, 'yuri tank')[0] + 90", "len(set(win(15, 22, 'rocket near'))) == 1", "len(set(win(15, 22, 'rocket tank'))) == 1", "win(15, 15, 'yuri near')[0] < 200"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_self (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Counters: a retail man / side, plain man / side health; b the same four "still on its spot" (a 3 box).
+# Each shock's speed and landing is in the run's ra3ext.log and the check's docstring.
+
+[[reading]]
+bench_id = "engine_knock_self"
+id = "the_shotgun_from_its_own_spot_hurts_the_man_in_line_not_the_one_beside"
+scene = {build = "engine_knock_self", check = "a", until = 12, shot_clock = true}
+bench = "CampKSelfA_mcp_1124_225511: retail man / side, plain man / side = 74 / 100 / 74 / 100 from s6.47 to the end (one shot at frame 92)"
+proves = "DamageNugget of a DamageDealtAtSelfPosition shotgun (Radius 155, DamageTaperOff 25, DamageArc 5d): 25 ahead takes 38.3 of 150, 32 off at 39 deg nothing; removing ShockWaveArc changes no damage"
+expect = "vals(rows)[-1] == [74, 100, 74, 100]"
+
+[[reading]]
+bench_id = "engine_knock_self"
+id = "the_shotgun_shocks_from_its_feet_along_its_line"
+scene = {build = "engine_knock_self", check = "b", until = 12, shot_clock = true}
+bench = "CampKSelfB_mcp_1124_231636: retail man / side, plain man / side still on their spot = 1 1 1 1 to s5.93, 0 1 0 0 from s6.47 to the end"
+proves = "MetaImpactNugget of the shotgun (engine/combat/meta_impact.fire_at_self): centred on the shooter's feet, the 5d arc about its line -- the man 25 ahead is knocked off his spot, the side man 39 deg out stays; with only ShockWaveArc removed the side man is knocked too"
+expect = "vals(rows)[-1] == [0, 1, 0, 0]"
+item = "武器效果 MetaImpactNugget:散弹自身弧"
+
+# engine_knock_selfd (A381, Omega's spelling): counters stay hit, stay home, moved hit, moved home -- hit = the man's
+# full-health script frames (+1000 at the loss), home = the side man's frames still on his spot (a 3 box).
+
+[[reading]]
+bench_id = "engine_knock_self"
+id = "a_delayed_shock_from_the_shooters_feet_stays_where_it_fired"
+scene = {build = "engine_knock_selfd", check = "a", until = 12, shot_clock = true}
+bench = "CampKSelfDA_mcp_1125_221002: 1092 111 1092 111 from s7.53 to the end; ra3ext: every shock at frame 111 (= 92 + 19), moved's centred (2300, 3300) where it fired, not (2300, 3150) where it was teleported; the shooters not shocked"
+proves = "MetaImpactNugget of a DamageDealtAtSelfPosition weapon with ShockwaveDelaySeconds (engine/combat/host -> meta_impact.fire_at_self, Damage's queue): the delayed shock goes off at the shooter's feet at the shot, wherever it is when the delay runs out"
+item = "武器效果 MetaImpactNugget:自身延迟"
+let = {v = "vals(rows)[-1]"}
+expect = ["v[0] > 1000 and v[2] > 1000", "v[1] == v[3] < 150"]
+
+[[reading]]
+bench_id = "engine_knock_self"
+id = "a_delayed_shock_from_the_shooters_feet_goes_off_its_delay_plus_one_frames_after_the_shot"
+scene = {build = "engine_knock_selfd", check = "a", until = 12, shot_clock = true}
+bench = "CampKSelfDA_mcp_1125_221002: home - (hit - 1000) = 111 - 92 = 19 both lanes (1.2 s: D 18 + 1)"
+proves = "the at-self shock's queue (as the Katana's, benches/weapon/impact/readings.toml#engine_knock_delay) and the side man off his spot on the shock frame"
+let = {v = "vals(rows)[-1]"}
+expect = ["v[1] - (v[0] - 1000) == 19"]
+mismatch = "sim 1092 113: its shock goes off at frame 111 too, but the at-self trajectory's first samples (A363's landing on the 20 grid, INFERRED: the side man falls back to (+20, 3320) while ra3ext's v is +y) keep him in his 3 box two frames longer"

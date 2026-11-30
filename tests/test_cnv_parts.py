@@ -664,7 +664,8 @@ def test_a_retail_template_made_at_run_time_is_compiled_whole(monkeypatch):
     (extra / also) adds nothing."""
     import mapxml
     import package
-    from checks import engine_acts12 as a12
+    from benches.script.orders.checks import engine_acts12
+    a12 = engine_acts12()["shared"]
     m = a12.drop_mission()
     assert a12.BOMBER in package.spec_of(m, a12.own(m)).spawns
     store, bomber = 'DATA:A/Store.xml', 'DATA:A/Bomber.xml'

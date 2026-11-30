@@ -1,0 +1,1311 @@
+# Bench readings of benches/script/orders/checks.py#engine_acts (format: experimental/cnv/readings.py; runner: tests/conformance).
+# A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
+
+[[reading]]
+bench_id = "engine_acts"
+id = "acts_flow_as_the_bench"
+item = [
+    "脚本动作 UNIT_CHANGE_OBJECT_STATUS:SHROUD_REVEAL_TO_ALL",
+    "脚本动作 UNIT_CHANGE_OBJECT_STATUS:SKIRMISH_AI_DO_NOT_ATTACK",
+    "脚本动作 TEAM_ALLOW_AI_AUTOACQUIRE",
+    "脚本动作 NAMED_SET_DISABLED",
+    "脚本动作 NAMED_FORCE_ATTACK_NAMED",
+    "脚本动作 TEAM_SET_STANCE",
+]
+scene = {build = "engine_acts", check = "flow", until = 31}
+bench = """flow, bench 11-13 `run_queue engine_acts:flow` (CampActsFlow, round 211): 甲钱 / 乙钱 1001 / 0 -> 1001 / 1000 -> 2001 / \
+1000 (script money never shared); 友血 100 until the FORCE attack (the plain NAMED_ATTACK_NAMED on its own side fires \
+nothing); 旗 134 143 175 495 361 41"""
+proves = """sim script money (never shared), NAMED_ATTACK_NAMED vs the FORCE attack, and the flag bits: SKIRMISH_AI_DO_NOT_ATTACK \
+stops no idle enemy (&2 as &4), SHROUD_REVEAL_TO_ALL discovers the far unit (&1, not &512), TEAM_ALLOW_AI_AUTOACQUIRE \
+takes the plant (&8, not &16), the EMP'd unit's move goes on once cleared (&32), TEAM_SET_STANCE 3 holds fire and 0 \
+frees it as UNIT_SET_STANCE (&64 with &256; the stance-less &128 from the start)."""
+let = {S = "list(zip(times, vals(rows)))[1:]", held = "lambda xs: [k for k, g in __import__('itertools').groupby(xs) if len(list(g)) >= 2]", dedup = "lambda xs: [k for j, k in enumerate(xs) if j == 0 or xs[j - 1] != k]", column = "lambda col, before=None: dedup(held([v[col] for t, v in S if before is None or t < before]))"}
+expect = [
+    "[v for v in column(0) if v] == [1001, 2001]",
+    "column(1) == [0, 1000]",
+    "all(v[2] == 100 for t, v in S if t < 8.0) and min(v[2] for t, v in S) <= 3",
+    "column(3) == [134, 143, 175, 495, 361, 41]",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_acts10 (format: experimental/cnv/readings.py; runner: tests/conformance).
+# A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
+
+[[reading]]
+bench_id = "engine_acts10"
+id = "acts_btn_all_as_the_bench"
+item = [
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ActivateEjectPassengersSpecialPowerUntargeted",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_JAAVT1_Transform",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_SovietAntiGroundAircraftEvacuate",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleSpiderHole",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_JAIV_Transform",
+    "脚本动作 TEAM_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT",
+]
+scene = {build = "engine_acts_btn", check = "all", until = 25}
+bench = """all, bench 11-14 `run_queue engine_acts_btn:all` (CampActsBtnAll, round 221; bench row s_k = mission k + 2): 弹 312 -> \
+3021 -> 3030 at s2-s4; 队 1 0 20 30; 态 111 -> 11 (s7) -> 1011 (s12); 到 TT s9, VT s11, TP s12, VP s15"""
+proves = """sim command-button abilities: the bomber's untargeted eject one man every 1.25 s from the press, the Twinblade's \
+evacuate all three out together 1-2 s after it (in: ENCLOSED, not in its XML); the team's Bullfrog threw its men at the \
+waypoint; the transforms' toggle state, the Tankbuster in its hole and not moved by the order given there, out by the \
+second press, there after the second order; the transformed Tengu / VX on their SUPERSONIC locomotors (200 / 120 against \
+100 / 85). 态's thousands (the Tankbuster in its far square) within a second, as 到: its coarse 25-unit steps reach the \
+square's edge (x 900) on the step itself, so a goal snapped to the grid (1110, 4310: off its line by 0.1 at the edge) \
+puts it in one step later (2026-11-18)."""
+let = {at = "dict(zip(times, vals(rows)))", F = "list(zip(times, vals(rows)))", bench = "{**{2: (312, 1, 111), 3: (3021, 0, 111), 4: (3030, 20, 111), 5: (3030, 30, 111), 6: (3030, 30, 111)}, **{k: (3030, 30, 11) for k in range(7, 12)}, **{k: (3030, 30, 1011) for k in range(12, 23)}}", first = "{w: min(t for t, v in F if v[2] // w % 10) for w in (1, 10, 100, 1000)}"}
+expect = [
+    "all((at[k + 2][0], at[k + 2][1], at[k + 2][3] % 1000) == (out, team, state % 1000) for k, (out, team, state) in bench.items())",
+    "abs(min(t for t, v in F if v[3] // 1000) - (12 + 2)) <= 1",
+    "all(abs(first[w] - (s + 2)) <= 1 for w, s in ((1, 9), (100, 11), (10, 12), (1000, 15)))",
+    "first[1] < first[100] <= first[10] < first[1000]",
+]
+
+[[reading]]
+bench_id = "engine_acts10"
+id = "marine_one_evacuate_puts_all_out_together"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_Evacuate"
+scene = {build = "engine_marine", check = "a", until = 12}
+bench = "A327 CampMarineA_mcp_1123_125626: 弹 3 at s1-s2 (3 men in, ENCLOSED), 30 from s3 on (all out together; frame 67 = mission ~4.4 s, ~1.5 s after the 3 s press)"
+proves = "AlliedMarine1's Command_Evacuate (EVACUATE, its own CommandSet's) lets all its passengers out together after the Twinblade's delay (a06: the president's team out of Marine One at the airbase)"
+expect = [
+  "rows[-1]['弹'] == 30",
+  "4 <= min(t for t, r in zip(times, rows) if r['弹'] == 30 and t > 1.5) <= 5.5",
+  "all(r['弹'] == 3 for t, r in zip(times, rows) if 2 <= t <= 4)",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_acts11 (format: experimental/cnv/readings.py; runner: tests/conformance).
+# A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_tgl_all_as_the_bench"
+item = [
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_DisguisedEvacuate",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_CivilianStructureEvacuate",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleHarpoonSpecialPower",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleMirageField",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleAfterburners",
+]
+scene = {build = "engine_acts_tgl", check = "all", until = 25}
+bench = """all, bench 11-14 `run_queue engine_acts_tgl:all` (CampActsTglAll, round 223; bench row s_k = mission k + 2): 门 303 -> \
+3030 at s2; 态 x100 / 幻 111 from s2 to s13; 血 the Kirov 100 -> 60 at 200 a second while the afterburners are on; both \
+Kirovs there at the same time (s13-s14)"""
+proves = """sim toggle abilities: the Sudden transport's DisguisedEvacuate and the civilian block's evacuate let all out within a \
+second (no landing); the Apocalypse's harpoon, the Kirov's afterburners (GENERIC_TOGGLE_STATE, SHROUD_REVEAL_TO_ALL), both \
+mirage fields on, off again by the second press; LoseHealthUpdate while the afterburners are on, held after; no faster on \
+afterburners. JB 0: its owner has no plant."""
+let = {at = "dict(zip(times, vals(rows)))", hp = "{2: 97, 3: 93, 4: 90, 5: 87, 6: 83, 7: 80, 8: 77, 9: 73, 10: 70, 11: 67, 12: 63, 13: 60}"}
+expect = [
+    "all((at[k + 2][0], at[k + 2][1], at[k + 2][2]) == ((3030, 1100, 111) if k <= 12 else (3030, 0, 3000)) for k in range(2, 23))",
+    "all(abs(at[k + 2][3] - hp.get(k, 60)) <= 1 for k in range(2, 23))",
+    "at[2][0] == 303",
+]
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_twr_t_as_the_bench"
+item = [
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_JapanBaseDefenseToggleBinaryWeapon",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleBinaryWeapon",
+]
+scene = {build = "engine_acts_twr", check = "t", until = 41}
+bench = """t, bench 11-14 `run_queue engine_acts_twr:t` (CampActsTwrT, round 223): 塔 1 from s1, 11 from s34 -- with a \
+SovietPowerPlant the Japanese tower's own button toggles it at 3 s and at 35 s alike"""
+proves = """sim command-button toggle on the tower: all's JB, its owner with no plant, took no press for want of power, not for \
+unpacking; Command_ToggleBinaryWeapon (a04 presses it on the tower too) never does anything there."""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = ["all(at[k] == [1] for k in range(4, 35))", "all(at[k] == [11] for k in range(36, 41))"]
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_jmn_the_ore_collectors_gun_toggles_on_and_off"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleDeployWeapon"
+scene = {build = "engine_acts_jmn", check = "g", until = 21}
+bench = "g, bench 11-21 CampActsJmnG_mcp_1121_153118 (round 284; bench row s_k = mission k + 2): 态 1 s1-s9, 0 from s10 (JM pressed at 3 s and 12 s; JC never); 血C 100 throughout"
+proves = "sim toggle (ToggleStatusSpecialAbilityUpdate): the Ore Collector's Command_ToggleDeployWeapon sets GENERIC_TOGGLE_STATE at the press, the second press clears it; the miner not pressed stays as it was"
+expect = "all(r['态'] == (1 if 3 <= t < 12 else 0) and r['血C'] == 100 for t, r in zip(times, rows))"
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_jmn_the_armed_ore_collector_shoots_the_conscript_beside_it"
+scene = {build = "engine_acts_jmn", check = "g", until = 21}
+bench = "血M (s4 conscript ~150 off JM, NO_ATTACK) 100 at s1, 70 s2, 28 s3, 0 from s4: the armed miner (JapanMinerGun, ObjectStatus GENERIC_TOGGLE_STATE; AIUpdate OreMinerOffensiveStateMachine, AutoAcquireEnemiesWhenIdle YES) takes it by itself"
+proves = "sim: an idle armed JapanMiner acquires an enemy in range (sim.py: AutoAcquireEnemiesWhenIdle read for a unit armed only by a status, round 285; sim 55 / 10 / 0 at mission 4-6 against the bench 70 / 28 / 0, hits a little harder); the dead conscript reads 0 (act_world: lying its SlowDeath out)"
+expect = "all(r['血M'] == (100 if t <= 3 else 0) for t, r in zip(times, rows) if t <= 3 or t >= 6)"
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_dsg_the_spys_button_does_nothing_on_the_sudden_transport"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ActivateDisguiseSpecialPower"
+scene = {build = "engine_acts_dsg", check = "d", until = 14}
+bench = "d, bench 11-22 CampActsDsgD_mcp_1122_181357 (round 312; bench row s_k = mission k + 2): 装 0 s1-s2, 110 s3-s13 -- DP (pressed only) never DISGUISED; DA (pressed + NAMED_ATTACK_NAMED its Bullfrog) and DC (the attack only) both from s3"
+proves = """sim: the button (its power SpecialPower_InfantryDisguise, the spy's; the transport has no module of it) is \
+logged and does nothing; whatever the attack does, DA does as DC (j01's press before its attack adds nothing). A \
+negative only (review 1122yy #11): with the press deleted it reads the same, so it shows this host unchanged, not the \
+dispatch. A spy control did not tell: two retail spies added beside (CampActsDsgD_mcp_1123_012232) read DISGUISED \
+from s1, before any press (the sim 0: not modelled)"""
+expect = "all(r['装'] % 10 == 0 and r['装'] // 10 % 10 == r['装'] // 100 for r in rows)"
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_dsg_the_sudden_transport_disguises_by_its_attack"
+scene = {build = "engine_acts_dsg", check = "d", until = 14}
+bench = "装 110 from s3 (mission 5): the retail JapanLightTransportVehicleDisguiser (a SpecialPowerNugget alone, AttackRange 999999) disguises DA and DC 1-2 s after the 3 s attack order, from 300 off"
+proves = "sim: NAMED_ATTACK_NAMED with the retail Disguiser sets DISGUISED on the transport (UnpackTime 1 s): a weapon whose only nugget calls a power is a gun (weaponset.armed, A443); its next hit 5 s on (FiringDuration 5.01 s), worn as that player, keeps it (modules/disguise.wear; INFERRED: no second unpack, or no second shot)"
+expect = "all(r['装'] == (110 if t >= 5 else 0) for t, r in zip(times, rows))"
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_eva_the_twinblade_evacuates_where_it_is_whatever_the_waypoint"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_SovietAntiGroundAircraftEvacuate"
+scene = {build = "engine_acts_eva", check = "w", until = 23}
+bench = "w, bench 11-22 CampActsEvaW_mcp_1122_182849 (round 313; bench row s_k = mission k + 2): 门 303 s1-s2, 3030 s3-s21; 到 0 throughout -- WF (pressed at a point 600 east) and WH (at its own spot) both put all three out where they stood, 1-2 s after the 3 s press; WF never went to the point"
+proves = "sim: the EVACUATE button pressed at a waypoint is the untargeted one (garrison.evacuate: lands, all out together where it is, EVACUATE_DELAY); the waypoint is ignored"
+expect = [
+    "all(r['门'] == (3030 if t >= 5 else 303) for t, r in zip(times, rows) if t >= 2)",
+    "all(r['到'] == 0 for r in rows)",
+]
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_shr_the_shrink_ray_takes_an_own_mcv_but_not_once_the_copter_is_deleted"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED:Command_AlliedSupportAircraftShrinkRay"
+scene = {build = "engine_acts_shr", check = "s", until = 31}
+bench = "s, bench 11-22 CampActsShrS (round 314; bench row s_k = mission k + 2): 缩 and 状 0 s1-s2, 110 s3-s22, 0 s23-s31 -- SK (its own MCV, 500 off) and SE (an s4 MCV) shrunk 2 s after the 3 s press for 20 s; SD (deleted in the press script, a09's) never: a09's MCVs are not shrunk"
+proves = "sim: a WeaponFireSpecialAbilityUpdate's weapon puts its AttributeModifierNuggets on the target when it goes off (SHRINK_EFFECT + SHRUNK, Duration 20 s), an own target too; a caster deleted before that fires nothing"
+expect = [
+    "all(r['缩'] == (110 if 5 <= t < 25 else 0) for t, r in zip(times, rows))",
+    "all(r['状'] == r['缩'] for r in rows)",
+]
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_kab_k_the_afterburners_speed_a_kirov_pressed_on_its_way_only"
+item = "物体模块 Behaviors/SwitchLocomotorUpdate"
+scene = {build = "engine_acts_kab", check = "k", until = 35}
+bench = "k, bench 11-24 CampActsKabK_mcp_1124_101351 (E220; four Kirovs sent 900 east, 到 = 1 KS + 10 KL + 100 KM + 1000 KP in the far square): 到 100 from s18, 1101 s29, 1111 from s30; 半 100 s9-s12, 1001 s14, 1011 s15 -- KM (moved at 3 s, pressed at 4.5 s) there 11 s before KP (not pressed); KS (pressed and moved in one frame, all's KV) with KP; KL (pressed standing at 3 s, moved at 4.5 s) a second after KP"
+proves = "engine/objects/toggle.py entered: the ToggleState's <Module> names the SwitchLocomotorUpdate, its LocomotorSet NORMAL_UPGRADED (55 against 30) taken when pressed on the way; pressed standing (or in the frame of the MOVE, before it) nothing, the move after at 30"
+let = {f = "lambda w: first('到', lambda v: v // w % 10 >= 1)"}
+expect = [
+    "abs(f(1000) - f(100) - 11) <= 1",
+    "abs(f(1) - f(1000)) <= 1",
+    "0 <= f(10) - f(1000) <= 2",
+    "abs(f(1000) - 28) <= 2",
+]
+
+[[reading]]
+bench_id = "engine_acts11"
+id = "acts_kab_r_a_new_move_keeps_the_afterburners_a_standing_press_waits_for_the_next"
+item = "物体模块 Behaviors/SwitchLocomotorUpdate"
+scene = {build = "engine_acts_kab", check = "r", until = 35}
+bench = "r, bench 11-24 CampActsKabR (E220): 到 11 from s17, 111 s20, 1111 from s28; 半 11 s9, 111 s12, 1100 s14 -- KS (moved 3 s, pressed 4.5 s) and KL (the same, sent there again at 8 s) together 11 s before KP; KM (pressed standing 3 s, moved 4.5 s, off at 8 s, on at 9 s on its way) 3 s after KS: fast from its second press"
+proves = "sim: a new MOVE keeps the afterburners' 55 (r KL; not reset by the order); a standing press is not taken later on the way, a press on the way is (r KM)"
+let = {f = "lambda w: first('到', lambda v: v // w % 10 >= 1)"}
+expect = [
+    "abs(f(1000) - f(1) - 11) <= 1",
+    "f(10) == f(1)",
+    "abs(f(100) - f(1) - 3) <= 1",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_acts12 (format: experimental/cnv/readings.py; runner: tests/conformance).
+# A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_mix_all_as_the_bench"
+item = [
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_SmokeBombSpecialPower",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleEnergizedArmorSpecialPower",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ActivateRoarSpecialPower",
+    "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_ActivateLeapSpecialPower",
+]
+scene = {build = "engine_acts_mix", check = "all", until = 25}
+bench = """all, bench 11-14 `run_queue engine_acts_mix:all` (CampActsMixAll, round 224; bench row s_k = mission k + 2): 技 101 \
+s2-s6, 1101 s7, 3101 s8-s10, 3000 s11 on; 吼 1 s2-s11, 0 s12 on; 跳 11 from s3; 兵 0 all along (the build of then left \
+the bomber out: acts_mix_drop_lands)"""
+proves = """sim the smoke bomb's NON_AUTOACQUIRABLE and the energized armor's GENERIC_TOGGLE_STATE about 10 s from the press, the \
+armored Tsunami at its square a reading before its twin (SPEED 125 %); the plain roar held its conscript 10 s, the one \
+pressed _ON_NAMED nobody; the Sickle's leap 250 off landed within two readings. Off by one reading at the modifiers' end \
+(bench s11 off, the simulator's a reading later): rows 11 / 12 skipped."""
+let = {at = "dict(zip(times, vals(rows)))", bench = "{**{k: (101, 1, 11) for k in range(3, 7)}, 7: (1101, 1, 11), **{k: (3101, 1, 11) for k in (8, 9, 10)}, **{k: (3000, 0, 11) for k in range(13, 23)}}"}
+expect = [
+    "all(tuple(at[k + 2][:3]) == want for k, want in bench.items())",
+    "at[4][0] == 101 and at[4][2] == 0",
+]
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_mix_drop_lands"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_CAMPAlliedBomberDrop2"
+scene = {build = "engine_acts_mix", check = "all", until = 25}
+bench = """all, bench 11-21 `run_queue engine_acts_mix:all` (CampActsMixAll_mcp_1121_062114, round 275; the build since b940bbb8 \
+takes the bomber in, round 224's 兵 0 was the build of then): 兵 46 s2-s25 -- 6 GIs + 4 Javelins in the 400 square round \
+the spot from the press's reading on"""
+proves = """sim act_ability._drop: the bomber drop store's button brings its full load (two bombers' InitialPayload) to the \
+spot -- there, riding or out: a passenger is counted where its bomber is (review 1121mm #5; the unload is not proved)"""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = "all(at[k][3] == 46 for k in range(4, 25))"
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_own_every_store_drops"
+item = ["脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_CAMPAlliedBomberDrop2",
+        "脚本动作 NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:specialpowercampalliedbomberdrop2"]
+scene = {build = "engine_acts_drop", check = "own", until = 31}
+bench = """own, bench 11-17 `run_queue engine_acts_drop:own` (CampActsDropOwn_mcp_1117_034720, round 272): 机 兵 敌 援 s1 0 0 0 0 | \
+s2-s12 0 46 0 0 | s13-s31 0 46 46 46 -- DP's button at 3 s, DS by name and DA's AI-handed button at 12 s, each a full load"""
+proves = """sim act_ability._drop: the button, the cast by name (script_cast) and an AI's store alike bring 6 GIs + 4 \
+Javelins to the spot (riding or out: review 1121mm #5, the unload not proved); the bombers are not counted (cond_object: \
+not SELECTABLE)"""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = ["all(at[k][1] == 46 for k in range(4, 31))", "all(at[k][2:] == [46, 46] for k in range(15, 31))",
+          "all(v[0] == 0 for v in at.values())"]
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_own_far_spot_late"
+scene = {build = "engine_acts_drop", check = "own", until = 31}
+bench = """own as above: s12 (mission 14, 2 s after the 12 s presses) 敌 援 0 0 -- DS's / DA's square starts 300 north of the \
+store, the load not there yet"""
+proves = "sim the bombers' start from rest: 300 off takes more than 2 s"
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = "at[14][2:] == [0, 0]"
+mismatch = """sim 46 46 at 14: the bombers fly at full speed from their making (no wait, no acceleration: L2 locomotion's); \
+bench 0 0 (air: ~6 frames' wait, then AccelerationSeconds 1 s to Speed 150 fits 店 / 近)"""
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_at_frames"
+scene = {build = "engine_acts_drop", check = "at", until = 21}
+bench = """at, bench 11-21 `run_queue engine_acts_drop:at` (CampActsDropAt_mcp_1121_062451, round 275): 帧 到 满 近 s1 44 0 0 0 | \
+s2 58 6 6 0 | s3 73 21 21 0 | s4 88 36 36 5 | s5 104 52 52 21 ... s21 345 293 293 262: 帧 - 到 = 52 every reading, 到 = 满 \
+(the whole load in the 400 square at once, frame 52, 7 after the press at 45), 帧 - 近 = 83 from s4 (a GI within 150 of \
+the spot). The square's south side is the store's line (y 4300): the load riding its bombers crosses it (air, round 276)"""
+proves = "sim the bomber drop's timing: the load past the store's line 7 frames after the press, within 150 of the spot 38 after"
+let = {inn = "{r['帧'] - r['到'] for r in rows[3:]}", near = "{r['帧'] - r['近'] for r in rows[5:]}"}
+expect = ["inn == {52}", "near == {83}", "all(r['满'] == r['到'] for r in rows)"]
+mismatch = "sim 帧 - 到 = 45, 帧 - 近 = 70 (full speed from the press frame); bench 52, 83"
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_air_at_the_store"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_CAMPAlliedBomberDrop2"
+scene = {build = "engine_acts_drop", check = "air", until = 12}
+bench = """air, bench 11-21 `run_queue engine_acts_drop:air` (CampActsDropAir_mcp_1121_071630, round 276): 帧 店 近 机 s1 46 1 0 0 | \
+s2 53 8 0 0 | s3 76 26 0 0 | s4 92 26 9 0 ... s9 166 26 83 0: a GI within 120 of the store from the press's frame (45) \
+for 26 frames, within 150 of the spot from frame 83, no bomber counted any frame. An earlier form \
+(CampActsDropAir_mcp_1121_071236: a strip along the north edge y 4900-5100, a box y 4300-4850) had the strip 0 every \
+frame and the whole load in the box from frame 52: the bombers are made at the store, not at the map's edge 700 off"""
+proves = """sim act_ability._drop: the bombers made at the store (CREATE_AT_EDGE_NEAR_SOURCE: INFERRED the source's place) \
+with the load inside, counted where they are (garrison); the bombers themselves never (cond_object: not SELECTABLE)"""
+expect = ["rows[3]['帧'] - rows[3]['店'] == 45", "all(r['机'] == 0 for r in rows)"]
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_air_flight"
+scene = {build = "engine_acts_drop", check = "air", until = 12}
+bench = "air as above: 26 frames round the store, 帧 - 近 = 83"
+proves = "sim the bombers' flight from rest to the spot"
+expect = ["rows[7]['店'] == 26", "{r['帧'] - r['近'] for r in rows[6:12]} == {83}"]
+mismatch = "sim 10 frames round the store, 帧 - 近 = 70 (full speed from their making); bench 26, 83"
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_age_unselectable_not_counted"
+scene = {build = "engine_acts_drop", check = "age", until = 24}
+bench = """age, bench 11-21 `run_queue engine_acts_drop:age` (CampActsDropAge_mcp_1121_102723, round 279): 类 1101 every \
+reading s1-s25 -- of the GI copies with one of the drop bomber's bits each, the -SELECTABLE one is not counted in its \
+square, the +SUMMONED / +IGNORES_SELECT_ALL / +NO_COLLIDE ones are; 见 0 or 100 every reading: the bomber never counted \
+by _COMPLETELY_BUILT in Test A12 Whole (nor by PLAYER_HAS_OBJECT_COMPARISON: 机 0)"""
+proves = """sim cond_object: the plain type area count leaves out one without SELECTABLE (review 1121mm #3: not SUMMONED), \
+_COMPLETELY_BUILT the same (INFERRED the same bit)"""
+expect = ["all(r['类'] == 1101 for r in rows)", "all(r['见'] // 10 % 10 == 0 for r in rows)"]
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_age_the_bomber_leaves"
+scene = {build = "engine_acts_drop", check = "age", until = 24}
+bench = """age as above: 见 100 (an AIRCRAFT in Test A12 Whole) from frame 52 to 128, 0 from frame 135 to the end (409)"""
+proves = """sim garrison._throw: the eject's RunOffMapWhenDone sends the emptied bomber off (flee_start; review 1121mm #2: it \
+stayed for good)"""
+expect = ["any(r['见'] >= 100 for r in rows if 60 <= r['帧'] <= 120)", "all(r['见'] < 100 for r in rows if r['帧'] >= 240)"]
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_age_the_bomber_leaves_soon"
+scene = {build = "engine_acts_drop", check = "age", until = 24}
+bench = "age as above: no AIRCRAFT in Test A12 Whole from frame 135 (about 20 frames after the last passenger)"
+proves = """sim the flight off: gone from the map's square within ~1.5 s of the press + flight + unload (ability.flee_start \
+edge: to the nearest border point, 300 north here; was 1000 along the facing, 0 only from ~205)"""
+expect = "all(r['见'] < 100 for r in rows if r['帧'] >= 140)"
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_age_owned_not_counted"
+scene = {build = "engine_acts_drop", check = "age", until = 24}
+bench = "age as above: 机 0 every reading -- PLAYER_HAS_OBJECT_COMPARISON never counts the player's bomber"
+proves = "sim cond_object.player_has_object_comparison leaves the drop bomber out (-SELECTABLE: agx below)"
+expect = "all(r['机'] == 0 for r in rows)"
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_agx_owned_count_skips_unselectable_and_cloned"
+scene = {build = "engine_acts_drop", check = "agx", until = 24}
+bench = """agx, bench 11-24 `run_queue engine_acts_drop:agx` (CampActsDropAgx_mcp_1124_072245, round 351): 类 1101 every \
+reading (by PLAYER_HAS_OBJECT_COMPARISON, of age's GI copies the -SELECTABLE one is left out); 机 1110 at f45 then 1100 \
+to the end: the CAMP bomber put on the map never counted, the CLONED conscript counted at f45 only (reads CLONED all \
+along), the DO_NOT_SCORE bear always"""
+proves = """sim cond_object.player_has_object_comparison: SELECTABLE wanted, CLONED left out (work/re E7-3's unknown bit; the \
+f45 count a cached one, INFERRED)"""
+expect = ["all(r['类'] == 1101 for r in rows)", "all(r['机'] == 1100 for r in rows if r['帧'] >= 52)"]
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_agx_far_from_the_edge_the_bomber_stays_longer"
+scene = {build = "engine_acts_drop", check = "agx", until = 24}
+bench = """agx as above: 见 (>= 2 AIRCRAFT in Test A12 Whole: PB + a drop bomber) 7 at 帧 52, rising to 216 by 帧 264, \
+then 216 to the end -- the bombers in the map's square from f45 to ~f261, against age's ~f52-135 with the spot 300 \
+from the north edge (here 3600)"""
+proves = "how long the emptied bomber flies before it leaves the count: it grows with the way to the edge"
+expect = "210 <= rows[-1]['见'] <= 222"
+mismatch = """sim 200: the emptied bomber flies at Speed to the nearest border point (south, y 0; flx below: not along its \
+facing) and goes there; the bench's 16 frames more INFERRED the 180-degree turn (TurnTimeSeconds 2) and the circling \
+over the spot, not modelled (R2's movement)"""
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_fly_ownership_counter_skips_unselectable_and_cloned"
+item = "脚本动作 SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER"
+scene = {build = "engine_acts_drop", check = "fly", until = 24}
+bench = """fly, bench 11-24 `run_queue engine_acts_drop:fly` (round 352): 型 1110 at f45, 1100 from f53 to the end: the \
+-SELECTABLE GI copy never counted, the CLONED conscript at f45 only, the +SUMMONED copy always -- as agx's \
+PLAYER_HAS_OBJECT_COMPARISON (work/re E7-2 / E7-3 the one chain)"""
+proves = "sim act_world.set_player_ownership_of_type_counter: SELECTABLE wanted, CLONED left out (_INCLUDE_DEAD the same, INFERRED)"
+expect = "all(r['型'] == 1100 for r in rows if r['帧'] >= 52)"
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_fly_the_bomber_does_not_fly_on_west"
+scene = {build = "engine_acts_drop", check = "fly", until = 24}
+bench = """fly as above: the store 400 east of the spot, the bombers flying west to it -- 中 (1000-2000 west of the spot) \
+and 外 (west of x 900) 0 every reading to f408: the flight off is not along the facing (l2_runoffmap's facing x 1000)"""
+proves = "sim ability.flee_start edge: not the facing (it went 1000 west into 中 before)"
+expect = "all(r['中'] == 0 and r['外'] == 0 for r in rows)"
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_flx_the_bomber_leaves_by_the_nearest_edge"
+scene = {build = "engine_acts_drop", check = "flx", until = 24}
+bench = """flx, bench 11-24 `run_queue engine_acts_drop:flx` (round 352), fly's press: 兵 23 / 0 / 23 to f83 (the loads \
+riding in and out of the spot's square), 46 from f90; 向 0 to f190, 100 (east of x 4500) f197-f249, 0 from f258 -- \
+never north / south / west: the nearest edge (east, 1100 from the spot) after ~100 frames over the spot"""
+proves = "sim ability.flee_start edge: the emptied bomber to the nearest border point (east here, north in age, south in agx)"
+expect = ["all(r['向'] in (0, 100) for r in rows)", "any(r['向'] == 100 for r in rows)", "rows[-1]['向'] == 0",
+          "all(r['兵'] == 46 for r in rows if r['帧'] >= 90)"]
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_flx_the_bomber_stays_in_the_square_212_frames"
+scene = {build = "engine_acts_drop", check = "flx", until = 24}
+bench = "flx as above: 久 (>= 1 AIRCRAFT in Test A12 Whole) 212 from f258 to the end, from the press's frame (45)"
+proves = "how long the turn and the circling take before the flight to the edge"
+expect = "205 <= rows[-1]['久'] <= 219"
+mismatch = """sim 177: it flies straight to the border (x 5000) once empty; the bench's 35 frames more INFERRED the turn \
+back east and the circling (向 east from f197, sim f166), not modelled (R2's movement)"""
+
+[[reading]]
+bench_id = "engine_acts12"
+id = "acts_drop_one_four_bombers"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_CAMPAlliedBomberDrop1"
+scene = {build = "engine_acts_drop", check = "one", until = 15}
+bench = """one, bench 11-22 `run_queue engine_acts_drop:one` (CampActsDropOne_mcp_1122_080947, round 303; bench row s_k = \
+mission k + 2): 兵 援 s1-s2 46 0 | s3 92 0 | s4 92 46 | s5-s13 92 92 -- the press's reading has half DP's load past the \
+store's line (the two bombers made 35 north of it), then 12 GIs + 8 Javelins round each spot, the player's and s5's"""
+proves = """sim act_ability._drop: the store's other OCL (OCL_CAMPAlliedBomberDrop1: four bombers at x / y +-35) brings \
+12 GIs + 8 Javelins to the spot, the player's press and an AI-handed store's alike. The sim is a reading early after the \
+press (46 -> 92 at 4, 援 at 5 / 6): the bombers' start from rest, acts_drop_own_far_spot_late's mismatch (R2)"""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = ["at[3] == [46, 0]", "all(at[k] == [92, 92] for k in range(7, 15))"]
+
+# Bench readings of benches/script/orders/checks.py#engine_acts13 (format: experimental/cnv/readings.py; runner: tests/conformance).
+# A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
+
+[[reading]]
+bench_id = "engine_acts13"
+id = "acts_wet_all_as_the_bench"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED:Command_ActivateRoarSpecialPower"
+scene = {build = "engine_acts_wet", check = "all", until = 27}
+bench = """all, bench 11-14 `run_queue engine_acts_wet:all` (CampActsWetAll_mcp_1114_091622, round 226; bench row s_k = simulator \
+k + 1): 跳 11 from s4; 吼 1111 s5-s12 (C1 out s13, C2 s14, C4 s17); 放 10101 s3 -> 20101 s4 -> 30101 s7 -> 30202 s12; \
+机 0: the build of then left the bomber out (acts_wet_drop_lands)"""
+proves = """sim the dolphin's jump 250 off and its swimming twin both there (not telling apart); the bear pressed _ON_NAMED 300 off \
+walked up to its conscript (1000), both conscripts pressed _ON_NAMED were held as the plain roar's; both stores' drop \
+button seen cast (1 / 100), each roar once (10 000), the by-name casts at 12 s once more. The _ON_NAMED roars go off \
+NONE_TARGET_LAG after the bear is up (fitted to the cast readings); C2 / C4 come out of their hold a reading after the \
+bench's (s15 / s18 for s14 / s17)."""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = [
+    "at[3][:3] == [0, 111, 0]",
+    "all(at[k][0] == 11 for k in range(7, 27))",
+    "all(at[k][1] == 1111 for k in range(6, 14)) and at[14][1] == 1110",
+    "all(at[k][1] == 1100 for k in range(16, 19)) and all(at[k][1] == 1000 for k in range(19, 27))",
+    "[at[k][2] for k in (4, 5)] == [10101, 20101]",
+    "all(at[k][2] == 30101 for k in range(8, 13)) and all(at[k][2] == 30202 for k in range(13, 27))",
+]
+
+[[reading]]
+bench_id = "engine_acts13"
+id = "acts_wet_drop_lands"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_CAMPAlliedBomberDrop2"
+scene = {build = "engine_acts_wet", check = "all", until = 27}
+bench = """all, bench 11-21 `run_queue engine_acts_wet:all` (CampActsWetAll_mcp_1121_062229, round 275; the build since b940bbb8 \
+takes the bomber in, round 226's 机 0 was the build of then): 机 1100 s2-s27 -- GIs round both stores' spots from the \
+press's reading on, no bomber counted anywhere"""
+proves = "sim act_ability._drop, the player's store and the computer's: GIs round each spot within a reading, no bomber counted"
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = "all(at[k][3] == 1100 for k in range(3, 27))"
+
+[[reading]]
+bench_id = "engine_acts13"
+id = "acts_wing_takes_off"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_JAAS_Transform"
+scene = {build = "engine_acts_wing", check = "all", until = 19}
+bench = """all, bench 11-21 `run_queue engine_acts_wing:all` (CampActsWingAll_mcp_1121_092207, round 278; bench row s_k = simulator \
+k + 1): 态 1111 s2-s4, 1101 s5, 101 s6-s19; 岸 0 s1-s8, 1 s9-s19"""
+proves = """sim the toggle's LocomotorSet takes its Locomotor's Surfaces too (engine/objects/toggle.entered): the Sea-Wing pressed is \
+TRANSFORMATION_TOGGLE_STATE and AIRBORNE_TARGET from the press's reading (SUPERSONIC: Surfaces AIR; UNIT_HAS_OBJECT_STATUS \
+reads module.status_now), flies over the bank to its land point (WT, a reading after the bench's: the jet's start-up, R2's); \
+pressed again it is back on the water (WB: the bench holds AIRBORNE_TARGET a reading longer, its landing not modelled) and \
+stays there with the never pressed WP"""
+let = {at = "dict(zip(times, vals(rows)))", first = "min(t for t in at if at[t][1])"}
+expect = [
+    "[at[k] for k in (2, 3, 4, 5)] == [[0, 0], [1111, 0], [1111, 0], [1111, 0]]",
+    "at[6][0] in (101, 1101) and all(at[k][0] == 101 for k in range(7, 19))",
+    "abs(first - 10) <= 1 and all(at[k][1] == 1 for k in range(first, 19))",
+]
+
+[[reading]]
+bench_id = "engine_acts13"
+id = "acts_wing_pressed_back_over_land_stays_on_land"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_JAAS_Transform"
+scene = {build = "engine_acts_wing", check = "lnd", until = 31}
+bench = """lnd, bench 11-24 `run_queue engine_acts_wing:lnd` (CampActsWingLnd_mcp_1124_021810, round 345; bench row s_k = simulator \
+k + 1): 态 1111 s2-s10, 1010 s11-s31; 岸 100 s1-s5, 0 s6-s8, 11 s9-s11, 1 s12-s14, 11 s15-s16, 1 s17-s31 (WB's hover \
+drifting out of its square s12-s14 not modelled)"""
+proves = """sim engine/objects/toggle.entered: WT up and over the bank to its land point, pressed again there at 12 s, takes the \
+press (no longer TRANSFORMATION_TOGGLE_STATE nor AIRBORNE_TARGET) and stays on its land point -- MOVEd home onto the water \
+at 18 s it never gets there (back on the water locomotor with no way off the land: whether it is stranded or dead is \
+not read, INFERRED stranded); WB, never pressed back, stays up"""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = [
+    "all(at[k][0] == 1111 for k in range(4, 12)) and all(at[k][0] == 1010 for k in range(13, 31))",
+    "all(at[k][1] % 10 == 1 for k in range(10, 31)) and not any(at[k][1] >= 100 for k in range(7, 31))",
+]
+
+[[reading]]
+bench_id = "engine_acts13"
+id = "acts_rkt_the_partial_button_presses_the_first_ceil_of_the_team"
+item = "脚本动作 TEAM_PARTIAL_USE_COMMANDBUTTON"
+scene = {build = "engine_acts_rkt", check = "p", until = 11}
+bench = """p, bench 11-23 `run_queue engine_acts_rkt:p` (CampActsRktP_mcp_1123_061851, round 320; pressed at 3 s): 甲 乙 丙 丁 \
+0 0 0 0 s1, 111 11 11 1 s2-s11"""
+proves = """sim act_ability.team_partial_use_commandbutton: Command_ToggleLockDownGunSpecialPower on the first \
+ceil(percent x members) living members in placement order -- 100 % of 3 all, 50 % of 4 the first two, 50 % of 3 two \
+(not round-down), 1 % of 3 one (not round); the others stay as they were"""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = ["at[2] == [0, 0, 0, 0]", "all(at[k] == [111, 11, 11, 1] for k in range(4, 11))"]
+
+[[reading]]
+bench_id = "engine_acts13"
+id = "acts_ret_an_idle_member_hit_by_what_it_cannot_hit_for_5_s"
+item = "脚本条件 TEAM_IS_ATTACKED_AND_CANNOT_RETALIATE_ANY"
+scene = {build = "engine_acts_ret", check = "r", until = 21}
+bench = """r, bench 11-23 `run_queue engine_acts_ret:r` (CampActsRetR_mcp_1123_071255, round 321; attacks from 1 s, GONE 8 s; \
+bench row s_k = simulator k + 1): 还 基地车血 雕像血 11 99 99 s1-s6, 9 99 99 s7-s9, 9 99 98 s10, 8 99 98 s11-s17, 0 99 98 \
+s18-s19, 0 99 97 s20-s21"""
+proves = """sim cond_world.team_is_attacked_and_cannot_retaliate_any: the unarmed MCVs and the Guardian under the Twinblade \
+hold it (1 + 2 + 8); TD's attacker deleted: off at once; TU's walked off holding fire: on till about 5 s after its \
+last hit (the bench a reading earlier); the peacekeeper shooting back (4) and j04's statue (16, no AI, hit) never. \
+The Guardian's end (the bench 2 s later) is the fight's, not the condition's"""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = [
+    "all(at[k][0] == 11 for k in range(2, 8))",
+    "all(at[k][0] == 9 for k in range(8, 12)) and at[12][0] in (8, 9)",
+    "all(at[k][0] == 8 for k in range(13, 17)) and at[20][0] == 0",
+    "all(v[0] & 20 == 0 for v in at.values()) and at[20][1] < 100 and at[20][2] < 100",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_acts3 (format: experimental/cnv/readings.py; runner: tests/conformance).
+# A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
+
+[[reading]]
+bench_id = "engine_acts3"
+id = "acts_tel_as_the_bench"
+scene = {build = "engine_acts_tel", check = "tel", until = 31}
+bench = """tel, bench 11-13 `run_queue engine_acts_tel:tel` (CampActsTTel_mcp_1113_203544, round 213; the bench's seconds 1-2 ahead): \
+钱 1000 6000 10000 10100 20000; 位 3 from the start and Gar walking into the five-place Bullfrog one by one to 503; \
+旗 15 14 12"""
+proves = """sim PLAYER_SET_MONEY_CAP holds no script's money; the team teleported, its move dropped, never in 'tel go'; \
+TEAM_GARRISON_SPECIFIC_BUILDING asks the room, unlike _INSTANTLY; 旗 15 14 12 -- the reference on refb (named, nearest \
+RefT's middle), then on CA's; aaq's plant hit after UNIT_ALLOW_AI_AUTOACQUIRE, aaq0's never."""
+let = {S = "list(zip(times, vals(rows)))[1:]", changes = "lambda col: [v for j, v in enumerate([x[col] for t, x in S]) if j == 0 or v != [x[col] for t, x in S][j - 1]]"}
+expect = [
+    "changes(0) == [1000, 6000, 10000, 10100, 20000]",
+    "changes(1)[-1] == 503 and all(v % 100 in (0, 3) for v in changes(1)) and len(changes(1)) >= 4",
+    "all(v[1] % 100 == 3 for t, v in S if t >= 2.5)",
+    "changes(2) == [7, 15, 14, 12]",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_acts4 (format: experimental/cnv/readings.py; runner: tests/conformance).
+# A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
+
+[[reading]]
+bench_id = "engine_acts4"
+id = "acts_u_as_the_bench"
+item = [
+    "脚本动作 PLAYER_GRANT_SPECIAL_POWER",
+    "脚本动作 PLAYER_SET_SPECIAL_POWER_COUNTDOWN",
+    "脚本动作 UNIT_CONTEXT_SENSITIVE_ATTACK",
+    "脚本动作 UNIT_CHANGE_OBJECT_STATUS:SKIRMISH_AI_DO_NOT_TAKE",
+    "脚本动作 TECHTREE_MODIFY_BUILDABILITY_OBJECT",
+    "脚本条件 SKIRMISH_SPECIAL_POWER_READY",
+]
+scene = {build = "engine_acts_u", check = "acts", until = 33}
+bench = """acts, bench 11-13 `run_queue engine_acts_u:acts` (CampActsUActs, round 214; the bench's seconds 1-2 ahead): 技能 45 63 60 \
+56 60; 旗 5; 造 100 110 111; 钱 ends 18400 (dog, two peacekeepers, one spy)"""
+proves = """sim PLAYER_GRANT_SPECIAL_POWER gives the protocol and the power ready at once (both players), a countdown 0 before \
+the grant does nothing, the yard deleted takes READY away (the protocol kept), a 5 s countdown is 5 s not ready; \
+UNIT_CONTEXT_SENSITIVE_ATTACK: the engineers take their plants (the one with SKIRMISH_AI_DO_NOT_TAKE too), the tanks fire \
+on neither plant; a script's press builds the dog under ONLY_BY_AI and the peacekeeper under NO, the spy only after \
+IGNORE_PREREQUISITES (its first press refused)."""
+let = {S = "list(zip(times, vals(rows)))[1:]", changes = "lambda col: [v for j, v in enumerate([x[col] for t, x in S]) if j == 0 or v != [x[col] for t, x in S][j - 1]]", pows = "[t for t, v in zip(times, vals(rows)) if v[0] == 56]"}
+expect = [
+    "changes(0) == [0, 45, 63, 60, 56, 60]",
+    "changes(1) == [0, 5]",
+    "changes(2) == [0, 100, 110, 111]",
+    "vals(rows)[-1][3] == 18400",
+    "4.0 <= pows[-1] - pows[0] <= 5.5",
+]
+
+[[reading]]
+bench_id = "engine_acts4"
+id = "acts_ut_team"
+item = [
+    "脚本动作 TEAM_CONTEXT_SENSITIVE_ATTACK",
+    "脚本动作 SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER_INCLUDE_DEAD",
+]
+scene = {build = "engine_acts_ut", check = "team", until = 20}
+bench = """team, bench 11-21 `run_queue engine_acts_ut:team` (CampActsTTeam_mcp_1121_171540, round 287): 旗 / 活 / 含死 / 列表 \
+s1 0 2 2 2 | s2 0 1 2 2 | s3-s9 1 1 2 2 | s10-s21 1 1 1 1"""
+proves = """sim TEAM_CONTEXT_SENSITIVE_ATTACK is the unit action on every member: the team's engineer (made after its tank) \
+takes the plant, no tank fires on the plant nor on the enemy engineer (j08's shape); _INCLUDE_DEAD counts the killed \
+conscript ~8 s more (its SlowDeath lying out), an object list as its type alike, the plain counter drops at the kill."""
+let = {first = "lambda col, v: next(t for t, x in zip(times, vals(rows)) if x[col] == v)"}
+expect = [
+    "sorted({x[0] for x in vals(rows)}) == [0, 1]",
+    "0 <= first(0, 1) - first(1, 1) <= 2.5",
+    "7.5 <= first(2, 1) - first(1, 1) <= 9.5",
+    "all(x[2] == x[3] for x in vals(rows))",
+]
+
+[[reading]]
+bench_id = "engine_acts4"
+id = "acts_ui_n_ignore_requirements_changes_nothing"
+item = "脚本动作 PLAYER_UNIT_TYPE_SPECIAL_POWER_IGNORE_REQUIREMENTS"
+scene = {build = "engine_acts_ui", check = "n", until = 10}
+bench = "n, bench 11-23 CampActsIN_mcp_1123_133234 (round 328): 挂 / 就绪 0 0 at s1, 3 0 s2-s11 -- s4 (flagged) and s5 alike"
+proves = "sim drops PLAYER_UNIT_TYPE_SPECIAL_POWER_IGNORE_REQUIREMENTS (common.IGNORED): it flags only the listed types' own modules of the power (work/re a328), a protocol's sit on the PlayerSpellBook; s4 and s5 read alike (each bit pair 0 or 3)"
+expect = "all(v[0] in (0, 3) and v[1] in (0, 3) for v in vals(rows))"
+
+[[reading]]
+bench_id = "engine_acts4"
+id = "acts_ui_g_ignore_requirements_changes_nothing"
+item = "脚本动作 PLAYER_UNIT_TYPE_SPECIAL_POWER_IGNORE_REQUIREMENTS"
+scene = {build = "engine_acts_ui", check = "g", until = 10}
+bench = "g, bench 11-23 CampActsIG_mcp_1123_133118: 挂 / 就绪 0 3 at s1, 3 0 s2-s11 -- both granted, both cast, both reloading"
+proves = "as n with the protocol held and a JapanConstructionYard each: the flagged player and the other alike"
+expect = "all(v[0] in (0, 3) and v[1] in (0, 3) for v in vals(rows))"
+
+[[reading]]
+bench_id = "engine_acts4"
+id = "acts_ui_a_scripts_protocol_cast_asks_no_requirement"
+scene = {build = "engine_acts_ui", check = "n", until = 10}
+bench = "n / g (above): FIRE_SPECIAL_POWER_ON_TEAM of the drones hangs them on both tanks (挂 3) held or not, yard or not; g's READY 3 -> 0 after the cast (its 120 s reload)"
+proves = "sim a player's script cast takes the PlayerSpellBook's module first (act_ability._book_cast): no protocol held, no yard, the drones still on both tanks"
+expect = "vals(rows)[-1][0] == 3"
+
+[[reading]]
+bench_id = "engine_acts4"
+id = "acts_ui_g_scripts_protocol_cast_starts_the_reload"
+scene = {build = "engine_acts_ui", check = "g", until = 10}
+bench = "g (above): READY 3 at s1, 0 from s2 to the end; 挂 3"
+proves = "sim the book's cast starts the power's 120 s ReloadTime (spellbook_ready false after it) and hangs the drones"
+expect = ["3 in [v[1] for v in vals(rows)]", "tuple(vals(rows)[-1]) == (3, 0)"]
+
+# Bench readings of benches/script/orders/checks.py#engine_attack (format: experimental/cnv/readings.py; runner: tests/conformance).
+# NAMED_ATTACKED_BY_PLAYER (E2), bench 2026-11-04.
+
+[[reading]]
+bench_id = "engine_attack"
+id = "attacked_by_player_holds_while_the_attacker_stands_as_the_bench"
+scene = {build = "engine_attack", check = "gone", until = 17}
+bench = """\
+gone: NAMED_ATTACKED_BY_PLAYER holds while the last unit that hit the target stands (between its shots too) and is \
+false the frame it is deleted (A) or killed (B) at 6 s, the targets alive, about a third of their health gone by then \
+(bench 2026-11-04)"""
+proves = "sim NAMED_ATTACKED_BY_PLAYER: true while the last attacker stands, false the frame it is deleted or killed"
+let = {chg = "[(t, r) for i, (t, r) in enumerate(zip(times, rows)) if i == 0 or r != rows[i - 1]]"}
+expect = [
+    "all(r['甲被我方打'] == 1 and r['乙被我方打'] == 1 for t, r in chg if 1 <= t <= 6)",
+    "all(r['甲被我方打'] == 0 and r['乙被我方打'] == 0 for t, r in chg if t >= 7) and chg[-1][1]['甲被我方打'] == 0 and chg[-1][1]['乙被我方打'] == 0",
+    "all(55 <= rows[-1][k] <= 75 for k in ('甲血量', '乙血量'))",
+]
+
+[[reading]]
+bench_id = "engine_attack"
+id = "attack_alias_masks_any_player_and_area_type_summed"
+scene = {build = "engine_attack", check = "als", until = 9}
+bench = "als (A348, CampAttackAls 11-24), 打 主 型 every 0.5 s: s1-s9 10 21 15"
+proves = """a player mask in NAMED_ATTACKED_BY_PLAYER / NAMED_OWNED_BY_PLAYER / NAMED_DISCOVERED holds for any player of \
+it (the human's hit on target A: Allies incl Self and All Players yes, Enemies / Allies no); \
+PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA sums the mask's players (All Players >= 3 of four Guardians, two each)"""
+expect = ["vals(rows)[-1] == [10, 21, 15]", "all(v[1:] == [21, 15] for v in vals(rows))"]
+
+# Bench readings of benches/script/orders/checks.py#engine_attackarea (format: experimental/cnv/readings.py; runner: tests/conformance).
+# The bench's getter tail after f460 (a 位置码 30025, 7, 78025 ...) is post-death accumulation / OCR, not a reading.
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "attackarea_a_north_area_order_hits_nothing"
+scene = {build = "engine_attackarea", check = "a", until = 23, script = "不打"}
+bench = "a, line C (work/re/c_attackarea_report.md), 北靶血量 南靶血量 对照位置码 at logic frames: f41..329 100 100 3100 (36 readings)"
+proves = "the Dreadnought held from autoacquire and ordered NAMED_ATTACK_AREA on the north plant's area at 4 s: no damage anywhere up to the named attacks at 18 s, the control ship stays in its area. A quiet result, not area-attack semantics. Moved from the replay test (A338)"
+let = {w = "[v[:3] for v in vals(rows) if 41 <= v[3] <= 329]"}
+expect = "len(w) >= 15 and all(x == [100, 100, 3100] for x in w)"
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "attackarea_b_south_area_order_with_the_map_revealed_hits_nothing"
+scene = {build = "engine_attackarea", check = "b", until = 23, script = "不打"}
+bench = "b, line C (work/re/c_attackarea_report.md), 北靶血量 南靶血量 对照位置码 at logic frames: f48..334 100 100 3100 (33 readings)"
+proves = "the same with the map revealed (MAP_REVEAL_ALL_PERM) and the areas swapped (south): still no damage before the named attacks. Moved from the replay test (A338)"
+let = {w = "[v[:3] for v in vals(rows) if 48 <= v[3] <= 334]"}
+expect = "len(w) >= 15 and all(x == [100, 100, 3100] for x in w)"
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "attackarea_a_named_attacks_after_the_area_window_hit"
+item = "脚本动作 NAMED_ATTACK_AREA"
+scene = {build = "engine_attackarea", check = "a", until = 31, script = "不打"}
+bench = "a, line C: 北靶 南靶 位置码 f329 100 100 3100 | f337 100 75 3100 | f354 100 50 3075 | f369 100 25 3050 | f377..450 100 25 3025 (10 readings at f377..450)"
+proves = "the positive control: NAMED_ATTACK_NAMED at 18 s (gun on the south plant, control ship on the other) hits within a second, the south plant to 25 %, the other's 位置码 to 3025. Moved from the strict-xfail full replay (A338)"
+mismatch = "sim 100 100 3100 at every row to f451 (bench 100 25 3025 from f377): with the player's units holding fire (不打) the simulator's named attacks never fire, and NAMED_ATTACK_AREA is not recognised (sim unknown 1); full missile timing unresolved after two runs"
+let = {w = "[v[:3] for v in vals(rows) if 377 <= v[3] <= 450]"}
+expect = "w[0] == [100, 25, 3025] and all(x == w[0] for x in w)"
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "attackarea_b_named_attacks_after_the_area_window_hit"
+item = "脚本动作 NAMED_ATTACK_AREA"
+scene = {build = "engine_attackarea", check = "b", until = 31, script = "不打"}
+bench = "b, line C: 北靶 南靶 位置码 f334 100 100 3100 | f344 75 100 3075 | f354 50 100 3075 | f372..453 25 100 3025 (10 readings at f372..453)"
+proves = "the same with the areas swapped: the gun's named attack on the north plant takes it to 25 %. Moved from the strict-xfail full replay (A338)"
+mismatch = "sim 100 100 3100 at every row to f451 (bench 25 100 3025 from f372); as a"
+let = {w = "[v[:3] for v in vals(rows) if 372 <= v[3] <= 453]"}
+expect = "w[0] == [25, 100, 3025] and all(x == w[0] for x in w)"
+
+# Bench readings of benches/script/orders/checks.py#engine_cast (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_cast"
+id = "cast_all_as_the_bench"
+scene = {build = "engine_cast", check = "all", until = 31}
+bench = """\
+engine_cast all (round 242, bench 11-15 CampCastAll_mcp_1115_040813): 名 1 (A's shockwave) / 3 (B's) / 19 (the belt read \
+twice by the reader enabled at 13 s) -- a cast is TAKEN by the first reader that matches; 区 1 (the hive at Q1: IN_AREA \
+by the cast's point) / 5 (at Q2: taken by PLAYER_TRIGGERED); 路 21 -> 5 once K is killed at 8 s -- \
+TEAM_CAN_PATH_TO_WAYPOINT needs every member to reach the waypoint itself. The bench steps come ~1-2 s before the \
+script timers (the simulator's on them): only the plateaus are asserted"""
+proves = "sim special-power readers: a cast is taken by the first matching reader; IN_AREA by the cast's point; TEAM_CAN_PATH_TO_WAYPOINT needs every member"
+let = {by = "dict(zip(times, vals(rows)))"}
+expect = [
+    "by[4][0] == 1 and by[9][0] == 3 and by[29][0] == 19",
+    "by[13][1] == 0 and by[17][1] == 1 and by[29][1] == 5",
+    "by[6][2] == 21 and by[10][2] == 5 and by[29][2] == 5",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_eggcmd (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Retail's legacy Command_UnPackJapanEgg against the concrete buttons (work/re/c_eggcmd_report.md, c_eggnav_report.md).
+
+[[reading]]
+bench_id = "engine_eggcmd"
+id = "eggcmd_legacy_and_concrete_buttons_match_display_counters"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackJapanEgg"
+scene = {build = "engine_eggcmd", check = "a", until = 38}
+each = [{build = "engine_eggcmd", built = 4, alive = 15, home = 11},
+        {build = "engine_eggnav", until = 34, built = 2, alive = 7, home = 5}]
+bench = """\
+engine_eggcmd:a / engine_eggnav:a (bits 1 / 2 / 4 / 8 as in the bench's docstring): before the press 0 / all / all; \
+after it the legacy button leaves the defense / power / naval cores home, the concrete button deploys on its point, \
+the untouched one stays: land f249 / 393 / 560 4/15/11, naval f247 / 390 / 496 2/7/5"""
+proves = "sim named_buttons: the legacy egg button does nothing on the three hosts, the concrete one unpacks at the point"
+let = {r = "vals(rows)"}
+expect = [
+    "all(v[:3] == [0, alive, alive] for v in r if v[3] <= 56)",
+    "[v for v in r if v[3] >= 249] and all(v[:3] == [built, alive, home] for v in r if v[3] >= 249)",
+]
+
+[[reading]]
+bench_id = "engine_eggcmd"
+id = "navship_the_ship_button_builds_only_at_a_tech2_yard"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiVehicleShip"
+scene = {build = "engine_navship", check = "a", until = 30}
+bench = "A327 CampNavShipA_mcp_1123_125405: 资金 19926 at s1, paid down ~100 a second to 18200 at s19; 船 0 -> 1 at s19, 1 to s31 -- one ship (1800) from the yard given Upgrade_JapanNavalYardTech2, none from the bare one."
+proves = "a script's press of a naval yard's UNIT_BUILD button queues the ship as a click (paid as it builds, BuildTime 18); a yard without the ship's NeededUpgrade refuses it (a07's yard 1 gets tech 2 on Normal only, after its timer: the intro press likely builds nothing, INFERRED)."
+expect = [
+  "rows[-1]['船'] == 1 and rows[-1]['资金'] == 20000 - 1800",
+  "17 <= first('船', lambda v: v >= 1) <= 22",
+  "all(a['资金'] >= b['资金'] for a, b in zip(rows, rows[1:]))",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_enter (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_enter"
+id = "area_all_as_the_bench"
+scene = {build = "engine_enter", check = "all", until = 31}
+bench = """\
+engine_enter all (round 245, bench 11-15 CampAreaAll_mcp_1115_093807; the bench's seconds ~1.5 behind the timers): 进入 \
+10000 -> 20000 -> 30001 -> 30002 -> 30003 (TEAM_ENTERED_AREA_PARTIALLY: Home on the first frame and on each Guardian's \
+leaving it, F on each entry, k 1 never); 区外 11 / 30 / 15 (TEAM_OUTSIDE_AREA_ENTIRELY: not inside, an absent team \
+outside); 驻类 13 -> 4 (BUILDING_GARRISONNED_BY_OBJECT_TYPE: type in either case and the owner, dropped on the exit \
+order); 建成 21 -> 31 (..._COMPLETELY_BUILT: the player's own, a script's plant at once)"""
+proves = "sim area / garrison / built readers: TEAM_ENTERED_AREA_PARTIALLY, TEAM_OUTSIDE_AREA_ENTIRELY, BUILDING_GARRISONNED_BY_OBJECT_TYPE, ..._COMPLETELY_BUILT"
+let = {by = "dict(zip(times, vals(rows)))", seen = "[by[0][0]] + [by[k][0] for k in range(1, 31) if by[k][0] != by[k - 1][0]]"}
+expect = [
+    "by[1] == [10000, 11, 0, 21] and by[30] == [30003, 15, 4, 31]",
+    "seen == [10000, 20000, 30001, 30002, 30003]",
+    "all(by[k][1] == 30 for k in range(9, 23)) and all(by[k][1] == 15 for k in range(25, 31))",
+    "all(by[k][2] == 13 for k in range(3, 10)) and all(by[k][2] == 4 for k in range(11, 31))",
+    "all(by[k][3] == 31 for k in range(4, 31))",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_exitbld (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_exitbld"
+id = "exitbld_a_empties_only_the_named_host"
+item = "脚本动作 EXIT_SPECIFIC_BUILDING"
+scene = {build = "engine_exitbld", check = "a", until = 21, script = "不打"}
+bench = "a, line C (work/re/c_exitbld_report.md), 进驻位 区域码 存活位 at logic frames: f45..75 15 22 127 | f82..257 12 22 127 (29 readings)"
+proves = "EXIT_SPECIFIC_BUILDING at 5 s empties the named host only (enclosed mask 15 -> 12: its mixed crews out, the other host's stay); the area count includes the enclosed men (22 before and after), nobody dies, a repeat at 9 s changes nothing. Moved from the frame-exact replay (A333)"
+let = {want = "lambda f: None if f < 45 else [15, 22, 127] if f <= 75 else [12, 22, 127] if f >= 82 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(15, 22, 127), (12, 22, 127)}",
+]
+
+[[reading]]
+bench_id = "engine_exitbld"
+id = "exitbld_b_empties_only_the_named_host"
+item = "脚本动作 EXIT_SPECIFIC_BUILDING"
+scene = {build = "engine_exitbld", check = "b", until = 21, script = "不打"}
+bench = "b, line C, 进驻位 区域码 存活位 at logic frames: f49..69 15 22 127 | f80..321 3 22 127 (29 readings)"
+proves = "the same with the other host named (mask 15 -> 3)"
+let = {want = "lambda f: None if f < 49 else [15, 22, 127] if f <= 69 else [3, 22, 127] if f >= 80 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(15, 22, 127), (3, 22, 127)}",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_jpndeploy (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_jpndeploy"
+id = "jpndeploy_a_two_named_mcvs_unpack_at_the_waypoint"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackJapanMCV"
+scene = {build = "engine_jpndeploy", check = "a", until = 34, script = "不打"}
+bench = "a, line C (work/re/c_jpndeploy_report.md), 场位 名字位 原车位 at logic frames: f44..74 0 7 7 | f306..501 3 7 4 (5 + 24 readings)"
+proves = "the same with two named Japanese MCVs (yard mask 0 -> 3, home mask 7 -> 4). Moved from the frame-exact replay (A334)"
+let = {want = "lambda f: [0, 7, 7] if 44 <= f <= 74 else [3, 7, 4] if 306 <= f <= 501 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 7, 7), (3, 7, 4)}",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_modeldur, variants t / u / n / a / b (format: experimental/cnv/readings.py;
+# runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_modeldur"
+id = "team_timed_condition_on_every_member_for_the_unit_span"
+scene = {build = "engine_modeldur", check = "t", until = 16}
+bench = "CampModelDurT_mcp_1121_165527: 状态 3 from s1 to f181, 0 from f188; e1帧 / e2帧 151 / 151 at the end; the loner (4) never"
+proves = "act_object TEAM_SET_MODELCONDITION_FOR_DURATION: every team member the unit action's span (10 s -> 151 frames, boundary included), no one outside the team"
+expect = ["counter('CNV_ModelDur_e1') == 151", "counter('CNV_ModelDur_e2') == 151",
+          "all(r['状态'] in (0, 3) for r in rows)", "rows[-1]['状态'] == 0"]
+item = "脚本动作 TEAM_SET_MODELCONDITION_FOR_DURATION"
+
+[[reading]]
+bench_id = "engine_modeldur"
+id = "team_condition_on_and_off_for_every_member"
+scene = {build = "engine_modeldur", check = "u", until = 12}
+bench = "CampModelDurU_mcp_1121_165736: 状态 3 from s1 to f120, 0 from f128; e1帧 / e2帧 90 / 90 at the end; the loner (4) never"
+proves = "act_object TEAM_SET_MODELCONDITION: USER_2 on every team member until the off, no one outside the team"
+expect = ["counter('CNV_ModelDur_e1') == 90", "counter('CNV_ModelDur_e2') == 90",
+          "all(r['状态'] in (0, 3) for r in rows)", "rows[-1]['状态'] == 0"]
+item = "脚本动作 TEAM_SET_MODELCONDITION"
+
+[[reading]]
+bench_id = "engine_modeldur"
+id = "player_count_of_objects_with_a_model_condition"
+scene = {build = "engine_modeldur", check = "n", until = 14}
+bench = "CampModelDurN_mcp_1123_013856: 至少1 / 正好2 / 正好3 / 敌方 151 / 120 / 31 / 0 from s10 to the end (正好2 held at 30 through the loner's 31 frames, 敌方 0 every row)"
+proves = "cond_object PLAYER_HAS_NUMBER_OBJECTS_WITH_MODELCONDITION: the player's objects reading the condition, counted and compared (>= 1 / == 2 / == 3 over the team's and the loner's spans), another player's none"
+expect = ["counter('CNV_ModelDur_Ge1') == 151", "counter('CNV_ModelDur_Eq2') == 120",
+          "counter('CNV_ModelDur_Eq3') == 31", "all(r['敌方'] == 0 for r in rows)"]
+
+[[reading]]
+bench_id = "engine_modeldur"
+id = "unit_timed_condition_3_and_7_seconds_include_the_end_frame"
+item = "脚本动作 UNIT_SET_MODELCONDITION_FOR_DURATION"
+scene = {build = "engine_modeldur", check = "a", until = 12, script = "不打"}
+bench = "a, line C (work/re/c_modeldur_report.md), 状态 短帧 长帧 at logic frames: f44 11 14 14 | f75 11 45 45 | f83 10 46 53 | f134 10 46 104 | f144 8 46 106 | f283 8 46 106"
+proves = "UNIT_SET_MODELCONDITION_FOR_DURATION (USER_1, 4th argument 1.0) at 2 s: 3 s on the short one, 7 s on the long one, each for the span plus its end frame (46 / 106 frames), then off; the untouched control never, the permanent one (8) always. Moved from the frame-exact replay (A332)"
+let = {want = "lambda f: None if f < 44 else 11 if f <= 75 else 10 if 83 <= f <= 134 else 8 if f >= 144 else None"}
+expect = [
+  "all(r['状态'] == want(r['逻辑帧']) for r in rows if want(r['逻辑帧']) is not None)",
+  "{want(r['逻辑帧']) for r in rows} >= {11, 10, 8}",
+  "rows[-1]['短帧'] == 46 and rows[-1]['长帧'] == 106",
+]
+
+[[reading]]
+bench_id = "engine_modeldur"
+id = "unit_timed_condition_1_and_2_seconds_include_the_end_frame"
+item = "脚本动作 UNIT_SET_MODELCONDITION_FOR_DURATION"
+scene = {build = "engine_modeldur", check = "b", until = 10, script = "不打"}
+bench = "b, line C, 状态 短帧 长帧 at logic frames: f44 11 14 14 | f54 10 16 24 | f62 8 16 31 | f284 8 16 31"
+proves = "the same with 1 s and 2 s: 16 / 31 frames, the end frame included"
+let = {want = "lambda f: 8 if f >= 62 else None"}
+expect = [
+  "all(r['状态'] == want(r['逻辑帧']) for r in rows if want(r['逻辑帧']) is not None)",
+  "rows[-1]['短帧'] == 16 and rows[-1]['长帧'] == 31",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_namedcount (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_namedcount"
+id = "namedcount_iron_curtain_ready_after_the_swap"
+item = "脚本动作 NAMED_SET_SPECIAL_POWER_COUNTDOWN"
+scene = {build = "engine_namedcount", check = "a", until = 22, script = "不打"}
+bench = "a, line C (work/re/c_namedcount_report.md, CampNamedCountA_mcp_1116_065413), 就绪位 宿主位 供电位 at logic frames: f43..143 0 7 0 | f153..315 7 7 0 (12 + 19 readings)"
+proves = "three players' Iron Curtains, countdowns set 0 / 2 at 1 s and swapped at 7 s, the third untouched: all three read ready from f153. Moved from the strict-xfail replay (A337)"
+mismatch = "sim 就绪位 0 throughout (bench 7 from f153): the named countdown and the building's READY world / timing are unresolved after two runs"
+let = {want = "lambda f: [0, 7, 0] if 43 <= f <= 143 else [7, 7, 0] if 153 <= f <= 315 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 7, 0), (7, 7, 0)}",
+]
+
+[[reading]]
+bench_id = "engine_namedcount"
+id = "namedcount_vacuum_bomb_ready_after_the_swap"
+item = "脚本动作 NAMED_SET_SPECIAL_POWER_COUNTDOWN"
+scene = {build = "engine_namedvac", check = "a", until = 21, script = "不打"}
+bench = "a, line C (CampNamedVacA_mcp_1116_065548), 就绪位 宿主位 供电位 at logic frames: f41..148 0 7 0 | f155..300 3 7 0 (13 + 18 readings)"
+proves = "the same with vacuum-bomb hosts: two of the three read ready from f155 -- p1 (set 0 at 1 s) and s4 (set 0 at 7 s) both wait for the readers' second look, 150 frames after the first false (A435). Moved from the strict-xfail replay (A337)"
+let = {want = "lambda f: [0, 7, 0] if 41 <= f <= 148 else [3, 7, 0] if 155 <= f <= 300 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 7, 0), (3, 7, 0)}",
+]
+
+[[reading]]
+bench_id = "engine_namedcount"
+id = "namedcount_b_countdown_zero_readies_the_host_at_once"
+item = "脚本动作 NAMED_SET_SPECIAL_POWER_COUNTDOWN"
+scene = {build = "engine_namedvac", check = "b", until = 25, script = "不打"}
+bench = "b (A434, CampNamedVacB 11-28, work/bench_results/engine_namedvac__b.json), 模型位 at logic frames: f45..181 1 | f188..340 5"
+proves = "a countdown of 0 readies the host's power that frame (MonitorSpecialPowerTimerUpdate's SPECIALPOWER1_READY): p1 set at 1 s, s5 at 12 s; s4, never set, not ready (Vacuum Imploder, ReloadTime 360 s)"
+let = {want = "lambda f: 1 if 45 <= f <= 172 else 5 if 188 <= f <= 340 else None"}
+expect = [
+  "all(v[2] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{want(v[3]) for v in vals(rows) if want(v[3]) is not None} == {1, 5}",
+]
+
+[[reading]]
+bench_id = "engine_namedcount"
+id = "namedcount_b_a_false_ready_read_holds_ten_seconds"
+item = "脚本条件 SKIRMISH_SPECIAL_POWER_READY"
+scene = {build = "engine_namedvac", check = "b", until = 25, script = "不打"}
+bench = "b (as above), 就绪位 迟读位 at logic frames: f45..59 0 0 | f67..150 0 1 | f158..211 1 1 | f218..295 1 5 | f302..340 5 5"
+proves = "a SKIRMISH_SPECIAL_POWER_READY read false is not looked at again for 150 frames: the readers from the start see p1 (ready f16) only at ~f151 and s5 (ready f181) at ~f301; the same readers switched on at 4 s see p1 at once and s5 at ~f211 (their first look f61 + 150)"
+let = {want = "lambda f: (0, 0) if f <= 59 else (0, 1) if 67 <= f <= 150 else (1, 1) if 158 <= f <= 211 else (1, 5) if 218 <= f <= 295 else (5, 5) if 302 <= f <= 340 else None"}
+expect = [
+  "all(tuple(v[:2]) == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "len({want(v[3]) for v in vals(rows) if want(v[3]) is not None}) == 5",
+]
+
+[[reading]]
+bench_id = "engine_namedcount"
+id = "namedcount_b_iron_curtains_charge_in_ten_seconds"
+item = "脚本动作 NAMED_SET_SPECIAL_POWER_COUNTDOWN"
+scene = {build = "engine_namedcount", check = "b", until = 25, script = "不打"}
+bench = "b (A434, CampNamedCountB 11-28, engine_namedcount__b.json), 模型位 at logic frames: f46..145 1 | f152..341 7"
+proves = "the Iron Curtains never set (s4) or not yet set (s5) are ready by f152 (not at f145): the curtain's first charge ~150 frames, not its ReloadTime 180 s (also run a's untouched s5 and E61's curtain back ~10 s after a spy's reset). Why: not known (the Vacuum Imploder beside it keeps its 360 s)"
+mismatch = "sim 模型位 1 until f166, 5 from f181 (s4 never: its 2700-frame first charge)"
+let = {want = "lambda f: 1 if 46 <= f <= 145 else 7 if 152 <= f <= 341 else None"}
+expect = [
+  "all(v[2] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{want(v[3]) for v in vals(rows) if want(v[3]) is not None} == {1, 7}",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_ref (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Moved from tests/test_simbench.py (T3 A): until is the old run's until + 1.
+
+[[reading]]
+bench_id = "engine_ref"
+id = "r2_the_reference_picks_the_wall_the_bench_did"
+scene = {build = "ref_a", check = "frames", until = 17}
+each = [{build = "ref_a", gone = 2}, {build = "ref_a2", gone = 2}, {build = "ref_b", gone = 1}, {build = "ref_c", gone = 0}]
+bench = "the wall the reference was deleted through: C (墙C gone), nearest the team's middle, whichever member was made first (a, a2); B when C has a script name (b); A, nearest the map's corner, for an empty team (c) (bench 2026-11-07 cnv_check <variant> frames)"
+proves = "sim.Sim.nearest_ref (R2): the reference is the wall nearest the team's middle, by script name, or the corner for an empty team"
+expect = "[rows[-1]['墙A'], rows[-1]['墙B'], rows[-1]['墙C']] == [0 if k == gone else 1 for k in range(3)]"
+
+[[reading]]
+bench_id = "engine_ref"
+id = "r2_unnamed_made_twice_by_one_script_join_the_team_and_are_picked"
+scene = {build = "ref_d", check = "frames", until = 17}
+bench = "one script run twice (CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT at M2): 造了 2, 坦克 2 from s1; the wall pick took B (the team's middle at M2: both on the team; an empty team would take A); the tank type's pick took one of them (坦克 2 -> 1 at the delete) (bench 2026-11-09 cnv_check ref_d frames, CampRefDFrames_mcp_1109_061813)"
+proves = "sim.Sim.nearest_ref (R2): two unnamed units made by one script both join the team and are picked"
+expect = ["vals(rows)[-1][:4] == [2, 1, 1, 0]", "any(v[:2] == [2, 2] for v in vals(rows))"]
+
+# Bench readings of benches/script/orders/checks.py#engine_reinf (format: experimental/cnv/readings.py; runner: tests/conformance).
+# CREATE_REINFORCEMENT_TEAM (sim.Sim.reinforce), bench 11-10.
+
+[[reading]]
+bench_id = "engine_reinf"
+id = "reinforcement_teams_as_the_bench"
+scenes = {two = {build = "engine_reinf_two", check = "go", until = 31}, old = {build = "engine_reinf_old", check = "go", until = 46}}
+bench = """\
+Every line's max count, a new instance on every call (teamMaxInstances 1 or not), and an order by the team's name to \
+the oldest instance only. two (兵A 出生A 到达A 兵B) ends 6 3 3 4; old (兵A 出生A 到达A 远处A): the first instance \
+stands at the goal (3 3 0 0 -> 3 0 3 0), the second is made at the spawn, the order to far takes the first: 6 3 0 3 \
+(bench 11-10 engine_reinf)"""
+proves = "sim reinforce: every line's max count, a new instance per call, an order by team name goes to the oldest instance only"
+let = {by = "dict(zip(range(len(old)), vals(old)))"}
+expect = [
+    "vals(two)[-1] == [6, 3, 3, 4]",
+    "by[1] == [3, 3, 0, 0] and by[13] == [3, 0, 3, 0] and by[44] == [6, 3, 0, 3]",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_reinfat (format: experimental/cnv/readings.py; runner: tests/conformance).
+# CREATE_REINFORCEMENT_TEAM_AT_UNIT_POSITION, bench 11-15.
+
+[[reading]]
+bench_id = "engine_reinfat"
+id = "reinforcement_at_a_unit_as_the_bench"
+scene = {build = "engine_reinfat", check = "go", until = 27}
+bench = """\
+`run_queue engine_reinfat:go` (CampReinfAtGo_mcp_1115_235514, A round 254): 兵A 楼A 楼内A 远处A s1-s10 3 3 3 0, s11-s27 6 3 \
+3 3 -- made on a house (all three inside 60 of it: not pushed off), at a tank's place now (it had driven 500 north: \
+all three at its goal), and not at all at a tank killed 2 s before (兵A stays 6). The bench seconds run 1-2 ahead of \
+the script timers (know-how)"""
+proves = "sim reinforce at a unit's position: made on a house, at a moving tank's place now, not at all at a dead tank"
+let = {by = "dict(zip(times, vals(rows)))"}
+expect = "by[10] == [3, 3, 3, 0] and by[18] == [6, 3, 3, 3] and by[25] == [6, 3, 3, 3]"
+
+# Bench readings of benches/script/orders/checks.py#engine_sighted (format: experimental/cnv/readings.py; runner: tests/conformance).
+# A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
+
+[[reading]]
+bench_id = "engine_sighted"
+id = "sighted_all_as_the_bench"
+scene = {build = "engine_sighted", check = "all", until = 33}
+bench = """all, bench 11-15 (round 238, CampSightedAll_mcp_1115_001541; the bench's seconds ~1.5 behind the timers): 看见 37 to \
+s11, 39 after; 驻军 1 then 3 from s6; 建造 6 from the start, 23 once the engineer is out (s11), 6 again at the end"""
+proves = """sim TYPE_SIGHTED: the scout's Peacekeeper once in watch's sight; the viewer itself counts; lower case too; a script's \
+object list never; NAMED_BUILDING_IS_EMPTY: H2 empty again once its man is out, H3 dead false, a barracks / a tank \
+false; BUILT_BY_PLAYER: owns one, placed ones too, a state: 帧 +15 a second. The bench's engineer still counted ~7 s \
+after the kill at 22 s (it lies; the simulator's LINGER 0 drops it at once): not asserted."""
+let = {at = "dict(zip(times, vals(rows)))"}
+expect = [
+    "all(at[k][0] == 37 for k in range(1, 11)) and all(at[k][0] == 39 for k in range(14, 32))",
+    "all(at[k][1] == 1 for k in range(3, 7)) and all(at[k][1] == 3 for k in range(9, 32))",
+    "all(at[k][2] == 6 for k in range(1, 11)) and all(at[k][2] == 23 for k in range(14, 22))",
+    "at[31][2] == 6 and at[31][3] == at[30][3]",
+    "all(14 <= at[k + 1][3] - at[k][3] <= 16 for k in range(14, 21))",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_sovdeploy (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_sovdeploy"
+id = "sovdeploy_a_two_named_mcvs_unpack_at_the_waypoint"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackSovietMCV"
+scene = {build = "engine_sovdeploy", check = "a", until = 32, script = "不打"}
+bench = "a, line C (work/re/c_sovdeploy_report.md), 场位 名字位 原车位 at logic frames: f45..67 0 7 7 | f250..468 3 7 4 (4 + 30 readings)"
+proves = "two named Soviet MCVs ordered to the east waypoint drive there and unpack (yard mask 0 -> 3, both names alive), the untouched third stays home (home mask 7 -> 4). Travel and unfold timing in between is not read (free). Moved from the frame-exact replay (A334)"
+let = {want = "lambda f: [0, 7, 7] if 45 <= f <= 67 else [3, 7, 4] if 250 <= f <= 468 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 7, 7), (3, 7, 4)}",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_teamexit (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_teamexit"
+id = "plexit_the_human_players_men_stay_in"
+item = "脚本动作 PLAYER_EXIT_ALL_BUILDINGS"
+scene = {build = "engine_plexit", check = "a", until = 16}
+bench = "a, run_queue CampPlExitA_mcp_1123_083408 (11-23), 本方驻 敌方驻 存活位: 15 1 511 at every one of 25 readings f44..247 (the calls at 3 s on s6, 5 s and 9 s on p1)"
+proves = "PLAYER_EXIT_ALL_BUILDINGS on the human player does nothing: its four men in the civilian house and its own Bullfrog stay in through both calls, s4's man stays too. The program picks the players by the mask and calls into each one's AI object (work/re/a323_plexit.md)"
+expect = "all(v[:3] == [15, 1, 511] for v in vals(rows) if v[3] >= 30) and len(rows) >= 15"
+
+[[reading]]
+bench_id = "engine_teamexit"
+id = "plexit_a_campaign_computer_players_man_stays_in_too"
+item = "脚本动作 PLAYER_EXIT_ALL_BUILDINGS"
+scene = {build = "engine_plexit", check = "b", until = 16}
+bench = "b, run_queue CampPlExitB_mcp_1123_084038 (11-23), 本方驻 敌方驻 存活位: 15 1 511 at every one of 25 readings f44..247 (the calls at 5 s and 9 s on s4)"
+proves = "PLAYER_EXIT_ALL_BUILDINGS on a campaign computer player (s4, no skirmish AI) lets nobody out either: its man stays in the second house, p1's men stay in. The AI object's walk goes over a list of its own, not the player's units (work/re/a323_plexit.md); a skirmish AI player not benched"
+expect = "all(v[:3] == [15, 1, 511] for v in vals(rows) if v[3] >= 30) and len(rows) >= 15"
+
+[[reading]]
+bench_id = "engine_teamexit"
+id = "teamexit_only_the_named_teams_men_leave_building_and_transport"
+item = "脚本动作 TEAM_EXIT_ALL_BUILDINGS"
+scene = {build = "engine_teamexit", check = "a", until = 10, script = "不打"}
+bench = "a, line C CampTeamExitA_mcp_1116_064136 (work/re/c_teamexit_report.md), 本队驻 异队驻 存活位 at logic frames: f44..74 3 3 127 | f82..287 0 3 127 (33 readings)"
+proves = "TEAM_EXIT_ALL_BUILDINGS takes the named team's conscripts out of the apartment and the Bullfrog; the other team's in the same hosts stay, nobody (members, hosts) dies, an empty team and a repeat call hurt nothing. Moved from the frame-exact replay (A332)"
+let = {want = "lambda f: None if f < 44 else [3, 3, 127] if f <= 74 else [0, 3, 127] if f >= 82 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(3, 3, 127), (0, 3, 127)}",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_teamgarr (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_teamgarr"
+id = "teamgarr_a_the_team_garrisons_the_nearest_building"
+item = "脚本动作 TEAM_GARRISON_NEAREST_BUILDING"
+scene = {build = "engine_teamgarr", check = "a", until = 27, script = "不打"}
+bench = "a, line C (work/re/c_teamgarr_report.md), 进驻位 楼归属 存活位 at logic frames: f44..69 0 0 31 | f245..386 3 1 31 (23 readings; the door crossing between not read)"
+proves = "TEAM_GARRISON_NEAREST_BUILDING at 5 s sends the named team into the nearest building (both men in, it is the first one's), an empty team's call at 2 s does nothing, nobody dies, the repeat changes nothing. Moved from the frame-exact replay (A333)"
+let = {want = "lambda f: None if f < 44 else [0, 0, 31] if f <= 69 else [3, 1, 31] if f >= 245 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 0, 31), (3, 1, 31)}",
+]
+
+[[reading]]
+bench_id = "engine_teamgarr"
+id = "teamgarr_b_the_team_garrisons_the_nearest_building"
+item = "脚本动作 TEAM_GARRISON_NEAREST_BUILDING"
+scene = {build = "engine_teamgarr", check = "b", until = 27, script = "不打"}
+bench = "b, line C, 进驻位 楼归属 存活位 at logic frames: f44..73 0 0 31 | f245..407 3 2 31 (26 readings)"
+proves = "the same with the team placed nearer the other building: that one is taken (楼归属 2)"
+let = {want = "lambda f: None if f < 44 else [0, 0, 31] if f <= 73 else [3, 2, 31] if f >= 245 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 0, 31), (3, 2, 31)}",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_teamhp (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_teamhp"
+id = "teamdmg_takes_the_amount_off_each_member_unarmoured"
+item = "脚本动作 DAMAGE_MEMBERS_OF_TEAM"
+scene = {build = "engine_teamdmg", check = "a", until = 14}
+bench = "a, run_queue CampTeamDmgA_mcp_1123_083114 (11-23), 屋坦血量码 兵血量 对照血量码 at logic frames: f44..60 100100 100 100100 | f67..120 89097 50 100100 | f127..237 7 0 100100 (25 readings)"
+proves = "DAMAGE_MEMBERS_OF_TEAM (j09's 1800 on a civilian building team) is NAMED_DAMAGE on each living member: 50 at 4 s takes 50 points off with no armour (the 2000 house 97 %, the Guardian 89 %, the 100 conscript 50 %), 1800 at 8 s leaves the house at 7 % and kills the Guardian and the conscript (a dead one reads 0); the same house and Guardian off the team stay 100"
+let = {want = "lambda f: [100100, 100, 100100] if f <= 60 else [89097, 50, 100100] if 67 <= f <= 120 else [7, 0, 100100] if f >= 127 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(100100, 100, 100100), (89097, 50, 100100), (7, 0, 100100)}",
+]
+
+[[reading]]
+bench_id = "engine_teamhp"
+id = "teamhp_a_sets_the_current_members_25_then_75"
+item = "脚本动作 TEAM_SET_HEALTH"
+scene = {build = "engine_teamhp", check = "a", until = 10, script = "不打"}
+bench = "a, line C (work/re/c_teamhp_report.md), 甲血量 乙血量 对照血量码 at logic frames: f44..59 100 100 100100 | f68..120 25 25 100100 | f128..241 75 75 100100 (27 readings)"
+proves = "TEAM_SET_HEALTH sets each living member of the named team to the percentage (a Guardian and a conscript: 25 at 4 s, 75 at 8 s, up as well as down); the same player's other team and another player's Guardian stay 100. Moved from the frame-exact replay (A331)"
+let = {want = "lambda f: [100, 100, 100100] if f <= 59 else [25, 25, 100100] if 68 <= f <= 120 else [75, 75, 100100] if f >= 128 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(100, 100, 100100), (25, 25, 100100), (75, 75, 100100)}",
+]
+
+[[reading]]
+bench_id = "engine_teamhp"
+id = "teamhp_b_sets_the_current_members_75_then_25"
+item = "脚本动作 TEAM_SET_HEALTH"
+scene = {build = "engine_teamhp", check = "b", until = 10, script = "不打"}
+bench = "b, line C, 甲血量 乙血量 对照血量码 at logic frames: f45..59 100 100 100100 | f66..120 75 75 100100 | f127..241 25 25 100100 (27 readings)"
+proves = "the same with the values the other way round: 75 at 4 s, 25 at 8 s"
+let = {want = "lambda f: [100, 100, 100100] if f <= 59 else [75, 75, 100100] if 66 <= f <= 120 else [25, 25, 100100] if f >= 127 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(100, 100, 100100), (75, 75, 100100), (25, 25, 100100)}",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_teamup (format: experimental/cnv/readings.py; runner: tests/conformance).
+
+[[reading]]
+bench_id = "engine_teamup"
+id = "test_teamup_real_query_and_consumer_apply_only_to_current_team"
+item = "脚本动作 TEAM_UPGRADE"
+scene = {build = "engine_teamup", check = "a", until = 31}
+bench = "a, line C (work/re/c_teamup_report.md), 本队位 异队位 升级查询 at logic frames: f150 0 0 0 | f157 3 0 3 | f240 3 0 3 | f248 2 0 1 | f323 2 0 1 | f332 3 0 3 | f453 3 0 3"
+proves = "TEAM_UPGRADE gives the OBJECT upgrade to the team's living members only (the Guardians' WEAPON_UPGRADED_02; the same owner's other team and the enemy's none) and the player's upgrade query counts them; NAMED_REMOVE_UPGRADE takes one back, a second TEAM_UPGRADE gives it again. Moved from the frame-exact replay (A313): rows once a second, the frames between a measured pair left free"
+let = {want = "lambda f: [0, 0, 0] if f <= 150 else [3, 0, 3] if 157 <= f <= 240 else [2, 0, 1] if 248 <= f <= 323 else [3, 0, 3] if f >= 332 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 0, 0), (3, 0, 3), (2, 0, 1)}",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_unitban (format: experimental/cnv/readings.py; runner: tests/conformance).
+# The money columns fall about 50 a second while a job pays, and the simulator's rows sit on other logic frames than
+# the bench's: `at` reads a column at a bench frame by linear interpolation between the two rows around it (+-4).
+
+[[reading]]
+bench_id = "engine_unitban"
+id = "unitban_a_queued_engineer_waits_for_enable"
+item = "脚本动作 PLAYER_ENABLE_UNIT_CONSTRUCTION"
+scene = {build = "engine_unitban", check = "a", until = 34, script = "不打"}
+bench = "a, line C (work/re/c_unitban_report.md), 甲资金 乙资金 工程师 at logic frames: 2000 1603 0 f150 | 1843 1500 10 f198 | 1000 1000 33 f484; 工程师 0 to f183, 10 f198-304, 11 f322-365, 33 from f484"
+proves = "a disabled player's queued engineer pays nothing (2000 to f150), resumes paying at the enable without a new press, and both sides end with two engineers each (1000 / 1000 / 33). Moved from the replay test (A336)"
+let = {r = "vals(rows)", at = "lambda f, i: [a[i] + (b[i] - a[i]) * (f - a[3]) / (b[3] - a[3]) for a, b in zip(r, r[1:]) if a[3] <= f <= b[3]][0]", code = "lambda f0, f1, c: (lambda w: bool(w) and all(v[2] == c for v in w))([v for v in r if f0 <= v[3] <= f1])"}
+expect = [
+  "all(abs(at(f, 0) - m1) <= 4 and abs(at(f, 1) - m2) <= 4 for f, m1, m2 in ((150, 2000, 1603), (198, 1843, 1500), (484, 1000, 1000)))",
+  "all(v[0] == 2000 for v in r if v[3] <= 150)",
+  "code(0, 183, 0) and code(198, 304, 10) and code(322, 365, 11) and code(484, 9999, 33)",
+]
+
+[[reading]]
+bench_id = "engine_unitban"
+id = "unitban_a_second_job_pays_ten_frames_late"
+item = "脚本动作 PLAYER_ENABLE_UNIT_CONSTRUCTION"
+scene = {build = "engine_unitban", check = "a", until = 34, script = "不打"}
+bench = "a: 甲资金 1466 at f322; 工程师 31 f379-468 (甲's second engineer out between f468 and f484)"
+proves = "only the queue's head is built: the second queued job starts paying when the first engineer leaves the door (DoorOpeningTime, 10 frames after full), not when it fills (that read 1433 at f322 and 33 at f466)"
+let = {r = "vals(rows)", at = "lambda f, i: [a[i] + (b[i] - a[i]) * (f - a[3]) / (b[3] - a[3]) for a, b in zip(r, r[1:]) if a[3] <= f <= b[3]][0]", code = "lambda f0, f1, c: (lambda w: bool(w) and all(v[2] == c for v in w))([v for v in r if f0 <= v[3] <= f1])"}
+expect = "abs(at(322, 0) - 1466) <= 4 and code(379, 468, 31)"
+
+[[reading]]
+bench_id = "engine_unitban"
+id = "unitban_b_enable_resumes_partly_paid_engineer"
+item = "脚本动作 PLAYER_ENABLE_UNIT_CONSTRUCTION"
+scene = {build = "engine_unitban", check = "b", until = 20, script = "不打"}
+bench = "b, line C, 甲资金 乙资金 工程师 at logic frames: 1800 1766 0 f101 | 1800 1503 0 f180 | 1753 1500 10 f195 | 1503 1500 10 f270 | 1500 1500 11 f285"
+proves = "disabled mid-job, the 200 already paid stays paid (1800 held f101-f180, no refund, no reset); at the enable it resumes and each side gets one engineer"
+let = {r = "vals(rows)", at = "lambda f, i: [a[i] + (b[i] - a[i]) * (f - a[3]) / (b[3] - a[3]) for a, b in zip(r, r[1:]) if a[3] <= f <= b[3]][0]", code = "lambda f0, f1, c: (lambda w: bool(w) and all(v[2] == c for v in w))([v for v in r if f0 <= v[3] <= f1])"}
+expect = [
+  "all(abs(at(f, 0) - m1) <= 4 and abs(at(f, 1) - m2) <= 4 for f, m1, m2 in ((101, 1800, 1766), (180, 1800, 1503), (195, 1753, 1500), (270, 1503, 1500), (285, 1500, 1500)))",
+  "code(0, 180, 0) and code(195, 270, 10) and code(285, 9999, 11)",
+]
+
+# Bench readings of benches/script/orders/checks.py#engine_wayatk (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Bench 2026-11-10 (counters 敌血, 近敌, 段1): a Guardian on the path A -> B -> C, an enemy Guardian (NO_ATTACK) 150
+# beside the A -> B leg. The bench's seconds run 1-2 s ahead of the mission's timers: the simulator's readings are
+# asserted at most 2 s later. In a reading of several scenes the row index is the mission second (one row a second
+# from 0).
+
+[[reading]]
+bench_id = "engine_wayatk"
+id = "wayatk_a_plain_path_walker_fires_on_the_way_and_does_not_stop"
+scene = {build = "engine_wayatk", check = "plain", until = 51}
+bench = "plain (NAMED_FOLLOW_WAYPOINTS): 段1 1 s3, 2 s7, 3 s10, two hits on the way (敌血 73 at the end) (bench 2026-11-10)"
+proves = "sim order_follow with fire: a plain path walker fires at the enemy beside its way and does not stop for it"
+let = {chg = "[(t, r) for i, (t, r) in enumerate(zip(times, rows)) if i == 0 or r != rows[i - 1]]", at = "lambda k, p: next((t for t, r in chg if p(r[k])), None)", hit = "lambda k, v, b: (lambda g: g is not None and b <= g <= b + 2)(at(k, lambda x: x == v))"}
+expect = [
+    "hit('段1', 1, 3) and hit('段1', 2, 7) and hit('段1', 3, 10)",
+    "0 < rows[-1]['敌血'] < 100",
+]
+
+[[reading]]
+bench_id = "engine_wayatk"
+id = "wayatk_an_attack_walker_stops_to_fight_and_goes_on_once_it_is_dead_atk"
+scenes = {r = {build = "engine_wayatk", check = "atk", until = 51}, p = {build = "engine_wayatk", check = "plain", until = 51}}
+bench = """\
+atk (NAMED_ATTACK_FOLLOW_WAYPOINTS), second by second on the bench: first hit s4, a shot every 2 s (13.9 %) to 3 at s16 \
+(the counter keeps a dead unit's last value), on to B at s21 -- 14 s after plain's. GAP (the fire model, not the path): \
+the simulator's continuous fire (6.25 %/s from s6) kills at s21 and reaches B at s24; asserted: the first hit within \
+LAG, B only after the kill, 10+ s after plain's (bench 2026-11-10)"""
+proves = "sim attack_chase: an attack-follow walker stops to fight, goes on only once the enemy is dead, B 10+ s after the plain walker"
+let = {at = "lambda rs, k, p: next((i for i, r in enumerate(rs) if p(r[k])), None)", hit = "at(r, '敌血', lambda v: v < 100)", dead = "at(r, '敌血', lambda v: v == 0)", at_b = "at(r, '段1', lambda v: v == 2)"}
+expect = [
+    "4 <= hit <= 6 and dead is not None and at_b is not None and at_b > dead",
+    "at_b - at(p, '段1', lambda v: v == 2) >= 10",
+]
+
+[[reading]]
+bench_id = "engine_wayatk"
+id = "wayatk_an_attack_walker_stops_to_fight_and_goes_on_once_it_is_dead_amove"
+scenes = {r = {build = "engine_wayatk", check = "amove", until = 51}, p = {build = "engine_wayatk", check = "plain", until = 51}}
+bench = """\
+amove (ATTACK_MOVE_TEAM_TO to B) = atk, second by second on the bench: first hit s4, a shot every 2 s (13.9 %) to 3 at \
+s16, on to B at s21 -- 14 s after plain's. GAP (the fire model): the simulator's continuous fire kills at s21 and reaches \
+B at s24; asserted: the first hit within LAG, B only after the kill, 10+ s after plain's (bench 2026-11-10)"""
+proves = "sim attack_chase: an attack-move walker stops to fight, goes on only once the enemy is dead, B 10+ s after the plain walker"
+let = {at = "lambda rs, k, p: next((i for i, r in enumerate(rs) if p(r[k])), None)", hit = "at(r, '敌血', lambda v: v < 100)", dead = "at(r, '敌血', lambda v: v == 0)", at_b = "at(r, '段1', lambda v: v == 2)"}
+expect = [
+    "4 <= hit <= 6 and dead is not None and at_b is not None and at_b > dead",
+    "at_b - at(p, '段1', lambda v: v == 2) >= 10",
+]
+
+[[reading]]
+bench_id = "engine_wayatk"
+id = "wayatk_an_attack_walker_turns_aside_to_an_enemy_within_its_sight"
+scene = {build = "engine_wayatk", check = "atk2", until = 51}
+bench = """\
+atk2: the enemy 220 off the leg (beyond the weapon's 196.6 from the path, within VisionRange 200 + its radius): first hit \
+s6 (2 s after atk's), 近敌 0 (a step aside), B s22 once it is dead (sim.Sim.attack_chase; before round 146 the \
+simulator went by: B s8, 敌血 100). The fire model's GAP as atk's (sim: hit s7, B s25) (bench 2026-11-10)"""
+proves = "sim attack_chase: an attack walker turns aside to an enemy within its sight (VisionRange + radius), goes on once it is dead"
+let = {chg = "[(t, r) for i, (t, r) in enumerate(zip(times, rows)) if i == 0 or r != rows[i - 1]]", at = "lambda k, p: next((t for t, r in chg if p(r[k])), None)", hit = "at('敌血', lambda v: v < 100)", dead = "at('敌血', lambda v: v == 0)", at_b = "at('段1', lambda v: v == 2)"}
+expect = [
+    "6 <= hit <= 8 and dead is not None and at_b is not None and at_b > dead",
+    "all(r['近敌'] == 0 for r in rows)",
+]
+
+[[reading]]
+bench_id = "engine_wayatk"
+id = "wayatk_a_team_on_an_attack_path_fights_as_one_and_holds_until_it_is_dead"
+scenes = {r = {build = "engine_wayatk", check = "team", until = 51}, a = {build = "engine_wayatk", check = "atk", until = 51}}
+bench = """\
+team (TEAM_ATTACK_MOVE_FOLLOW_WAYPOINTS, tanks 2 and 3): 敌血 86 s4, 73 s6, 59 s7, 32 s8 -- tank 3 too (each walks to A \
+itself, 212 from the enemy: within its own scan), dead ~s12; neither tank on to B before that: B 段3 s14 / 段2 s15. \
+Asserted: first hit within LAG, a second's loss above one tank's best (atk's), both to B only after the kill (bench \
+2026-11-10)"""
+proves = "sim attack_chase for teams: every member fights what is within its own scan and holds until the enemy is dead"
+let = {at = "lambda rs, k, p: next((i for i, r in enumerate(rs) if p(r[k])), None)", chg = "lambda rs: [(i, r) for i, r in enumerate(rs) if i == 0 or r != rs[i - 1]]", drops = "lambda rs: [w['敌血'] - v['敌血'] for (s, v), (z, w) in zip(chg(rs)[1:], chg(rs)) if s == z + 1]", hit = "at(r, '敌血', lambda v: v < 100)", dead = "at(r, '敌血', lambda v: v == 0)", b2 = "at(r, '段2', lambda v: v == 2)", b3 = "at(r, '段3', lambda v: v == 2)"}
+expect = [
+    "4 <= hit <= 6 and dead is not None",
+    "max(drops(r)) > 1.5 * max(drops(a))",
+    "b2 is not None and b2 > dead and b3 is not None and b3 > dead",
+]
+
+[[reading]]
+bench_id = "engine_wayatk"
+id = "wayatk_a_team_on_an_attack_path_shares_no_target_and_each_member_walks_its_own"
+scenes = {r = {build = "engine_wayatk3", check = "cut", until = 51}, a = {build = "engine_wayatk", check = "atk", until = 51}}
+bench = """\
+cut (the team's own road P -> Q, the enemy 150 / 211 off tank 2's leg, never within 351 of tank 3's): 敌血 86 s3, then a \
+shot every ~2 s (13 %) to 8 at s14 -- tank 2 alone (atk's rate); 近3 0 throughout (tank 3 never within 190 of it); tank \
+3 at P (within 60: no place kept) s6 and Q s11 while tank 2 fought; tank 2 P s20, Q s25 after the kill. Asserted: 近3 \
+never, one tank's loss a second (atk's best at most), tank 3 at Q before the kill, tank 2 at P after it (bench 11-10)"""
+proves = "sim attack_chase for teams: the team's target is not shared, each member walks its own road and fires only within its own scan"
+let = {at = "lambda rs, k, p: next((i for i, r in enumerate(rs) if p(r[k])), None)", chg = "lambda rs: [(i, r) for i, r in enumerate(rs) if i == 0 or r != rs[i - 1]]", drops = "lambda rs: [w['敌血'] - v['敌血'] for (s, v), (z, w) in zip(chg(rs)[1:], chg(rs)) if s == z + 1]", hit = "at(r, '敌血', lambda v: v < 100)", dead = "at(r, '敌血', lambda v: v == 0)", q3 = "at(r, '段3', lambda v: v == 2)", p2 = "at(r, '段2', lambda v: v == 1)"}
+expect = [
+    "3 <= hit <= 5 and dead is not None",
+    "all(x['近3'] == 0 for x in r)",
+    "max(drops(r)) <= max(drops(a))",
+    "q3 is not None and q3 < dead and p2 is not None and p2 > dead",
+]
