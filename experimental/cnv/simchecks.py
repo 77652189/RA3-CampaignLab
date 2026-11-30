@@ -43,8 +43,11 @@ CHECKS = {
     ('j7', ''): dict(script=os.path.join(HERE, 'plays', 'j7.txt'), ending='赢', counters=False),
     # A1: the spy branch with the bribe and the capture switched straight to the player (says: the first caption with
     # that text from 1 s before the counter's first whole-second reading of the value to 5 s after)
-    ('a1', 'yard'): dict(script='', ending=None, counters=True, until=200.0,
-                         says=[('燃烧瓶', '收编', 9), ('兵营拿下了', '兵营', 1)]),
+    ('a1', 'branch'): dict(script='', ending=None, counters=True, until=200.0,
+                           says=[('燃烧瓶', '收编', 9), ('兵营拿下了', '兵营', 1)]),
+    # and the bench's walk with the spy's own bribe (A464; the simulator stops after it, short of the bench's
+    # 1312): the Molotov line at the bribe
+    ('a1', 'yard'): dict(script='', ending=None, counters=False, until=120.0, says=[('燃烧瓶', '收编', 8)]),
     # A5: the gates hold the fleet till the guards are dead, then it sails and two at the sea win
     ('a5', 'hold'): dict(script='', ending=None, counters=True),
     ('a5', 'win'): dict(script='', ending='赢', counters=True),
