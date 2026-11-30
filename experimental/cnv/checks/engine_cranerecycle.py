@@ -21,6 +21,7 @@ A neutral Imperial King Oni returns 1500 there on named entry.
 A neutral Imperial Tsunami Tank on land returns 750 there on named entry.
 A neutral empty Allied IFV returns 675 there on named entry, 75% of its 900 campaign cost.
 A neutral Imperial ore collector on land returns 1050 there on named entry.
+A neutral Mecha Tengu on land returns 600 there on named entry.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -365,6 +366,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'v': lambda m: matched_vehicles(m, 'AlliedAntiAirVehicleTech1', 900),
               'w': ifv_purchase,
               'x': lambda m: matched_vehicles(m, 'JapanMiner', 1400),
+              'y': lambda m: matched_vehicles(m, 'JapanAntiInfantryVehicle', 800),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

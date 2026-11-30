@@ -442,6 +442,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_a_mecha_tengu_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "y", until = 15.5}
+bench = "E380 CampRecycleApY_mcp_1130_013737: State / Wallet / Ally Wallet f45–52 70/0/0, f60 74/0/0, f67 34/600/0, f75–90 35/600/0, f98–225 25/1350/0."
+proves = "On land, the neutral Mecha Tengu approaches the friendly Crane and refunds 600 to its owner before the same-owner Hammer adds 750. The Tengu at the module-off Crane survives outside the approach area, and the Crane owner's wallet stays empty. Exact approach and refund frames are INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 52 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (35, 600) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1350)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_riptide_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "l", until = 131, script = "34 回收 Tank on 去 Crane on; 72 回收 Tank apoc 去 Crane apoc; 110 回收 Tank off 去 Crane off"}
 bench = "E361 CampRecycleApL_mcp_1129_122735: State / Wallet / Ally Wallet f44–402 1570/0/0, f609–966 1561/750/0, f1172–1966 1225/1313/0. Box/click captures f402/609, f966/1172, f1533/1737. The last pair shows the control Riptide selected and its Crane highlighted."

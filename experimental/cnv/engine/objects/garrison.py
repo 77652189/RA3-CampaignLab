@@ -241,11 +241,13 @@ class Garrisons:
         # E370 verified the Tsunami's named entry on land. Right-click and water approaches are INFERRED.
         # E371/E374 verified named entry and the campaign-cost refund for the empty IFV. Right-click is INFERRED.
         # E379 verified the Imperial ore collector's named entry on land. Right-click and water approaches are INFERRED.
+        # E380 verified Mecha Tengu named entry on land. Right-click and water approaches are INFERRED.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
                                'SovietMiner', 'AlliedMiner', 'JapanMiner', 'AlliedAntiVehicleVehicleTech3',
-                               'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1')
+                               'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
+                               'JapanAntiInfantryVehicle')
                 or g.template != 'SovietCrane'
                 or 'AIRBORNE_TARGET' in (set(u.status) | u.script_status)):
             return None
