@@ -615,12 +615,25 @@ id = "a_tsunami_crosses_the_steep_trench_bank_to_recycle"
 scene = {build = "engine_cranerecycleshore", check = "a", until = 15.5}
 bench = "E383 CampRecycleSeaA_mcp_1130_051822: State / Wallet / Ally Wallet f45–74 370/0/0, f83–90 371/0/0, f98–136 361/750/0, f143–150 365/750/0, f158–225 325/1500/0."
 proves = "Both wet start areas register before the named orders. The Tsunami from the steep trench enters the dry approach square and brings the vehicle owner's wallet from 750 to 1500. The module-off Tsunami survives outside its Crane's approach square. The exact route and crossing frame are INFERRED."
-mismatch = "The simulator stops in the disconnected trench routing grid and ends at 361/750/0; the game ends at 325/1500/0. See work/re/e383_craneshore.md."
+mismatch = "The simulator stops in the disconnected trench routing grid and ends at 361/750/0; the game ends at 325/1500/0. The move-only control below isolates the routing gap. See work/re/e392_craneshore.md."
 expect = """
 (any(45 <= r['Frame'] <= 74 and (r['State'], r['Wallet']) == (370, 0) for r in rows)
 and any(98 <= r['Frame'] <= 136 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
 and any(143 <= r['Frame'] <= 150 and (r['State'], r['Wallet']) == (365, 750) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 325, 1500)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "a_tsunami_moves_from_the_trench_into_the_dry_crane_approach"
+scene = {build = "engine_cranerecycleshore", check = "b", until = 15.5}
+bench = "E392 CampRecycleSeaB_mcp_1130_125046: State / Wallet / Ally Wallet f44–74 370/0/0, f82–89 371/0/0, f96–136 361/750/0, f142–225 365/750/0."
+proves = "The same wet Tsunami receives a move to a dry point beside the Crane and enters its approach area alive. The 750 refund is from the unchanged land order. The exact crossing path and frame are INFERRED."
+mismatch = "The simulator's amphibious route remains disconnected on the west bank and ends at 361/750/0. See work/re/e392_craneshore.md."
+expect = """
+(any(44 <= r['Frame'] <= 74 and (r['State'], r['Wallet']) == (370, 0) for r in rows)
+and any(96 <= r['Frame'] <= 136 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 365, 750)
 and all(r['Ally Wallet'] == 0 for r in rows))
 """
 

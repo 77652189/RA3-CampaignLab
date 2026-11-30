@@ -256,6 +256,20 @@ def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=N
     return t
 
 
+def tsunami_moves_ashore(m):
+    """Keep the steep-bank scene and send the wet Tsunami to dry ground beside the Crane."""
+    t = tsunami_from_water(m)
+    x, y = m.point('apoc')
+    t.waypoints['Dry approach'] = (x + 110, y)
+    entry = next(script for script in t.scripts if script.name == 'Test - enter')
+    tank = m.role('tank apoc').name
+    entry.do = [('MOVE_NAMED_UNIT_TO', tank, 'Dry approach') if action[1] == tank else action
+                for action in entry.do]
+    t.expect = [('State', 0, 'ever==', 370), ('State', 15, '==', 365),
+                ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
+    return t
+
+
 def ifv_purchase(m):
     """Measure one factory order's net debit with no income or recycling orders."""
     player, vehicle = m.player('p1'), 'AlliedAntiAirVehicleTech1'
@@ -446,7 +460,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'a': lambda m: check(m, allied=True),
               'c': lambda m: check(m, allied=True, one_way=True),
           },
-          'engine_cranerecycleshore': {'a': tsunami_from_water},
+          'engine_cranerecycleshore': {'a': tsunami_from_water, 'b': tsunami_moves_ashore},
           'engine_cranerecyclebay': {'a': tsunami_from_water,
                                      'b': lambda m: tsunami_from_water(m, click=True),
                                      'c': lambda m: tsunami_from_water(m, click=True, tank_relation=ENEMY),
