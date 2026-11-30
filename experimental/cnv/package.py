@@ -22,16 +22,24 @@ import labpaths  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAMPAIGN = os.path.join(os.path.dirname(HERE), 'campaign')
 sys.path.insert(0, CAMPAIGN)
+# SDK: no BuildState / BudgetState -- builds nothing; retail's script-run sides have it (a02 Soviet04), as the
+# simulator runs no AI for a side the mission gives no aiPersonality (engine/ai/core.py attach)
+NO_AI = 'AIPersonalityDefinition:DefaultPersonality'
 
 
 def write_map(m, mm):
     """The mission (merged) written into the container map: the map's terrain and its own objects (ore, tech,
     bridges: map.OBJECTS), then the mission's waypoints, objects, scripts, trigger areas and objectives."""
+    import mapstudy
     import mapxml
     import newmap
     mm.map.terrain(m)
-    for side, props in mm.sides.items():
-        mapxml.set_player(m, mm.player(side), **props)
+    sides = {mm.player(side): dict(props) for side, props in mm.sides.items()}
+    for name, props in mapstudy.players(m).items():     # the container's computer players keep no AI of their own
+        if props.get('aiPersonality', NO_AI) != NO_AI:  # (retail A03's: its barracks trained bears, A464) unless the
+            sides.setdefault(name, {}).setdefault('aiPersonality', NO_AI)       # plan gives one (plan.py 敌方AI)
+    for name, props in sides.items():
+        mapxml.set_player(m, name, **props)
     set_libraries(m, getattr(mm.map, 'LIBRARIES', {}))
     for team in mm.teams.values():          # the mission's own teams (Mission.crew), 'Owner/teamName'
         owner, name = team.split('/')
