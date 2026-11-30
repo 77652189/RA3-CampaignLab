@@ -454,7 +454,7 @@ def build_library(sage, work):
     if (work / lots_path).is_file():
         lots, _ = probe(lots_path)
         for kit, style in (lots or {}).items():
-            styles.setdefault(kit, {})['lots'] = style['lots']
+            styles.setdefault(kit, {}).update(style)  # 'lots', or only 'lot_buildings' for a borrowing kit
     corner_path = "mapgen_probe/cliff_joints.json"
     if (work / corner_path).is_file():
         profiles, source = probe(corner_path)

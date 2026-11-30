@@ -10,7 +10,8 @@ import numpy as np
 
 from experimental.mapgen.campaign_writer import rules
 from experimental.mapgen.design import DesignError, point_in_ring
-from experimental.mapgen.library import BUILDING_USES, CITY_KIT, CITY_LOTS, child_recipe, sdk_xml
+from experimental.mapgen.library import (BUILDING_USES, CITY_KIT, CITY_LOTS, RECIPE_USES, child_recipe, sdk_xml,
+                                         style_section)
 from experimental.mapgen.roads import frontages
 from experimental.mapgen.terrain import CELL
 
@@ -193,6 +194,7 @@ class BuildingPlanner:
         self.fronts = {name.casefold(): angle for name, angle in fronts.items()}
         self.sage, self.border, self.obstacles = sage, border, obstacles
         self.flat = flat
+        self.unlisted = {}  # block -> why no kit building was a candidate
         self._sdk = {}
         self._garrisons = {}
         self.rings = {name: tuple((float(x), float(y)) for x, y in ring)
@@ -400,13 +402,18 @@ class BuildingPlanner:
         use = self.design.blocks[block]['use']
         if use not in BUILDING_USES:
             return ()
-        recipe = child_recipe(self.library, self.kits[block], use)
-        names = {name.casefold(): count for name, count in recipe['contents']['buildings'].items()}
+        kind = RECIPE_USES.get(use, use)
+        # A kit that borrows another's lot table lists its own buildings by lot kind, mined from its retail maps.
+        listed = style_section(self.library, self.kits[block], 'lot_buildings').get(kind)
+        names = {name.casefold(): count for name, count in
+                 (listed or child_recipe(self.library, self.kits[block], use)['contents']['buildings']).items()}
         palette = self._palette(block, require_front=bool(frontage))
         candidates = [t for t in palette if t.name.casefold() in names]
         if not candidates:
-            # A kit borrowing the geometry and use mix still uses its local buildings.
-            candidates = palette
+            # Left open as a yard; the build counts it (never a random pick from the whole kit).
+            self.unlisted[block] = 'no measured front' if frontage and any(
+                t.name.casefold() in names for t in self._palette(block, require_front=False)) else 'no listed building'
+            return ()
         rng = random.Random(self.design.block_seed(block))
         candidates.sort(key=lambda t: rng.random() ** (1 / names.get(t.name.casefold(), 1)), reverse=True)
         if use == 'rowhouse':

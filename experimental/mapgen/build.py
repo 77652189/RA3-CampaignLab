@@ -345,6 +345,8 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
                         raise design.DesignError(name, 'contents', 'no fitting use in the measured mix')
                     wet = (mask & roads.shore_cells(ground)).any()
                     fallback = roads.lot_kind(Random(sketch.block_seed(name)), choices, wet)
+                    if name in planner.unlisted:  # counted: generated[name]['unlisted'] says why
+                        fallback, generated[name]['unlisted'] = 'yard', planner.unlisted[name]
                     spec['use'] = generated[name]['use'] = fallback
                     updated[owner] = replace(updated[owner], surface=replace(updated[owner].surface, use=fallback))
             if road_kit == library.CITY_KIT and children:

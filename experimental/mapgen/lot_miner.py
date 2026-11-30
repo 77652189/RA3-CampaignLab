@@ -526,6 +526,9 @@ def mine(spec, game, sage, catalogue):
         evidence.append(m.source | {'map': sample['map'], 'blocks': blocks})
         print(sample['map'], len(blocks), sum(sum(b['types'].values()) for b in blocks), flush=True)
     types, mixes, grain = _recipes(observations)
+    if spec.get('buildings_only'):  # the kit keeps a borrowed lot table, with its own buildings by lot kind
+        return {'lot_buildings': {kind: t['contents']['buildings'] for kind, t in types.items()
+                                  if t['contents']['buildings']}}
     return {'lots': {'types': types, 'mix_by_use': mixes, 'grain_by_use': grain,
                      'min_cells': spec['min_lot_cells'], 'evidence': evidence}}
 

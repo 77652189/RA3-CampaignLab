@@ -124,6 +124,18 @@ def test_designed_children_keep_their_rings_before_seeded_cut(planner):
     assert np.array_equal(ground.owners, again_ground.owners)
 
 
+def test_lot_buildings_list_the_kit_and_an_empty_list_leaves_a_counted_yard(planner):
+    planner, _, ground, owners, _ = _children(planner)
+    index, fronts = owners['row']
+    style = planner.library['styles']['Town_T']
+    style['lot_buildings'] = {'house': {'T_HouseAlt': 1}}
+    houses = planner.contents('row', ground.owners == index, fronts)
+    assert houses and {h.template for h in houses} == {'T_HouseAlt'}
+    style['lot_buildings'] = {'house': {'Other_Kit_House': 1}}
+    assert planner.contents('row', ground.owners == index, fronts) == ()
+    assert planner.unlisted == {'row': 'no listed building'}
+
+
 def test_missing_rowhouse_contents_fail_the_generic_check(planner, monkeypatch):
     monkeypatch.setattr('experimental.mapgen.build.CONTAINER', (25, 33, 0))
     planner, plan, ground, owners, generated = _children(planner)
