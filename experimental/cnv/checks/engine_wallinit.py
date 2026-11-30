@@ -166,9 +166,58 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
+def plug_scene():
+    from maps import festival
+    from parts import Mission
+
+    m = Mission(name='CampWallPlug', map=festival, ext=True)
+    site = 'west field'
+    for role, dy in [('gate_s', -45), ('gate', 0), ('gate_n', 45)]:
+        m.put('SovietWallSegmentPiece', site, 0, dy, role=role, side='s1', name=role, angle=1.571)
+    for role, dy in [('gun south', -27), ('gun north', 27)]:
+        m.put('AlliedAntiVehicleVehicleTech1', site, -120, dy, role=role, name=role, angle=0)
+    m.put('AlliedEngineer', site, -75, 0, role='walker', name='walker', angle=0)
+    m.waypoint('gate view', 'Gate view', site)
+    m.waypoint('far side', 'Far side', site, 75, 0)
+    return m
+
+
+def plug(m, delete_flanks=False):
+    t = Test()
+    gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
+    death = [('NAMED_DELETE', wall) for wall in (south, north)] if delete_flanks else []
+    t.scripts = [
+        Script('Test - show gate', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_TIMER', 'Gate fire', 90),
+                                       ('MOVE_CAMERA_TO', m.mark('gate view'), 0.5, 0.0, 1.0, 1.0)]),
+        Script('Test - shoot gate', [('TIMER_EXPIRED', 'Gate fire')],
+               [('NAMED_ATTACK_NAMED', m.role(r).name, gate) for r in ('gun south', 'gun north')]),
+        Script('Test - gate destroyed', [('NAMED_DESTROYED', gate)],
+               death + [('MOVE_NAMED_UNIT_TO', walker, m.mark('far side'))]),
+    ]
+    for label, wall in [('Middle', gate), ('South', south), ('North', north)]:
+        t.scripts.append(Script('Test - reset ' + label, [], [('SET_COUNTER', label, 0)], once=False))
+        counted(label, label, t, health=wall)
+        if wall != gate:  # percentage + 1000 if WALL_SEGMENT; logical frame comes from the archive
+            t.scripts.append(Script('Test - status ' + label, [('UNIT_HAS_OBJECT_STATUS', wall, status('WALL_SEGMENT'))],
+                                    [('INCREMENT_COUNTER', 1000, label)], once=False))
+    t.counters.append(('Walker', 'Walker'))
+    t.areas['Gate opening'] = square(*m.point('gate view'), 16)
+    t.areas['Far side'] = square(*m.point('far side'), 25)
+    for area, bit in [('Gate opening', 1), ('Far side', 2)]:
+        t.scripts.append(Script('Test - walker at ' + area, [('NAMED_INSIDE_AREA', walker, area)],
+                                [('INCREMENT_COUNTER', bit, 'Walker')]))
+    flank = 0 if delete_flanks else 1100
+    t.expect = [(label, 15, '==', value) for label, value in
+                [('Middle', 0), ('South', flank), ('North', flank), ('Walker', 3)]]
+    t.bench = [('bench_watch', dict(seconds=16, every=0.25, sheet=False, lines=4))]
+    return t
+
+
+MISSION = {'wallinitplug': plug_scene}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK')},
+          'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True)},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,

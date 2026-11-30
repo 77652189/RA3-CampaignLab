@@ -172,6 +172,9 @@ def routing_shape(body, shape, place):
     # Applying the routing exemption to all crate templates and ground movers is INFERRED.
     if not place and 'CRATE' in body.kinds:
         return None
+    # The preplaced Soviet segment inherits a cylinder from SovietWallPiece. Sampling its circle on the grid is INFERRED.
+    if not place and body.template == 'SovietWallSegmentPiece' and body.radius:
+        return body.x, body.y, body.radius
     if place or body.template.upper() not in ('CC_WOODFENCE01', 'CC_WOODFENCE02') or shape is None:
         return shape
     # Both Cape Cod templates use the same SDK box, offset in the object's local axes.

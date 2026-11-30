@@ -11,6 +11,7 @@ _spec = importlib.util.spec_from_file_location('simbench', ROOT / 'experimental/
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
 from sim import Ground  # noqa: E402
+from engine.testing.small import small_world  # noqa: E402
 
 
 def terrain(cells):
@@ -52,6 +53,17 @@ def test_reach_rebuilds_components_when_blocks_change():
     assert_way(ground, p, q, False)
     assert ground.set_blocks([])
     assert_way(ground, p, q, True)
+
+
+def test_destroying_the_middle_soviet_wall_segment_opens_a_direct_foot_route():
+    template = 'SovietWallSegmentPiece'
+    s = small_world([(name, template, 'Soviet_1', 1180, 2375 + dy)
+                     for name, dy in [('south', -45), ('middle', 0), ('north', 45)]], model=False)
+    s.reblock()
+    start, goal = (1105, 2375), (1255, 2375)
+    assert s.ground.route('foot', start, goal) != [goal]
+    s.world.kill(s.bodies['middle'], 'test', 'EXPLODED')
+    assert s.ground.route('foot', start, goal) == [goal]
 
 
 def test_only_a_measured_thin_bar_shuts_cells_by_their_centres():
