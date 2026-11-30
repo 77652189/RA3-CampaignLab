@@ -61,7 +61,7 @@ class Lot:
     cells: int
     frontage: int
     depth: int
-    texture: Counter  # ground cells by texture
+    texture: str
     edges: dict[str, Counter]
     buildings: Counter
     set_pieces: list
@@ -380,7 +380,7 @@ def _lots(labels, family, base, names, road, distance, water, shore, members, ba
                                                       (nd.binary_erosion(lot, structure=FOUR, iterations=2) & barrier).any())
         ground = Counter(family[lot]).most_common(1)[0][0]
         lot_type = _lot_type(ground, roles, buildings, hit_edges, parking_cells / count, (adjacent & water).any())
-        texture = Counter({names[k]: n for k, n in Counter(base[lot].tolist()).items()})
+        texture = names[Counter(base[lot]).most_common(1)[0][0]]
         depth = round(float(np.ptp(distance[lot])) + CELL)
         listed = Counter(o['template'] for o in inside if o.get('listed'))
         yield Lot(lot_type, int(count), front, depth, texture, sides, listed, pieces, scatter, empty,
@@ -508,10 +508,9 @@ def _recipes(observations):
                 signature = anchor, tuple(t['template'] for t in transforms)
                 entry = groups.setdefault(signature, dict(anchor=anchor, relative_transforms=transforms, count=0))
                 entry['count'] += 1
-        cells = sum((lot.texture for lot in rows), Counter())
         types[kind] = dict(
-            samples=len(rows),  # textures: the four largest shares of the type's ground cells
-            textures={name: round(n / cells.total(), 3) for name, n in cells.most_common(4)},
+            samples=len(rows),
+            textures=Counter(lot.texture for lot in rows),
             edges={side: [dict(treatment=k, template=name or None, count=n) for (k, name), n in sorted(
                 sum((lot.edges[side] for lot in rows), Counter()).items())] for side in ('street', 'lot_to_lot')},
             contents=dict(buildings=sum((lot.buildings for lot in rows), Counter()),
