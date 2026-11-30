@@ -222,7 +222,7 @@ def airborne_tengu(m):
 
 def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Hold the land order fixed and compare entry orders from two wet starts."""
-    if crane_relation == NEUTRAL:
+    if crane_relation != FRIEND:
         crane = m.role('crane on')
         crane.side = m.find(crane.name).side = 'p1'
     t = matched_vehicles(m, 'JapanAntiVehicleVehicleTech1', 1000, click=click, shore=True,
@@ -243,7 +243,7 @@ def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=N
             t.expect += [('State', 0, 'ever==', 370), ('State', 0, 'ever==', 361),
                          ('State', 0, 'ever==', 325)]
         else:
-            # The module-off click can move ashore; the normal neutral Crane refuses entry.
+            # The module-off click can move ashore; the normal Crane refuses entry.
             t.expect = [('Frame', 0, 'ever>=', 1300), ('State', 0, 'ever==', 370),
                         ('State', 0, 'ever==', 361), ('State', 87, '==', 363), ('Wallet', 87, '==', 750),
                         ('Ally Wallet', 87, '==', 0)]
@@ -448,4 +448,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'b': lambda m: tsunami_from_water(m, click=True),
                                      'c': lambda m: tsunami_from_water(m, click=True, tank_relation=ENEMY),
                                      'd': lambda m: tsunami_from_water(m, click=True,
-                                                                      crane_relation=NEUTRAL, tank_relation=FRIEND)}}
+                                                                      crane_relation=NEUTRAL, tank_relation=FRIEND),
+                                     'e': lambda m: tsunami_from_water(m, click=True,
+                                                                      crane_relation=ENEMY, tank_relation=FRIEND)}}
