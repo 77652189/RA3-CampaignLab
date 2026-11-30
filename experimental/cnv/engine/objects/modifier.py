@@ -127,7 +127,8 @@ def modify(world, b):
     b.status = st
     # Suppression SPEED75%:50->37.5 (bench44->59); retain fractional speed.
     locomotor.write(world.world, b, speed=b.base['speed'] * e['SPEED'])
-    b.vision, b.sight = b.base['vision'] * e['VISION'], b.base['sight'] * e['VISION']
+    # VISION is the VisionRange (upgrades.md 2), not the shroud clearing (A467: a garrison's x2.5 left P5 unseen at 780)
+    b.vision, b.sight = b.base['vision'], b.base['sight'] * e['VISION']
     if level_shroud != 1.0:
         # engine_levelshroud a measures discovery, not VISION/auto-acquire.
         # Recompute from retail shroud, never from last frame's scaled value.
