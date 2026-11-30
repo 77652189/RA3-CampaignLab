@@ -131,6 +131,24 @@ def test_named_snow_skips_its_unused_palette(sample):
     assert ground.textures[15, 15] == 'Snow_Iceland03'
 
 
+def test_named_park_mixes_the_mined_garden_ground(sample):
+    plan, library = sample
+    town, = plan.blocks[:1]
+    library['styles']['Heidelberg_HB'] = {'lots': {'types': {'garden': {'textures': {
+        'Grass_Heidelberg01': .6, 'Stone': .2, 'Cobble': .1, 'Paver': .05}}}}}
+    surface = replace(town.surface, use='park', ground_texture='Grass_Heidelberg01')
+    _, ground = _build(replace(plan, blocks=(replace(town, surface=surface),)), library)
+    painted = ground.textures[ground.owners == 0]
+    shares = {n: np.mean(painted == n) for n in ('Grass_Heidelberg01', 'Stone', 'Cobble', 'Paver')}
+    # Two accents, the next largest shares, each covering its share of the four.
+    assert shares['Stone'] == pytest.approx(.2 / .95, abs=.02) and shares['Cobble'] == pytest.approx(.1 / .95, abs=.02)
+    assert shares['Paver'] == 0 and shares['Grass_Heidelberg01'] > .6
+    surface = replace(surface, ground_texture='Moss')  # an authored base outside the mix takes the largest place
+    library['texture_kits']['Heidelberg']['Grass'].append(dict(id='Moss', Texture='surface.tga', BumpTexture='surface.tga'))
+    _, ground = _build(replace(plan, blocks=(replace(town, surface=surface),)), library)
+    assert 'Grass_Heidelberg01' not in ground.textures[ground.owners == 0] and 'Stone' in ground.textures
+
+
 def test_named_ramp_shoulder_skips_its_unused_palette(sample):
     plan, library = sample
     town, = plan.blocks[:1]

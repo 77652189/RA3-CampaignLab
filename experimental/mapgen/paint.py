@@ -42,6 +42,22 @@ def _palette(kits, kit, kind, label, rng, count, policy):
     raise ValueError(f'block {label}: missing texture for {kit}/{kind} (fallback {fallback})')
 
 
+def _sprinkle(textures, mask, accents, rng, noise, shares=()):
+    """Patch up to two accents into a painted field where its noise is high and low (or covers each share)."""
+    if accents and mask.any():
+        j, i = np.nonzero(mask)
+        scale, lower, upper = noise
+        field = noise_field(rng.getrandbits(32), scale, i, j)
+        if shares:
+            upper, lower = np.quantile(field, [1 - shares[0], shares[1] if len(shares) > 1 else 0])
+        for accent, patch in zip(accents, (field > upper, field < lower)):
+            textures[j[patch], i[patch]] = accent
+
+
+# Background uses painted with a retail lot type's ground mix.
+LOT_GROUND = {'park': 'garden', 'woodland': 'garden', 'square': 'plaza', 'industrial': 'yard'}
+
+
 def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0, pads=None):
     """Materialize each block's Surface on terrain.expand's ownership and geometry masks."""
     kits = library.get('texture_kits', {})
@@ -91,6 +107,15 @@ def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0, pads
                 textures[mask] = named_texture
                 if mined and mask.any():
                     fixed.add(named_texture)
+                # A single texture reads as a flat sheet: add the lot type's next largest retail shares.
+                mix = child_recipe(library, key, LOT_GROUND.get(surface.use, surface.use)).get('textures', {})
+                ranked = [n for n in sorted(mix, key=lambda n: -mix[n])
+                          if n in catalogue and not n.startswith(('Transition', 'Reef'))]
+                # The base takes the largest share's place; an authored base outside the mix displaces it.
+                accents = [n for n in ranked if n != texture][texture not in ranked:][:2]
+                _sprinkle(textures, mask, [_named(catalogue, label, n) for n in accents],
+                          Random(f'{label}:{surface.seed}:mix'), policy['noise'],
+                          [mix[n] / sum(mix[r] for r in ranked) for n in accents])
                 if direct:
                     continue
             else:
@@ -99,12 +124,7 @@ def paint(plan, library, ground, roadbed=None, corridors=None, *, border=0, pads
                 base, *accents = ([_named(catalogue, label, n) for n in fixed_palette] if fixed_palette else
                                   _palette(kits, kit, kind, label, rng, policy['count'], policy))
                 textures[mask] = base
-                if accents and mask.any():
-                    j, i = np.nonzero(mask)
-                    scale, lower, upper = policy['fixed_noise' if fixed_palette else 'noise']
-                    noise = noise_field(rng.getrandbits(32), scale, i, j)
-                    for accent, patch in zip(accents, (noise > upper, noise < lower)):
-                        textures[j[patch], i[patch]] = accent
+                _sprinkle(textures, mask, accents, rng, policy['fixed_noise' if fixed_palette else 'noise'])
         shoulder = mask & ground.ramp_edges & ~ground.hidden
         for role_mask, role in roles:
             cells = mask & role_mask

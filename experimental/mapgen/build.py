@@ -188,7 +188,7 @@ def _city_infill(sketch, ground, roadbed, planner, blocks, children, generated, 
         parent = sketch.blocks[spec['parent']]['use']
         if parent not in library.URBAN_GROUND or (name not in generated and spec['use'] != 'reserved'):
             continue
-        texture = library.URBAN_GROUND[parent]
+        texture, use = library.URBAN_GROUND[parent], blocks[owner].surface.use
         if name in generated and spec['use'] != 'reserved':
             rng = Random(f'{sketch.block_seed(name)}:city')
             mask = (ground.owners == owner) & safe
@@ -204,9 +204,9 @@ def _city_infill(sketch, ground, roadbed, planner, blocks, children, generated, 
                     parking[name] = dressing.parking_bays(recipe['parking'], planner.sage, mask, planner.border,
                                                          (front,) if front else (), flat=flat)
                 kind = 'parking' if parking.get(name) else 'yard'
-            texture = recipe['textures'][kind]
+            texture, use = recipe['textures'][kind], kind  # paint mixes the ground of what the lot became
             city[name] = front, parking.get(name, ())
-        blocks[owner] = replace(blocks[owner], surface=replace(blocks[owner].surface, ground_texture=texture))
+        blocks[owner] = replace(blocks[owner], surface=replace(blocks[owner].surface, ground_texture=texture, use=use))
     return city
 
 
