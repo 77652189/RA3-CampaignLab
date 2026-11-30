@@ -466,6 +466,31 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 143, 135
 """
 
 [[reading]]
+id = "right_click_recycles_only_the_grounded_tengu"
+scene = {build = "engine_cranerecycleapoc", check = "ad", until = 130.33, script = "37 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
+bench = "E395 CampRecycleApAd_mcp_1130_152325: State / Wallet / Ally Wallet f44–405 170/0/0, f609–961 161/750/0, f1168–1528 165/750/0, f1733–1955 147/1350/0. Box/click captures f405/609, f961/1168 and f1528/1733."
+proves = "Right-click recycles the same-owner Hammer for 750 and the grounded neutral Tengu for 600. The airborne Tengu remains alive and airborne after its own click, with no refund. State divided by ten retains the alive and airborne bits. Exact input and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 405 and (r['State'] // 10, r['Wallet']) == (17, 0) for r in rows)
+and any(609 <= r['Frame'] <= 961 and (r['State'] // 10, r['Wallet']) == (16, 750) for r in rows)
+and {(r['State'] // 10, r['Wallet']) for r in rows if 1168 <= r['Frame'] <= 1528} == {(16, 750)}
+and 1733 <= rows[-1]['Frame'] <= 1955
+and (rows[-1]['State'] // 10, rows[-1]['Wallet']) == (14, 1350)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "the_airborne_tengu_approaches_after_right_clicking_the_crane"
+scene = {build = "engine_cranerecycleapoc", check = "ad", until = 130.33, script = "37 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
+bench = "E395 CampRecycleApAd_mcp_1130_152325: f961 State 161 with the airborne Tengu selected; f1168 State 165 with the Crane highlighted; f1955 State 147."
+proves = "The airborne Tengu enters its Crane's approach square after right-click. The latched approach bit is 4; the native order and exact approach frame are INFERRED."
+mismatch = "The simulator's explicit recycle order rejects the airborne Tengu without moving it: State 161 then 143, versus 165 then 147 on the bench. See work/re/e395_tengu_crane_click.md."
+expect = """
+(any(1168 <= r['Frame'] <= 1528 and r['State'] == 165 for r in rows)
+and rows[-1]['State'] == 147)
+"""
+
+[[reading]]
 id = "right_click_recycles_an_empty_bullfrog_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "ab", until = 129.33, script = "39 回收 Tank on 去 Crane on; 76 回收 Tank apoc 去 Crane apoc; 113 回收 Tank off 去 Crane off"}
 bench = "E393 CampRecycleApAb_mcp_1130_140406: State / Wallet / Ally Wallet f44–394 70/0/0, f598–953 61/750/0, f1158–1940 25/1425/0. Box/click captures f394/598, f953/1158 and f1516/1720."

@@ -28,6 +28,7 @@ the module-off Crane's right-click lets the other Tsunami move ashore.
 A neutral empty Allied IFV returns 675 there on named entry, 75% of its 900 campaign cost.
 A neutral Imperial ore collector on land returns 1050 there on named entry.
 A neutral Mecha Tengu on land returns 600 there on named entry and right-click.
+An airborne Tengu approaches on right-click and stays alive without a refund.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -185,7 +186,7 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
 
 
 def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
-                     crane_relation=FRIEND, tank_relation=NEUTRAL):
+                     crane_relation=FRIEND, tank_relation=NEUTRAL, airborne_tag=None):
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
     crane = m.role('crane off')
@@ -198,14 +199,14 @@ def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
               crane_relation=crane_relation, tank_relation=tank_relation)
     if click and not shore:
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
-        click_lanes(m, t, x, y, tags)
+        click_lanes(m, t, x, y, tags, airborne_tag=airborne_tag)
         t.expect += [('State', 0, 'ever==', 70), ('State', 0, 'ever==', 61), ('State', 125, '==', 25)]
     return t
 
 
-def airborne_tengu(m):
+def airborne_tengu(m, *, click=False):
     """Order two identical Tengus into friendly Cranes after one takes off."""
-    t = matched_vehicles(m, 'JapanAntiInfantryVehicle', None)
+    t = matched_vehicles(m, 'JapanAntiInfantryVehicle', None, click=click, airborne_tag='apoc')
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
     tank = m.role('tank apoc').name
@@ -215,8 +216,11 @@ def airborne_tengu(m):
         Script('Test - airborne', [('UNIT_HAS_OBJECT_STATUS', tank, status('AIRBORNE_TARGET'))],
                [('INCREMENT_COUNTER', 100, 'Alive')], once=False),
     ])
-    t.expect = [('State', 15, '==', 143), ('Wallet', 15, '==', 1350),
-                ('Ally Wallet', 15, '==', 0)]
+    end, state = (125, 147) if click else (15, 143)
+    t.expect = [('State', end, '==', state), ('Wallet', end, '==', 1350),
+                ('Ally Wallet', end, '==', 0)]
+    if click:
+        t.expect += [('State', 0, 'ever==', 170), ('State', 0, 'ever==', 161)]
     return t
 
 
@@ -387,7 +391,7 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def click_lanes(m, t, x, y, tags, *, box_radius=38):
+def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None):
     t.waypoints['Crane view'] = (x, y + 100)
     t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
     watch = dict(every=.5, sheet=False, lines=4)
@@ -398,7 +402,7 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38):
         tank = m.find(m.role(f'tank {tag}').name)
         t.bench.extend([
             ('bench_box', dict(x0=tank.x - box_radius, y0=tank.y - box_radius,
-                              x1=tank.x + box_radius, y1=tank.y + box_radius)),
+                              x1=tank.x + box_radius, y1=tank.y + box_radius, air=tag == airborne_tag)),
             ('bench_click', dict(x=px, y=py, right=True)),
             ('bench_watch', dict(watch, seconds=6)),
         ])
@@ -457,6 +461,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'aa': airborne_tengu,
               'ab': lambda m: matched_vehicles(m, 'SovietAntiAirShip', 900, click=True),
               'ac': lambda m: loaded_transports(m, click=True, vehicle='SovietAntiAirShip', cost=900),
+              'ad': lambda m: airborne_tengu(m, click=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
