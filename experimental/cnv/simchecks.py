@@ -48,6 +48,9 @@ CHECKS = {
     # and the bench's walk with the spy's own bribe (A464; the simulator stops after it, short of the bench's
     # 1312): the Molotov line at the bribe
     ('a1', 'yard'): dict(script='', ending=None, counters=False, until=120.0, says=[('燃烧瓶', '收编', 8)]),
+    # 抢电站 with the plants switched to the player one by one: waves, the tank and the bear sent, the lines on capture
+    ('a1', 'grab'): dict(script='不打', ending=None, counters=True, until=180.0,
+                         says=[('通电了', '占', 1), ('线圈都灭了', '占', 3), ('伦巴底街', '占', 14)]),
     # A5: the gates hold the fleet till the guards are dead, then it sails and two at the sea win
     ('a5', 'hold'): dict(script='', ending=None, counters=True),
     ('a5', 'win'): dict(script='', ending='赢', counters=True),

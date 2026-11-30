@@ -255,6 +255,43 @@ def hold(m):
     return t
 
 
+def grab(m):
+    """抢电站's wiring in the simulator (simchecks, fight off): at the hand-back P1 is switched to the player, P5 40 s
+    later, P4 at 60 s, P6 at 80 s (the fourth: the segment ends); the dog walks into P2. 占 = plants owned + 10 Tanya
+    by the teleporter (里应外合 begun); 出动 = 1 the coast tank left home + 10 the woods bear left its post; 东波 /
+    西波 = dock waves sent."""
+    p1, unit = m.player('p1'), (lambda part: m.role(part).name)  # noqa: E731
+    plants = [unit(f'st_p{k}') for k in (1, 5, 4, 6)]
+    dock_x, dock_y = m.site('sov_dock_e')
+    bear = m.find(unit('woods_bear'))
+    t = Test(counters=[('GrabHeld', '占'), ('GrabOut', '出动'), ('GrabEast', '东波'), ('GrabWest', '西波')])
+    t.areas['A1 Test Tank Home'] = square(dock_x + 187, dock_y - 250, 150)
+    t.areas['A1 Test Bear Post'] = square(bear.x, bear.y, 100)
+    t.areas['A1 Test Pad'] = square(*m.site('tele_pad'), 300)
+    t.waypoints['A1 Test P2'] = m.site('st_p2')
+    at = lambda what: ('TIMER_EXPIRED', what)  # noqa: E731
+    t.scripts = [
+        Script('Test - grab go', [('FLAG', HAND_BACK, 1)], [
+            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', plants[0], p1), ('MOVE_NAMED_UNIT_TO', unit('dog'), 'A1 Test P2'),
+            *[('SET_MILLISECOND_TIMER', f'Grab {k}', s) for k, s in ((1, 40.0), (2, 60.0), (3, 80.0))]]),
+        *[Script(f'Test - grab {k}', [at(f'Grab {k}')], [('NAMED_TRANSFER_OWNERSHIP_PLAYER', plants[k], p1)])
+          for k in (1, 2, 3)],
+        Script('Test - grab read', [], [('SET_COUNTER', 'GrabHeld', 0), ('SET_COUNTER', 'GrabOut', 0),
+                                        ('SET_COUNTER_TO_COUNTER', 'GrabEast', 'CNV_A1_Wave_2_Sent'),
+                                        ('SET_COUNTER_TO_COUNTER', 'GrabWest', 'CNV_A1_Wave_3_Sent')], once=False),
+        *[Script(f'Test - grab held {k}', [('NAMED_OWNED_BY_PLAYER', p1, n)], [('INCREMENT_COUNTER', 1, 'GrabHeld')],
+                 once=False) for k, n in enumerate(plants)],
+        *[Script(f'Test - grab {label}', [cond], [('INCREMENT_COUNTER', step, counter)], once=False)
+          for label, cond, step, counter in (
+              ('tanya', ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p1, 3, 1, 'AlliedCommandoTech1',
+                         'A1 Test Pad'), 10, 'GrabHeld'),
+              ('tank', ('NAMED_OUTSIDE_AREA', unit('coast_tank'), 'A1 Test Tank Home'), 1, 'GrabOut'),
+              ('bear', ('NAMED_OUTSIDE_AREA', unit('woods_bear'), 'A1 Test Bear Post'), 10, 'GrabOut'))],
+    ]
+    t.expect = [('占', 0, 'ever==', 14), ('出动', 0, 'ever==', 11), ('东波', 0, 'ever>=', 2), ('西波', 0, 'ever>=', 2)]
+    return t
+
+
 def split(m):
     """Pressure on a split hold: three peacekeepers into P1, three into P5, javelins and the dog to P1's door at the
     hand-back, then nobody moves. 占 = 100000 the dog + 10000 a javelin alive + 1000 P5 ours + 100 P1 ours + 10 a P5
@@ -505,5 +542,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}
