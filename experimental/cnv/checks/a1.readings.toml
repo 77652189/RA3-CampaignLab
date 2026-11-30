@@ -83,3 +83,10 @@ scene = {build = "a1", check = "yard", until = 120}
 bench = "CampA1Yard, 2026-11-29 (88e9b7c3, work/bench_results/a1__yard.json), 看计数秒: 间谍 s1 从基地出发、s27 到广场东北角 (步行 2)，拿到伪装走后巷，s38 在院口内沿按一次贿赂，收编 0 -> 8 (进度 210 -> 310)。模拟器 (A464 起): 交还后约 28 秒到角、约 40 秒贿赂，收编 8"
 proves = """DominateEnemySpecialPower (DominateRadius 65) 在院口内沿一按收编集结队 9 人里的 8 人 (东北角那人在 65 外)；拿到伪装后的移动命令带间谍离开伪装对象走后巷 (移动命令取消攻击目标：engine.orders.order.order_move 清 goal；改前间谍每 4 秒被拉回伪装对象身边，进度停在 110)。之后清院、燃烧瓶烧楼、工兵占兵营 (进度 1312) 模拟器没走到 (停在 310)，不在本条"""
 expect = ["any(row['收编'] == 8 for row in rows)", "all(row['收编'] <= 8 for row in rows)", "any(row['进度'] == 310 for row in rows)"]
+
+[[reading]]
+id = "coast_tank_goes_for_p5_once_shown_to_its_player"
+scene = {build = "a1", check = "split", until = 140}
+bench = "CampA1Split, 2026-11-29 (A467, work/bench_results/a467c), 看计数秒: 规则 8 约 s29 下令 (揭 P5 给 Soviet_1 + TEAM_ATTACK_NAMED)，坦克 s32 出家、s44 进 P5 450 圈、s48 起打、s66 P5 打到 30 驻军撤出 (P5 丢)、s75 坦克死。没揭图时 (11ebc8df，a467_split_bench1) 坦克整局在家、P5 不掉血；同距离开局先揭 P5 给 Soviet_1 (探针八) 和这次一样。模拟器: 交还后约 10 秒下令，+4 出家、+16 进圈、+22 起打、+38 P5 丢 (33)"
+proves = """TEAM_ATTACK_NAMED 在队伍所属玩家看不见目标时被丢掉 (engine.ports.command Commands._attack 的 seen；视野走 engine.orders.order.sees = Sim.side_sees，含给别的玩家的揭图 act_vision)；编译器 plan.orders 的"打 <角色>"先把目标揭给进攻方 (半径 AIM_SEEN 100) 再下令。INFERRED: 看见的判法照 Sim.side_sees (友方视野、刚开过火)，台上只分开了"揭图看见 vs 没看见"，"迷雾里见过一次算不算"没读。本条抓不住揭图被去掉：模拟器 Sim.side_sees 把平民建筑 (PlyrCivilian，不等于 CIV) 算作 Soviet_1 的友方视野、驻楼动员兵 1100 外也"看见" P5，不揭图也照打 (通用视野层，不归 A)；丢命令规则由 tests/modules/test_command_port.py 守"""
+expect = ["counter('SplitHp5') <= 40", "rows[-1]['占'] // 1000 % 10 == 0", "25 <= first('P5血', lambda v: v <= 40) - first('敌', lambda v: v // 10000 % 10 == 0) <= 40"]

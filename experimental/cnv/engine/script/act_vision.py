@@ -40,14 +40,16 @@ def map_reveal_permanently_at_waypoint(sim, name, a, script):
             # docs/engine/vision.md 2 (bench 11-06 engine_vision resh*): it holds 15 x N - 13 frames
             hold = max(0, int(round(sim.reshroud * 15)) - 13)
             sim.peeks.append((p[0], p[1], float(a[1]), sim.frame_now() + hold))
-        else:
-            sim.reveals[a[3]] = (p[0], p[1], float(a[1]))
+        else:       # another side's: its own sight (A467: the far plant shown to Soviet_1, its tank's named attack taken)
+            sim.reveals[(a[2], a[3]) if _another_side(sim, a[2:]) else a[3]] = (p[0], p[1], float(a[1]))
         sim.note('揭图', f'{a[0]} 半径 {a[1]:g}')
 
 
 def map_undo_reveal_permanently_at_waypoint(sim, name, a, script):
     # bench 11-09 engine_vision undo: back to fog at once (no reshroud delay), by the reveal's name
-    sim.reveals.pop(a[0], None)
+    reveals = sim.reveals
+    for k in [k for k in reveals if k == a[0] or isinstance(k, tuple) and k[1] == a[0]]:    # or another side's
+        del reveals[k]
 
 
 def map_reveal_permanently_in_trigger(sim, name, a, script):

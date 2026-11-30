@@ -530,8 +530,14 @@ class Commands:
             t = cmd.target if cmd.arg('target_serial') is None else self._target(cmd, None)
             if t is None:
                 return False, f'找不到 {cmd.target}'
+            units = self._units(cmd)
+            g = self._pick_one(t) if isinstance(t, str) else t
+            if cmd.arg('seen') and g is not None and units and not r.order.sees(r.peers, units[0].owner, g):
+                # TEAM_ATTACK_NAMED: dropped while the team's player does not see the target (bench A467 a1:split:
+                # the coast tank stayed home all game; the far plant revealed to its player first, it went and shot)
+                return False, f'{units[0].owner} 看不见 {cmd.target}，按名字攻击被丢掉'
             sent = []                       # a unit not there is ordered all the same and refuses nothing (as before)
-            for b in self._units(cmd):
+            for b in units:
                 ok = r.order.order_attack(w, r.peers, b, t, cmd.force)
                 if b is not None:
                     sent.append(ok)

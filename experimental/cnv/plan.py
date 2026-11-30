@@ -38,6 +38,7 @@ SPACING = 60.0                                  # between units placed together
 DIAGONALS = {'东北': 1, '西北': 3, '西南': -3, '东南': -1}   # x pi/4: retail base buildings face only these four
 GAPS = {'紧凑': 20.0, '宽松': 190.0}            # between a 基地's boxes: retail A8 barracks-plant 110; A3, A6 ~300 apart
 PACE_ARRIVE = 250.0                             # half-side of the area a 齐步 force is released in (a wave stops short of the point)
+AIM_SEEN = 100.0                            # 打 <role>: the target shown to the attackers' player this far round it
 DEFAULT_AREA = 150.0                           # half-side of a site's trigger area when the site has no radius
 CHRONO_FLASH = 'fxprop_chronoflash'             # retail's chrono flash prop (its FX plays on create, lives 1 s)
 EASE = 1.0                                     # seconds a pan eases in / out (retail's most used eased pan: 1/1)
@@ -1448,8 +1449,13 @@ class Compiler:
             return []                               # the device's attack scripts (after all the waves are made)
         if self.parts(target):
             group = self.parts(target)
-            if len(group) == 1:
-                return order('attack', self.part_names(target)[0])
+            if len(group) == 1:     # TEAM_ATTACK_NAMED is dropped while the team's player does not see the target
+                who = self.part_names(target)[0]            # (bench A467 a1:split: the coast tank never left for the
+                at = f'CNV {self.tag} Aim {who}'            # far plant): it is shown to that player where it stands
+                self.m.waypoints[at] = next(((o.x, o.y) for o in self.m.objects if o.name == who),
+                                            self.m.site(self.m.cast[group[0]].site))
+                return [('MAP_REVEAL_PERMANENTLY_AT_WAYPOINT', at, AIM_SEEN, self.m.player(side), f'{at} {side}')] \
+                    + order('attack', who)
             # a group: attack-move to where it stands (one named target would leave them idle once it fell)
             return order('attack_move', self.mark(self.m.cast[group[0]].site))
         return order('attack_move', self.mark(target))

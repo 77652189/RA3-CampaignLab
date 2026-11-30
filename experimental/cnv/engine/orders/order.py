@@ -471,6 +471,12 @@ def respond(world, peers, f, ordering, a):
             world.world.modify(a)
 
 
+def sees(peers, side, t):
+    """Whether `side` sees t this tick: the unit orders' one sight query (the chases below; A467, the command port: a
+    team's named attack is dropped while its player does not see the target)."""
+    return peers.side_sees(side, t)
+
+
 def chase_step(world, peers, a, fired, near):
     """An attack-mover on its way (or turned aside) chases as `attack_chase`; anyone else as `idle_chase`."""
     if a.mode == 'attack' and not isinstance(a.goal, type(a)) and (a.path or a.resume is not None):
@@ -502,7 +508,7 @@ def attack_chase(world, peers, a, fired, near):
     if a.building or a.speed <= 0 or 'IMMOBILE' in a.status or fired:
         return
     c = m.chase
-    if c is not None and c.alive and peers.side_sees(a.owner, c) and \
+    if c is not None and c.alive and sees(peers, a.owner, c) and \
             math.hypot(c.x - a.x, c.y - a.y) - c.radius <= a.sight:
         if not a.path:                      # got there and it is still out of reach: after it again
             simlocomotion.go_to(world, a, (c.x, c.y), reach=peers.reach(a, c))
@@ -513,7 +519,7 @@ def attack_chase(world, peers, a, fired, near):
     for dist, t in near:
         if dist - t.radius > a.sight:
             break                           # sorted by centre
-        if not simtarget.takes_by_itself(a, t, peers) or not peers.side_sees(a.owner, t) or 'NON_AUTOACQUIRABLE' in t.status:
+        if not simtarget.takes_by_itself(a, t, peers) or not sees(peers, a.owner, t) or 'NON_AUTOACQUIRABLE' in t.status:
             continue
         if not any(peers.can_hit(w, t) and not peers.shot_blocked(a, t, w) for w in lines):
             continue
@@ -557,7 +563,7 @@ def idle_chase(world, peers, a, fired, near):
         return
     sight = a.sight
     c = m.chase
-    if c is not None and c.alive and peers.side_sees(a.owner, c) and \
+    if c is not None and c.alive and sees(peers, a.owner, c) and \
             math.hypot(c.x - a.x, c.y - a.y) - c.radius <= sight:
         if not a.path:                      # got there and it is still out of reach: after it again
             simlocomotion.go_to(world, a, (c.x, c.y), reach=peers.reach(a, c))
@@ -571,7 +577,7 @@ def idle_chase(world, peers, a, fired, near):
     for dist, t in near:
         if dist - t.radius > sight:
             break                           # sorted by centre; a radius over 0 only cuts more
-        if not simtarget.takes_by_itself(a, t, peers) or not peers.side_sees(a.owner, t) or 'NON_AUTOACQUIRABLE' in t.status:
+        if not simtarget.takes_by_itself(a, t, peers) or not sees(peers, a.owner, t) or 'NON_AUTOACQUIRABLE' in t.status:
             continue
         if not any(peers.can_hit(w, t) and not peers.shot_blocked(a, t, w) for w in lines):
             continue                        # bench engine_seal row: a target behind a structure is not gone after

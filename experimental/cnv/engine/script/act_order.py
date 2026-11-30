@@ -61,7 +61,7 @@ def team_commands(sim, name, a, script):
                ('as_team', bool(int(a[2])) and not attack),
                ('start', a[-1] if name.endswith('_AT_WAYPOINT') else None), place=a[1], attacking=attack)
     elif name == 'TEAM_ATTACK_NAMED':
-        _order_bodies(sim, 'attack', crew, target=a[1])
+        _order_bodies(sim, 'attack', crew, ('seen', True), target=a[1])      # the port drops it if unseen (A467)
     elif name == 'TEAM_GUARD_AREA':
         _order_bodies(sim, 'guard', crew, place=a[1])
     else:

@@ -1490,7 +1490,7 @@ class Sim:
         """Whether the player sees a point (a body there, airborne or not)."""
         if self.all_revealed():
             return True
-        if any(math.hypot(x - rx, y - ry) <= r for rx, ry, r in list(self.reveals.values()) + self.peeking()):
+        if any(math.hypot(x - rx, y - ry) <= r for rx, ry, r in [v for k, v in self.reveals.items() if type(k) is str] + self.peeking()):   # (side, name): another side's
             return True
         if any(inside(self.areas[k], x, y) for k in self.reveal_areas.values() if k in self.areas):
             return True
@@ -1511,7 +1511,7 @@ class Sim:
 
     def side_sees(self, side, t):
         """Whether a side (it or a friend of it) sees body t, this tick; the player's reveals count for the player."""
-        key = (side, t.serial)
+        key = (side, t.serial, len(self.reveals))      # a reveal this tick is seen at once (A467: reveal, then attack)
         if key not in self.seen:
             air = t.surface == 'air'
             if t.fired_at is not None and self.t - t.fired_at <= FIRE_SEEN:
@@ -1522,7 +1522,7 @@ class Sim:
                 ok = True
             else:
                 ok = any(not self.enemy(side, v.owner) and v.owner != CIV and self.looks(v, t.x, t.y, air)
-                         for v in self.living())
+                         for v in self.living()) or any(k[0] == side and math.hypot(t.x - x, t.y - y) <= r for k, (x, y, r) in self.reveals.items() if type(k) is tuple)
             self.seen[key] = ok
         return self.seen[key]
 

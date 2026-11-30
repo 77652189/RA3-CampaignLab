@@ -368,6 +368,22 @@ def test_a_team_order_reaches_the_members_not_a_reference_of_their_name():
     assert s.commands._units(s.commands.issued()[-1][1]) == [s.bodies['outsider']]
 
 
+def test_a_team_named_attack_is_dropped_while_its_player_does_not_see_the_target():
+    """Bench A467 (a1:split): TEAM_ATTACK_NAMED on a far target its player does not see is dropped (the coast tank
+    stayed home); the target revealed to that player first (another side's reveal: its sight, not the human's), the
+    same order is taken. NAMED_ATTACK_NAMED does not look (know-how 视野)."""
+    s = simsmall.small_world([('tank', APOC, 'Soviet_1', 0.0, 0.0), ('far', APOC, 'Player_1', 2000.0, 0.0)],
+                             model=False)
+    s.bodies['tank'].team = 'T'
+    s.active.add('T')
+    _act(s, 'TEAM_ATTACK_NAMED', 'T', 'far')
+    assert s.commands.issued()[-1][2] is False and s.bodies['tank'].goal is None
+    _act(s, 'MAP_REVEAL_PERMANENTLY_AT_WAYPOINT', '@2000,0', 100.0, 'Soviet_1', 'aim')
+    assert list(s.reveals) == [('Soviet_1', 'aim')]
+    _act(s, 'TEAM_ATTACK_NAMED', 'T', 'far')
+    assert s.commands.issued()[-1][2] is True and s.bodies['tank'].goal is s.bodies['far']
+
+
 def test_a_team_order_finds_an_ai_team_by_the_ais_lookup():
     """MOVE_TEAM_TO an AI tactic team (no map team: engine.script.common.team_crew) moves its members; a name the AI
     has no instance of is lost (E3)."""
