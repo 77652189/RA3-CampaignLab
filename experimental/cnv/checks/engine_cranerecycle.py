@@ -14,6 +14,7 @@ A neutral empty Allied Riptide ACV returns 563 at a friendly Crane on named
 entry and right-click.
 A neutral Soviet Sickle or V4 returns 675 or 900 at a friendly Crane on named entry.
 A neutral empty Soviet Bullfrog on land returns 675 there on named entry and right-click.
+A loaded Bullfrog on land also returns 675 on right-click, killing its passenger.
 A neutral Soviet ore collector returns 1050 there on named entry.
 A neutral Allied Prospector returns 750 there on named entry.
 A neutral Allied Mirage Tank returns 1200 there on named entry.
@@ -140,14 +141,13 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     return t
 
 
-def loaded_riptides(m, *, click=False):
-    """Compare a loaded Riptide at a friendly Crane and at the module-off control.
+def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', cost=750):
+    """Compare loaded transports at a friendly Crane and at the module-off control.
 
     State adds 100/200 for the test passenger alive/enclosed, and 400/800
-    for the control passenger. The Riptide's KillPassengersOnDeath predicts
-    1570 before the orders and 1225 after recycling, with wallets 1313/0.
+    for the control passenger. KillPassengersOnDeath predicts 1570 before
+    the orders and 1225 after recycling, with both refunds going to the vehicle owner.
     """
-    vehicle = 'AlliedAntiInfantryVehicle'
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
     if click:
@@ -156,7 +156,7 @@ def loaded_riptides(m, *, click=False):
         control_crane = m.role('crane off')
         control_crane.side = m.find(control_crane.name).side = 's2'
     t = check(m, allied=True, one_way=True, apocalypse=True, click=click, cross_unit=vehicle,
-              cross_cost=750)
+              cross_cost=cost)
     if click:
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
         click_lanes(m, t, x, y, tags)
@@ -179,7 +179,7 @@ def loaded_riptides(m, *, click=False):
                 ('Wallet', 0, 'ever>=', 750), ('Ally Wallet', 15, '==', 0)]
     if click:
         t.expect = [('State', 0, 'ever==', 1570), ('Wallet', 0, 'ever==', 750),
-                    ('Wallet', 0, 'ever==', 1313), ('State', 0, 'ever==', 1225),
+                    ('Wallet', 0, 'ever==', 750 + (cost * 3 + 2) // 4), ('State', 0, 'ever==', 1225),
                     ('Ally Wallet', 0, '==', 0)]
     return t
 
@@ -438,8 +438,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                    cross_unit='AlliedAntiVehicleVehicleTech1', cross_cost=950),
               'j': lambda m: check(m, allied=True, one_way=True, apocalypse=True,
                                    cross_unit='AlliedAntiInfantryVehicle', cross_cost=750),
-              'k': loaded_riptides,
-               'l': lambda m: loaded_riptides(m, click=True),
+              'k': loaded_transports,
+              'l': lambda m: loaded_transports(m, click=True),
               'm': crane_turns_neutral,
               'n': lambda m: matched_vehicles(m, 'SovietAntiInfantryVehicle', 900),
               'o': lambda m: matched_vehicles(m, 'SovietAntiStructureVehicle', 1200),
@@ -456,6 +456,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'z': lambda m: matched_vehicles(m, 'JapanAntiInfantryVehicle', 800, click=True),
               'aa': airborne_tengu,
               'ab': lambda m: matched_vehicles(m, 'SovietAntiAirShip', 900, click=True),
+              'ac': lambda m: loaded_transports(m, click=True, vehicle='SovietAntiAirShip', cost=900),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

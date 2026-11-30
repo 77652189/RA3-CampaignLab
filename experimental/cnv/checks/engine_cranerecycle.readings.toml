@@ -228,7 +228,7 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 id = "a_named_enter_order_recycles_an_empty_bullfrog_at_a_friendly_crane"
 scene = {build = "engine_cranerecycleapoc", check = "p", until = 15.5}
 bench = "E365 CampRecycleApP_mcp_1129_160501: State / Wallet / Ally Wallet f43–59 70/0/0, f67 74/0/0, f73 75/0/0, f81–89 35/675/0, f96–225 25/1425/0."
-proves = "The empty neutral Bullfrog approaches the friendly Crane, disappears, and refunds 675 before the same-owner Hammer adds 750. The Bullfrog at the module-off Crane survives outside the approach area. The Crane owner's wallet stays empty. Exact frames, right-click entry and loaded Bullfrog behavior remain INFERRED."
+proves = "The empty neutral Bullfrog approaches the friendly Crane, disappears, and refunds 675 before the same-owner Hammer adds 750. The Bullfrog at the module-off Crane survives outside the approach area. The Crane owner's wallet stays empty. The exact frames are INFERRED."
 expect = """
 (any(43 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
 and any((r['State'], r['Wallet']) == (75, 0) for r in rows)
@@ -490,6 +490,20 @@ and any(603 <= r['Frame'] <= 961 and (r['State'], r['Wallet']) == (61, 750) for 
 and any(1166 <= r['Frame'] <= 1530 and (r['State'], r['Wallet']) == (25, 1350) for r in rows)
 and 1736 <= rows[-1]['Frame'] <= 1957
 and (rows[-1]['State'], rows[-1]['Wallet']) == (25, 1350)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "right_click_recycles_a_loaded_bullfrog_on_land_and_kills_its_passenger"
+scene = {build = "engine_cranerecycleapoc", check = "ac", until = 130.53, script = "38 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
+bench = "E394 CampRecycleApAc_mcp_1130_144224: State / Wallet / Ally Wallet f44–401 1570/0/0, f606–967 1561/750/0, f1173–1958 1225/1425/0. Box/click captures f401/606, f967/1173 and f1526/1731."
+proves = "Both Bullfrogs start with a live enclosed passenger. After the Hammer refunds 750, the loaded Bullfrog right-clicking the friendly Crane is recycled for 675 to its owner and its passenger dies. The module-off control stays alive outside approach range with its passenger still enclosed after right-click. The exact input, approach, refund and passenger death frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 401 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(606 <= r['Frame'] <= 967 and (r['State'], r['Wallet']) == (1561, 750) for r in rows)
+and any(1173 <= r['Frame'] <= 1526 and (r['State'], r['Wallet']) == (1225, 1425) for r in rows)
+and 1731 <= rows[-1]['Frame'] <= 1958
+and all((r['State'], r['Wallet']) == (1225, 1425) for r in rows if r['Frame'] >= 1731)
 and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
