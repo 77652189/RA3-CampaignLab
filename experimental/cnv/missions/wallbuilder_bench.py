@@ -54,7 +54,7 @@ def construction(enabled=True, max_segments=None):
     if max_segments is not None:
         name = f'CampWallMax{max_segments}'
     m = Mission(name=name, map=probe_range, units=[yard])
-    m.put(yard.id, 'legs start', 0, -200, role='yard')
+    m.put(yard.id, 'legs start', 0, -200, role='yard', name='UNIT - Wall yard')
     m.spawns.update(('AlliedWallPiece', 'AlliedWallSegmentPiece'))
     if not enabled or max_segments is not None:
         hub = native('AlliedWallPiece', 'Structures', 'AlliedWallPiece')

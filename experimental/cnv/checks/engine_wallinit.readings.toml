@@ -42,11 +42,10 @@ expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'Wa
 
 [[reading]]
 id = "one_wall_order_places_one_paid_hub"
-scene = {build = "wallbuildon", check = "a", until = 59}
+scene = {build = "wallbuildon", check = "a", until = 59, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 45 放置 AlliedWallPiece 在 @650,1500"}
 bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"
-proves = "A retail Allied wall order places one hub and charges 10. A second ground click without selecting the wall button again places nothing."
-expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds']) == (1, 0, 9990)"
-mismatch = "The simulator does not replay the sidebar and ground placement clicks (0 / 0 / 10000); see work/re/e335_wallbuild.md."
+proves = "A retail Allied wall order places one hub and charges 10. A second ground click without selecting the wall button again places nothing. Replay uses the existing queue and placement orders. Order frames are INFERRED; the interim debit at f486 is a gap."
+expect = "[tuple(rows[i][k] for k in ('Hubs', 'Segments', 'Funds')) for i in (times.index(22), times.index(35), -1)] == [(0, 0, 10000), (1, 0, 9990), (1, 0, 9990)]"
 
 [[reading]]
 id = "two_wall_orders_150_units_apart_place_two_unconnected_hubs"
