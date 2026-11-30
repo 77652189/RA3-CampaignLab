@@ -4,6 +4,7 @@ from parts import NOT, Script, Test, square, status
 
 
 BRIBE = 'Command_ActivateBribeSpecialPower'
+MOLOTOV = 'Command_ToggleMolotovCocktailSpecialPower'
 CAPTURE = 'Command_CaptureBuilding'
 CONSCRIPT = 'SovietAntiInfantryInfantry'
 SPY = 'AlliedInfiltrationInfantry'
@@ -51,6 +52,15 @@ def yard(m):
     # Inside the west lip: the ninth conscript (the north-east corner) is outside the stock 65 radius.
     t.waypoints[mouth] = m.site('forward_mouth', -13, 6)
     t.areas[mouth] = square(*t.waypoints[mouth], 5)
+    # The yard from P7 to just short of the barracks: no Soviet infantry standing in it (garrisons are not counted).
+    # By template: the KindOf count ignores the player and would count the recruits (parts.counted). Only templates
+    # the mission publishes can be named (no flak troopers in A1).
+    s1, p7, yard_area = m.player('s1'), unit('st_p7'), 'A1 Test Yard'
+    behind = [unit('fwd_n_2'), unit('fwd_n_3')]
+    (x7, y7), (_, yd) = m.site('st_p7'), m.site('barracks_door')
+    t.areas[yard_area] = [(x7 - 100, y7 - 60), (x7 + 100, y7 - 60), (x7 + 100, yd + 35), (x7 - 100, yd + 35)]
+    yard_clear = [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 2, 0, tpl, yard_area) for tpl in
+                  (CONSCRIPT, 'SovietScoutInfantry', 'SovietHeavyAntiVehicleInfantry')]
     corner = 'A1 Test Corner'
     t.areas[corner] = square(*m.point('spy_start'), 25)
     start = 'Yard Start'
@@ -97,10 +107,23 @@ def yard(m):
             ('SET_COUNTER', 'YardApproach', 300), ('NAMED_USE_COMMANDBUTTON_ABILITY', spy, BRIBE),
             ('SET_FLAG', 'Yard Bribed', 1),
         ]),
-        # The engineer walks in from the alley's last bend open to fire, the recruits armed as the player's are.
-        Script('Test - engineer approaches', [('COUNTER', 'YardTaken', 3, 8)], [
+        # In the player's order: the recruits clear the yard with rifles, then burn P7 empty with Molotovs (toggle,
+        # PackTime 1 s, then attack: engine_a1hold), and only then the engineer walks in from the alley's last bend.
+        Script('Test - recruits fight', [('COUNTER', 'YardTaken', 3, 8)], [
             ('UNIT_CHANGE_OBJECT_STATUS', spy, 'UNATTACKABLE', 0), *[quiet(n, 0) for n in muster],
-            ('UNIT_TELEPORT_TO_WAYPOINT', engineer, m.mark('spy_return')),
+            ('SET_MILLISECOND_TIMER', 'Yard Settle', 3.0),
+        ]),
+        Script('Test - recruits burn P7', [at('Yard Settle'), *yard_clear],
+               [('NAMED_USE_COMMANDBUTTON_ABILITY', n, MOLOTOV) for n in muster]
+               + [('SET_MILLISECOND_TIMER', 'Yard Throw', 3.0)]),
+        Script('Test - throw at P7', [at('Yard Throw')], [('NAMED_ATTACK_NAMED', n, p7) for n in muster]
+               + [('SET_FLAG', 'Yard Thrown', 1)]),
+        # Then the two houses behind the barracks (the opening's garrisons cover its door), half the recruits each.
+        Script('Test - throw behind', [('FLAG', 'Yard Thrown', 1), ('NAMED_OWNED_BY_PLAYER', s1, p7, NOT)],
+               [('NAMED_ATTACK_NAMED', n, behind[k % 2]) for k, n in enumerate(muster)]),
+        Script('Test - engineer approaches', [('FLAG', 'Yard Thrown', 1), *yard_clear,
+                *[('NAMED_OWNED_BY_PLAYER', s1, h, NOT) for h in (p7, *behind)]], [
+            ('SET_COUNTER', 'YardP7', 1000), ('UNIT_TELEPORT_TO_WAYPOINT', engineer, m.mark('spy_return')),
             ('SET_MILLISECOND_TIMER', 'Yard Capture', 0.5),
         ]),
         Script('Test - engineer captures', [at('Yard Capture')],
@@ -128,9 +151,10 @@ def yard(m):
                 ('NAMED_OWNED_BY_PLAYER', p1, unit('st_p6')), ('COUNTER', 'YardGate', 2, 0)],
                [('SET_COUNTER', 'YardGate', 10)]),
         # Ones: barracks owned / trained (1 / 2). Tens: gate found after P6 / too soon (1 / 2).
-        # Hundreds: disguise acquired / at the mouth / bribe ordered (1 / 2 / 3).
+        # Hundreds: disguise acquired / at the mouth / bribe ordered (1 / 2 / 3). Thousands: yard clear, P7 and the two behind empty.
         Script('Test - evidence', [], [('SET_COUNTER_TO_COUNTER', 'YardEvidence', 'YardBarracks'),
                ('COUNTER_MATH_COUNTER', 'YardEvidence', 0, 'YardGate'),
+               ('COUNTER_MATH_COUNTER', 'YardEvidence', 0, 'YardP7'),
                ('COUNTER_MATH_COUNTER', 'YardEvidence', 0, 'YardApproach')], once=False),
     ]
     for man in muster:
@@ -144,8 +168,8 @@ def yard(m):
                          ('COUNTER', 'YardWavesAtBribe', 2, i - 1), ('COUNTER', sent, 3, i)],
                          [('SET_COUNTER', 'YardWalk', 9)]) for i in range(1, 13)]
     t.expect = [('电站', 0, 'ever==', 1), ('电站', 0, 'ever==', 2), ('收编', 0, 'ever>=', 8),
-                ('进度', 0, 'ever==', 312), ('步行', 0, 'ever==', 2), ('步行', 0, '<=', 3)]
-    t.bench = [('bench_watch', dict(seconds=s, every=0.5, sheet=False, lines=4)) for s in (60, 78)]
+                ('进度', 0, 'ever==', 1312), ('步行', 0, 'ever==', 2), ('步行', 0, '<=', 3)]
+    t.bench = [('bench_watch', dict(seconds=s, every=0.5, sheet=False, lines=4)) for s in (60, 78, 150)]
     return t
 
 

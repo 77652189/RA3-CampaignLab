@@ -39,7 +39,7 @@ class A1Compiler(plan.Compiler):
         return super().camera(a, secs, ease_in, ease_out, tight)
 
     def orders(self, spec, names, wave, side='s1'):
-        if spec not in (self.d.get('进攻') or []):
+        if spec not in (self.d.get('进攻') or []) or spec.get('守'):
             return super().orders(spec, names, wave, side)
         m = self.m
         house = m.role(spec['打']).name
