@@ -27,6 +27,13 @@ proves = "After NAMED_KILL hits the preplaced secondary wall and the no-module c
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 7, 12, 18)] == [(10, 11, 10, 1)] + [(10, 0, 0, 0)] * 3"
 
 [[reading]]
+id = "transferring_the_preplaced_secondary_wall_moves_its_status_between_player_counts"
+scene = {build = "engine_wallinit", check = "e", until = 19}
+bench = "E373 CampWallInitE_mcp_1129_214326: hub / segment / old owner WALL_SEGMENT / new owner WALL_SEGMENT at logic s2.93–5.87: 10 / 11 / 1 / 0; s6.87–21.0: 10 / 11 / 0 / 1."
+proves = "After NAMED_TRANSFER_OWNERSHIP_PLAYER, the preplaced secondary wall remains alive with WALL_SEGMENT, and its status is counted for the new owner. The untouched hub remains alive without the status."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 7, 12, 18)] == [(10, 11, 1, 0)] + [(10, 11, 0, 1)] * 3"
+
+[[reading]]
 id = "one_wall_order_places_one_paid_hub"
 scene = {build = "wallbuildon", check = "a", until = 59}
 bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"

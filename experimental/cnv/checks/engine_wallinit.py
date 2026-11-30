@@ -8,10 +8,10 @@ no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilt
 from parts import Script, Test, counted, kindof, square, status
 
 
-def check(m, spawn=False):
+def check(m, spawn=False, roles=('hub', 'segment', 'none')):
     t = Test()
     t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
-    for role in ('hub', 'segment', 'none'):
+    for role in roles:
         counter = 'Wall ' + role
         wall = m.role(role)
         name = wall.name
@@ -26,7 +26,7 @@ def check(m, spawn=False):
                    [('INCREMENT_COUNTER', 10, counter)], once=False),
             Script('Test - segment ' + role, [('UNIT_HAS_OBJECT_STATUS', name, status('WALL_SEGMENT'))],
                    [('INCREMENT_COUNTER', 1, counter)], once=False)]
-    t.expect = [('hub', 2, '==', 10), ('segment', 2, '==', 11), ('none', 2, '==', 10)]
+    t.expect = [(role, 2, '==', 11 if role == 'segment' else 10) for role in roles]
     if not spawn:
         counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
         t.expect.append(('WallStatus', 2, '==', 1))
@@ -69,6 +69,24 @@ def killed(m):
         (label, 12, '==', value) for label, value in
         [('hub', 10), ('segment', 0), ('none', 0), ('WallStatus', 0)]]
     t.bench[0][1]['seconds'] = 18
+    return t
+
+
+def transferred(m):
+    """Transfer only the secondary wall and count its status for both owners."""
+    m.ext = True
+    t = check(m, roles=('hub', 'segment'))
+    new_owner = m.player('s1')
+    timer = 'Wall transfer delay'
+    t.scripts[:0] = [
+        Script('Test - start wall transfer timer', [], [('SET_TIMER', timer, 90)]),
+        Script('Test - transfer wall segment', [('TIMER_EXPIRED', timer)], [
+            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', m.role('segment').name, new_owner)]),
+    ]
+    counted('New owner wall status', 'NewWallStatus', t, status=status('WALL_SEGMENT'), player=new_owner, most=4)
+    t.expect = t.expect[:2] + [('WallStatus', 2, '==', 1, 5), ('NewWallStatus', 2, '==', 0, 5),
+                               ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1)]
+    t.bench[0][1].update(seconds=18, lines=len(t.counters))
     return t
 
 
@@ -145,7 +163,8 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed},
+CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
+                             'e': transferred},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,
