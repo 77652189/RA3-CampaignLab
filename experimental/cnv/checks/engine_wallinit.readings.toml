@@ -49,11 +49,10 @@ expect = "[tuple(rows[i][k] for k in ('Hubs', 'Segments', 'Funds')) for i in (ti
 
 [[reading]]
 id = "two_wall_orders_150_units_apart_place_two_unconnected_hubs"
-scene = {build = "wallbuildon", check = "b", until = 66}
+scene = {build = "wallbuildon", check = "b", until = 66, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 52 生产 AlliedWallPiece 在 yard; 52.2 放置 AlliedWallPiece 在 @650,1500"}
 bench = "E335 CampWallOnB_mcp_1128_132504: hubs / segments / funds 1 / 0 / 9990 at f522–680, 2 / 0 / 9982 at f788, and 2 / 0 / 9980 at f822–1005"
-proves = "Selecting the wall button again accepts the second placement. These two clicks 150 world units apart leave two paid retail Allied hubs with no intervening segments; the connection prerequisites are unresolved."
-expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds']) == (2, 0, 9980)"
-mismatch = "The simulator does not replay either paid wall placement (0 / 0 / 10000); see work/re/e335_wallbuild.md."
+proves = "Selecting the wall button again accepts the second placement. These two clicks 150 world units apart leave two paid retail Allied hubs with no intervening segments. Order frames are INFERRED; the interim debit at f788 and connection prerequisites remain gaps."
+expect = "[tuple(rows[i][k] for k in ('Hubs', 'Segments', 'Funds')) for i in (times.index(36), times.index(55), -1)] == [(1, 0, 9990), (2, 0, 9980), (2, 0, 9980)]"
 
 [[reading]]
 id = "confirming_a_grid_aligned_wall_preview_builds_a_paid_connection"
