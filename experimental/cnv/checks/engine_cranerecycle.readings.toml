@@ -306,6 +306,26 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_an_empty_allied_ifv_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "v", until = 15.5}
+bench = "E371 CampRecycleApV_mcp_1129_202543: State / Wallet / Ally Wallet f45–52 70/0/0, f61–68 74/0/0, f76–90 35/675/0, f98–225 25/1425/0."
+proves = "The empty neutral IFV approaches and is recycled before the same-owner Hammer. The IFV at the module-off Crane survives outside the approach area. Refunds go to the vehicle owner. Exact approach and refund frames are INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 52 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any(r['State'] == 35 and r['Wallet'] > 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State']) == (225, 25)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "a_friendly_crane_refunds_675_for_an_empty_allied_ifv"
+scene = {build = "engine_cranerecycleapoc", check = "v", until = 15.5}
+bench = "E371 CampRecycleApV_mcp_1129_202543: vehicle owner wallet f76–90 675, f98–225 1425 after the Hammer's 750."
+proves = "The IFV accounts for the first 675 of the vehicle owner's refund."
+expect = "any((r['State'], r['Wallet']) == (35, 675) for r in rows) and rows[-1]['Wallet'] == 1425"
+mismatch = "The simulator reads the SDK IFV BuildCost of 800 and pays 600. The source of the bench refund basis is a gap. See work/re/handoff-e-archive.md, E371."
+
+[[reading]]
 id = "a_crane_hostile_to_a_neutral_apocalypse_rejects_it"
 scene = {build = "engine_cranerecycleapoc", check = "d", until = 15.5}
 bench = "E324 CampRecycleApD_mcp_1128_072120: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f75–90 71/0/0, f98–225 61/750/0"

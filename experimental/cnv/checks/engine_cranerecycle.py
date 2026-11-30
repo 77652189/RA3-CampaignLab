@@ -19,6 +19,7 @@ A neutral Allied Prospector returns 750 there on named entry.
 A neutral Allied Mirage Tank returns 1200 there on named entry.
 A neutral Imperial King Oni returns 1500 there on named entry.
 A neutral Imperial Tsunami Tank on land returns 750 there on named entry.
+A neutral empty Allied IFV returns 675 there on named entry (SDK-based prediction: 600).
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -337,6 +338,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               's': lambda m: matched_vehicles(m, 'AlliedAntiVehicleVehicleTech3', 1600),
               't': lambda m: matched_vehicles(m, 'JapanAntiVehicleVehicleTech3', 2000),
               'u': lambda m: matched_vehicles(m, 'JapanAntiVehicleVehicleTech1', 1000),
+              # E371: SDK build cost predicts 600; the bench refunded 675.
+              'v': lambda m: matched_vehicles(m, 'AlliedAntiAirVehicleTech1', 800),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
