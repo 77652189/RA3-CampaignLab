@@ -16,6 +16,7 @@ A neutral Soviet Sickle or V4 returns 675 or 900 at a friendly Crane on named en
 A neutral empty Soviet Bullfrog returns 675 there on named entry.
 A neutral Soviet ore collector returns 1050 there on named entry.
 A neutral Allied Prospector returns 750 there on named entry.
+A neutral Allied Mirage Tank returns 1200 there on named entry.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -331,6 +332,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'p': lambda m: matched_vehicles(m, 'SovietAntiAirShip', 900),
               'q': lambda m: matched_vehicles(m, 'SovietMiner', 1400),
               'r': lambda m: matched_vehicles(m, 'AlliedMiner', 1000),
+              's': lambda m: matched_vehicles(m, 'AlliedAntiVehicleVehicleTech3', 1600),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
