@@ -114,6 +114,8 @@ def test_no_garrison_uses_retail_building_xml():
     removes = behaviors.findall('{*}ContestableGarrisonContain')
     assert removes == [behaviors[0]]
     assert removes[0].attrib == {'id': 'ModuleTag_Garrison', '{uri:ea.com:eala:asset:instance}joinAction': 'Remove'}
+    shop = no_garrison('SA_OrganicDoughnutShoppe')  # its file also holds the retail tutorial twin
+    assert [o.get('id') for o in ET.fromstring(shop.xml).findall('{*}GameObject')] == [shop.id]
     with pytest.raises(ValueError, match='TH_ShinzoHouse: declares ModuleTag_Garrison locally'):
         no_garrison('TH_ShinzoHouse')
 

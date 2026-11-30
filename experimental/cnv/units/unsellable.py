@@ -7,6 +7,7 @@ not stop SELL_OBJECT; the kind does). copy(template, kind, tag) adds another kin
 Published: copy, no_garrison (each a Unit).
 """
 from pathlib import Path
+import re
 
 import labpaths
 from parts import Unit
@@ -32,7 +33,9 @@ def copy(template, kind='NOT_SELLABLE', tag='NoSell'):
 
 def no_garrison(template) -> Unit:
     unit = copy(template, kind=None, tag='NoGarrison')
-    x = unit.xml
+    # A file may hold other retail objects (SA_OrganicDoughnutShoppe's tutorial twin): copying them would redefine them.
+    x = re.sub(r'\s*<GameObject\b.*?</GameObject>', lambda g: g[0] if f'id="{unit.id}"' in g[0] else '', unit.xml,
+               flags=re.S)
     if 'id="ModuleTag_Garrison"' in x:
         raise ValueError(f'{template}: declares ModuleTag_Garrison locally')
     if 'href="../' in x:
