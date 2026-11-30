@@ -332,7 +332,8 @@ def fort(m):
     """里应外合's wiring in the simulator (simchecks, fight off): at the hand-back P1, P5, P4, P6 go to the player 5 s
     apart (the fourth starts the segment), the gate is killed at +60, fort_base switched to the player at +90.
     段 = 1 里应外合 begun + 10 桥头 begun + 100 桥头 begun with the fortress not ours or the gate up; 谭 = Tanya by the
-    teleporter; 门 = the gate down; 车 = the first truck left the convoy yard."""
+    teleporter (+ 10 a conscript within the pad's 300, + 100 a hammer tank there: the pressure, read with the fight on,
+    --script "0 旗标 x 0"); 门 = the gate down; 车 = the first truck left the convoy yard."""
     p1, unit = m.player('p1'), (lambda part: m.role(part).name)  # noqa: E731
     plants, gate, base = [unit(f'st_p{k}') for k in (1, 5, 4, 6)], unit('gate'), unit('fort_base')
     t = Test(counters=[('FortStage', '段'), ('FortTanya', '谭'), ('FortGate', '门'), ('FortTruck', '车')])
@@ -349,6 +350,9 @@ def fort(m):
         Script('Test - fort base', [at('Fort base')], [('NAMED_TRANSFER_OWNERSHIP_PLAYER', base, p1)]),
         Script('Test - fort read', [], [('SET_COUNTER', c, 0) for c in ('FortStage', 'FortTanya', 'FortGate', 'FortTruck')],
                once=False),
+        *[Script(f'Test - fort foes {tpl} {n}', [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('s1'), 3, n,
+                                                  tpl, 'A1 Test Pad')], [('INCREMENT_COUNTER', step, 'FortTanya')],
+                 once=False) for tpl, step in ((CONSCRIPT, 10), ('SovietAntiVehicleVehicleTech1', 100)) for n in range(1, 6)],
         *[Script(f'Test - fort {k}', cond, [('INCREMENT_COUNTER', step, counter)], once=False)
           for k, (cond, step, counter) in enumerate((
               ([('FLAG', 'CNV_A1_Phase_4', 1)], 1, 'FortStage'), ([('FLAG', 'CNV_A1_Phase_5', 1)], 10, 'FortStage'),
@@ -359,7 +363,8 @@ def fort(m):
               ([('NAMED_DESTROYED', gate)], 1, 'FortGate'),
               ([('NAMED_OUTSIDE_AREA', unit('truck 1'), 'A1 Test Yard')], 1, 'FortTruck')))],
     ]
-    t.expect = [('段', 0, 'ever==', 11), ('段', 0, '<', 100), ('谭', 0, 'ever==', 1), ('门', 0, 'ever==', 1),
+    t.expect = [('段', 0, 'ever==', 11), ('段', 0, '<', 100), ('谭', 0, 'ever==', 1), ('谭', 0, 'ever>=', 121),
+                ('门', 0, 'ever==', 1),
                 ('车', 0, 'ever==', 1)]
     return t
 
