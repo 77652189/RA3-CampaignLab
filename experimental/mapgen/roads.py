@@ -1040,6 +1040,16 @@ def _nearest_front(fronts, xy):
     return min(((gap(front), front) for front in fronts), key=lambda entry: entry[0], default=(math.inf, None))
 
 
+def shore_cells(ground):
+    return nd.binary_dilation(ground.raw <= ground.waterline, iterations=4)
+
+
+def lot_kind(rng, mix, wet):
+    """Draw a lot use; a quay only goes on a lot by the water."""
+    dry = {kind: count for kind, count in mix.items() if kind != 'quay'}
+    return weighted(rng, mix if wet or not dry else dry)
+
+
 def _city_lots(block, available, roadside, depth, shore, xx, yy, rng, grain, mix, minimum):
     lots = list(_big_places(available, block, depth, shore, rng, grain['big']))
     along, runs, fronts = _outline_coords(block, roadside, (xx[0, 0], yy[0, 0]))
@@ -1087,7 +1097,7 @@ def cut_blocks(sketch, ground, roadbed, plan, library, kits, border, occupied, c
     if occupied is not None:
         roadside = nd.binary_dilation(street)
         depth = nd.distance_transform_edt(~street) * terrain.CELL if street.any() else np.zeros_like(x)
-        shore = nd.binary_dilation(water, iterations=4)
+        shore = shore_cells(ground)
     by_name = {b.surface.id: i for i, b in enumerate(blocks) if b.surface is not None}
     children, generated = {}, {}
     open_parents = {sketch.points[r['point']]['block'] for r in sketch.relations.values() if r.get('purpose')}
@@ -1166,5 +1176,7 @@ def cut_blocks(sketch, ground, roadbed, plan, library, kits, border, occupied, c
                 gap, road = _nearest_front(fronts[parent], mid[None, :])
                 if gap <= terrain.CELL:
                     front = replace(front, name=road.name)
+            if kind == 'quay' and not (part & shore[window]).any():
+                kind = lot_kind(rng, mix, False)
             cut(part, kind, (front,) if front is not None else ())
     return replace(plan, blocks=tuple(blocks)), replace(ground, owners=owners), children, generated

@@ -60,6 +60,12 @@ def test_court_crumbs_merge_across_shared_edges():
     assert np.array_equal(part, core | crumb)
 
 
+def test_quay_only_by_the_water():
+    rng, mix = Random(0), {'quay': 99, 'yard': 1}
+    assert {roads.lot_kind(rng, mix, False) for _ in range(20)} == {'yard'}
+    assert 'quay' in {roads.lot_kind(rng, mix, True) for _ in range(20)}
+
+
 def sketch(spine, branch=None, *, river=False, land_pass=('foot', 'vehicle', 'amphibian')):
     end = 1600 if river else 800
     ring = [[0, 0], [end, 0], [end, end], [0, end], [0, 0]]
