@@ -258,6 +258,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_an_allied_prospector_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "r", until = 15.5}
+bench = "E367 CampRecycleApR_mcp_1129_181713: State / Wallet / Ally Wallet f42–64 70/0/0, f72–88 71/0/0, f95–110 61/750/0, f118–133 65/750/0, f140–225 25/1500/0."
+proves = "The Hammer returns 750 before the neutral Allied Prospector returns 750 to the same vehicle owner. The Prospector at the module-off Crane survives outside the approach area. The Crane owner's wallet stays empty. Exact approach and refund frames are INFERRED."
+expect = """
+(any(42 <= r['Frame'] <= 64 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (65, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1500)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_crane_hostile_to_a_neutral_apocalypse_rejects_it"
 scene = {build = "engine_cranerecycleapoc", check = "d", until = 15.5}
 bench = "E324 CampRecycleApD_mcp_1128_072120: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f75–90 71/0/0, f98–225 61/750/0"
