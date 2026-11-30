@@ -25,7 +25,7 @@ import labpaths
 from checks.engine_modulebatch import native
 from checks import engine_scripts8 as s8
 from maps import infiltrator_batch
-from parts import Mission, Script, Test, Unit, counted, kindof, square
+from parts import Mission, Script, Test, Unit, counted, kindof, square, status
 from units import liberty
 
 
@@ -609,6 +609,101 @@ def check_y2(m):
     return _sortie_watch(m, t, x, y + 100)
 
 
+def _sortie_air(area, player):
+    return ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', player, 3, 1, kindof('AIRCRAFT'), area)
+
+
+def _sortie_ref(t, m, frame, area, lane, team):
+    name = 'UNITRef - E254 ' + lane
+    t.scripts.append(Script('Test - bind ' + lane, [('COUNTER', frame, 3, 617), _sortie_air(area, m.player())],
+                            [('SET_REF_TO_NEREST_TEAM_OF_TYPE_OWNED_BY_PLAYER',
+                              'AlliedAttackDrone', m.player(), team, name)]))
+    return name
+
+
+def _approach_row(t, meter, frame, events):
+    # Four frame offsets from 600 (base 101), then four AIRBORNE_TARGET bits.
+    stamps, mask = [], meter + 'Air'
+    for i, (drone, conds) in enumerate(events):
+        stamp = f'{meter}At{i}'
+        stamps.append(stamp)
+        due = [('COUNTER', frame, 3, 617), ('COUNTER', frame, 1, 700), *conds]
+        t.scripts += [
+            Script('Test - air ' + stamp, [*due, ('UNIT_HAS_OBJECT_STATUS', drone, status('AIRBORNE_TARGET')),
+                   ('COUNTER', stamp, 2, 0)], [('INCREMENT_COUNTER', 1 << i, mask)]),
+            Script('Test - stamp ' + stamp, due, [('SET_COUNTER_TO_COUNTER', stamp, frame),
+                   ('COUNTER_MATH_VALUE', stamp, 1, 600)]),
+        ]
+    _sortie_pack(t, meter + 'Times', *stamps, base=101)
+    _sortie_pack(t, meter, meter + 'Times', mask, base=16)
+
+
+def check_w3(m):
+    """Track the first referenced drone across nested carrier squares, then the target and its first HP drop."""
+    t = check_w2(m)
+    frame, attacks = 'E251Frame', []
+    x, y = _sortie_point(m, 'yard')
+    for lane, centre, team in (
+        ('placed', _sortie_point(m, 'placed'), m.team('s1')),
+        ('built', (x, y + 130), m.team()),
+    ):
+        near, target = f'E252 {lane} near', f'E252 {lane} target'
+        drone = _sortie_ref(t, m, frame, near, lane, team)
+        bound = f'E254{lane}Bound'
+        t.scripts.append(Script('Test - bound ' + lane, [('NAMED_INSIDE_AREA', drone, near)],
+                                [('SET_COUNTER', bound, 1)]))
+        tracked = [('COUNTER', bound, 2, 1), ('NAMED_NOT_DESTROYED', drone)]
+        events = [(drone, [_sortie_air(near, m.player())]),
+                  (drone, [*tracked, ('NAMED_OUTSIDE_AREA', drone, near)])]
+        for radius in (120, 240):
+            area = f'E254 {lane} {radius}'
+            t.areas[area] = square(*centre, radius)
+            events.append((drone, [*tracked, ('NAMED_OUTSIDE_AREA', drone, area)]))
+        _approach_row(t, 'E254' + lane, frame, events)
+        victim = m.role(lane + ' target').name
+        attacks += [(drone, [*tracked, ('NAMED_INSIDE_AREA', drone, target)]),
+                    (drone, [('UNIT_HEALTH', victim, 0, 100)])]
+    _approach_row(t, 'E254Hits', frame, attacks)
+    t.counters = [(frame, '帧'), ('E254placed', '预摆'), ('E254built', '现造'), ('E254Hits', '进靶掉血')]
+    return t
+
+
+def check_y3(m):
+    """Store each script frame's deck-area and state bits, even when the watcher skips screenshots."""
+    t = check_y(m)
+    frame, deleted, gone = 'E291Frame', 'E254Delete', 'E254Gone'
+    x, y = _sortie_point(m, 'On host')
+    for radius in (10, 30):
+        t.areas[f'E254 Deck {radius}'] = square(x, y, radius)
+    drone = _sortie_ref(t, m, frame, 'E254 Deck 30', 'retail', m.team('s1'))
+    delete = next(s for s in t.scripts if s.name == 'Test - remove both targets')
+    delete.do.append(('SET_COUNTER_TO_COUNTER', deleted, frame))
+    t.scripts.append(Script('Test - retail gone', [('COUNTER', deleted, 3, 1), ('COUNTER', 'E291AirOn', 2, 0)],
+                            [('SET_COUNTER_TO_COUNTER', gone, frame)]))
+    bits = [_sortie_air(f'E254 Deck {r}', m.player()) for r in (10, 30)]
+    bits += [('UNIT_HAS_OBJECT_STATUS', drone, status(s)) for s in
+             ('AIRBORNE_TARGET', 'LANDING_IN_PROGRESS', 'DOCKING', 'PARKED_AT_AIRFIELD', 'ENCLOSED')]
+    bits += [('UNIT_HAS_MODELCONDITION', drone, s) for s in ('LANDING', 'DOCKING')]
+    bits.append(('NAMED_NOT_DESTROYED', drone))
+    s8.total(t, 'E254Deck', '', [(1 << i, cond) for i, cond in enumerate(bits)])
+    # Three 10-bit samples fit in one signed counter; each page stays visible for 15 frames.
+    words = [f'E254Word{i}' for i in range(10)]
+    for i, word in enumerate(words):
+        t.scripts.append(Script('Test - sample ' + word,
+                                [('COUNTER', frame, 3, 617 + 3*i), ('COUNTER', frame, 1, min(645, 619 + 3*i))],
+                                [('COUNTER_MATH_VALUE', word, 2, 1024),
+                                 ('COUNTER_MATH_COUNTER', word, 0, 'E254Deck')], once=False))
+    _sortie_pack(t, 'E254End', deleted, gone)
+    cols = [f'E254Page{i}' for i in range(3)]
+    words += ['E254End', 'E291AirOn']
+    for i in range(4):
+        t.scripts.append(Script(f'Test - show deck {i}', [('COUNTER', frame, 3, 650 + 15*i)],
+                                [('SET_COUNTER_TO_COUNTER', col, word)
+                                 for col, word in zip(cols, words[3*i:3*i+3])]))
+    t.counters = [(frame, '帧'), *zip(cols, ('舰旁甲', '舰旁乙', '舰旁丙'))]
+    return _sortie_watch(m, t, x, y + 100)
+
+
 def mission_producer(strip=False):
     """Keep E291's water positions and use retail carriers on both lanes."""
     m = Mission(name='CampDrone' + ('Off' if strip else 'On'), map=infiltrator_batch, ext=True)
@@ -672,8 +767,8 @@ CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=T
           'engine_slaughter_p': {'p': check_p}, 'engine_slaughter_q': {'q': check_q},
           'engine_slaughter_r': {'r': check_r}, 'engine_slaughter_s': {'s': check_s, 't': lambda m: check_s(m, True)},
           'engine_slaughter_u': {'u': check_u},
-          'engine_slaughter_v': {'v': check_v, 'w': lambda m: check_v(m, controlled=True), 'w2': check_w2},
-          'engine_slaughter_y': {'y': check_y, 'y2': check_y2},
+          'engine_slaughter_v': {'v': check_v, 'w': lambda m: check_v(m, controlled=True), 'w2': check_w2, 'w3': check_w3},
+          'engine_slaughter_y': {'y': check_y, 'y2': check_y2, 'y3': check_y3},
           'engine_droneproducer_on': {'a': check_producer}, 'engine_droneproducer_off': {'a': check_producer}}
 # Each arm's drones are counted by its own player, so the hosts (and targets) swap sides: a confound, held here
 # as the one freedom; both arms read 0 (a negative baseline). Put both on p1 and count by area when E170 reopens.

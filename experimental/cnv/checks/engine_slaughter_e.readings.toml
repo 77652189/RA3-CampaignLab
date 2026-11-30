@@ -147,6 +147,26 @@ expect = ["counter('E252Delete') == 618",
           "rows[-1]['舰旁'] == 639639000 and rows[-1]['外区'] == 639000"]
 
 [[reading]]
+id = "the_placed_carrier_drone_loses_eight_frames_before_the_first_boundary"
+scene = {build = "engine_slaughter_v", check = "w3", until = 49, shot_clock = true}
+bench = "CampSortieW3_mcp_1130_123004: final rows 302008494 / 923149697 / 867494523. Placed first aircraft f618, exits 60/120/240 squares f632/636/644, enters target square f652, HP falls f663. AIRBORNE_TARGET clear on first count, set at all subsequent stamps. Built first aircraft f656 and HP falls f692. The built reference did not bind inside its own near square, so its intermediate zeros and airborne bits are not built-drone observations. Damage log f662/691, one frame before the script HP changes."
+proves = "Placed first aircraft loses eight frames before crossing 60; the next two intervals equal the simulated 4 and 8 frames. The longer entry-to-damage interval is separate from the approach lag. The built lane only confirms first regional appearance and first damage."
+mismatch = "Sim placed f618/624/628/636/643/645, airborne at every stamp. Sim built f656/662/666, no 240-square exit, target f673, HP f675. Bench placed f618/632/636/644/652/663 and built f656/692 for verified endpoints."
+expect = ["rows[-1]['预摆'] == 302008494", "rows[-1]['现造'] // (16 * 101**3) == 56",
+          "rows[-1]['进靶掉血'] // (16 * 101**2) == 52 * 101 + 63",
+          "rows[-1]['进靶掉血'] // 16 % 101 == 92"]
+
+[[reading]]
+id = "the_retail_drone_lands_before_it_disappears_beside_the_carrier"
+scene = {build = "engine_slaughter_y", check = "y3", until = 49, shot_clock = true}
+bench = "CampSortieY3_mcp_1130_123247: pages f650/665/680/695 give the packed f617-645 samples and deletion/clear f618/639. Live and inside 30 at f618-638, inside 10 at f618-626 and f628-630. AIRBORNE_TARGET f620-634; both LANDING and LANDING_IN_PROGRESS f630-638. No DOCKING (model or status), PARKED_AT_AIRFIELD or ENCLOSED read while the reference is live. The reference and the lane count clear at f639."
+proves = "The drone remains close throughout. Landing becomes observable 12 frames after deletion and persists for another 9 frames until the first missing frame. The script cannot read numeric altitude, the assigned parking waypoint or the internal containment event."
+mismatch = "Bench has nonzero deck samples f618-638 and the lane clears at f639. Sim has deck masks 518/519 at f618/619 (packed 530951, later words all 0), no landing bits, and clears at f620. Deletion is f618 in both."
+let = {deck = "[counter(f'E254Word{i}') for i in range(10)]"}
+expect = ["deck == [527875, 544742919, 544742919, 544741895, 544882318, 686439054, 682240650, 681574400, 0, 0]",
+          "rows[-1]['舰旁乙'] == 618639 and rows[-1]['舰旁丙'] == 0"]
+
+[[reading]]
 id = "stock_drones_die_with_their_carrier"
 scene = {build = "engine_droneproducer_on", check = "a", until = 55}
 bench = "A460 CampDroneOnA (0b5f2744, after the A454 fix): gate 0 to f614, 2 from f622 (both lanes up, the kill host killed); kill lane 1 at f622 then 0 from f629 to f871; keep lane up to 5, cycling. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
