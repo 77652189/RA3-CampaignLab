@@ -22,6 +22,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REMOVE = '{uri:ea.com:eala:asset:instance}joinAction'
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [p for p in (HERE, os.path.join(os.path.dirname(HERE), 'campaign')) if p not in sys.path]
 
@@ -141,7 +142,9 @@ def effective(k, objs, seen=()):
         cur = mods[g]
         for mod in lst:
             n = next((n for n, old in enumerate(cur) if mod[1] and old[1] == mod[1]), None)
-            if n is None:
+            if (REMOVE, 'Remove') in (mod[3][1] if len(mod[3]) > 1 else ()):  # units/unsellable.no_garrison
+                cur[:] = [old for old in cur if old[1] != mod[1]]
+            elif n is None:
                 cur.append(mod)
             else:
                 cur[n] = mod

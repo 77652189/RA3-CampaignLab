@@ -69,6 +69,10 @@ def test_a_child_module_with_the_parents_id_replaces_it():
             'kid': ('Kid', {'Body': [('StructureBody', 'b', set(), ())]}, 'base')}
     assert [(g, t) for g, t, *_ in inventory_levels.effective('kid', objs)] == \
         [('Behaviors', 'Physics'), ('Body', 'StructureBody')]
+    # xai:joinAction="Remove" with the parent's id takes the module away (a no-garrison copy has no garrison)
+    gone = ('Physics', (('id', 'p'), (inventory_levels.REMOVE, 'Remove')), ())
+    objs['gone'] = ('Gone', {'Behaviors': [('Physics', 'p', {'p', 'remove'}, gone)]}, 'base')
+    assert [(g, t) for g, t, *_ in inventory_levels.effective('gone', objs)] == [('Body', 'ActiveBody')]
 
 
 def test_our_copy_of_a_retail_structure_counts_under_the_retail_name():

@@ -616,14 +616,17 @@ def evaluate(sketch, ground, roadbed, layout, border, frame, footprints=(), *, s
     return answers
 
 
-def pockets(sketch, ground, roadbed, layout, border, frame, footprints=()):
-    return _pockets(_Grid(sketch, ground, roadbed, layout, border, frame, footprints))
+def pockets(sketch, ground, roadbed, layout, border, frame, footprints=(), designed=None):
+    """designed = (layout, footprints) the design itself placed: pockets those already make are listed, not failed."""
+    known = _pockets(_Grid(sketch, ground, roadbed, designed[0], border, frame, designed[1]))[1] if designed else None
+    return _pockets(_Grid(sketch, ground, roadbed, layout, border, frame, footprints), known)[0]
 
 
-def _pockets(grid):
+def _pockets(grid, known=None):
     """Open cells the terrain joins to a larger open area but the objects shut off (buildings and dressing closing a
-    ring, city-blocks 251): each terrain area must stay one open area for foot and for vehicles."""
-    eight, out = np.ones((3, 3), bool), {}
+    ring, city-blocks 251): each terrain area must stay one open area for foot and for vehicles. A pocket touching
+    `known[who]` (shut cells with only the design's own objects) is not the generator's doing. -> (answers, shut)."""
+    eight, out, shut = np.ones((3, 3), bool), {}, {}
     terrain = label(grid.terrain, structure=eight)[0].ravel()
     step = ROUTE_STRIDE
     for who in ('foot', 'vehicle'):
@@ -634,13 +637,18 @@ def _pockets(grid):
             if size > largest.get(t, (0, 0))[0]:
                 largest[t] = size, p
         main = {p for _, p in largest.values()}
-        shut = [(int(size), divmod(int(f), parts.shape[1])) for p, f, size in zip(ids[1:], first[1:], sizes[1:])
-                if p not in main]
-        at = [(float(grid.x[0, i * step]), float(grid.y[j * step, 0]), size) for size, (j, i) in shut]
+        shut[who] = (parts > 0) & ~np.isin(parts, list(main))
+        old = set(np.unique(parts[shut[who] & known[who]])) if known else set()
+        at, had = [], []
+        for p, f, size in zip(ids[1:], first[1:], sizes[1:]):
+            if p not in main:
+                j, i = divmod(int(f), parts.shape[1])
+                (had if p in old else at).append((float(grid.x[0, i * step]), float(grid.y[j * step, 0]), int(size)))
+        note = f'；设计固定物件本来就围出的 {len(had)} 处不算：{had[:6]}' if had else ''
         out[f'pockets.{who}'] = Answer('fail' if at else 'pass', f'{who} 被物件围死的格子：{sum(s for *_, s in at)}'
-                                       f'（{len(at)} 处，x, y, 格数：{at[:6]}）', (),
+                                       f'（{len(at)} 处，x, y, 格数：{at[:6]}）{note}', (),
                                        '别让布景和楼围成闭合圈。' if at else '')
-    return out
+    return out, shut
 
 
 def draw_failures(sketch, answers, path):

@@ -22,7 +22,7 @@ class A1Compiler(plan.Compiler):
         native.game_file = mapmod.MAP.game_file
         plan.load_generated_ground(native)
         m = Mission(name=name, map=native)
-        mapmod.MAP.place_water_scenery(m)
+        mapmod.MAP.add_map_units(m)
         return m
 
     def action(self, action):
@@ -148,7 +148,7 @@ def probe_scene():
     from maps import a1old
 
     m = Mission(name='A1Old214', map=a1old, units=[])
-    a1old.MAP.place_water_scenery(m)
+    a1old.MAP.add_map_units(m)
     m.waypoint('st_p6', 'A1 Probe st_p6', 'st_p6')
     mark = m.mark('st_p6')
     m.views[mark] = view_rect([m.map.BORDERS['whole']])

@@ -37,6 +37,7 @@ class MapBuild:
     fixed: tuple = ()
     pad_areas: dict = field(default_factory=dict)  # site -> (paved area, footprint area)
     ungarrisoned: frozenset = frozenset()
+    designed: int | None = None  # leading footprints the design placed (the rest are dressing); None = all
 
     @property
     def border_index(self):
@@ -54,8 +55,10 @@ class MapBuild:
 
     def check_pockets(self):
         """{'pockets.foot' / 'pockets.vehicle': Answer}: open ground the objects ring off (checks.pockets)."""
+        own = buildings.Layout(tuple(item for item in self.layout.blocks
+                                     if 'protagonist' in self.sketch.blocks.get(item[0], {})))
         return checks.pockets(self.sketch, self.ground, self.roadbed, self.layout, CONTAINER[2], self.frame,
-                              self.footprints)
+                              self.footprints, (own, self.footprints[:self.designed]))
 
     def require_full(self):
         if self.level != 'full':
@@ -249,7 +252,7 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
         ground = terrain.apply_profile(ground, sketch.terrain_profile, *CONTAINER)
     layout, roadbed = buildings.Layout(()), None
     ungarrisoned = frozenset()
-    frame, scenery, footprints, slots = None, (), (), {}
+    frame, scenery, footprints, slots, designed = None, (), (), {}, None
     ore = {}
     fixed = ()
     profile_flat = None
@@ -389,10 +392,10 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
             checks.check_dressing_routes(sketch, ground, roadbed, layout, border, frame,
                                          footprints, dressed.footprints)
             ground = replace(dressed.ground, owners=ground.owners)
-            footprints, slots = dressed.footprints, dressed.slots
+            designed, (footprints, slots) = len(footprints), (dressed.footprints, dressed.slots)
             scenery = (*dressed.pieces, *(mark for marks in parking.values() for mark in marks))
     built = MapBuild(plan, ground, roadbed, layout, sketch, frame, scenery, atmosphere, footprints, slots,
-                    level, road_kit is not None, ore, generated, fixed, pad_areas, ungarrisoned)
+                    level, road_kit is not None, ore, generated, fixed, pad_areas, ungarrisoned, designed)
     if dump_children is not None:
         Path(dump_children).write_text(json.dumps(generated, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
     return built

@@ -57,12 +57,7 @@ class CampaignMap:
         from model import Mission, Script, view_rect
 
         m = Mission(name=name, map=self)
-        self.place_water_scenery(m)
-        copies = {o.template for o in self.OBJECTS if o.template.startswith(NO_GARRISON)}
-        if copies:
-            from units.unsellable import no_garrison
-
-            m.units.extend(no_garrison(t.removeprefix(NO_GARRISON)) for t in sorted(copies))
+        self.add_map_units(m)
         for point in self.SITES:
             m.waypoint(point, point, point)
         m.areas.update({name: list(poly) for name, poly in self.REGIONS.items()})
@@ -76,8 +71,13 @@ class CampaignMap:
             m.scripts.append(Script('Map design opening camera', [], [('MOVE_CAMERA_TO', mark, .5, 0., 1., 1.)]))
         return m
 
-    def place_water_scenery(self, mission):
-        # Placed over water at an explicit elevation. The dry-ground map lint is for structures and bridge landings.
+    def add_map_units(self, mission):
+        """The mission-side units the map's objects need: its no-garrison copies and the water scenery (placed over
+        water at an explicit elevation; the dry-ground map lint is for structures and bridge landings)."""
+        if copies := {o.template for o in self.OBJECTS if o.template.startswith(NO_GARRISON)}:
+            from units.unsellable import no_garrison
+
+            mission.units.extend(no_garrison(t.removeprefix(NO_GARRISON)) for t in sorted(copies))
         if self.water_scenery:
             from units.landmark import golden_gate
 

@@ -108,6 +108,8 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
     bridge, = (o for o in placed if o.template == 'CNV_GoldenGate')
     assert bridge.flags not in (16, 32) and bridge.props['z'] > 0
     assert any(unit.id == bridge.template for unit in dressed.units)
+    copies = {o.template for o in placed if o.template.startswith('CNV_NoGarrison_')}  # the map's generated lots
+    assert copies and copies <= {unit.id for unit in dressed.units}
 
     from mapterrain import CELL
 
