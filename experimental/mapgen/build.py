@@ -362,14 +362,19 @@ def build(design_file, library_file, plan=terrain.TerrainPlan(), *, kit=None, ro
         # Roads and paint see the real backdrop before the frame closes it to movement.
         ground = frame.close(ground)
         if level == 'full':
-            dock_routes = (checks.dock_route_cells(sketch, ground, roadbed, layout, border, frame, footprints)
-                           if any(spec['use'] == 'dock' for spec in sketch.blocks.values()) else None)
-            dressed = dressing.expand(sketch, ground, roadbed, layout, catalogue, kits, sage, border, frame,
+            routes = (checks.dock_route_cells(sketch, ground, roadbed, layout, border, frame, footprints)
+                      if generated or any(spec['use'] == 'dock' for spec in sketch.blocks.values()) else None)
+            # Reuse the dock's route reservation for scenery on generated lots, keeping their paint and ownership.
+            lot_owners = [children[name][0] for name in generated if generated[name]['use'] != 'reserved']
+            scenery_ground = (replace(ground, owners=np.where(routes & np.isin(ground.owners, lot_owners),
+                                                             -1, ground.owners)) if lot_owners else ground)
+            dressed = dressing.expand(sketch, scenery_ground, roadbed, layout, catalogue, kits, sage, border, frame,
                                        assets=assets, native=footprints, children=children, city=city,
-                                       reserved=reserved, dock_routes=dock_routes)
+                                       reserved=reserved, dock_routes=routes)
             checks.check_dressing_routes(sketch, ground, roadbed, layout, border, frame,
                                          footprints, dressed.footprints)
-            ground, footprints, slots = dressed.ground, dressed.footprints, dressed.slots
+            ground = replace(dressed.ground, owners=ground.owners)
+            footprints, slots = dressed.footprints, dressed.slots
             scenery = (*dressed.pieces, *(mark for marks in parking.values() for mark in marks))
     built = MapBuild(plan, ground, roadbed, layout, sketch, frame, scenery, atmosphere, footprints, slots,
                     level, road_kit is not None, ore, generated, fixed, pad_areas)

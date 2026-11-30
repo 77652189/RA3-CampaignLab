@@ -2,9 +2,11 @@
 from collections import Counter
 import json
 import math
+from random import Random
 
 import numpy as np
 import pytest
+from scipy import ndimage as nd
 
 from experimental.mapgen import build, design, paint, roads, terrain
 from experimental.mapgen.library import CITY_KIT, place_recipe
@@ -18,6 +20,44 @@ from test_mapgen_terrain import _container
 
 
 KIT = 'Heidelberg_HB'
+
+
+def _square_lots(edge, big, width, depth):
+    block = np.pad(np.ones((edge, edge), bool), 1)
+    roadside = nd.binary_dilation(~block)
+    distance = nd.distance_transform_edt(block) * terrain.CELL
+    y, x = np.indices(block.shape) * terrain.CELL
+    grain = {'big': big, 'frontage': [(width, depth)], 'court': None}
+    return list(roads._city_lots(block, block.copy(), roadside, distance, np.zeros_like(block),
+                                x, y, Random(7), grain, {'yard': 1}, 36)), block, distance
+
+
+def test_big_places_start_at_block_core():
+    table = {'rate': 4, 'area': (100_000, 0, 1), 'kinds': {'garden': 1}, 'shore': 0}
+    lots, block, distance = _square_lots(62, table, 160, 120)
+    place, = (mask for mask, kind, _ in lots if kind == 'garden')
+    assert place[distance == distance.max()].all()
+    assert (place & (distance >= 220)).sum() / (distance >= 220).sum() > (
+        place & block & (distance <= 80)).sum() / (block & (distance <= 80)).sum()
+
+
+def test_frontage_walk_crosses_polyline_corner():
+    lots, _, _ = _square_lots(20, {'rate': 0}, 275, 70)
+    assert any(front and mask[1, :].any() and mask[:, 1].any() for mask, _, front in lots)
+
+
+def test_court_crumbs_merge_across_shared_edges():
+    core = np.zeros((12, 16), dtype=bool)
+    core[1:9, 1:9] = True
+    crumb = np.zeros_like(core)
+    crumb[1:9, 9:11] = True
+    isolated = np.zeros_like(core)
+    isolated[3:6, 13:15] = True
+    y, x = np.indices(core.shape) * terrain.CELL
+    lots = [(core, 'yard'), (crumb, 'garden'), (isolated, 'garden')]
+    (part, kind), = roads._merge_crumbs(lots, 36, x, y)
+    assert kind == 'yard'
+    assert np.array_equal(part, core | crumb)
 
 
 def sketch(spine, branch=None, *, river=False, land_pass=('foot', 'vehicle', 'amphibian')):

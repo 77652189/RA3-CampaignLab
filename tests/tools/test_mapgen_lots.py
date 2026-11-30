@@ -27,8 +27,11 @@ def test_mine_fenced_and_textured_lots_without_roads(monkeypatch):
     assert [Counter(lot.kind for lot in lots) for _, lots in measured] == [
         {'house': 1, 'lawn': 1}, {'lawn': 1, 'yard': 1},
     ]
-    types, mixes = lot_miner._recipes((b['use'], lots) for b, lots in measured)
+    types, mixes, grain = lot_miner._recipes(measured)
     assert mixes == {'residential': {'house': 1, 'lawn': 1}, 'park': {'lawn': 1, 'yard': 1}}
+    assert grain['residential']['big']['rate'] == 0
+    assert grain['residential']['frontage'] == [(lot.frontage, lot.depth) for _, lots in measured
+                                               for lot in lots if lot.frontage]
     assert types['house']['edges']['lot_to_lot'] == [{'treatment': 'fence', 'template': 'TestFence', 'count': 1}]
     assert types['house']['contents']['buildings'] == {'T_House01': 1}
 

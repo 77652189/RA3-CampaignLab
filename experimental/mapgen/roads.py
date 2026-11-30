@@ -7,12 +7,13 @@ import math
 from random import Random
 
 import numpy as np
-from scipy.ndimage import label
+from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 from skimage.measure import approximate_polygon, find_contours
 
 from experimental.mapgen import design, terrain
 from experimental.mapgen.campaign_writer import BRIDGE_DECK, bridge as bridge_ends, rules
-from experimental.mapgen.library import CITY_KIT, TOWN_USES, child_recipe, child_style, weighted
+from experimental.mapgen.library import BIG_PLACE_AREA, CITY_KIT, TOWN_USES, child_recipe, child_style, weighted
 
 
 PORT_TOLERANCE = 1.0  # Probe 5: matching retail socket centres, in world units.
@@ -893,7 +894,7 @@ def _frontage_ring(sketch, parent, spec):
 
 def _outlines(mask, x, y):
     """Trace cell outlines without smoothing across another child's cells."""
-    groups, count = label(mask)
+    groups, count = nd.label(mask)
     for k in range(1, count + 1):
         part = groups == k
         j, i = np.nonzero(part)
@@ -910,21 +911,185 @@ def _outlines(mask, x, y):
             yield part, tuple(tuple(map(int, p)) for p in (ring - 1) * terrain.CELL + origin)
 
 
+def _draw_area(rng, fit):
+    median, sigma, _ = fit
+    return math.exp(rng.gauss(math.log(median), sigma))
+
+
+def _grow(available, seed, count):
+    region = np.zeros_like(available)
+    region[seed] = True
+    while (need := count - region.sum()) > 0:
+        rim = nd.binary_dilation(region, np.ones((3, 3), bool)) & available & ~region
+        j, i = np.nonzero(rim)
+        if not len(j):
+            break
+        if len(j) > need:
+            keep = np.argsort((j - seed[0])**2 + (i - seed[1])**2, kind='stable')[:need]
+            j, i = j[keep], i[keep]
+        region[j, i] = True
+    return region
+
+
+def _big_places(available, block, depth, shore, rng, table):
+    cell_area = terrain.CELL**2
+    limit = math.exp(-table['rate'] * block.sum() * cell_area / 1e6)
+    count, draw = 0, rng.random()
+    while draw > limit:
+        count += 1
+        draw *= rng.random()
+    for _ in range(count):
+        if available.sum() * cell_area <= BIG_PLACE_AREA:
+            break
+        areas = (_draw_area(rng, table['area']) for _ in range(50))
+        target = next((a for a in areas if a > BIG_PLACE_AREA), BIG_PLACE_AREA * 1.05)
+        wet = available & shore
+        pool = wet if wet.any() and rng.random() < table['shore'] else available
+        seed = np.unravel_index(np.where(pool, depth, -1).argmax(), pool.shape)
+        place = _grow(available, seed, max(BIG_PLACE_AREA // cell_area + 1, int(target / cell_area)))
+        available[place] = False
+        yield place, weighted(rng, table['kinds'])
+
+
+def _outline_coords(block, roadside, origin):
+    """Measure one arc per continuous street run, keeping a street-bound loop whole."""
+    cell = terrain.CELL
+    points, distances, runs, fronts = [], [], [], []
+    offset = 0.
+    for contour in find_contours(np.pad(block, 1), .5):
+        path = contour[:-1] - 1
+        ji = np.clip(np.rint(path).astype(int), 0, np.array(block.shape) - 1)
+        street = roadside[tuple(ji.T)]
+        if not street.any():
+            continue
+        start = int(np.argmin(street))
+        path, street = np.roll(path, -start, axis=0), np.roll(street, -start)
+        closed = np.vstack((path, path[0]))
+        arc = offset + np.r_[0, np.cumsum(np.linalg.norm(np.diff(closed, axis=0), axis=1)) * cell]
+        points.extend(path[street])
+        distances.extend(arc[:-1][street])
+        edges = np.flatnonzero(np.diff(np.r_[False, street, False]))
+        for a, b in zip(edges[::2], edges[1::2]):
+            runs.append((arc[a], arc[b]))
+            kerb = approximate_polygon(closed[a:b + 1], 2.5)[:, ::-1] * cell + origin
+            fronts.extend(Frontage('', tuple(p), tuple(q), 0.) for p, q in pairwise(kerb) if np.any(p != q))
+        offset = arc[-1] + cell
+    along = np.full(block.shape, np.inf)
+    if points:
+        along[block] = np.asarray(distances)[cKDTree(points).query(np.argwhere(block))[1]]
+    return along, runs, fronts
+
+
+def _court(mask, xx, yy, rng, fit):
+    cell_area = terrain.CELL**2
+    total, drawn, areas = mask.sum() * cell_area, 0., []
+    if fit is not None:
+        while drawn < total:
+            areas.append(_draw_area(rng, fit))
+            drawn += areas[-1]
+        if len(areas) > 1 and drawn - total > areas[-1] / 2:
+            areas.pop()
+
+    def split(part, run):
+        if len(run) <= 1 or part.sum() < 2:
+            yield part
+            return
+        k = len(run) // 2
+        points = np.array([xx[part], yy[part]])
+        axis = np.linalg.eigh(np.cov(points))[1][:, -1]
+        proj = xx * axis[0] + yy * axis[1]
+        low = proj < np.quantile(proj[part], sum(run[:k]) / sum(run))
+        for side, sub in ((low, run[:k]), (~low, run[k:])):
+            groups, count = nd.label(part & side)
+            if count:
+                largest = np.bincount(groups.ravel())[1:].argmax() + 1
+                yield from split(groups == largest, sub)
+                yield from (groups == i for i in range(1, count + 1) if i != largest)
+
+    yield from split(mask, areas)
+
+
+def _merge_crumbs(lots, minimum, xx, yy):
+    # Merge edge neighbours only. The traced rings cannot enclose unowned cells.
+    pieces = [(part, kind) for mask, kind in lots for part, _ in _outlines(mask, xx, yy)]
+    lots = dict(enumerate(pieces))
+    for i in sorted(lots, key=lambda i: lots[i][0].sum()):
+        part, _ = lots[i]
+        if part.sum() >= minimum:
+            continue
+        del lots[i]
+        rim = nd.binary_dilation(part) & ~part
+        neighbours = sorted(lots, key=lambda j: -np.count_nonzero(lots[j][0] & rim))
+        for j in neighbours:
+            other, kind = lots[j]
+            if not (other & rim).any():
+                break
+            merged = other | part
+            if np.array_equal(merged, nd.binary_fill_holes(merged, np.ones((3, 3), bool))):
+                lots[j] = merged, kind
+                break
+    return lots.values()
+
+
+def _nearest_front(fronts, xy):
+    def gap(front):
+        along, across = terrain.strip_coordinates(*xy.T, front.a, front.tangent)
+        beyond = along - np.clip(along, 0, math.dist(front.a, front.b))
+        return np.hypot(beyond, across).min() - front.half_width
+
+    return min(((gap(front), front) for front in fronts), key=lambda entry: entry[0], default=(math.inf, None))
+
+
+def _city_lots(block, available, roadside, depth, shore, xx, yy, rng, grain, mix, minimum):
+    lots = list(_big_places(available, block, depth, shore, rng, grain['big']))
+    along, runs, fronts = _outline_coords(block, roadside, (xx[0, 0], yy[0, 0]))
+    cell, pairs = terrain.CELL, grain['frontage']
+    for pos, end in runs if pairs else ():
+        while pos < end:
+            near = available & (along >= pos) & (along < end)
+            if not near.any():
+                break
+            gap = depth[near].min()
+            pos = max(pos, along[near & (depth <= gap + cell)].min() - cell / 2)
+            width, reach = rng.choice(pairs)
+            if end - pos - width < width / 2:
+                width = end - pos
+            patch = near & (along < pos + width) & (depth < gap + reach)
+            if patch.sum() >= minimum:
+                lots.append((patch, weighted(rng, mix)))
+                available[patch] = False
+            pos += width
+    groups, count = nd.label(available)
+    for i in range(1, count + 1):
+        lots.extend((part, weighted(rng, mix)) for part in _court(groups == i, xx, yy, rng, grain['court']))
+    for part, kind in _merge_crumbs(lots, minimum, xx, yy):
+        rim = part & roadside
+        _, front = _nearest_front(fronts, np.column_stack((xx[rim], yy[rim]))) if rim.any() else (0., None)
+        yield part, kind, front
+
+
 def cut_blocks(sketch, ground, roadbed, plan, library, kits, border, occupied, clear=None):
     """Resolve authored child blocks, then give unclaimed town cells to generated children."""
     owners = ground.owners.copy()
     blocks = list(plan.blocks)
-    free = (ground.raw > ground.waterline) & ~ground.blocked & ~ground.hidden & ~ground.ramp
+    water = ground.raw <= ground.waterline
+    free = ~water & ~ground.blocked & ~ground.hidden & ~ground.ramp
+    street = np.zeros_like(free)
     if roadbed is not None:
-        free &= ~(roadbed.carriageway | roadbed.hidden)
+        street |= roadbed.carriageway
+        free &= ~roadbed.hidden
     y, x = (np.indices(owners.shape) - border) * terrain.CELL
     fronts = defaultdict(list)
     for parent, front in frontages(sketch):
         fronts[parent].append(front)
-        free &= ~terrain.strip_mask(x, y, front.a, front.b, front.half_width)
+        street |= terrain.strip_mask(x, y, front.a, front.b, front.half_width)
+    free &= ~street
+    if occupied is not None:
+        roadside = nd.binary_dilation(street)
+        depth = nd.distance_transform_edt(~street) * terrain.CELL if street.any() else np.zeros_like(x)
+        shore = nd.binary_dilation(water, iterations=4)
     by_name = {b.surface.id: i for i, b in enumerate(blocks) if b.surface is not None}
     children, generated = {}, {}
-    cell = terrain.CELL
     open_parents = {sketch.points[r['point']]['block'] for r in sketch.relations.values() if r.get('purpose')}
     for parent, own in sorted(by_name.items()):
         authored_specs = {name: spec for name, spec in sketch.child_specs.items() if spec['parent'] == parent}
@@ -940,7 +1105,8 @@ def cut_blocks(sketch, ground, roadbed, plan, library, kits, border, occupied, c
             continue
         window = np.s_[jj.min():jj.max() + 1, ii.min():ii.max() + 1]
         xx, yy, local = x[window], y[window], owners[window]
-        available = free[window] & (local == own)
+        block = free[window] & (local == own)
+        available = block.copy()
         claimed = np.zeros_like(available)
 
         def add(name, use, mask, ring, frontage=(), seed=None):
@@ -992,34 +1158,13 @@ def cut_blocks(sketch, ground, roadbed, plan, library, kits, border, occupied, c
             continue
         available &= ~occupied[window]
         rng = Random(sketch.block_seed(parent))
-        types = style['types']
-
-        for front in fronts[parent]:
-            along, across = terrain.strip_coordinates(xx, yy, front.a, front.tangent)
-            depth = across - front.half_width
-            length = math.dist(front.a, front.b)
-            pos = 0.
-            while pos < length:
-                near = available & (along >= pos) & (along < length) & (depth >= 0)
-                if not near.any():
-                    break
-                gap = float(depth[near].min())
-                pos = max(pos, float(along[near & (depth <= gap + cell)].min()) - cell / 2)
-                kind = weighted(rng, mix)
-                d0, d1 = types[kind]['depth']
-                reach = max(cell, min(d1, float(depth[near].max()) - gap + cell))
-                run = rng.uniform(min(d0, reach), reach)
-                w0, w1 = types[kind]['frontage']
-                span = max(cell, min(w1, length - pos, run))
-                width = rng.uniform(min(span, max(cell, w0)), span)
-                patch = near & (along < pos + width) & (depth < gap + run)
-                if patch.sum() >= 36:  # Minimum core in the lot miner's specifications.
-                    cut(patch, kind, (front,))
-                pos += width
-        while available.any():
-            j, i = np.argwhere(available)[0]
-            kind = weighted(rng, mix)
-            lo, hi = types[kind]['depth']
-            size = max(cell, rng.uniform(lo, hi))
-            cut(available & (abs(xx - xx[j, i]) < size) & (yy - yy[j, i] < size), kind)
+        grain = style['grain_by_use'][TOWN_USES[use]]
+        for part, kind, front in _city_lots(block, available, roadside[window], depth[window], shore[window],
+                                            xx, yy, rng, grain, mix, style['min_cells']):
+            if front is not None:
+                mid = (np.array(front.a) + front.b) / 2
+                gap, road = _nearest_front(fronts[parent], mid[None, :])
+                if gap <= terrain.CELL:
+                    front = replace(front, name=road.name)
+            cut(part, kind, (front,) if front is not None else ())
     return replace(plan, blocks=tuple(blocks)), replace(ground, owners=owners), children, generated

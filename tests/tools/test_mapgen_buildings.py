@@ -56,11 +56,13 @@ def planner(tmp_path):
             sketch['blocks'].update(
                 row={'parent': 'north', 'use': 'rowhouse', 'frontage': {'road': 'lane'}, 'depth': 100},
                 spare={'parent': 'north', 'use': 'reserved', 'point': 'muster', 'size': 30})
-            recipe = {'frontage': (30, 100), 'depth': (40, 85), 'textures': {'Test': 1},
+            recipe = {'textures': {'Test': 1},
                       'contents': {'buildings': {'T_House': 1, 'T_HouseAlt': 1}}}
             library['styles'] = {'Town_T': {'lots': {
                 'types': {'house': recipe, 'yard': recipe, 'garden': recipe},
-                'mix_by_use': {'oldtown': {'yard': 1, 'garden': 1}}}}}
+                'mix_by_use': {'oldtown': {'yard': 1, 'garden': 1}},
+                'grain_by_use': {'oldtown': {'big': {'rate': 0}, 'frontage': [(60, 60)], 'court': [3600, 0, 1]}},
+                'min_cells': 36}}}
         design = Design(sketch)
         plan = terrain.from_design(design, TerrainPlan(), 'Town_T')
         ground = expand(plan, library, 25, 33, 0)

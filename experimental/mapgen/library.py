@@ -105,6 +105,7 @@ def place_recipe(library, kit, use):
 
 
 TOWN_USES = {'oldtown': 'oldtown', 'residential': 'residential', 'suburb': 'residential'}
+BIG_PLACE_AREA = 60_000
 BUILDING_USES = frozenset(('house', 'commercial', 'civic', 'rowhouse'))
 RECIPE_USES = {'rowhouse': 'house', 'reserved': None}
 

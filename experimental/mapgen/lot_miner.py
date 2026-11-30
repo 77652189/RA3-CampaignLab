@@ -17,7 +17,7 @@ from skimage.measure import find_contours
 
 from experimental.campaign import labpaths
 from experimental.mapgen import retail
-from experimental.mapgen.library import sdk_objects
+from experimental.mapgen.library import BIG_PLACE_AREA, sdk_objects
 from experimental.mapgen.retail import CELL, FOUR
 
 
@@ -65,6 +65,7 @@ class Lot:
     set_pieces: list
     scattered_props: Counter
     reserved_empty: bool
+    shore: bool
 
 
 def _role(obj, catalogue, prefixes, parking_models):
@@ -346,7 +347,7 @@ def _contents(members, building_cells, parking_cells, inner_edge):
     return buildings, set_pieces, scatter, reserved
 
 
-def _lots(labels, family, base, names, road, distance, water, members, barrier, park, samples, roofs):
+def _lots(labels, family, base, names, road, distance, water, shore, members, barrier, park, samples, roofs):
     padded_road = np.pad(road, 1)
     near_road = nd.binary_dilation(road, structure=FOUR, iterations=2)
     for k in np.unique(labels[labels > 0]):
@@ -379,7 +380,8 @@ def _lots(labels, family, base, names, road, distance, water, members, barrier, 
         lot_type = _lot_type(ground, roles, buildings, hit_edges, parking_cells / count, (adjacent & water).any())
         texture = names[Counter(base[lot]).most_common(1)[0][0]]
         depth = round(float(np.ptp(distance[lot])) + CELL)
-        yield Lot(lot_type, int(count), front, depth, texture, sides, buildings, pieces, scatter, empty)
+        yield Lot(lot_type, int(count), front, depth, texture, sides, buildings, pieces, scatter, empty,
+                  bool((lot & shore).any()))
 
 
 def measure(m, map_spec, min_cells, clearance, catalogue, prefixes, parking_models):
@@ -400,6 +402,7 @@ def measure(m, map_spec, min_cells, clearance, catalogue, prefixes, parking_mode
             roofs[points := _footprint(obj, m.base.shape)] = True
             footprints[index] = points
     distances = nd.distance_transform_edt(~m.roads) * CELL
+    shore = nd.binary_dilation(m.water, iterations=4)
     uses = {number: use for use, numbers in map_spec['uses'].items() for number in numbers}
     blocks = list(m.town_blocks())
     unknown = (uses.keys() | set(map_spec['exclude'])) - {number for number, _ in blocks}
@@ -437,22 +440,60 @@ def measure(m, map_spec, min_cells, clearance, catalogue, prefixes, parking_mode
         _merge_buildings(labels, block, enclosure, park_seed, buildings)
         largest = _largest_open(labels, family, content | (barrier & block), clearance, min_cells)
         lots = list(_lots(labels, family, m.base[crop], m.textures, m.roads[crop], distances[crop],
-                          m.water[crop], members, barrier & block, parking, local_edges, covered))
+                          m.water[crop], shore[crop], members, barrier & block, parking, local_edges, covered))
         evidence = dict(block=number, use=uses.get(number, map_spec['default_use']), cells=int(block.sum()),
-                        building_cells=int(covered.sum()), largest_open_cells=largest)
+                        building_cells=int(covered.sum()), largest_open_cells=largest, shore=bool((block & shore[crop]).any()))
         yield evidence, lots
+
+
+def _log_area(areas):
+    values = np.log(areas)
+    q1, q3 = np.quantile(values, [.25, .75])
+    return [round(math.exp(float(np.median(values)))), round(float(q3 - q1) / 1.349, 3), len(areas)]
+
+
+def _grain(observations):
+    block_areas, big, coastal, pairs, courts = (defaultdict(list) for _ in range(5))
+    for block, lots in observations:
+        use = block['use']
+        block_areas[use].append(block['cells'] * CELL**2)
+        for lot in lots:
+            area = lot.cells * CELL**2
+            if area > BIG_PLACE_AREA:
+                big[use].append((area, lot.kind))
+                if block['shore']:
+                    coastal[use].append(lot.shore)
+            elif lot.frontage:
+                pairs[use].append((lot.frontage, lot.depth))
+            else:
+                courts[use].append(area)
+
+    def pooled(table, use):
+        rows = table[use]
+        return rows if len(rows) >= 5 else [row for group in table.values() for row in group]
+
+    grain = {}
+    for use, areas in block_areas.items():
+        places = pooled(big, use)
+        shore = pooled(coastal, use)
+        court = courts[use] or [depth**2 for _, depth in pairs[use]]
+        grain[use] = dict(
+            big=dict(rate=round(len(big[use]) * 1e6 / sum(areas), 3),
+                     area=_log_area([area for area, _ in places]) if places else None,
+                     kinds=Counter(kind for _, kind in places),
+                     shore=round(sum(shore) / len(shore), 3) if shore else 0.),
+            frontage=pooled(pairs, use), court=_log_area(court) if court else None)
+    return grain
 
 
 def _recipes(observations):
     by_type, mixes = defaultdict(list), defaultdict(Counter)
-    for use, lots in observations:
+    for block, lots in observations:
         for lot in lots:
-            mixes[use][lot.kind] += 1
+            mixes[block['use']][lot.kind] += 1
             by_type[lot.kind].append(lot)
     types = {}
     for kind, rows in by_type.items():
-        front = [lot.frontage for lot in rows]
-        depth = [lot.depth for lot in rows]
         groups = {}
         for lot in rows:
             for anchor, transforms in lot.set_pieces:
@@ -460,7 +501,7 @@ def _recipes(observations):
                 entry = groups.setdefault(signature, dict(anchor=anchor, relative_transforms=transforms, count=0))
                 entry['count'] += 1
         types[kind] = dict(
-            samples=len(rows), frontage=[min(front), max(front)], depth=[min(depth), max(depth)],
+            samples=len(rows),
             textures=Counter(lot.texture for lot in rows),
             edges={side: [dict(treatment=k, template=name or None, count=n) for (k, name), n in sorted(
                 sum((lot.edges[side] for lot in rows), Counter()).items())] for side in ('street', 'lot_to_lot')},
@@ -468,7 +509,7 @@ def _recipes(observations):
                           scattered_props=sum((lot.scattered_props for lot in rows), Counter()),
                           set_pieces=list(groups.values()),
                           reserved_empty=sum(lot.reserved_empty for lot in rows)))
-    return types, mixes
+    return types, mixes, _grain(observations)
 
 
 def mine(spec, game, sage, catalogue):
@@ -480,12 +521,13 @@ def mine(spec, game, sage, catalogue):
         m = retail.read_map(game, sage, catalogue, sample, parking)
         blocks = []
         for block, lots in measure(m, sample, spec['min_lot_cells'], spec['open_clearance'], catalogue, prefixes, parking):
-            observations.append((block['use'], lots))
+            observations.append((block, lots))
             blocks.append(block | {'types': Counter(lot.kind for lot in lots)})
         evidence.append(m.source | {'map': sample['map'], 'blocks': blocks})
         print(sample['map'], len(blocks), sum(sum(b['types'].values()) for b in blocks), flush=True)
-    types, mixes = _recipes(observations)
-    return {'lots': {'types': types, 'mix_by_use': mixes, 'evidence': evidence}}
+    types, mixes, grain = _recipes(observations)
+    return {'lots': {'types': types, 'mix_by_use': mixes, 'grain_by_use': grain,
+                     'min_cells': spec['min_lot_cells'], 'evidence': evidence}}
 
 
 def main():
