@@ -1664,6 +1664,30 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Form'])
 """
 
 [[reading]]
+id = "an_early_pack_order_leaves_the_yard_deployed_after_interrupting_the_crane_approach"
+scene = {build = "engine_cranerecycleapoc", check = "bj", until = 20.5}
+bench = "E469 CampRecycleApBj_mcp_1201_071522: State / Wallet / Form f68 170/0/2, f83–90 171/0/1, f98–300 161/750/1."
+proves = "An unpack action interrupts the original recycle approach outside Crane range. The Hammer alone refunds 750. After the script issues pack at f110, the yard stays deployed through f300. Form 2 before deployment counts the two starting MCVs."
+mismatch = "Replay packs the yard by the f121 sample and ends at 161/750/2. The bench does not expose the pack action's acceptance or refusal reason. See work/re/handoff-e-archive.md, E469."
+expect = """
+(any((r['State'], r['Wallet'], r['Form']) == (171, 0, 1) for r in rows)
+and all(r['State'] % 10 in (0, 1) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Form']) == (300, 161, 750, 1))
+"""
+
+[[reading]]
+id = "packing_later_does_not_resume_the_interrupted_crane_approach"
+scene = {build = "engine_cranerecycleapoc", check = "bk", until = 20.5}
+bench = "E469 CampRecycleApBk_mcp_1201_071801: State / Wallet / Form f68 170/0/2, f83–91 171/0/1, f98–227 161/750/1, f234–300 161/750/2."
+proves = "The same approach and unpack sequence uses pack at f230 instead of f110. The yard packs, and without a fresh enter order the MCV stays outside Crane approach and survives through f300. The Hammer alone refunds 750. The native outcome of the earlier pack command remains a gap."
+expect = """
+(any((r['State'], r['Wallet'], r['Form']) == (171, 0, 1) for r in rows)
+and any(200 <= r['Frame'] < 230 and (r['State'], r['Wallet'], r['Form']) == (161, 750, 1) for r in rows)
+and all(r['State'] % 10 in (0, 1) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Form']) == (300, 161, 750, 2))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
