@@ -65,6 +65,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "scripted_emp_interrupts_an_approaching_hammers_recycle_order"
+scenes = {held = {build = "engine_cranerecycle", check = "s", until = 15.5}, released = {build = "engine_cranerecycle", check = "t", until = 15.5}}
+bench = "E433 CampRecycleS_mcp_1201_022758: Alive / Approach / Wallet f75 3/7/0, f90 3/15/0, f97–225 2/15/750. CampRecycleT_mcp_1201_023056: f77 3/7/0, f83 3/15/0, f92–129 2/15/750, f136–225 2/31/750."
+proves = "Approach bits 4 and 8 record the EMP script firing and the test Hammer entering the inner area afterward. The test Hammer survives both when EMP stays on and when it is cleared at f135 (bit 16), without a new order. The control Hammer alone refunds 750. The exact cancellation point is INFERRED."
+expect = """
+(all(any((r['Alive'], r['Approach'], r['Wallet']) == (3, 15, 0) for r in run) for run in (held, released))
+and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 15, 750) for r in released)
+and all((run[-1]['Frame'], run[-1]['Alive'], run[-1]['Approach'], run[-1]['Wallet']) == (225, 2, bits, 750)
+        for run, bits in ((held, 15), (released, 31))))
+"""
+
+[[reading]]
 id = "a_player_move_redirects_a_hammer_before_crane_recycling"
 scene = {build = "engine_cranerecycle", check = "m", until = 15.5, script = "4.8 回收 Tank off 去 Crane off; 7.1 走 Tank off 去 Crane retreat"}
 bench = "E352 CampRecycleM_mcp_1129_063157: Alive / Approach / Wallet f40–65 3/0/0, f80–89 3/1/0, f94 2/1/750, f99–150 2/3/750, f157–362 2/7/750. Selection, Crane click, and ground click captured at f65/f80/f114; the f99 sample triggered the ground click."

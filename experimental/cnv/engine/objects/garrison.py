@@ -126,10 +126,11 @@ def _at(g, seat):
 
 
 class Garrisons:
-    def __init__(self, world, move, templates, kill, credit, relation, stand):
+    def __init__(self, world, move, templates, kill, credit, relation, stand, scripted_emp):
         self.world, self.move = world, move     # WORLD_API only; L5's order_move
         self.templates, self.kill, self.credit = templates, kill, credit
         self.relation, self.stand = relation, stand
+        self.scripted_emp = scripted_emp
         self.boxes = {}             # host serial (Thing.serial) -> its contain module (interfaces.Contain: the
                                     # passengers, the owner before, the listener's upgrades), in the order first put
                                     # into (the cell's order); by the thing, not its name: a thing made under a taken
@@ -582,6 +583,10 @@ class Garrisons:
                 continue                                     # (INFERRED, bench aitranst1: all four in 4 s)
             del self.going[key]
             if recycle:
+                # E433: scripted EMP blocks settlement; clearing EMP does not resume the order.
+                # The precise point where the game drops the pending entry is INFERRED.
+                if self.scripted_emp(g):
+                    continue
                 refund = self.recycle_refund(u, g)
                 if refund is not None:
                     # INFERRED: use the garrison reach and ordinary death dispatch.
