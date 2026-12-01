@@ -544,6 +544,20 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_ifv_and_kills_its_passenger"
+scene = {build = "engine_cranerecycleapoc", check = "af", until = 130.53, script = "38 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
+bench = "E416 CampRecycleApAf_mcp_1130_235902: State / Wallet / Ally Wallet f45–403 1570/0/0, f608–969 1561/750/0, f1175–1958 1225/1425/0. Box/click captures f403/608, f969/1175 and f1528/1733."
+proves = "Both IFVs start with a live enclosed passenger. After the Hammer refunds 750, right-clicking the friendly Crane recycles the loaded IFV, refunds 675 to its owner and kills its passenger. The module-off control survives the click with its passenger still enclosed. Exact input, approach, refund and passenger death frames are INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 403 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(608 <= r['Frame'] <= 969 and (r['State'], r['Wallet']) == (1561, 750) for r in rows)
+and any(1175 <= r['Frame'] <= 1528 and (r['State'], r['Wallet']) == (1225, 1425) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (1951, 1225, 1425)
+and all((r['State'], r['Wallet']) == (1225, 1425) for r in rows if r['Frame'] >= 1733)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_riptide_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "l", until = 131, script = "34 回收 Tank on 去 Crane on; 72 回收 Tank apoc 去 Crane apoc; 110 回收 Tank off 去 Crane off"}
 bench = "E361 CampRecycleApL_mcp_1129_122735: State / Wallet / Ally Wallet f44–402 1570/0/0, f609–966 1561/750/0, f1172–1966 1225/1313/0. Box/click captures f402/609, f966/1172, f1533/1737. The last pair shows the control Riptide selected and its Crane highlighted."

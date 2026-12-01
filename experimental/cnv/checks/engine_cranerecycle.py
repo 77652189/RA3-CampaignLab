@@ -532,6 +532,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'ac': lambda m: loaded_transports(m, click=True, vehicle='SovietAntiAirShip', cost=900),
               'ad': lambda m: airborne_tengu(m, click=True),
               'ae': lambda m: loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900),
+               'af': lambda m: loaded_transports(m, click=True, vehicle='AlliedAntiAirVehicleTech1', cost=900),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
