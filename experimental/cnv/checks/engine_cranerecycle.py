@@ -196,14 +196,15 @@ def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun')):
 
 
 def evacuate_during_recycling(m, *, reissue=False, empty_press=False, move=False,
-                             loaded_move=False, first_press=True):
+                             loaded_move=False, first_press=True, ifv=False):
     """Evacuate after a named entry or plain move, with optional orders after unloading."""
-    t = loaded_transports(m)
+    t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900) if ifv else loaded_transports(m)
     tank = m.role('tank apoc').name
     entry = ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane apoc').name)
-    evacuate = ('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_AlliedAntiInfantryVehicleEvacuate')
+    button = 'Command_Evacuate' if ifv else 'Command_AlliedAntiInfantryVehicleEvacuate'
+    evacuate = ('NAMED_USE_COMMANDBUTTON_ABILITY', tank, button)
     if first_press:
-        t.scripts.append(Script('Test - evacuate approaching Riptide', [('COUNTER', 'Frame', 2, 50)],
+        t.scripts.append(Script('Test - evacuate approaching transport', [('COUNTER', 'Frame', 2, 50)],
                                 [evacuate]))
     if move or loaded_move:
         x, y = m.point('apoc')
@@ -572,6 +573,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'ak': lambda m: evacuate_during_recycling(m, move=True),
               'al': lambda m: evacuate_during_recycling(m, loaded_move=True),
               'am': lambda m: evacuate_during_recycling(m, loaded_move=True, first_press=False),
+              'an': lambda m: evacuate_during_recycling(m, loaded_move=True, ifv=True),
+              'ao': lambda m: evacuate_during_recycling(m, loaded_move=True, first_press=False, ifv=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

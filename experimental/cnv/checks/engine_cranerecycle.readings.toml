@@ -497,6 +497,29 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "evacuation_unloads_a_moving_ifv_before_the_crane_approach"
+scene = {build = "engine_cranerecycleapoc", check = "an", until = 15.5}
+bench = "E421 CampRecycleApAn_mcp_1201_005135: State / Wallet / Ally Wallet f43 1570/0/0, f51–65 1370/0/0, f73–89 1371/0/0, f96–225 1361/750/0."
+proves = "After evacuation the passenger is alive and outside the IFV. The IFV stays outside the approach area until the end of the check. Only the Hammer refunds 750. The exact stop frame and order dispatch are INFERRED; the empty IFV and named entry remain gaps."
+expect = """
+(any(43 <= r['Frame'] < 50 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(51 <= r['Frame'] <= 65 and (r['State'], r['Wallet']) == (1370, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1361, 750)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "the_loaded_ifv_reaches_the_crane_approach_without_evacuation"
+scene = {build = "engine_cranerecycleapoc", check = "ao", until = 15.5}
+bench = "E421 CampRecycleApAo_mcp_1201_005005: State / Wallet / Ally Wallet f43–51 1570/0/0, f61–69 1574/0/0, f78–86 1575/0/0, f95–225 1565/750/0."
+proves = "On the same route without evacuation, the IFV reaches the approach area with its passenger still enclosed. The only refund is the Hammer's 750. Exact arrival and refund frames are INFERRED."
+expect = """
+(any(61 <= r['Frame'] <= 86 and r['State'] in (1574, 1575) and r['Wallet'] == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1565, 750)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_same_plain_move_reaches_the_crane_approach_without_a_second_press"
 scene = {build = "engine_cranerecycleapoc", check = "ak", until = 15.5}
 bench = "E419 CampRecycleApAk_mcp_1201_002908: State / Wallet / Ally Wallet f98 through f121 1361/750/0, f128 through f225 1365/750/0."
