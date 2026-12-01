@@ -457,7 +457,8 @@ def crane_turns_neutral(m):
     return t
 
 
-def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, reissue_at=None, stop=False):
+def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, reissue_at=None,
+                      stop=False, destroy=False):
     """Change the destination or stop its Hammer after it approaches."""
     parallel_lanes(m)
     role = m.role('crane off')
@@ -466,7 +467,7 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
     tank = m.role('tank off').name
     t.areas['Destination inner area'] = square(*m.point('off'), 100)
     approaching = [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)]
-    change = ('NAMED_DELETE', role.name)
+    change = ('NAMED_KILL' if destroy else 'NAMED_DELETE', role.name)
     changed = ('NAMED_DESTROYED', role.name)
     if stop:
         change = ('NAMED_STOP', tank)
@@ -630,7 +631,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  't': lambda m: crane_interrupted(m, emp=True, release=True),
                                  'u': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=150),
                                  'v': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=120),
-                                 'w': lambda m: crane_interrupted(m, stop=True)},
+                                 'w': lambda m: crane_interrupted(m, stop=True),
+                                 'x': lambda m: crane_interrupted(m, destroy=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
