@@ -200,11 +200,13 @@ BAZOOKA = 'JapanAntiVehicleInfantryPlasmaBazooka'      # PreAttackType PER_TARGE
 
 
 def test_the_clip_clock_is_the_shooters_by_weapon_key_and_a_copy_shares_it():
+    from engine.testing.small import preload_clips
     from engine.kernel import interfaces
     s = _world()
     tank, tut = s.bodies['tank'], s.bodies['tut']
     m = tank.find(interfaces.WeaponSet)
     gun = tank.weapons[0]
+    preload_clips(tank)
     assert s.shots_due(tank, gun, 1.0) >= 1
     clock = m.clip_clock(CANNON)
     assert clock is not None and list(m.clocks) == [CANNON]
@@ -215,6 +217,43 @@ def test_the_clip_clock_is_the_shooters_by_weapon_key_and_a_copy_shares_it():
     plant = s.bodies['plant']                       # no module: one attached; a keyless weapon's key is its slot
     s.shots_due(plant, keyless, 1.0)
     assert list(plant.find(interfaces.WeaponSet).clocks) == [-1] and plant.weapons == []
+
+
+def test_a_first_clip_loads_from_creation_unless_the_weapon_starts_full():
+    from engine.testing.small import small_world
+
+    s = small_world(model=False)
+    s.own['ClipTank'] = '<AssetDeclaration>' + _tank('ClipTank', '''
+        <WeaponSetUpdate id="Main">
+          <WeaponSlotHardpoint ID="1"><Weapon Template="EmptyClip"/></WeaponSlotHardpoint>
+          <WeaponSlotHardpoint ID="2"><Weapon Template="FullClip"/></WeaponSlotHardpoint>
+        </WeaponSetUpdate>''') + '''
+        <WeaponTemplate id="FullClip" AttackRange="100" ClipSize="1" InstantLoadClipOnActivate="true">
+          <ClipReloadTime MinSeconds="0.2s" MaxSeconds="0.4s"/>
+          <DamageNugget Damage="10"/>
+        </WeaponTemplate>
+        <WeaponTemplate id="EmptyClip" inheritFrom="FullClip"/>
+        <WeaponTemplate id="EmptyClip" inheritFrom="EmptyClip" InstantLoadClipOnActivate="false"/>
+        </AssetDeclaration>'''
+
+    def at(frame):
+        s.clock.frame = frame
+        s.t = frame / 15
+
+    for birth in (0, 10):
+        at(birth)
+        unit = s.add(f'tank{birth}', 'ClipTank', 'Player_1', 0.0, 0.0)
+        empty, full = unit.weapons
+        at(birth + 1)
+        assert s.shots_due(unit, full, 1 / 15) == 0
+        assert s.shots_due(unit, empty, 1 / 15) == 0
+        at(birth + 2)
+        assert s.shots_due(unit, full, 1 / 15) == 1
+        assert s.shots_due(unit, empty, 1 / 15) == 0
+        at(birth + 4)
+        assert s.shots_due(unit, empty, 1 / 15) == 0
+        at(birth + 5)   # midpoint of 3..6, rounded up
+        assert s.shots_due(unit, empty, 1 / 15) == 1
 
 
 def test_a_per_target_weapon_gates_only_its_shooter_and_that_target():
@@ -247,6 +286,7 @@ def test_the_firing_state_is_left_out_of_the_frame_record_and_kept_by_a_snapshot
                ('plant', 'SovietPowerPlant', 'Player_1', 300.0, 0.0)]
     source, target = simsmall.small_world(objects, model=False), simsmall.small_world(objects, model=False)
     tank, plant = source.bodies['tank'], source.bodies['plant']
+    simsmall.preload_clips(tank)
     source.shots_due(tank, tank.weapons[0], 1.0)
     source.first_shot(tank, {'weapon_key': BAZOOKA}, plant)
     state = simrecord.body_state(tank)

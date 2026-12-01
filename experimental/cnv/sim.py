@@ -2011,9 +2011,9 @@ class Sim:
         key = w.get('weapon_key') or next((k for k, x in enumerate(b.weapons) if x is w), -1)
         c = m.clip_clock(key)
         first_load = None
-        if c is None and key == kernel_weaponset.CARRIER_DRONE_LAUNCHER and m.drone_activation is not None:
-            first_load = m.drone_activation + simunits._frames(simunits.weapon_table(self.own)[key]['reload'])
-            if self.clock.frame < first_load:
+        if c is None and w.get('weapon_key') and (weapon := simunits.weapon_table(self.own).get(key)):
+            first_load = m.first_clip_ready(weapon, target, self.clock.frame, t0)
+            if first_load is not None and self.clock.frame < first_load:
                 return 0
         cycle = w['cycle']
         if b.level_rate != 1.0:

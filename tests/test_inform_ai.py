@@ -435,7 +435,7 @@ def test_inform_launch_formula_and_matching_hit_lifecycle(monkeypatch):
 
 
 @pytest.mark.parametrize('check_name', ['a', 'off'])
-def test_inform_normal_fire_records_launch_and_deletes_on_arrival(check_name, monkeypatch):
+def test_inform_normal_fire_records_launch_and_deletes_on_arrival(check_name):
     """Synthetic shot_clock dispatch, not script placement/collision phase replay."""
     import build
     import sim
@@ -450,28 +450,28 @@ def test_inform_normal_fire_records_launch_and_deletes_on_arrival(check_name, mo
         unit.xml = re.sub(r'ProjectileTemplate="[^"]+"', f'ProjectileTemplate="{SHELL}"', unit.xml)
     e = sim.Sim(m, t)
     e.shot_clock = True
-    clock = [302]
-    monkeypatch.setattr(e, 'frame_now', lambda: clock[0])
     e.firing, e.volleys = [], []
     for lane in ('base', 'high', 'removed'):
         gun = e.body('Info gun ' + lane)
         e.add('Dispatch ' + lane, 'SovietMiner', m.player('s1'), gun.x, gun.y + 442)
         e.volleys.append((e.body('Dispatch ' + lane), gun.weapons[0], gun))
-    e.t = 20
+    e.clock.frame = 302
+    e.t = e.clock.frame / e.fps
     e.deal(1/15)
-    clock[0] += 1
-    e.t += 1/15
+    e.clock.frame += 1
+    e.t = e.clock.frame / e.fps
     e.deal(1/15)
     notified = {b.name for b in e.bodies.values() if e.incoming.get(b.serial)}
     assert notified == {'Dispatch high', 'Dispatch removed'} | ({'Dispatch base'} if check_name == 'a' else set())
     for target, weapon, gun in e.volleys:
         rows = e.incoming.get(target.serial, [])
         if rows:
-            assert rows == [(gun.serial, weapon['weapon_key'], weapon['dmg'], clock[0] + 75, clock[0] + 102)]
+            assert rows == [(gun.serial, weapon['weapon_key'], weapon['dmg'], e.clock.frame + 75, e.clock.frame + 102)]
     assert len(e.projectile_hits) == 3
     arrival = max(hit[0] for hit in e.projectile_hits)
     e.volleys = []
-    clock[0] = arrival
+    e.clock.frame = arrival
+    e.t = arrival / e.fps
     e.deal(1/15)
     assert all(not rows for rows in e.incoming.values())
     # the miners take the shell side-on: x 1.05 (combat.host.flank_of), the bench's 68 / 68 / 89 % (benches/weapon/target_effects/checks.py#engine_inform_ai)

@@ -278,7 +278,7 @@ def table():
 
 
 # ---- combat: health, armour, weapons (sim.py's fight model; docs/engine: none of it settled on the bench yet)
-COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v59.json')    # v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
+COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v60.json')    # v60: first clip's load range and activation (CX256); v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
                                                                     # (Flags ATTACK_NEEDS_LINE_OF_SIGHT)
 ARMOR = os.path.join(SAGEXML, 'GlobalData', 'Armor.xml')
 ARMOR_DEFAULT = 100.0           # a damage type an armour does not name: taken in full (a guess)
@@ -365,7 +365,7 @@ def _weapons(texts, base_table=None):
             war = [_attr(h, 'WarheadTemplate') for h, _ in _blocks(bare, 'ProjectileNugget')]
             projectiles = [_attr(h, 'ProjectileTemplate') for h, _ in _blocks(bare, 'ProjectileNugget')]
             fire = re.search(r'<FiringDuration\b[^>]*MinSeconds="([^"]+)"', body)
-            reload_ = re.search(r'<ClipReloadTime\b[^>]*MinSeconds="([^"]+)"', body)
+            reload_ = next((h for h, _ in _blocks(bare, 'ClipReloadTime')), '')
             delay = re.search(r'<DelayBetweenShots\b[^>]*MinSeconds="([^"]+)"', body)
             pre = re.search(r'<PreAttackDelay\b[^>]*MinSeconds="([^"]+)"', body)
             ocl = [_attr(h, 'WeaponOCL') for h, _ in _blocks(bare, 'WeaponOCLNugget')]
@@ -770,7 +770,15 @@ def _weapons(texts, base_table=None):
                 got['warhead'] = next(w for w in war if w)
             if _attr(head, 'ClipSize'):
                 got['shots'] = int(_num(_attr(head, 'ClipSize'), 0.0))
-            for k, mt in (('fire', fire), ('reload', reload_), ('delay', delay)):
+                got['finite_clip'] = got['shots'] > 0
+            instant = _attr(head, 'InstantLoadClipOnActivate')
+            if instant is not None:
+                got['instant_load'] = instant == 'true'
+            for k, attr in (('reload', 'MinSeconds'), ('reload_max', 'MaxSeconds')):
+                seconds = _attr(reload_, attr)
+                if seconds is not None:
+                    got[k] = _secs(seconds)
+            for k, mt in (('fire', fire), ('delay', delay)):
                 if mt:
                     got[k] = _secs(mt.group(1))
             if _attr(head, 'RequiredAntiMask'):
@@ -785,10 +793,12 @@ def _weapons(texts, base_table=None):
                 continue
             if overrides:
                 own[wid] = {**own.get(wid, {}), **got}
+                parent.setdefault(wid, wid)     # an override alone in a mission can inherit the retail definition
             else:
                 own[wid], parent[wid] = got, p
     base = dict(range=0.0, damage=0.0, type='', shots=1, fire=0.0, reload=0.0, delay=0.0, anti=[], warhead=None, los=False,
-                ocl=None, pre=0.0, pretype='PER_SHOT', sd=0.0)
+                ocl=None, pre=0.0, pretype='PER_SHOT', sd=0.0, reload_max=0.0, instant_load=False,
+                finite_clip=False)    # schema ClipSize defaults to 0, separate from the simulator's rate default
     out = {}
 
     def get(wid, depth=0):
@@ -798,7 +808,13 @@ def _weapons(texts, base_table=None):
                 up = get(p, depth + 1)
             else:
                 up = (base_table or {}).get(p, base)
-            out[wid] = {**up, **own[wid]}
+            w = out[wid] = {**up, **own[wid]}
+            w['first_clip_frames'] = 0
+            if w['finite_clip'] and not w['instant_load']:
+                lo, hi = _frames(w['reload']), _frames(max(w['reload'], w['reload_max']))
+                # INFERRED: use the whole-frame midpoint, rounding halves up, for the game's random draw.
+                w['first_clip_frames'] = (lo + hi + 1) // 2
+            w['first_clip_target_pre'] = _frames(w['pre']) if w['pretype'] == 'PER_TARGET' else 0
         return out[wid]
     for wid in own:
         get(wid)

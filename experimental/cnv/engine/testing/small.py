@@ -2,6 +2,8 @@
 rule test builds its world in a second or two and runs only the subsystem it asks about, instead of a whole mission."""
 import sim  # noqa: I001  (first: it puts experimental/cnv and campaign on the path)
 import parts
+from engine.data.units import weapon_table
+from engine.kernel import interfaces
 from maps import island
 
 
@@ -15,3 +17,11 @@ def small_world(objects=(), model=True, map=island):
     for name, template, owner, x, y in objects:
         s.add(name, template, owner, x, y)
     return s
+
+
+def preload_clips(*shooters):
+    """Set up frame-zero retail shooters with their first clips already loaded."""
+    table = weapon_table()
+    for body in shooters:
+        frames = max((table.get(w.get('weapon_key'), {}).get('first_clip_frames', 0) for w in body.weapons), default=0)
+        body.find(interfaces.WeaponSet).created_frame = -frames - 1

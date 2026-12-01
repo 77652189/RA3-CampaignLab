@@ -520,7 +520,6 @@ bench = "as above: the copy 109, FiringDuration 0.1 108 (and engine_missile miss
 proves = "the V4's first hit: launch 35-40 frames after the order (engine_missile_sweep jumps), ~70 frames' flight"
 let = {f = "lambda k: rows[-1][k] % 1000"}
 expect = "abs(f('复制V4跳不动') - 108) <= 3"
-mismatch = "sim 79: it launches after the 8-frame PreAttackDelay; the bench's ~29 frames more are neither the lock hint nor the FiringDuration (two runs 11-24, work/re/handoff-e.md)"
 
 # Bench readings of benches/weapon/firing/checks.py#engine_oclone (format: experimental/cnv/readings.py).
 

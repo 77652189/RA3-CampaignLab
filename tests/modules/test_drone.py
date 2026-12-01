@@ -17,6 +17,7 @@ def _drones(s):
 
 def test_a_clip_sends_five_drones_that_fire_once_each_and_the_retail_carrier_takes_them_in():
     s = _ordered()
+    simsmall.preload_clips(s.bodies['carrier'])
     plant = s.bodies['plant']
     s.advance(80)
     assert plant.hp < plant.max_hp

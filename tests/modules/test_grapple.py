@@ -18,6 +18,7 @@ def test_the_harpoon_pulls_the_hooked_vehicle_in(on, clock):
     h.status.add('NO_ATTACK')
     if on:
         assert simtoggle.press(s, a, 'Command_ToggleHarpoonSpecialPower', lambda owner: False)
+        simsmall.preload_clips(a)
     assert s.commands.do(Command('attack', units=('apoc',), target='hammer')) == (True, '')
     s.advance(30)                   # 2 s
     near = math.hypot(h.x - a.x, h.y - a.y)

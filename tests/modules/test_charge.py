@@ -13,6 +13,7 @@ def _tower(at):
     import engine.testing.small as simsmall
     s = simsmall.small_world([('tower', 'JapanBaseDefenseAdvanced', 'Player_1', 0.0, 0.0)])
     s.t = at
+    s.clock.frame = round(at * s.fps)
     b = s.bodies['tower']
     return s, b, b.weapons[0]
 
@@ -42,4 +43,5 @@ def test_the_charge_runs_from_the_last_cycles_end_not_the_making():
     assert s.shots_due(b, w, 0.5) == 1
     weaponset.boost(b, w)
     s.t = 15.0      # the window [10, 10.5) began a second cycle at ~10.4 (it ends ~13.7): 1.3 s charged, not 15
+    s.clock.frame = round(s.t * s.fps)
     assert s.shots_due(b, w, 0.5) == 0 and weaponset.boost(b, w) == 1.0

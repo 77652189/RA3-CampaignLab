@@ -15,7 +15,6 @@ id = "carriers_have_four_drones_out_at_f180_and_five_at_f600"
 scene = {build = "engine_slaughter_e", check = "b", until = 41}
 bench = "A460 CampSlaughterEB (0b5f2744, after the A454 fix): 完成帧 600, 宿主存活 11, 攻击期数量 44 (4 + 4x10), 返航后数量 55 (5 + 5x10). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
 proves = "both carriers (with and without SlaughterHordeContain), told NAMED_ATTACK_NAMED at f60 at a held SovietAntiAirShip, have 4 drones up at f180 and 5 at f600 (the target deleted at f240)"
-mismatch = "sim (A463 sortie): 攻击期数量 55, 返航后数量 55 -- by f180 the retail drones are taken in and the stripped carrier's five (all out by f107, clip schedule 1.0-3.13 s) sit home; bench 44 at f180: one fewer in the whole area, unexplained (the stripped carrier never loses one)"
 expect = ["counter('E170Frame') == 600", "counter('E170Hosts') == 11",
           "rows[-1]['攻击期数量'] == 44 and rows[-1]['返航后数量'] == 55"]
 

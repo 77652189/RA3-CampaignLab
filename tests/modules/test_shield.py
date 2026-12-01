@@ -13,6 +13,7 @@ ATHENA, V4 = 'AlliedAntiStructureVehicle', 'SovietAntiStructureVehicle'
 def test_a_volley_is_taken_and_the_shield_stays_up_till_time_and_damage_use_it_up():
     s = simsmall.small_world([('a', ATHENA, 'Player_1', 1000.0, 1000.0)]
                              + [(f'v{k}', V4, 'Soviet_1', 900.0 + 100 * k, 1450.0) for k in range(3)])
+    simsmall.preload_clips(*(s.bodies[f'v{k}'] for k in range(3)))
     s.shot_clock = True                               # rockets fly (the coarse clock deals DPS)
     a = s.bodies['a']
     a.status.add('NO_ATTACK')

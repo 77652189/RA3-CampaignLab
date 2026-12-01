@@ -17,9 +17,6 @@ from engine.kernel import factory, interfaces, module
 from engine.ports import templates
 
 UPGRADE_BIT = 'UPGRADE:'            # a <Weapon Upgrade="X"> line's need is the bit UPGRADE_BIT + x (lower case)
-# A unit's first clip loads from its creation (docs/engine/weapons.md 0); only this launcher's is modelled (w2;
-# INFERRED: its load edge is unmeasured, other weapons still start loaded).
-CARRIER_DRONE_LAUNCHER = 'AlliedAntiStructureAttackDrones'
 ORDERING = ('PRIMARY_WEAPON', 'SECONDARY_WEAPON', 'TERTIARY_WEAPON', 'QUATERNARY_WEAPON', 'QUINARY_WEAPON',
             'NO_WEAPON')            # the SDK's WeaponSlotType enumeration, the order the asset sorts a slot's lines by
 COUNTED_KINDS = ('WeaponSlotHardpoint', 'WeaponSlotTurret', 'WeaponSlotHierarchicalTurret', 'WeaponSlotContained')
@@ -133,7 +130,7 @@ class WeaponSet(module.Module, interfaces.WeaponSet, interfaces.Create):
     DATA = WeaponSetUpdateData
     JOINED = True       # review r P2: two blocks (a child adding a set of another id) make one module, armed with what
     #                     the readers read walking every block (INFERRED: how the game fires two sets is unmeasured)
-    STATE =('weapons', 'others', 'slots', 'clocks', 'pre_locks', 'fire_gate', 'boosts', 'drone_activation')
+    STATE =('weapons', 'others', 'slots', 'clocks', 'pre_locks', 'fire_gate', 'boosts', 'created_frame')
     RECORDED = ('weapons', 'slots')
     weapons = []        # the held weapons (never changed in place: a new list each write)
     others = ()         # per held weapon its slot's other lines the status allows (simunits.pick_weapons' lines;
@@ -146,12 +143,10 @@ class WeaponSet(module.Module, interfaces.WeaponSet, interfaces.Create):
     fire_gate = None    # target serial -> no fire dealt at it before this second (simdamage.deal). INFERRED: one gate
     #                     per shooter and target, its other weapons on that target wait with it (first_shot)
     boosts = None       # weapon key -> its next volley's damage factor (start_clip: a charged shot's; spend_boost)
-    drone_activation = None  # first load starts at creation for a carrier launcher made during play (w2)
+    created_frame = 0   # map placements are created at frame 0 (engine_fire: timers, shift, late)
 
     def on_create(self, frame):
-        if getattr(self.thing, 'made_by', '') and any(line.template == CARRIER_DRONE_LAUNCHER
-                                                     for slot in self.data.slots for line in slot.lines):
-            self.drone_activation = frame
+        self.created_frame = frame
 
     def on_build_complete(self):
         pass
@@ -193,6 +188,20 @@ class WeaponSet(module.Module, interfaces.WeaponSet, interfaces.Create):
 
     def clip_clock(self, key):
         return (self.clocks or {}).get(key)
+
+    def first_clip_ready(self, weapon, target, frame, t):
+        """The first load runs from creation. A target already aimed at still waits its pre-attack after the load."""
+        load = weapon.get('first_clip_frames', 0)
+        if not load:
+            return None
+        ready = self.created_frame + load
+        pre_frames = weapon.get('first_clip_target_pre', 0)
+        lock = self.pre_lock(weapon.get('weapon_key')) if pre_frames else None
+        if lock and lock[0] is target:
+            load_time = t + (ready - frame) / 15
+            if lock[1] - pre_frames / 15 <= load_time + 1e-6:
+                ready += pre_frames
+        return ready
 
     def set_clip_clock(self, key, clock):
         if self.clocks is None:
@@ -242,6 +251,7 @@ def equip(world, thing, weapons, slots, frame=None, others=()):
         if not weapons and slots is None:
             return None
         m = world.attach(thing, 'WeaponSetUpdate', frame)
+        m.on_create(world.frame if frame is None else frame)
     m.arm(weapons, slots, others)
     return m
 
