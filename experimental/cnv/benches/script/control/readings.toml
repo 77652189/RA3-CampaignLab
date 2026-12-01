@@ -916,6 +916,16 @@ expect = [
 
 [[reading]]
 bench_id = "engine_seqstop"
+id = "seqguard_long_waits_are_n_times_15_frames"
+scene = {build = "engine_seqguard", check = "l", until = 71}
+bench = """engine_seqguard:l, `run_queue` CampSeqGuardL_mcp_1130_233916 (A484): the g probe with TEAM_GUARD_FOR_SECONDS / \
+TEAM_IDLE_FOR_SECONDS 30 and UNIT_IDLE_FOR_SECONDS 60: 守闲帧 450450, 单帧 900, 位 31 from s60 -- exactly n x 15"""
+proves = """sim a sequential script's wait is n x 15 frames whatever n (engine.orders.seq.wait): the two frames the record \
+sheds are a constant, not a game-speed factor (x 0.978 would read 442442 / 882; A298's hypothesis table)"""
+expect = ["vals(rows)[-1][:3] == [450450, 900, 31]"]
+
+[[reading]]
+bench_id = "engine_seqstop"
 id = "seqguard_team_face_turns_the_hulls_before_the_next_step"
 scene = {build = "engine_seqguard", check = "g", until = 21, shot_clock = true}
 bench = """engine_seqguard:g, CampSeqGuardG_mcp_1122_073359 (A302): crew G (two IFVs facing east) is given \

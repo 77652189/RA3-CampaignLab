@@ -29,8 +29,8 @@ def stop(seq, b, team=None):
 def wait(seq, frames, b=None, team=None):
     """IDLE_FOR_* on the unit `b` / the team (TEAM_GUARD_FOR_SECONDS too): its first record waits `frames` frames
     before the next step (d115 14 step 2, l2_scripts1 3); no record, nothing written. engine_seqguard:g: from the step
-    before to the step after, exactly the count (90 / 90 / 75 frames), the two steps' own frames inside it (INFERRED
-    why: not read) -- so 2 fewer frames skipped."""
+    before to the step after, exactly the count (90 / 90 / 75 frames; :l 450 / 900, so the 2 is a constant, no speed
+    factor), the two steps' own frames inside it (INFERRED why: not read) -- so 2 fewer frames skipped."""
     r = next((r for r in seq if r['b'] is b and (b is not None or _of_team(r, team))), None)
     if r is not None:
         r['wait'] = frames - 2

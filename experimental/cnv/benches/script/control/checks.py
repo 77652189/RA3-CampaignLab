@@ -3457,17 +3457,17 @@ def engine_seqstop():
         return m
 
 
-    def guard(m):
+    def guard(m, team=6, unit=5, run=20.):
         t = Test()
         c = {k: 'CNV_SeqGuard_' + k for k in ('G', 'K', 'I')}
         wait = {'G': 'TEAM_GUARD_FOR_SECONDS', 'K': 'TEAM_IDLE_FOR_SECONDS'}
         t.scripts += [Script(f'Test SeqGuard {k}', [], [
             ('INCREMENT_COUNTER', 1, c[k])] + [('TEAM_FACE_WAYPOINT', '<This Team>', m.mark('W'))] * (k == 'G') + [
-            ('INCREMENT_COUNTER', 10, c[k]), (w, '<This Team>', 6), ('INCREMENT_COUNTER', 100, c[k]),
+            ('INCREMENT_COUNTER', 10, c[k]), (w, '<This Team>', team), ('INCREMENT_COUNTER', 100, c[k]),
             ('MOVE_TEAM_TO', '<This Team>', m.mark(k)), ('INCREMENT_COUNTER', 1000, c[k])], sub=True)
             for k, w in wait.items()]
         t.scripts.append(Script('Test SeqGuard I', [], [
-            ('INCREMENT_COUNTER', 1, c['I']), ('UNIT_IDLE_FOR_SECONDS', '<This Object>', 5),
+            ('INCREMENT_COUNTER', 1, c['I']), ('UNIT_IDLE_FOR_SECONDS', '<This Object>', unit),
             ('INCREMENT_COUNTER', 10, c['I'])], sub=True))
         s8.at(t, 'seqguard go', 1., [('TEAM_EXECUTE_SEQUENTIAL_SCRIPT', m.crew(k), f'Test SeqGuard {k}') for k in wait] +
               [('UNIT_EXECUTE_SEQUENTIAL_SCRIPT', m.role('I1').name, 'Test SeqGuard I')])
@@ -3484,12 +3484,13 @@ def engine_seqstop():
             (8, ('NAMED_INSIDE_AREA', m.role('G1').name, 'SeqGuard G')),
             (16, ('NAMED_INSIDE_AREA', m.role('K1').name, 'SeqGuard K'))])
         tally('CNV_SeqGuard_M', '行帧', [(1, 'G', 111), (1000, 'K', 111)])     # G faced west first, K did not
-        s8.watch(t, 20., .5)
+        s8.watch(t, run, .5 if run < 30 else 1.)
         return t
 
 
     MISSION = {'engine_seqstop': mission, 'engine_seqteam': team_mission, 'engine_seqguard': guard_mission}
-    CHECKS = {'engine_seqstop': {'a': check}, 'engine_seqteam': {'t': team}, 'engine_seqguard': {'g': guard}}
+    CHECKS = {'engine_seqstop': {'a': check}, 'engine_seqteam': {'t': team},
+              'engine_seqguard': {'g': guard, 'l': lambda m: guard(m, 30, 60, 70.)}}   # l: n x 15 or x 0.978 (A298)?
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
