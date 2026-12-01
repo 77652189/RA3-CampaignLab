@@ -725,7 +725,7 @@ def zero_refund(m):
     return t
 
 
-def excluded_hammer(m, *, sickles=False):
+def excluded_hammer(m, *, sickles=False, click=False):
     """An explicit ExcludeThing should reject Hammers while still accepting Sickles."""
     close = '</CanAlwaysEnterObjectFilter>'
     edit_crane_control(m, 'CNVCraneExcludeHammer', close,
@@ -735,6 +735,17 @@ def excluded_hammer(m, *, sickles=False):
             tank = m.role(f'tank {tag}')
             tank.template = m.find(tank.name).template = 'SovietAntiInfantryVehicle'
     m.ext = True
+    if click:
+        t = clicked(m)
+        t.scripts.append(Script('Test - selected at edited Crane',
+                                [('NAMED_SELECTED', m.role('tank off').name)],
+                                [('INCREMENT_COUNTER', 4, 'Approach')]))
+        alive, approach, wallet = (0, 7, 1350) if sickles else (2, 5, 750)
+        t.expect = [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', alive),
+                    ('Alive', 0, '>=', alive), ('Approach', 0, 'ever==', approach),
+                    ('Approach', 0, '<=', approach), ('Wallet', 0, 'ever==', wallet),
+                    ('Wallet', 0, '<=', wallet)]
+        return t
     t = check(m)
     alive, approach, wallet = (0, 3, 1350) if sickles else (2, 1, 750)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
@@ -1419,7 +1430,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ce': lambda m: excluded_hammer(m, sickles=True),
                                  'cf': scout_inclusion,
                                  'cg': lambda m: scout_inclusion(m, hammers=True),
-                                 'ch': lambda m: scout_inclusion(m, click=True)},
+                                 'ch': lambda m: scout_inclusion(m, click=True),
+                                 'ci': lambda m: excluded_hammer(m, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

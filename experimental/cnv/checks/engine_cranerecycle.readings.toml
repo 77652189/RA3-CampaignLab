@@ -48,6 +48,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "crane_right_click_respects_explicit_hammer_exclusion"
+scene = {build = "engine_cranerecycle", check = "ci", until = 80.67, script = "36.6 回收 Tank on 去 Crane on; 65.87 回收 Tank off 去 Crane off"}
+bench = "E531 CampRecycleCi_mcp_1201_155609: Frame / Alive / Approach / Wallet 348/3/0/0 before the stock click, 550/2/1/750 after it, 843/2/5/750 after selecting the second Hammer, and 900/2/5/750 after the edited click (Frame caps at 900)."
+proves = "A right-click at the stock Crane recycles its Hammer for 750. The second Hammer is selected (Approach bit 4), stays outside the edited Crane's approach and survives without a refund. The named replay compares the two area bits. Native dispatch and exact entry and refund frames remain INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 348 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(550 <= r['Frame'] < 843 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 750) for r in rows)
+and all(r['Approach'] & 2 == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 2, 1, 750))
+"""
+
+[[reading]]
 id = "a_named_move_redirects_a_hammer_before_crane_recycling"
 scene = {build = "engine_cranerecycle", check = "l", until = 15.5}
 bench = "E351 CampRecycleL_mcp_1129_045935: Alive / Approach / Wallet f44–67 3/0/0, f74–90 3/3/0, f97–105 2/3/750, f112 onward 2/7/750 (Frame counter caps at 225)."
