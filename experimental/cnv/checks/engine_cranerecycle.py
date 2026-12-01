@@ -792,7 +792,7 @@ def low_power_recycle(m, *, during_approach=False, click=False):
     return t
 
 
-def concurrent_hammer_recycle(m, *, second_order_delay=0):
+def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_owner=False):
     """Send two Hammers from symmetric starts to the same retail Crane."""
     m.ext = True
     parallel_lanes(m)
@@ -807,6 +807,21 @@ def concurrent_hammer_recycle(m, *, second_order_delay=0):
         t.scripts.append(Script('Test - enter second Hammer',
                                 [('COUNTER', 'Frame', 2, 45 + second_order_delay)],
                                 [entry.do.pop(1)]))
+    if allied_owner:
+        player, ally = m.player('p1'), m.player('s2')
+        tank = m.role('tank off')
+        tank.side = m.find(tank.name).side = 's2'
+        t.scripts[0].do.extend([
+            ('PLAYER_SET_MONEY', ally, 0),
+            ('PLAYER_RELATES_PLAYER', player, ally, FRIEND),
+            ('PLAYER_RELATES_PLAYER', ally, player, FRIEND),
+        ])
+        t.scripts.append(Script('Test - ally wallet', [],
+                                [('SET_PLAYER_MONEY_TO_COUNTER', ally, 'Ally Wallet')], once=False))
+        t.counters = [(key, key) for key in ('Frame', 'Alive', 'Wallet', 'Ally Wallet')]
+        t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
+                    ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 750)]
+        return t
     t.counters = [(key, key) for key in ('Frame', 'Alive', 'First refund', 'Full refund')]
     for label, op, amount in (('First refund', 3, 1), ('Full refund', 2, 1500)):
         t.scripts.append(Script(f'Test - latch {label}', [('COUNTER', 'Wallet', op, amount)],
@@ -1325,7 +1340,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bt': lambda m: emp_hammer_recycle(m, during_approach=True, inner_latch_radius=100),
                                  'bu': lambda m: emp_hammer_recycle(m, during_approach=True, inner_latch_radius=85),
                                  'bv': concurrent_hammer_recycle,
-                                 'bw': lambda m: concurrent_hammer_recycle(m, second_order_delay=3)},
+                                 'bw': lambda m: concurrent_hammer_recycle(m, second_order_delay=3),
+                                 'bx': lambda m: concurrent_hammer_recycle(m, allied_owner=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
