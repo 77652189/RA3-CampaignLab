@@ -1059,7 +1059,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bi': lambda m: damaged_crane_recycle(m, click=True),
                                  'bj': lambda m: crane_interrupted(m, destroy=True, click=True),
                                  'bk': lambda m: crane_interrupted(m, click=True),
-                                 'bl': lambda m: crane_interrupted(m, new_owner_relation=NEUTRAL, click=True)},
+                                 'bl': lambda m: crane_interrupted(m, new_owner_relation=NEUTRAL, click=True),
+                                 'bm': lambda m: crane_interrupted(m, new_owner_relation=FRIEND, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
