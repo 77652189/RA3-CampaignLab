@@ -556,6 +556,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_new_named_order_recycles_the_empty_ifv_after_cancellation"
+scene = {build = "engine_cranerecycleapoc", check = "au", until = 15.5}
+bench = "E425 CampRecycleApAu_mcp_1201_012617: State / Wallet / Ally Wallet f97–113 1361/750/0, f121–166 1365/750/0, f173–225 1325/1425/0. The ar control stays at 1365/750/0 through f225."
+proves = "The empty IFV survives the second evacuation until the new named entry at f160. It then disappears and its owner receives another 675. The disembarked passenger and module-off control survive. The replay first samples the refund at f196; exact timing and native order dispatch are INFERRED."
+expect = """
+(any(121 <= r['Frame'] < 160 and (r['State'], r['Wallet']) == (1365, 750) for r in rows)
+and all((r['State'], r['Wallet']) == (1365, 750) for r in rows if 121 <= r['Frame'] < 160)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1325, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "an_empty_ifv_reaches_the_plain_move_destination"
 scene = {build = "engine_cranerecycleapoc", check = "as", until = 15.5}
 bench = "E424 CampRecycleApAs_mcp_1201_011621: State / Wallet / Ally Wallet f98–136 1361/750/0, f143–225 1365/750/0."

@@ -196,7 +196,7 @@ def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun')):
 
 
 def evacuate_during_recycling(m, *, reissue=False, empty_press=False, move=False,
-                             loaded_move=False, first_press=True, ifv=False):
+                             loaded_move=False, first_press=True, ifv=False, resume=False):
     """Evacuate after a named entry or plain move, with optional orders after unloading."""
     t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900) if ifv else loaded_transports(m)
     tank = m.role('tank apoc').name
@@ -226,6 +226,10 @@ def evacuate_during_recycling(m, *, reissue=False, empty_press=False, move=False
     state, wallet = (1325, 1425 if ifv else 1313) if reissue and not empty_press else (1361, 750)
     if (move and not empty_press) or (ifv and reissue and empty_press):
         state = 1365
+    if resume:
+        t.scripts.append(Script('Test - recycle after cancellation', [('COUNTER', 'Frame', 2, 160)],
+                                [entry]))
+        state, wallet = 1325, 1425
     if not first_press:
         state = 1565
     t.expect += [('State', 15, '==', state), ('Wallet', 15, '==', wallet)]
@@ -584,6 +588,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'ar': lambda m: evacuate_during_recycling(m, ifv=True, reissue=True, empty_press=True),
               'as': lambda m: evacuate_during_recycling(m, ifv=True, move=True),
               'at': lambda m: evacuate_during_recycling(m, ifv=True, move=True, empty_press=True),
+              'au': lambda m: evacuate_during_recycling(m, ifv=True, reissue=True, empty_press=True, resume=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
