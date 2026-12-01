@@ -228,6 +228,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_hammer_recycles_after_its_own_scripted_emp_clears_without_reissue"
+scene = {build = "engine_cranerecycle", check = "aq", until = 15.5}
+bench = "E457 CampRecycleAq_mcp_1201_053905: Alive / Approach / Wallet f98–129 2/1/750, f135–151 2/5/750, f159–181 2/7/750, f189–225 0/7/1500."
+proves = "Only the control Hammer reaches its approach area and refunds while the test Hammer is under scripted EMP. After the script clears EMP (bit 4), the test Hammer reaches its approach area (bit 2) and refunds 750 with no second order. The internal command state and exact refund frame are INFERRED."
+expect = """
+(any(98 <= r['Frame'] <= 129 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and any(135 <= r['Frame'] <= 151 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)
+and any(159 <= r['Frame'] <= 181 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 7, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 7, 1500))
+"""
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."

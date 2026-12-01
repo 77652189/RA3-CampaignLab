@@ -481,6 +481,24 @@ def damaged_crane_recycle(m):
     return t
 
 
+def emp_hammer_recycle(m):
+    """Release one Hammer from scripted EMP after both receive named recycle orders."""
+    parallel_lanes(m)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    t = check(m)
+    tank = m.role('tank off').name
+    t.scripts.insert(-1, Script('Test - disable Hammer', [('COUNTER', 'Frame', 2, 20)], [
+        ('NAMED_SET_DISABLED', tank, 'EMP', 1),
+    ]))
+    t.scripts.append(Script('Test - release Hammer', [('COUNTER', 'Frame', 2, 135)], [
+        ('NAMED_SET_DISABLED', tank, 'EMP', 0), ('INCREMENT_COUNTER', 4, 'Approach'),
+    ]))
+    t.expect = [('Frame', 0, 'ever==', 225), ('Wallet', 0, 'ever==', 750),
+                ('Alive', 15, '==', 0), ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
+    return t
+
+
 def crane_turns_neutral(m):
     """Withdraw the Crane's friendship once the ordered Apocalypse reaches its approach area."""
     t = check(m, allied=True, one_way=True, apocalypse=True)
@@ -787,7 +805,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                    reissue_at=150),
                                  'an': iron_curtain_recycle,
                                  'ao': lambda m: iron_curtain_recycle(m, protect_crane=True),
-                                 'ap': damaged_crane_recycle},
+                                 'ap': damaged_crane_recycle,
+                                 'aq': emp_hammer_recycle},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
