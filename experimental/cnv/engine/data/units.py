@@ -278,7 +278,7 @@ def table():
 
 
 # ---- combat: health, armour, weapons (sim.py's fight model; docs/engine: none of it settled on the bench yet)
-COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v58.json')    # v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
+COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v59.json')    # v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
                                                                     # (Flags ATTACK_NEEDS_LINE_OF_SIGHT)
 ARMOR = os.path.join(SAGEXML, 'GlobalData', 'Armor.xml')
 ARMOR_DEFAULT = 100.0           # a damage type an armour does not name: taken in full (a guess)
@@ -1314,7 +1314,9 @@ def read_fight(text, armors, template=None, own=None):
                      if 'Conditions=' not in m.group(0)), None)
     arm = re.search(r'<ArmorSet\b[^>]*\bArmor="([^"]+)"', text) or re.search(r'\bArmor="([^"]+)"', text)
     name = arm.group(1) if arm else template and _inherited(template, own, default, None)
-    return dict(hp=number(text, 'MaxHealth'), armor=armors.get(name, {}) if name else {},
+    hp = number(text, 'MaxHealth')      # none of its own: up the chain as the armour (A483: OD_Warehouse01's 3000)
+    return dict(hp=max_health(template, own) if hp is None and template else hp,
+                armor=armors.get(name, {}) if name else {},
                 sets=bool(re.search(r'<WeaponSetUpdate\b', re.sub(r'<!--.*?-->', '', text, flags=re.S))))
 
 
