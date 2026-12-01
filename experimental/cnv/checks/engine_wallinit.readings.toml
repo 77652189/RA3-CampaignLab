@@ -62,6 +62,13 @@ proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, only the secondary wall starts
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 0)] * 3"
 
 [[reading]]
+id = "named_spawn_sets_wall_segment_on_the_retail_soviet_segment"
+scene = {build = "wallinitsov", check = "a", until = 13}
+bench = "E526 CampWallSovA_mcp_1201_151502: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–15.0."
+proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, the retail SovietWallSegmentPiece is alive with WALL_SEGMENT. The spawned SovietWallPiece is alive without the status."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment')) for s in (4, 8, 12)] == [(10, 11)] * 3"
+
+[[reading]]
 id = "one_wall_order_places_one_paid_hub"
 scene = {build = "wallbuildon", check = "a", until = 59, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 45 放置 AlliedWallPiece 在 @650,1500"}
 bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"

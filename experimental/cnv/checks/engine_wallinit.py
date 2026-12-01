@@ -182,6 +182,17 @@ def plug_scene():
     return m
 
 
+def retail_spawn_scene():
+    from maps import festival
+    from parts import Mission
+
+    m = Mission(name='CampWallSov', map=festival, ext=True)
+    for role, template, dy in [('hub', 'SovietWallPiece', -150), ('segment', 'SovietWallSegmentPiece', 150)]:
+        m.put(template, 'west field', 0, dy, role=role, name='Wall ' + role)
+        m.waypoint('spawn ' + role, 'Wall Spawn ' + role, 'west field', 300, dy)
+    return m
+
+
 def plug(m, delete_flanks=False):
     t = Test()
     gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
@@ -213,9 +224,10 @@ def plug(m, delete_flanks=False):
     return t
 
 
-MISSION = {'wallinitplug': plug_scene}
+MISSION = {'wallinitplug': plug_scene, 'wallinitsov': retail_spawn_scene}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
+          'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment'))},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True)},
