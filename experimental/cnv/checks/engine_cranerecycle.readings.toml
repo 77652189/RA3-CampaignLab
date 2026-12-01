@@ -319,6 +319,17 @@ proves = "After the second click the Hammer is recycled and refunds another 750,
 expect = "(rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (0, 23, 1500)"
 
 [[reading]]
+id = "an_active_hammer_recycles_after_a_scripted_stop_on_right_click_approach"
+scene = {build = "engine_cranerecycle", check = "bh", until = 61.47, script = "40.8 回收 Tank off 去 Crane off"}
+bench = "E484 CampRecycleBh_mcp_1201_092822: Alive / Approach / Wallet f160–405 2/1/750, f612–922 0/15/1500. Right-click capture f612."
+proves = "With no EMP, the right-clicked Hammer reaches the outer area and triggers NAMED_STOP (bit 4). It still reaches the inner area (bit 8) and refunds 750. The stop latch records script execution; native acceptance and the exact dispatch frame are unobserved."
+mismatch = "Named-entry replay ends at 2/7/750 after the stop latch, without inner arrival. The live run has no cmd: or goal: records for the Hammer. See work/re/e484_crane_stop_no_emp.md."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 15, 1500))
+"""
+
+[[reading]]
 id = "a_right_clicked_hammer_resumes_recycling_after_emp_on_approach"
 scene = {build = "engine_cranerecycle", check = "ba", until = 68, script = "38 回收 Tank off 去 Crane off"}
 bench = "E478 CampRecycleBa_mcp_1201_083118: Alive / Approach / Wallet f400 2/9/750, f606–820 2/15/750, f827–835 2/31/750, f842 2/63/750, f851–1040 0/63/1500. Box and right-click captures are f400 and f606."
