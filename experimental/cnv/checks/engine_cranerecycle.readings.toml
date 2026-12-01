@@ -1609,6 +1609,17 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_recycle_order_leaves_the_unpacked_soviet_yard_alive"
+scene = {build = "engine_cranerecycleapoc", check = "bf", until = 15.5}
+bench = "E465 CampRecycleApBf_mcp_1201_064553: State / Wallet / Yards f45–67 70/0/1, f76–91 71/0/1, f98–225 61/750/1."
+proves = "After a waypoint unpack creates a Soviet Construction Yard, a named enter order to the friendly Crane leaves the yard alive outside the approach area. The Hammer alone approaches and refunds 750. Exact approach and refund frames and the native rejection stage remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet'], r['Yards']) == (70, 0, 1) for r in rows)
+and all((r['State'], r['Wallet'], r['Yards']) == (61, 750, 1) for r in rows if 120 <= r['Frame'] <= 225)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Yards']) == (225, 61, 750, 1))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
