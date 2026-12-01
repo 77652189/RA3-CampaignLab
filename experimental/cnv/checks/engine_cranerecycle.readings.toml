@@ -101,6 +101,16 @@ and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['
 """
 
 [[reading]]
+id = "a_new_named_order_recycles_a_hammer_after_late_friendship"
+scene = {build = "engine_cranerecycle", check = "ad", until = 15.5}
+bench = "E445 CampRecycleAd_mcp_1201_035842: New Wallet / Alive / Approach / Wallet s9.07–9.53 0/2/31/750, s10.07 0/2/63/750, s10.53–40.33 750/0/63/750. The no-reissue ac control ends 0/2/31/750 (E444)."
+proves = "After the Crane owner grants one-way friendship, a fresh named enter order (bit 32) recycles the same transferred Hammer and pays its new owner 750. The control Hammer still pays the original owner 750. The exact admission and refund frames are INFERRED."
+expect = """
+(any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 2, 31, 750) for r in rows)
+and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (750, 0, 63, 750))
+"""
+
+[[reading]]
 id = "scripted_emp_interrupts_an_approaching_hammers_recycle_order"
 scenes = {held = {build = "engine_cranerecycle", check = "s", until = 15.5}, released = {build = "engine_cranerecycle", check = "t", until = 15.5}}
 bench = "E433 CampRecycleS_mcp_1201_022758: Alive / Approach / Wallet f75 3/7/0, f90 3/15/0, f97–225 2/15/750. CampRecycleT_mcp_1201_023056: f77 3/7/0, f83 3/15/0, f92–129 2/15/750, f136–225 2/31/750."

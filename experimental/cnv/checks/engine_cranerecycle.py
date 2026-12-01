@@ -511,7 +511,7 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
 
 
 def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL,
-                                befriend_after_refusal=False):
+                                befriend_after_refusal=False, reissue=False):
     """Transfer the test Hammer while its named recycle order is active."""
     parallel_lanes(m)
     crane = m.role('crane off')
@@ -545,7 +545,13 @@ def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTR
             ('COUNTER', 'New Wallet', 2, 0),
         ], [('PLAYER_RELATES_PLAYER', player, other, FRIEND), ('INCREMENT_COUNTER', 16, 'Approach')]))
         approach += 16
-    alive, new_wallet = (0, 750) if crane_relation == FRIEND else (2, 0)
+    if reissue:
+        t.scripts.append(Script('Test - reissue after friendship', [
+            ('COUNTER', 'Frame', 3, 150), ('COUNTER', 'Approach', 2, 31),
+            ('NAMED_NOT_DESTROYED', tank), ('COUNTER', 'New Wallet', 2, 0),
+        ], [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane.name), ('INCREMENT_COUNTER', 32, 'Approach')]))
+        approach += 32
+    alive, new_wallet = (0, 750) if crane_relation == FRIEND or reissue else (2, 0)
     t.expect = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach),
                 ('Wallet', 15, '==', 750), ('New Wallet', 15, '==', new_wallet)]
     return t
@@ -680,7 +686,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                             tank_relation=FRIEND),
                                  'ab': lambda m: transfer_approaching_hammer(m, tank_relation=ENEMY),
                                  'ac': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
-                                                                            befriend_after_refusal=True)},
+                                                                            befriend_after_refusal=True),
+                                 'ad': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
+                                                                            befriend_after_refusal=True, reissue=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
