@@ -288,6 +288,18 @@ and (rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (2, 21
 """
 
 [[reading]]
+id = "a_fresh_right_click_recycles_the_hammer_after_crane_emp_clears"
+scene = {build = "engine_cranerecycle", check = "bf", until = 119.33, script = "90.13 回收 Tank off 去 Crane off"}
+bench = "E482 CampRecycleBf_mcp_1201_090802: Alive / Approach / Wallet f98–818 2/5/750, f825–1147 2/21/750, f1352–1790 0/23/1500. The right-click capture is f1352."
+proves = "The test Hammer waits outside the approach area after the Crane's EMP clears at f825. A fresh right-click then sends it into the area and refunds another 750. The replay uses named entry at the click capture time; exact dispatch and refund frames are INFERRED."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 21, 750) for r in rows)
+and all(r['Approach'] & 2 == 0 for r in rows if r['Frame'] < 1352)
+and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 23, 1500))
+"""
+
+[[reading]]
 id = "a_right_clicked_hammer_resumes_recycling_after_emp_on_approach"
 scene = {build = "engine_cranerecycle", check = "ba", until = 68, script = "38 回收 Tank off 去 Crane off"}
 bench = "E478 CampRecycleBa_mcp_1201_083118: Alive / Approach / Wallet f400 2/9/750, f606–820 2/15/750, f827–835 2/31/750, f842 2/63/750, f851–1040 0/63/1500. Box and right-click captures are f400 and f606."
