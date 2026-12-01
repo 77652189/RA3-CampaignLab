@@ -290,7 +290,7 @@ def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_r
     t = tsunami_from_water(m, click=click, crane_relation=crane_relation,
                           tank_relation=tank_relation, vehicle='SovietAntiAirShip', cost=900)
     add_passengers(m, t, 170, 90, sites=('start', 'start'))
-    if crane_relation == NEUTRAL:
+    if crane_relation == NEUTRAL or (click and (crane_relation, tank_relation) == (ENEMY, FRIEND)):
         end, state = (87, 1863) if click else (15, 1861)
         t.expect = [('State', 0, 'ever==', 1870), ('State', end, '==', state),
                     ('Wallet', end, '==', 750), ('Ally Wallet', end, '==', 0)]
@@ -523,4 +523,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'p': lambda m: loaded_bullfrogs_from_water(
                                          m, click=True, crane_relation=NEUTRAL),
                                      'q': lambda m: loaded_bullfrogs_from_water(
-                                         m, click=True, tank_relation=ENEMY)}}
+                                         m, click=True, tank_relation=ENEMY),
+                                     'r': lambda m: loaded_bullfrogs_from_water(
+                                         m, click=True, crane_relation=ENEMY, tank_relation=FRIEND)}}
