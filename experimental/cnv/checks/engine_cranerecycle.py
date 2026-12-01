@@ -297,6 +297,10 @@ def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_r
         return t
     t.expect = [entry for entry in t.expect if entry[0] != 'State']
     t.expect += [('State', 0, 'ever==', state) for state in (1870, 1861)]
+    if click and tank_relation == ENEMY:
+        # Leave the outcome open; the reading records the observed entry and refund.
+        t.expect = [entry for entry in t.expect if entry != ('Wallet', 87, '==', 750)]
+        return t
     t.expect.append(('State', 0, 'ever==', 1527) if click else ('State', 15, '==', 1525))
     return t
 
@@ -517,4 +521,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'o': lambda m: loaded_bullfrogs_from_water(
                                          m, click=True, crane_relation=NEUTRAL, tank_relation=FRIEND),
                                      'p': lambda m: loaded_bullfrogs_from_water(
-                                         m, click=True, crane_relation=NEUTRAL)}}
+                                         m, click=True, crane_relation=NEUTRAL),
+                                     'q': lambda m: loaded_bullfrogs_from_water(
+                                         m, click=True, tank_relation=ENEMY)}}

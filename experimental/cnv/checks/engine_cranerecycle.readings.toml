@@ -678,6 +678,23 @@ and all(r['State'] % 10 in (0, 1, 3) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_wet_start_bullfrog_that_sees_an_enemy_crane"
+scene = {build = "engine_cranerecyclebay", check = "q", until = 90.86, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
+bench = "E404 CampRecycleBayQ_mcp_1130_214419: State / Wallet / Ally Wallet f42–57 1870/0/0, f64–72 1871/0/0, f150–391 1861/750/0, f593 1865/750/0, f722–953 1525/1425/0, f1155–1363 1527/1425/0. Box/click captures f391/593 and f952/1155."
+proves = "The Crane owner sees the Bullfrog owner as Friend, and the Bullfrog owner sees the Crane owner as Enemy. The loaded Bullfrog comes ashore at the intact Crane, returns 675 to its owner, and loses its passenger. The module-off control enters its dry approach area with its passenger alive and enclosed and gives no refund. The replay represents the clicks as recycle and move orders. Native order dispatch is a gap, and exact input, crossing and passenger death frames are INFERRED."
+expect = """
+(any(42 <= r['Frame'] <= 57 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any(57 < r['Frame'] < 150 and (r['State'], r['Wallet']) == (1871, 0) for r in rows)
+and any(150 <= r['Frame'] <= 391 and (r['State'], r['Wallet']) == (1861, 750) for r in rows)
+and any(391 < r['Frame'] < 722 and (r['State'], r['Wallet']) == (1865, 750) for r in rows)
+and any(722 <= r['Frame'] <= 953 for r in rows)
+and all((r['State'], r['Wallet']) == (1525, 1425) for r in rows if 722 <= r['Frame'] <= 953)
+and 1155 <= rows[-1]['Frame'] <= 1363
+and (rows[-1]['State'], rows[-1]['Wallet']) == (1527, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_tsunami_that_starts_in_water"
 scene = {build = "engine_cranerecyclebay", check = "b", until = 93.3, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
 bench = "E384 CampRecycleBayB_mcp_1130_060147: State / Wallet / Ally Wallet f44–59 370/0/0, f161–406 361/750/0, f611 365/750/0, f743–970 325/1500/0, f1175–1400 327/1500/0. Box/click captures f406/611 and f970/1175 show both selected tanks and highlighted Cranes."
