@@ -710,6 +710,21 @@ and all(r['State'] % 10 in (0, 1, 3) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_leaves_a_loaded_wet_start_bullfrog_outside_a_mutually_hostile_crane"
+scene = {build = "engine_cranerecyclebay", check = "s", until = 92.33, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
+bench = "E406 CampRecycleBayS_mcp_1130_222951: State / Wallet / Ally Wallet f44–60 1870/0/0, f67–74 1871/0/0, f144–956 1861/750/0, f1162–1385 1863/750/0. Box and click captures f389/596 and f956/1162. The only ra3ext ua: entry is for the same-owner control at f77."
+proves = "Both owners are Enemy. Only the module-off Bullfrog reaches its dry approach area. Both wet-start Bullfrogs survive with their passengers enclosed, and only the same-owner land control refunds 750. The replay uses a recycle attempt and a move. Native order dispatch is a gap. Exact click and crossing frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any(60 < r['Frame'] < 144 and (r['State'], r['Wallet']) == (1871, 0) for r in rows)
+and any(144 <= r['Frame'] <= 956 for r in rows)
+and all((r['State'], r['Wallet']) == (1861, 750) for r in rows if 144 <= r['Frame'] <= 956)
+and 1162 <= rows[-1]['Frame'] <= 1385
+and all((r['State'], r['Wallet']) == (1863, 750) for r in rows if r['Frame'] >= 1162)
+and all(r['State'] % 10 in (0, 1, 3) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_tsunami_that_starts_in_water"
 scene = {build = "engine_cranerecyclebay", check = "b", until = 93.3, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
 bench = "E384 CampRecycleBayB_mcp_1130_060147: State / Wallet / Ally Wallet f44–59 370/0/0, f161–406 361/750/0, f611 365/750/0, f743–970 325/1500/0, f1175–1400 327/1500/0. Box/click captures f406/611 and f970/1175 show both selected tanks and highlighted Cranes."
