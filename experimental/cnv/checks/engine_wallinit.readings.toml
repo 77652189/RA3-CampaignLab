@@ -55,6 +55,13 @@ proves = "With SecondaryObjectStatus=NO_ATTACK on both wall modules, only the wa
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 0)] * 3"
 
 [[reading]]
+id = "script_created_secondary_wall_uses_the_custom_status"
+scene = {build = "wallinitalt", check = "b", until = 13}
+bench = "E525 CampWallAltB_mcp_1201_150835: spawned hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.93."
+proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, only the secondary wall starts with NO_ATTACK. None of the walls contribute to the player-wide WALL_SEGMENT count."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 0)] * 3"
+
+[[reading]]
 id = "one_wall_order_places_one_paid_hub"
 scene = {build = "wallbuildon", check = "a", until = 59, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 45 放置 AlliedWallPiece 在 @650,1500"}
 bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"

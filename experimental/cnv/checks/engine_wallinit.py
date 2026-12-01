@@ -28,7 +28,7 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
             Script('Test - segment ' + role, [('UNIT_HAS_OBJECT_STATUS', name, status(secondary_status))],
                    [('INCREMENT_COUNTER', 1, counter)], once=False)]
     t.expect = [(role, 2, '==', 11 if role == 'segment' else 10) for role in roles]
-    if not spawn:
+    if not spawn or secondary_status != 'WALL_SEGMENT':
         counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
         t.expect.append(('WallStatus', 2, '==', int(secondary_status == 'WALL_SEGMENT')))
     t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=len(t.counters)))]
@@ -216,7 +216,8 @@ def plug(m, delete_flanks=False):
 MISSION = {'wallinitplug': plug_scene}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
-          'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK')},
+          'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
+                          'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True)},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
