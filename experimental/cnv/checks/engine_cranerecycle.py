@@ -457,7 +457,7 @@ def crane_turns_neutral(m):
     return t
 
 
-def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False):
+def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, reissue_at=None):
     """Delete, transfer or EMP-disable the destination after its Hammer approaches."""
     parallel_lanes(m)
     role = m.role('crane off')
@@ -494,6 +494,12 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False):
     alive, refund = (0, 1500) if new_owner_relation == FRIEND else (2, 750)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
                 ('Approach', 15, '==', 31 if release else 15), ('Wallet', 15, '==', refund)]
+    if reissue_at is not None:
+        t.scripts.append(Script('Test - reissue after EMP', [('COUNTER', 'Frame', 2, reissue_at)], [
+            ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, role.name), ('INCREMENT_COUNTER', 32, 'Approach'),
+        ]))
+        t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
+                    ('Approach', 15, '==', 63), ('Wallet', 15, '==', 1500)]
     return t
 
 
@@ -615,7 +621,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'q': lambda m: crane_interrupted(m, new_owner_relation=NEUTRAL),
                                  'r': lambda m: crane_interrupted(m, new_owner_relation=FRIEND),
                                  's': lambda m: crane_interrupted(m, emp=True),
-                                 't': lambda m: crane_interrupted(m, emp=True, release=True)},
+                                 't': lambda m: crane_interrupted(m, emp=True, release=True),
+                                 'u': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=150)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

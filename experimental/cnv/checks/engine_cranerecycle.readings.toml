@@ -77,6 +77,16 @@ and all((run[-1]['Frame'], run[-1]['Alive'], run[-1]['Approach'], run[-1]['Walle
 """
 
 [[reading]]
+id = "a_new_named_order_recycles_a_hammer_after_scripted_emp_clears"
+scene = {build = "engine_cranerecycle", check = "u", until = 15.5}
+bench = "E434 CampRecycleU_mcp_1201_023821: Alive / Approach / Wallet f98–128 2/15/750, f137–143 2/31/750, f152 2/63/750, f159–225 0/63/1500. The no-reissue t control ends 2/31/750 (E433)."
+proves = "After scripted EMP clears at f135, a new named enter order at f150 recycles the surviving Hammer and pays its owner another 750. Approach bit 32 records the script issuing the order. The exact refund frame is INFERRED: the replay pays at f151, while the bench still shows 750 at f152."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (2, 31, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 63, 1500))
+"""
+
+[[reading]]
 id = "a_player_move_redirects_a_hammer_before_crane_recycling"
 scene = {build = "engine_cranerecycle", check = "m", until = 15.5, script = "4.8 回收 Tank off 去 Crane off; 7.1 走 Tank off 去 Crane retreat"}
 bench = "E352 CampRecycleM_mcp_1129_063157: Alive / Approach / Wallet f40–65 3/0/0, f80–89 3/1/0, f94 2/1/750, f99–150 2/3/750, f157–362 2/7/750. Selection, Crane click, and ground click captured at f65/f80/f114; the f99 sample triggered the ground click."
