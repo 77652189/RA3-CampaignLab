@@ -530,6 +530,27 @@ and any(r['Frame'] == 158 and (r['Alive'], r['Approach'], r['Wallet']) == (0, 31
 """
 
 [[reading]]
+id = "a_hammer_already_in_the_inner_area_refunds_after_its_emp_clears"
+scene = {build = "engine_cranerecycle", check = "bs", until = 15.5}
+bench = "E496 CampRecycleBs_mcp_1201_110122: Alive / Approach / Wallet f60 3/3/0, f67 2/3/750, f135 and f151 2/7/750, f159–225 0/7/1500. CampRecycleBs_mcp_1201_110451: the HUD latches the first and second refunds at f62 and f152."
+proves = "Both Hammers start 85 units from their Cranes and are already in the 100-unit script areas before the named orders at f45. The second Hammer receives scripted EMP at f20, stays alive until EMP clears at f135, and recycles without another order. Each refund is 750, and the two latch frames are 90 frames apart, the same as the two script milestones. The areas do not capture the subsequent path or the Crane's native entry range."
+expect = """
+(any(r['Frame'] < 45 and (r['Approach'], r['First refund'], r['Second refund']) == (3, 0, 0) for r in rows)
+and any(r['Frame'] < 135 and r['Approach'] == 3 and r['First refund'] > 45 for r in rows)
+and any(r['Approach'] == 7 and r['First refund'] > 45 and r['Second refund'] == 0 for r in rows)
+and rows[-1]['Approach'] == 7 and rows[-1]['Second refund'] > 135
+and rows[-1]['Second refund'] - rows[-1]['First refund'] == 90)
+"""
+
+[[reading]]
+id = "both_close_start_hammer_refunds_latch_on_the_exact_bench_frames"
+scene = {build = "engine_cranerecycle", check = "bs", until = 15.5}
+bench = "E496 CampRecycleBs_mcp_1201_110451: first refund f62, second refund f152."
+proves = "The HUD latches the script frame when each cumulative wallet value is first read."
+mismatch = "Replay latches at f63 and f153. Both delays are one frame longer; the native movement and refund stages are unobserved. See work/re/handoff-e-archive.md, E496."
+expect = "(rows[-1]['First refund'], rows[-1]['Second refund']) == (62, 152)"
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."
