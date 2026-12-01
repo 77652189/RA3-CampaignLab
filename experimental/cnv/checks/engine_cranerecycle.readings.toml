@@ -1620,6 +1620,26 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Yards']
 """
 
 [[reading]]
+id = "a_waypoint_unpack_interrupts_a_soviet_mcv_approaching_a_crane"
+scene = {build = "engine_cranerecycleapoc", check = "bg", until = 15.5}
+bench = "E466 CampRecycleApBg_mcp_1201_065227: State / Wallet / Yards f45–61 70/0/0, f68 170/0/0, f76 171/0/0, f83–91 171/0/1, f98–225 161/750/1."
+proves = "The test MCV leaves spawn toward the friendly Crane. In a separate area before Crane approach, with no refund yet, the script issues unpack at the spawn waypoint and latches +100. A yard appears without the test MCV entering Crane approach. Only the Hammer refunds 750; the module-off MCV survives. Exact movement and command dispatch remain gaps."
+expect = """
+(any((r['State'], r['Wallet'], r['Yards']) == (70, 0, 0) for r in rows)
+and any((r['State'], r['Wallet'], r['Yards']) == (170, 0, 0) for r in rows)
+and any((r['State'], r['Wallet'], r['Yards']) == (171, 0, 1) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Yards']) == (225, 161, 750, 1))
+"""
+
+[[reading]]
+id = "the_en_route_soviet_mcv_has_not_yet_unpacked_at_frame_76"
+scene = {build = "engine_cranerecycleapoc", check = "bg", until = 15.5}
+bench = "E466 CampRecycleApBg_mcp_1201_065227: State / Wallet / Yards f76 171/0/0, f83 171/0/1."
+proves = "At f76 the unpack action has fired, the Hammer has reached its approach area, and the yard count is still zero."
+mismatch = "Replay already has a yard at f76 (171/0/1) and latches the action by f61, while the bench still reads 70/0/0 at f61. Exact dispatch and transformation frames are not observable. See work/re/handoff-e-archive.md, E466."
+expect = "any(r['Frame'] == 76 and (r['State'], r['Wallet'], r['Yards']) == (171, 0, 0) for r in rows)"
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

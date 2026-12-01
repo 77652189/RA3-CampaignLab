@@ -263,27 +263,38 @@ def click_mcv(m, vehicle):
     return matched_vehicles(m, vehicle, 5000, click=True)
 
 
-def unpacked_soviet_mcv(m):
-    """Send a deployed MCV and a mobile Hammer to their respective Cranes."""
+def unpacked_soviet_mcv(m, *, en_route=False):
+    """Unpack before a recycle order, or issue unpack after the MCV starts moving."""
     m.ext = True
     t = matched_vehicles(m, 'SovietMCV', None)
     m.spawns.add('SovietConstructionYard')
     tank = m.find(m.role('tank apoc').name)
     t.waypoints['MCV deployment'] = (tank.x, tank.y)
     has_yard = ('PLAYER_HAS_OBJECT_COMPARISON', m.player('p1'), 3, 1, 'SovietConstructionYard')
+    unpack_when = [('COUNTER', 'Frame', 2, 10)]
+    unpack = [('NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', tank.name,
+               'Command_UnPackSovietMCV', 'MCV deployment')]
+    if en_route:
+        # The MCV starts 200 away. This area lies between spawn and the 145 approach square.
+        area = 'MCV before Crane approach'
+        x, y = m.point('apoc')
+        t.areas[area] = square(x, y + 170, 20)
+        unpack_when = [('NAMED_INSIDE_AREA', tank.name, area), ('COUNTER', 'Wallet', 2, 0)]
+        unpack.append(('INCREMENT_COUNTER', 100, 'Approach'))
     t.scripts.extend([
-        Script('Test - unpack MCV', [('COUNTER', 'Frame', 2, 10)],
-               [('NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', tank.name,
-                 'Command_UnPackSovietMCV', 'MCV deployment')]),
+        Script('Test - unpack MCV', unpack_when, unpack),
         Script('Test - read unpacked yard', [], [('SET_COUNTER', 'Yards', 0)], once=False),
         Script('Test - yard exists', [has_yard], [('SET_COUNTER', 'Yards', 1)], once=False),
     ])
-    entry = next(script for script in t.scripts if script.name == 'Test - enter')
-    yard_order = entry.do.pop()
-    t.scripts.append(Script('Test - enter with deployed yard',
-                            [('COUNTER', 'Frame', 2, 75), has_yard], [yard_order]))
     t.counters[-1] = ('Yards', 'Yards')
     t.expect[-1] = ('Yards', 15, '==', 1)
+    if en_route:
+        t.expect[1] = ('State', 15, '==', 161)
+    else:
+        entry = next(script for script in t.scripts if script.name == 'Test - enter')
+        yard_order = entry.do.pop()
+        t.scripts.append(Script('Test - enter with deployed yard',
+                                [('COUNTER', 'Frame', 2, 75), has_yard], [yard_order]))
     t.bench[0][1]['until'] = 'c1>=225'
     return t
 
@@ -918,6 +929,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bd': lambda m: click_mcv(m, 'AlliedMCV'),
               'be': lambda m: click_mcv(m, 'SovietMCV'),
               'bf': unpacked_soviet_mcv,
+               'bg': lambda m: unpacked_soviet_mcv(m, en_route=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
