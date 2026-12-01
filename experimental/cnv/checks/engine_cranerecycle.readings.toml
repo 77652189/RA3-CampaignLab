@@ -78,13 +78,14 @@ and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['
 
 [[reading]]
 id = "a_hammer_transferred_to_a_neutral_player_reaches_the_crane_without_a_refund"
-scene = {build = "engine_cranerecycle", check = "z", until = 15.5}
-bench = "E441 CampRecycleZ_mcp_1201_033036: New Wallet / Alive / Approach / Wallet s2.93–4.47 0/3/0/0, s4.87–5.47 0/3/7/0, s5.93 0/3/15/0, s6.47–40.33 0/2/15/750."
-proves = "The test Hammer changes owner during approach (bit 4) and enters the inner area under its neutral new owner (bit 8). It survives and the control alone refunds 750. Exact movement and refund frames are INFERRED."
+scenes = {neutral = {build = "engine_cranerecycle", check = "z", until = 15.5}, reverse_friend = {build = "engine_cranerecycle", check = "aa", until = 15.5}}
+bench = "E441 CampRecycleZ_mcp_1201_033036: New Wallet / Alive / Approach / Wallet s2.93–4.47 0/3/0/0, s4.87–5.47 0/3/7/0, s5.93 0/3/15/0, s6.47–40.33 0/2/15/750. E442 CampRecycleAa_mcp_1201_033740: s3.0–4.53 0/3/0/0, s5.07 0/3/7/0, s5.53–6.07 0/3/15/0, s6.53–40.4 0/2/15/750."
+proves = "The test Hammer changes owner during approach (bit 4) and enters the inner area under its new owner (bit 8). The Crane owner regards the new owner as neutral in both runs, while the reverse relation is neutral in z and friendly in aa. In both runs the test Hammer survives and only the control refunds 750. Exact movement and refund frames are INFERRED."
 expect = """
-(any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 7, 0) for r in rows)
-and any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 15, 0) for r in rows)
-and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 2, 15, 750))
+(all(any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 7, 0) for r in run)
+     and any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 15, 0) for r in run)
+     and (run[-1]['New Wallet'], run[-1]['Alive'], run[-1]['Approach'], run[-1]['Wallet']) == (0, 2, 15, 750)
+     for run in (neutral, reverse_friend)))
 """
 
 [[reading]]

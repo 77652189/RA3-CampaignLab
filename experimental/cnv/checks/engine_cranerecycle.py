@@ -510,7 +510,7 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
     return t
 
 
-def transfer_approaching_hammer(m, *, crane_relation=FRIEND):
+def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Transfer the test Hammer while its named recycle order is active."""
     parallel_lanes(m)
     crane = m.role('crane off')
@@ -523,7 +523,7 @@ def transfer_approaching_hammer(m, *, crane_relation=FRIEND):
     t.scripts[0].do.extend([
         ('PLAYER_SET_MONEY', other, 0),
         ('PLAYER_RELATES_PLAYER', player, other, crane_relation),
-        ('PLAYER_RELATES_PLAYER', other, player, NEUTRAL),
+        ('PLAYER_RELATES_PLAYER', other, player, tank_relation),
     ])
     t.areas['Destination inner area'] = square(*m.point('off'), 100)
     t.scripts.extend([
@@ -665,7 +665,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'w': lambda m: crane_interrupted(m, stop=True),
                                  'x': lambda m: crane_interrupted(m, destroy=True),
                                  'y': transfer_approaching_hammer,
-                                 'z': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL)},
+                                 'z': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL),
+                                 'aa': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
+                                                                            tank_relation=FRIEND)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
