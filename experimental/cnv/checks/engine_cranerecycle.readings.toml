@@ -240,6 +240,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_crane_finishes_recycling_after_power_is_cut_on_approach"
+scene = {build = "engine_cranerecycle", check = "at", until = 15.5}
+bench = "E472 CampRecycleAt_mcp_1201_074035: Alive / Approach / Wallet f97–127 2/5/750, f135–157 2/21/750, f166–181 2/31/750, f188–225 0/31/1500."
+proves = "The second Hammer receives a named order while its owner has power (bit 16). Its arrival in the approach area (bit 2) triggers deletion of the sole power plant while the Hammer is alive. The script observes low power (bit 8) with the Hammer still alive and only the first refund paid. The second Hammer then disappears and adds 750 without a new order. Exact approach and refund frames remain INFERRED."
+expect = """
+(any(97 <= r['Frame'] <= 127 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)
+and any(135 <= r['Frame'] <= 157 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 21, 750) for r in rows)
+and any(166 <= r['Frame'] <= 181 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 31, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 31, 1500))
+"""
+
+[[reading]]
 id = "a_hammer_recycles_after_its_own_scripted_emp_clears_without_reissue"
 scene = {build = "engine_cranerecycle", check = "aq", until = 15.5}
 bench = "E457 CampRecycleAq_mcp_1201_053905: Alive / Approach / Wallet f98–129 2/1/750, f135–151 2/5/750, f159–181 2/7/750, f189–225 0/7/1500."

@@ -546,24 +546,38 @@ def damaged_crane_recycle(m):
     return t
 
 
-def low_power_recycle(m):
-    """Issue identical named orders before and after cutting the player's only supply."""
+def low_power_recycle(m, *, during_approach=False):
+    """Cut the only power supply before the second order or during its approach."""
     parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
     m.put('SovietPowerPlant', 'power 1', name='Crane supply')
     t = check(m)
     player = m.player('p1')
-    powered, unpowered = t.scripts.pop().do
+    first_order, late_order = t.scripts.pop().do
+    t.scripts.append(Script('Test - powered order',
+        [('COUNTER', 'Frame', 2, 45), ('PLAYER_HAS_POWER', player)],
+        [first_order, ('INCREMENT_COUNTER', 4, 'Approach')]))
+    cut = [('COUNTER', 'Frame', 2, 110)]
+    second_order = [('COUNTER', 'Frame', 2, 135)]
+    low_power = [('PLAYER_HAS_NO_POWER', player)]
+    observe = [('INCREMENT_COUNTER', 8, 'Approach')]
+    if during_approach:
+        tank = m.role('tank off').name
+        t.scripts.append(Script('Test - second powered order', second_order + [('PLAYER_HAS_POWER', player)],
+                                [late_order, ('INCREMENT_COUNTER', 16, 'Approach')]))
+        # Bits 1 and 2 are arrivals, 4 and 16 are powered orders, 8 observes low power.
+        cut = [('COUNTER', 'Approach', 2, 23), ('NAMED_NOT_DESTROYED', tank)]
+        low_power = cut + low_power
+    else:
+        low_power = second_order + low_power
+        observe.insert(0, late_order)
     t.scripts.extend([
-        Script('Test - powered order', [('COUNTER', 'Frame', 2, 45), ('PLAYER_HAS_POWER', player)],
-               [powered, ('INCREMENT_COUNTER', 4, 'Approach')]),
-        Script('Test - cut power', [('COUNTER', 'Frame', 2, 110)], [('NAMED_DELETE', 'Crane supply')]),
-        Script('Test - low-power order', [('COUNTER', 'Frame', 2, 135), ('PLAYER_HAS_NO_POWER', player)],
-               [unpowered, ('INCREMENT_COUNTER', 8, 'Approach')]),
+        Script('Test - cut power', cut, [('NAMED_DELETE', 'Crane supply')]),
+        Script('Test - observe low power', low_power, observe),
     ])
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
-                ('Approach', 15, '==', 15), ('Wallet', 15, '==', 1500)]
+                ('Approach', 15, '==', 31 if during_approach else 15), ('Wallet', 15, '==', 1500)]
     return t
 
 
@@ -907,7 +921,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ap': damaged_crane_recycle,
                                  'aq': emp_hammer_recycle,
                                  'ar': lambda m: emp_hammer_recycle(m, during_approach=True),
-                                 'as': low_power_recycle},
+                                 'as': low_power_recycle,
+                                 'at': lambda m: low_power_recycle(m, during_approach=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
