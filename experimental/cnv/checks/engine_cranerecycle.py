@@ -305,8 +305,9 @@ def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_r
     return t
 
 
-def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False, tank_relation=FRIEND):
-    """Send both loaded wet-start Bullfrogs to the same friendly Crane."""
+def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False,
+                                 crane_relation=FRIEND, tank_relation=FRIEND, single=False):
+    """Use one Crane as the shared destination in a two-Bullfrog scene."""
     target = m.role('crane apoc').name
     x, y = m.point('apoc')
     second = m.find(m.role('tank off').name)
@@ -315,7 +316,7 @@ def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False, tank_re
     else:
         # Give the second hull a longer approach to resolve both wallet increments.
         second.x, second.y = x - 580, y + 130
-    t = loaded_bullfrogs_from_water(m, tank_relation=tank_relation)
+    t = loaded_bullfrogs_from_water(m, crane_relation=crane_relation, tank_relation=tank_relation)
     entry = next(script for script in t.scripts if script.name == 'Test - enter')
     t.areas['Crane approach off'] = t.areas['Crane approach apoc']
     if click:
@@ -323,11 +324,16 @@ def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False, tank_re
         t.scripts[1].when = [('COUNTER', 'Frame', 0, 2400)]
         # Both starts fit in this view; the single-lane view clips the second hull.
         box = dict(x0=240, y0=90, x1=1020, y1=665, world=False)
+        if single:
+            box = dict(x0=365, y0=130, x1=445, y1=225, world=False)
         click_lanes(m, t, x - 200, y - 300, ('apoc',), box=box)
         t.bench[0][1]['seconds'] = 7
         t.bench[-1][1]['every'] = .25
         t.expect = [('State', 0, 'ever==', 1861), ('State', 0, 'ever==', 307),
                     ('Wallet', 0, 'ever==', 2100), ('Ally Wallet', 0, '==', 0)]
+        if crane_relation == ENEMY:
+            t.expect = [('State', 0, 'ever==', 1861), ('State', 0, 'ever==', 1865 if single else 1867),
+                        ('Wallet', 22, '==', 750), ('Ally Wallet', 22, '==', 0)]
         return t
     entry.do = [(action, unit, target if unit == second.name else crane)
                 for action, unit, crane in entry.do]
@@ -567,4 +573,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'w': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True),
                                       'x': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True, click=True),
                                       'y': lambda m: loaded_bullfrogs_share_crane(
-                                          m, close_arrival=True, click=True, tank_relation=ENEMY)}}
+                                          m, close_arrival=True, click=True, tank_relation=ENEMY),
+                                      'z': lambda m: loaded_bullfrogs_share_crane(
+                                          m, close_arrival=True, click=True, crane_relation=ENEMY),
+                                      '1': lambda m: loaded_bullfrogs_share_crane(
+                                          m, close_arrival=True, click=True, crane_relation=ENEMY, single=True)}}

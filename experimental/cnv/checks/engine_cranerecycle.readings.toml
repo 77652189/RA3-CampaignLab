@@ -685,6 +685,41 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "both_loaded_bullfrogs_approach_the_hostile_crane_after_one_right_click"
+scene = {build = "engine_cranerecyclebay", check = "z", until = 60.4, script = "42 回收 Tank apoc 去 Crane apoc; 42 回收 Tank off 去 Crane apoc"}
+bench = "E413 CampRecycleBayZ_mcp_1130_233406: both hulls selected at f475; right-click capture at f684. State / Wallet / Ally Wallet f84–475 1861/750/0, f685–906 1867/750/0."
+proves = "Both loaded Bullfrogs reach the hostile Crane's approach area after one right-click and remain alive with their passengers enclosed. Only the Hammer control refunds 750. The native order dispatched to each hull and the exact crossing frames remain gaps."
+mismatch = "Two named recycle attempts leave both hulls outside the approach area in replay (1861/750/0 versus 1867/750/0). See work/re/handoff-e-archive.md, E413."
+expect = """
+(any((r['State'], r['Wallet']) == (1861, 750) for r in rows if 84 <= r['Frame'] <= 475)
+and rows[-1]['Frame'] >= 900
+and all((r['State'], r['Wallet'], r['Ally Wallet']) == (1867, 750, 0) for r in rows if r['Frame'] >= 685))
+"""
+
+[[reading]]
+id = "move_orders_reproduce_the_approach_and_wallet_at_the_hostile_crane"
+scenes = {pair = {build = "engine_cranerecyclebay", check = "z", until = 60.4, script = "42 走 Tank apoc 去 Crane apoc; 42 走 Tank off 去 Crane apoc"}, single = {build = "engine_cranerecyclebay", check = "1", until = 58.53, script = "40 走 Tank apoc 去 Crane apoc"}}
+bench = "E413 CampRecycleBayZ_mcp_1130_233406 f685–906 1867/750/0; CampRecycleBay1_mcp_1130_233730 f654–878 1865/750/0 (State / Wallet / Ally Wallet)."
+proves = "Ordinary move orders reproduce the sampled approach, passenger and wallet states in both selection cases. Native right-click dispatch remains a gap; the replay order times are INFERRED."
+expect = """
+(pair[-1]['Frame'] >= 900 and single[-1]['Frame'] >= 870
+and all((r['State'], r['Wallet'], r['Ally Wallet']) == (1867, 750, 0) for r in pair if r['Frame'] >= 685)
+and all((r['State'], r['Wallet'], r['Ally Wallet']) == (1865, 750, 0) for r in single if r['Frame'] >= 654))
+"""
+
+[[reading]]
+id = "only_the_selected_loaded_bullfrog_approaches_the_hostile_crane_after_one_right_click"
+scene = {build = "engine_cranerecyclebay", check = "1", until = 58.53, script = "40 回收 Tank apoc 去 Crane apoc"}
+bench = "E413 CampRecycleBay1_mcp_1130_233730: only Tank apoc selected at f448; right-click capture at f654. State / Wallet / Ally Wallet f82–448 1861/750/0, f654–878 1865/750/0."
+proves = "With the group scene's layout and camera, only the selected hull reaches the hostile Crane's approach area. Both hulls survive with their passengers enclosed and the wallets stay at 750/0. The native order and exact crossing frame remain gaps."
+mismatch = "The named recycle attempt leaves the selected hull outside the approach area in replay (1861/750/0 versus 1865/750/0). See work/re/handoff-e-archive.md, E413."
+expect = """
+(any((r['State'], r['Wallet']) == (1861, 750) for r in rows if 82 <= r['Frame'] <= 448)
+and rows[-1]['Frame'] >= 870
+and all((r['State'], r['Wallet'], r['Ally Wallet']) == (1865, 750, 0) for r in rows if r['Frame'] >= 654))
+"""
+
+[[reading]]
 id = "named_entry_leaves_a_loaded_wet_start_bullfrog_at_a_neutral_crane"
 scene = {build = "engine_cranerecyclebay", check = "m", until = 15.5}
 bench = "E400 CampRecycleBayM_mcp_1130_180406: State / Wallet / Ally Wallet f44–59 1870/0/0, f67–74 1871/0/0, f83–225 1861/750/0."
