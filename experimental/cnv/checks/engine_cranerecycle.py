@@ -208,8 +208,12 @@ def evacuate_during_recycling(m, *, reissue=False, empty_press=False, move=False
                                 [evacuate]))
     if move or loaded_move:
         x, y = m.point('apoc')
-        t.waypoints['Riptide approach'] = (x + 110, y)
-        approach = ('MOVE_NAMED_UNIT_TO', tank, 'Riptide approach')
+        destination = (x + 110, y)
+        t.waypoints['Transport destination'] = destination
+        approach = ('MOVE_NAMED_UNIT_TO', tank, 'Transport destination')
+        if move and ifv:
+            # For the empty IFV, bit 4 measures arrival at the move destination.
+            t.areas['Crane approach apoc'] = square(*destination, 25)
     if loaded_move:
         orders = next(script.do for script in t.scripts if entry in script.do)
         orders[orders.index(entry)] = approach
@@ -578,6 +582,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'ap': lambda m: evacuate_during_recycling(m, ifv=True),
               'aq': lambda m: evacuate_during_recycling(m, ifv=True, reissue=True),
               'ar': lambda m: evacuate_during_recycling(m, ifv=True, reissue=True, empty_press=True),
+              'as': lambda m: evacuate_during_recycling(m, ifv=True, move=True),
+              'at': lambda m: evacuate_during_recycling(m, ifv=True, move=True, empty_press=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

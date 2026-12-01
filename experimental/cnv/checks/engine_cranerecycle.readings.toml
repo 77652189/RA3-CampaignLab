@@ -500,7 +500,7 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 id = "evacuation_unloads_a_moving_ifv_before_the_crane_approach"
 scene = {build = "engine_cranerecycleapoc", check = "an", until = 15.5}
 bench = "E421 CampRecycleApAn_mcp_1201_005135: State / Wallet / Ally Wallet f43 1570/0/0, f51–65 1370/0/0, f73–89 1371/0/0, f96–225 1361/750/0."
-proves = "After evacuation the passenger is alive and outside the IFV. The IFV stays outside the approach area until the end of the check. Only the Hammer refunds 750. The exact stop frame and order dispatch are INFERRED; the empty IFV remains a gap."
+proves = "After evacuation the passenger is alive and outside the IFV. The IFV stays outside the approach area until the end of the check. Only the Hammer refunds 750. The exact stop frame and order dispatch are INFERRED."
 expect = """
 (any(43 <= r['Frame'] < 50 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
 and any(51 <= r['Frame'] <= 65 and (r['State'], r['Wallet']) == (1370, 0) for r in rows)
@@ -551,6 +551,29 @@ proves = "The empty IFV reaches the Crane approach area but survives when evacua
 expect = """
 (any(98 <= r['Frame'] <= 113 and (r['State'], r['Wallet']) == (1361, 750) for r in rows)
 and all((r['State'], r['Wallet']) == (1365, 750) for r in rows if r['Frame'] >= 122)
+and rows[-1]['Frame'] == 225
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "an_empty_ifv_reaches_the_plain_move_destination"
+scene = {build = "engine_cranerecycleapoc", check = "as", until = 15.5}
+bench = "E424 CampRecycleApAs_mcp_1201_011621: State / Wallet / Ally Wallet f98–136 1361/750/0, f143–225 1365/750/0."
+proves = "After unloading, the IFV receives a plain move at f110 and reaches its destination square. Both IFVs and their passengers survive. Only the Hammer refunds 750. State bit 4 records the destination square here. The exact arrival frame is INFERRED."
+expect = """
+(any(100 <= r['Frame'] < 110 and (r['State'], r['Wallet']) == (1361, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1365, 750)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "an_empty_ifv_evacuate_interrupts_a_plain_move"
+scene = {build = "engine_cranerecycleapoc", check = "at", until = 15.5}
+bench = "E424 CampRecycleApAt_mcp_1201_011852: State / Wallet / Ally Wallet f97–225 all 1361/750/0."
+proves = "The empty IFV receives the same plain move at f110 and a second evacuation press at f120. It stays outside the destination square until the end of the check. Both IFVs and their passengers survive. Only the Hammer refunds 750. The exact stop frame and native order dispatch are INFERRED."
+expect = """
+(any(100 <= r['Frame'] < 110 and (r['State'], r['Wallet']) == (1361, 750) for r in rows)
+and all((r['State'], r['Wallet']) == (1361, 750) for r in rows if r['Frame'] >= 120)
 and rows[-1]['Frame'] == 225
 and all(r['Ally Wallet'] == 0 for r in rows))
 """

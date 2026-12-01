@@ -502,8 +502,8 @@ class Garrisons:
     def evacuate(self, g):
         """An EVACUATE button (LogicCommand Type EVACUATE: the Twinblade's): every passenger out where g is, together,
         EVACUATE_DELAY after the press (engine_acts_btn EV: all three in a second after the press, all out the next;
-        INFERRED: the landing's time, 1-2 s, taken as 1.5). A Riptide can cancel entry or a plain move;
-        an IFV can cancel a named recycling order, or a plain move while loaded."""
+        INFERRED: the landing's time, 1-2 s, taken as 1.5). A Riptide or IFV can cancel a named recycling
+        order or a plain move, whether loaded or empty."""
         world = self.world
         if g is None or not g.alive:
             return False
@@ -511,10 +511,10 @@ class Garrisons:
         entry = self.going.get(g.serial, ())
         riptide = g.template == 'AlliedAntiInfantryVehicle'
         ifv = g.template == 'AlliedAntiAirVehicleTech1'
-        # ag/ap/ar cover recycling; aj/ak, al/am and an/ao cover movement.
+        # ag/ap/ar cover recycling; aj/ak, al/am, an/ao and as/at cover movement.
         # The immediate stop and active route tests are INFERRED.
         cancels_entry = (riptide or ifv) and len(entry) == 3 and g.path is entry[2]
-        cancels_move = (riptide or (ifv and loaded)) and g.mode == 'move' and bool(g.path)
+        cancels_move = (riptide or ifv) and g.mode == 'move' and bool(g.path)
         if cancels_entry:
             del self.going[g.serial]
         if cancels_entry or cancels_move:
