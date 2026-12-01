@@ -2215,6 +2215,25 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_landed_striker_vx_is_already_inside_the_cranes_inner_square_at_retry"
+scene = {build = "engine_cranerecycleapoc", check = "bz", until = 15.5}
+bench = "E516 CampRecycleApBz_mcp_1201_135413: State / Wallet / Ally Wallet f144–174 747/1650/0, f181–682 31547/1650/0 (true frames after the HUD cap of 225 come from index.json)."
+proves = "The test VX survives landing before the script reissues named entry. It is inside the 85-half-side square centered on the Crane immediately before and after the script issues the order (State +10000 and +20000). State +800 records the scripted issue; acceptance remains a gap."
+expect = """
+(any((r['State'], r['Wallet']) == (747, 1650) for r in rows)
+and rows[-1]['State'] // 100 == 315
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "a_landed_striker_vx_survives_a_new_named_order_after_takeoff_interrupts_recycling"
+scene = {build = "engine_cranerecycleapoc", check = "bz", until = 15.5}
+bench = "E516 CampRecycleApBz_mcp_1201_135031: f181–225 1547/1650/0 without the inner-square counters. With those counters CampRecycleApBz_mcp_1201_135413 stays at 31547/1650/0 through f682."
+proves = "The vehicle stays present after the fresh named order. Only the control VX and Hammer contribute to the 1650 total."
+mismatch = "Replay is already at 31507/2550/0 at f181. Neither game log contains the test vehicle's native command, goal or target selection. Entry task state and eligibility at the dock remain unobserved. See work/re/handoff-e-archive.md, E516."
+expect = "(rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (31547, 1650, 0)"
+
+[[reading]]
 id = "a_wet_start_stingray_reaches_a_friendly_crane_and_refunds_its_owner"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: State / Wallet / Ally Wallet f44–60 370/0/0, f67–74 371/0/0, f82–89 361/750/0, f97–111 365/750/0, f120–225 325/1500/0."

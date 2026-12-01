@@ -471,8 +471,8 @@ def airborne_striker_vx(m, *, click=False, land=False):
     return t
 
 
-def striker_vx_takes_off_during_recycling(m):
-    """Test whether the original named order survives takeoff and landing."""
+def striker_vx_takes_off_during_recycling(m, *, reissue=False):
+    """Compare landing after an interrupted named order with and without a fresh order."""
     m.ext = True
     t = matched_vehicles(m, 'JapanAntiAirVehicleTech1', 1200)
     crane = m.role('crane off')
@@ -495,6 +495,27 @@ def striker_vx_takes_off_during_recycling(m):
     t.expect = [('State', 0, 'ever==', 347), ('State', 15, '==', 747),
                 ('Wallet', 15, '==', 1650), ('Ally Wallet', 15, '==', 0)]
     t.bench[0][1].update(seconds=32, until='c1>=225')
+    if reissue:
+        inner = 'VX retry inner square'
+        t.areas[inner] = square(x, y, 85)
+        on_ground = [airborne + ('NOT',), ('NAMED_NOT_DESTROYED', tank)]
+        retry_ready = [('COUNTER', 'Frame', 3, 180), ('COUNTER', 'Approach', 3, 700), *on_ground]
+        retry_ordered = 'VX retry ordered'
+        # Keep the four HUD counters. The high digits of State latch the inner-square observations.
+        t.scripts.extend([
+            Script('Test - sample inner square before retry', [
+                *retry_ready, ('FLAG', retry_ordered, 0), ('NAMED_INSIDE_AREA', tank, inner),
+            ], [('INCREMENT_COUNTER', 10000, 'Approach')]),
+            Script('Test - reissue after landing', retry_ready,
+                   [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane apoc').name),
+                    ('SET_FLAG', retry_ordered, 1), ('INCREMENT_COUNTER', 800, 'Approach')]),
+            Script('Test - sample inner square after retry', [
+                ('FLAG', retry_ordered, 1), ('NAMED_INSIDE_AREA', tank, inner), *on_ground,
+            ], [('INCREMENT_COUNTER', 20000, 'Approach')]),
+        ])
+        t.expect[1:3] = [('State', 0, 'ever==', 747), ('State', 15, '==', 31547),
+                         ('Wallet', 15, '==', 1650)]
+        t.bench[0][1].update(seconds=42, until='')
     return t
 
 
@@ -1353,6 +1374,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bw': lambda m: airborne_striker_vx(m, click=True),
               'bx': lambda m: airborne_striker_vx(m, click=True, land=True),
               'by': striker_vx_takes_off_during_recycling,
+              'bz': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
