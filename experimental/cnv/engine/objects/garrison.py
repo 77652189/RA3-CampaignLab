@@ -250,7 +250,7 @@ class Garrisons:
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
                                'SovietMiner', 'AlliedMiner', 'JapanMiner', 'AlliedAntiVehicleVehicleTech3',
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
-                               'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle')
+                               'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle')
                 or g.template != 'SovietCrane'
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
             return None
