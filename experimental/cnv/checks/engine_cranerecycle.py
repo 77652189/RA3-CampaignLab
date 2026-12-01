@@ -525,12 +525,12 @@ def iron_curtain_recycle(m, *, protect_crane=False):
     return t
 
 
-def damaged_crane_recycle(m):
-    """Compare named entry at intact and heavily damaged same-owner Cranes."""
-    parallel_lanes(m)
+def damaged_crane_recycle(m, *, click=False):
+    """Compare an intact Crane with a damaged Crane entered by script or right-click."""
+    x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
-    t = check(m)
+    t = check(m, click=click, scripted_lane='on')
     order = t.scripts[-1]
     t.scripts.insert(-1, Script('Test - damage Crane', [('COUNTER', 'Frame', 2, 20)], [
         ('NAMED_DAMAGE', crane.name, 1350),
@@ -543,6 +543,12 @@ def damaged_crane_recycle(m):
         [('INCREMENT_COUNTER', 4, 'Approach')]))
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
                 ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
+    if click:
+        m.ext = True
+        click_lanes(m, t, x, y, ('off',))
+        t.bench[0][1].update(seconds=12, until='c4==750')
+        t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 7),
+                    ('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)]
     return t
 
 
@@ -1047,7 +1053,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'be': lambda m: click_emp_hammer(m, disable_crane=True),
                                  'bf': lambda m: click_emp_hammer(m, disable_crane=True, click_after_clear=True),
                                  'bg': lambda m: click_emp_hammer(m, disable_crane=True, click_again=True),
-                                 'bh': lambda m: crane_interrupted(m, stop=True, click=True)},
+                                 'bh': lambda m: crane_interrupted(m, stop=True, click=True),
+                                 'bi': lambda m: damaged_crane_recycle(m, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
