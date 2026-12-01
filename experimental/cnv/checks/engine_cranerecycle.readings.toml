@@ -264,6 +264,18 @@ and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 15, 150
 """
 
 [[reading]]
+id = "a_hammer_recycles_after_emp_clears_without_another_right_click"
+scene = {build = "engine_cranerecycle", check = "az", until = 68, script = "40 回收 Tank off 去 Crane off"}
+bench = "E477 CampRecycleAz_mcp_1201_082031: Alive / Approach / Wallet f154 2/5/750, f398–820 2/13/750, f827–842 2/29/750, f850–865 2/31/750, f872–1039 0/31/1500. The box and right-click captures are f398 and f604."
+proves = "EMP is set on the test Hammer at f20 and cleared at f825. NAMED_SELECTED latches bit 8 before the clear. A single right-click on its own Crane while EMP is set leads to entry and a 750 refund after clear. The replay supplies the right-click as one recycle command and masks bit 8, a live UI observation. Exact native dispatch, approach and refund frames are INFERRED."
+expect = """
+(all((r['Approach'] & 2) == 0 and r['Wallet'] <= 750 for r in rows if r['Frame'] < 825)
+and all(any((r['Alive'], r['Approach'] & ~8, r['Wallet']) == state for r in rows)
+        for state in ((2, 5, 750), (2, 21, 750), (2, 23, 750)))
+and (rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (0, 23, 1500))
+"""
+
+[[reading]]
 id = "right_clicking_a_low_power_allied_crane_credits_the_hammer_owner"
 scenes = {powered = {build = "engine_cranerecycle", check = "av", until = 65, script = "40 回收 Tank off 去 Crane off"}, ally_low = {build = "engine_cranerecycle", check = "aw", until = 65, script = "40 回收 Tank off 去 Crane off"}, hammer_low = {build = "engine_cranerecycle", check = "ax", until = 65, script = "40 回收 Tank off 去 Crane off"}, both_low = {build = "engine_cranerecycle", check = "ay", until = 65, script = "40 回收 Tank off 去 Crane off"}}
 bench = "State / Wallet / Ally Wallet. E474: CampRecycleAv_mcp_1201_075722 f143–469 42/0/0, f674–988 22/750/0; CampRecycleAw_mcp_1201_075949 f144–465 42/0/0, f671–987 22/750/0. E475: CampRecycleAx_mcp_1201_080712 f144–471 42/0/0, f677–989 22/750/0. E476: CampRecycleAy_mcp_1201_081351 f144–470 42/0/0, f676–990 22/750/0. Box selection captures are at f469, f465, f471, and f470."
