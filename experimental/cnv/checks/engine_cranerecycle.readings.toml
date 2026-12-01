@@ -67,13 +67,14 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 
 [[reading]]
 id = "a_hammer_transferred_during_crane_approach_refunds_its_new_owner"
-scene = {build = "engine_cranerecycle", check = "y", until = 15.5}
-bench = "E440 CampRecycleY_mcp_1201_032319: New Wallet / Alive / Approach / Wallet s2.73–4.27 0/3/0/0, s4.73–5.2 0/3/7/0, s5.6 0/3/15/0, s6.2–40.0 750/0/15/750."
-proves = "Once both Hammers approach, the test Hammer changes owner (bit 4) and reaches the inner area under its new owner (bit 8). Its Crane sees that owner as friendly. Both Hammers are recycled without reissuing the order and each player's wallet gains 750. Exact movement and refund frames are INFERRED."
+scenes = {reverse_neutral = {build = "engine_cranerecycle", check = "y", until = 15.5}, reverse_hostile = {build = "engine_cranerecycle", check = "ab", until = 15.5}}
+bench = "New Wallet / Alive / Approach / Wallet: E440 CampRecycleY_mcp_1201_032319 s2.73–4.27 0/3/0/0, s4.73–5.2 0/3/7/0, s5.6 0/3/15/0, s6.2–40.0 750/0/15/750. E443 CampRecycleAb_mcp_1201_034443 s3.0–4.47 0/3/0/0, s5.07 0/3/7/0, s5.53–6.0 0/3/15/0, s6.53–40.33 750/0/15/750."
+proves = "Once both Hammers approach, the test Hammer changes owner (bit 4) and reaches the inner area under its new owner (bit 8). The Crane owner regards the new owner as friendly in both runs; the reverse relation is neutral in y and hostile in ab. Both Hammers are recycled without reissuing the order and each player's wallet gains 750. Exact movement and refund frames are INFERRED."
 expect = """
-(any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 7, 0) for r in rows)
-and any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 15, 0) for r in rows)
-and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (750, 0, 15, 750))
+(all(any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 7, 0) for r in run)
+     and any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 15, 0) for r in run)
+     and (run[-1]['New Wallet'], run[-1]['Alive'], run[-1]['Approach'], run[-1]['Wallet']) == (750, 0, 15, 750)
+     for run in (reverse_neutral, reverse_hostile)))
 """
 
 [[reading]]

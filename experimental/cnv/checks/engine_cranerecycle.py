@@ -667,7 +667,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'y': transfer_approaching_hammer,
                                  'z': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL),
                                  'aa': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
-                                                                            tank_relation=FRIEND)},
+                                                                            tank_relation=FRIEND),
+                                 'ab': lambda m: transfer_approaching_hammer(m, tank_relation=ENEMY)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
