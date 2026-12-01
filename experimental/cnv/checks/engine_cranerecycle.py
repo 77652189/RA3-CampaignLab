@@ -426,21 +426,34 @@ def airborne_tengu(m, *, click=False):
     return t
 
 
-def airborne_striker_vx(m):
-    """Repeat the grounded VX check with the tested VX airborne at dispatch."""
+def airborne_striker_vx(m, *, click=False):
+    """Compare named entry of a flying VX with clicks for flying and grounded VXs."""
     m.ext = True
-    t = matched_vehicles(m, 'JapanAntiAirVehicleTech1', None)
+    t = matched_vehicles(m, 'JapanAntiAirVehicleTech1', 1200 if click else None,
+                         click=click, scripted_lane='on' if click else None, airborne_tag='apoc')
     tank = m.role('tank apoc').name
     entry = next(script for script in t.scripts if script.name == 'Test - enter')
-    order = entry.do.pop()
+    actions = [('INCREMENT_COUNTER', 100, 'Approach')]
+    if click:
+        crane = m.role('crane off')
+        crane.template = m.find(crane.name).template = 'SovietCrane'
+    else:
+        actions.append(entry.do.pop())
     t.scripts.extend([
         Script('Test - take off', [('COUNTER', 'Frame', 2, 10)],
                [('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_JAAVT1_Transform')]),
-        Script('Test - order airborne VX', entry.when + [
+        Script('Test - sample airborne VX', entry.when + [
             ('UNIT_HAS_OBJECT_STATUS', tank, status('AIRBORNE_TARGET')),
-        ], [('INCREMENT_COUNTER', 100, 'Approach'), order]),
+        ], actions),
     ])
-    t.expect[1] = ('State', 15, '==', 161)
+    if click:
+        # The transformed VX sits lower on screen than the airborne Tengu calibration.
+        selection = next(args for action, args in t.bench if action == 'bench_box')
+        selection.update(x0=595, y0=80, x1=680, y1=155, world=False, air=False)
+        t.expect = [('State', 0, 'ever==', 161), ('Wallet', 0, 'ever==', 750),
+                    ('Wallet', 85, '==', 1650), ('Ally Wallet', 0, '==', 0)]
+    else:
+        t.expect[1] = ('State', 15, '==', 161)
     return t
 
 
@@ -1296,6 +1309,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bt': lambda m: click_matched_vehicles(m, 'SovietAntiNavyShipTech1', 1000),
               'bu': lambda m: matched_vehicles(m, 'JapanAntiAirVehicleTech1', 1200),
               'bv': airborne_striker_vx,
+              'bw': lambda m: airborne_striker_vx(m, click=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

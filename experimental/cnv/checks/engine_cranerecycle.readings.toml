@@ -2169,6 +2169,26 @@ and all(not (r['State'] % 10 & 4) and r['Wallet'] <= 750 and r['Ally Wallet'] ==
 """
 
 [[reading]]
+id = "right_click_recycles_only_the_grounded_striker_vx"
+scene = {build = "engine_cranerecycleapoc", check = "bw", until = 92.13, script = "33.2 回收 Tank apoc 去 Crane apoc; 70.5 回收 Tank off 去 Crane off"}
+bench = "E513 CampRecycleApBw_mcp_1201_132948: State / Wallet / Ally Wallet f152–396 161/750/0, f601–955 165/750/0, f1160–1382 147/1650/0. Selection/click captures f396/601 and f955/1160."
+proves = "The flying Striker-VX is selected in helicopter form and stays alive without a refund after its click. The grounded VX reaches its friendly Crane and disappears, adding 900 to the vehicle owner's wallet after the Hammer's 750. The Crane owner's wallet stays at zero. Named replay orders approximate the clicks; the exact input, entry and credit frames are INFERRED."
+expect = """
+(any(152 <= r['Frame'] <= 396 and (r['State'], r['Wallet']) == (161, 750) for r in rows)
+and any(601 <= r['Frame'] <= 955 and (r['State'] // 10, r['Wallet']) == (16, 750) for r in rows)
+and (rows[-1]['State'] // 10, rows[-1]['State'] % 10 & 3, rows[-1]['Wallet']) == (14, 3, 1650)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "the_flying_striker_vx_approaches_after_right_clicking_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "bw", until = 92.13, script = "33.2 回收 Tank apoc 去 Crane apoc; 70.5 回收 Tank off 去 Crane off"}
+bench = "E513 CampRecycleApBw_mcp_1201_132948: State f396 161, f601 165, f1382 147."
+proves = "While the grounded VX is still untouched, the flying VX enters the existing approach square (bit 4) after its right-click."
+mismatch = "The replay's explicit recycle order leaves bit 4 clear. The original click's command, destination and acceptance are gaps; see work/re/handoff-e-archive.md, E513."
+expect = "any(601 <= r['Frame'] <= 955 and r['State'] == 165 for r in rows) and rows[-1]['State'] == 147"
+
+[[reading]]
 id = "a_wet_start_stingray_reaches_a_friendly_crane_and_refunds_its_owner"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: State / Wallet / Ally Wallet f44–60 370/0/0, f67–74 371/0/0, f82–89 361/750/0, f97–111 365/750/0, f120–225 325/1500/0."
