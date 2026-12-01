@@ -138,6 +138,16 @@ and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['
 """
 
 [[reading]]
+id = "a_right_clicked_hammer_survives_transfer_to_a_neutral_owner"
+scene = {build = "engine_cranerecycle", check = "bp", until = 61.33, script = "40.47 回收 Tank off 去 Crane off"}
+bench = "E492 CampRecycleBp_mcp_1201_102849: New Wallet / Alive / Approach / Wallet s3.0–4.47 0/3/0/0, s5.07 0/3/1/0, s10.6–26.87 0/2/1/750, s40.47–61.33 0/2/15/750. Box and post-click captures at s26.87 and s40.47."
+proves = "With mutual neutrality after transfer, the right-clicked Hammer reaches the inner area and survives. Only the control Hammer refunds 750. Native order dispatch and exact approach frames are INFERRED."
+expect = """
+(any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 2, 1, 750) for r in rows)
+and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 2, 15, 750))
+"""
+
+[[reading]]
 id = "a_hammer_transferred_to_a_neutral_player_reaches_the_crane_without_a_refund"
 scenes = {neutral = {build = "engine_cranerecycle", check = "z", until = 15.5}, reverse_friend = {build = "engine_cranerecycle", check = "aa", until = 15.5}}
 bench = "E441 CampRecycleZ_mcp_1201_033036: New Wallet / Alive / Approach / Wallet s2.93–4.47 0/3/0/0, s4.87–5.47 0/3/7/0, s5.93 0/3/15/0, s6.47–40.33 0/2/15/750. E442 CampRecycleAa_mcp_1201_033740: s3.0–4.53 0/3/0/0, s5.07 0/3/7/0, s5.53–6.07 0/3/15/0, s6.53–40.4 0/2/15/750."
