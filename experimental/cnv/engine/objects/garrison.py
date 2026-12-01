@@ -282,12 +282,19 @@ class Garrisons:
         if rate not in ('0%', '75%'):
             return None
         if g.template != 'SovietCrane':
-            # E527/E528: stock Crane rules, with an optional rate change or explicit exclusion.
+            # E527–E529: stock Crane rules, with changes to the rate or explicit template lists.
             stock = read(simunits.retail_xml('SovietCrane'))
+            if stock is None:
+                return None
             _, filter_body = next(simunits._blocks(entry, 'CanAlwaysEnterObjectFilter'), ('', ''))
             exclude = r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>'
             base_entry = entry.replace(filter_body, re.sub(exclude, '', filter_body), 1)
-            if stock is None or base_entry.split() != stock[1].split():
+            scout = 'SovietScoutVehicle'
+            inclusion = f'<IncludeThing>{scout}</IncludeThing>'
+            if base_entry.split() not in (stock[1].split(), stock[1].replace(inclusion, '', 1).split()):
+                return None
+            # E529 named entry: the Terror Drone needs its explicit inclusion. Right-click is INFERRED.
+            if u.template == scout and inclusion not in filter_body:
                 return None
             # E528 named entry: Hammer excluded, Sickle accepted. Other combinations are INFERRED.
             if u.template.lower() in {name.lower() for name in re.findall(exclude, filter_body)}:

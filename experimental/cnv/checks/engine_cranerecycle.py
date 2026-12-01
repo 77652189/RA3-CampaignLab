@@ -742,6 +742,22 @@ def excluded_hammer(m, *, sickles=False):
     return t
 
 
+def scout_inclusion(m, *, hammers=False):
+    """Remove only the stock Crane's explicit Terror Drone inclusion."""
+    scout = 'SovietScoutVehicle'
+    edit_crane_control(m, 'CNVCraneNoScout', f'<IncludeThing>{scout}</IncludeThing>', '')
+    if not hammers:
+        for tag in ('on', 'off'):
+            tank = m.role(f'tank {tag}')
+            tank.template = m.find(tank.name).template = scout
+    m.ext = True
+    t = check(m)
+    alive, approach, wallet = (0, 3, 1500) if hammers else (2, 1, 450)
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
+                ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
+    return t
+
+
 def iron_curtain_recycle(m, *, protect_crane=False):
     """Compare identical named recycle orders with the status on one Hammer or Crane."""
     parallel_lanes(m)
@@ -1393,7 +1409,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                            foreign_relation=NEUTRAL),
                                  'cc': zero_refund,
                                  'cd': excluded_hammer,
-                                 'ce': lambda m: excluded_hammer(m, sickles=True)},
+                                 'ce': lambda m: excluded_hammer(m, sickles=True),
+                                 'cf': scout_inclusion,
+                                 'cg': lambda m: scout_inclusion(m, hammers=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

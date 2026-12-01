@@ -27,6 +27,16 @@ and (sickles[-1]['Frame'], sickles[-1]['Alive'], sickles[-1]['Approach'], sickle
 """
 
 [[reading]]
+id = "crane_explicit_inclusion_is_required_for_the_terror_drone"
+scenes = {scouts = {build = "engine_cranerecycle", check = "cf", until = 15.5}, hammers = {build = "engine_cranerecycle", check = "cg", until = 15.5}}
+bench = "E529 CampRecycleCf_mcp_1201_153903: Alive / Approach / Wallet f59 3/1/0, f66–225 2/1/450. CampRecycleCg_mcp_1201_154139: f75–90 3/3/0, f97–225 0/3/1500."
+proves = "With named entry, only the stock Crane takes its Terror Drone and refunds 450. Removing only the explicit Terror Drone inclusion leaves both Cranes able to take their Hammers and refund 750 each. Exact dispatch, entry and refund frames remain INFERRED."
+expect = """
+((scouts[-1]['Frame'], scouts[-1]['Alive'], scouts[-1]['Approach'], scouts[-1]['Wallet']) == (225, 2, 1, 450)
+and (hammers[-1]['Frame'], hammers[-1]['Alive'], hammers[-1]['Approach'], hammers[-1]['Wallet']) == (225, 0, 3, 1500))
+"""
+
+[[reading]]
 id = "a_named_move_redirects_a_hammer_before_crane_recycling"
 scene = {build = "engine_cranerecycle", check = "l", until = 15.5}
 bench = "E351 CampRecycleL_mcp_1129_045935: Alive / Approach / Wallet f44–67 3/0/0, f74–90 3/3/0, f97–105 2/3/750, f112 onward 2/7/750 (Frame counter caps at 225)."
