@@ -1481,7 +1481,7 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 id = "a_named_enter_order_recycles_a_soviet_mcv_at_a_friendly_crane"
 scene = {build = "engine_cranerecycleapoc", check = "az", until = 15.5}
 bench = "E459 CampRecycleApAz_mcp_1201_055527: State / Wallet / Ally Wallet f45–67 70/0/0, f75 71/0/0, f82–91 75/0/0, f98–104 65/750/0, f113–225 25/4500/0."
-proves = "The mobile Soviet MCV enters the friendly Crane's approach area and is recycled for 3750 to its owner. The module-off control MCV stays alive outside the approach area. The same-owner Hammer refunds 750 and the Crane owner's wallet remains empty. Exact approach and refund frames are INFERRED. MCV right-click, unpacking and other factions' MCVs remain gaps."
+proves = "The mobile Soviet MCV enters the friendly Crane's approach area and is recycled for 3750 to its owner. The module-off control MCV stays alive outside the approach area. The same-owner Hammer refunds 750 and the Crane owner's wallet remains empty. Exact approach and refund frames are INFERRED. Unpacking remains a gap."
 expect = """
 (any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
 and any((r['State'], r['Wallet']) == (75, 0) for r in rows)
@@ -1564,6 +1564,20 @@ and any(603 <= r['Frame'] <= 968 and (r['State'], r['Wallet']) == (61, 750) for 
 and any(968 < r['Frame'] <= 1174 and (r['State'], r['Wallet']) == (25, 4500) for r in rows)
 and 1739 <= rows[-1]['Frame'] <= 1963
 and all((r['State'], r['Wallet']) == (25, 4500) for r in rows if r['Frame'] >= 1739)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "right_click_recycles_a_soviet_mcv_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "be", until = 130.2, script = "39 回收 Tank on 去 Crane on; 73 回收 Tank apoc 去 Crane apoc; 115 回收 Tank off 去 Crane off"}
+bench = "E464 CampRecycleApBe_mcp_1201_063618: State / Wallet / Ally Wallet f45–401 70/0/0, f606–966 61/750/0, f1172–1953 25/4500/0. Box/click captures f401/606, f966/1171 and f1522/1727."
+proves = "After the right-click on the friendly Crane, the Soviet MCV is recycled on land and its owner receives 3750, after the same-owner Hammer's 750 refund. The module-off MCV survives outside the approach area. Named inputs approximate the click timing for the replay. Exact click, approach and refund frames and the native command kind remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 401 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any(606 <= r['Frame'] <= 966 and (r['State'], r['Wallet']) == (61, 750) for r in rows)
+and any(966 < r['Frame'] <= 1172 and (r['State'], r['Wallet']) == (25, 4500) for r in rows)
+and 1727 <= rows[-1]['Frame'] <= 1953
+and all((r['State'], r['Wallet']) == (25, 4500) for r in rows if r['Frame'] >= 1727)
 and all(r['Ally Wallet'] == 0 for r in rows))
 """
 

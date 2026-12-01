@@ -891,6 +891,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bb': lambda m: matched_vehicles(m, 'JapanMCV', 5000),
               'bc': lambda m: click_mcv(m, 'JapanMCV'),
               'bd': lambda m: click_mcv(m, 'AlliedMCV'),
+              'be': lambda m: click_mcv(m, 'SovietMCV'),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
