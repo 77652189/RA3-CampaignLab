@@ -433,21 +433,30 @@ def crane_turns_neutral(m):
     return t
 
 
-def crane_removed(m):
-    """Delete the destination Crane after its Hammer starts approaching."""
+def crane_interrupted(m, *, transfer=False):
+    """Remove or transfer the destination Crane after its Hammer starts approaching."""
     parallel_lanes(m)
     role = m.role('crane off')
     role.template = m.find(role.name).template = 'SovietCrane'
     t = check(m)
     tank = m.role('tank off').name
-    t.areas['Removed Crane inner area'] = square(*m.point('off'), 100)
+    t.areas['Destination inner area'] = square(*m.point('off'), 100)
+    approaching = [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)]
+    change = ('NAMED_DELETE', role.name)
+    changed = ('NAMED_DESTROYED', role.name)
+    if transfer:
+        player, other = m.player('p1'), m.player('s2')
+        t.scripts[0].do.extend([
+            ('PLAYER_RELATES_PLAYER', player, other, NEUTRAL),
+            ('PLAYER_RELATES_PLAYER', other, player, NEUTRAL),
+        ])
+        change = ('NAMED_TRANSFER_OWNERSHIP_PLAYER', role.name, other)
+        changed = ('NAMED_OWNED_BY_PLAYER', other, role.name)
     t.scripts.extend([
-        Script('Test - remove destination', [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
-               [('NAMED_DELETE', role.name)]),
-        Script('Test - destination gone', [('NAMED_DESTROYED', role.name)],
-               [('INCREMENT_COUNTER', 4, 'Approach')]),
-        Script('Test - tank advances after removal',
-               [('NAMED_DESTROYED', role.name), ('NAMED_INSIDE_AREA', tank, 'Removed Crane inner area')],
+        Script('Test - change destination', approaching, [change]),
+        Script('Test - destination changed', [changed], [('INCREMENT_COUNTER', 4, 'Approach')]),
+        Script('Test - tank advances after change',
+               [changed, ('NAMED_INSIDE_AREA', tank, 'Destination inner area')],
                [('INCREMENT_COUNTER', 8, 'Approach')]),
     ])
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 2),
@@ -569,7 +578,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'l': redirected, 'm': lambda m: redirected(m, click=True),
                                  'n': lambda m: clicked(m, allied=True, one_way=True,
                                                         cross_vehicle='AlliedAntiInfantryVehicle', cross_cost=750),
-                                 'o': lambda m: redirected(m, recycle=True), 'p': crane_removed},
+                                 'o': lambda m: redirected(m, recycle=True), 'p': crane_interrupted,
+                                 'q': lambda m: crane_interrupted(m, transfer=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
