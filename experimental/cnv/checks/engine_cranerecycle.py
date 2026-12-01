@@ -782,9 +782,10 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
         m.ext = True
         click_lanes(m, t, x, y, ('off',))
         t.bench[-1][1].update(seconds=12)
-        t.expect = [('Approach', 0, 'ever==', 15),
-                    ('Alive', 0, 'ever==', 2 if destroy else 0),
-                    ('Wallet', 0, 'ever==', 750 if destroy else 1500)]
+        if stop:
+            alive, approach, refund = 0, 15, 1500
+        t.expect = [('Approach', 0, 'ever==', approach),
+                    ('Alive', 0, 'ever==', alive), ('Wallet', 0, 'ever==', refund)]
     return t
 
 
@@ -1056,7 +1057,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bg': lambda m: click_emp_hammer(m, disable_crane=True, click_again=True),
                                  'bh': lambda m: crane_interrupted(m, stop=True, click=True),
                                  'bi': lambda m: damaged_crane_recycle(m, click=True),
-                                 'bj': lambda m: crane_interrupted(m, destroy=True, click=True)},
+                                 'bj': lambda m: crane_interrupted(m, destroy=True, click=True),
+                                 'bk': lambda m: crane_interrupted(m, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
