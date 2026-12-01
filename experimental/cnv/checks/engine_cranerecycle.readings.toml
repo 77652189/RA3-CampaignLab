@@ -206,6 +206,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_crane_with_iron_curtain_at_order_time_recycles_its_own_hammer"
+scene = {build = "engine_cranerecycle", check = "ao", until = 15.5}
+bench = "E455 CampRecycleAo_mcp_1201_052036: Alive / Approach / Wallet f44 3/0/0, f52–67 3/4/0, f75–90 3/7/0, f97–225 0/7/1500."
+proves = "The script observes UNDER_IRON_CURTAIN on the test Crane before the named orders (bit 4). Both Hammers reach their own Cranes' approach areas (bits 1 and 2), disappear, and return a combined 1500 to their owner. Exact recycling frames are INFERRED."
+expect = """
+(any(52 <= r['Frame'] <= 67 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)
+and any(75 <= r['Frame'] <= 90 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 7, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 7, 1500))
+"""
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."
