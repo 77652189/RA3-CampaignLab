@@ -792,7 +792,7 @@ def low_power_recycle(m, *, during_approach=False, click=False):
     return t
 
 
-def concurrent_hammer_recycle(m):
+def concurrent_hammer_recycle(m, *, second_order_delay=0):
     """Send two Hammers from symmetric starts to the same retail Crane."""
     m.ext = True
     parallel_lanes(m)
@@ -803,6 +803,10 @@ def concurrent_hammer_recycle(m):
     t = check(m)
     entry = t.scripts[-1]
     entry.do[1] = ('NAMED_GARRISON_SPECIFIC_BUILDING', m.role('tank off').name, m.role('crane on').name)
+    if second_order_delay:
+        t.scripts.append(Script('Test - enter second Hammer',
+                                [('COUNTER', 'Frame', 2, 45 + second_order_delay)],
+                                [entry.do.pop(1)]))
     t.counters = [(key, key) for key in ('Frame', 'Alive', 'First refund', 'Full refund')]
     for label, op, amount in (('First refund', 3, 1), ('Full refund', 2, 1500)):
         t.scripts.append(Script(f'Test - latch {label}', [('COUNTER', 'Wallet', op, amount)],
@@ -1320,7 +1324,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bs': lambda m: emp_hammer_recycle(m, start_inside=True),
                                  'bt': lambda m: emp_hammer_recycle(m, during_approach=True, inner_latch_radius=100),
                                  'bu': lambda m: emp_hammer_recycle(m, during_approach=True, inner_latch_radius=85),
-                                 'bv': concurrent_hammer_recycle},
+                                 'bv': concurrent_hammer_recycle,
+                                 'bw': lambda m: concurrent_hammer_recycle(m, second_order_delay=3)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
