@@ -195,20 +195,28 @@ def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun')):
         ])
 
 
-def evacuate_during_recycling(m, *, reissue=False, empty_press=False):
-    """Evacuate on the way to the Crane, optionally pressing again after reissuing entry."""
+def evacuate_during_recycling(m, *, reissue=False, empty_press=False, move=False):
+    """Evacuate on the way to the Crane, then optionally order entry or a move beside it."""
     t = loaded_transports(m)
     tank = m.role('tank apoc').name
     evacuate = ('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_AlliedAntiInfantryVehicleEvacuate')
     t.scripts.append(Script('Test - evacuate approaching Riptide', [('COUNTER', 'Frame', 2, 50)],
                             [evacuate]))
-    if reissue:
+    if move:
+        x, y = m.point('apoc')
+        t.waypoints['Riptide approach'] = (x + 110, y)
+        order = ('MOVE_NAMED_UNIT_TO', tank, 'Riptide approach')
+    elif reissue:
+        order = ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane apoc').name)
+    if move or reissue:
         t.scripts.append(Script('Test - retry empty Riptide', [('COUNTER', 'Frame', 2, 110)],
-                                [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane apoc').name)]))
+                                [order]))
     if empty_press:
         t.scripts.append(Script('Test - evacuate empty Riptide', [('COUNTER', 'Frame', 2, 120)],
                                 [evacuate]))
     state, wallet = (1325, 1313) if reissue and not empty_press else (1361, 750)
+    if move and not empty_press:
+        state = 1365
     t.expect += [('State', 15, '==', state), ('Wallet', 15, '==', wallet)]
     return t
 
@@ -554,6 +562,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'ag': evacuate_during_recycling,
               'ah': lambda m: evacuate_during_recycling(m, reissue=True),
               'ai': lambda m: evacuate_during_recycling(m, reissue=True, empty_press=True),
+              'aj': lambda m: evacuate_during_recycling(m, move=True, empty_press=True),
+              'ak': lambda m: evacuate_during_recycling(m, move=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

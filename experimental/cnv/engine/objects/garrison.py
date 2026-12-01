@@ -502,19 +502,23 @@ class Garrisons:
     def evacuate(self, g):
         """An EVACUATE button (LogicCommand Type EVACUATE: the Twinblade's): every passenger out where g is, together,
         EVACUATE_DELAY after the press (engine_acts_btn EV: all three in a second after the press, all out the next;
-        INFERRED: the landing's time, 1-2 s, taken as 1.5). An empty Riptide can cancel entry."""
+        INFERRED: the landing's time, 1-2 s, taken as 1.5). An empty Riptide can cancel entry or a plain move."""
         world = self.world
         if g is None or not g.alive:
             return False
+        loaded = any(u.alive for u in self.held(g))
         entry = self.going.get(g.serial, ())
-        cancels_entry = g.template == 'AlliedAntiInfantryVehicle' and len(entry) == 3 and g.path is entry[2]
+        riptide = g.template == 'AlliedAntiInfantryVehicle'
+        cancels_entry = riptide and len(entry) == 3 and g.path is entry[2]
+        # E419 aj/ak: an empty Riptide also stays outside after a plain move order.
+        # The immediate stop and the active plain-move test are INFERRED.
+        cancels_move = riptide and not loaded and g.mode == 'move' and bool(g.path)
         if cancels_entry:
-            # E417/E418: the Riptide stays outside the Crane after pressing evacuate, even when empty.
-            # The immediate stop and its dispatch are INFERRED; other carriers are untested.
             del self.going[g.serial]
+        if cancels_entry or cancels_move:
             self.stand(g)
-        if not any(u.alive for u in self.held(g)):
-            return cancels_entry
+        if not loaded:
+            return cancels_entry or cancels_move
         # only an aircraft lands first: the Sudden transport's DisguisedEvacuate and a civilian building's evacuate
         # had all out within a second of the press (engine_acts_tgl DE / CV, round 223)
         delay = EVACUATE_DELAY if 'AIRCRAFT' in g.kinds else 0.0
