@@ -349,6 +349,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_an_athena_cannon_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "av", until = 15.5}
+bench = "E430 CampRecycleApAv_mcp_1201_020325: State / Wallet / Ally Wallet f46–67 70/0/0, f76–91 75/0/0, f98–225 25/1800/0."
+proves = "The Athena Cannon enters the friendly Crane's approach area and is recycled. Its owner receives 1050 in addition to the same-owner Hammer's 750. The Athena at the module-off Crane survives outside its approach area, and the Crane owner's wallet stays empty. Exact approach and refund frames are INFERRED."
+expect = """
+(any(46 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any(76 <= r['Frame'] <= 91 and (r['State'], r['Wallet']) == (75, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1800)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_empty_allied_ifv_at_a_friendly_crane"
 scene = {build = "engine_cranerecycleapoc", check = "v", until = 15.5}
 bench = "E371 CampRecycleApV_mcp_1129_202543: State / Wallet / Ally Wallet f45–52 70/0/0, f61–68 74/0/0, f76–90 35/675/0, f98–225 25/1425/0."
