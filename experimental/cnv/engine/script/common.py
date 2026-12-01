@@ -15,6 +15,7 @@ SHOWN = {'SHOW_MILITARY_CAPTION': '通报', 'CAMPAIGN_CREATE_AUTO_SAVE': '存档
          'PLAY_SOUND_EFFECT': '配音', 'MOVIE_PLAY_RADAR': '头像'}
 IGNORED = {'DISPLAY_COUNTER', 'HIDE_COUNTER',
            'CAMERA_LETTERBOX_BEGIN', 'CAMERA_LETTERBOX_END',
+           'PITCH_CAMERA', 'ZOOM_CAMERA',      # a scene's tilt and zoom (plan 过场 俯仰 / 缩放): the picture only
            'SET_COOP_AI_COMMAND_UI_ENABLED',
            'PLAYER_DISABLE_FACTORIES',         # disables nothing on the bench (engine_baseban c, d, f)
            # flags the power's own modules on the player's objects of the listed types (work/re a328): a protocol's sit

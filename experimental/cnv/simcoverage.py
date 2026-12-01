@@ -683,9 +683,8 @@ KNOWN = {
     ('升级', 'CNV_Shikigami:状态 WEAPON_UPGRADED_01'): WEAPON_BITS,
     ('脚本动作', 'NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:SpecialPower_CNV_ChronoDeck'): first('a7', 'NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:SpecialPower_CNV_ChronoDeck', 'SpecialPower_CNV_ChronoDeck 只记进时间线（special power），没有效果'),
     ('脚本动作(忽略)', 'CAMERA_LETTERBOX_BEGIN'): first('a4', 'CAMERA_LETTERBOX_BEGIN', 'sim.IGNORED 明确忽略（不做任何事）'),
-    **{('脚本动作', n): gap(f'python -I -X utf8 experimental/cnv/simcoverage.py a1 --verbose | grep -F "{n}"',
-                         '关卡线 11-29 过场镜头（俯仰 / 缩放 / 复位）：只动画面，模拟器该放进 IGNORED（RESET_CAMERA 同 MOVE_CAMERA_TO）')
-       for n in ('PITCH_CAMERA', 'ZOOM_CAMERA', 'RESET_CAMERA')},
+    **{('脚本动作(忽略)', n): first('a1', n, 'sim.IGNORED 明确忽略：过场俯仰 / 缩放只动画面')
+       for n in ('PITCH_CAMERA', 'ZOOM_CAMERA')},
     ('脚本动作(忽略)', 'CAMERA_LETTERBOX_END'): first('a4', 'CAMERA_LETTERBOX_END', 'sim.IGNORED 明确忽略（不做任何事）'),
     ('脚本动作(忽略)', 'HIDE_COUNTER'): first('a1', 'HIDE_COUNTER', 'sim.IGNORED 明确忽略（不做任何事）'),
     ('脚本动作(忽略)', 'SET_COOP_AI_COMMAND_UI_ENABLED'): first('a4', 'SET_COOP_AI_COMMAND_UI_ENABLED', 'sim.IGNORED 明确忽略（不做任何事）'),

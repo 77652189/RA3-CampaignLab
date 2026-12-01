@@ -65,6 +65,7 @@ class Show:
         self.moves = []             # (t, from (x, y), to (x, y), secs) -- a scripted pan
         self.follows = []           # (t, name or None): CAMERA_FOLLOW_NAMED / CAMERA_STOP_FOLLOW
         self.bars = [(0.0, False)]  # (t, letterbox on)
+        self.zooms = [(0.0, 1.0, 1.0, 0.0)]  # (t, from, to, secs): ZOOM_CAMERA; the picture's reach x it (A454)
         self.locks = [(0.0, True)]  # (t, the player's input is on)
         self.borders = [(0.0, 0)]   # (t, the playable area's index)
         self.asked_caps = []        # (t, text, secs the script asked it up for)
@@ -106,12 +107,16 @@ class Show:
         if self.harness(name, script):
             return
         t = self.t
-        if name == 'MOVE_CAMERA_TO' or name == 'MOVE_CAMERA_TO_NAMED':
+        if name in ('MOVE_CAMERA_TO', 'MOVE_CAMERA_TO_NAMED', 'RESET_CAMERA'):
             p = self.obs.point(a[0])
             if p:
                 secs = float(a[1]) if len(a) > 1 and isinstance(a[1], (int, float)) else 0.0
                 self.moves.append((t, self.camera_at(t), (float(p[0]), float(p[1])), secs))
                 self.follows.append((t, None))
+            if name == 'RESET_CAMERA':
+                self.zoom_to(t, 1.0, float(a[1]) if len(a) > 1 and isinstance(a[1], (int, float)) else 0.0)
+        elif name == 'ZOOM_CAMERA':
+            self.zoom_to(t, float(a[0]), float(a[1]) if len(a) > 1 else 0.0)
         elif name == 'CAMERA_FOLLOW_NAMED':
             self.follows.append((t, a[0]))
         elif name == 'CAMERA_STOP_FOLLOW':
@@ -136,7 +141,7 @@ class Show:
         """An action just carried out (the on_act tap): the picture it made."""
         if self.harness(name, script):
             return
-        if name in ('MOVE_CAMERA_TO', 'MOVE_CAMERA_TO_NAMED', 'CAMERA_LETTERBOX_BEGIN', 'CAMERA_LETTERBOX_END',
+        if name in ('MOVE_CAMERA_TO', 'MOVE_CAMERA_TO_NAMED', 'RESET_CAMERA', 'CAMERA_LETTERBOX_BEGIN', 'CAMERA_LETTERBOX_END',
                     'MAP_SWITCH_BORDER', 'CAMERA_FOLLOW_NAMED'):
             self.snap(self.t)
 
@@ -185,19 +190,29 @@ class Show:
     def state_at(self, series, t):
         return next((v for tt, v in reversed(series) if tt <= t + 1e-9), series[0][1])
 
+    def zoom_to(self, t, z, secs):
+        self.zooms.append((t, self.zoom_at(t), z, max(secs, 0.0)))
+
+    def zoom_at(self, t):
+        """The zoom at t: the last ZOOM_CAMERA, linear over its seconds as camera_at takes a pan."""
+        t0, a, b, secs = next((m for m in reversed(self.zooms) if m[0] <= t + 1e-9), self.zooms[0])
+        return b if secs <= 0 or t - t0 >= secs else a + (b - a) * (t - t0) / secs
+
     def reach_at(self, t):
         """How far the picture reaches from the camera's aim point, (west, low y, east, high y): the letterbox band's
         widest and farthest extents in a scene (the band is a trapezoid, 207 units to lower y, 290 to higher), the
-        screen in play."""
+        screen in play; either x the zoom."""
+        z = self.zoom_at(t)
         if self.state_at(self.bars, t):
             b = model.LETTERBOX_BAND
-            return b['half_top'], b['south'], b['half_top'], b['north']
-        return model.VIEW_HALF[0], model.VIEW_HALF[1], model.VIEW_HALF[0], model.VIEW_HALF[1]
+            return b['half_top'] * z, b['south'] * z, b['half_top'] * z, b['north'] * z
+        return model.VIEW_HALF[0] * z, model.VIEW_HALF[1] * z, model.VIEW_HALF[0] * z, model.VIEW_HALF[1] * z
 
     def in_picture(self, t, c, x, y):
+        z = self.zoom_at(t)
         if self.state_at(self.bars, t):
-            return model.in_letterbox(x - c[0], y - c[1])
-        return abs(x - c[0]) <= model.VIEW_HALF[0] and abs(y - c[1]) <= model.VIEW_HALF[1]
+            return model.in_letterbox((x - c[0]) / z, (y - c[1]) / z)
+        return abs(x - c[0]) <= model.VIEW_HALF[0] * z and abs(y - c[1]) <= model.VIEW_HALF[1] * z
 
     def playable(self, t):
         names = getattr(self.obs.mission().map, 'BORDERS', None)
