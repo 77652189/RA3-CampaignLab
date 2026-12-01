@@ -123,10 +123,12 @@ def damage_members_of_team(sim, name, a, script):
 
 def give_experience_points(sim, name, a, script):
     # (object / team, points): the retail ranks of the points (engine.objects.level.give_xp; engine_shot vet,
-    # engine_heal e); TEAM_SET on each living member as a give (INFERRED: the body keeps no points to set)
+    # engine_heal e); TEAM_SET on each living member as a give (INFERRED: the body keeps no points to set); its modules
+    # told of the rank's upgrades (engine_heal e: the heroic heal wakes)
     for b in _unit_or_team(sim, name, a):
         if b and b.alive:
             simlevel.give_xp(sim, b, float(a[1]))
+            simmodifier.modify(sim, b)
 
 
 def _unit_or_team(sim, name, a):
