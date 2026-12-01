@@ -646,6 +646,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "two_loaded_wet_start_bullfrogs_recycle_on_close_arrival"
+scene = {build = "engine_cranerecyclebay", check = "w", until = 15.5}
+bench = "E410 CampRecycleBayW_mcp_1130_230818: State / Wallet / Ally Wallet f45–52 1870/0/0, f61–76 1871/0/0, f83 1861/750/0, f90 1863/750/0, f98 1867/750/0, f105 647/1425/0, f113–225 307/2100/0. Two Bullfrog zero-health records, f101 and f105."
+proves = "Both loaded Bullfrogs were inside the same friendly Crane's approach area before either refund (State 1867 on the game HUD). Both hulls and their passengers disappear, and both 675 refunds go to the hull owner. The replay checks the states visible at its one-second sampling interval. Exact approach and removal frames are INFERRED; native dispatch remains a gap."
+expect = """
+(any(45 <= r['Frame'] <= 52 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (1863, 750) for r in rows)
+and any((r['State'], r['Wallet']) == (647, 1425) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 307, 2100)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "named_entry_leaves_a_loaded_wet_start_bullfrog_at_a_neutral_crane"
 scene = {build = "engine_cranerecyclebay", check = "m", until = 15.5}
 bench = "E400 CampRecycleBayM_mcp_1130_180406: State / Wallet / Ally Wallet f44–59 1870/0/0, f67–74 1871/0/0, f83–225 1861/750/0."
