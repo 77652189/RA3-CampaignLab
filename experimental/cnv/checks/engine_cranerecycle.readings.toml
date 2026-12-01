@@ -240,6 +240,30 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_hammer_resumes_recycling_after_emp_on_approach_without_reissue"
+scene = {build = "engine_cranerecycle", check = "ar", until = 15.5}
+bench = "E458 CampRecycleAr_mcp_1201_054636: Alive / Approach / Wallet f76–91 3/11/0, f98–128 2/11/750, f135–143 2/15/750, f150 2/31/750, f158–225 0/31/1500."
+proves = "Both Hammers enter their outer approach areas before the test Hammer receives scripted EMP (bit 8). Only the control refunds while EMP is held. The test Hammer reaches the inner area (bit 16) after release (bit 4) and refunds 750 without a second order. The internal order state and exact crossing and refund frames are INFERRED."
+expect = """
+(any(76 <= r['Frame'] <= 91 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 11, 0) for r in rows)
+and any(98 <= r['Frame'] <= 128 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 11, 750) for r in rows)
+and any(135 <= r['Frame'] <= 143 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 15, 750) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 31, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 31, 1500))
+"""
+
+[[reading]]
+id = "a_hammer_reaches_the_inner_area_and_refunds_at_the_sampled_frames_after_emp"
+scene = {build = "engine_cranerecycle", check = "ar", until = 15.5}
+bench = "E458 CampRecycleAr_mcp_1201_054636: Alive / Approach / Wallet f150 2/31/750, f158 0/31/1500."
+proves = "The first HUD samples with inner arrival and the second refund are f150 and f158 respectively."
+mismatch = "The simulator first reads inner arrival at f151 and the second refund at f166. See work/re/handoff-e-archive.md, E458."
+expect = """
+(any(r['Frame'] == 150 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 31, 750) for r in rows)
+and any(r['Frame'] == 158 and (r['Alive'], r['Approach'], r['Wallet']) == (0, 31, 1500) for r in rows))
+"""
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."
