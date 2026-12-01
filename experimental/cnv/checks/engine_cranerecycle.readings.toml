@@ -2159,6 +2159,21 @@ and all(not (r['State'] % 10 & 2) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_stingray_that_starts_in_shallow_water"
+scene = {build = "engine_cranerecyclebay", check = "6", until = 92.33, script = "38 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
+bench = "E507 CampRecycleBay6_mcp_1201_124646: State / Wallet / Ally Wallet f46–60 370/0/0, f69–76 371/0/0, f153–398 361/750/0, f602 365/750/0, f733–956 325/1500/0, f1162–1385 327/1500/0. Box/click captures f398/602 and f956/1162; incomplete HUD at f825 omitted."
+proves = "After the dry-start Tsunami returns 750, right-clicking the friendly Crane sends the selected wet-start Stingray into its dry approach area and refunds another 750 to the vehicle owner. At the module-off Crane the other Stingray comes ashore after its click and survives without a refund. Named recycle and plain move approximate the two clicks in replay. Native dispatch, entry and exact credit frames remain gaps."
+expect = """
+(any(46 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (370, 0) for r in rows)
+and any(153 <= r['Frame'] <= 398 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
+and any(398 < r['Frame'] < 733 and (r['State'], r['Wallet']) == (365, 750) for r in rows)
+and any(733 <= r['Frame'] <= 956 and (r['State'], r['Wallet']) == (325, 1500) for r in rows)
+and 1162 <= rows[-1]['Frame'] <= 1385
+and (rows[-1]['State'], rows[-1]['Wallet']) == (327, 1500)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_wet_start_stingray_refund_is_still_absent_at_frame_111"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: f111 365/750/0, f120 325/1500/0."
