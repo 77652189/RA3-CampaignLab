@@ -1257,4 +1257,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'z': lambda m: loaded_bullfrogs_share_crane(
                                           m, close_arrival=True, click=True, crane_relation=ENEMY),
                                       '1': lambda m: loaded_bullfrogs_share_crane(
-                                          m, close_arrival=True, click=True, crane_relation=ENEMY, single=True)}}
+                                          m, close_arrival=True, click=True, crane_relation=ENEMY, single=True),
+                                      '2': lambda m: tsunami_from_water(
+                                          m, vehicle='AlliedAntiNavyShipTech1', cost=1800)}}
