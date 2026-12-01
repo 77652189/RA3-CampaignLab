@@ -258,7 +258,7 @@ def named_garrison_specific_building(sim, name, a, script):
     b, g = sim.body(a[0]), sim.body(a[1])
     if b and g and 'INFILTRATOR' in b.kinds and sim.infiltrators.spec(g) is not None:
         sim.infiltrators.send(b, g)
-    elif b and g and sim.garrison.send_recycle(b, g):
+    elif b and g and sim.garrison.handle_named_recycle(b, g):
         return
     elif b and g and simunits.engineer_contain(g.template, sim.own) is not None:
         simorder.order_capture(sim, simorder.Peers(sim), b, g)         # the building looked at above, not its name read again (same-name sweep)

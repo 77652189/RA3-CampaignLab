@@ -171,6 +171,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "first_named_recycle_order_during_scripted_emp_does_not_approach"
+scene = {build = "engine_cranerecycle", check = "aj", until = 15.5}
+bench = "E450 CampRecycleAj_mcp_1201_044405: Alive / Approach / Wallet f45–67 3/4/0, f76–91 3/5/0, f98–128 2/5/750, f136–225 2/21/750."
+proves = "The script applies EMP before the first named enter order at f45 and clears it at f135. The test Hammer never enters either approach area (bits 2 and 8), including after clear (bit 16). Only the control recycles. Refusal at dispatch is INFERRED."
+expect = """
+(all(r['Approach'] & 10 == 0 for r in rows)
+and any(r['Frame'] >= 45 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 21, 750))
+"""
+
+[[reading]]
 id = "a_new_named_order_recycles_a_hammer_after_scripted_emp_clears"
 scene = {build = "engine_cranerecycle", check = "u", until = 15.5}
 bench = "E434 CampRecycleU_mcp_1201_023821: Alive / Approach / Wallet f98–128 2/15/750, f137–143 2/31/750, f152 2/63/750, f159–225 0/63/1500. The no-reissue t control ends 2/31/750 (E433)."

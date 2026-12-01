@@ -273,6 +273,13 @@ class Garrisons:
         # E347: 75% of 950 pays 713. Other fractional refunds are INFERRED.
         return (cost * 3 + 2) // 4
 
+    def handle_named_recycle(self, u, g):
+        """Handle a named entry when it targets an otherwise eligible recycler."""
+        if self.scripted_emp(g):
+            # E450: no approach with pre-existing scripted EMP. Refusal at dispatch is INFERRED.
+            return self.recycle_refund(u, g) is not None
+        return self.send_recycle(u, g)
+
     def send_recycle(self, u, g):
         if self.recycle_refund(u, g) is None or not self.send(u, g):
             return False
