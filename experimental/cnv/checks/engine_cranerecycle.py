@@ -264,7 +264,7 @@ def click_mcv(m, vehicle):
 
 
 def unpacked_soviet_mcv(m, *, en_route=False, repack=False, reissue=True, pack_frame=110,
-                       expected_form=None):
+                       expected_form=None, unpack_at_rest=None):
     """Test recycling across unpacking, with an optional new order after repacking."""
     m.ext = True
     t = matched_vehicles(m, 'SovietMCV', None)
@@ -272,7 +272,7 @@ def unpacked_soviet_mcv(m, *, en_route=False, repack=False, reissue=True, pack_f
     tank = m.find(m.role('tank apoc').name)
     t.waypoints['MCV deployment'] = (tank.x, tank.y)
     has_yard = ('PLAYER_HAS_OBJECT_COMPARISON', m.player('p1'), 3, 1, 'SovietConstructionYard')
-    unpack_when = [('COUNTER', 'Frame', 2, 10)]
+    unpack_when = [('COUNTER', 'Frame', 2, 10 if unpack_at_rest is None else unpack_at_rest)]
     unpack = [('NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', tank.name,
                'Command_UnPackSovietMCV', 'MCV deployment')]
     if en_route:
@@ -295,8 +295,9 @@ def unpacked_soviet_mcv(m, *, en_route=False, repack=False, reissue=True, pack_f
         t.expect[1] = ('State', 15, '==', 161)
     else:
         entry.do.pop()
-        t.scripts.append(Script('Test - enter with deployed yard',
-                                [('COUNTER', 'Frame', 2, 75), has_yard], [yard_order]))
+        if unpack_at_rest is None:
+            t.scripts.append(Script('Test - enter with deployed yard',
+                                    [('COUNTER', 'Frame', 2, 75), has_yard], [yard_order]))
     if repack:
         # The off lane already owns one MCV. Two means the test yard has packed.
         two_mcvs = ('PLAYER_HAS_OBJECT_COMPARISON', m.player('p1'), 3, 2, 'SovietMCV')
@@ -956,6 +957,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                  expected_form=1),
               'bk': lambda m: unpacked_soviet_mcv(m, en_route=True, repack=True, reissue=False,
                                                  pack_frame=230),
+              'bl': lambda m: unpacked_soviet_mcv(m, repack=True, reissue=False, unpack_at_rest=68,
+                                                 expected_form=1),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
