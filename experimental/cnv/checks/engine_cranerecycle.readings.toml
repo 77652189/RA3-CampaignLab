@@ -2202,6 +2202,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_loaded_wet_start_riptide_moves_ashore_without_recycling_at_a_module_off_crane"
+scene = {build = "engine_cranerecyclebay", check = "9", until = 15.5}
+bench = "E510 CampRecycleBay9_mcp_1201_130543: State / Wallet / Ally Wallet f45–59 1870/0/0, f68–75 1871/0/0, f83–90 1861/750/0, f97 1867/750/0, f106–225 1527/1313/0."
+proves = "With the same wet starts and intact-Crane orders as check 8, an ordinary move takes the module-off Riptide into the existing dry approach area. It and its enclosed passenger survive without a refund, matching the terminal state of check 7. Native right-click dispatch and exact arrival, entry and credit frames remain gaps."
+expect = """
+(any((r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (1861, 750) for r in rows)
+and any((r['State'], r['Wallet']) == (1867, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1527, 1313)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_wet_start_stingray_refund_is_still_absent_at_frame_111"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: f111 365/750/0, f120 325/1500/0."

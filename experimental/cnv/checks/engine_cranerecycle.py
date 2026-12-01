@@ -515,6 +515,19 @@ def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_
     return t
 
 
+def loaded_riptide_moves_ashore(m):
+    """Replace only the module-off Riptide's entry order with a move into its dry area."""
+    t = loaded_transports_from_water(m, vehicle='AlliedAntiInfantryVehicle', cost=750)
+    x, y = m.point('off')
+    t.waypoints['Dry approach'] = (x + 110, y)
+    tank = m.role('tank off').name
+    entry = next(script for script in t.scripts if script.name == 'Test - enter')
+    entry.do = [('MOVE_NAMED_UNIT_TO', tank, 'Dry approach') if action[1] == tank else action
+                for action in entry.do]
+    t.expect[t.expect.index(('State', 15, '==', 1525))] = ('State', 15, '==', 1527)
+    return t
+
+
 def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False,
                                  crane_relation=FRIEND, tank_relation=FRIEND, single=False):
     """Use one Crane as the shared destination in a two-Bullfrog scene."""
@@ -1321,4 +1334,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       '7': lambda m: loaded_transports_from_water(
                                           m, click=True, vehicle='AlliedAntiInfantryVehicle', cost=750),
                                       '8': lambda m: loaded_transports_from_water(
-                                          m, vehicle='AlliedAntiInfantryVehicle', cost=750)}}
+                                          m, vehicle='AlliedAntiInfantryVehicle', cost=750),
+                                      '9': loaded_riptide_moves_ashore}}
