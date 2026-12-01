@@ -217,6 +217,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_crane_at_ten_percent_health_recycles_its_own_hammer"
+scene = {build = "engine_cranerecycle", check = "ap", until = 15.5}
+bench = "E456 CampRecycleAp_mcp_1201_052855: Alive / Approach / Wallet f46–68 3/4/0, f76–90 3/7/0, f99–225 0/7/1500."
+proves = "The script reads 10 percent health on the damaged Crane before issuing the named orders (bit 4). Both Hammers reach their own Cranes' approach areas (bits 1 and 2), disappear, and return a combined 1500 to their owner. Exact per-vehicle refund frames are INFERRED."
+expect = """
+(any(46 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)
+and any(76 <= r['Frame'] <= 90 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 7, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 7, 1500))
+"""
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."

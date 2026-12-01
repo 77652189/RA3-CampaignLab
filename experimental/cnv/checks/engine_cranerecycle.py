@@ -460,6 +460,27 @@ def iron_curtain_recycle(m, *, protect_crane=False):
     return t
 
 
+def damaged_crane_recycle(m):
+    """Compare named entry at intact and heavily damaged same-owner Cranes."""
+    parallel_lanes(m)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    t = check(m)
+    order = t.scripts[-1]
+    t.scripts.insert(-1, Script('Test - damage Crane', [('COUNTER', 'Frame', 2, 20)], [
+        ('NAMED_DAMAGE', crane.name, 1350),
+    ]))
+    t.scripts.insert(-1, Script('Test - read Crane health at order', order.when, [
+        ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', crane.name, 'Crane Health'),
+    ]))
+    t.scripts.insert(-1, Script('Test - confirm damaged Crane at order',
+        order.when + [('COUNTER', 'Crane Health', 2, 10)],
+        [('INCREMENT_COUNTER', 4, 'Approach')]))
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
+                ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
+    return t
+
+
 def crane_turns_neutral(m):
     """Withdraw the Crane's friendship once the ordered Apocalypse reaches its approach area."""
     t = check(m, allied=True, one_way=True, apocalypse=True)
@@ -765,7 +786,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                    emp_before_order=True, start_inside=True,
                                                                    reissue_at=150),
                                  'an': iron_curtain_recycle,
-                                 'ao': lambda m: iron_curtain_recycle(m, protect_crane=True)},
+                                 'ao': lambda m: iron_curtain_recycle(m, protect_crane=True),
+                                 'ap': damaged_crane_recycle},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
