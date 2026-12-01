@@ -353,7 +353,7 @@ def fort(m):
         *[Script(f'Test - fort foes {tpl} {n}', [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('s1'), 3, n,
                                                   tpl, 'A1 Test Pad')], [('INCREMENT_COUNTER', step, 'FortTanya')],
                  once=False) for tpl, step in ((CONSCRIPT, 10), ('SovietAntiVehicleVehicleTech1', 100)) for n in range(1, 6)],
-        *[Script(f'Test - fort {k}', cond, [('INCREMENT_COUNTER', step, counter)], once=False)
+        *[Script(f'Test - fort count {k}', cond, [('INCREMENT_COUNTER', step, counter)], once=False)
           for k, (cond, step, counter) in enumerate((
               ([('FLAG', 'CNV_A1_Phase_4', 1)], 1, 'FortStage'), ([('FLAG', 'CNV_A1_Phase_5', 1)], 10, 'FortStage'),
               ([('FLAG', 'CNV_A1_Phase_5', 1), ('NAMED_OWNED_BY_PLAYER', p1, base, NOT)], 100, 'FortStage'),

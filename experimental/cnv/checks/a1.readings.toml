@@ -50,6 +50,7 @@ scene = {build = "a1", check = "hold", until = 270}
 bench = "CampA1Hold, 2026-11-29 (33100613，P1 = OD_Warehouse01，关卡线 work/logs/lv_a1_hold_bench.log；看计数秒 = 模拟器秒 - 44)：6 维和 s24 全进 P1 (占活 16)，每波动员兵进 250 内 2-3 秒清零 (兵熊 0-1)，s166 / s172 / s225 各死 1 人 (占活 15 / 14 / 13)，P1血 98 -> 93，到 s226 楼一直是玩家的。模拟器 A466 前：楼里 6 人带着走去楼心的普通移动 (dest = 楼心)，坐到窗位离楼心 > ARRIVE，held_up 判成半路被挡、一枪不开；燃烧瓶兵绕到楼后 22 秒烧死 5 人，交还后约 2 分 15 秒丢 P1。A466 后：交还后到 s270 楼一直是玩家的、P1血 98，燃烧瓶兵各被 peace 2 打死 (2:03 / 2:58 / 3:53)"
 proves = "走进楼坐下的乘员没有剩下的移动 (garrison._set_down 清 path 和 dest)，不算 held_up，照常索敌开火：守着楼的 6 个维和把每波燃烧瓶兵打死，楼守得住。"
 expect = ["any(row['占活'] == 16 for row in rows)", "all(row['占活'] >= 10 for row in rows if row['占活'] != 6)", "all(row['P1血'] >= 90 for row in rows)"]
+mismatch = "场景变了，不是模拟器不符：7bc33395 (Mapgen 251) 换了正式 A1 的地块，之前模拟器 s211 还是 6 人、楼归玩家；之后只 5 人进楼，第二波燃烧瓶兵 2:38-2:54 烧死楼里 4 人，s176 丢 P1。台读数是 33100613 旧图的，要在新图上重录台上 a1:hold (关卡线 r27 二分，日志 work/logs/lv_hold_bis_*.log)"
 
 [[reading]]
 id = "p1_six_inside_lose_three_by_the_fourth_wave"
@@ -57,7 +58,6 @@ scene = {build = "a1", check = "hold", until = 270}
 bench = "同上一条：台上 s166 / s172 / s225 (模拟器秒约 210 / 216 / 269) 各被燃烧瓶烧死 1 人，到 s226 剩 3 人 (占活 13)"
 proves = "楼里的人挨燃烧瓶 (DamageContainedNugget) 的时刻和次数。"
 expect = ["rows[-1]['占活'] % 10 <= 4"]
-mismatch = "模拟器到 s270 还是 6 人 (第一个 s287 才死，peace 2 每波都在燃烧瓶出手前打死它)；台上 3 人。兵熊模拟器常驻 1-5 (动员兵进 wash_house 后被算在 250 内、打不着)，台上 0-1：可能同一处 (A466 后的下一项)"
 
 [[reading]]
 id = "plant_houses_left_standing_once_they_turn_civilian"
