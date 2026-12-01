@@ -23,6 +23,8 @@ def in_range(a, t, w, d=None):
     for other immobile shooters and structures, mobile ones keep both circles)."""
     if 'STRUCTURE' in t.kinds and 'IMMOBILE' in a.kinds:
         return (math.hypot(t.x - a.x, t.y - a.y) if d is None else d) - a.radius <= reach_of(w)
+    if w.get('attach'):     # engine_a1gate h: Tanya's C4 (AttachNugget) on BOX structures by s6.47 (INFERRED: circles)
+        return (math.hypot(t.x - a.x, t.y - a.y) if d is None else d) - a.radius - t.radius <= reach_of(w)
     return gap(a, t, a.x, a.y, d) <= reach_of(w)
 
 
