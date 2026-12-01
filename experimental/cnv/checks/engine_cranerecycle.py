@@ -285,10 +285,10 @@ def tsunami_moves_ashore(m):
     return t
 
 
-def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND):
+def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Load each wet-start Bullfrog from a passenger placed on dry ground."""
     t = tsunami_from_water(m, click=click, crane_relation=crane_relation,
-                          vehicle='SovietAntiAirShip', cost=900)
+                          tank_relation=tank_relation, vehicle='SovietAntiAirShip', cost=900)
     add_passengers(m, t, 170, 90, sites=('start', 'start'))
     if crane_relation == NEUTRAL:
         t.expect = [('State', 0, 'ever==', 1870), ('State', 15, '==', 1861),
@@ -510,4 +510,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                       vehicle='SovietAntiAirShip', cost=900),
                                      'k': lambda m: loaded_bullfrogs_from_water(m, click=True),
                                      'l': loaded_bullfrogs_from_water,
-                                     'm': lambda m: loaded_bullfrogs_from_water(m, crane_relation=NEUTRAL)}}
+                                     'm': lambda m: loaded_bullfrogs_from_water(m, crane_relation=NEUTRAL),
+                                     'n': lambda m: loaded_bullfrogs_from_water(
+                                         m, crane_relation=NEUTRAL, tank_relation=FRIEND)}}
