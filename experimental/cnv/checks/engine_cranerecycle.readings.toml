@@ -606,6 +606,20 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_recycles_a_loaded_bullfrog_that_starts_in_water"
+scene = {build = "engine_cranerecyclebay", check = "l", until = 15.5}
+bench = "E399 CampRecycleBayL_mcp_1130_172609: State / Wallet / Ally Wallet f43–53 1870/0/0, f61–75 1871/0/0, f82–90 1861/750/0, f98–105 1865/750/0, f113–225 1525/1425/0."
+proves = "Both Bullfrogs register in their wet start areas with live enclosed passengers. After named entry, the land Hammer refunds 750, then the normal Bullfrog reaches its dry approach area, disappears with its passenger and refunds 675 to the vehicle owner. The module-off Bullfrog survives outside its dry approach area with its passenger still enclosed and refunds nothing. Its full route and the exact approach, refund and passenger death frames are INFERRED."
+# The replay samples once per second; compare the observed state order and final row.
+expect = """
+(any(43 <= r['Frame'] <= 53 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Frame'] >= 43))
+    == [(1870, 0), (1871, 0), (1861, 750), (1865, 750), (1525, 1425)]
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1525, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_tsunami_that_starts_in_water"
 scene = {build = "engine_cranerecyclebay", check = "b", until = 93.3, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
 bench = "E384 CampRecycleBayB_mcp_1130_060147: State / Wallet / Ally Wallet f44–59 370/0/0, f161–406 361/750/0, f611 365/750/0, f743–970 325/1500/0, f1175–1400 327/1500/0. Box/click captures f406/611 and f970/1175 show both selected tanks and highlighted Cranes."
