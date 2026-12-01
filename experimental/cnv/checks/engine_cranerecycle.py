@@ -597,7 +597,7 @@ def low_power_recycle(m, *, during_approach=False, click=False):
     return t
 
 
-def emp_hammer_recycle(m, *, during_approach=False, start_inside=False):
+def emp_hammer_recycle(m, *, during_approach=False, start_inside=False, inner_latch_radius=None):
     """Disable one Hammer before the order or on approach, then release it without reissue."""
     _, y = parallel_lanes(m)
     if start_inside:
@@ -612,7 +612,7 @@ def emp_hammer_recycle(m, *, during_approach=False, start_inside=False):
             t.areas[f'Crane approach {tag}'] = square(*m.point(tag), 100)
         m.ext = True
     if during_approach:
-        t.areas['Destination inner area'] = square(*m.point('off'), 100)
+        t.areas['Destination inner area'] = square(*m.point('off'), inner_latch_radius or 100)
         t.scripts.extend([
             Script('Test - disable Hammer on approach', [
                 ('COUNTER', 'Approach', 2, 3), ('NAMED_NOT_DESTROYED', tank),
@@ -639,6 +639,17 @@ def emp_hammer_recycle(m, *, during_approach=False, start_inside=False):
                                     [('SET_COUNTER_TO_COUNTER', refund, 'Frame')]))
         t.expect = [('Frame', 0, 'ever==', 225), ('Approach', 0, 'ever==', 3),
                     ('Approach', 15, '==', 7)]
+    if inner_latch_radius is not None:
+        m.ext = True
+        t.counters = [(key, key) for key in ('Frame', 'Approach', 'Inner arrival', 'Second refund')]
+        t.scripts.extend([
+            Script('Test - latch inner arrival', [('COUNTER', 'Approach', 2, 31)],
+                   [('SET_COUNTER_TO_COUNTER', 'Inner arrival', 'Frame')]),
+            Script('Test - latch second refund', [('COUNTER', 'Wallet', 2, 1500)],
+                   [('SET_COUNTER_TO_COUNTER', 'Second refund', 'Frame')]),
+        ])
+        t.expect = [('Frame', 0, 'ever==', 225), ('Approach', 15, '==', 31),
+                    ('Inner arrival', 15, '>', 135), ('Second refund', 15, '>', 135)]
     return t
 
 
@@ -1091,7 +1102,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bq': lambda m: transfer_approaching_hammer(m, tank_relation=ENEMY, click=True),
                                  'br': lambda m: transfer_approaching_hammer(m, crane_relation=ENEMY,
                                                                             tank_relation=FRIEND, click=True),
-                                 'bs': lambda m: emp_hammer_recycle(m, start_inside=True)},
+                                 'bs': lambda m: emp_hammer_recycle(m, start_inside=True),
+                                 'bt': lambda m: emp_hammer_recycle(m, during_approach=True, inner_latch_radius=100),
+                                 'bu': lambda m: emp_hammer_recycle(m, during_approach=True, inner_latch_radius=85)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

@@ -530,6 +530,22 @@ and any(r['Frame'] == 158 and (r['Alive'], r['Approach'], r['Wallet']) == (0, 31
 """
 
 [[reading]]
+id = "the_resumed_hammer_passes_the_100_unit_area_before_the_second_refund"
+scene = {build = "engine_cranerecycle", check = "bt", until = 15.5}
+bench = "E497 CampRecycleBt_mcp_1201_111238: first script read inside the square (half-side 100) at f146 and wallet 1500 at f158."
+proves = "The Hammer enters the script area after EMP clears at f135 and the second refund is read 12 frames after area entry. The area's boundary is distinct from the unobserved native entry range."
+mismatch = "Replay latches f137 and f161, 24 frames apart. See work/re/handoff-e-archive.md, E497."
+expect = "(rows[-1]['Inner arrival'], rows[-1]['Second refund']) == (146, 158)"
+
+[[reading]]
+id = "the_resumed_hammer_passes_the_85_unit_area_before_the_second_refund"
+scene = {build = "engine_cranerecycle", check = "bu", until = 15.5}
+bench = "E497 CampRecycleBu_mcp_1201_111540: first script read inside the square (half-side 85) at f150 and wallet 1500 at f158."
+proves = "The smaller square reads entry 4 frames later. Both runs read the refund at f158. The path past the smaller boundary and the native entry frame are unobserved."
+mismatch = "Replay latches f145 and f161, 16 frames apart rather than 8. See work/re/handoff-e-archive.md, E497."
+expect = "(rows[-1]['Inner arrival'], rows[-1]['Second refund']) == (150, 158)"
+
+[[reading]]
 id = "a_hammer_already_in_the_inner_area_refunds_after_its_emp_clears"
 scene = {build = "engine_cranerecycle", check = "bs", until = 15.5}
 bench = "E496 CampRecycleBs_mcp_1201_110122: Alive / Approach / Wallet f60 3/3/0, f67 2/3/750, f135 and f151 2/7/750, f159–225 0/7/1500. CampRecycleBs_mcp_1201_110451: the HUD latches the first and second refunds at f62 and f152."
