@@ -426,6 +426,24 @@ def airborne_tengu(m, *, click=False):
     return t
 
 
+def airborne_striker_vx(m):
+    """Repeat the grounded VX check with the tested VX airborne at dispatch."""
+    m.ext = True
+    t = matched_vehicles(m, 'JapanAntiAirVehicleTech1', None)
+    tank = m.role('tank apoc').name
+    entry = next(script for script in t.scripts if script.name == 'Test - enter')
+    order = entry.do.pop()
+    t.scripts.extend([
+        Script('Test - take off', [('COUNTER', 'Frame', 2, 10)],
+               [('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_JAAVT1_Transform')]),
+        Script('Test - order airborne VX', entry.when + [
+            ('UNIT_HAS_OBJECT_STATUS', tank, status('AIRBORNE_TARGET')),
+        ], [('INCREMENT_COUNTER', 100, 'Approach'), order]),
+    ])
+    t.expect[1] = ('State', 15, '==', 161)
+    return t
+
+
 def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL,
                        vehicle='JapanAntiVehicleVehicleTech1', cost=1000):
     """Hold the land order fixed and compare entry orders from two wet starts."""
@@ -1277,6 +1295,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bs': lambda m: armored_assault_destroyer(m, click=True),
               'bt': lambda m: click_matched_vehicles(m, 'SovietAntiNavyShipTech1', 1000),
               'bu': lambda m: matched_vehicles(m, 'JapanAntiAirVehicleTech1', 1200),
+              'bv': airborne_striker_vx,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

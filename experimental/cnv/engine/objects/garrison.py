@@ -258,7 +258,7 @@ class Garrisons:
         # E505 verified named entry and a 750 refund for the Stingray from shallow water.
         # Other terrain and right-click for the Stingray are INFERRED.
         # E511 verified named entry and a 900 refund for the grounded Striker-VX.
-        # Its flight mode and right-click remain gaps.
+        # E512 excludes it in flight on named entry. Right-click remains a gap.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',

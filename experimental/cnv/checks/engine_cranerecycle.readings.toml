@@ -2150,11 +2150,22 @@ and (rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Armor now']) == (7, 3450, 
 id = "a_grounded_striker_vx_refunds_its_owner_at_a_friendly_crane"
 scene = {build = "engine_cranerecycleapoc", check = "bu", until = 15.5}
 bench = "E511 CampRecycleApBu_mcp_1201_131300: State / Wallet / Ally Wallet f45–53 70/0/0, f61–68 74/0/0, f75–90 35/900/0, f99–225 25/1650/0."
-proves = "A named entry takes the grounded Striker-VX into the friendly Crane's approach area. The first refund is 900 to the vehicle owner, followed by the control Hammer's 750. The module-off Striker-VX survives outside its approach area. Exact entry and credit frames, flight mode and native right-click remain gaps."
+proves = "A named entry takes the grounded Striker-VX into the friendly Crane's approach area. The first refund is 900 to the vehicle owner, followed by the control Hammer's 750. The module-off Striker-VX survives outside its approach area. Exact entry and credit frames and native right-click remain gaps."
 expect = """
 (any((r['State'], r['Wallet']) == (35, 900) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1650)
 and all(not (r['State'] % 10 & 2) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "an_airborne_striker_vx_stays_outside_a_friendly_crane_on_named_entry"
+scene = {build = "engine_cranerecycleapoc", check = "bv", until = 15.5}
+bench = "E512 CampRecycleApBv_mcp_1201_131942: State / Wallet / Ally Wallet f44 70/0/0, f51–67 170/0/0, f74–89 171/0/0, f97–225 161/750/0."
+proves = "The sample at dispatch latches 100 in State only if the Striker-VX is airborne before the named order. The flying VX survives outside the approach area (bit 4 clear), and only the Hammer refunds 750. Exact movement and refund frames are INFERRED."
+expect = """
+(any((r['State'], r['Wallet']) == (170, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 161, 750)
+and all(not (r['State'] % 10 & 4) and r['Wallet'] <= 750 and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
