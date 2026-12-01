@@ -291,8 +291,9 @@ def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_r
                           tank_relation=tank_relation, vehicle='SovietAntiAirShip', cost=900)
     add_passengers(m, t, 170, 90, sites=('start', 'start'))
     if crane_relation == NEUTRAL:
-        t.expect = [('State', 0, 'ever==', 1870), ('State', 15, '==', 1861),
-                    ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
+        end, state = (87, 1863) if click else (15, 1861)
+        t.expect = [('State', 0, 'ever==', 1870), ('State', end, '==', state),
+                    ('Wallet', end, '==', 750), ('Ally Wallet', end, '==', 0)]
         return t
     t.expect = [entry for entry in t.expect if entry[0] != 'State']
     t.expect += [('State', 0, 'ever==', state) for state in (1870, 1861)]
@@ -512,4 +513,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'l': loaded_bullfrogs_from_water,
                                      'm': lambda m: loaded_bullfrogs_from_water(m, crane_relation=NEUTRAL),
                                      'n': lambda m: loaded_bullfrogs_from_water(
-                                         m, crane_relation=NEUTRAL, tank_relation=FRIEND)}}
+                                         m, crane_relation=NEUTRAL, tank_relation=FRIEND),
+                                     'o': lambda m: loaded_bullfrogs_from_water(
+                                         m, click=True, crane_relation=NEUTRAL, tank_relation=FRIEND)}}
