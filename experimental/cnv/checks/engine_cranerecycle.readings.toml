@@ -132,6 +132,22 @@ and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['
 """
 
 [[reading]]
+id = "a_fresh_named_order_while_the_befriended_hammer_approaches"
+scene = {build = "engine_cranerecycle", check = "ag", until = 15.5}
+bench = "E448 CampRecycleAg_mcp_1201_042341: New Wallet / Alive / Approach / Wallet s5.0 0/3/55/0, s5.53–6.0 0/3/63/0, s6.6–40.53 0/2/63/750."
+proves = "The script issues fresh named entry on the update restoring friendship. Bit 32 is set while the inner approach bit 8 is clear. The test Hammer reaches the inner area and survives. Only the unchanged control refunds 750."
+mismatch = "At the end the game reads 0/2/63/750 and the simulator reads 750/0/63/750. The native command acceptance and settlement stage are unobserved. See work/re/e448_crane_early_reissue.md."
+expect = "vals(rows)[-1] == [0, 2, 63, 750]"
+
+[[reading]]
+id = "delaying_the_fresh_order_while_the_befriended_hammer_approaches"
+scene = {build = "engine_cranerecycle", check = "ah", until = 15.5}
+bench = "E448 CampRecycleAh_mcp_1201_042758: New Wallet / Alive / Approach / Wallet s5.07 0/3/55/0, s5.53–5.93 0/3/63/0, s6.53–40.4 0/2/63/750."
+proves = "Fresh named entry three script updates after friendship is restored, still before inner arrival, leaves the test Hammer alive as in ag. E445 refunds a Hammer on a fresh order after the approach settles."
+mismatch = "At the end the game reads 0/2/63/750 and the simulator reads 750/0/63/750. The delay before a fresh order succeeds is unobserved. See work/re/e448_crane_early_reissue.md."
+expect = "vals(rows)[-1] == [0, 2, 63, 750]"
+
+[[reading]]
 id = "scripted_emp_interrupts_an_approaching_hammers_recycle_order"
 scenes = {held = {build = "engine_cranerecycle", check = "s", until = 15.5}, released = {build = "engine_cranerecycle", check = "t", until = 15.5}}
 bench = "E433 CampRecycleS_mcp_1201_022758: Alive / Approach / Wallet f75 3/7/0, f90 3/15/0, f97–225 2/15/750. CampRecycleT_mcp_1201_023056: f77 3/7/0, f83 3/15/0, f92–129 2/15/750, f136–225 2/31/750."

@@ -512,7 +512,7 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
 
 def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL,
                                 befriend_after_refusal=False, reissue=False, reverse_friendship=False,
-                                befriend_before_arrival=False):
+                                befriend_before_arrival=False, reissue_delay=0):
     """Transfer the test Hammer while its named recycle order is active."""
     parallel_lanes(m)
     crane = m.role('crane off')
@@ -558,12 +558,21 @@ def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTR
         ], [('PLAYER_RELATES_PLAYER', sender, receiver, FRIEND), ('INCREMENT_COUNTER', 16, 'Approach')]))
         approach += 16
     if reissue:
+        # 23 latches friendship (16) before entry into the inner area (8).
+        ready = ([('COUNTER', 'Approach', 2, 23)] if befriend_before_arrival else
+                 [('COUNTER', 'Frame', 3, 150), ('COUNTER', 'Approach', 2, 31)])
+        if reissue_delay:
+            t.scripts.append(Script('Test - time friendly approach', ready,
+                                    [('INCREMENT_COUNTER', 1, 'Friendly approach')], once=False))
+            # Counting starts on the same update that restores friendship.
+            ready = [*ready, ('COUNTER', 'Friendly approach', 2, reissue_delay + 1)]
         t.scripts.append(Script('Test - reissue after friendship', [
-            ('COUNTER', 'Frame', 3, 150), ('COUNTER', 'Approach', 2, 31),
+            *ready,
             ('NAMED_NOT_DESTROYED', tank), ('COUNTER', 'New Wallet', 2, 0),
         ], [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane.name), ('INCREMENT_COUNTER', 32, 'Approach')]))
         approach += 32
-    recycled = crane_relation == FRIEND or (reissue and not reverse_friendship)
+    # E448: before inner arrival a fresh order still leaves the transferred Hammer alive.
+    recycled = crane_relation == FRIEND or (reissue and befriend_after_refusal and not reverse_friendship)
     alive, new_wallet = (0, 750) if recycled else (2, 0)
     t.expect = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach),
                 ('Wallet', 15, '==', 750), ('New Wallet', 15, '==', new_wallet)]
@@ -706,7 +715,12 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                             befriend_after_refusal=True, reissue=True,
                                                                             reverse_friendship=True),
                                  'af': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
-                                                                            befriend_before_arrival=True)},
+                                                                            befriend_before_arrival=True),
+                                 'ag': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
+                                                                            befriend_before_arrival=True, reissue=True),
+                                 'ah': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
+                                                                            befriend_before_arrival=True, reissue=True,
+                                                                            reissue_delay=3)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
