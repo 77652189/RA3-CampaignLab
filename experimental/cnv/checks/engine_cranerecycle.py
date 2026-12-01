@@ -36,6 +36,8 @@ A neutral empty Allied IFV returns 675 there on named entry, 75% of its 900 camp
 A neutral Imperial ore collector on land returns 1050 there on named entry.
 A neutral Mecha Tengu on land returns 600 there on named entry and right-click.
 An airborne Tengu approaches on right-click and stays alive without a refund.
+A mobile Japan MCV on land returns 3750 on right-click at a friendly Crane.
+It survives outside the approach area at the module-off control.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
@@ -253,6 +255,12 @@ def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
         click_lanes(m, t, x, y, tags, airborne_tag=airborne_tag)
         t.expect += [('State', 0, 'ever==', 70), ('State', 0, 'ever==', 61), ('State', 125, '==', 25)]
     return t
+
+
+def click_japan_mcv(m):
+    """Compare a Japan MCV's right-click at friendly Cranes with and without recycling."""
+    m.ext = True
+    return matched_vehicles(m, 'JapanMCV', 5000, click=True)
 
 
 def artillery_moves_to_cranes(m, *, swap=False):
@@ -881,6 +889,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'az': lambda m: matched_vehicles(m, 'SovietMCV', 5000),
               'ba': lambda m: matched_vehicles(m, 'AlliedMCV', 5000),
               'bb': lambda m: matched_vehicles(m, 'JapanMCV', 5000),
+              'bc': click_japan_mcv,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

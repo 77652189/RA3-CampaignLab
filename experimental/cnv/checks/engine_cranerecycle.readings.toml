@@ -1521,7 +1521,7 @@ expect = "any(r['Frame'] == 76 and (r['State'], r['Wallet'], r['Ally Wallet']) =
 id = "a_named_enter_order_recycles_a_japan_mcv_at_a_friendly_crane"
 scene = {build = "engine_cranerecycleapoc", check = "bb", until = 15.5}
 bench = "E461 CampRecycleApBb_mcp_1201_061336: State / Wallet / Ally Wallet f45–67 70/0/0, f74 and f83 71/0/0, f90 75/0/0, f98 and f105 65/750/0, f113–225 25/4500/0."
-proves = "On land, the friendly Crane recycles the mobile Japan MCV after a named enter order and pays its owner 3750. The same-owner Hammer refunds 750 first. The module-off Japan MCV stays outside the approach area and survives. Exact approach and refund frames and MCV right-click are INFERRED."
+proves = "On land, the friendly Crane recycles the mobile Japan MCV after a named enter order and pays its owner 3750. The same-owner Hammer refunds 750 first. The module-off Japan MCV stays outside the approach area and survives. Exact approach and refund frames are INFERRED."
 expect = """
 (any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
 and any((r['State'], r['Wallet']) == (75, 0) for r in rows)
@@ -1537,6 +1537,21 @@ bench = "E461 CampRecycleApBb_mcp_1201_061336: State / Wallet / Ally Wallet f74 
 proves = "The Hammer is in its approach area while the Japan MCV has yet to reach its own."
 mismatch = "At f76 replay already has both approach bits (75/0/0). See work/re/handoff-e-archive.md, E461."
 expect = "any(74 <= r['Frame'] <= 83 and (r['State'], r['Wallet'], r['Ally Wallet']) == (71, 0, 0) for r in rows)"
+
+[[reading]]
+id = "right_click_recycles_a_japan_mcv_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "bc", until = 130.47, script = "39 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 115 回收 Tank off 去 Crane off"}
+bench = "E462 CampRecycleApBc_mcp_1201_062102: State / Wallet / Ally Wallet f44–406 70/0/0, f610–967 61/750/0, f1171 65/750/0, f1302–1957 25/4500/0. Box/click captures f405/610, f967/1171 and f1526/1732."
+proves = "Right-clicking the friendly Crane brings the selected Japan MCV into the approach area on land. The same-owner Hammer returns 750 first and the MCV then returns 3750 to its owner. The module-off MCV stays alive outside the approach area. The replay approximates click timing with named inputs and checks both wallets and the observed state sequence. Exact click, approach and refund frames and the native command kind remain gaps."
+expect = """
+(any(44 <= r['Frame'] <= 406 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any(610 <= r['Frame'] <= 967 and (r['State'], r['Wallet']) == (61, 750) for r in rows)
+and any(967 < r['Frame'] <= 1171 and (r['State'], r['Wallet']) == (65, 750) for r in rows)
+and any(1171 < r['Frame'] <= 1302 and (r['State'], r['Wallet']) == (25, 4500) for r in rows)
+and 1732 <= rows[-1]['Frame'] <= 1957
+and all((r['State'], r['Wallet']) == (25, 4500) for r in rows if r['Frame'] >= 1732)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
 
 [[reading]]
 id = "a_tsunami_crosses_the_steep_trench_bank_to_recycle"
