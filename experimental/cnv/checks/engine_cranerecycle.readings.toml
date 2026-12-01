@@ -1805,6 +1805,29 @@ mismatch = "At f76 replay already has both approach bits (75/0/0). See work/re/h
 expect = "any(74 <= r['Frame'] <= 83 and (r['State'], r['Wallet'], r['Ally Wallet']) == (71, 0, 0) for r in rows)"
 
 [[reading]]
+id = "the_japan_mcv_reaches_the_crane_area_later_under_ordinary_movement"
+scene = {build = "engine_cranerecycleapoc", check = "bm", until = 15.5}
+bench = "E495 CampRecycleApBm_mcp_1201_105137: Frame / State / Hammer arrival / MCV arrival ends at 225/75/68/127."
+proves = "On the named-entry layout, ordinary move orders to waypoints inside the approach areas bring the Hammer in at f68 and the Japan MCV at f127. All three vehicles survive."
+mismatch = "Replay latches Hammer f70 and MCV f62. The lead reverses on a plain move, where Crane consumption cannot affect arrival. See work/re/e495_mcv_approach.md."
+expect = "(rows[-1]['Hammer arrival'], rows[-1]['MCV arrival']) == (68, 127)"
+
+[[reading]]
+id = "a_plain_move_preserves_the_vehicles_that_named_crane_entry_recycles"
+scenes = {move = {build = "engine_cranerecycleapoc", check = "bm", until = 15.5}, entry = {build = "engine_cranerecycleapoc", check = "bn", until = 15.5}}
+bench = "E495 CampRecycleApBm_mcp_1201_105137 and CampRecycleApBn_mcp_1201_105350 end at Frame / State 225/75 and 225/25."
+proves = "Both orders bring the Hammer and Japan MCV into their approach areas. Both survive the move and both are recycled after named entry. The module-off control survives both orders."
+expect = "(move[-1]['Frame'], move[-1]['State'], entry[-1]['Frame'], entry[-1]['State']) == (225, 75, 225, 25)"
+
+[[reading]]
+id = "the_japan_mcv_reaches_its_crane_after_the_hammer_under_named_entry"
+scene = {build = "engine_cranerecycleapoc", check = "bn", until = 15.5}
+bench = "E495 CampRecycleApBn_mcp_1201_105350: Frame / State / Hammer arrival / MCV arrival ends at 225/25/69/84."
+proves = "Named Crane entry latches Hammer arrival at f69 and Japan MCV arrival at f84."
+mismatch = "Replay latches Hammer f70 and MCV f62, the same as its plain-move control. See work/re/e495_mcv_approach.md."
+expect = "(rows[-1]['Hammer arrival'], rows[-1]['MCV arrival']) == (69, 84)"
+
+[[reading]]
 id = "right_click_recycles_a_japan_mcv_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "bc", until = 130.47, script = "39 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 115 回收 Tank off 去 Crane off"}
 bench = "E462 CampRecycleApBc_mcp_1201_062102: State / Wallet / Ally Wallet f44–406 70/0/0, f610–967 61/750/0, f1171 65/750/0, f1302–1957 25/4500/0. Box/click captures f405/610, f967/1171 and f1526/1732."
