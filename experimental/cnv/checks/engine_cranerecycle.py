@@ -792,7 +792,7 @@ def low_power_recycle(m, *, during_approach=False, click=False):
     return t
 
 
-def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_owner=False):
+def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_lane=None):
     """Send two Hammers from symmetric starts to the same retail Crane."""
     m.ext = True
     parallel_lanes(m)
@@ -807,9 +807,9 @@ def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_owner=False):
         t.scripts.append(Script('Test - enter second Hammer',
                                 [('COUNTER', 'Frame', 2, 45 + second_order_delay)],
                                 [entry.do.pop(1)]))
-    if allied_owner:
+    if allied_lane:
         player, ally = m.player('p1'), m.player('s2')
-        tank = m.role('tank off')
+        tank = m.role(f'tank {allied_lane}')
         tank.side = m.find(tank.name).side = 's2'
         t.scripts[0].do.extend([
             ('PLAYER_SET_MONEY', ally, 0),
@@ -1341,7 +1341,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bu': lambda m: emp_hammer_recycle(m, during_approach=True, inner_latch_radius=85),
                                  'bv': concurrent_hammer_recycle,
                                  'bw': lambda m: concurrent_hammer_recycle(m, second_order_delay=3),
-                                 'bx': lambda m: concurrent_hammer_recycle(m, allied_owner=True)},
+                                 'bx': lambda m: concurrent_hammer_recycle(m, allied_lane='off'),
+                                 'by': lambda m: concurrent_hammer_recycle(m, allied_lane='on')},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

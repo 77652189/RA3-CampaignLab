@@ -620,6 +620,16 @@ proves = "The two refunds have a distinct intermediate state with only the allie
 expect = "any((r['Alive'], r['Wallet'], r['Ally Wallet']) == (1, 0, 750) for r in rows)"
 
 [[reading]]
+id = "the_allied_hammer_still_refunds_first_after_swapping_owners"
+scene = {build = "engine_cranerecycle", check = "by", until = 15.5}
+bench = "E522 CampRecycleBy_mcp_1201_144129: Frame / Alive / Wallet / Ally Wallet f45 3/0/0, f53 2/0/750, f61-225 0/750/750. Zero-health rows at f51 for the ally and f55 for the Crane owner."
+proves = "With the two Hammers' owners swapped and named orders unchanged, the ally still receives the first refund and the remaining Hammer is on the opposite lane from bx."
+expect = """
+(any((r['Alive'], r['Wallet'], r['Ally Wallet']) == (2, 0, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 0, 750, 750))
+"""
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."
