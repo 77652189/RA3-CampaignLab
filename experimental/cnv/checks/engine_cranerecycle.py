@@ -305,6 +305,23 @@ def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_r
     return t
 
 
+def loaded_bullfrogs_share_crane(m):
+    """Send both loaded wet-start Bullfrogs to the same friendly Crane in one tick."""
+    target = m.role('crane apoc').name
+    x, y = m.point('apoc')
+    second = m.find(m.role('tank off').name)
+    # Give the second hull a longer approach to resolve both wallet increments.
+    second.x, second.y = x - 580, y + 130
+    t = loaded_bullfrogs_from_water(m, tank_relation=FRIEND)
+    entry = next(script for script in t.scripts if script.name == 'Test - enter')
+    entry.do = [(action, unit, target if unit == second.name else crane)
+                for action, unit, crane in entry.do]
+    t.areas['Crane approach off'] = t.areas['Crane approach apoc']
+    t.expect = [('State', 0, 'ever==', 1870), ('State', 15, '==', 307),
+                ('Wallet', 15, '==', 2100), ('Ally Wallet', 15, '==', 0)]
+    return t
+
+
 def ifv_purchase(m):
     """Measure one factory order's net debit with no income or recycling orders."""
     player, vehicle = m.player('p1'), 'AlliedAntiAirVehicleTech1'
@@ -530,4 +547,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                          m, click=True, crane_relation=ENEMY, tank_relation=ENEMY),
                                      't': lambda m: loaded_bullfrogs_from_water(
                                          m, click=True, tank_relation=FRIEND),
-                                     'u': lambda m: loaded_bullfrogs_from_water(m, tank_relation=ENEMY)}}
+                                     'u': lambda m: loaded_bullfrogs_from_water(m, tank_relation=ENEMY),
+                                     'v': loaded_bullfrogs_share_crane}}
