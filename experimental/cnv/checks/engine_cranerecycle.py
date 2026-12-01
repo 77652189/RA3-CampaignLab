@@ -742,7 +742,7 @@ def excluded_hammer(m, *, sickles=False):
     return t
 
 
-def scout_inclusion(m, *, hammers=False):
+def scout_inclusion(m, *, hammers=False, click=False):
     """Remove only the stock Crane's explicit Terror Drone inclusion."""
     scout = 'SovietScoutVehicle'
     edit_crane_control(m, 'CNVCraneNoScout', f'<IncludeThing>{scout}</IncludeThing>', '')
@@ -751,6 +751,13 @@ def scout_inclusion(m, *, hammers=False):
             tank = m.role(f'tank {tag}')
             tank.template = m.find(tank.name).template = scout
     m.ext = True
+    if click:
+        t = clicked(m)
+        t.expect = [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', 2),
+                    ('Alive', 0, '>=', 2), ('Approach', 0, 'ever==', 1),
+                    ('Approach', 0, '<=', 1), ('Wallet', 0, 'ever==', 450),
+                    ('Wallet', 0, '<=', 450)]
+        return t
     t = check(m)
     alive, approach, wallet = (0, 3, 1500) if hammers else (2, 1, 450)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
@@ -1411,7 +1418,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cd': excluded_hammer,
                                  'ce': lambda m: excluded_hammer(m, sickles=True),
                                  'cf': scout_inclusion,
-                                 'cg': lambda m: scout_inclusion(m, hammers=True)},
+                                 'cg': lambda m: scout_inclusion(m, hammers=True),
+                                 'ch': lambda m: scout_inclusion(m, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
