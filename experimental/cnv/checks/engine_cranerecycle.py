@@ -435,6 +435,11 @@ def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=N
 def tsunami_moves_ashore(m):
     """Keep the steep-bank scene and send the wet Tsunami to dry ground beside the Crane."""
     t = tsunami_from_water(m)
+    move_to_dry_approach(m, t)
+    return t
+
+
+def move_to_dry_approach(m, t):
     x, y = m.point('apoc')
     t.waypoints['Dry approach'] = (x + 110, y)
     entry = next(script for script in t.scripts if script.name == 'Test - enter')
@@ -443,6 +448,18 @@ def tsunami_moves_ashore(m):
                 for action in entry.do]
     t.expect = [('State', 0, 'ever==', 370), ('State', 15, '==', 365),
                 ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
+
+
+def time_wet_destroyer_approach(m, *, move):
+    """Latch first entry into the same dry approach square for move and recycle orders."""
+    t = tsunami_from_water(m, vehicle='AlliedAntiNavyShipTech1', cost=1800)
+    if move:
+        move_to_dry_approach(m, t)
+    approach = next(script for script in t.scripts if script.name == 'Test - approach apoc')
+    approach.do.append(('SET_COUNTER_TO_COUNTER', 'Dry arrival', 'Frame'))
+    t.counters[3] = ('Dry arrival', 'Dry arrival')
+    t.expect = [row for row in t.expect if row[0] != 'Ally Wallet']
+    t.expect.append(('Dry arrival', 15, '>', 45))
     return t
 
 
@@ -1259,4 +1276,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       '1': lambda m: loaded_bullfrogs_share_crane(
                                           m, close_arrival=True, click=True, crane_relation=ENEMY, single=True),
                                       '2': lambda m: tsunami_from_water(
-                                          m, vehicle='AlliedAntiNavyShipTech1', cost=1800)}}
+                                          m, vehicle='AlliedAntiNavyShipTech1', cost=1800),
+                                      '3': lambda m: time_wet_destroyer_approach(m, move=True),
+                                      '4': lambda m: time_wet_destroyer_approach(m, move=False)}}

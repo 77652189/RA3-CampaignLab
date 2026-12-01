@@ -1416,6 +1416,39 @@ mismatch = "Replay still reads 365/750/0 at f151 and first shows the refund at i
 expect = "any(r['Frame'] == 151 and (r['State'], r['Wallet']) == (325, 2100) for r in rows)"
 
 [[reading]]
+id = "ordinary_move_brings_the_wet_start_assault_destroyer_to_the_dry_approach"
+scene = {build = "engine_cranerecyclebay", check = "3", until = 15.5}
+bench = "E502 CampRecycleBay3_mcp_1201_115244: State / Wallet / Dry arrival f105 361/750/0, f113–225 365/750/112."
+proves = "Replacing the Destroyer's named enter order with a move preserves its arrival in the same dry approach square. It stays alive; the wallet holds only the Hammer's 750."
+expect = "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 365, 750)"
+
+[[reading]]
+id = "ordinary_move_reaches_the_dry_approach_at_frame_112"
+scene = {build = "engine_cranerecyclebay", check = "3", until = 15.5}
+bench = "E502 CampRecycleBay3_mcp_1201_115244: the region script latches Dry arrival at f112."
+proves = "The wet-start Destroyer reaches the dry approach square at f112 under an ordinary move order."
+mismatch = "Replay latches f130. The approach delay also occurs under ordinary movement. See work/re/handoff-e-archive.md, E502."
+expect = "counter('Dry arrival') == 112"
+
+[[reading]]
+id = "named_entry_reaches_the_same_dry_approach_and_refunds_the_destroyer"
+scene = {build = "engine_cranerecyclebay", check = "4", until = 15.5}
+bench = "E502 CampRecycleBay4_mcp_1201_115522: State / Wallet / Dry arrival f114–127 365/750/112, f136–225 325/2100/112."
+proves = "The named enter order reaches the dry approach before the Destroyer disappears and adds 1350 to its owner's balance."
+expect = """
+(any((r['State'], r['Wallet']) == (365, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 325, 2100))
+"""
+
+[[reading]]
+id = "named_entry_reaches_the_dry_approach_at_frame_112"
+scene = {build = "engine_cranerecyclebay", check = "4", until = 15.5}
+bench = "E502 CampRecycleBay4_mcp_1201_115522: the region script latches Dry arrival at f112."
+proves = "The wet-start Destroyer reaches the same square at f112 under named entry, matching the ordinary move control."
+mismatch = "Replay latches f130 under both orders. Per-vehicle movement and native entry are unobserved. See work/re/handoff-e-archive.md, E502."
+expect = "counter('Dry arrival') == 112"
+
+[[reading]]
 id = "a_bullfrog_comes_ashore_and_recycles_at_a_friendly_crane"
 scene = {build = "engine_cranerecyclebay", check = "i", until = 15.5}
 bench = "E396 CampRecycleBayI_mcp_1130_153140: State / Wallet / Ally Wallet f44–60 370/0/0, f67–74 371/0/0, f82–89 361/750/0, f97–104 365/750/0, f113–225 325/1425/0."
