@@ -264,6 +264,18 @@ and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 15, 150
 """
 
 [[reading]]
+id = "right_clicking_a_low_power_allied_crane_credits_the_hammer_owner"
+scenes = {powered = {build = "engine_cranerecycle", check = "av", until = 65, script = "40 回收 Tank off 去 Crane off"}, ally_low = {build = "engine_cranerecycle", check = "aw", until = 65, script = "40 回收 Tank off 去 Crane off"}}
+bench = "E474 State / Wallet / Ally Wallet: CampRecycleAv_mcp_1201_075722 f143–469 42/0/0, f674–988 22/750/0. CampRecycleAw_mcp_1201_075949 f144–465 42/0/0, f671–987 22/750/0. Box selection captures are at f469 and f465, respectively."
+proves = "The right-click target is the mutual ally's Crane. State bits 4 and 8 latch the Hammer owner's power and the Crane owner's expected power state before input. Both owners are powered in the control; only the Crane owner has low power in the treatment. In both, the selected Hammer disappears and its owner receives 750. The Crane owner's wallet stays at zero. The replay submits one recycle order between box selection and the first refund sample. Exact dispatch and refund frames are INFERRED."
+expect = """
+(all(any(144 <= r['Frame'] <= 465 and (r['State'], r['Wallet']) == (42, 0) for r in run)
+     and (run[-1]['State'], run[-1]['Wallet']) == (22, 750)
+     and all(r['Ally Wallet'] == 0 for r in run)
+     for run in (powered, ally_low)))
+"""
+
+[[reading]]
 id = "a_hammer_recycles_after_its_own_scripted_emp_clears_without_reissue"
 scene = {build = "engine_cranerecycle", check = "aq", until = 15.5}
 bench = "E457 CampRecycleAq_mcp_1201_053905: Alive / Approach / Wallet f98–129 2/1/750, f135–151 2/5/750, f159–181 2/7/750, f189–225 0/7/1500."

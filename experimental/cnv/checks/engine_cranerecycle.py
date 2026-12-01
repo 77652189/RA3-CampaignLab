@@ -824,8 +824,9 @@ def redirected(m, *, click=False, recycle=False):
 
 
 def clicked(m, *, allied=False, one_way=False,
-            crane_relation=FRIEND, tank_relation=NEUTRAL, cross_vehicle=None, cross_cost=1000):
-    """Right-click the two Cranes with a separate vehicle selected for each."""
+            crane_relation=FRIEND, tank_relation=NEUTRAL, cross_vehicle=None, cross_cost=1000,
+            tags=('on', 'off')):
+    """Right-click each requested Crane with its lane's vehicle selected."""
     x, y = parallel_lanes(m)
     if allied:
         role = m.role('crane off')
@@ -837,7 +838,7 @@ def clicked(m, *, allied=False, one_way=False,
         role.template = m.find(role.name).template = cross_vehicle
     t = check(m, allied=allied, one_way=one_way, click=True,
               crane_relation=crane_relation, tank_relation=tank_relation, cross_cost=cross_cost)
-    click_lanes(m, t, x, y, ('on', 'off'))
+    click_lanes(m, t, x, y, tags)
     if allied:
         # The far tank moved before selection in the first run. Reset it after alliances settle.
         t.waypoints['Ally lane start'] = (x + 160, y + 200)
@@ -847,6 +848,33 @@ def clicked(m, *, allied=False, one_way=False,
                                 [('MOVE_NAMED_UNIT_TO', m.role('tank off').name, 'Ally lane start')]))
     if not allied:
         t.expect = [('Alive', 0, 'ever==', 2), ('Wallet', 0, 'ever==', 750)]
+    return t
+
+
+def allied_power_recycle(m, *, cut_ally=False):
+    """Click the same allied Crane with both players powered or just the Hammer owner powered."""
+    m.put('SovietPowerPlant', 'power 1', name='Player supply')
+    m.put('SovietPowerPlant', 'power 2', side='s2', name='Ally supply')
+    t = clicked(m, allied=True, tags=('off',))
+    if cut_ally:
+        t.scripts.append(Script('Test - cut ally supply', [('COUNTER', 'Frame', 2, 110)],
+                                [('NAMED_DELETE', 'Ally supply')]))
+    sample = ('COUNTER', 'Frame', 2, 135)
+    ally_power = 'PLAYER_HAS_NO_POWER' if cut_ally else 'PLAYER_HAS_POWER'
+    for tag, condition, side, bit in (
+        ('player', 'PLAYER_HAS_POWER', 'p1', 4),
+        ('ally', ally_power, 's2', 8),
+    ):
+        t.scripts.append(Script(f'Test - observe {tag} power', [sample, (condition, m.player(side))],
+                                [('INCREMENT_COUNTER', bit, 'Approach')]))
+    for script in t.scripts:
+        if script.name.startswith('Test - approach '):
+            script.when[0] = sample  # check for drift into either approach area after staging, before the click
+    # State adds 10 times the survival mask to the pre-click power and approach bits.
+    t.bench[0][1].update(seconds=16, until='c2==42')
+    t.bench[-1][1].update(seconds=12)
+    t.expect = [('State', 0, 'ever==', 42), ('State', 0, 'ever==', 22),
+                ('Wallet', 0, 'ever==', 750), ('Ally Wallet', 0, '==', 0)]
     return t
 
 
@@ -930,7 +958,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ar': lambda m: emp_hammer_recycle(m, during_approach=True),
                                  'as': low_power_recycle,
                                  'at': lambda m: low_power_recycle(m, during_approach=True),
-                                 'au': lambda m: low_power_recycle(m, click=True)},
+                                 'au': lambda m: low_power_recycle(m, click=True),
+                                 'av': allied_power_recycle,
+                                 'aw': lambda m: allied_power_recycle(m, cut_ally=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
