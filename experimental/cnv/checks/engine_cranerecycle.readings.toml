@@ -620,6 +620,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_recycles_a_loaded_wet_start_bullfrog_that_sees_the_crane_as_an_enemy"
+scene = {build = "engine_cranerecyclebay", check = "u", until = 15.5}
+bench = "E408 CampRecycleBayU_mcp_1130_224814: State / Wallet / Ally Wallet f45–52 1870/0/0, f61–74 1871/0/0, f83–90 1861/750/0, f98–105 1865/750/0, f113–225 1525/1425/0."
+proves = "The Crane owner sees the Bullfrog owner as Friend, and the Bullfrog owner sees the Crane owner as Enemy. On named entry, the loaded Bullfrog reaches the intact Crane's dry approach area and refunds 675 to its owner; the passenger dies. The module-off Bullfrog stays outside its dry approach area with its passenger still enclosed. The exact approach, refund and passenger death frames are INFERRED; native order dispatch remains a gap."
+expect = """
+(any(45 <= r['Frame'] <= 52 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Frame'] >= 45))
+    == [(1870, 0), (1871, 0), (1861, 750), (1865, 750), (1525, 1425)]
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1525, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "named_entry_leaves_a_loaded_wet_start_bullfrog_at_a_neutral_crane"
 scene = {build = "engine_cranerecyclebay", check = "m", until = 15.5}
 bench = "E400 CampRecycleBayM_mcp_1130_180406: State / Wallet / Ally Wallet f44–59 1870/0/0, f67–74 1871/0/0, f83–225 1861/750/0."

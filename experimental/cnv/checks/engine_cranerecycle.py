@@ -529,4 +529,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      's': lambda m: loaded_bullfrogs_from_water(
                                          m, click=True, crane_relation=ENEMY, tank_relation=ENEMY),
                                      't': lambda m: loaded_bullfrogs_from_water(
-                                         m, click=True, tank_relation=FRIEND)}}
+                                         m, click=True, tank_relation=FRIEND),
+                                     'u': lambda m: loaded_bullfrogs_from_water(m, tank_relation=ENEMY)}}
