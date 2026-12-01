@@ -252,6 +252,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "right_clicking_its_own_low_power_crane_recycles_a_hammer"
+scene = {build = "engine_cranerecycle", check = "au", until = 58, script = "40 回收 Tank off 去 Crane off"}
+bench = "E473 CampRecycleAu_mcp_1201_074748: Alive / Approach / Wallet f98–129 2/5/750, f136–465 2/13/750, f671–890 0/15/1500. The selection is captured at f465 and the right-click at f671. Confirmed in CampRecycleAu_mcp_1201_075028: f97–134 2/5/750, f143–471 2/13/750, f677–899 0/15/1500."
+proves = "The powered control refunds 750. The script observes low power (bit 8) before the player right-clicks the second Hammer's own Crane. The Hammer reaches the approach area, disappears, and refunds 750 without a named order. The replay places the click inside the observed interval. Its precise frame and native command dispatch are INFERRED."
+expect = """
+(any(98 <= r['Frame'] <= 129 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)
+and any(221 <= r['Frame'] <= 465 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 13, 750) for r in rows)
+and any(671 <= r['Frame'] <= 890 and (r['Alive'], r['Approach'], r['Wallet']) == (0, 15, 1500) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 15, 1500))
+"""
+
+[[reading]]
 id = "a_hammer_recycles_after_its_own_scripted_emp_clears_without_reissue"
 scene = {build = "engine_cranerecycle", check = "aq", until = 15.5}
 bench = "E457 CampRecycleAq_mcp_1201_053905: Alive / Approach / Wallet f98–129 2/1/750, f135–151 2/5/750, f159–181 2/7/750, f189–225 0/7/1500."
