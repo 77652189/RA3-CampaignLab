@@ -500,7 +500,7 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 id = "evacuation_unloads_a_moving_ifv_before_the_crane_approach"
 scene = {build = "engine_cranerecycleapoc", check = "an", until = 15.5}
 bench = "E421 CampRecycleApAn_mcp_1201_005135: State / Wallet / Ally Wallet f43 1570/0/0, f51–65 1370/0/0, f73–89 1371/0/0, f96–225 1361/750/0."
-proves = "After evacuation the passenger is alive and outside the IFV. The IFV stays outside the approach area until the end of the check. Only the Hammer refunds 750. The exact stop frame and order dispatch are INFERRED; the empty IFV and named entry remain gaps."
+proves = "After evacuation the passenger is alive and outside the IFV. The IFV stays outside the approach area until the end of the check. Only the Hammer refunds 750. The exact stop frame and order dispatch are INFERRED; the empty IFV remains a gap."
 expect = """
 (any(43 <= r['Frame'] < 50 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
 and any(51 <= r['Frame'] <= 65 and (r['State'], r['Wallet']) == (1370, 0) for r in rows)
@@ -517,6 +517,18 @@ expect = """
 (any(61 <= r['Frame'] <= 86 and r['State'] in (1574, 1575) and r['Wallet'] == 0 for r in rows)
 and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1565, 750)
 and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "evacuation_interrupts_named_recycling_of_a_loaded_ifv"
+scene = {build = "engine_cranerecycleapoc", check = "ap", until = 15.5}
+bench = "E422 CampRecycleApAp_mcp_1201_010003: State / Wallet / Ally Wallet f45 1570/0/0, f52–68 1370/0/0, f76–91 1371/0/0, f98–225 1361/750/0."
+proves = "After the named entry order, evacuation unloads the IFV before the Crane approach. Both IFVs and their passengers survive. Only the Hammer refunds 750; on the same route without evacuation (ae), the IFV refunds another 675. Exact stop frame and native order dispatch are INFERRED."
+expect = """
+(any(45 <= r['Frame'] < 50 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(52 <= r['Frame'] <= 68 and (r['State'], r['Wallet']) == (1370, 0) for r in rows)
+and all(r['State'] % 10 in (0, 1) and r['Ally Wallet'] == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1361, 750))
 """
 
 [[reading]]

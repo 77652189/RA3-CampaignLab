@@ -575,6 +575,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'am': lambda m: evacuate_during_recycling(m, loaded_move=True, first_press=False),
               'an': lambda m: evacuate_during_recycling(m, loaded_move=True, ifv=True),
               'ao': lambda m: evacuate_during_recycling(m, loaded_move=True, first_press=False, ifv=True),
+              'ap': lambda m: evacuate_during_recycling(m, ifv=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
