@@ -231,8 +231,43 @@ def gar_test(m):
     return t
 
 
-RUN['clr'], RUN['gar'] = 75.0, 30.0
-MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire': gar_mission}
+IDLE = {'jav': ('base', 'AlliedAntiVehicleInfantry', False), 'con': ('high', SOV, False),
+        'mute': ('order', 'AlliedAntiVehicleInfantry', True)}
+
+
+def idle_mission():
+    """idle (A485, A1's P1: do the player's standing infantry take an enemy-garrisoned house by themselves?): gar's
+    warehouse with two of Soviet_2's conscripts put in; three of the player's units 150 south, never ordered: jav
+    Javelins, con conscripts (A1's recruits), mute Javelins with the two inside NO_ATTACK. 血J 血C 血M the houses'
+    health percent, 活 the attackers alive (digit lane x 3 + j).
+    Predicted from the data (every one AutoAcquireEnemiesWhenIdle YES, no ATTACK_BUILDINGS; Generals'
+    PartitionFilterRejectBuildings lets an idle unit take a structure that can attack): jav and con take the house as
+    the garrison opens up (jav ~7 %/s till they die), mute leaves its silent house alone (100 %)."""
+    return _warehouses('CampA1Idle', [(lane, pad, who, 150.0) for lane, (pad, who, _) in IDLE.items()])
+
+
+def idle_test(m):
+    t = Test()
+    ats = {lane: [f'{_house(lane)} At {j}' for j in range(3)] for lane in IDLE}
+    start = [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
+    start += [a for lane, (*_, mute) in IDLE.items() for j in range(2) for a in
+              ([('UNIT_CHANGE_OBJECT_STATUS', f'{_house(lane)} In {j}', 'NO_ATTACK', 1)] if mute else [])
+              + [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', f'{_house(lane)} In {j}', _house(lane))]]
+    t.scripts.append(Script('Test - start', [], start))
+    hp = [(f'CNV_A1I_Hp{k}', f'血{k[0].upper()}') for k in IDLE]
+    t.counters += hp
+    t.scripts.append(Script('Test - hp', [], [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', _house(lane), c)
+                                              for lane, (c, _) in zip(IDLE, hp)], once=False))
+    _total(t, 'CNV_A1I_Alive', '活', [(10 ** (3 * k + j), ('NAMED_NOT_DESTROYED', n))
+                                     for k, lane in enumerate(IDLE) for j, n in enumerate(ats[lane])])
+    t.expect = [('活', 0, 'ever>=', 1, RUN['idle'])]
+    t.bench = [('bench_watch', dict(seconds=RUN['idle'], every=1, sheet=False, lines=4))]
+    return t
+
+
+RUN['clr'], RUN['gar'], RUN['idle'] = 75.0, 30.0, 30.0
+MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire': gar_mission,
+           'engine_a1idle': idle_mission}
 # ai: three of s1's untoggled ordered (does Soviet_1's AI pick the Molotov for an order?), Soviet_2's toggled ordered.
 # Bench 11-28 (A431; a swapped run too, CampA1HoldSwp: the lane does not matter): mol and ai, every toggled conscript
 # (ordered or not, s1's or s2's) burns its house's three out one at a time, a death about every 6 s (3 x 50), all dead
@@ -243,4 +278,4 @@ MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire
 AI = {'base': (True, True), 'high': (False, True), 'order': (False, True), 'removed': (False, True),
       'switch': (True, True)}
 CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)},
-          'engine_a1clr': {'clr': clr_test}, 'engine_a1fire': {'gar': gar_test}}
+          'engine_a1clr': {'clr': clr_test}, 'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test}}

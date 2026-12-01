@@ -19,14 +19,14 @@ bench = "bench 11-28 屋内 存活 切换 归属 (digits base high order removed
 proves = "SovietAntiInfantryInfantry Molotov (DamageContainedNugget MaxUnitsToDamage 1): toggled, ordered or idle, it kills a garrison inside one at a time and the empty house goes back to the civilians; untoggled (the AK47) it harms no passenger and Soviet_1's AI does not toggle it"
 expect = "[[r[25][k] for k in ('屋内', '存活', '切换', '归属')] for r in (m, a)] == [[33030, 33030, 101, 11010], [3330, 3330, 10001, 1110]]"
 
-# A472 (A1's dock warehouse), bench 11-30 run engine_a1clr__clr (PASS, 155 s); the bench's s runs ~2 s ahead.
+# A472 (A1's dock warehouse), bench 11-30 run engine_a1clr__clr (PASS, 155 s); its "~2 s ahead" was the attackers taking the house idle before the 2 s order (A485).
 [[reading]]
 id = "a1clr_javelins_and_peacekeepers_drive_a_warehouse_garrison_out_alive_at_a_third_and_stop"
 scene = {build = "engine_a1clr", check = "clr", until = 75}
 bench = "bench 11-30 人 血J 血P: s1 3222222 85 96 | s5 3222222 61 93 | s9 222222 37 89 | s10 222220 30 87 | s11-s64 222220 28 (P 1 %/s: s34 63, s63 33) | s65-s76 222200 28 32"
 proves = "OD_Warehouse01 (BaseCivilianStructureMedium =$CIV_HEALTH_MEDIUM 3000, StructureArmor ROCKET 150 % GUN 50 %) garrisoned: three Javelins take ~7 %/s, three Peacekeepers ~1 %/s; at the REALLYDAMAGED line (a third) both passengers come out alive at once (none hurt inside), the empty house goes back to the civilians and the unforced attackers stop (~30 % left)"
 expect = [
-  "[rows[s]['人'] % 1000 for s in (11, 14, 66, 72)] == [222, 220, 220, 200]",
+  "[rows[s]['人'] % 1000 for s in (9, 10, 66, 72)] == [222, 220, 220, 200]",
   "rows[72]['人'] // 1000 % 1000 == 222",
   "26 <= rows[40]['血J'] <= 33 and 30 <= rows[72]['血P'] <= 34",
   "abs(rows[36]['血P'] - 64) <= 4",
@@ -38,7 +38,6 @@ scene = {build = "engine_a1clr", check = "clr", until = 75}
 bench = "bench 11-30 duel 人 // 10**6 (Javelins alive), 血D: s1-s5 3 85..61 | s6-s8 1 56..51 | s9- 0 48"
 proves = "two conscripts in OD_Warehouse01 free to fire against three Javelins 200 south ordered to attack it: the Javelins die, the house keeps its garrison at about half health"
 expect = "rows[40]['人'] // 10**6 == 0 and rows[40]['人'] % 1000 // 100 == 2 and rows[40]['血D'] <= 55"
-mismatch = "模拟器楼剩 58 %（A472b 后；之前 65 %）；台上 48 %。A472b 台子 engine_a1fire gar 分开了：驻军第一枪台上第 10～16 帧（已修，garrison.settling），射程够到 250（不是射程）；剩下的差在选目标——台上两个驻军各打一个，两个标枪兵约 s6 一起死，模拟器两人座位都抽到楼东边（Python 随机数，INFERRED），先集火一个（0:05 死）。座位是游戏的随机数，没法逐局对上"
 
 # A472b, bench 11-30 run engine_a1fire__gar (PASS, 138 s); the bench's s1 is frame ~45.
 [[reading]]
@@ -49,4 +48,15 @@ proves = "two conscripts put in OD_Warehouse01 by script first hit a Javelin in 
 expect = [
   "all(9 <= min(rows[25][k] // 1000 ** j % 1000 for j in range(3)) <= 17 for k in ('满150', '满250', '满200'))",
   "rows[20]['活'] == 0",
+]
+
+# A485 (A1's P1), bench 12-01 run engine_a1idle__idl (PASS, 176 s), CampA1IdleIdl_mcp_1201_003722.
+[[reading]]
+id = "a1idle_standing_infantry_take_an_enemy_garrisoned_house_by_themselves"
+scene = {build = "engine_a1idle", check = "idl", until = 30}
+bench = "bench 12-01 血J 血C 血M 活: s1 85 98 85 111111111 | s5 66 97 60 111011110 | s10 56 96 33 111001000 | s14-s31 56 95 27 111000000"
+proves = "three of the player's units 150 off an OD_Warehouse01 with two enemy conscripts put in, never ordered, take the house by themselves at once (every one AutoAcquireEnemiesWhenIdle YES, no ATTACK_BUILDINGS): Javelins to 56 % before the garrison kills them (sim 40 %: its garrison kills slower, A472), conscripts' AK 95 %; with the two inside NO_ATTACK still (no 'can it fire' test) till they are out at a third (27 %), the Javelins alive"
+expect = [
+  "rows[5]['血J'] <= 80 and rows[25]['血C'] < 100 and rows[25]['血M'] <= 35",
+  "rows[25]['活'] // 10**6 == 111",
 ]
