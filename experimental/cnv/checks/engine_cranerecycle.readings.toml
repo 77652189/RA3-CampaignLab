@@ -300,6 +300,25 @@ and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 23, 150
 """
 
 [[reading]]
+id = "a_disabled_crane_click_leaves_the_hammer_outside_until_the_next_click"
+scene = {build = "engine_cranerecycle", check = "bg", until = 91.2, script = "46.53 回收 Tank off 去 Crane off; 62.13 回收 Tank off 去 Crane off"}
+bench = "E483 CampRecycleBg_mcp_1201_091756: Alive / Approach / Wallet f698 2/13/750, f827 2/29/750; the right-click captures are f698 and f932."
+proves = "The first click is during EMP. The Hammer is still outside after EMP clears at f825 and before the next click. Bit 8 records live selection."
+mismatch = "The named replay has already entered at f736 (2/7/750) and reads 2/23/750 after EMP clears, versus the bench's 2/21/750 after masking selection. Native dispatch and order acceptance remain gaps. See work/re/e483_crane_emp_reclick.md."
+expect = """
+(all(r['Approach'] & 2 == 0 and r['Wallet'] <= 750 for r in rows if r['Frame'] < 932)
+and any(825 <= r['Frame'] < 932 and (r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 21, 750)
+        for r in rows))
+"""
+
+[[reading]]
+id = "the_second_crane_click_still_recycles_the_hammer_after_emp"
+scene = {build = "engine_cranerecycle", check = "bg", until = 91.2, script = "46.53 回收 Tank off 去 Crane off; 62.13 回收 Tank off 去 Crane off"}
+bench = "E483 CampRecycleBg_mcp_1201_091756: Alive / Approach / Wallet f932–1368 0/31/1500."
+proves = "After the second click the Hammer is recycled and refunds another 750, as in the post-EMP-only check. Exact dispatch and refund frames are INFERRED in the named replay."
+expect = "(rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (0, 23, 1500)"
+
+[[reading]]
 id = "a_right_clicked_hammer_resumes_recycling_after_emp_on_approach"
 scene = {build = "engine_cranerecycle", check = "ba", until = 68, script = "38 回收 Tank off 去 Crane off"}
 bench = "E478 CampRecycleBa_mcp_1201_083118: Alive / Approach / Wallet f400 2/9/750, f606–820 2/15/750, f827–835 2/31/750, f842 2/63/750, f851–1040 0/63/1500. Box and right-click captures are f400 and f606."

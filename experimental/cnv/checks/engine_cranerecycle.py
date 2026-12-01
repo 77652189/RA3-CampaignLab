@@ -620,8 +620,8 @@ def emp_hammer_recycle(m, *, during_approach=False):
 
 
 def click_emp_hammer(m, *, during_approach=False, hold_emp=False, stop_at=None, disable_crane=False,
-                     click_after_clear=False):
-    """Set EMP on the Hammer or its destination Crane and issue one right-click."""
+                     click_after_clear=False, click_again=False):
+    """Right-click the Crane during or after EMP, or once in each window."""
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
@@ -629,7 +629,7 @@ def click_emp_hammer(m, *, during_approach=False, hold_emp=False, stop_at=None, 
     disabled = crane.name if disable_crane else tank
     m.ext = True
     t = check(m, click=True, scripted_lane='on')
-    t.scripts[1].when = [('COUNTER', 'Frame', 0, 2400 if click_after_clear else 1200)]
+    t.scripts[1].when = [('COUNTER', 'Frame', 0, 2400 if click_after_clear or click_again else 1200)]
     disable_when = [('COUNTER', 'Frame', 2, 20)]
     if during_approach:
         disable_when = [('NAMED_INSIDE_AREA', tank, 'Crane approach off'), ('NAMED_NOT_DESTROYED', tank)]
@@ -656,6 +656,15 @@ def click_emp_hammer(m, *, during_approach=False, hold_emp=False, stop_at=None, 
     # Approach bits: control/test arrival 1/2, EMP set 4, selected 8, clear 16, inner arrival 32, stop 64.
     t.bench[0][1].update(seconds=8, until='c3==1' if during_approach else 'c3==5')
     t.bench[-1][1].update(seconds=20)
+    if click_again:
+        # The runner skips later conditional watches after the first condition is met.
+        t.bench[0][1].pop('until')
+        _, click, watch = t.bench[-3:]
+        t.bench[-1:] = [(watch[0], dict(watch[1], seconds=60, until='c3>=29')), click, watch]
+        t.expect = [('Approach', 0, 'ever==', 13), ('Approach', 0, 'ever==', 29),
+                    ('Approach', 0, 'ever==', 31), ('Alive', 0, 'ever==', 0),
+                    ('Wallet', 0, 'ever==', 1500)]
+        return t
     if click_after_clear:
         t.bench[0][1].update(seconds=60, until='c3==21')
         # The wait and input tools advance game time; check the refund event instead of a fixed start time.
@@ -1029,7 +1038,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'bc': lambda m: click_emp_hammer(m, during_approach=True, stop_at=700),
                                   'bd': lambda m: click_emp_hammer(m, during_approach=True, stop_at=825),
                                   'be': lambda m: click_emp_hammer(m, disable_crane=True),
-                                  'bf': lambda m: click_emp_hammer(m, disable_crane=True, click_after_clear=True)},
+                                 'bf': lambda m: click_emp_hammer(m, disable_crane=True, click_after_clear=True),
+                                 'bg': lambda m: click_emp_hammer(m, disable_crane=True, click_again=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
