@@ -121,6 +121,17 @@ and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['
 """
 
 [[reading]]
+id = "befriending_a_transferred_hammer_before_inner_arrival_does_not_resume_recycling"
+scene = {build = "engine_cranerecycle", check = "af", until = 15.5}
+bench = "E447 CampRecycleAf_mcp_1201_041649: New Wallet / Alive / Approach / Wallet s4.93 0/3/23/0, s5.53–5.93 0/3/31/0, s6.53–40.27 0/2/31/750."
+proves = "The transferred Hammer loses recycling despite friendship from the Crane owner (bit 16) before the Hammer enters the inner area (bit 8). The Hammer keeps moving and survives, and only the control refunds 750. The frame at which the pending entry is dropped is INFERRED."
+expect = """
+(any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 23, 0) for r in rows)
+and any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 31, 0) for r in rows)
+and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 2, 31, 750))
+"""
+
+[[reading]]
 id = "scripted_emp_interrupts_an_approaching_hammers_recycle_order"
 scenes = {held = {build = "engine_cranerecycle", check = "s", until = 15.5}, released = {build = "engine_cranerecycle", check = "t", until = 15.5}}
 bench = "E433 CampRecycleS_mcp_1201_022758: Alive / Approach / Wallet f75 3/7/0, f90 3/15/0, f97–225 2/15/750. CampRecycleT_mcp_1201_023056: f77 3/7/0, f83 3/15/0, f92–129 2/15/750, f136–225 2/31/750."

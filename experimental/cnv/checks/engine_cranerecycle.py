@@ -511,7 +511,8 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
 
 
 def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL,
-                                befriend_after_refusal=False, reissue=False, reverse_friendship=False):
+                                befriend_after_refusal=False, reissue=False, reverse_friendship=False,
+                                befriend_before_arrival=False):
     """Transfer the test Hammer while its named recycle order is active."""
     parallel_lanes(m)
     crane = m.role('crane off')
@@ -537,6 +538,16 @@ def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTR
                [('INCREMENT_COUNTER', 8, 'Approach')]),
     ])
     approach = 15
+    if befriend_before_arrival:
+        still_approaching = ('COUNTER', 'Approach', 2, 7)
+        t.scripts.extend([
+            Script('Test - time neutral approach', [still_approaching],
+                   [('INCREMENT_COUNTER', 1, 'Neutral approach')], once=False),
+            Script('Test - befriend before arrival',
+                   [still_approaching, ('COUNTER', 'Neutral approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
+                   [('PLAYER_RELATES_PLAYER', player, other, FRIEND), ('INCREMENT_COUNTER', 16, 'Approach')]),
+        ])
+        approach += 16
     if befriend_after_refusal:
         # Leave time for the neutral approach to settle before granting friendship.
         sender, receiver = (other, player) if reverse_friendship else (player, other)
@@ -693,7 +704,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                             befriend_after_refusal=True, reissue=True),
                                  'ae': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
                                                                             befriend_after_refusal=True, reissue=True,
-                                                                            reverse_friendship=True)},
+                                                                            reverse_friendship=True),
+                                 'af': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
+                                                                            befriend_before_arrival=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

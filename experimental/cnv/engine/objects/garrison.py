@@ -236,6 +236,11 @@ class Garrisons:
             return True
         return False                        # one of them dead: not sent (the port answers so: review 11-19 k #4)
 
+    def _recycling_friendly(self, u, g):
+        # E320/E324/E325: use the Crane owner's relation to the vehicle owner.
+        # A fresh Hammer order with a hostile reverse relation is INFERRED.
+        return u.owner == g.owner or self.relation((g.owner, u.owner)) == 'Friend'
+
     def recycle_refund(self, u, g):
         """Soviet Crane refund for the verified vehicle templates."""
         # E333/E334: the explicit Scout inclusion applies to right-click and named entry despite NO_GARRISON.
@@ -255,9 +260,7 @@ class Garrisons:
                 or g.template != 'SovietCrane'
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
             return None
-        # E320/E324/E325: use the crane owner's relation to the tank owner.
-        # INFERRED for a Hammer whose owner is hostile to a friendly crane.
-        if u.owner != g.owner and self.relation((g.owner, u.owner)) != 'Friend':
+        if not self._recycling_friendly(u, g):
             return None
 
         def read(xml):
@@ -569,7 +572,9 @@ class Garrisons:
             if not u.alive or not g.alive or world.bodies.get(u.name) is not u:     # dead, or out of the world
                 del self.going[key]
                 continue
-            if recycle and u.path is not recycle[0]:
+            # E447: friendship restored before inner arrival does not resume recycling.
+            # INFERRED: discard the entry on the first unfriendly tick, leaving the approach path intact.
+            if recycle and (u.path is not recycle[0] or not self._recycling_friendly(u, g)):
                 del self.going[key]
                 continue
             sh = world.blocks(g)
