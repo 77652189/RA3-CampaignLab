@@ -630,6 +630,16 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Wallet'], rows[-1]['Ally Wa
 """
 
 [[reading]]
+id = "s2_hammer_still_refunds_first_when_s2_owns_the_crane"
+scene = {build = "engine_cranerecycle", check = "bz", until = 15.5}
+bench = "E523 CampRecycleBz_mcp_1201_144749: Frame / Alive / Wallet (p1) / Ally Wallet (s2) f45 3/0/0, f52 1/0/750, f59-225 0/750/750."
+proves = "Starting the Crane under s2 while keeping both Hammer owners and named orders from bx leaves s2 first to receive 750, with only the p1 Hammer still alive. Exact entry and refund frames remain gaps."
+expect = """
+(any((r['Alive'], r['Wallet'], r['Ally Wallet']) == (1, 0, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 0, 750, 750))
+"""
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."

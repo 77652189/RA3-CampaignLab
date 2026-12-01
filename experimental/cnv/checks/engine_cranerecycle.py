@@ -792,7 +792,7 @@ def low_power_recycle(m, *, during_approach=False, click=False):
     return t
 
 
-def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_lane=None):
+def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_lane=None, crane_side=None):
     """Send two Hammers from symmetric starts to the same retail Crane."""
     m.ext = True
     parallel_lanes(m)
@@ -800,6 +800,9 @@ def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_lane=None):
     for tag, offset in (('on', -60), ('off', 60)):
         tank = m.find(m.role(f'tank {tag}').name)
         tank.x, tank.y = x + offset, y + 55
+    if crane_side:
+        crane = m.role('crane on')
+        crane.side = m.find(crane.name).side = crane_side
     t = check(m)
     entry = t.scripts[-1]
     entry.do[1] = ('NAMED_GARRISON_SPECIFIC_BUILDING', m.role('tank off').name, m.role('crane on').name)
@@ -1342,7 +1345,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bv': concurrent_hammer_recycle,
                                  'bw': lambda m: concurrent_hammer_recycle(m, second_order_delay=3),
                                  'bx': lambda m: concurrent_hammer_recycle(m, allied_lane='off'),
-                                 'by': lambda m: concurrent_hammer_recycle(m, allied_lane='on')},
+                                 'by': lambda m: concurrent_hammer_recycle(m, allied_lane='on'),
+                                 'bz': lambda m: concurrent_hammer_recycle(m, allied_lane='off', crane_side='s2')},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
