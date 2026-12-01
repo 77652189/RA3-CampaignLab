@@ -2049,6 +2049,16 @@ and all(not (r['State'] % 10 & 2) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_damaged_assault_destroyer_refunds_the_same_amount_as_at_full_health"
+scene = {build = "engine_cranerecycleapoc", check = "bq", until = 15.5}
+bench = "E500 CampRecycleApBq_mcp_1201_113910: State / Wallet / Order Health f44–67 70/0/77, f75 71/0/77, f82–90 75/0/77, f97 65/750/77, f105–225 25/2100/77."
+proves = "The Destroyer has 77 percent hull health at the f44 sample before its named enter order. It approaches, disappears and adds 1350 to the vehicle owner's wallet, matching the full-health result. The module-off Destroyer survives. Health holds the pre-order sample; exact entry and refund frames remain gaps."
+expect = """
+(any((r['State'], r['Wallet'], r['Order Health']) == (65, 750, 77) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Order Health']) == (225, 25, 2100, 77))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

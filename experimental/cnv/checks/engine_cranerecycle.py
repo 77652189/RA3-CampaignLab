@@ -265,6 +265,22 @@ def click_mcv(m, vehicle):
     return matched_vehicles(m, vehicle, 5000, click=True)
 
 
+def damaged_assault_destroyer(m):
+    """Sample hull health just before the named order and compare with the full-health refund."""
+    t = matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800)
+    tank = m.role('tank apoc').name
+    t.counters[-1] = ('Order Health', 'Order Health')
+    t.scripts.extend([
+        Script('Test - damage Destroyer', [('COUNTER', 'Frame', 2, 20)],
+               [('NAMED_DAMAGE', tank, 275)]),
+        Script('Test - sample Destroyer health', [('COUNTER', 'Frame', 2, 44)],
+               [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', tank, 'Order Health')]),
+    ])
+    t.expect[-1] = ('Order Health', 15, '<', 100)
+    t.bench[0][1]['seconds'] = 25
+    return t
+
+
 def click_assault_destroyer(m):
     """Right-click the two Destroyer lanes, keeping the Hammer's named control."""
     m.ext = True
@@ -1194,6 +1210,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bn': lambda m: time_crane_approaches(m, vehicle='JapanMCV', move=False),
               'bo': lambda m: matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800),
               'bp': click_assault_destroyer,
+              'bq': damaged_assault_destroyer,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
