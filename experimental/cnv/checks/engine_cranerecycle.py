@@ -16,7 +16,8 @@ A neutral Soviet Sickle or V4 returns 675 or 900 at a friendly Crane on named en
 A neutral empty Soviet Bullfrog on land returns 675 there on named entry and right-click.
 A Bullfrog starting in a shallow bay also returns 675 on named entry and right-click.
 On right-click the module-off Bullfrog comes ashore and survives without a refund.
-A loaded Bullfrog on land also returns 675 on right-click, killing its passenger.
+A loaded Bullfrog returns 675 on right-click from land or the shallow bay, killing
+its passenger. The bay's module-off control comes ashore with its passenger enclosed.
 A neutral Soviet ore collector returns 1050 there on named entry.
 A neutral Allied Prospector returns 750 there on named entry.
 A neutral Allied Mirage Tank returns 1200 there on named entry.
@@ -163,13 +164,23 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
     if click:
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
         click_lanes(m, t, x, y, tags)
-    for tag, weight in (('apoc', 100), ('off', 400)):
+    add_passengers(m, t, 70, 200)
+    t.expect = [('Frame', 0, 'ever==', 225), ('State', 0, 'ever==', 1570),
+                ('Wallet', 0, 'ever>=', 750), ('Ally Wallet', 15, '==', 0)]
+    if click:
+        t.expect = [('State', 0, 'ever==', 1570), ('Wallet', 0, 'ever==', 750),
+                    ('Wallet', 0, 'ever==', 750 + (cost * 3 + 2) // 4), ('State', 0, 'ever==', 1225),
+                    ('Ally Wallet', 0, '==', 0)]
+    return t
+
+
+def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun')):
+    for (tag, weight), site in zip((('apoc', 100), ('off', 400)), sites):
         tank = m.role(f'tank {tag}').name
         crew = f'Passenger {tag}'
-        site = 'order gun' if tag == 'apoc' else 'high gun'
         px, py = m.point(tag)
         sx, sy = m.site(site)
-        m.put('AlliedAntiInfantryInfantry', site, px - sx + 70, py - sy + 200, name=crew)
+        m.put('AlliedAntiInfantryInfantry', site, px - sx + dx, py - sy + dy, name=crew)
         t.scripts.extend([
             Script(f'Test - load {tag}', [('COUNTER', 'Frame', 2, 20)],
                    [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', crew, tank)]),
@@ -178,13 +189,6 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
             Script(f'Test - passenger enclosed {tag}', [('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'))],
                    [('INCREMENT_COUNTER', weight * 2, 'Alive')], once=False),
         ])
-    t.expect = [('Frame', 0, 'ever==', 225), ('State', 0, 'ever==', 1570),
-                ('Wallet', 0, 'ever>=', 750), ('Ally Wallet', 15, '==', 0)]
-    if click:
-        t.expect = [('State', 0, 'ever==', 1570), ('Wallet', 0, 'ever==', 750),
-                    ('Wallet', 0, 'ever==', 750 + (cost * 3 + 2) // 4), ('State', 0, 'ever==', 1225),
-                    ('Ally Wallet', 0, '==', 0)]
-    return t
 
 
 def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
@@ -274,6 +278,15 @@ def tsunami_moves_ashore(m):
                 for action in entry.do]
     t.expect = [('State', 0, 'ever==', 370), ('State', 15, '==', 365),
                 ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
+    return t
+
+
+def loaded_bullfrogs_from_water(m):
+    """Load each wet-start Bullfrog from a passenger placed on dry ground."""
+    t = tsunami_from_water(m, click=True, vehicle='SovietAntiAirShip', cost=900)
+    add_passengers(m, t, 170, 90, sites=('start', 'start'))
+    t.expect = [entry for entry in t.expect if entry[0] != 'State']
+    t.expect += [('State', 0, 'ever==', state) for state in (1870, 1861, 1527)]
     return t
 
 
@@ -484,4 +497,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                       crane_relation=ENEMY, tank_relation=ENEMY),
                                      'i': lambda m: tsunami_from_water(m, vehicle='SovietAntiAirShip', cost=900),
                                      'j': lambda m: tsunami_from_water(m, click=True,
-                                                                      vehicle='SovietAntiAirShip', cost=900)}}
+                                                                      vehicle='SovietAntiAirShip', cost=900),
+                                     'k': loaded_bullfrogs_from_water}}

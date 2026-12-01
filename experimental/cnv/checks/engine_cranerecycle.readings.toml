@@ -590,6 +590,22 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_bullfrog_that_starts_in_water"
+scene = {build = "engine_cranerecyclebay", check = "k", until = 92.27, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
+bench = "E398 CampRecycleBayK_mcp_1130_164725: State / Wallet / Ally Wallet f45–59 1870/0/0, f67–75 1871/0/0, f150–395 1861/750/0, f599 1865/750/0, f729–955 1525/1425/0, f1161–1384 1527/1425/0. Box/click captures f395/f599 and f955/f1161 confirm selection and highlighted Cranes. Incomplete HUD read at f819 omitted."
+proves = "Both Bullfrogs start in water with a live enclosed passenger. The first comes ashore after the click, is recycled for 675 to its owner, and its passenger dies. The module-off control comes ashore after its click, keeps its passenger alive and enclosed, and refunds nothing. The replay uses a move for the control. Exact dispatch, crossing, refund and passenger death frames are INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any(150 <= r['Frame'] <= 395 and (r['State'], r['Wallet']) == (1861, 750) for r in rows)
+and any(395 < r['Frame'] < 729 and (r['State'], r['Wallet']) == (1865, 750) for r in rows)
+and all((r['State'], r['Wallet']) == (1525, 1425) for r in rows if 729 <= r['Frame'] <= 955)
+and any(729 <= r['Frame'] <= 955 for r in rows)
+and 1161 <= rows[-1]['Frame'] <= 1384
+and all((r['State'], r['Wallet']) == (1527, 1425) for r in rows if r['Frame'] >= 1161)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_tsunami_that_starts_in_water"
 scene = {build = "engine_cranerecyclebay", check = "b", until = 93.3, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
 bench = "E384 CampRecycleBayB_mcp_1130_060147: State / Wallet / Ally Wallet f44–59 370/0/0, f161–406 361/750/0, f611 365/750/0, f743–970 325/1500/0, f1175–1400 327/1500/0. Box/click captures f406/611 and f970/1175 show both selected tanks and highlighted Cranes."
