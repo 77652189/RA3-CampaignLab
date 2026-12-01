@@ -305,7 +305,7 @@ def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_r
     return t
 
 
-def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False):
+def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False, tank_relation=FRIEND):
     """Send both loaded wet-start Bullfrogs to the same friendly Crane."""
     target = m.role('crane apoc').name
     x, y = m.point('apoc')
@@ -315,7 +315,7 @@ def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False):
     else:
         # Give the second hull a longer approach to resolve both wallet increments.
         second.x, second.y = x - 580, y + 130
-    t = loaded_bullfrogs_from_water(m, tank_relation=FRIEND)
+    t = loaded_bullfrogs_from_water(m, tank_relation=tank_relation)
     entry = next(script for script in t.scripts if script.name == 'Test - enter')
     t.areas['Crane approach off'] = t.areas['Crane approach apoc']
     if click:
@@ -565,4 +565,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'u': lambda m: loaded_bullfrogs_from_water(m, tank_relation=ENEMY),
                                       'v': loaded_bullfrogs_share_crane,
                                       'w': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True),
-                                      'x': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True, click=True)}}
+                                      'x': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True, click=True),
+                                      'y': lambda m: loaded_bullfrogs_share_crane(
+                                          m, close_arrival=True, click=True, tank_relation=ENEMY)}}
