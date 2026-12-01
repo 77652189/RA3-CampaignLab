@@ -160,6 +160,17 @@ and all((run[-1]['Frame'], run[-1]['Alive'], run[-1]['Approach'], run[-1]['Walle
 """
 
 [[reading]]
+id = "clearing_scripted_emp_before_inner_arrival_does_not_resume_recycling"
+scene = {build = "engine_cranerecycle", check = "ai", until = 15.5}
+bench = "E449 CampRecycleAi_mcp_1201_043638: Alive / Approach / Wallet f46–68 3/0/0, f77 3/23/0, f83 3/31/0, f92–225 2/31/750."
+proves = "Approach bits 16 and 8 latch the scripted EMP clear and the test Hammer entering the inner area, respectively. At f77 only the clear is latched. At f83 both are latched and both Hammers are still alive. Only the control refunds 750, so clearing EMP before inner arrival does not resume the old order. The exact cancellation frame is INFERRED."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (3, 23, 0) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (3, 31, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 31, 750))
+"""
+
+[[reading]]
 id = "a_new_named_order_recycles_a_hammer_after_scripted_emp_clears"
 scene = {build = "engine_cranerecycle", check = "u", until = 15.5}
 bench = "E434 CampRecycleU_mcp_1201_023821: Alive / Approach / Wallet f98–128 2/15/750, f137–143 2/31/750, f152 2/63/750, f159–225 0/63/1500. The no-reissue t control ends 2/31/750 (E433)."

@@ -458,7 +458,7 @@ def crane_turns_neutral(m):
 
 
 def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, reissue_at=None,
-                      stop=False, destroy=False):
+                      stop=False, destroy=False, early_release=False):
     """Change the destination or stop its Hammer after it approaches."""
     parallel_lanes(m)
     role = m.role('crane off')
@@ -493,7 +493,13 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
     ])
     release_at = 135
     if release:
-        t.scripts.append(Script('Test - clear EMP', [('COUNTER', 'Frame', 2, release_at)], [
+        release_when = [('COUNTER', 'Frame', 2, release_at)]
+        if early_release:
+            outside_inner = ('COUNTER', 'Approach', 2, 7)
+            t.scripts.append(Script('Test - time EMP before inner arrival', [outside_inner],
+                                    [('INCREMENT_COUNTER', 1, 'EMP ticks')], once=False))
+            release_when = [outside_inner, ('COUNTER', 'EMP ticks', 2, 4)]
+        t.scripts.append(Script('Test - clear EMP', release_when, [
             ('NAMED_SET_DISABLED', role.name, 'EMP', 0), ('INCREMENT_COUNTER', 16, 'Approach'),
         ]))
     alive, refund = (0, 1500) if new_owner_relation == FRIEND else (2, 750)
@@ -720,7 +726,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                             befriend_before_arrival=True, reissue=True),
                                  'ah': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
                                                                             befriend_before_arrival=True, reissue=True,
-                                                                            reissue_delay=3)},
+                                                                            reissue_delay=3),
+                                 'ai': lambda m: crane_interrupted(m, emp=True, release=True, early_release=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

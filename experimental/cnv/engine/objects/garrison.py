@@ -572,9 +572,9 @@ class Garrisons:
             if not u.alive or not g.alive or world.bodies.get(u.name) is not u:     # dead, or out of the world
                 del self.going[key]
                 continue
-            # E447: friendship restored before inner arrival does not resume recycling.
-            # INFERRED: discard the entry on the first unfriendly tick, leaving the approach path intact.
-            if recycle and (u.path is not recycle[0] or not self._recycling_friendly(u, g)):
+            # E447/E449: restored friendship or cleared EMP before inner arrival does not resume recycling.
+            # INFERRED: discard the entry on the first blocked tick, leaving the approach path intact.
+            if recycle and (u.path is not recycle[0] or not self._recycling_friendly(u, g) or self.scripted_emp(g)):
                 del self.going[key]
                 continue
             sh = world.blocks(g)
@@ -588,10 +588,6 @@ class Garrisons:
                 continue                                     # (INFERRED, bench aitranst1: all four in 4 s)
             del self.going[key]
             if recycle:
-                # E433: scripted EMP blocks settlement; clearing EMP does not resume the order.
-                # The precise point where the game drops the pending entry is INFERRED.
-                if self.scripted_emp(g):
-                    continue
                 refund = self.recycle_refund(u, g)
                 if refund is not None:
                     # INFERRED: use the garrison reach and ordinary death dispatch.
