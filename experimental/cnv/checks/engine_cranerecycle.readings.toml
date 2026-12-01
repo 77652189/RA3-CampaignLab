@@ -276,6 +276,18 @@ and (rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (0, 23
 """
 
 [[reading]]
+id = "a_right_click_on_an_emp_disabled_crane_leaves_the_hammer_outside"
+scene = {build = "engine_cranerecycle", check = "be", until = 68, script = "40.47 回收 Tank off 去 Crane off"}
+bench = "E481 CampRecycleBe_mcp_1201_085650: Alive / Approach / Wallet f158 2/5/750, f402–821 2/13/750, f829–1041 2/29/750. The selection and right-click captures are f402 and f607."
+proves = "The test Crane is under scripted EMP from f20 to f825. After one right-click during EMP, the selected Hammer stays outside the outer approach area through f1041. Only the control Hammer refunds 750. Bit 8 records live selection."
+mismatch = "The replay represents the right-click as a recycle order. After masking selection bit 8, it enters the outer approach area by f646 (2/7/750) and ends at 2/23/750 versus the bench's 2/21/750. Native dispatch and order acceptance remain gaps. See work/re/e481_crane_target_emp.md."
+expect = """
+(all(r['Approach'] & 2 == 0 for r in rows)
+and any((r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 5, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (2, 21, 750))
+"""
+
+[[reading]]
 id = "a_right_clicked_hammer_resumes_recycling_after_emp_on_approach"
 scene = {build = "engine_cranerecycle", check = "ba", until = 68, script = "38 回收 Tank off 去 Crane off"}
 bench = "E478 CampRecycleBa_mcp_1201_083118: Alive / Approach / Wallet f400 2/9/750, f606–820 2/15/750, f827–835 2/31/750, f842 2/63/750, f851–1040 0/63/1500. Box and right-click captures are f400 and f606."

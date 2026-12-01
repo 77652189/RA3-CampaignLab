@@ -619,12 +619,13 @@ def emp_hammer_recycle(m, *, during_approach=False):
     return t
 
 
-def click_emp_hammer(m, *, during_approach=False, hold_emp=False, stop_at=None):
-    """Set EMP before the right-click or on approach, optionally adding a timed stop."""
+def click_emp_hammer(m, *, during_approach=False, hold_emp=False, stop_at=None, disable_crane=False):
+    """Set EMP on the Hammer or its destination Crane and issue one right-click."""
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
     tank = m.role('tank off').name
+    disabled = crane.name if disable_crane else tank
     m.ext = True
     t = check(m, click=True, scripted_lane='on')
     t.scripts[1].when = [('COUNTER', 'Frame', 0, 1200)]
@@ -636,14 +637,14 @@ def click_emp_hammer(m, *, during_approach=False, hold_emp=False, stop_at=None):
             ('NAMED_INSIDE_AREA', tank, 'Destination inner area'),
         ], [('INCREMENT_COUNTER', 32, 'Approach')]))
     t.scripts.extend([
-        Script('Test - disable Hammer', disable_when, [
-            ('NAMED_SET_DISABLED', tank, 'EMP', 1), ('INCREMENT_COUNTER', 4, 'Approach'),
+        Script('Test - apply EMP', disable_when, [
+            ('NAMED_SET_DISABLED', disabled, 'EMP', 1), ('INCREMENT_COUNTER', 4, 'Approach'),
         ]),
         Script('Test - select Hammer before clear', [
             ('COUNTER', 'Frame', 0, 825), ('NAMED_SELECTED', tank),
         ], [('INCREMENT_COUNTER', 8, 'Approach')]),
         Script('Test - clear EMP', [('COUNTER', 'Frame', 2, 1200 if hold_emp else 825)], [
-            ('NAMED_SET_DISABLED', tank, 'EMP', 0), ('INCREMENT_COUNTER', 16, 'Approach'),
+            ('NAMED_SET_DISABLED', disabled, 'EMP', 0), ('INCREMENT_COUNTER', 16, 'Approach'),
         ]),
     ])
     if stop_at is not None:
@@ -654,6 +655,11 @@ def click_emp_hammer(m, *, during_approach=False, hold_emp=False, stop_at=None):
     # Approach bits: control/test arrival 1/2, EMP set 4, selected 8, clear 16, inner arrival 32, stop 64.
     t.bench[0][1].update(seconds=8, until='c3==1' if during_approach else 'c3==5')
     t.bench[-1][1].update(seconds=20)
+    if disable_crane:
+        t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 13),
+                    ('Frame', 0, 'ever>=', 1000), ('Approach', 60, '==', 29),
+                    ('Alive', 60, '==', 2), ('Wallet', 60, '==', 750)]
+        return t
     if during_approach:
         final_approach = 15 if hold_emp else 63
         if stop_at is not None:
@@ -1014,7 +1020,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ba': lambda m: click_emp_hammer(m, during_approach=True),
                                   'bb': lambda m: click_emp_hammer(m, during_approach=True, hold_emp=True),
                                   'bc': lambda m: click_emp_hammer(m, during_approach=True, stop_at=700),
-                                  'bd': lambda m: click_emp_hammer(m, during_approach=True, stop_at=825)},
+                                  'bd': lambda m: click_emp_hammer(m, during_approach=True, stop_at=825),
+                                  'be': lambda m: click_emp_hammer(m, disable_crane=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
