@@ -15,8 +15,8 @@ class _Commands:
 
 
 def _unit(serial, name='tank'):
-    return SimpleNamespace(serial=serial, name=name, owner='p1', move_to=(5.0, 5.0), goal=None, path=[(5.0, 5.0)],
-                           x=0.0, y=0.0)
+    return SimpleNamespace(serial=serial, name=name, template='SovietAntiInfantryVehicle', owner='p1',
+                           move_to=(5.0, 5.0), goal=None, path=[(5.0, 5.0)], x=0.0, y=0.0)
 
 
 def _pullbacks():
@@ -28,7 +28,7 @@ def _pullbacks():
 def test_a_unit_made_again_under_a_returners_name_walking_its_very_path_is_not_the_returner():
     """O60 / N05: the returner's entry is its serial's. A new body under its name, given the very path list (the one
     case identity alone does not tell), is not held back, and asking about it leaves the returner's entry."""
-    p, g = _pullbacks(), SimpleNamespace(name='yard', x=5.0, y=5.0)
+    p, g = _pullbacks(), SimpleNamespace(name='yard', template='SovietCrane', x=5.0, y=5.0)
     old = _unit(7)
     assert p.send(old, g)
     new = _unit(8)

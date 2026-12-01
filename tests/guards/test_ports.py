@@ -555,7 +555,8 @@ def test_planted_orders_in_the_ai_are_found():
                             '    seen.add(3)\n', harness(f))
     f = CNV / 'engine/ai/pullback.py'
     src = f.read_text(encoding='utf-8')
-    planted = src.replace("        peers.commands.do(Command('move', ", "        u.goal = None\n        peers.commands.do(Command('move', ")
+    key = "            commands.do(Command('move', "
+    planted = src.replace(key, f"            u.goal = None\n{key}")
     assert planted != src and giver_breaks(planted, harness(f))
 
 

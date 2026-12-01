@@ -35,13 +35,15 @@ def test_pullback_facilities_require_faction_filter_and_reachable_entry(facility
 
 def test_pullback_detachment_cancels_on_replacement_order_or_facility_loss(facility_world):
     w, _, tank, crane = facility_world
-    assert w.pullback.send(tank, crane)
-    assert w.pullback.busy(tank)
-    tank.aiupdate.move_to = (0, 0)             # a new movement destination replaces the return order
-    assert not w.pullback.busy(tank)
-    assert w.pullback.send(tank, crane)
-    simorder.order_stop(tank)            # STOP keeps move_to, but replaces the active path
-    assert not w.pullback.busy(tank)
-    assert w.pullback.send(tank, crane)
+    # Hammers use the Crane's recycling queue. A Sickle exercises the ordinary return order.
+    returner = w.sim.add('returner', 'SovietAntiInfantryVehicle', tank.owner, tank.x, tank.y)
+    assert w.pullback.send(returner, crane)
+    assert w.pullback.busy(returner)
+    returner.aiupdate.move_to = (0, 0)   # a new movement destination replaces the return order
+    assert not w.pullback.busy(returner)
+    assert w.pullback.send(returner, crane)
+    simorder.order_stop(returner)        # STOP keeps move_to, but replaces the active path
+    assert not w.pullback.busy(returner)
+    assert w.pullback.send(returner, crane)
     crane.alive = False
-    assert not w.pullback.busy(tank)
+    assert not w.pullback.busy(returner)
