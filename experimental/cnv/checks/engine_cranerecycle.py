@@ -281,6 +281,28 @@ def damaged_assault_destroyer(m):
     return t
 
 
+def armored_assault_destroyer(m):
+    """Compare named recycling of two land-start Destroyers with armor on and off."""
+    m.ext = True
+    t = matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    armored, control = (m.role(f'tank {tag}').name for tag in ('apoc', 'off'))
+    armor = 'Armor at order'
+    t.counters[-1] = (armor, armor)
+    t.scripts[-1:-1] = [
+        Script('Test - toggle Destroyer armor', [('COUNTER', 'Frame', 2, 20)],
+               [('NAMED_USE_COMMANDBUTTON_ABILITY', armored, 'Command_ToggleMagneticArmor')]),
+        *[Script(f'Test - sample armor {bit}', [
+            ('COUNTER', 'Frame', 2, 45), ('UNIT_HAS_OBJECT_STATUS', tank, status('GENERIC_TOGGLE_STATE')),
+        ], [('INCREMENT_COUNTER', bit, armor)]) for bit, tank in ((1, armored), (2, control))],
+    ]
+    t.expect = [('Frame', 0, 'ever==', 225), (armor, 15, '==', 1),
+                ('State', 15, '==', 7), ('Wallet', 15, '==', 3450)]
+    t.bench[0][1]['seconds'] = 25
+    return t
+
+
 def click_assault_destroyer(m):
     """Right-click the two Destroyer lanes, keeping the Hammer's named control."""
     m.ext = True
@@ -1228,6 +1250,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bo': lambda m: matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800),
               'bp': click_assault_destroyer,
               'bq': damaged_assault_destroyer,
+              'br': armored_assault_destroyer,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

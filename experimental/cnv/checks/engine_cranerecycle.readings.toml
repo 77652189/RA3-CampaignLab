@@ -2113,6 +2113,16 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Order H
 """
 
 [[reading]]
+id = "black_hole_armor_allows_the_same_destroyer_recycling_refund"
+scene = {build = "engine_cranerecycleapoc", check = "br", until = 15.5}
+bench = "E503 CampRecycleApBr_mcp_1201_120321: State / Wallet / Armor at order f44 70/0/0, f51–66 70/0/1, f81–90 77/0/1, f97 67/750/1, f105–225 7/3450/1."
+proves = "At the named order, the armor status is set only on the test Destroyer. Both land-start Destroyers approach friendly retail Cranes and disappear. They add 2700 to the vehicle owner's wallet after the Hammer's 750, matching 1350 per Destroyer. Exact native entry and credit frames remain gaps."
+expect = """
+(any((r['State'], r['Wallet'], r['Armor at order']) == (67, 750, 1) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Armor at order']) == (225, 7, 3450, 1))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
