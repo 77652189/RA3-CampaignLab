@@ -441,6 +441,24 @@ def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
     return x, y
 
 
+def iron_curtain_hammer(m):
+    """Compare named recycling of a protected Hammer and an unprotected Hammer."""
+    parallel_lanes(m)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    t = check(m)
+    tank, bit = m.role('tank off').name, 'UNDER_IRON_CURTAIN'
+    t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', tank, bit, 1))
+    order = t.scripts[-1]
+    t.scripts.insert(-1, Script('Test - protected before order',
+        order.when + [('UNIT_HAS_OBJECT_STATUS', tank, bit)],
+        [('INCREMENT_COUNTER', 4, 'Approach')]))
+    # Approach bits 1 and 2 are the two arrivals, bit 4 is the pre-order status.
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
+                ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
+    return t
+
+
 def crane_turns_neutral(m):
     """Withdraw the Crane's friendship once the ordered Apocalypse reaches its approach area."""
     t = check(m, allied=True, one_way=True, apocalypse=True)
@@ -744,7 +762,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                    emp_before_order=True, start_inside=True),
                                  'am': lambda m: crane_interrupted(m, emp=True, release=True,
                                                                    emp_before_order=True, start_inside=True,
-                                                                   reissue_at=150)},
+                                                                   reissue_at=150),
+                                 'an': iron_curtain_hammer},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
