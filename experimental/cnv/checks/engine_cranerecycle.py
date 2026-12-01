@@ -511,7 +511,7 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
 
 
 def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL,
-                                befriend_after_refusal=False, reissue=False):
+                                befriend_after_refusal=False, reissue=False, reverse_friendship=False):
     """Transfer the test Hammer while its named recycle order is active."""
     parallel_lanes(m)
     crane = m.role('crane off')
@@ -539,11 +539,12 @@ def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTR
     approach = 15
     if befriend_after_refusal:
         # Leave time for the neutral approach to settle before granting friendship.
+        sender, receiver = (other, player) if reverse_friendship else (player, other)
         t.scripts.append(Script('Test - befriend after approach', [
             ('COUNTER', 'Frame', 3, 135), ('COUNTER', 'Approach', 2, 15),
             ('COUNTER', 'Alive', 2, 2), ('COUNTER', 'Wallet', 2, 750),
             ('COUNTER', 'New Wallet', 2, 0),
-        ], [('PLAYER_RELATES_PLAYER', player, other, FRIEND), ('INCREMENT_COUNTER', 16, 'Approach')]))
+        ], [('PLAYER_RELATES_PLAYER', sender, receiver, FRIEND), ('INCREMENT_COUNTER', 16, 'Approach')]))
         approach += 16
     if reissue:
         t.scripts.append(Script('Test - reissue after friendship', [
@@ -551,7 +552,8 @@ def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTR
             ('NAMED_NOT_DESTROYED', tank), ('COUNTER', 'New Wallet', 2, 0),
         ], [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane.name), ('INCREMENT_COUNTER', 32, 'Approach')]))
         approach += 32
-    alive, new_wallet = (0, 750) if crane_relation == FRIEND or reissue else (2, 0)
+    recycled = crane_relation == FRIEND or (reissue and not reverse_friendship)
+    alive, new_wallet = (0, 750) if recycled else (2, 0)
     t.expect = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach),
                 ('Wallet', 15, '==', 750), ('New Wallet', 15, '==', new_wallet)]
     return t
@@ -688,7 +690,10 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ac': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
                                                                             befriend_after_refusal=True),
                                  'ad': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
-                                                                            befriend_after_refusal=True, reissue=True)},
+                                                                            befriend_after_refusal=True, reissue=True),
+                                 'ae': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL,
+                                                                            befriend_after_refusal=True, reissue=True,
+                                                                            reverse_friendship=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
