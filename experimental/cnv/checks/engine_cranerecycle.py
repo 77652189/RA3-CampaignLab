@@ -704,21 +704,41 @@ def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
     return x, y
 
 
-def zero_refund(m):
-    """Compare the stock Crane with one whose only behavior edit is CashBackPercent=0%."""
+def edit_crane_control(m, template, old, new):
     from engine.data.units import retail_xml
 
     parallel_lanes(m)
-    template = 'CNVCraneZeroRefund'
     xml = retail_xml('SovietCrane')
     xml = xml.replace('id="SovietCrane"', f'id="{template}"', 1)
-    assert xml.count('CashBackPercent="75%"') == 1
-    m.units.append(Unit(template, xml.replace('CashBackPercent="75%"', 'CashBackPercent="0%"')))
+    assert xml.count(old) == 1
+    m.units.append(Unit(template, xml.replace(old, new)))
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = template
+
+
+def zero_refund(m):
+    """Compare the stock Crane with one whose only behavior edit is CashBackPercent=0%."""
+    edit_crane_control(m, 'CNVCraneZeroRefund', 'CashBackPercent="75%"', 'CashBackPercent="0%"')
     t = check(m)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
                 ('Approach', 15, '==', 3), ('Wallet', 15, '==', 750)]
+    return t
+
+
+def excluded_hammer(m, *, sickles=False):
+    """An explicit ExcludeThing should reject Hammers while still accepting Sickles."""
+    close = '</CanAlwaysEnterObjectFilter>'
+    edit_crane_control(m, 'CNVCraneExcludeHammer', close,
+                       '<ExcludeThing>SovietAntiVehicleVehicleTech1</ExcludeThing>' + close)
+    if sickles:
+        for tag in ('on', 'off'):
+            tank = m.role(f'tank {tag}')
+            tank.template = m.find(tank.name).template = 'SovietAntiInfantryVehicle'
+    m.ext = True
+    t = check(m)
+    alive, approach, wallet = (0, 3, 1350) if sickles else (2, 1, 750)
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
+                ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     return t
 
 
@@ -1371,7 +1391,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bz': lambda m: concurrent_hammer_recycle(m, allied_lane='off', crane_side='s2'),
                                  'ca': lambda m: concurrent_hammer_recycle(m, allied_lane='off',
                                                                            foreign_relation=NEUTRAL),
-                                 'cc': zero_refund},
+                                 'cc': zero_refund,
+                                 'cd': excluded_hammer,
+                                 'ce': lambda m: excluded_hammer(m, sickles=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

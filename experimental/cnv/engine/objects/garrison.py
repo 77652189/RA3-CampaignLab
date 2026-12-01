@@ -282,9 +282,15 @@ class Garrisons:
         if rate not in ('0%', '75%'):
             return None
         if g.template != 'SovietCrane':
-            # Only the Crane's entry rules are modelled here. E527 changes just its rate.
+            # E527/E528: stock Crane rules, with an optional rate change or explicit exclusion.
             stock = read(simunits.retail_xml('SovietCrane'))
-            if stock is None or entry.split() != stock[1].split():
+            _, filter_body = next(simunits._blocks(entry, 'CanAlwaysEnterObjectFilter'), ('', ''))
+            exclude = r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>'
+            base_entry = entry.replace(filter_body, re.sub(exclude, '', filter_body), 1)
+            if stock is None or base_entry.split() != stock[1].split():
+                return None
+            # E528 named entry: Hammer excluded, Sickle accepted. Other combinations are INFERRED.
+            if u.template.lower() in {name.lower() for name in re.findall(exclude, filter_body)}:
                 return None
         if rate == '0%':
             return 0

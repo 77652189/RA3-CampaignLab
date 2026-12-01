@@ -17,6 +17,16 @@ proves = "Both Hammers reach their own Crane's approach area and disappear. The 
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"]
 
 [[reading]]
+id = "crane_explicit_exclusion_rejects_the_hammer_but_keeps_recycling_the_sickle"
+scenes = {hammers = {build = "engine_cranerecycle", check = "cd", until = 15.5}, sickles = {build = "engine_cranerecycle", check = "ce", until = 15.5}}
+bench = "E528 CampRecycleCd_mcp_1201_152929: Alive / Approach / Wallet f69–91 3/1/0, f98–225 2/1/750. CampRecycleCe_mcp_1201_153210: f60–67 3/3/0, f75–225 0/3/1350."
+proves = "With named entry, only the stock Crane takes its Hammer. With the same Hammer exclusion in place, both Cranes take their Sickles and pay 675 each. Exact dispatch, entry and refund frames remain INFERRED."
+expect = """
+((hammers[-1]['Frame'], hammers[-1]['Alive'], hammers[-1]['Approach'], hammers[-1]['Wallet']) == (225, 2, 1, 750)
+and (sickles[-1]['Frame'], sickles[-1]['Alive'], sickles[-1]['Approach'], sickles[-1]['Wallet']) == (225, 0, 3, 1350))
+"""
+
+[[reading]]
 id = "a_named_move_redirects_a_hammer_before_crane_recycling"
 scene = {build = "engine_cranerecycle", check = "l", until = 15.5}
 bench = "E351 CampRecycleL_mcp_1129_045935: Alive / Approach / Wallet f44–67 3/0/0, f74–90 3/3/0, f97–105 2/3/750, f112 onward 2/7/750 (Frame counter caps at 225)."
