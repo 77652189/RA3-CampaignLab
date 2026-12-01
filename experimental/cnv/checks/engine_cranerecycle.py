@@ -433,7 +433,7 @@ def crane_turns_neutral(m):
     return t
 
 
-def crane_interrupted(m, *, transfer=False):
+def crane_interrupted(m, *, new_owner_relation=None):
     """Remove or transfer the destination Crane after its Hammer starts approaching."""
     parallel_lanes(m)
     role = m.role('crane off')
@@ -444,11 +444,11 @@ def crane_interrupted(m, *, transfer=False):
     approaching = [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)]
     change = ('NAMED_DELETE', role.name)
     changed = ('NAMED_DESTROYED', role.name)
-    if transfer:
+    if new_owner_relation is not None:
         player, other = m.player('p1'), m.player('s2')
         t.scripts[0].do.extend([
             ('PLAYER_RELATES_PLAYER', player, other, NEUTRAL),
-            ('PLAYER_RELATES_PLAYER', other, player, NEUTRAL),
+            ('PLAYER_RELATES_PLAYER', other, player, new_owner_relation),
         ])
         change = ('NAMED_TRANSFER_OWNERSHIP_PLAYER', role.name, other)
         changed = ('NAMED_OWNED_BY_PLAYER', other, role.name)
@@ -459,8 +459,9 @@ def crane_interrupted(m, *, transfer=False):
                [changed, ('NAMED_INSIDE_AREA', tank, 'Destination inner area')],
                [('INCREMENT_COUNTER', 8, 'Approach')]),
     ])
-    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 2),
-                ('Approach', 15, '==', 15), ('Wallet', 15, '==', 750)]
+    alive, refund = (0, 1500) if new_owner_relation == FRIEND else (2, 750)
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
+                ('Approach', 15, '==', 15), ('Wallet', 15, '==', refund)]
     return t
 
 
@@ -579,7 +580,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'n': lambda m: clicked(m, allied=True, one_way=True,
                                                         cross_vehicle='AlliedAntiInfantryVehicle', cross_cost=750),
                                  'o': lambda m: redirected(m, recycle=True), 'p': crane_interrupted,
-                                 'q': lambda m: crane_interrupted(m, transfer=True)},
+                                 'q': lambda m: crane_interrupted(m, new_owner_relation=NEUTRAL),
+                                 'r': lambda m: crane_interrupted(m, new_owner_relation=FRIEND)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

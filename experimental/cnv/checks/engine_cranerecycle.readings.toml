@@ -54,6 +54,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_hammer_recycles_after_its_crane_is_transferred_to_a_friendly_player"
+scene = {build = "engine_cranerecycle", check = "r", until = 15.5}
+bench = "E429 CampRecycleR_mcp_1201_015523: Alive / Approach / Wallet f44–67 3/0/0, f74 3/7/0, f82–89 3/15/0, f97–225 0/15/1500."
+proves = "After both Hammers reach their outer areas, the test Crane changes owner. Its new owner sees the Hammer owner as friendly, while the Hammer owner sees the new owner as neutral. The test Hammer reaches the inner area and is recycled without a new order. The Hammer owner receives 1500 for both vehicles. Exact movement and refund frames are INFERRED."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (3, 7, 0) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (3, 15, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 15, 1500))
+"""
+
+[[reading]]
 id = "a_player_move_redirects_a_hammer_before_crane_recycling"
 scene = {build = "engine_cranerecycle", check = "m", until = 15.5, script = "4.8 回收 Tank off 去 Crane off; 7.1 走 Tank off 去 Crane retreat"}
 bench = "E352 CampRecycleM_mcp_1129_063157: Alive / Approach / Wallet f40–65 3/0/0, f80–89 3/1/0, f94 2/1/750, f99–150 2/3/750, f157–362 2/7/750. Selection, Crane click, and ground click captured at f65/f80/f114; the f99 sample triggered the ground click."
