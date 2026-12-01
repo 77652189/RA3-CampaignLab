@@ -239,7 +239,8 @@ def evacuate_during_recycling(m, *, reissue=False, empty_press=False, move=False
 
 
 def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
-                     crane_relation=FRIEND, tank_relation=NEUTRAL, airborne_tag=None):
+                     crane_relation=FRIEND, tank_relation=NEUTRAL, airborne_tag=None,
+                     scripted_lane=None):
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
     crane = m.role('crane off')
@@ -248,11 +249,12 @@ def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
     if click and not shore:
         x, y = parallel_lanes(m, zip(tags, (-320, 0, 320)))
     t = check(m, allied=True, one_way=True, apocalypse=True, cross_unit=vehicle, cross_cost=cost,
-              click=click, scripted_lane='on' if shore else None,
+              click=click, scripted_lane='on' if shore else scripted_lane,
               crane_relation=crane_relation, tank_relation=tank_relation)
     if click and not shore:
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
-        click_lanes(m, t, x, y, tags, airborne_tag=airborne_tag)
+        click_lanes(m, t, x, y, (tag for tag in tags if tag != scripted_lane),
+                    airborne_tag=airborne_tag)
         t.expect += [('State', 0, 'ever==', 70), ('State', 0, 'ever==', 61), ('State', 125, '==', 25)]
     return t
 
@@ -261,6 +263,16 @@ def click_mcv(m, vehicle):
     """Compare an MCV's right-click at friendly Cranes with and without recycling."""
     m.ext = True
     return matched_vehicles(m, vehicle, 5000, click=True)
+
+
+def click_assault_destroyer(m):
+    """Right-click the two Destroyer lanes, keeping the Hammer's named control."""
+    m.ext = True
+    t = matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800, click=True, scripted_lane='on')
+    t.bench[0][1].update(seconds=12, until='c3==750')
+    t.expect[0] = ('Frame', 0, 'ever>=', 225)
+    t.expect[-1] = ('State', 0, 'ever==', 25)
+    return t
 
 
 def unpacked_soviet_mcv(m, *, en_route=False, repack=False, reissue=True, pack_frame=110,
@@ -1181,6 +1193,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bm': lambda m: time_crane_approaches(m, vehicle='JapanMCV'),
               'bn': lambda m: time_crane_approaches(m, vehicle='JapanMCV', move=False),
               'bo': lambda m: matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800),
+              'bp': click_assault_destroyer,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

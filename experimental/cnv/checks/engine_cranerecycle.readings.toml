@@ -2037,6 +2037,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_an_assault_destroyer_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "bp", until = 93.67, script = "39 回收 Tank apoc 去 Crane apoc; 78 回收 Tank off 去 Crane off"}
+bench = "E499 CampRecycleApBp_mcp_1201_113147: State / Wallet / Ally Wallet f34–63 70/0/0, f72–86 71/0/0, f94–417 61/750/0, f623–1405 25/2100/0. Box/click captures f417/623 and f982/1183."
+proves = "On land, right-clicking the friendly Crane recycles the Assault Destroyer for 1350 credits to the vehicle owner after the scripted Hammer returns 750. The module-off Destroyer stays alive outside the approach area without refund. Named replay inputs approximate the clicks. Native dispatch, approach and refund frames remain gaps."
+expect = """
+(any(94 <= r['Frame'] <= 417 and (r['State'], r['Wallet']) == (61, 750) for r in rows)
+and any(417 < r['Frame'] <= 982 and (r['State'], r['Wallet']) == (25, 2100) for r in rows)
+and (rows[-1]['State'], rows[-1]['Wallet']) == (25, 2100)
+and all(not (r['State'] % 10 & 2) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
