@@ -317,9 +317,71 @@ def stop_test(m):
     return t
 
 
-RUN['clr'], RUN['gar'], RUN['idle'], RUN['stp'] = 75.0, 30.0, 30.0, 20.0
+PICK = {'jav': ('base', 'AlliedAntiVehicleInfantry', 140.0, 165.0), 'pk': ('high', ALLY, 110.0, 135.0),
+        'gar': ('order', ALLY, 200.0, 250.0)}
+
+
+def pick_mission():
+    """pri (A487, a1:hold's second wave: an enemy-garrisoned house nearer by centre than a foe on foot -- which goes
+    first?): per lane an OD_Warehouse01 (Box 55 x 95) with two of Soviet_2's conscripts put in NO_ATTACK, one more of
+    Soviet_2's NO_ATTACK outside (the foe), the player's units never ordered. jav: a Javelin `near` south of the
+    house's centre, the foe `far` east of the Javelin; pk: a Peacekeeper the same (reach 145); gar (A1's P1 by
+    wash_house): three Peacekeepers put in the player's own warehouse `near` east, the foe `far` south of that one.
+    血J 血P 血G the enemy houses' health percent; 兵: per foe (jav ones, pk tens, gar hundreds) alive + at full health.
+    Predicted (sim: target.picks takes the nearest by centre; A485: an idle unit takes an occupied house): every lane
+    shoots the house first (~7 %/s a Javelin), the foe left at 100 till the house is cleared; a priority for foes on
+    foot (or the nearest by gap to the shape) would take the foe first."""
+    m = Mission(name='CampA1Pick', map=probe_range, units=[], facts={})
+    for lane, (pad, who, near, far) in PICK.items():
+        m.put('OD_Warehouse01', pad + ' gun', 0.0, 1700.0, side='civ', role=f'wh {lane}', name=_house(lane))
+        for j in range(2):
+            m.put(SOV, pad + ' gun', -40.0 + 80.0 * j, 1950.0, side='s2', role=f'in {lane} {j}',
+                  name=f'{_house(lane)} In {j}')
+        if lane == 'gar':
+            m.put('OD_Warehouse01', pad + ' gun', near, 1700.0, side='civ', role='own gar', name=_house('own'))
+            m.put(SOV, pad + ' gun', near, 1700.0 - far, side='s2', role='foe gar', name=f'{_house(lane)} Foe')
+            for j in range(3):
+                m.put(who, pad + ' gun', near - 60.0 + 60.0 * j, 1950.0, role=f'at {lane} {j}',
+                      name=f'{_house(lane)} At {j}')
+        else:
+            m.put(who, pad + ' gun', 0.0, 1700.0 - near, role=f'at {lane}', name=f'{_house(lane)} At 0')
+            m.put(SOV, pad + ' gun', far, 1700.0 - near, side='s2', role=f'foe {lane}', name=f'{_house(lane)} Foe')
+    return m
+
+
+def pick_test(m, ret=False):
+    """ret (does a shot-at unit turn on whoever hurts it? AIData MaxRetaliateDistance 410, RetaliateFriendsRadius 120;
+    the sim has no such rule): the same, the foes free to fire -- the Molotov in gar burns the player's passengers."""
+    t = Test()
+    ins = [(f'{_house(lane)} In {j}', _house(lane)) for lane in PICK for j in range(2)]
+    start = [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
+    start += [a for n, h in ins for a in (('UNIT_CHANGE_OBJECT_STATUS', n, 'NO_ATTACK', 1),
+                                          ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', n, h))]
+    start += [('UNIT_CHANGE_OBJECT_STATUS', f'{_house(lane)} Foe', 'NO_ATTACK', 1) for lane in PICK if not ret]
+    start += [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', f'{_house("gar")} At {j}', _house('own')) for j in range(3)]
+    if ret:     # the foes fight: jav / pk's AK takes the man by itself, gar's is toggled at 1 s and sent on the house at 3 s
+        foe = f'{_house("gar")} Foe'
+        t.scripts.append(Script('Test - arm', [('TIMER_EXPIRED', 'Test Toggle')],
+                                [('NAMED_USE_COMMANDBUTTON_ABILITY', foe, MOLOTOV)]))
+        t.scripts.append(Script('Test - send', [('TIMER_EXPIRED', 'Test Order')],
+                                [('NAMED_ATTACK_NAMED', foe, _house('own'))]))
+        start += [('SET_MILLISECOND_TIMER', 'Test Toggle', 1.0), ('SET_MILLISECOND_TIMER', 'Test Order', 3.0)]
+    t.scripts.append(Script('Test - start', [], start))
+    hp = [(f'CNV_A1P_Hp{k}', f'血{k[0].upper()}', _house(k)) for k in PICK]
+    t.counters += [(c, label) for c, label, _ in hp]
+    t.scripts.append(Script('Test - hp', [], [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', n, c) for c, _, n in hp],
+                            once=False))
+    _total(t, 'CNV_A1P_Foe', '兵', [(10 ** k, c) for k, lane in enumerate(PICK) for c in
+                                   (('NAMED_NOT_DESTROYED', f'{_house(lane)} Foe'),
+                                    ('UNIT_HEALTH', f'{_house(lane)} Foe', 3, 100))])
+    t.expect = [('血G', 0, 'ever>=', 1, RUN['pri'])]
+    t.bench = [('bench_watch', dict(seconds=RUN['pri'], every=1, sheet=False, lines=4))]
+    return t
+
+
+RUN['clr'], RUN['gar'], RUN['idle'], RUN['stp'], RUN['pri'] = 75.0, 30.0, 30.0, 20.0, 30.0
 MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire': gar_mission,
-           'engine_a1idle': idle_mission, 'engine_a1stop': stop_mission}
+           'engine_a1idle': idle_mission, 'engine_a1stop': stop_mission, 'engine_a1pick': pick_mission}
 # ai: three of s1's untoggled ordered (does Soviet_1's AI pick the Molotov for an order?), Soviet_2's toggled ordered.
 # Bench 11-28 (A431; a swapped run too, CampA1HoldSwp: the lane does not matter): mol and ai, every toggled conscript
 # (ordered or not, s1's or s2's) burns its house's three out one at a time, a death about every 6 s (3 x 50), all dead
@@ -331,4 +393,4 @@ AI = {'base': (True, True), 'high': (False, True), 'order': (False, True), 'remo
       'switch': (True, True)}
 CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)},
           'engine_a1clr': {'clr': clr_test}, 'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test},
-          'engine_a1stop': {'stp': stop_test}}
+          'engine_a1stop': {'stp': stop_test}, 'engine_a1pick': {'pri': pick_test, 'ret': lambda m: pick_test(m, True)}}

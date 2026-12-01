@@ -67,3 +67,20 @@ scene = {build = "engine_a1stop", check = "stp", until = 20}
 bench = "CampA1StopStp_mcp_1201_015925 (A486) 停S 停E 停J 屋内: s4 150 130 150 222 | s5-s9 170 130 190 222 | s16-s21 170 130 190 200 (off a warehouse centre ~ 425 - value: Molotov south 250-255, east 290-295, Javelin south 230-235; the sim before 115 115 135 = 305-310 / 305-310 / 285-290)"
 proves = "engine/combat/range.gap / centre_reach: the reach to a BOX structure is the gap to its box (OD_Warehouse01 55 x 95 turned -90: 55 north-south, 95 east-west), not its bounding circle 109.8 -- Molotov 195 + 55 + 5 = 255, 195 + 95 + 5 = 295, Javelin 170 + 55 + 7 = 232; an attacker on its way (range_targets) and Sim.reach stop on that line"
 expect = ["rows[-1]['停S'] == 170", "abs(rows[-1]['停E'] - 130) <= 5", "rows[-1]['停J'] == 190"]
+
+# A487 (a1:hold second wave / level line: house or man first?), bench 12-01 engine_a1pick__pri and __ret (both PASS, ~150 s).
+[[reading]]
+id = "a1pick_an_enemy_garrisoned_house_nearer_by_centre_goes_before_a_man"
+scene = {build = "engine_a1pick", check = "pri", until = 30}
+bench = "engine_a1pick pri, 2026-12-01 (983f2cf0 + this check): 血J 血P 血G s1 95 98 96 -> s30 37 86 58, 兵 222 every second: the idle Javelin, the idle Peacekeeper and the three Peacekeepers in the player's warehouse all shoot the enemy house, the NO_ATTACK conscript outside (farther by centre, in reach) is never touched in 30 s"
+proves = "An idle unit (standing or a house's passenger) takes the nearest foe by centre even when it is an occupied house and a man is in reach too: no priority for men. Passengers pick by their house's centre, not their seat (the house 200 off the own centre, the man 250; a south seat is nearer the man)."
+expect = ["all(row['兵'] == 222 for row in rows)", "rows[-1]['血J'] < 50", "rows[-1]['血G'] < 75"]
+mismatch = "模拟器不符 (A487，H3 待做)：楼里那道 At 1 坐的座位离楼外兵 217、比敌楼近，s1 打了他一枪 (兵 122)；楼里的人按座位量远近和射程。试验 (按楼心排远近、按自己楼的方盒量射程，scratchpad exp_box_reach.py) 下本条 兵 222、血G s30 63 (台上 58)，a1:hold 6 人守住到 s270 (台上 s160 死 1 人)。"
+
+[[reading]]
+id = "a1pick_a_shot_at_unit_does_not_turn_on_its_attacker"
+scene = {build = "engine_a1pick", check = "ret", until = 30}
+bench = "engine_a1pick ret, 2026-12-01 (983f2cf0 + this check): the foes free to fire; 血J stops at 85 from s6 (the Javelin dead), 血P at 93 from s13 (the Peacekeeper dead), 血G at 82 from s16 (the three passengers burnt one by one by the toggled conscript sent on their house at 3 s); 兵 222 every second: nobody ever turned on the man killing it"
+proves = "No retaliation by itself: a standing unit shot at, or a passenger burnt by a Molotov, keeps on its target (AIData MaxRetaliateDistance 410 / RetaliateFriendsRadius 120 do not apply to the player's idle units here)."
+expect = ["all(row['兵'] % 100 == 22 for row in rows)", "all(row['兵'] == 222 for row in rows)"]
+mismatch = "模拟器不符 (楼里那道)：jav / pk 两道一致 (不还手)；楼里那道模拟器 s2 起三人全转去打楼外兵、打死 (兵 22)——楼外兵自己先拿 AK 走近打玩家的楼，走到离楼心约 200 (和敌楼一样近) 的地方。H3 试验下仍打死，差在楼外兵 AK 停的位置 (台上没量)，待查。"
