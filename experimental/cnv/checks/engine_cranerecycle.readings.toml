@@ -1653,6 +1653,17 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Form'])
 """
 
 [[reading]]
+id = "repacking_the_soviet_mcv_does_not_resume_the_old_recycle_order"
+scene = {build = "engine_cranerecycleapoc", check = "bi", until = 20.5}
+bench = "E468 CampRecycleApBi_mcp_1201_070846: State / Wallet / Form f45–68 70/0/1, f76–91 71/0/1, f98–106 61/750/1, f113–300 61/750/2."
+proves = "The Hammer refunds 750 while the yard is deployed. With no fresh order, the repacked MCV stays outside the approach area and survives through f300, alongside the module-off MCV."
+expect = """
+(any(r['Frame'] < 110 and (r['State'], r['Wallet'], r['Form']) == (61, 750, 1) for r in rows)
+and all(r['State'] % 10 in (0, 1) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Form']) == (300, 61, 750, 2))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
