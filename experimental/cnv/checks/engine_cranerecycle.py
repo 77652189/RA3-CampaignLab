@@ -510,8 +510,8 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
     return t
 
 
-def transfer_approaching_hammer(m):
-    """Transfer the test Hammer to a player its Crane sees as friendly."""
+def transfer_approaching_hammer(m, *, crane_relation=FRIEND):
+    """Transfer the test Hammer while its named recycle order is active."""
     parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
@@ -522,7 +522,7 @@ def transfer_approaching_hammer(m):
     t.counters[0] = ('New Wallet', 'New Wallet')
     t.scripts[0].do.extend([
         ('PLAYER_SET_MONEY', other, 0),
-        ('PLAYER_RELATES_PLAYER', player, other, FRIEND),
+        ('PLAYER_RELATES_PLAYER', player, other, crane_relation),
         ('PLAYER_RELATES_PLAYER', other, player, NEUTRAL),
     ])
     t.areas['Destination inner area'] = square(*m.point('off'), 100)
@@ -535,8 +535,9 @@ def transfer_approaching_hammer(m):
                [owned, ('NAMED_INSIDE_AREA', tank, 'Destination inner area')],
                [('INCREMENT_COUNTER', 8, 'Approach')]),
     ])
-    t.expect = [('Alive', 15, '==', 0), ('Approach', 15, '==', 15),
-                ('Wallet', 15, '==', 750), ('New Wallet', 15, '==', 750)]
+    alive, new_wallet = (0, 750) if crane_relation == FRIEND else (2, 0)
+    t.expect = [('Alive', 15, '==', alive), ('Approach', 15, '==', 15),
+                ('Wallet', 15, '==', 750), ('New Wallet', 15, '==', new_wallet)]
     return t
 
 
@@ -663,7 +664,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'v': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=120),
                                  'w': lambda m: crane_interrupted(m, stop=True),
                                  'x': lambda m: crane_interrupted(m, destroy=True),
-                                 'y': transfer_approaching_hammer},
+                                 'y': transfer_approaching_hammer,
+                                 'z': lambda m: transfer_approaching_hammer(m, crane_relation=NEUTRAL)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
