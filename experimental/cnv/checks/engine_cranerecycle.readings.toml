@@ -301,6 +301,32 @@ and all((r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 7, 750) for r in ro
 """
 
 [[reading]]
+id = "a_stop_during_emp_does_not_prevent_later_crane_recycling"
+scene = {build = "engine_cranerecycle", check = "bc", until = 68, script = "38 回收 Tank off 去 Crane off"}
+bench = "E480 CampRecycleBc_mcp_1201_084542: Alive / Approach / Wallet f601 2/15/750, f731–820 2/79/750, f827 2/95/750, f836–842 2/127/750, f851–1032 0/127/1500."
+proves = "NAMED_STOP is issued at f700 after the right-clicked Hammer reaches the outer area and is EMP-disabled. The Hammer reaches the inner area after EMP clears at f825 and refunds 750 without another order. Bit 64 latches script execution. Replay masks UI selection bit 8. Native order acceptance and exact movement frames remain gaps."
+mismatch = "Replay ends at 2/87/750 with no inner arrival (selection bit masked). Neither cmd: nor goal: reports whether the stop was accepted. See work/re/e480_crane_stop_emp.md."
+expect = """
+(any((r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 7, 750) for r in rows)
+and any(r['Frame'] < 825 and (r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 71, 750) for r in rows)
+and any(r['Frame'] >= 825 and (r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 119, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (0, 119, 1500))
+"""
+
+[[reading]]
+id = "a_stop_on_the_emp_clear_update_does_not_prevent_crane_recycling"
+scene = {build = "engine_cranerecycle", check = "bd", until = 68, script = "38 回收 Tank off 去 Crane off"}
+bench = "E480 CampRecycleBd_mcp_1201_084846: Alive / Approach / Wallet f605–821 2/15/750, f828 2/95/750, f836–843 2/127/750, f851–1041 0/127/1500."
+proves = "With NAMED_STOP moved to the same update as EMP clear, both script latches are visible before inner arrival. The Hammer still enters after clearing and refunds 750. The order at which those actions affect the native command dispatcher remains a gap. Replay masks UI selection bit 8."
+mismatch = "Replay ends at 2/87/750 with no inner arrival (selection bit masked). Neither cmd: nor goal: reports whether the stop was accepted. See work/re/e480_crane_stop_emp.md."
+expect = """
+(any(r['Frame'] < 825 and (r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 7, 750) for r in rows)
+and any((r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 87, 750) for r in rows)
+and any((r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 119, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (0, 119, 1500))
+"""
+
+[[reading]]
 id = "right_clicking_a_low_power_allied_crane_credits_the_hammer_owner"
 scenes = {powered = {build = "engine_cranerecycle", check = "av", until = 65, script = "40 回收 Tank off 去 Crane off"}, ally_low = {build = "engine_cranerecycle", check = "aw", until = 65, script = "40 回收 Tank off 去 Crane off"}, hammer_low = {build = "engine_cranerecycle", check = "ax", until = 65, script = "40 回收 Tank off 去 Crane off"}, both_low = {build = "engine_cranerecycle", check = "ay", until = 65, script = "40 回收 Tank off 去 Crane off"}}
 bench = "State / Wallet / Ally Wallet. E474: CampRecycleAv_mcp_1201_075722 f143–469 42/0/0, f674–988 22/750/0; CampRecycleAw_mcp_1201_075949 f144–465 42/0/0, f671–987 22/750/0. E475: CampRecycleAx_mcp_1201_080712 f144–471 42/0/0, f677–989 22/750/0. E476: CampRecycleAy_mcp_1201_081351 f144–470 42/0/0, f676–990 22/750/0. Box selection captures are at f469, f465, f471, and f470."
