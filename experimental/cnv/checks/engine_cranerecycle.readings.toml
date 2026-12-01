@@ -97,6 +97,16 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_scripted_stop_cancels_an_approaching_hammers_recycle_order"
+scene = {build = "engine_cranerecycle", check = "w", until = 15.5}
+bench = "E436 CampRecycleW_mcp_1201_025257: Alive / Approach / Wallet f45–67 3/0/0, f76–91 3/7/0, f98–225 2/7/750."
+proves = "Both Hammers reach their approach regions. NAMED_STOP is issued to the test Hammer (Approach bit 4), which never reaches the inner area (bit 8) and survives. The control alone refunds 750. The exact point at which the order is dropped is INFERRED."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (3, 7, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 7, 750))
+"""
+
+[[reading]]
 id = "a_player_move_redirects_a_hammer_before_crane_recycling"
 scene = {build = "engine_cranerecycle", check = "m", until = 15.5, script = "4.8 回收 Tank off 去 Crane off; 7.1 走 Tank off 去 Crane retreat"}
 bench = "E352 CampRecycleM_mcp_1129_063157: Alive / Approach / Wallet f40–65 3/0/0, f80–89 3/1/0, f94 2/1/750, f99–150 2/3/750, f157–362 2/7/750. Selection, Crane click, and ground click captured at f65/f80/f114; the f99 sample triggered the ground click."

@@ -457,8 +457,8 @@ def crane_turns_neutral(m):
     return t
 
 
-def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, reissue_at=None):
-    """Delete, transfer or EMP-disable the destination after its Hammer approaches."""
+def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, reissue_at=None, stop=False):
+    """Change the destination or stop its Hammer after it approaches."""
     parallel_lanes(m)
     role = m.role('crane off')
     role.template = m.find(role.name).template = 'SovietCrane'
@@ -468,9 +468,12 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
     approaching = [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)]
     change = ('NAMED_DELETE', role.name)
     changed = ('NAMED_DESTROYED', role.name)
+    if stop:
+        change = ('NAMED_STOP', tank)
+        changed = ('COUNTER', 'Interrupted', 2, 1)
     if emp:
         change = ('NAMED_SET_DISABLED', role.name, 'EMP', 1)
-        changed = ('COUNTER', 'EMP issued', 2, 1)
+        changed = ('COUNTER', 'Interrupted', 2, 1)
     if new_owner_relation is not None:
         player, other = m.player('p1'), m.player('s2')
         t.scripts[0].do.extend([
@@ -481,7 +484,7 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
         changed = ('NAMED_OWNED_BY_PLAYER', other, role.name)
     t.scripts.extend([
         Script('Test - change destination', approaching,
-               [change, ('SET_COUNTER', 'EMP issued', 1)] if emp else [change]),
+               [change, ('SET_COUNTER', 'Interrupted', 1)] if emp or stop else [change]),
         Script('Test - destination changed', [changed], [('INCREMENT_COUNTER', 4, 'Approach')]),
         Script('Test - tank advances after change',
                [changed, ('NAMED_INSIDE_AREA', tank, 'Destination inner area')],
@@ -493,7 +496,7 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
             ('NAMED_SET_DISABLED', role.name, 'EMP', 0), ('INCREMENT_COUNTER', 16, 'Approach'),
         ]))
     alive, refund = (0, 1500) if new_owner_relation == FRIEND else (2, 750)
-    approach = 31 if release else 15
+    approach = 7 if stop else 31 if release else 15
     if reissue_at is not None:
         t.scripts.append(Script('Test - reissue recycle', [('COUNTER', 'Frame', 2, reissue_at)], [
             ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, role.name), ('INCREMENT_COUNTER', 32, 'Approach'),
@@ -626,7 +629,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  's': lambda m: crane_interrupted(m, emp=True),
                                  't': lambda m: crane_interrupted(m, emp=True, release=True),
                                  'u': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=150),
-                                 'v': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=120)},
+                                 'v': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=120),
+                                 'w': lambda m: crane_interrupted(m, stop=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
