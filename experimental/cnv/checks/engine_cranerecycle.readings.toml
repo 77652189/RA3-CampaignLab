@@ -2123,6 +2123,18 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Armor a
 """
 
 [[reading]]
+id = "right_click_recycles_a_destroyer_with_black_hole_armor_on"
+scene = {build = "engine_cranerecycleapoc", check = "bs", until = 94.87, script = "36 回收 Tank apoc 去 Crane apoc; 74 回收 Tank off 去 Crane off"}
+bench = "E504 CampRecycleApBs_mcp_1201_120949: State / Wallet / Armor now f97–423 61/750/1, f636–990 25/2100/0, f1195–1423 7/3450/0. Selection/click captures f423/636 and f990/1195."
+proves = "At the first selection the test Destroyer has Black Hole Armor on. Each right-click on a friendly retail Crane is followed by the selected Destroyer reaching its approach area, disappearing and adding 1350 to the vehicle owner's wallet. The second Destroyer has armor off. Named replay orders represent the clicks inside the observed windows. Native dispatch, entry and credit frames remain gaps."
+expect = """
+(any(97 <= r['Frame'] <= 423 and (r['State'], r['Wallet'], r['Armor now']) == (61, 750, 1) for r in rows)
+and any(636 <= r['Frame'] <= 990 and (r['State'], r['Wallet'], r['Armor now']) == (25, 2100, 0) for r in rows)
+and any(1195 <= r['Frame'] <= 1423 and (r['State'], r['Wallet'], r['Armor now']) == (7, 3450, 0) for r in rows)
+and (rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Armor now']) == (7, 3450, 0))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
