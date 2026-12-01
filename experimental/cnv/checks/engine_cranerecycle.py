@@ -471,8 +471,8 @@ def airborne_striker_vx(m, *, click=False, land=False):
     return t
 
 
-def striker_vx_takes_off_during_recycling(m, *, reissue=False, move_first=False):
-    """Compare named entry after landing with and without a prior recycle order."""
+def striker_vx_takes_off_during_recycling(m, *, reissue=False, move_first=False, stop_before_retry=False):
+    """Compare named entry after landing, including a stop before retrying."""
     m.ext = True
     t = matched_vehicles(m, 'JapanAntiAirVehicleTech1', 1200)
     crane = m.role('crane off')
@@ -504,6 +504,10 @@ def striker_vx_takes_off_during_recycling(m, *, reissue=False, move_first=False)
         inner = 'VX retry inner square'
         t.areas[inner] = square(x, y, 85)
         on_ground = [airborne + ('NOT',), ('NAMED_NOT_DESTROYED', tank)]
+        if stop_before_retry:
+            t.scripts.append(Script('Test - stop the landed VX', [
+                ('FLAG', 'VX landing ordered', 1), ('COUNTER', 'Frame', 3, 155), *on_ground,
+            ], [('NAMED_STOP', tank), ('INCREMENT_COUNTER', 40000, 'Approach')]))
         retry_ready = [('COUNTER', 'Frame', 3, 180), ('COUNTER', 'Approach', 3, 700), *on_ground]
         retry_ordered = 'VX retry ordered'
         # Keep the four HUD counters. The high digits of State latch the inner-square observations.
@@ -518,7 +522,9 @@ def striker_vx_takes_off_during_recycling(m, *, reissue=False, move_first=False)
                 ('FLAG', retry_ordered, 1), ('NAMED_INSIDE_AREA', tank, inner), *on_ground,
             ], [('INCREMENT_COUNTER', 20000, 'Approach')]),
         ])
-        end_state, end_wallet = (31507, 2550) if move_first else (31547, 1650)
+        end_state, end_wallet = (31507, 2550) if move_first or stop_before_retry else (31547, 1650)
+        if stop_before_retry:
+            end_state += 40000
         t.expect[1:3] = [('State', 0, 'ever==', 747), ('State', 15, '==', end_state),
                          ('Wallet', 15, '==', end_wallet)]
         t.bench[0][1].update(seconds=42, until='')
@@ -1382,6 +1388,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'by': striker_vx_takes_off_during_recycling,
               'bz': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True),
               'ca': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True, move_first=True),
+              'cb': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True, stop_before_retry=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

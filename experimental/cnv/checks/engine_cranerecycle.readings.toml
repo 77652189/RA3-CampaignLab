@@ -2246,6 +2246,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_landed_striker_vx_recycles_on_retry_after_a_scripted_stop"
+scene = {build = "engine_cranerecycleapoc", check = "cb", until = 15.5}
+bench = "E518 CampRecycleApCb_mcp_1201_140756: State / Wallet / Ally Wallet f142–151 747/1650/0, f157–173 40747/1650/0, f181–681 71507/2550/0. E516 bz without the stop stayed at 31547/1650/0 through f682."
+proves = "After takeoff interrupts named Crane entry, the landed VX refunds 900 on the next named recycle order when the script stops it first. Both inner-square samples latch before its removal. The stop's acceptance, exact position and internal order state are gaps."
+expect = """
+(any((r['State'], r['Wallet']) == (747, 1650) for r in rows)
+and any((r['State'], r['Wallet']) == (40747, 1650) for r in rows)
+and (rows[-1]['State'], rows[-1]['Wallet']) == (71507, 2550)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_wet_start_stingray_reaches_a_friendly_crane_and_refunds_its_owner"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: State / Wallet / Ally Wallet f44–60 370/0/0, f67–74 371/0/0, f82–89 361/750/0, f97–111 365/750/0, f120–225 325/1500/0."
