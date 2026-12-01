@@ -255,13 +255,15 @@ class Garrisons:
         # MCV right-click is INFERRED.
         # E498 verified named entry and a 1350 refund for the Assault Destroyer on land.
         # Its water approach and right-click remain gaps.
+        # E505 verified named entry and a 750 refund for the Stingray from shallow water.
+        # Other terrain and right-click for the Stingray are INFERRED.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
                                'SovietMiner', 'AlliedMiner', 'JapanMiner', 'AlliedAntiVehicleVehicleTech3',
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
                                'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle',
-                               'AlliedAntiNavyShipTech1',
+                               'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1',
                                'SovietMCV', 'AlliedMCV', 'JapanMCV')
                 or g.template != 'SovietCrane'
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):

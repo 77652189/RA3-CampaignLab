@@ -1311,4 +1311,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       '2': lambda m: tsunami_from_water(
                                           m, vehicle='AlliedAntiNavyShipTech1', cost=1800),
                                       '3': lambda m: time_wet_destroyer_approach(m, move=True),
-                                      '4': lambda m: time_wet_destroyer_approach(m, move=False)}}
+                                      '4': lambda m: time_wet_destroyer_approach(m, move=False),
+                                      '5': lambda m: tsunami_from_water(
+                                          m, vehicle='SovietAntiNavyShipTech1', cost=1000)}}
