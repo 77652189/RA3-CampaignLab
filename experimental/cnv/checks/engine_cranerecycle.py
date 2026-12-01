@@ -433,6 +433,28 @@ def crane_turns_neutral(m):
     return t
 
 
+def crane_removed(m):
+    """Delete the destination Crane after its Hammer starts approaching."""
+    parallel_lanes(m)
+    role = m.role('crane off')
+    role.template = m.find(role.name).template = 'SovietCrane'
+    t = check(m)
+    tank = m.role('tank off').name
+    t.areas['Removed Crane inner area'] = square(*m.point('off'), 100)
+    t.scripts.extend([
+        Script('Test - remove destination', [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
+               [('NAMED_DELETE', role.name)]),
+        Script('Test - destination gone', [('NAMED_DESTROYED', role.name)],
+               [('INCREMENT_COUNTER', 4, 'Approach')]),
+        Script('Test - tank advances after removal',
+               [('NAMED_DESTROYED', role.name), ('NAMED_INSIDE_AREA', tank, 'Removed Crane inner area')],
+               [('INCREMENT_COUNTER', 8, 'Approach')]),
+    ])
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 2),
+                ('Approach', 15, '==', 15), ('Wallet', 15, '==', 750)]
+    return t
+
+
 def redirected(m, *, click=False, recycle=False):
     """Redirect one Hammer after it reaches its retail Crane's approach area.
 
@@ -547,7 +569,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'l': redirected, 'm': lambda m: redirected(m, click=True),
                                  'n': lambda m: clicked(m, allied=True, one_way=True,
                                                         cross_vehicle='AlliedAntiInfantryVehicle', cross_cost=750),
-                                 'o': lambda m: redirected(m, recycle=True)},
+                                 'o': lambda m: redirected(m, recycle=True), 'p': crane_removed},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
