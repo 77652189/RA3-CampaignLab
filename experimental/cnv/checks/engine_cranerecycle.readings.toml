@@ -1478,6 +1478,26 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_a_soviet_mcv_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "az", until = 15.5}
+bench = "E459 CampRecycleApAz_mcp_1201_055527: State / Wallet / Ally Wallet f45–67 70/0/0, f75 71/0/0, f82–91 75/0/0, f98–104 65/750/0, f113–225 25/4500/0."
+proves = "The mobile Soviet MCV enters the friendly Crane's approach area and is recycled for 3750 to its owner. The module-off control MCV stays alive outside the approach area. The same-owner Hammer refunds 750 and the Crane owner's wallet remains empty. Exact approach and refund frames are INFERRED. MCV right-click, unpacking and other factions' MCVs remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (75, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 4500)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "the_hammer_refund_is_visible_before_the_soviet_mcv_refund"
+scene = {build = "engine_cranerecycleapoc", check = "az", until = 15.5}
+bench = "E459 CampRecycleApAz_mcp_1201_055527: State / Wallet / Ally Wallet f98–104 65/750/0, f113–225 25/4500/0."
+proves = "The bench HUD samples the Hammer's 750 refund while the test MCV is still alive."
+mismatch = "Replay samples f91 at 75/0/0 and f106 at 25/4500/0, with no intermediate 65/750/0 sample. See work/re/handoff-e-archive.md, E459."
+expect = "any(98 <= r['Frame'] <= 104 and (r['State'], r['Wallet'], r['Ally Wallet']) == (65, 750, 0) for r in rows)"
+
+[[reading]]
 id = "a_tsunami_crosses_the_steep_trench_bank_to_recycle"
 scene = {build = "engine_cranerecycleshore", check = "a", until = 15.5}
 bench = "E383 CampRecycleSeaA_mcp_1130_051822: State / Wallet / Ally Wallet f45–74 370/0/0, f83–90 371/0/0, f98–136 361/750/0, f143–150 365/750/0, f158–225 325/1500/0."

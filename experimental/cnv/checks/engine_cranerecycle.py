@@ -878,6 +878,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'aw': lambda m: matched_vehicles(m, 'JapanAntiStructureVehicle', 1800),
               'ax': artillery_moves_to_cranes,
               'ay': lambda m: artillery_moves_to_cranes(m, swap=True),
+              'az': lambda m: matched_vehicles(m, 'SovietMCV', 5000),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
