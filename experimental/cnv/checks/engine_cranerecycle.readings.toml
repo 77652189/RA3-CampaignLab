@@ -2147,6 +2147,17 @@ and (rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Armor now']) == (7, 3450, 
 """
 
 [[reading]]
+id = "a_grounded_striker_vx_refunds_its_owner_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "bu", until = 15.5}
+bench = "E511 CampRecycleApBu_mcp_1201_131300: State / Wallet / Ally Wallet f45–53 70/0/0, f61–68 74/0/0, f75–90 35/900/0, f99–225 25/1650/0."
+proves = "A named entry takes the grounded Striker-VX into the friendly Crane's approach area. The first refund is 900 to the vehicle owner, followed by the control Hammer's 750. The module-off Striker-VX survives outside its approach area. Exact entry and credit frames, flight mode and native right-click remain gaps."
+expect = """
+(any((r['State'], r['Wallet']) == (35, 900) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1650)
+and all(not (r['State'] % 10 & 2) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_wet_start_stingray_reaches_a_friendly_crane_and_refunds_its_owner"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: State / Wallet / Ally Wallet f44–60 370/0/0, f67–74 371/0/0, f82–89 361/750/0, f97–111 365/750/0, f120–225 325/1500/0."

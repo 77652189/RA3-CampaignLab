@@ -257,13 +257,15 @@ class Garrisons:
         # Its water approach and right-click remain gaps.
         # E505 verified named entry and a 750 refund for the Stingray from shallow water.
         # Other terrain and right-click for the Stingray are INFERRED.
+        # E511 verified named entry and a 900 refund for the grounded Striker-VX.
+        # Its flight mode and right-click remain gaps.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
                                'SovietMiner', 'AlliedMiner', 'JapanMiner', 'AlliedAntiVehicleVehicleTech3',
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
                                'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle',
-                               'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1',
+                               'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1', 'JapanAntiAirVehicleTech1',
                                'SovietMCV', 'AlliedMCV', 'JapanMCV')
                 or g.template != 'SovietCrane'
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):

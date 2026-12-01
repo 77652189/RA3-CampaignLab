@@ -1276,6 +1276,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'br': armored_assault_destroyer,
               'bs': lambda m: armored_assault_destroyer(m, click=True),
               'bt': lambda m: click_matched_vehicles(m, 'SovietAntiNavyShipTech1', 1000),
+              'bu': lambda m: matched_vehicles(m, 'JapanAntiAirVehicleTech1', 1200),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
