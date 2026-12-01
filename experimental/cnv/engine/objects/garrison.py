@@ -253,12 +253,15 @@ class Garrisons:
         # E380/E381 verified Mecha Tengu named entry and right-click on land. E382 excludes a Tengu in flight.
         # E459–E461 verified named entry and a 3750 refund for mobile MCVs of all three factions on land.
         # MCV right-click is INFERRED.
+        # E498 verified named entry and a 1350 refund for the Assault Destroyer on land.
+        # Its water approach and right-click remain gaps.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
                                'SovietMiner', 'AlliedMiner', 'JapanMiner', 'AlliedAntiVehicleVehicleTech3',
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
                                'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle',
+                               'AlliedAntiNavyShipTech1',
                                'SovietMCV', 'AlliedMCV', 'JapanMCV')
                 or g.template != 'SovietCrane'
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):

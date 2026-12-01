@@ -2026,6 +2026,17 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Form'])
 """
 
 [[reading]]
+id = "a_friendly_crane_refunds_the_campaign_cost_of_an_assault_destroyer_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "bo", until = 15.5}
+bench = "E498 CampRecycleApBo_mcp_1201_112346: State / Wallet / Ally Wallet f44–67 70/0/0, f82–89 75/0/0, f97 65/750/0, f104–225 25/2100/0."
+proves = "A named enter order takes the land-start Assault Destroyer into the friendly Crane. After the Hammer's 750, it adds 1350 to the vehicle owner's wallet, matching 75% of the campaign cost of 1800. The module-off Destroyer stays outside approach and survives. Exact approach and refund frames are INFERRED."
+expect = """
+(any((r['State'], r['Wallet']) == (65, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 2100)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

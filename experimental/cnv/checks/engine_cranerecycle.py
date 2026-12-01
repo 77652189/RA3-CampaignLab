@@ -1180,6 +1180,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                  expected_form=1),
               'bm': lambda m: time_crane_approaches(m, vehicle='JapanMCV'),
               'bn': lambda m: time_crane_approaches(m, vehicle='JapanMCV', move=False),
+              'bo': lambda m: matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

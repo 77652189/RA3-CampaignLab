@@ -3010,8 +3010,8 @@ def production(template, own=None):
     key = _ProductionTemplates.key('production_cost_time', template, own)
     if key not in _reads:
         stock, campaign_cost = None, None
-        if template.lower() == 'alliedantiairvehicletech1':
-            # E374: the SDK index points at the base IFV, but the campaign uses the cost override.
+        if template.lower() in ('alliedantiairvehicletech1', 'alliedantinavyshiptech1'):
+            # E374/E498: the SDK index points at base templates, but the campaign overrides these costs.
             # Apply it to the stock template only, preserving explicit mission XML and base BuildTime.
             path = os.path.join(SAGEXML, 'Includes', 'CampaignOverrides', 'CampaignOverrides.xml')
             if os.path.isfile(path):
