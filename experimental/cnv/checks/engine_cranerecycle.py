@@ -20,6 +20,8 @@ A loaded Bullfrog returns 675 on right-click from land or the shallow bay, and o
 named entry from the bay, killing its passenger. In the bay the module-off control
 keeps its passenger enclosed, reaching the dry approach area on right-click and
 staying outside it on named entry.
+A loaded wet-start Bullfrog also stays outside the dry approach area with its
+passenger enclosed on named entry when both owners are Neutral.
 A neutral Soviet ore collector returns 1050 there on named entry.
 A neutral Allied Prospector returns 750 there on named entry.
 A neutral Allied Mirage Tank returns 1200 there on named entry.
@@ -283,10 +285,15 @@ def tsunami_moves_ashore(m):
     return t
 
 
-def loaded_bullfrogs_from_water(m, *, click=False):
+def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND):
     """Load each wet-start Bullfrog from a passenger placed on dry ground."""
-    t = tsunami_from_water(m, click=click, vehicle='SovietAntiAirShip', cost=900)
+    t = tsunami_from_water(m, click=click, crane_relation=crane_relation,
+                          vehicle='SovietAntiAirShip', cost=900)
     add_passengers(m, t, 170, 90, sites=('start', 'start'))
+    if crane_relation == NEUTRAL:
+        t.expect = [('State', 0, 'ever==', 1870), ('State', 15, '==', 1861),
+                    ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
+        return t
     t.expect = [entry for entry in t.expect if entry[0] != 'State']
     t.expect += [('State', 0, 'ever==', state) for state in (1870, 1861)]
     t.expect.append(('State', 0, 'ever==', 1527) if click else ('State', 15, '==', 1525))
@@ -502,4 +509,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'j': lambda m: tsunami_from_water(m, click=True,
                                                                       vehicle='SovietAntiAirShip', cost=900),
                                      'k': lambda m: loaded_bullfrogs_from_water(m, click=True),
-                                     'l': loaded_bullfrogs_from_water}}
+                                     'l': loaded_bullfrogs_from_water,
+                                     'm': lambda m: loaded_bullfrogs_from_water(m, crane_relation=NEUTRAL)}}
