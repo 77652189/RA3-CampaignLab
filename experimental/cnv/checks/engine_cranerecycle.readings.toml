@@ -640,6 +640,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Wallet'], rows[-1]['Ally Wa
 """
 
 [[reading]]
+id = "a_neutral_crane_recycles_its_own_hammer_only_on_simultaneous_orders"
+scene = {build = "engine_cranerecycle", check = "ca", until = 15.5}
+bench = "E524 CampRecycleCa_mcp_1201_150152: Frame / Alive / Wallet (p1) / Ally Wallet (s2) f46 and f53 3/0/0, f61-225 2/750/0."
+proves = "When the Crane owner sees the other Hammer's owner as Neutral and the reverse relation is Friend, simultaneous named entry recycles the Crane owner's Hammer for 750. The other Hammer survives without a refund. The native order and exact entry and refund frames remain gaps."
+expect = """
+(any((r['Alive'], r['Wallet'], r['Ally Wallet']) == (3, 0, 0) for r in rows)
+and all(r['Alive'] & 2 and r['Ally Wallet'] == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Wallet']) == (225, 2, 750))
+"""
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."

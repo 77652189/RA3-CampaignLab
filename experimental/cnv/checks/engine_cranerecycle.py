@@ -792,7 +792,8 @@ def low_power_recycle(m, *, during_approach=False, click=False):
     return t
 
 
-def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_lane=None, crane_side=None):
+def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_lane=None, crane_side=None,
+                              foreign_relation=FRIEND):
     """Send two Hammers from symmetric starts to the same retail Crane."""
     m.ext = True
     parallel_lanes(m)
@@ -816,14 +817,17 @@ def concurrent_hammer_recycle(m, *, second_order_delay=0, allied_lane=None, cran
         tank.side = m.find(tank.name).side = 's2'
         t.scripts[0].do.extend([
             ('PLAYER_SET_MONEY', ally, 0),
-            ('PLAYER_RELATES_PLAYER', player, ally, FRIEND),
-            ('PLAYER_RELATES_PLAYER', ally, player, FRIEND),
+            ('PLAYER_RELATES_PLAYER', player, ally, FRIEND if crane_side else foreign_relation),
+            ('PLAYER_RELATES_PLAYER', ally, player, foreign_relation if crane_side else FRIEND),
         ])
         t.scripts.append(Script('Test - ally wallet', [],
                                 [('SET_PLAYER_MONEY_TO_COUNTER', ally, 'Ally Wallet')], once=False))
         t.counters = [(key, key) for key in ('Frame', 'Alive', 'Wallet', 'Ally Wallet')]
-        t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
-                    ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 750)]
+        accepts_foreign = foreign_relation == FRIEND
+        remaining = 0 if accepts_foreign else 1 if (allied_lane == 'on') != bool(crane_side) else 2
+        t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', remaining),
+                    ('Wallet', 15, '==', 750 if accepts_foreign or not crane_side else 0),
+                    ('Ally Wallet', 15, '==', 750 if accepts_foreign or crane_side else 0)]
         return t
     t.counters = [(key, key) for key in ('Frame', 'Alive', 'First refund', 'Full refund')]
     for label, op, amount in (('First refund', 3, 1), ('Full refund', 2, 1500)):
@@ -1346,7 +1350,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bw': lambda m: concurrent_hammer_recycle(m, second_order_delay=3),
                                  'bx': lambda m: concurrent_hammer_recycle(m, allied_lane='off'),
                                  'by': lambda m: concurrent_hammer_recycle(m, allied_lane='on'),
-                                 'bz': lambda m: concurrent_hammer_recycle(m, allied_lane='off', crane_side='s2')},
+                                 'bz': lambda m: concurrent_hammer_recycle(m, allied_lane='off', crane_side='s2'),
+                                 'ca': lambda m: concurrent_hammer_recycle(m, allied_lane='off',
+                                                                           foreign_relation=NEUTRAL)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
