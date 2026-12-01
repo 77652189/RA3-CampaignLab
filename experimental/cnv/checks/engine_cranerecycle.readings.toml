@@ -574,6 +574,22 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_an_empty_bullfrog_that_starts_in_water"
+scene = {build = "engine_cranerecyclebay", check = "j", until = 92.27, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
+bench = "E397 CampRecycleBayJ_mcp_1130_160953: State / Wallet / Ally Wallet f45–59 370/0/0, f68–75 371/0/0, f153–397 361/750/0, f601 365/750/0, f732–956 325/1425/0, f1162–1384 327/1425/0. Both Bullfrogs are selected at f397/f956 and each clicked Crane is highlighted at f601/f1162. Incomplete HUD read at f817 omitted."
+proves = "The selected empty Bullfrog comes ashore after right-clicking a friendly Crane, disappears and credits its owner 675. The module-off control also reaches dry land after its click and survives without a refund. The replay uses a move for the control. Exact command dispatch, crossing and refund frames are INFERRED."
+# The single approach capture is bracketed by the last pre-click and first refund captures.
+expect = """
+(any(45 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (370, 0) for r in rows)
+and any(153 <= r['Frame'] <= 397 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
+and any(397 < r['Frame'] < 732 and (r['State'], r['Wallet']) == (365, 750) for r in rows)
+and any(732 <= r['Frame'] <= 956 and (r['State'], r['Wallet']) == (325, 1425) for r in rows)
+and 1162 <= rows[-1]['Frame'] <= 1384
+and all((r['State'], r['Wallet']) == (327, 1425) for r in rows if r['Frame'] >= 1162)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_tsunami_that_starts_in_water"
 scene = {build = "engine_cranerecyclebay", check = "b", until = 93.3, script = "37 回收 Tank apoc 去 Crane apoc; 74 走 Tank off 去 Crane off"}
 bench = "E384 CampRecycleBayB_mcp_1130_060147: State / Wallet / Ally Wallet f44–59 370/0/0, f161–406 361/750/0, f611 365/750/0, f743–970 325/1500/0, f1175–1400 327/1500/0. Box/click captures f406/611 and f970/1175 show both selected tanks and highlighted Cranes."

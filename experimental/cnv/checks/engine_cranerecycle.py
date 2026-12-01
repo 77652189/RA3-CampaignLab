@@ -14,7 +14,8 @@ A neutral empty Allied Riptide ACV returns 563 at a friendly Crane on named
 entry and right-click.
 A neutral Soviet Sickle or V4 returns 675 or 900 at a friendly Crane on named entry.
 A neutral empty Soviet Bullfrog on land returns 675 there on named entry and right-click.
-A Bullfrog starting in a shallow bay also returns 675 on named entry.
+A Bullfrog starting in a shallow bay also returns 675 on named entry and right-click.
+On right-click the module-off Bullfrog comes ashore and survives without a refund.
 A loaded Bullfrog on land also returns 675 on right-click, killing its passenger.
 A neutral Soviet ore collector returns 1050 there on named entry.
 A neutral Allied Prospector returns 750 there on named entry.
@@ -481,4 +482,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'g': lambda m: tsunami_from_water(m, click=True, crane_relation=NEUTRAL),
                                      'h': lambda m: tsunami_from_water(m, click=True,
                                                                       crane_relation=ENEMY, tank_relation=ENEMY),
-                                     'i': lambda m: tsunami_from_water(m, vehicle='SovietAntiAirShip', cost=900)}}
+                                     'i': lambda m: tsunami_from_water(m, vehicle='SovietAntiAirShip', cost=900),
+                                     'j': lambda m: tsunami_from_water(m, click=True,
+                                                                      vehicle='SovietAntiAirShip', cost=900)}}
