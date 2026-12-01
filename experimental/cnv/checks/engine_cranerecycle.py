@@ -41,7 +41,7 @@ It survives outside the approach area at the module-off control.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 """
-from parts import Script, Test, counted, square, status
+from parts import Script, Test, Unit, counted, square, status
 
 
 FRIEND = (2, 0.0, 'Friend')
@@ -704,6 +704,24 @@ def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
     return x, y
 
 
+def zero_refund(m):
+    """Compare the stock Crane with one whose only behavior edit is CashBackPercent=0%."""
+    from engine.data.units import retail_xml
+
+    parallel_lanes(m)
+    template = 'CNVCraneZeroRefund'
+    xml = retail_xml('SovietCrane')
+    xml = xml.replace('id="SovietCrane"', f'id="{template}"', 1)
+    assert xml.count('CashBackPercent="75%"') == 1
+    m.units.append(Unit(template, xml.replace('CashBackPercent="75%"', 'CashBackPercent="0%"')))
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = template
+    t = check(m)
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
+                ('Approach', 15, '==', 3), ('Wallet', 15, '==', 750)]
+    return t
+
+
 def iron_curtain_recycle(m, *, protect_crane=False):
     """Compare identical named recycle orders with the status on one Hammer or Crane."""
     parallel_lanes(m)
@@ -1352,7 +1370,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'by': lambda m: concurrent_hammer_recycle(m, allied_lane='on'),
                                  'bz': lambda m: concurrent_hammer_recycle(m, allied_lane='off', crane_side='s2'),
                                  'ca': lambda m: concurrent_hammer_recycle(m, allied_lane='off',
-                                                                           foreign_relation=NEUTRAL)},
+                                                                           foreign_relation=NEUTRAL),
+                                 'cc': zero_refund},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

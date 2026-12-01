@@ -242,7 +242,7 @@ class Garrisons:
         return u.owner == g.owner or self.relation((g.owner, u.owner)) == 'Friend'
 
     def recycle_refund(self, u, g):
-        """Soviet Crane refund for the verified vehicle templates."""
+        """Soviet Crane refund for the verified vehicles, or None if entry is refused."""
         # E333/E334: the explicit Scout inclusion applies to right-click and named entry despite NO_GARRISON.
         # E347/E348 verified named entry and right-click for the Guardian.
         # E358/E359 verified the empty Riptide's named entry and right-click. E360 verified named entry with one passenger.
@@ -267,18 +267,27 @@ class Garrisons:
                                'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle',
                                'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1', 'JapanAntiAirVehicleTech1',
                                'SovietMCV', 'AlliedMCV', 'JapanMCV')
-                or g.template != 'SovietCrane'
+                or (g.template != 'SovietCrane' and g.template not in self.templates)
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
             return None
         if not self._recycling_friendly(u, g):
             return None
 
         def read(xml):
-            return next((simunits._attr(head, 'CashBackPercent')
-                         for head, _ in simunits._blocks(xml, 'SlaughterHordeContain')), None)
+            head, entry = next(simunits._blocks(xml, 'SlaughterHordeContain'), ('', ''))
+            rate = simunits._attr(head, 'CashBackPercent')
+            return (rate, entry) if rate is not None else None
 
-        if simunits._chain(g.template, self.templates, read) != '75%':
+        rate, entry = simunits._chain(g.template, self.templates, read) or (None, '')
+        if rate not in ('0%', '75%'):
             return None
+        if g.template != 'SovietCrane':
+            # Only the Crane's entry rules are modelled here. E527 changes just its rate.
+            stock = read(simunits.retail_xml('SovietCrane'))
+            if stock is None or entry.split() != stock[1].split():
+                return None
+        if rate == '0%':
+            return 0
         cost, _ = simunits.production(u.template, self.templates)
         # E347: 75% of 950 pays 713. Other fractional refunds are INFERRED.
         return (cost * 3 + 2) // 4
@@ -610,7 +619,8 @@ class Garrisons:
                     # INFERRED: use the garrison reach and ordinary death dispatch.
                     owner = u.owner
                     self.kill(u, '起重机回收')
-                    self.credit(owner, refund)
+                    if refund:
+                        self.credit(owner, refund)
             elif not self.put(u, g) and not contain(g, TRANSPORT):
                 self._turn_away(u, g, r)
         for box in list(self.boxes.values()):
