@@ -458,9 +458,13 @@ def crane_turns_neutral(m):
 
 
 def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, reissue_at=None,
-                      stop=False, destroy=False, early_release=False, emp_before_order=False):
+                      stop=False, destroy=False, early_release=False, emp_before_order=False,
+                      start_inside=False):
     """Change the destination during approach, or disable it before the first recycle order."""
-    parallel_lanes(m)
+    _, y = parallel_lanes(m)
+    if start_inside:
+        for tag in ('on', 'off'):
+            m.find(m.role(f'tank {tag}').name).y = y + 85
     role = m.role('crane off')
     role.template = m.find(role.name).template = 'SovietCrane'
     t = check(m)
@@ -505,6 +509,8 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
         ]))
     alive, refund = (0, 1500) if new_owner_relation == FRIEND else (2, 750)
     approach = 21 if emp_before_order else 7 if stop else 31 if release else 15
+    if start_inside:
+        approach |= 10  # Both approach areas already contain the test Hammer.
     if reissue_at is not None:
         t.scripts.append(Script('Test - reissue recycle', [('COUNTER', 'Frame', 2, reissue_at)], [
             ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, role.name), ('INCREMENT_COUNTER', 32, 'Approach'),
@@ -733,7 +739,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ai': lambda m: crane_interrupted(m, emp=True, release=True, early_release=True),
                                  'aj': lambda m: crane_interrupted(m, emp=True, release=True, emp_before_order=True),
                                  'ak': lambda m: crane_interrupted(m, emp=True, release=True,
-                                                                  emp_before_order=True, reissue_at=150)},
+                                                                   emp_before_order=True, reissue_at=150),
+                                 'al': lambda m: crane_interrupted(m, emp=True, release=True,
+                                                                   emp_before_order=True, start_inside=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

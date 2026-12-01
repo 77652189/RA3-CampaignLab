@@ -195,6 +195,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
+scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
+bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."
+proves = "Both Hammers start 85 units from their Cranes. The test Hammer is inside both approach areas before the first named order at f45, but only the active Crane recycles its Hammer. After EMP clears at f135, the test Hammer survives and there is no second refund. Native order acceptance and the exact control refund frame are INFERRED."
+expect = """
+(any(r['Frame'] < 45 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 15, 0) for r in rows)
+and any(r['Frame'] < 135 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 15, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 31, 750))
+"""
+
+[[reading]]
 id = "a_new_named_order_recycles_a_hammer_after_scripted_emp_clears"
 scene = {build = "engine_cranerecycle", check = "u", until = 15.5}
 bench = "E434 CampRecycleU_mcp_1201_023821: Alive / Approach / Wallet f98–128 2/15/750, f137–143 2/31/750, f152 2/63/750, f159–225 0/63/1500. The no-reissue t control ends 2/31/750 (E433)."
