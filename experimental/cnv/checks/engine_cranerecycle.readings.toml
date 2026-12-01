@@ -2174,6 +2174,21 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_riptide_that_starts_in_shallow_water"
+scene = {build = "engine_cranerecyclebay", check = "7", until = 92.8, script = "33 回收 Tank apoc 去 Crane apoc; 71 走 Tank off 去 Crane off"}
+bench = "E508 CampRecycleBay7_mcp_1201_125307: State / Wallet / Ally Wallet f45–59 1870/0/0, f68–75 1871/0/0, f152–397 1861/750/0, f602–964 1525/1313/0, f1170–1392 1527/1313/0. Selection and Crane highlights at f397/f602 and f964/f1170."
+proves = "Both wet-start Riptides have live enclosed passengers. After the land Hammer refunds 750, the selected Riptide reaches the dry area at the friendly Crane and is recycled with its passenger, crediting 563 to the vehicle owner. At the module-off Crane the second Riptide reaches the dry area with its passenger still alive and enclosed, and credits nothing. Named recycle and plain move approximate the clicks in replay at the midpoints of the capture windows. Native dispatch, entry, credit and passenger death frames remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any(152 <= r['Frame'] <= 397 and (r['State'], r['Wallet']) == (1861, 750) for r in rows)
+and any(397 < r['Frame'] <= 602 and (r['State'], r['Wallet']) == (1525, 1313) for r in rows)
+and any(964 < r['Frame'] <= 1170 and (r['State'], r['Wallet']) == (1527, 1313) for r in rows)
+and 1170 <= rows[-1]['Frame'] <= 1392
+and all((r['State'], r['Wallet']) == (1527, 1313) for r in rows if r['Frame'] >= 1170)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_wet_start_stingray_refund_is_still_absent_at_frame_111"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: f111 365/750/0, f120 325/1500/0."

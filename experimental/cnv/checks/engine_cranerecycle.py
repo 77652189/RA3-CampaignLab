@@ -494,10 +494,11 @@ def time_wet_destroyer_approach(m, *, move):
     return t
 
 
-def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
-    """Load each wet-start Bullfrog from a passenger placed on dry ground."""
+def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL,
+                                 vehicle='SovietAntiAirShip', cost=900):
+    """Load each wet-start transport from a passenger placed on dry ground."""
     t = tsunami_from_water(m, click=click, crane_relation=crane_relation,
-                          tank_relation=tank_relation, vehicle='SovietAntiAirShip', cost=900)
+                          tank_relation=tank_relation, vehicle=vehicle, cost=cost)
     add_passengers(m, t, 170, 90, sites=('start', 'start'))
     if crane_relation == NEUTRAL or (click and crane_relation == ENEMY):
         end, state = (87, 1863) if click else (15, 1861)
@@ -525,7 +526,7 @@ def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False,
     else:
         # Give the second hull a longer approach to resolve both wallet increments.
         second.x, second.y = x - 580, y + 130
-    t = loaded_bullfrogs_from_water(m, crane_relation=crane_relation, tank_relation=tank_relation)
+    t = loaded_transports_from_water(m, crane_relation=crane_relation, tank_relation=tank_relation)
     entry = next(script for script in t.scripts if script.name == 'Test - enter')
     t.areas['Crane approach off'] = t.areas['Crane approach apoc']
     if click:
@@ -1282,24 +1283,24 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      'i': lambda m: tsunami_from_water(m, vehicle='SovietAntiAirShip', cost=900),
                                      'j': lambda m: tsunami_from_water(m, click=True,
                                                                       vehicle='SovietAntiAirShip', cost=900),
-                                     'k': lambda m: loaded_bullfrogs_from_water(m, click=True),
-                                     'l': loaded_bullfrogs_from_water,
-                                     'm': lambda m: loaded_bullfrogs_from_water(m, crane_relation=NEUTRAL),
-                                     'n': lambda m: loaded_bullfrogs_from_water(
+                                     'k': lambda m: loaded_transports_from_water(m, click=True),
+                                     'l': loaded_transports_from_water,
+                                     'm': lambda m: loaded_transports_from_water(m, crane_relation=NEUTRAL),
+                                     'n': lambda m: loaded_transports_from_water(
                                          m, crane_relation=NEUTRAL, tank_relation=FRIEND),
-                                     'o': lambda m: loaded_bullfrogs_from_water(
+                                     'o': lambda m: loaded_transports_from_water(
                                          m, click=True, crane_relation=NEUTRAL, tank_relation=FRIEND),
-                                     'p': lambda m: loaded_bullfrogs_from_water(
+                                     'p': lambda m: loaded_transports_from_water(
                                          m, click=True, crane_relation=NEUTRAL),
-                                     'q': lambda m: loaded_bullfrogs_from_water(
+                                     'q': lambda m: loaded_transports_from_water(
                                          m, click=True, tank_relation=ENEMY),
-                                     'r': lambda m: loaded_bullfrogs_from_water(
+                                     'r': lambda m: loaded_transports_from_water(
                                          m, click=True, crane_relation=ENEMY, tank_relation=FRIEND),
-                                     's': lambda m: loaded_bullfrogs_from_water(
+                                     's': lambda m: loaded_transports_from_water(
                                          m, click=True, crane_relation=ENEMY, tank_relation=ENEMY),
-                                     't': lambda m: loaded_bullfrogs_from_water(
+                                     't': lambda m: loaded_transports_from_water(
                                          m, click=True, tank_relation=FRIEND),
-                                     'u': lambda m: loaded_bullfrogs_from_water(m, tank_relation=ENEMY),
+                                     'u': lambda m: loaded_transports_from_water(m, tank_relation=ENEMY),
                                       'v': loaded_bullfrogs_share_crane,
                                       'w': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True),
                                       'x': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True, click=True),
@@ -1316,4 +1317,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       '5': lambda m: tsunami_from_water(
                                           m, vehicle='SovietAntiNavyShipTech1', cost=1000),
                                       '6': lambda m: tsunami_from_water(
-                                          m, click=True, vehicle='SovietAntiNavyShipTech1', cost=1000)}}
+                                          m, click=True, vehicle='SovietAntiNavyShipTech1', cost=1000),
+                                      '7': lambda m: loaded_transports_from_water(
+                                          m, click=True, vehicle='AlliedAntiInfantryVehicle', cost=750)}}
