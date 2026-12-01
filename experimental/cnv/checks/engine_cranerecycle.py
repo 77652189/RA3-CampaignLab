@@ -214,13 +214,13 @@ def evacuate_during_recycling(m, *, reissue=False, empty_press=False, move=False
         orders = next(script.do for script in t.scripts if entry in script.do)
         orders[orders.index(entry)] = approach
     if move or reissue:
-        t.scripts.append(Script('Test - retry empty Riptide', [('COUNTER', 'Frame', 2, 110)],
+        t.scripts.append(Script('Test - reorder empty transport', [('COUNTER', 'Frame', 2, 110)],
                                 [approach if move else entry]))
     if empty_press:
-        t.scripts.append(Script('Test - evacuate empty Riptide', [('COUNTER', 'Frame', 2, 120)],
+        t.scripts.append(Script('Test - evacuate empty transport', [('COUNTER', 'Frame', 2, 120)],
                                 [evacuate]))
-    state, wallet = (1325, 1313) if reissue and not empty_press else (1361, 750)
-    if move and not empty_press:
+    state, wallet = (1325, 1425 if ifv else 1313) if reissue and not empty_press else (1361, 750)
+    if (move and not empty_press) or (ifv and reissue and empty_press):
         state = 1365
     if not first_press:
         state = 1565
@@ -576,6 +576,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'an': lambda m: evacuate_during_recycling(m, loaded_move=True, ifv=True),
               'ao': lambda m: evacuate_during_recycling(m, loaded_move=True, first_press=False, ifv=True),
               'ap': lambda m: evacuate_during_recycling(m, ifv=True),
+              'aq': lambda m: evacuate_during_recycling(m, ifv=True, reissue=True),
+              'ar': lambda m: evacuate_during_recycling(m, ifv=True, reissue=True, empty_press=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

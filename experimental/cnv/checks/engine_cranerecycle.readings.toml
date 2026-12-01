@@ -532,6 +532,30 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1361, 75
 """
 
 [[reading]]
+id = "a_fresh_order_recycles_the_ifv_after_evacuation"
+scene = {build = "engine_cranerecycleapoc", check = "aq", until = 15.5}
+bench = "E423 CampRecycleApAq_mcp_1201_010648: State / Wallet / Ally Wallet f97–113 1361/750/0, f121–128 1365/750/0, f136–225 1325/1425/0."
+proves = "The empty IFV approaches after the fresh named entry order and its owner receives another 675. The disembarked passenger and the module-off IFV with its passenger survive."
+expect = """
+(any(97 <= r['Frame'] <= 113 and (r['State'], r['Wallet']) == (1361, 750) for r in rows)
+and any(113 < r['Frame'] <= 128 and (r['State'], r['Wallet']) == (1365, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1325, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "an_empty_ifv_evacuate_interrupts_a_fresh_recycling_order"
+scene = {build = "engine_cranerecycleapoc", check = "ar", until = 15.5}
+bench = "E423 CampRecycleApAr_mcp_1201_010921: State / Wallet / Ally Wallet f98–113 1361/750/0, f122–225 1365/750/0."
+proves = "The empty IFV reaches the Crane approach area but survives when evacuation is pressed a second time. Its disembarked passenger survives and the owner only receives the Hammer's 750. The exact stop frame and native order dispatch are INFERRED."
+expect = """
+(any(98 <= r['Frame'] <= 113 and (r['State'], r['Wallet']) == (1361, 750) for r in rows)
+and all((r['State'], r['Wallet']) == (1365, 750) for r in rows if r['Frame'] >= 122)
+and rows[-1]['Frame'] == 225
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_same_plain_move_reaches_the_crane_approach_without_a_second_press"
 scene = {build = "engine_cranerecycleapoc", check = "ak", until = 15.5}
 bench = "E419 CampRecycleApAk_mcp_1201_002908: State / Wallet / Ally Wallet f98 through f121 1361/750/0, f128 through f225 1365/750/0."
