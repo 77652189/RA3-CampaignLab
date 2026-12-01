@@ -487,19 +487,22 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
                [changed, ('NAMED_INSIDE_AREA', tank, 'Destination inner area')],
                [('INCREMENT_COUNTER', 8, 'Approach')]),
     ])
+    release_at = 135
     if release:
-        t.scripts.append(Script('Test - clear EMP', [('COUNTER', 'Frame', 2, 135)], [
+        t.scripts.append(Script('Test - clear EMP', [('COUNTER', 'Frame', 2, release_at)], [
             ('NAMED_SET_DISABLED', role.name, 'EMP', 0), ('INCREMENT_COUNTER', 16, 'Approach'),
         ]))
     alive, refund = (0, 1500) if new_owner_relation == FRIEND else (2, 750)
-    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
-                ('Approach', 15, '==', 31 if release else 15), ('Wallet', 15, '==', refund)]
+    approach = 31 if release else 15
     if reissue_at is not None:
-        t.scripts.append(Script('Test - reissue after EMP', [('COUNTER', 'Frame', 2, reissue_at)], [
+        t.scripts.append(Script('Test - reissue recycle', [('COUNTER', 'Frame', 2, reissue_at)], [
             ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, role.name), ('INCREMENT_COUNTER', 32, 'Approach'),
         ]))
-        t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
-                    ('Approach', 15, '==', 63), ('Wallet', 15, '==', 1500)]
+        approach += 32
+        if release and reissue_at > release_at:
+            alive, refund = 0, 1500
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
+                ('Approach', 15, '==', approach), ('Wallet', 15, '==', refund)]
     return t
 
 
@@ -622,7 +625,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'r': lambda m: crane_interrupted(m, new_owner_relation=FRIEND),
                                  's': lambda m: crane_interrupted(m, emp=True),
                                  't': lambda m: crane_interrupted(m, emp=True, release=True),
-                                 'u': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=150)},
+                                 'u': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=150),
+                                 'v': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=120)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

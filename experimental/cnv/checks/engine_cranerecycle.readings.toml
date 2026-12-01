@@ -87,6 +87,16 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_named_order_during_scripted_emp_does_not_pay_after_clear"
+scene = {build = "engine_cranerecycle", check = "v", until = 15.5}
+bench = "E435 CampRecycleV_mcp_1201_024459: Alive / Approach / Wallet f98–113 2/15/750, f122–128 2/47/750, f137–225 2/63/750. The post-clear order in E434 u pays 1500 total."
+proves = "With the Hammer already in the inner area, the script reissues named entry at f120 (bit 32) while EMP is active. After clear at f135 (bit 16), the Hammer survives and only the control refund remains. Whether the order was refused or discarded before settlement is INFERRED."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (2, 47, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 63, 750))
+"""
+
+[[reading]]
 id = "a_player_move_redirects_a_hammer_before_crane_recycling"
 scene = {build = "engine_cranerecycle", check = "m", until = 15.5, script = "4.8 回收 Tank off 去 Crane off; 7.1 走 Tank off 去 Crane retreat"}
 bench = "E352 CampRecycleM_mcp_1129_063157: Alive / Approach / Wallet f40–65 3/0/0, f80–89 3/1/0, f94 2/1/750, f99–150 2/3/750, f157–362 2/7/750. Selection, Crane click, and ground click captured at f65/f80/f114; the f99 sample triggered the ground click."
