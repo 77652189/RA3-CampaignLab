@@ -44,6 +44,16 @@ expect = """
 """
 
 [[reading]]
+id = "a_right_clicked_hammer_survives_and_reaches_the_inner_area_after_its_crane_is_killed"
+scene = {build = "engine_cranerecycle", check = "bj", until = 61.33, script = "40.47 回收 Tank off 去 Crane off"}
+bench = "E486 CampRecycleBj_mcp_1201_094131: Alive / Approach / Wallet f158–401 2/1/750, f607–900 2/15/750. The box and post-click captures are f401 and f607."
+proves = "After one right-click, the test Hammer enters the outer area and triggers NAMED_KILL on its Crane. Bit 4 confirms the Crane's destruction and bit 8 latches inner arrival after the destruction check succeeds. The test Hammer survives through the final sample, with only the control Hammer's 750 refunded. Exact dispatch and movement timing and the underlying native order state are INFERRED."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 2, 15, 750))
+"""
+
+[[reading]]
 id = "a_hammer_survives_after_its_crane_is_transferred_to_a_neutral_player"
 scene = {build = "engine_cranerecycle", check = "q", until = 15.5}
 bench = "E428 CampRecycleQ_mcp_1201_014815: Alive / Approach / Wallet f45–67 3/0/0, f75–82 3/7/0, f90 3/15/0, f97–225 2/15/750."
