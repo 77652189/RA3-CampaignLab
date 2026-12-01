@@ -2103,6 +2103,18 @@ and all(not (r['State'] % 10 & 2) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_stingray_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "bt", until = 94, script = "39.6 回收 Tank apoc 去 Crane apoc; 76.6 回收 Tank off 去 Crane off"}
+bench = "E506 CampRecycleApBt_mcp_1201_124002: State / Wallet / Ally Wallet f44–67 70/0/0, f73–90 71/0/0, f97–421 61/750/0, f627–1410 25/1500/0. Box/click captures f421/627 and f980/1186."
+proves = "On land, right-clicking the friendly Crane recycles the Stingray for 750 credits to the vehicle owner after the scripted Hammer returns 750. The module-off Stingray survives outside the approach area without refund. Named replay inputs approximate the clicks. Native dispatch, entry and refund frames remain gaps."
+expect = """
+(any(97 <= r['Frame'] <= 421 and (r['State'], r['Wallet']) == (61, 750) for r in rows)
+and any(421 < r['Frame'] <= 980 and (r['State'], r['Wallet']) == (25, 1500) for r in rows)
+and (rows[-1]['State'], rows[-1]['Wallet']) == (25, 1500)
+and all(not (r['State'] % 10 & 2) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_damaged_assault_destroyer_refunds_the_same_amount_as_at_full_health"
 scene = {build = "engine_cranerecycleapoc", check = "bq", until = 15.5}
 bench = "E500 CampRecycleApBq_mcp_1201_113910: State / Wallet / Order Health f44–67 70/0/77, f75 71/0/77, f82–90 75/0/77, f97 65/750/77, f105–225 25/2100/77."

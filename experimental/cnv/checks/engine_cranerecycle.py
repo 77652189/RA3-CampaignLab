@@ -312,10 +312,10 @@ def armored_assault_destroyer(m, *, click=False):
     return t
 
 
-def click_assault_destroyer(m):
-    """Right-click the two Destroyer lanes, keeping the Hammer's named control."""
+def click_matched_vehicles(m, vehicle, cost):
+    """Right-click both matched lanes, keeping the Hammer's named control."""
     m.ext = True
-    t = matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800, click=True, scripted_lane='on')
+    t = matched_vehicles(m, vehicle, cost, click=True, scripted_lane='on')
     t.bench[0][1].update(seconds=12, until='c3==750')
     t.expect[0] = ('Frame', 0, 'ever>=', 225)
     t.expect[-1] = ('State', 0, 'ever==', 25)
@@ -1257,10 +1257,11 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bm': lambda m: time_crane_approaches(m, vehicle='JapanMCV'),
               'bn': lambda m: time_crane_approaches(m, vehicle='JapanMCV', move=False),
               'bo': lambda m: matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800),
-              'bp': click_assault_destroyer,
+              'bp': lambda m: click_matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800),
               'bq': damaged_assault_destroyer,
               'br': armored_assault_destroyer,
               'bs': lambda m: armored_assault_destroyer(m, click=True),
+              'bt': lambda m: click_matched_vehicles(m, 'SovietAntiNavyShipTech1', 1000),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
