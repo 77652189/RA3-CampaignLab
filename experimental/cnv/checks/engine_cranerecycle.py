@@ -255,6 +255,30 @@ def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
     return t
 
 
+def artillery_moves_to_cranes(m, *, swap=False):
+    """Time both approaches from aw under ordinary move orders."""
+    t = matched_vehicles(m, 'JapanAntiStructureVehicle', 1800)
+    if swap:
+        hammer, artillery = m.role('tank on'), m.role('tank apoc')
+        m.find(hammer.name).template = hammer.template = 'JapanAntiStructureVehicle'
+        m.find(artillery.name).template = artillery.template = 'SovietAntiVehicleVehicleTech1'
+    entry = next(script for script in t.scripts if script.name == 'Test - enter')
+    entry.do.clear()
+    t.counters = [('Frame', 'Frame'), ('Alive', 'State')]
+    tags = ('apoc', 'on') if swap else ('on', 'apoc')
+    for tag, counter in zip(tags, ('Hammer arrival', 'Artillery arrival')):
+        target = f'Move near crane {tag}'
+        x, y = m.point(tag)
+        t.waypoints[target] = (x, y + 120)
+        entry.do.append(('MOVE_NAMED_UNIT_TO', m.role(f'tank {tag}').name, target))
+        approach = next(script for script in t.scripts if script.name == f'Test - approach {tag}')
+        approach.do.append(('SET_COUNTER_TO_COUNTER', counter, 'Frame'))
+        t.counters.append((counter, counter))
+    t.expect = [('Frame', 0, 'ever==', 225), ('State', 15, '==', 75),
+                ('Hammer arrival', 15, '>', 45), ('Artillery arrival', 15, '>', 45)]
+    return t
+
+
 def airborne_tengu(m, *, click=False):
     """Order two identical Tengus into friendly Cranes after one takes off."""
     t = matched_vehicles(m, 'JapanAntiInfantryVehicle', None, click=click, airborne_tag='apoc')
@@ -637,6 +661,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'au': lambda m: evacuate_during_recycling(m, ifv=True, reissue=True, empty_press=True, resume=True),
               'av': lambda m: matched_vehicles(m, 'AlliedAntiStructureVehicle', 1400),
               'aw': lambda m: matched_vehicles(m, 'JapanAntiStructureVehicle', 1800),
+              'ax': artillery_moves_to_cranes,
+              'ay': lambda m: artillery_moves_to_cranes(m, swap=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
