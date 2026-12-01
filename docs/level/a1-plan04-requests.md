@@ -23,6 +23,6 @@
 - 验收：这三排里同一模板连排 ≤ 2、不再是 0 度等距网格；`a1:fort` 模拟器检查仍 PASS；O1 机位截图下沿不再是一排同款方块房。
 
 ## 3. 换正式图时关卡线要接的（不是城区线的活，列在这里免得漏）
-- 驻军房名字映射（`plan04/garrison.md`、`cover_table.md`：42 栋 → 20 栋，被并掉的名字）由关卡线改计划、`missions/a1.py`、`checks/a1.py`、`tests/content/test_a1_plan.py`。
+- 驻军房名字映射（`plan04/garrison.md`、`cover_table.md`：42 栋 → 20 栋，被并掉的名字）由关卡线改计划、`missions/a1.py`、`checks/a1.py`、`tests/content/test_a1_plan.py`。映射草稿和换图清单：[a1-plan04-names.md](a1-plan04-names.md)；其中第 2 节四条（fwd_w_3 压前进兵营、spy_back_w_2 堵间谍路、开场驻军兵站位、8 人变体没定义）要城区线先解决。
 - 码头两座任务仓库是计划自己摆的（`dock_e_house` 在 sov_dock_e 偏移 [-230,-250] = (3990,2740) 院口，`dock_w_house` 偏移 [-120,-70] = (3400,2920)），plan04 那两处别放东西。
 - 换图后要重跑的读数：`a1:split`/`hold`（P1、P5 周边驻军房变了）、码头院口表、支线 `bribe_p1`（`wash_house` 换成 8 人变体，扔燃烧瓶清楼的时长会变）。
