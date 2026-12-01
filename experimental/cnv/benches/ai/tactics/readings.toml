@@ -1321,6 +1321,25 @@ expect = ["30 in win(9, 13, '血量')", "any(r['到远厂'] >= 3 for r in rows)"
 
 [[reading]]
 bench_id = "engine_aipullpct"
+id = "pullback_threshold_low_late_return_timing"
+scene = {build = "aipullpctlo", check = "a", until = 41.0}
+bench = "Low 0.2, original HUD samples: one Hammer home at s34-39 and none alive at s40."
+proves = "simai pullback: the later return reaches home and finishes by the measured window"
+expect = ["win(34, 39, '回家') == [1] * 6", "win(40, 40, '坦克数') == [0]"]
+mismatch = "E439: replay first reads one home at s39 and still has one alive at s40. See work/re/e439_pullpctlo.md."
+
+[[reading]]
+bench_id = "engine_aipullpct"
+id = "pullback_threshold_low_survivor_recycles_at_the_crane"
+scene = {build = "aipullpctlo", check = "b", until = 49.0}
+bench = "CampPullPctLoB_mcp_1201_031600, wallet/alive/inner/home: 0/1/1/1 at s40.07-41.07, 750/0/0/0 at s42.07-52.13."
+proves = "simai pullback: the survivor enters the Crane's inner area before being recycled for 750"
+let = {paid = "first('余额', lambda v: v == 750)"}
+expect = ["paid is not None and paid > 0 and tuple(rows[paid - 1][k] for k in ('余额', '坦克数', '内圈', '回家')) == (0, 1, 1, 1)",
+          "all(win(45, 48, k) == [v] * 4 for k, v in zip(('余额', '坦克数', '内圈', '回家'), (750, 0, 0, 0)))"]
+
+[[reading]]
+bench_id = "engine_aipullpct"
 id = "pullback_threshold_high_returns_before_recycling"
 scene = {build = "aipullpcthi", check = "a", until = 40.0}
 bench = "high 0.5: health 30 s9-25; far 0 throughout; home 1 s19-20, home 4 s23; alive 4 until the return"

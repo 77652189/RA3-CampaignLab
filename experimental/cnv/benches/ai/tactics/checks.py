@@ -2074,8 +2074,13 @@ def engine_aipullpct():
                alive3 s24-25, 2 s26, 1 s27, 0 from s28 (Crane recycling).
     In replay, high sends four vehicles home without reaching the far plant
     and all are recycled by s27 (bench s28). Low reaches the far plant first.
-    Exact arrival times are INFERRED; the low case's later return remains a gap.
+    Low's wallet check b sees one survivor in the Crane's inner area, then
+    750 and no survivors. Exact arrival times are INFERRED; check a's late
+    return timing still differs from the original bench.
     """
+    from benches.ai.targets.checks import engine_aitarget
+    from parts import Script, square
+
     original = engine_aipullback()["shared"].a
 
 
@@ -2091,7 +2096,22 @@ def engine_aipullpct():
         return t
 
 
-    CHECKS = {'aipullpctlo': {'a': lambda m: a(m, False)},
+    def settlement(m):
+        """Keep the low-threshold fight; watch the Crane's inner area and the AI's wallet."""
+        m.ext = True
+        t = a(m, False)
+        crane = m.find(m.role('ai factory').name)
+        t.areas[engine_aitarget()['shared'].FAR] = square(crane.x, crane.y, 100.0)
+        t.counters = [('CNV_PB_Wallet', '余额'), ('CNV_PB_Tanks', '坦克数'),
+                      ('CNV_PB_Far', '内圈'), ('CNV_PB_Home', '回家')]
+        t.scripts.append(Script('Test - wallet', [], [
+            ('SET_PLAYER_MONEY_TO_COUNTER', m.player('s1'), 'CNV_PB_Wallet')], once=False))
+        t.expect = [('坦克数', 45, '==', 0)]
+        t.bench[0][1]['seconds'] = 49
+        return t
+
+
+    CHECKS = {'aipullpctlo': {'a': lambda m: a(m, False), 'b': settlement},
               'aipullpcthi': {'a': lambda m: a(m, True)}}
     return dict(CHECKS=CHECKS)
 
