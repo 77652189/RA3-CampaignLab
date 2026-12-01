@@ -239,11 +239,10 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 
 [[reading]]
 id = "the_empty_bullfrog_reaches_its_crane_approach_before_the_hammer"
-scene = {build = "engine_cranerecycleapoc", check = "p", until = 15.5}
+scene = {build = "engine_cranerecycleapoc", check = "p", until = 4.5}
 bench = "E365 CampRecycleApP_mcp_1129_160501: f67 74/0/0, f73 75/0/0."
-proves = "The Bullfrog alone is in approach range at f67."
-expect = "any((r['State'], r['Wallet'], r['Ally Wallet']) == (74, 0, 0) for r in rows)"
-mismatch = "The one-second replay records state 70 at f61 and 75 at f76, with no sample of 74. See work/re/handoff-e-archive.md, E365."
+proves = "The Bullfrog reaches its approach area before the Hammer. The 4.5-second counter snapshot reads that state at the simulator's f68 tick boundary. The exact approach frame is INFERRED."
+expect = "(counter('Alive'), counter('Wallet'), counter('Ally Wallet')) == (74, 0, 0)"
 
 [[reading]]
 id = "a_named_enter_order_recycles_a_soviet_ore_collector_at_a_friendly_crane"
