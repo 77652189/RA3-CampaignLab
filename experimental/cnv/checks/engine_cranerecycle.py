@@ -510,6 +510,36 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
     return t
 
 
+def transfer_approaching_hammer(m):
+    """Transfer the test Hammer to a player its Crane sees as friendly."""
+    parallel_lanes(m)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    t = check(m)
+    player, other = m.player('p1'), m.player('s2')
+    tank = m.role('tank off').name
+    owned = ('NAMED_OWNED_BY_PLAYER', other, tank)
+    t.counters[0] = ('New Wallet', 'New Wallet')
+    t.scripts[0].do.extend([
+        ('PLAYER_SET_MONEY', other, 0),
+        ('PLAYER_RELATES_PLAYER', player, other, FRIEND),
+        ('PLAYER_RELATES_PLAYER', other, player, NEUTRAL),
+    ])
+    t.areas['Destination inner area'] = square(*m.point('off'), 100)
+    t.scripts.extend([
+        Script('Test - new wallet', [], [('SET_PLAYER_MONEY_TO_COUNTER', other, 'New Wallet')], once=False),
+        Script('Test - transfer Hammer', [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
+               [('NAMED_TRANSFER_OWNERSHIP_PLAYER', tank, other)]),
+        Script('Test - Hammer transferred', [owned], [('INCREMENT_COUNTER', 4, 'Approach')]),
+        Script('Test - Hammer advances after transfer',
+               [owned, ('NAMED_INSIDE_AREA', tank, 'Destination inner area')],
+               [('INCREMENT_COUNTER', 8, 'Approach')]),
+    ])
+    t.expect = [('Alive', 15, '==', 0), ('Approach', 15, '==', 15),
+                ('Wallet', 15, '==', 750), ('New Wallet', 15, '==', 750)]
+    return t
+
+
 def redirected(m, *, click=False, recycle=False):
     """Redirect one Hammer after it reaches its retail Crane's approach area.
 
@@ -632,7 +662,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'u': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=150),
                                  'v': lambda m: crane_interrupted(m, emp=True, release=True, reissue_at=120),
                                  'w': lambda m: crane_interrupted(m, stop=True),
-                                 'x': lambda m: crane_interrupted(m, destroy=True)},
+                                 'x': lambda m: crane_interrupted(m, destroy=True),
+                                 'y': transfer_approaching_hammer},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

@@ -66,6 +66,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_hammer_transferred_during_crane_approach_refunds_its_new_owner"
+scene = {build = "engine_cranerecycle", check = "y", until = 15.5}
+bench = "E440 CampRecycleY_mcp_1201_032319: New Wallet / Alive / Approach / Wallet s2.73–4.27 0/3/0/0, s4.73–5.2 0/3/7/0, s5.6 0/3/15/0, s6.2–40.0 750/0/15/750."
+proves = "Once both Hammers approach, the test Hammer changes owner (bit 4) and reaches the inner area under its new owner (bit 8). Its Crane sees that owner as friendly. Both Hammers are recycled without reissuing the order and each player's wallet gains 750. Exact movement and refund frames are INFERRED."
+expect = """
+(any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 7, 0) for r in rows)
+and any((r['New Wallet'], r['Alive'], r['Approach'], r['Wallet']) == (0, 3, 15, 0) for r in rows)
+and (rows[-1]['New Wallet'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (750, 0, 15, 750))
+"""
+
+[[reading]]
 id = "scripted_emp_interrupts_an_approaching_hammers_recycle_order"
 scenes = {held = {build = "engine_cranerecycle", check = "s", until = 15.5}, released = {build = "engine_cranerecycle", check = "t", until = 15.5}}
 bench = "E433 CampRecycleS_mcp_1201_022758: Alive / Approach / Wallet f75 3/7/0, f90 3/15/0, f97–225 2/15/750. CampRecycleT_mcp_1201_023056: f77 3/7/0, f83 3/15/0, f92–129 2/15/750, f136–225 2/31/750."
