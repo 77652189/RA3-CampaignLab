@@ -597,9 +597,9 @@ class Commands:
         return (True, '') if sent and all(sent) else (False, f'无法拾取 {cmd.target}')
 
     def _recycle(self, cmd):
-        """Player right-click recycling at a Soviet Crane (E328–E333)."""
+        """Player right-click or AI pullback recycling at a Soviet Crane."""
         crane = self._target(cmd, self._pick_one)
-        owner = self._giver('player')
+        owner = self._giver(cmd.by) or self._giver('player')
         if crane is None:
             return False, f'没有这个友方起重机：{cmd.target}'
         units = self._held(cmd, [b for b in self._units(cmd) if b is not None and b.owner == owner])

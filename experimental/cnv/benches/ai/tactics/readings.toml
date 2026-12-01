@@ -1338,10 +1338,6 @@ scene = {build = "aipullpcthi", check = "a", until = 40.0}
 bench = "high 0.5: alive 3 s24-25, 2 s26, 1 s27, 0 from s28 (Crane recycling)"
 proves = "simai pullback: the returned tanks are recycled at the Crane"
 expect = "win(28, 39, '坦克数') == [0] * 12"
-mismatch = """\
-simai keeps all four alive s28-39, bench 0 from s28: the Crane arrival event / geometry is missing (D43: refund at \
-once, then deletion on actual arrival; entering the home area cannot supply that event). \
-work/re/c_recycle_arrival_gate_report.md, work/re/handoff-c.md"""
 
 # Bench readings of benches/ai/tactics/checks.py#engine_aireactive (format: experimental/cnv/readings.py; runner: tests/conformance).
 # ReactiveDefenseRadius gates the chase (bench 2026-11-14).

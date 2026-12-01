@@ -2072,11 +2072,9 @@ def engine_aipullpct():
               after further injury one survivor home s34-39, alive0 from s40.
       high0.5: health30 s9-25; far0 throughout; home1 s19-20, home4 s23;
                alive3 s24-25, 2 s26, 1 s27, 0 from s28 (Crane recycling).
-    The simulator's live facility hook now distinguishes the initial return:
-    high sends four vehicles home without reaching the far plant; low reaches
-    the far plant first. benches/ai/tactics/readings.toml#engine_aipullpct separates the passing return
-    from the Crane recycling (a mismatch). Exact seconds, late return and
-    recycling are not claimed by the passing threshold tests.
+    In replay, high sends four vehicles home without reaching the far plant
+    and all are recycled by s27 (bench s28). Low reaches the far plant first.
+    Exact arrival times are INFERRED; the low case's later return remains a gap.
     """
     original = engine_aipullback()["shared"].a
 

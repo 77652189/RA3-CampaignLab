@@ -5,8 +5,9 @@ owns the threshold and nearest-place decision. This adapter supplies live
 health, faction repair places and the return order: the ArmyDefinition's
 VehicleRepairFacility for a ground mover, NavalRepairFacility for a water one,
 both for an amphibian (the game's pull-back, bench aipullsnx / sny; a mission's
-AIDataPack over the SDK's), AircraftRepairFacility for a flyer (aipullavp / axp). Recycling, repair and landing are not implemented. Arrival geometry is INFERRED from the
-existing garrison approach; exact return seconds are not claimed.
+AIDataPack over the SDK's), AircraftRepairFacility for a flyer (aipullavp / axp).
+Hammer recycling uses the existing Crane approach (arrival geometry INFERRED).
+Repair and landing remain gaps.
 
 L8 (the skirmish AI's tactics adapter: it orders units, it is not an object module). It is given the world
 (simworld.WORLD_API only); its host's other parts come in as `peers` (`Peers`, the names in PEERS only, read when
@@ -125,12 +126,18 @@ class Pullbacks:
     def send(self, u, g):
         if not self.accepts(u, g):
             return False
-        world, peers = self.world, self.peers
-        # INFERRED: in the game the unit enters the repair facility; here it walks there, its target dropped first
-        peers.commands.do(Command('move', f'ai:{u.owner}', units=(u.serial,), pos=(g.x, g.y),
-                                  args=(('objects', 'serial'), ('drop_target', True))))
-        self.returning[u.serial] = (g, u.move_to, u.owner, u.path)
-        self.log.append((world.t, u.name, g.name))
+        commands = self.peers.commands
+        sent_to_recycle = False
+        if u.template == 'SovietAntiVehicleVehicleTech1' and g.template == 'SovietCrane':
+            sent_to_recycle, _ = commands.do(Command(
+                'recycle', f'ai:{u.owner}', units=(u.serial,), target=g.name,
+                args=(('objects', 'serial'), ('target_serial', g.serial))))
+        if not sent_to_recycle:
+            # INFERRED: the other returners walk to the facility, dropping their target first.
+            commands.do(Command('move', f'ai:{u.owner}', units=(u.serial,), pos=(g.x, g.y),
+                                args=(('objects', 'serial'), ('drop_target', True))))
+            self.returning[u.serial] = (g, u.move_to, u.owner, u.path)
+        self.log.append((self.world.t, u.name, g.name))
         return True
 
     def busy(self, u):
