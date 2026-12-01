@@ -251,14 +251,15 @@ class Garrisons:
         # E371/E374 verified named entry and the campaign-cost refund for the empty IFV. Right-click is INFERRED.
         # E379 verified the Imperial ore collector's named entry on land. Right-click and water approaches are INFERRED.
         # E380/E381 verified Mecha Tengu named entry and right-click on land. E382 excludes a Tengu in flight.
-        # E459 verified a mobile Soviet MCV's named entry and 3750 refund. MCV right-click is INFERRED.
+        # E459/E460 verified named entry and a 3750 refund for mobile Soviet and Allied MCVs.
+        # MCV right-click is INFERRED.
         if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
                                'SovietMiner', 'AlliedMiner', 'JapanMiner', 'AlliedAntiVehicleVehicleTech3',
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
                                'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle',
-                               'SovietMCV')
+                               'SovietMCV', 'AlliedMCV')
                 or g.template != 'SovietCrane'
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
             return None
