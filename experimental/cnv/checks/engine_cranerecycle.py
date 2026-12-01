@@ -471,6 +471,33 @@ def airborne_striker_vx(m, *, click=False, land=False):
     return t
 
 
+def striker_vx_takes_off_during_recycling(m):
+    """Test whether the original named order survives takeoff and landing."""
+    m.ext = True
+    t = matched_vehicles(m, 'JapanAntiAirVehicleTech1', 1200)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    tank = m.role('tank apoc').name
+    x, y = m.point('apoc')
+    area = 'VX before Crane approach'
+    t.areas[area] = square(x, y + 170, 20)
+    airborne = ('UNIT_HAS_OBJECT_STATUS', tank, status('AIRBORNE_TARGET'))
+    transform = ('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_JAAVT1_Transform')
+    t.scripts.extend([
+        Script('Test - take off en route', [('COUNTER', 'Frame', 3, 45),
+               ('NAMED_INSIDE_AREA', tank, area)], [transform, ('INCREMENT_COUNTER', 100, 'Approach')]),
+        Script('Test - sample flight en route', [airborne], [('INCREMENT_COUNTER', 200, 'Approach')]),
+        Script('Test - land after flight', [('COUNTER', 'Frame', 3, 135), airborne],
+               [transform, ('SET_FLAG', 'VX landing ordered', 1)]),
+        Script('Test - sample landing', [('FLAG', 'VX landing ordered', 1), airborne + ('NOT',),
+               ('NAMED_NOT_DESTROYED', tank)], [('INCREMENT_COUNTER', 400, 'Approach')]),
+    ])
+    t.expect = [('State', 0, 'ever==', 347), ('State', 15, '==', 747),
+                ('Wallet', 15, '==', 1650), ('Ally Wallet', 15, '==', 0)]
+    t.bench[0][1].update(seconds=32, until='c1>=225')
+    return t
+
+
 def tsunami_from_water(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL,
                        vehicle='JapanAntiVehicleVehicleTech1', cost=1000):
     """Hold the land order fixed and compare entry orders from two wet starts."""
@@ -1325,6 +1352,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bv': airborne_striker_vx,
               'bw': lambda m: airborne_striker_vx(m, click=True),
               'bx': lambda m: airborne_striker_vx(m, click=True, land=True),
+              'by': striker_vx_takes_off_during_recycling,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

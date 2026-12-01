@@ -2202,6 +2202,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_striker_vx_that_takes_off_on_approach_does_not_recycle_after_landing_without_a_new_order"
+scene = {build = "engine_cranerecycleapoc", check = "by", until = 15.5}
+bench = "E515 CampRecycleApBy_mcp_1201_134444: State / Wallet / Ally Wallet f45 70/0/0, f53 370/0/0, f61–68 376/0/0, f76–90 357/900/0, f99–137 347/1650/0, f144–225 747/1650/0."
+proves = "Both grounded VXs receive named orders at f45. One is ordered to take off before the approach square (+100) and becomes airborne (+200). It reaches the square (bit 4), survives landing (+400), and adds no refund without another order. Only the grounded control VX and the Hammer refund 900 and 750. Native command state and exact approach and refund frames remain gaps."
+expect = """
+(any((r['State'], r['Wallet']) == (370, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (357, 900) for r in rows)
+and any((r['State'], r['Wallet']) == (347, 1650) for r in rows)
+and (rows[-1]['State'], rows[-1]['Wallet']) == (747, 1650)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_wet_start_stingray_reaches_a_friendly_crane_and_refunds_its_owner"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: State / Wallet / Ally Wallet f44–60 370/0/0, f67–74 371/0/0, f82–89 361/750/0, f97–111 365/750/0, f120–225 325/1500/0."
