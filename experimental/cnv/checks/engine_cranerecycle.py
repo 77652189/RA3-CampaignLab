@@ -433,7 +433,7 @@ def crane_turns_neutral(m):
     return t
 
 
-def redirected(m, *, click=False):
+def redirected(m, *, click=False, recycle=False):
     """Redirect one Hammer after it reaches its retail Crane's approach area.
 
     Run the live click variant with RA3_BENCH_SPEED=1.1 to leave time for the second click.
@@ -443,6 +443,17 @@ def redirected(m, *, click=False):
     role.template = m.find(role.name).template = 'SovietCrane'
     t = check(m, click=click)
     tank = m.role('tank off').name
+    if recycle:
+        t.areas['Alternate Crane approach'] = t.areas['Crane approach on']
+        t.scripts.extend([
+            Script('Test - redirect to other crane',
+                   [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
+                   [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane on').name)]),
+            Script('Test - alternate crane reached', [('NAMED_INSIDE_AREA', tank, 'Alternate Crane approach')],
+                   [('INCREMENT_COUNTER', 4, 'Approach')]),
+        ])
+        t.expect = [('Alive', 15, '==', 0), ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
+        return t
     retreat = 'Crane retreat'
     px, py = m.point('off')
     t.waypoints[retreat] = (px, py + 300)
@@ -535,7 +546,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                         cross_vehicle='SovietAntiInfantryInfantry', cross_cost=None),
                                  'l': redirected, 'm': lambda m: redirected(m, click=True),
                                  'n': lambda m: clicked(m, allied=True, one_way=True,
-                                                        cross_vehicle='AlliedAntiInfantryVehicle', cross_cost=750)},
+                                                        cross_vehicle='AlliedAntiInfantryVehicle', cross_cost=750),
+                                 'o': lambda m: redirected(m, recycle=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
