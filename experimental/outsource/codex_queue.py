@@ -77,12 +77,12 @@ def main():
             state['running'], state['waiting_since'] = f'lane {a.lane}', None
             save(state)
             t0 = time.time()
-            subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'codex_lane.py'), a.lane,
-                            '--minutes', str(a.minutes)], cwd=ROOT)
-            state['done'].append({'lane': a.lane, 'seconds': round(time.time() - t0)})
+            rc = subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'codex_lane.py'), a.lane,
+                                 '--minutes', str(a.minutes)], cwd=ROOT).returncode
+            state['done'].append({'lane': a.lane, 'seconds': round(time.time() - t0), 'exit': rc})
             save(state)
-            if time.time() - t0 < 600:      # stopped at once (blocked, or failed to start): don't spin
-                time.sleep(1800)
+            if rc:      # the round landed nothing (blocked, no item, failed to start): don't spin; a round that
+                time.sleep(1800)    # landed goes straight on (11-30: 8-minute rounds slept 30 minutes each)
             continue
         if not briefs:
             state['running'], state['waiting_since'] = None, state['waiting_since'] or time.strftime('%Y-%m-%d %H:%M')

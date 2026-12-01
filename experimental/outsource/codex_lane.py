@@ -90,6 +90,17 @@ def origin_main(wt):
     return subprocess.run(['git', 'rev-parse', 'origin/main'], cwd=wt, capture_output=True, text=True).stdout.strip()
 
 
+def landed(wt, before, after):
+    """The commits made in this worktree (its HEAD reflog: commit, cherry-pick, a rebase's pick -- not others' pushes a
+    rebase brought in) that reached origin/main `after` since `before`. The run exits 3 when there are none, so
+    codex_queue.py waits before asking for another round."""
+    def git(*args):
+        return subprocess.run(['git', *args], cwd=wt, capture_output=True, text=True, encoding='utf-8').stdout
+    own = {line.split(' ', 1)[0] for line in git('log', '-g', '--format=%H %gs', 'HEAD').splitlines()
+           if re.match(r'\S+ (commit|cherry-pick|.*\((pick|continue)\))', line)}
+    return own & set(git('rev-list', f'{before}..{after}').split())
+
+
 PRIV = os.path.join(WORK, 're')
 HANDOFF_LINES = 60
 
@@ -285,6 +296,7 @@ def main():
     with open(SUMMARY, 'a', encoding='utf-8') as f:
         f.write(json.dumps(rec, ensure_ascii=False) + '\n')
     print(json.dumps(rec, ensure_ascii=False, indent=1))
+    sys.exit(0 if landed(wt, before, after) else 3)
 
 
 if __name__ == '__main__':
