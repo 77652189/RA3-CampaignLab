@@ -2164,8 +2164,8 @@ class Sim:
                 continue
             if isinstance(b.goal, Body):
                 g = b.goal
-                if not g.alive:
-                    b.goal, b.path = None, []
+                if not g.alive or b.mode == 'attack' and not self.hostile(b, g) and not getattr(b.aiupdate, 'forced', 0):
+                    b.goal, b.path = g if g.alive else None, []     # unforced, goal turned neutral: stands (A488 a1stop)
                 elif b.spot and b.spot[0] == g.serial and math.hypot(g.x - b.spot[1], g.y - b.spot[2]) <= 150:
                     pass                            # at / on the way to its fire_spot while the goal stays near it
                 elif not b.path or math.hypot(b.path[-1][0] - g.x, b.path[-1][1] - g.y) > 150:
