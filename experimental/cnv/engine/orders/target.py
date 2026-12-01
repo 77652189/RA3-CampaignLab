@@ -5,6 +5,7 @@ import math
 
 import numpy as np
 
+import engine.combat.range as simrange
 from engine.kernel import interfaces
 from engine.modules import weaponset
 
@@ -57,12 +58,18 @@ def picks(a, targets, aimable, tx, ty, q):
     never while an attack order names a target in the fight the weapon can hit (out of reach or out of sight: the
     four tanks hold on the plant as guards hit them).
     Nearest by centre, ties (two foes made on one point) by list order: the default quicksort broke them by the
-    array's length (a4 r121); the scan stops at the biggest foe's radius past the reach (R8)."""
+    array's length (a4 r121); the scan stops at the biggest foe's radius past the reach (R8). A structure's passenger
+    orders by the house's centre and reaches by its box (simrange.from_house, A487)."""
     ks = [k for k, t in enumerate(targets) if t is not a and q.hostile(a, t)]
     if not ks:
         return None
+    h = q.garrison.where.get(a.serial)
+    h = h if h is not None and 'STRUCTURE' in h.kinds else None
+    o = h or a                                      # a passenger picks from its house (A487 engine_a1pick pri)
+    reaches = (lambda t, v, dd=None: q.in_range(a, t, v, dd)) if h is None else (
+        lambda t, v, dd=None: simrange.from_house(h, a, t, q.reach_of(v)))
     idx = np.array(ks)
-    d = np.hypot(tx[idx] - a.x, ty[idx] - a.y)
+    d = np.hypot(tx[idx] - o.x, ty[idx] - o.y)
     order, pad, g = np.argsort(d, kind='stable'), max(targets[k].radius for k in ks), a.goal
     if isinstance(g, type(a)) and not q.hostile(a, g) and not getattr(a.aiupdate, 'forced', False):
         g = None    # an unforced order's goal turned neutral: left (A461 bench a1old fall: P5 held 33 %, P1 98 %)
@@ -72,7 +79,7 @@ def picks(a, targets, aimable, tx, ty, q):
     for i, w in enumerate(a.weapons):
         lines = m.lines(i) if m is not None else (w,)   # a slot fires the first of its lines that takes the target
         fired.append(w)
-        v = next((v for v in lines if isinstance(g, type(a)) and g.alive and g.serial in aimable and q.in_range(a, g, v)
+        v = next((v for v in lines if isinstance(g, type(a)) and g.alive and g.serial in aimable and reaches(g, v)
                   and q.can_hit(v, g) and q.side_sees(a.owner, g) and not q.shot_blocked(a, g, v)
                   and faces(i, g)), None)
         if v is not None:
@@ -88,10 +95,10 @@ def picks(a, targets, aimable, tx, ty, q):
             continue    # an attack order on a target it can hit: no other (bench aicrush1t ext 11-22, f230-346)
         reach = max(q.reach_of(v) for v in lines)
         for j in order:
-            if d[j] - a.radius - pad > reach:               # sorted by centre: nobody nearer after this
+            if d[j] - o.radius - pad > reach:               # sorted by centre: nobody nearer after this
                 break
             t = targets[idx[j]]
-            v = next((v for v in lines if not weaponset.power_only(v) and q.in_range(a, t, v, d[j])
+            v = next((v for v in lines if not weaponset.power_only(v) and reaches(t, v, d[j])
                       and takes_by_itself(a, t, q) and 'NON_AUTOACQUIRABLE'
                       not in t.status and q.can_hit(v, t) and q.side_sees(a.owner, t) and not q.shot_blocked(a, t, v)
                       and faces(i, t)), None)

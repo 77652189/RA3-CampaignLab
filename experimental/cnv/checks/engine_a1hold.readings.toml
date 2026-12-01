@@ -75,7 +75,7 @@ scene = {build = "engine_a1pick", check = "pri", until = 30}
 bench = "engine_a1pick pri, 2026-12-01 (983f2cf0 + this check): 血J 血P 血G s1 95 98 96 -> s30 37 86 58, 兵 222 every second: the idle Javelin, the idle Peacekeeper and the three Peacekeepers in the player's warehouse all shoot the enemy house, the NO_ATTACK conscript outside (farther by centre, in reach) is never touched in 30 s"
 proves = "An idle unit (standing or a house's passenger) takes the nearest foe by centre even when it is an occupied house and a man is in reach too: no priority for men. Passengers pick by their house's centre, not their seat (the house 200 off the own centre, the man 250; a south seat is nearer the man)."
 expect = ["all(row['兵'] == 222 for row in rows)", "rows[-1]['血J'] < 50", "rows[-1]['血G'] < 75"]
-mismatch = "模拟器不符 (A487，H3 待做)：楼里那道 At 1 坐的座位离楼外兵 217、比敌楼近，s1 打了他一枪 (兵 122)；楼里的人按座位量远近和射程。试验 (按楼心排远近、按自己楼的方盒量射程，scratchpad exp_box_reach.py) 下本条 兵 222、血G s30 63 (台上 58)，a1:hold 6 人守住到 s270 (台上 s160 死 1 人)。"
+# A487 (simrange.from_house) made it hold; on seats a seat nearer the man shot him once (兵 122).
 
 [[reading]]
 id = "a1pick_a_shot_at_unit_does_not_turn_on_its_attacker"

@@ -46,6 +46,15 @@ def gap(a, t, x, y, d=None):
     return math.hypot(max(abs(lx) - box[0], 0.0), max(abs(ly) - box[1], 0.0)) - a.radius
 
 
+def from_house(h, a, t, r):
+    """Whether a passenger `a` of structure h reaches t within reach r: by the gap from h's box (from h's centre to a
+    BOX target), not from its seat (A487 engine_a1pick pri: the seat nearest a man outside shot him, the bench's
+    garrison never did; a1:hold keeps P1 as on the bench). INFERRED: box to box from h's centre."""
+    if _box(t) is None:
+        return gap(t, h, t.x, t.y) <= r
+    return gap(a, t, h.x, h.y) <= r
+
+
 def centre_reach(a, t, r):
     """How far from t's centre, on the line from it to a, a stands `r` off t (gap): a circle's r + both radii."""
     if _box(t) is None:

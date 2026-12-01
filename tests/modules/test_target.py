@@ -10,7 +10,7 @@ Q = types.SimpleNamespace(hostile=lambda a, t: a.owner != t.owner, can_hit=lambd
                           in_range=lambda a, t, w, d=None: np.hypot(t.x - a.x, t.y - a.y) - a.radius - t.radius <= 20,
                           side_sees=lambda s, t: True, shot_blocked=lambda a, t, w: False, reach_of=lambda w: 20,
                           unshot={'Ice'}, ai=(), garrison=types.SimpleNamespace(track=lambda a, out, blocked: None,
-                                                                         settling=lambda a: False))
+                                                                         settling=lambda a: False, where={}))
 SERIAL = itertools.count()
 
 
@@ -63,3 +63,15 @@ def test_structures_and_the_reach_cut():
     assert pick(body(0, 'us', goal=hq), [near, hq]) is hq       # an order naming the structure beats the nearer foe
     big = body(60, radius=50.0)                                 # 60 by centre, 10 by edge: the biggest radius pads it
     assert pick(body(0, 'us'), [big]) is big
+
+
+def test_a_passenger_picks_from_its_house_not_its_seat():
+    house = body(0, 'us', template='Nope', kinds={'STRUCTURE'}, radius=10.0)   # no box: a circle
+    a, man = body(8, 'us'), body(28)                            # the seat 20 off the man, the centre 28
+    held = body(-26, template='Nope', kinds={'STRUCTURE'}, status={'CONTAINER_OCCUPIED'}, radius=5.0)
+    assert pick(a, [man, held]) is man                          # standing at 8: the man is nearer and in reach
+    Q.garrison.where[a.serial] = house
+    try:                                                        # A487: by the house's centre (26 < 28) and circle
+        assert pick(a, [man, held]) is held
+    finally:
+        Q.garrison.where.clear()
