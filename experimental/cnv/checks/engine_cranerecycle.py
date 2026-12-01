@@ -305,8 +305,8 @@ def loaded_bullfrogs_from_water(m, *, click=False, crane_relation=FRIEND, tank_r
     return t
 
 
-def loaded_bullfrogs_share_crane(m, *, close_arrival=False):
-    """Send both loaded wet-start Bullfrogs to the same friendly Crane in one tick."""
+def loaded_bullfrogs_share_crane(m, *, close_arrival=False, click=False):
+    """Send both loaded wet-start Bullfrogs to the same friendly Crane."""
     target = m.role('crane apoc').name
     x, y = m.point('apoc')
     second = m.find(m.role('tank off').name)
@@ -317,9 +317,20 @@ def loaded_bullfrogs_share_crane(m, *, close_arrival=False):
         second.x, second.y = x - 580, y + 130
     t = loaded_bullfrogs_from_water(m, tank_relation=FRIEND)
     entry = next(script for script in t.scripts if script.name == 'Test - enter')
+    t.areas['Crane approach off'] = t.areas['Crane approach apoc']
+    if click:
+        entry.do = [order for order in entry.do if order[1] == m.role('tank on').name]
+        t.scripts[1].when = [('COUNTER', 'Frame', 0, 2400)]
+        # Both starts fit in this view; the single-lane view clips the second hull.
+        box = dict(x0=240, y0=90, x1=1020, y1=665, world=False)
+        click_lanes(m, t, x - 200, y - 300, ('apoc',), box=box)
+        t.bench[0][1]['seconds'] = 7
+        t.bench[-1][1]['every'] = .25
+        t.expect = [('State', 0, 'ever==', 1861), ('State', 0, 'ever==', 307),
+                    ('Wallet', 0, 'ever==', 2100), ('Ally Wallet', 0, '==', 0)]
+        return t
     entry.do = [(action, unit, target if unit == second.name else crane)
                 for action, unit, crane in entry.do]
-    t.areas['Crane approach off'] = t.areas['Crane approach apoc']
     t.expect = [('State', 0, 'ever==', 1870), ('State', 15, '==', 307),
                 ('Wallet', 15, '==', 2100), ('Ally Wallet', 15, '==', 0)]
     return t
@@ -442,7 +453,7 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None):
+def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None):
     t.waypoints['Crane view'] = (x, y + 100)
     t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
     watch = dict(every=.5, sheet=False, lines=4)
@@ -451,9 +462,10 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None):
     for tag in tags:
         px, py = m.point(tag)
         tank = m.find(m.role(f'tank {tag}').name)
+        selection = box or dict(x0=tank.x - box_radius, y0=tank.y - box_radius,
+                                x1=tank.x + box_radius, y1=tank.y + box_radius, air=tag == airborne_tag)
         t.bench.extend([
-            ('bench_box', dict(x0=tank.x - box_radius, y0=tank.y - box_radius,
-                              x1=tank.x + box_radius, y1=tank.y + box_radius, air=tag == airborne_tag)),
+            ('bench_box', selection),
             ('bench_click', dict(x=px, y=py, right=True)),
             ('bench_watch', dict(watch, seconds=6)),
         ])
@@ -552,4 +564,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                          m, click=True, tank_relation=FRIEND),
                                      'u': lambda m: loaded_bullfrogs_from_water(m, tank_relation=ENEMY),
                                       'v': loaded_bullfrogs_share_crane,
-                                      'w': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True)}}
+                                      'w': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True),
+                                      'x': lambda m: loaded_bullfrogs_share_crane(m, close_arrival=True, click=True)}}
