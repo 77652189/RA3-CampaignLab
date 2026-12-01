@@ -195,6 +195,21 @@ def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun')):
         ])
 
 
+def evacuate_during_recycling(m, *, reissue=False):
+    """Press the evacuation button five frames after the named entry order."""
+    t = loaded_transports(m)
+    tank = m.role('tank apoc').name
+    t.scripts.append(Script('Test - evacuate approaching Riptide', [('COUNTER', 'Frame', 2, 50)],
+                            [('NAMED_USE_COMMANDBUTTON_ABILITY', tank,
+                              'Command_AlliedAntiInfantryVehicleEvacuate')]))
+    if reissue:
+        t.scripts.append(Script('Test - retry empty Riptide', [('COUNTER', 'Frame', 2, 110)],
+                                [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane apoc').name)]))
+    state, wallet = (1325, 1313) if reissue else (1361, 750)
+    t.expect += [('State', 15, '==', state), ('Wallet', 15, '==', wallet)]
+    return t
+
+
 def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
                      crane_relation=FRIEND, tank_relation=NEUTRAL, airborne_tag=None):
     control = m.role('tank off')
@@ -533,6 +548,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'ad': lambda m: airborne_tengu(m, click=True),
               'ae': lambda m: loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900),
                'af': lambda m: loaded_transports(m, click=True, vehicle='AlliedAntiAirVehicleTech1', cost=900),
+              'ag': evacuate_during_recycling,
+              'ah': lambda m: evacuate_during_recycling(m, reissue=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

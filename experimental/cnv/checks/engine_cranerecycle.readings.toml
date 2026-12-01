@@ -428,6 +428,28 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_riptide_evacuating_on_the_way_to_a_crane_stays_outside"
+scene = {build = "engine_cranerecycleapoc", check = "ag", until = 15.5}
+bench = "E417 CampRecycleApAg_mcp_1201_000744: State / Wallet / Ally Wallet f44 1570/0/0, f51–67 1370/0/0, f75–90 1371/0/0, f97–225 1361/750/0."
+proves = "Pressing the loaded Riptide's evacuation button after the named entry order leaves its passenger alive and unenclosed. The Riptide survives outside the Crane approach area, and only the Hammer refunds its owner. The exact stop frame and command dispatch are INFERRED."
+expect = """
+(any((r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and all(r['State'] % 10 in (0, 1) and r['Ally Wallet'] == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1361, 750))
+"""
+
+[[reading]]
+id = "a_fresh_order_recycles_the_riptide_after_evacuation"
+scene = {build = "engine_cranerecycleapoc", check = "ah", until = 15.5}
+bench = "E417 CampRecycleApAh_mcp_1201_001042: State / Wallet / Ally Wallet f97–120 1361/750/0, f127 1365/750/0, f135–225 1325/1313/0."
+proves = "A fresh named entry order after evacuation recycles the same Riptide for 563. Its disembarked passenger stays alive, and the Riptide and enclosed passenger at the module-off Crane both survive."
+expect = """
+(any((r['State'], r['Wallet']) == (1361, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1325, 1313)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_a_loaded_ifv_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "ae", until = 15.5}
 bench = "E415 CampRecycleApAe_mcp_1130_235210: State / Wallet / Ally Wallet f44–60 1570/0/0, f67 1574/0/0, f75–90 1235/675/0, f97–225 1225/1425/0."

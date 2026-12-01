@@ -126,10 +126,10 @@ def _at(g, seat):
 
 
 class Garrisons:
-    def __init__(self, world, move, templates, kill, credit, relation):
+    def __init__(self, world, move, templates, kill, credit, relation, stand):
         self.world, self.move = world, move     # WORLD_API only; L5's order_move
         self.templates, self.kill, self.credit = templates, kill, credit
-        self.relation = relation
+        self.relation, self.stand = relation, stand
         self.boxes = {}             # host serial (Thing.serial) -> its contain module (interfaces.Contain: the
                                     # passengers, the owner before, the listener's upgrades), in the order first put
                                     # into (the cell's order); by the thing, not its name: a thing made under a taken
@@ -506,6 +506,12 @@ class Garrisons:
         world = self.world
         if g is None or not g.alive or not [u for u in self.held(g) if u.alive]:
             return False
+        entry = self.going.get(g.serial, ())
+        if g.template == 'AlliedAntiInfantryVehicle' and len(entry) == 3 and g.path is entry[2]:
+            # E417: the Riptide stays outside the Crane after evacuating on its way in.
+            # The immediate stop and its dispatch are INFERRED; other carriers are untested.
+            del self.going[g.serial]
+            self.stand(g)
         # only an aircraft lands first: the Sudden transport's DisguisedEvacuate and a civilian building's evacuate
         # had all out within a second of the press (engine_acts_tgl DE / CV, round 223)
         delay = EVACUATE_DELAY if 'AIRCRAFT' in g.kinds else 0.0
