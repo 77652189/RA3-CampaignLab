@@ -428,6 +428,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_enter_order_recycles_a_loaded_ifv_and_kills_its_passenger"
+scene = {build = "engine_cranerecycleapoc", check = "ae", until = 15.5}
+bench = "E415 CampRecycleApAe_mcp_1130_235210: State / Wallet / Ally Wallet f44–60 1570/0/0, f67 1574/0/0, f75–90 1235/675/0, f97–225 1225/1425/0."
+proves = "Both IFVs start with a live enclosed passenger. The neutral IFV disappears at the friendly Crane, its passenger stops counting as alive or enclosed, and its owner receives 675 before the Hammer adds 750. The module-off IFV and its enclosed passenger survive. Exact entry, refund, and passenger death frames are INFERRED."
+expect = """
+(any((r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (1235, 675) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1225, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_imperial_ore_collector_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "x", until = 15.5}
 bench = "E379 CampRecycleApX_mcp_1130_005830: State / Wallet / Ally Wallet f44–66 70/0/0, f75–89 71/0/0, f97–112 61/750/0, f119–135 65/750/0, f143–225 25/1800/0."
