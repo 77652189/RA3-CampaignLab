@@ -471,14 +471,19 @@ def airborne_striker_vx(m, *, click=False, land=False):
     return t
 
 
-def striker_vx_takes_off_during_recycling(m, *, reissue=False):
-    """Compare landing after an interrupted named order with and without a fresh order."""
+def striker_vx_takes_off_during_recycling(m, *, reissue=False, move_first=False):
+    """Compare named entry after landing with and without a prior recycle order."""
     m.ext = True
     t = matched_vehicles(m, 'JapanAntiAirVehicleTech1', 1200)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
     tank = m.role('tank apoc').name
     x, y = m.point('apoc')
+    if move_first:
+        waypoint = 'VX move toward Crane'
+        t.waypoints[waypoint] = (x, y + 70)
+        entry = next(script for script in t.scripts if script.name == 'Test - enter')
+        entry.do[-1] = ('MOVE_NAMED_UNIT_TO', tank, waypoint)
     area = 'VX before Crane approach'
     t.areas[area] = square(x, y + 170, 20)
     airborne = ('UNIT_HAS_OBJECT_STATUS', tank, status('AIRBORNE_TARGET'))
@@ -513,8 +518,9 @@ def striker_vx_takes_off_during_recycling(m, *, reissue=False):
                 ('FLAG', retry_ordered, 1), ('NAMED_INSIDE_AREA', tank, inner), *on_ground,
             ], [('INCREMENT_COUNTER', 20000, 'Approach')]),
         ])
-        t.expect[1:3] = [('State', 0, 'ever==', 747), ('State', 15, '==', 31547),
-                         ('Wallet', 15, '==', 1650)]
+        end_state, end_wallet = (31507, 2550) if move_first else (31547, 1650)
+        t.expect[1:3] = [('State', 0, 'ever==', 747), ('State', 15, '==', end_state),
+                         ('Wallet', 15, '==', end_wallet)]
         t.bench[0][1].update(seconds=42, until='')
     return t
 
@@ -1375,6 +1381,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bx': lambda m: airborne_striker_vx(m, click=True, land=True),
               'by': striker_vx_takes_off_during_recycling,
               'bz': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True),
+              'ca': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True, move_first=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
