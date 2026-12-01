@@ -619,8 +619,8 @@ def emp_hammer_recycle(m, *, during_approach=False):
     return t
 
 
-def click_emp_hammer(m):
-    """Right-click an owned Crane with a Hammer under EMP, without reissuing after clear."""
+def click_emp_hammer(m, *, during_approach=False):
+    """Set EMP before the right-click or on approach, then clear it without reissuing."""
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
@@ -628,8 +628,15 @@ def click_emp_hammer(m):
     m.ext = True
     t = check(m, click=True, scripted_lane='on')
     t.scripts[1].when = [('COUNTER', 'Frame', 0, 1200)]
+    disable_when = [('COUNTER', 'Frame', 2, 20)]
+    if during_approach:
+        disable_when = [('NAMED_INSIDE_AREA', tank, 'Crane approach off'), ('NAMED_NOT_DESTROYED', tank)]
+        t.areas['Destination inner area'] = square(*m.point('off'), 100)
+        t.scripts.append(Script('Test - inner arrival', [
+            ('NAMED_INSIDE_AREA', tank, 'Destination inner area'),
+        ], [('INCREMENT_COUNTER', 32, 'Approach')]))
     t.scripts.extend([
-        Script('Test - disable Hammer', [('COUNTER', 'Frame', 2, 20)], [
+        Script('Test - disable Hammer', disable_when, [
             ('NAMED_SET_DISABLED', tank, 'EMP', 1), ('INCREMENT_COUNTER', 4, 'Approach'),
         ]),
         Script('Test - select Hammer before clear', [
@@ -640,9 +647,13 @@ def click_emp_hammer(m):
         ]),
     ])
     click_lanes(m, t, x, y, ('off',))
-    # Approach bits: control/test arrival 1/2, EMP set 4, selected 8, EMP cleared 16.
-    t.bench[0][1].update(seconds=8, until='c3==5')
+    # Approach bits: control/test arrival 1/2, EMP set 4, selected 8, clear 16, inner arrival 32.
+    t.bench[0][1].update(seconds=8, until='c3==1' if during_approach else 'c3==5')
     t.bench[-1][1].update(seconds=20)
+    if during_approach:
+        t.expect = [('Approach', 0, 'ever==', 15), ('Approach', 60, '==', 63),
+                    ('Frame', 0, 'ever>=', 1000), ('Alive', 60, '==', 0), ('Wallet', 60, '==', 1500)]
+        return t
     t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 13),
                 ('Approach', 0, 'ever==', 29), ('Approach', 60, '==', 31),
                 ('Frame', 0, 'ever>=', 1000), ('Alive', 60, '==', 0), ('Wallet', 60, '==', 1500)]
@@ -991,7 +1002,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'aw': lambda m: allied_power_recycle(m, cut_sides=('s2',)),
                                  'ax': lambda m: allied_power_recycle(m, cut_sides=('p1',)),
                                  'ay': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2')),
-                                 'az': click_emp_hammer},
+                                 'az': click_emp_hammer,
+                                 'ba': lambda m: click_emp_hammer(m, during_approach=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
