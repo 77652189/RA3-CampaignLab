@@ -257,10 +257,10 @@ def matched_vehicles(m, vehicle, cost, *, click=False, shore=False,
     return t
 
 
-def click_japan_mcv(m):
-    """Compare a Japan MCV's right-click at friendly Cranes with and without recycling."""
+def click_mcv(m, vehicle):
+    """Compare an MCV's right-click at friendly Cranes with and without recycling."""
     m.ext = True
-    return matched_vehicles(m, 'JapanMCV', 5000, click=True)
+    return matched_vehicles(m, vehicle, 5000, click=True)
 
 
 def artillery_moves_to_cranes(m, *, swap=False):
@@ -889,7 +889,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'az': lambda m: matched_vehicles(m, 'SovietMCV', 5000),
               'ba': lambda m: matched_vehicles(m, 'AlliedMCV', 5000),
               'bb': lambda m: matched_vehicles(m, 'JapanMCV', 5000),
-              'bc': click_japan_mcv,
+              'bc': lambda m: click_mcv(m, 'JapanMCV'),
+              'bd': lambda m: click_mcv(m, 'AlliedMCV'),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
