@@ -265,14 +265,14 @@ and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 15, 150
 
 [[reading]]
 id = "right_clicking_a_low_power_allied_crane_credits_the_hammer_owner"
-scenes = {powered = {build = "engine_cranerecycle", check = "av", until = 65, script = "40 回收 Tank off 去 Crane off"}, ally_low = {build = "engine_cranerecycle", check = "aw", until = 65, script = "40 回收 Tank off 去 Crane off"}}
-bench = "E474 State / Wallet / Ally Wallet: CampRecycleAv_mcp_1201_075722 f143–469 42/0/0, f674–988 22/750/0. CampRecycleAw_mcp_1201_075949 f144–465 42/0/0, f671–987 22/750/0. Box selection captures are at f469 and f465, respectively."
-proves = "The right-click target is the mutual ally's Crane. State bits 4 and 8 latch the Hammer owner's power and the Crane owner's expected power state before input. Both owners are powered in the control; only the Crane owner has low power in the treatment. In both, the selected Hammer disappears and its owner receives 750. The Crane owner's wallet stays at zero. The replay submits one recycle order between box selection and the first refund sample. Exact dispatch and refund frames are INFERRED."
+scenes = {powered = {build = "engine_cranerecycle", check = "av", until = 65, script = "40 回收 Tank off 去 Crane off"}, ally_low = {build = "engine_cranerecycle", check = "aw", until = 65, script = "40 回收 Tank off 去 Crane off"}, hammer_low = {build = "engine_cranerecycle", check = "ax", until = 65, script = "40 回收 Tank off 去 Crane off"}}
+bench = "State / Wallet / Ally Wallet. E474: CampRecycleAv_mcp_1201_075722 f143–469 42/0/0, f674–988 22/750/0; CampRecycleAw_mcp_1201_075949 f144–465 42/0/0, f671–987 22/750/0. E475: CampRecycleAx_mcp_1201_080712 f144–471 42/0/0, f677–989 22/750/0. Box selection captures are at f469, f465, and f471."
+proves = "The right-click target is the mutual ally's Crane. State bits 4 and 8 latch the expected power states of the Hammer owner and the Crane owner before input. Both owners are powered in the control, and only one owner has low power in each treatment. In all three, the selected Hammer disappears and its owner receives 750. The Crane owner's wallet stays at zero. The replay submits one recycle order between box selection and the first refund sample. Exact dispatch and refund frames are INFERRED."
 expect = """
 (all(any(144 <= r['Frame'] <= 465 and (r['State'], r['Wallet']) == (42, 0) for r in run)
      and (run[-1]['State'], run[-1]['Wallet']) == (22, 750)
      and all(r['Ally Wallet'] == 0 for r in run)
-     for run in (powered, ally_low)))
+     for run in (powered, ally_low, hammer_low)))
 """
 
 [[reading]]

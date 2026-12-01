@@ -851,20 +851,18 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def allied_power_recycle(m, *, cut_ally=False):
-    """Click the same allied Crane with both players powered or just the Hammer owner powered."""
+def allied_power_recycle(m, *, cut_side=None):
+    """Click the same allied Crane with both players powered or one side low on power."""
     m.put('SovietPowerPlant', 'power 1', name='Player supply')
     m.put('SovietPowerPlant', 'power 2', side='s2', name='Ally supply')
     t = clicked(m, allied=True, tags=('off',))
-    if cut_ally:
-        t.scripts.append(Script('Test - cut ally supply', [('COUNTER', 'Frame', 2, 110)],
-                                [('NAMED_DELETE', 'Ally supply')]))
+    if cut_side:
+        supply = {'p1': 'Player supply', 's2': 'Ally supply'}[cut_side]
+        t.scripts.append(Script('Test - cut supply', [('COUNTER', 'Frame', 2, 110)],
+                                [('NAMED_DELETE', supply)]))
     sample = ('COUNTER', 'Frame', 2, 135)
-    ally_power = 'PLAYER_HAS_NO_POWER' if cut_ally else 'PLAYER_HAS_POWER'
-    for tag, condition, side, bit in (
-        ('player', 'PLAYER_HAS_POWER', 'p1', 4),
-        ('ally', ally_power, 's2', 8),
-    ):
+    for tag, side, bit in (('player', 'p1', 4), ('ally', 's2', 8)):
+        condition = 'PLAYER_HAS_NO_POWER' if side == cut_side else 'PLAYER_HAS_POWER'
         t.scripts.append(Script(f'Test - observe {tag} power', [sample, (condition, m.player(side))],
                                 [('INCREMENT_COUNTER', bit, 'Approach')]))
     for script in t.scripts:
@@ -960,7 +958,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'at': lambda m: low_power_recycle(m, during_approach=True),
                                  'au': lambda m: low_power_recycle(m, click=True),
                                  'av': allied_power_recycle,
-                                 'aw': lambda m: allied_power_recycle(m, cut_ally=True)},
+                                 'aw': lambda m: allied_power_recycle(m, cut_side='s2'),
+                                 'ax': lambda m: allied_power_recycle(m, cut_side='p1')},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
