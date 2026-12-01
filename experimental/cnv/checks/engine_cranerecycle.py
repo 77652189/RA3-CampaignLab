@@ -512,6 +512,8 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
         approach += 32
         if release and reissue_at > release_at:
             alive, refund = 0, 1500
+            if emp_before_order:
+                approach |= 10  # The reissued order reaches both approach areas.
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
                 ('Approach', 15, '==', approach), ('Wallet', 15, '==', refund)]
     return t
@@ -729,7 +731,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                             befriend_before_arrival=True, reissue=True,
                                                                             reissue_delay=3),
                                  'ai': lambda m: crane_interrupted(m, emp=True, release=True, early_release=True),
-                                 'aj': lambda m: crane_interrupted(m, emp=True, release=True, emp_before_order=True)},
+                                 'aj': lambda m: crane_interrupted(m, emp=True, release=True, emp_before_order=True),
+                                 'ak': lambda m: crane_interrupted(m, emp=True, release=True,
+                                                                  emp_before_order=True, reissue_at=150)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

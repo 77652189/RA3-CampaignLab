@@ -183,6 +183,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "reissue_after_initial_emp_reaches_the_crane_from_outside"
+scene = {build = "engine_cranerecycle", check = "ak", until = 15.5}
+bench = "E451 CampRecycleAk_mcp_1201_045214: Alive / Approach / Wallet f136–142 2/21/750, f151–173 2/53/750, f181 2/55/750, f188–196 2/63/750, f203–225 0/63/1500."
+proves = "Clearing EMP at f135 leaves the test Hammer outside both approach areas. A new named order at f150 (bit 32) leads to outer entry (bit 2), inner entry (bit 8), and another 750 paid to the owner. Native order acceptance and exact crossing and payment frames are INFERRED."
+expect = """
+(all(r['Approach'] & 10 == 0 for r in rows if r['Frame'] < 150)
+and all(any((r['Alive'], r['Approach'], r['Wallet']) == (2, approach, 750) for r in rows)
+        for approach in (21, 53, 55, 63))
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 63, 1500))
+"""
+
+[[reading]]
 id = "a_new_named_order_recycles_a_hammer_after_scripted_emp_clears"
 scene = {build = "engine_cranerecycle", check = "u", until = 15.5}
 bench = "E434 CampRecycleU_mcp_1201_023821: Alive / Approach / Wallet f98–128 2/15/750, f137–143 2/31/750, f152 2/63/750, f159–225 0/63/1500. The no-reissue t control ends 2/31/750 (E433)."
