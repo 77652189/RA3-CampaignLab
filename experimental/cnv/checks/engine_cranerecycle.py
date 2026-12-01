@@ -546,6 +546,27 @@ def damaged_crane_recycle(m):
     return t
 
 
+def low_power_recycle(m):
+    """Issue identical named orders before and after cutting the player's only supply."""
+    parallel_lanes(m)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    m.put('SovietPowerPlant', 'power 1', name='Crane supply')
+    t = check(m)
+    player = m.player('p1')
+    powered, unpowered = t.scripts.pop().do
+    t.scripts.extend([
+        Script('Test - powered order', [('COUNTER', 'Frame', 2, 45), ('PLAYER_HAS_POWER', player)],
+               [powered, ('INCREMENT_COUNTER', 4, 'Approach')]),
+        Script('Test - cut power', [('COUNTER', 'Frame', 2, 110)], [('NAMED_DELETE', 'Crane supply')]),
+        Script('Test - low-power order', [('COUNTER', 'Frame', 2, 135), ('PLAYER_HAS_NO_POWER', player)],
+               [unpowered, ('INCREMENT_COUNTER', 8, 'Approach')]),
+    ])
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
+                ('Approach', 15, '==', 15), ('Wallet', 15, '==', 1500)]
+    return t
+
+
 def emp_hammer_recycle(m, *, during_approach=False):
     """Disable one Hammer before the order or on approach, then release it without reissue."""
     parallel_lanes(m)
@@ -885,7 +906,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ao': lambda m: iron_curtain_recycle(m, protect_crane=True),
                                  'ap': damaged_crane_recycle,
                                  'aq': emp_hammer_recycle,
-                                 'ar': lambda m: emp_hammer_recycle(m, during_approach=True)},
+                                 'ar': lambda m: emp_hammer_recycle(m, during_approach=True),
+                                 'as': low_power_recycle},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

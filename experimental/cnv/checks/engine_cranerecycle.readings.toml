@@ -228,6 +228,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_low_power_crane_recycles_its_own_hammer"
+scene = {build = "engine_cranerecycle", check = "as", until = 15.5}
+bench = "E471 CampRecycleAs_mcp_1201_073223: Alive / Approach / Wallet f45–68 3/4/0, f76–90 3/5/0, f99–129 2/5/750, f136–151 2/13/750, f160–174 2/15/750, f182–225 0/15/1500."
+proves = "The powered Crane refunds 750 before the script deletes the only plant at f110. A named order gated on the owner having no power (bit 8) then sends the second Hammer to its own Crane (arrival bit 2), where it disappears and refunds another 750. Exact entry and refund frames are INFERRED."
+expect = """
+(any(99 <= r['Frame'] < 110 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)
+and any(136 <= r['Frame'] <= 151 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 13, 750) for r in rows)
+and any(160 <= r['Frame'] <= 174 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 15, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 15, 1500))
+"""
+
+[[reading]]
 id = "a_hammer_recycles_after_its_own_scripted_emp_clears_without_reissue"
 scene = {build = "engine_cranerecycle", check = "aq", until = 15.5}
 bench = "E457 CampRecycleAq_mcp_1201_053905: Alive / Approach / Wallet f98–129 2/1/750, f135–151 2/5/750, f159–181 2/7/750, f189–225 0/7/1500."
