@@ -1640,6 +1640,19 @@ mismatch = "Replay already has a yard at f76 (171/0/1) and latches the action by
 expect = "any(r['Frame'] == 76 and (r['State'], r['Wallet'], r['Yards']) == (171, 0, 0) for r in rows)"
 
 [[reading]]
+id = "a_fresh_recycle_order_recycles_the_repacked_soviet_mcv"
+scene = {build = "engine_cranerecycleapoc", check = "bh", until = 20.5}
+bench = "E467 CampRecycleApBh_mcp_1201_070230: State / Wallet / Form f45–68 70/0/1, f98–105 61/750/1, f114–175 61/750/2, f182–204 65/750/2, f212–300 25/4500/0."
+proves = "The deployed yard stays outside the approach area after the first named order. The Hammer alone refunds 750. The yard packs, and the fresh named order sends the repacked MCV into the approach area before it refunds 3750. The module-off MCV survives. Form 1 means a yard and form 2 means two MCVs. Exact dispatch, approach and refund frames remain gaps."
+expect = """
+(any(r['Frame'] < 110 and (r['State'], r['Wallet'], r['Form']) == (61, 750, 1) for r in rows)
+and any(110 <= r['Frame'] < 155 and (r['State'], r['Wallet'], r['Form']) == (61, 750, 2) for r in rows)
+and all(r['State'] % 10 in (0, 1) for r in rows if r['Frame'] < 155)
+and any(155 <= r['Frame'] < 212 and (r['State'], r['Wallet'], r['Form']) == (65, 750, 2) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Form']) == (300, 25, 4500, 0))
+"""
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
