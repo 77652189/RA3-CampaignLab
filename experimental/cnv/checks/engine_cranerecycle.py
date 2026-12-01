@@ -619,8 +619,8 @@ def emp_hammer_recycle(m, *, during_approach=False):
     return t
 
 
-def click_emp_hammer(m, *, during_approach=False):
-    """Set EMP before the right-click or on approach, then clear it without reissuing."""
+def click_emp_hammer(m, *, during_approach=False, hold_emp=False):
+    """Set EMP before the right-click or on approach, with optional clearing during observation."""
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
@@ -642,7 +642,7 @@ def click_emp_hammer(m, *, during_approach=False):
         Script('Test - select Hammer before clear', [
             ('COUNTER', 'Frame', 0, 825), ('NAMED_SELECTED', tank),
         ], [('INCREMENT_COUNTER', 8, 'Approach')]),
-        Script('Test - clear EMP', [('COUNTER', 'Frame', 2, 825)], [
+        Script('Test - clear EMP', [('COUNTER', 'Frame', 2, 1200 if hold_emp else 825)], [
             ('NAMED_SET_DISABLED', tank, 'EMP', 0), ('INCREMENT_COUNTER', 16, 'Approach'),
         ]),
     ])
@@ -651,8 +651,9 @@ def click_emp_hammer(m, *, during_approach=False):
     t.bench[0][1].update(seconds=8, until='c3==1' if during_approach else 'c3==5')
     t.bench[-1][1].update(seconds=20)
     if during_approach:
-        t.expect = [('Approach', 0, 'ever==', 15), ('Approach', 60, '==', 63),
-                    ('Frame', 0, 'ever>=', 1000), ('Alive', 60, '==', 0), ('Wallet', 60, '==', 1500)]
+        t.expect = [('Approach', 0, 'ever==', 15), ('Approach', 60, '==', 15 if hold_emp else 63),
+                    ('Frame', 0, 'ever>=', 1000), ('Alive', 60, '==', 2 if hold_emp else 0),
+                    ('Wallet', 60, '==', 750 if hold_emp else 1500)]
         return t
     t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 13),
                 ('Approach', 0, 'ever==', 29), ('Approach', 60, '==', 31),
@@ -1003,7 +1004,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ax': lambda m: allied_power_recycle(m, cut_sides=('p1',)),
                                  'ay': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2')),
                                  'az': click_emp_hammer,
-                                 'ba': lambda m: click_emp_hammer(m, during_approach=True)},
+                                 'ba': lambda m: click_emp_hammer(m, during_approach=True),
+                                 'bb': lambda m: click_emp_hammer(m, during_approach=True, hold_emp=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

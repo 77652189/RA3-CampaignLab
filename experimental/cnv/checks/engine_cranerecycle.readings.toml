@@ -289,6 +289,18 @@ and (rows[-1]['Alive'], rows[-1]['Approach'] & ~8, rows[-1]['Wallet']) == (0, 55
 """
 
 [[reading]]
+id = "a_right_clicked_hammer_stays_outside_the_inner_area_while_emp_holds"
+scene = {build = "engine_cranerecycle", check = "bb", until = 68, script = "38 回收 Tank off 去 Crane off"}
+bench = "E479 CampRecycleBb_mcp_1201_083829: Alive / Approach / Wallet f156 2/1/750, f399 2/9/750, f605–1042 2/15/750. Box and right-click captures are f399 and f605."
+proves = "With the E478 EMP clear moved beyond the observation window, the right-clicked Hammer reaches the outer area but stays outside the inner area and earns no refund through the last sample. The scripted control refunds 750. Replay masks UI selection bit 8. Native dispatch and exact arrival frames are INFERRED."
+expect = """
+(any(r['Frame'] < 825 and (r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 7, 750)
+     for r in rows)
+and rows[-1]['Frame'] >= 1000
+and all((r['Alive'], r['Approach'] & ~8, r['Wallet']) == (2, 7, 750) for r in rows if r['Frame'] >= 825))
+"""
+
+[[reading]]
 id = "right_clicking_a_low_power_allied_crane_credits_the_hammer_owner"
 scenes = {powered = {build = "engine_cranerecycle", check = "av", until = 65, script = "40 回收 Tank off 去 Crane off"}, ally_low = {build = "engine_cranerecycle", check = "aw", until = 65, script = "40 回收 Tank off 去 Crane off"}, hammer_low = {build = "engine_cranerecycle", check = "ax", until = 65, script = "40 回收 Tank off 去 Crane off"}, both_low = {build = "engine_cranerecycle", check = "ay", until = 65, script = "40 回收 Tank off 去 Crane off"}}
 bench = "State / Wallet / Ally Wallet. E474: CampRecycleAv_mcp_1201_075722 f143–469 42/0/0, f674–988 22/750/0; CampRecycleAw_mcp_1201_075949 f144–465 42/0/0, f671–987 22/750/0. E475: CampRecycleAx_mcp_1201_080712 f144–471 42/0/0, f677–989 22/750/0. E476: CampRecycleAy_mcp_1201_081351 f144–470 42/0/0, f676–990 22/750/0. Box selection captures are at f469, f465, f471, and f470."
