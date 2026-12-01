@@ -2189,6 +2189,19 @@ mismatch = "The replay's explicit recycle order leaves bit 4 clear. The original
 expect = "any(601 <= r['Frame'] <= 955 and r['State'] == 165 for r in rows) and rows[-1]['State'] == 147"
 
 [[reading]]
+id = "a_landed_striker_vx_can_recycle_at_a_friendly_crane_again"
+scene = {build = "engine_cranerecycleapoc", check = "bx", until = 93, script = "33.5 回收 Tank apoc 去 Crane apoc; 71 回收 Tank off 去 Crane off"}
+bench = "E514 CampRecycleApBx_mcp_1201_133705: State / Wallet / Ally Wallet f51–67 170/0/0, f157–400 361/750/0, f605–963 325/1650/0, f1169–1395 307/2550/0."
+proves = "The State counter latches the VX's airborne bit and its subsequent clearance before the first click. The landed VX and the never-transformed control each enter their approach square, disappear and refund 900 to their owner after the Hammer's 750. The Crane owner's wallet remains zero. The replay uses named recycle orders; native command dispatch and exact entry and refund frames are gaps."
+expect = """
+(any(51 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (170, 0) for r in rows)
+and any(157 <= r['Frame'] <= 400 and (r['State'], r['Wallet']) == (361, 750) for r in rows)
+and any(605 <= r['Frame'] <= 963 and (r['State'], r['Wallet']) == (325, 1650) for r in rows)
+and (rows[-1]['State'], rows[-1]['Wallet']) == (307, 2550)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_wet_start_stingray_reaches_a_friendly_crane_and_refunds_its_owner"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: State / Wallet / Ally Wallet f44–60 370/0/0, f67–74 371/0/0, f82–89 361/750/0, f97–111 365/750/0, f120–225 325/1500/0."
