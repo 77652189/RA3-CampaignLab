@@ -95,6 +95,16 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_right_clicked_hammer_survives_after_its_crane_is_transferred_to_a_hostile_player"
+scene = {build = "engine_cranerecycle", check = "bn", until = 61.27, script = "40.6 回收 Tank off 去 Crane off"}
+bench = "E490 CampRecycleBn_mcp_1201_100742: Alive / Approach / Wallet f160 and f404 2/1/750, f609 through the last capped f900 sample 2/15/750. The box and post-click captures are f404 and f609."
+proves = "After one right-click, outer arrival triggers transfer to a Crane owner who regards the Hammer owner as an enemy. The reverse relation is neutral. Bit 4 confirms the new owner and bit 8 latches inner arrival after transfer. The test Hammer stays alive and only the control order refunds 750. Native order dispatch and exact movement and refund frames are INFERRED."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 2, 15, 750))
+"""
+
+[[reading]]
 id = "a_hammer_recycles_after_its_crane_is_transferred_to_a_friendly_player"
 scene = {build = "engine_cranerecycle", check = "r", until = 15.5}
 bench = "E429 CampRecycleR_mcp_1201_015523: Alive / Approach / Wallet f44–67 3/0/0, f74 3/7/0, f82–89 3/15/0, f97–225 0/15/1500."
