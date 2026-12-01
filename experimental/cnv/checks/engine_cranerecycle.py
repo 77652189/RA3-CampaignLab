@@ -791,12 +791,12 @@ def crane_interrupted(m, *, new_owner_relation=None, emp=False, release=False, r
 
 def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL,
                                 befriend_after_refusal=False, reissue=False, reverse_friendship=False,
-                                befriend_before_arrival=False, reissue_delay=0):
-    """Transfer the test Hammer while its named recycle order is active."""
-    parallel_lanes(m)
+                                befriend_before_arrival=False, reissue_delay=0, click=False):
+    """Transfer the test Hammer during a scripted or right-click recycle approach."""
+    x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
-    t = check(m)
+    t = check(m, click=click, scripted_lane='on')
     player, other = m.player('p1'), m.player('s2')
     tank = m.role('tank off').name
     owned = ('NAMED_OWNED_BY_PLAYER', other, tank)
@@ -807,9 +807,11 @@ def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTR
         ('PLAYER_RELATES_PLAYER', other, player, tank_relation),
     ])
     t.areas['Destination inner area'] = square(*m.point('off'), 100)
+    approaching = [('COUNTER', 'Approach', 2, 3),
+                   ('NAMED_NOT_DESTROYED', tank) if click else ('COUNTER', 'Alive', 2, 3)]
     t.scripts.extend([
         Script('Test - new wallet', [], [('SET_PLAYER_MONEY_TO_COUNTER', other, 'New Wallet')], once=False),
-        Script('Test - transfer Hammer', [('COUNTER', 'Approach', 2, 3), ('COUNTER', 'Alive', 2, 3)],
+        Script('Test - transfer Hammer', approaching,
                [('NAMED_TRANSFER_OWNERSHIP_PLAYER', tank, other)]),
         Script('Test - Hammer transferred', [owned], [('INCREMENT_COUNTER', 4, 'Approach')]),
         Script('Test - Hammer advances after transfer',
@@ -855,6 +857,11 @@ def transfer_approaching_hammer(m, *, crane_relation=FRIEND, tank_relation=NEUTR
     alive, new_wallet = (0, 750) if recycled else (2, 0)
     t.expect = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach),
                 ('Wallet', 15, '==', 750), ('New Wallet', 15, '==', new_wallet)]
+    if click:
+        m.ext = True
+        click_lanes(m, t, x, y, ('off',))
+        t.bench[-1][1].update(seconds=12)
+        t.expect = [(counter, 0, 'ever==', expected) for counter, _, _, expected in t.expect]
     return t
 
 
@@ -1061,7 +1068,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bk': lambda m: crane_interrupted(m, click=True),
                                  'bl': lambda m: crane_interrupted(m, new_owner_relation=NEUTRAL, click=True),
                                  'bm': lambda m: crane_interrupted(m, new_owner_relation=FRIEND, click=True),
-                                 'bn': lambda m: crane_interrupted(m, new_owner_relation=ENEMY, click=True)},
+                                 'bn': lambda m: crane_interrupted(m, new_owner_relation=ENEMY, click=True),
+                                 'bo': lambda m: transfer_approaching_hammer(m, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
