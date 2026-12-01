@@ -45,3 +45,12 @@
 - `tests/content/test_a1_plan.py`：整条测试是"白盒 a1mc → a1old"的对照（第 64–145 行，读 `a1old.STRONGPOINTS`），换图后要改成对照新图；第 134–138 行写死 `HB_House04` 和 `wash_guard`、要求 `wash_house` 模板以 `SA_` 开头——8 人变体以 `CNV_` 开头，要改断言。
 - `docs/design/flow/a1.md` 第 154 行提到 fwd_n_2、fwd_n_3、fwd_cover，名字都留着，不用改。
 - 换图后重跑（读数都是旧图的）：`a1:split`、`a1:hold`（P1、P5 周边的楼变了；`wash_house` 离 P1 从约 200 近到约 163，东码头第一人更早贴 P1）、码头院口表、支线 `bribe_p1`（`wash_house` 从 3 人变 8 人，燃烧瓶清楼要更久）、`a1:yard`/`branch`（间谍路线、院子区）、`a1:opening`（进楼 2）；`a1.readings.toml` 里台上读数按新图重录。
+
+## 4. 城区线第 10 轮的答复（12-01，取代第 9 轮的名单；来源：side-session-notes 里的 `plan-handoff.md` 第 10 轮"给关卡线"）
+上面第 1、2 节是按第 6 轮图写的；第 10 轮图（18 栋 / 131 人）换图时以这里为准，**现在不改，留到换图那一轮**：
+- 名字：fwd_w_3、spy_back_w_3 不放，分别并进 fwd_w_1、spy_back_w_2（第 2 节① 解决；② 所有命名楼离间谍路中线 ≥ 33，也解决）。计划和检查都没引用这两个名字。
+- `tests/content/test_a1_plan.py:134` 的楼型断言：fwd_n_2 / fwd_n_3 / fwd_cover 换图后是 `CNV_Garrison8_SA_Store01` / `SA_House03` / `SA_House03`（不再是 HB_House04）；`:137` 断言 wash_house 模板以 `SA_` 开头，新图是 `CNV_Garrison8_SA_House02`，判据要改。
+- 开场两名驻军兵（`docs/story/plans/a1.md:55-56`）：城区线核过**原偏移可用**（西 (3581,2516)，东 (3939,2536) 不在楼里），第 2 节③ 不用重挑；但东边那个从默认镜头看被 fwd_e_3 挡住、只露一点红——换图上台看开场画面时再决定要不要挪。fwd_n_3 新图只有 3 人（SA_House03）。
+- 第 2 节④ 仍要做：两种 8 人变体（House02 变体、Store01 变体）只在城区线工作区（`units/unsellable.py` 的 `garrison8()`、`mapgen/export.py`），换图时必须一起进正式代码。
+- `checks/a1.py` 只按名字读，不用改。
+- 换图后重量 P1 时注意：`wash_house` 离 P1 更近（约 163）、变成 8 人楼，见交接里"近楼 + 燃烧瓶"那条——这个组合在新图上会更狠。
