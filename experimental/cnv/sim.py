@@ -1366,7 +1366,7 @@ class Sim:
         hit it, plus both bounding radii (R8, `in_range`), less ATTACK_SLACK (0: it has none -- it goes to the target
         itself)."""
         r = [self.reach_of(w) for w in b.weapons if self.can_hit(w, target)]
-        return max(max(r) + b.radius + target.radius - ATTACK_SLACK, 1.0) if r else 0.0
+        return max(simrange.centre_reach(b, target, max(r)) - ATTACK_SLACK, 1.0) if r else 0.0
 
     # R8 weapon reach: the rules are L3 simrange's (R3 13f-2b: the AI imports them there, not through the host)
     reach_of = staticmethod(simrange.reach_of)
@@ -1847,7 +1847,7 @@ class Sim:
                 continue
             for w in b.weapons:
                 if self.can_hit(w, t) and not self.in_range(b, t, w):
-                    out.append((t, w, self.reach_of(w) + b.radius + t.radius))
+                    out.append((t, w, simrange.centre_reach(b, t, self.reach_of(w))))   # a box: along b's line
         return out
 
     def range_entry(self, b, reach, tx, ty, length):

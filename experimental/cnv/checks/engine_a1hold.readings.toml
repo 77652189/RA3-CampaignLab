@@ -60,3 +60,10 @@ expect = [
   "rows[5]['血J'] <= 80 and rows[25]['血C'] < 100 and rows[25]['血M'] <= 35",
   "rows[25]['活'] // 10**6 == 111",
 ]
+
+[[reading]]
+id = "a1stop_attackers_stand_their_reach_off_a_warehouses_box_not_its_circle"
+scene = {build = "engine_a1stop", check = "stp", until = 20}
+bench = "CampA1StopStp_mcp_1201_015925 (A486) 停S 停E 停J 屋内: s4 150 130 150 222 | s5-s9 170 130 190 222 | s16-s21 170 130 190 200 (off a warehouse centre ~ 425 - value: Molotov south 250-255, east 290-295, Javelin south 230-235; the sim before 115 115 135 = 305-310 / 305-310 / 285-290)"
+proves = "engine/combat/range.gap / centre_reach: the reach to a BOX structure is the gap to its box (OD_Warehouse01 55 x 95 turned -90: 55 north-south, 95 east-west), not its bounding circle 109.8 -- Molotov 195 + 55 + 5 = 255, 195 + 95 + 5 = 295, Javelin 170 + 55 + 7 = 232; an attacker on its way (range_targets) and Sim.reach stop on that line"
+expect = ["rows[-1]['停S'] == 170", "abs(rows[-1]['停E'] - 130) <= 5", "rows[-1]['停J'] == 190"]

@@ -265,9 +265,61 @@ def idle_test(m):
     return t
 
 
-RUN['clr'], RUN['gar'], RUN['idle'] = 75.0, 30.0, 30.0
+STOP = {'s': ('base', SOV, (0.0, -1.0)), 'e': ('high', SOV, (1.0, 0.0)), 'j': ('order', 'AlliedAntiVehicleInfantry',
+                                                                                 (0.0, -1.0))}
+STOP_FROM, STOP_BANDS = 420, range(180, 421, 5)
+
+
+def stop_mission():
+    """stp (A486, a1:hold: where does a thrower stand to hit a warehouse?): per lane an OD_Warehouse01 (Box 55 x 95,
+    circle 109.8) with two of the player's Peacekeepers put in NO_ATTACK, one attacker 420 off its centre ordered on it
+    at 3 s: s a Soviet_2 conscript Molotov-toggled at 1 s from the south, e the same from the east, j a Javelin from
+    the south. 停S 停E 停J: 5 x the bands 'off <= d' (d 180..420 step 5) it stands in, so off ~ 425 - value.
+    Predicted (sim: centre gap less both circles, range.in_range): s / e ~ 200 + 110 + the man's radius off (no side
+    differs); the box (the gap to the shape) would give e ~55 and s ~15 nearer."""
+    m = Mission(name='CampA1Stop', map=probe_range, units=[], facts={})
+    for lane, (pad, who, (ux, uy)) in STOP.items():
+        m.put('OD_Warehouse01', pad + ' gun', 0.0, 1700.0, side='civ', role=f'wh {lane}', name=_house(lane))
+        for j in range(2):
+            m.put(ALLY, pad + ' gun', -40.0 + 80.0 * j, 1950.0, role=f'in {lane} {j}', name=f'{_house(lane)} In {j}')
+        m.put(who, pad + ' gun', STOP_FROM * ux, 1700.0 + STOP_FROM * uy, side='s2', role=f'at {lane}',
+              name=f'{_house(lane)} At')
+    return m
+
+
+def stop_test(m):
+    t = Test()
+    ins = [f'{_house(lane)} In {j}' for lane in STOP for j in range(2)]
+    start = [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_MILLISECOND_TIMER', 'Test Toggle', 1.0),
+             ('SET_MILLISECOND_TIMER', 'Test Order', 3.0)]
+    start += [a for n in ins for a in (('UNIT_CHANGE_OBJECT_STATUS', n, 'NO_ATTACK', 1),
+                                       ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', n, n.rsplit(' In ', 1)[0]))]
+    t.scripts.append(Script('Test - start', [], start))
+    t.scripts.append(Script('Test - toggle', [('TIMER_EXPIRED', 'Test Toggle')],
+                            [('NAMED_USE_COMMANDBUTTON_ABILITY', f'{_house(k)} At', MOLOTOV) for k in 'se']))
+    t.scripts.append(Script('Test - order', [('TIMER_EXPIRED', 'Test Order')],
+                            [('NAMED_ATTACK_NAMED', f'{_house(k)} At', _house(k)) for k in STOP]))
+    for lane, (pad, _, (ux, uy)) in STOP.items():
+        x0, y0 = probe_range.LANES[pad][0], probe_range.LANES[pad][1] + 1700.0
+        bands = []
+        for d in STOP_BANDS:        # the strip from the centre out to d along the lane's axis, 120 wide
+            area = f'Test Stop {lane} {d}'
+            ends = [(x0 + d * ux - 60.0 * uy, y0 + d * uy - 60.0 * ux), (x0 + 60.0 * uy, y0 + 60.0 * ux)]
+            (ax, ay), (bx, by) = ends
+            t.areas[area] = [(min(ax, bx), min(ay, by)), (max(ax, bx), min(ay, by)), (max(ax, bx), max(ay, by)),
+                             (min(ax, bx), max(ay, by))]
+            bands.append((5, ('NAMED_INSIDE_AREA', f'{_house(lane)} At', area)))
+        _total(t, f'CNV_A1S_{lane}', f'停{lane.upper()}', bands)
+    _total(t, 'CNV_A1S_In', '屋内', [(10 ** (i // 2), ('UNIT_HAS_OBJECT_STATUS', n, status('ENCLOSED')))
+                                    for i, n in enumerate(ins)])
+    t.expect = [('屋内', 0, 'ever>=', 1, RUN['stp'])]
+    t.bench = [('bench_watch', dict(seconds=RUN['stp'], every=1, sheet=False, lines=4))]
+    return t
+
+
+RUN['clr'], RUN['gar'], RUN['idle'], RUN['stp'] = 75.0, 30.0, 30.0, 20.0
 MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire': gar_mission,
-           'engine_a1idle': idle_mission}
+           'engine_a1idle': idle_mission, 'engine_a1stop': stop_mission}
 # ai: three of s1's untoggled ordered (does Soviet_1's AI pick the Molotov for an order?), Soviet_2's toggled ordered.
 # Bench 11-28 (A431; a swapped run too, CampA1HoldSwp: the lane does not matter): mol and ai, every toggled conscript
 # (ordered or not, s1's or s2's) burns its house's three out one at a time, a death about every 6 s (3 x 50), all dead
@@ -278,4 +330,5 @@ MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire
 AI = {'base': (True, True), 'high': (False, True), 'order': (False, True), 'removed': (False, True),
       'switch': (True, True)}
 CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)},
-          'engine_a1clr': {'clr': clr_test}, 'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test}}
+          'engine_a1clr': {'clr': clr_test}, 'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test},
+          'engine_a1stop': {'stp': stop_test}}

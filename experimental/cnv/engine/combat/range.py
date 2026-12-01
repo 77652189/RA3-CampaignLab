@@ -4,6 +4,7 @@ them on the Weapon (Weapon::isWithinAttackRange); here they are module functions
 Sim.in_range are these) and by the skirmish AI directly (R3 13f-2b: not through the host's loan)."""
 import math
 
+import engine.objects.topple as simtopple
 from engine.objects.modifier import UNDERSIZE
 
 
@@ -20,10 +21,41 @@ def in_range(a, t, w, d=None):
     An immobile shooter reaches a structure at its centre (A382 checks/engine_a1coil a / d: the tesla coil, 350,
     circle 14.1, fires at a power plant 355 off, not 370 -- the plant's circle 42.4 counts for 11 at most; INFERRED
     for other immobile shooters and structures, mobile ones keep both circles)."""
-    if d is None:
-        d = math.hypot(t.x - a.x, t.y - a.y)
-    near = 0.0 if 'STRUCTURE' in t.kinds and 'IMMOBILE' in a.kinds else t.radius
-    return d - a.radius - near <= reach_of(w)
+    if 'STRUCTURE' in t.kinds and 'IMMOBILE' in a.kinds:
+        return (math.hypot(t.x - a.x, t.y - a.y) if d is None else d) - a.radius <= reach_of(w)
+    return gap(a, t, a.x, a.y, d) <= reach_of(w)
+
+
+def _box(t):
+    """A structure's BOX half sides (along its angle, across), or None (a circle: not a structure, not a box)."""
+    if 'STRUCTURE' not in t.kinds:
+        return None
+    major, minor, _, _ = simtopple.shape(t.template)
+    return (major, minor) if major and minor and abs(math.hypot(major, minor) - t.radius) < 1e-3 else None
+
+
+def gap(a, t, x, y, d=None):
+    """The 2D gap from a standing at (x, y) to t: a BOX structure's box (A486 engine_a1stop stp: a Molotov thrower stops
+    255 / 295 off a warehouse's centre on its 55 / 95 sides, a Javelin 232 -- the box, not its 109.8 circle; INFERRED:
+    the shape's offset), else t's bounding circle; less a's circle."""
+    box = _box(t)
+    if box is None:
+        return (math.hypot(t.x - x, t.y - y) if d is None else d) - a.radius - t.radius
+    c, s = math.cos(t.angle), math.sin(t.angle)
+    lx, ly = (x - t.x) * c + (y - t.y) * s, (y - t.y) * c - (x - t.x) * s
+    return math.hypot(max(abs(lx) - box[0], 0.0), max(abs(ly) - box[1], 0.0)) - a.radius
+
+
+def centre_reach(a, t, r):
+    """How far from t's centre, on the line from it to a, a stands `r` off t (gap): a circle's r + both radii."""
+    if _box(t) is None:
+        return r + a.radius + t.radius
+    d = math.hypot(a.x - t.x, a.y - t.y) or 1.0
+    ux, uy, lo, hi = (a.x - t.x) / d, (a.y - t.y) / d, 0.0, r + a.radius + t.radius
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if gap(a, t, t.x + ux * mid, t.y + uy * mid) < r else (lo, mid)
+    return hi
 
 
 def takes(w, t):

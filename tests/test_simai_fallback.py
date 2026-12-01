@@ -8,12 +8,9 @@ def trips(lib):
     return {b: _probe_run(b, lib, 60.0)[1] for b in ('aifbshort', 'aifblong')}
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    'B 11-23 K3 (an attack order\'s target held while hit, bench aifbshortt f919-931): on the bench the first trip '
-    '(f365-546) takes no hit; the simulator\'s first trip walks into the guards\' reach (Inf 2 hit from s27, Inf 1 '
-    '150 -> 59 in the second state 6, dead f496) -- before K3 its own return fire hid it. Cause: where the team '
-    'walks (handoff-b d149, A / positions), not K3.'))
 def test_fallback_distance_both_teams_return_alive(trips):
+    # B 11-23 K3's xfail (the first trip walked into the guards' reach) passes since A486: the reach to a BOX
+    # structure is its box (engine/combat/range.gap), so the team stops nearer the plant; not traced further
     # B round 230's xfail (aifbshort lost one Peacekeeper on the way home since 65873f7c) passes since structures
     # dead in a fight leave their survivor (E, CreateObjectDie, model da5b198 and be5d767 alike); why not traced
     """benches/ai/tactics/checks.py#engine_aifallback: both reach the far area and return with four."""

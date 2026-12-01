@@ -50,7 +50,7 @@ scene = {build = "a1", check = "hold", until = 270}
 bench = "CampA1Hold, 2026-12-01 (4b8431cd，Mapgen 251 后的新图，关卡线 work/logs/lv_a1_hold_bench_r28.log；看计数秒 = 模拟器秒 - 49)：6 维和 s19 全进 P1 (占活 16)，s160 死 1 人 (占活 15)，P1血 100 -> 98，到 s206 楼一直是玩家的。旧图 (33100613) 那次：s24 全进，s166 / s172 / s225 各死 1 人，P1血 98 -> 93"
 proves = "守着楼的 6 个维和把每波燃烧瓶兵打死，楼守得住。"
 expect = ["any(row['占活'] == 16 for row in rows)", "all(row['占活'] >= 10 for row in rows if row['占活'] != 6)", "all(row['P1血'] >= 90 for row in rows)"]
-mismatch = "模拟器不符 (关卡线 r28，交 A 线)：模拟器 s68 也是 6 人全进，但第一波 s104 就死 1 人、s159-s175 连死 4 人、s176 丢 P1 (work/logs/lv_a1_hold_sim_r28.log)。探针 (target.picks 打日志，work/logs/lv_hold_probe.log)：东码头扔燃烧瓶的兵站在 (3464,1674) 扔，离楼心 (3340,1390) 约 310；楼里只有坐东南窗位 (3368,1481) 的 peace 2 选得到他，另外 5 人整段没目标；peace 2 一人打 6 秒才打死一个，第二波 s158 被烧死后楼里没人还手。台上同样的波次每波 2-3 秒清掉。可能在：驻楼步兵从哪儿量射程 (座位 vs 楼的外沿)、燃烧瓶兵打楼停在多远"
+mismatch = "A486 修了一半（台子 engine_a1stop：打方盒建筑按到盒边量射程，燃烧瓶兵离这栋仓库南北面 255、东西面 295 停，不是 310）：模拟器第一波不再死人，第一个死在 s153 (台上 s160)，但 s159-s175 仍连死 4 人、s176 丢 P1 (work/logs/a486_a1hold_sim.log)；第二波起的原因没查。原记录——模拟器不符 (关卡线 r28，交 A 线)：模拟器 s68 也是 6 人全进，但第一波 s104 就死 1 人、s159-s175 连死 4 人、s176 丢 P1 (work/logs/lv_a1_hold_sim_r28.log)。探针 (target.picks 打日志，work/logs/lv_hold_probe.log)：东码头扔燃烧瓶的兵站在 (3464,1674) 扔，离楼心 (3340,1390) 约 310；楼里只有坐东南窗位 (3368,1481) 的 peace 2 选得到他，另外 5 人整段没目标；peace 2 一人打 6 秒才打死一个，第二波 s158 被烧死后楼里没人还手。台上同样的波次每波 2-3 秒清掉。可能在：驻楼步兵从哪儿量射程 (座位 vs 楼的外沿)、燃烧瓶兵打楼停在多远"
 
 [[reading]]
 id = "plant_houses_left_standing_once_they_turn_civilian"
