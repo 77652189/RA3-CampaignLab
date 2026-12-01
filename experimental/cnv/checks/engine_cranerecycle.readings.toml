@@ -567,6 +567,24 @@ mismatch = "Replay latches at f63 and f153. Both delays are one frame longer; th
 expect = "(rows[-1]['First refund'], rows[-1]['Second refund']) == (62, 152)"
 
 [[reading]]
+id = "two_hammers_refund_on_the_same_sample_at_one_crane"
+scene = {build = "engine_cranerecycle", check = "bv", until = 15.5}
+bench = "E519 CampRecycleBv_mcp_1201_141817: Alive / First refund / Full refund f45–53 3/0/0, f61–225 0/56/56."
+proves = "Two Hammers placed equidistant from one retail Crane receive named entry orders at f45. Both are gone when the wallet first reads a positive balance, already at the combined refund of 1500."
+expect = """
+(any((r['Alive'], r['First refund'], r['Full refund']) == (3, 0, 0) for r in rows if r['Frame'] <= 45)
+and rows[-1]['Alive'] == 0 and rows[-1]['First refund'] == rows[-1]['Full refund'] > 45)
+"""
+
+[[reading]]
+id = "the_two_hammers_refund_at_the_sampled_frame"
+scene = {build = "engine_cranerecycle", check = "bv", until = 15.5}
+bench = "E519 CampRecycleBv_mcp_1201_141817: first and full refund both latch f56; ra3ext logs both Hammers at zero health f55."
+proves = "The wallet's first positive value and its final 1500 are both first sampled at f56."
+mismatch = "Replay latches both at f63. The log has no per-Hammer approach trajectory or native entry frame. See work/re/handoff-e-archive.md, E519."
+expect = "(rows[-1]['First refund'], rows[-1]['Full refund']) == (56, 56)"
+
+[[reading]]
 id = "first_named_recycle_order_during_emp_keeps_a_hammer_already_inside"
 scene = {build = "engine_cranerecycle", check = "al", until = 15.5}
 bench = "E452 CampRecycleAl_mcp_1201_045910: Alive / Approach / Wallet f44–60 3/15/0, f67–128 2/15/750, f135–225 2/31/750."
