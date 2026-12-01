@@ -741,7 +741,10 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ak': lambda m: crane_interrupted(m, emp=True, release=True,
                                                                    emp_before_order=True, reissue_at=150),
                                  'al': lambda m: crane_interrupted(m, emp=True, release=True,
-                                                                   emp_before_order=True, start_inside=True)},
+                                                                   emp_before_order=True, start_inside=True),
+                                 'am': lambda m: crane_interrupted(m, emp=True, release=True,
+                                                                   emp_before_order=True, start_inside=True,
+                                                                   reissue_at=150)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

@@ -206,6 +206,16 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_post_emp_reissue_recycles_the_hammer_already_inside"
+scene = {build = "engine_cranerecycle", check = "am", until = 15.5}
+bench = "E453 CampRecycleAm_mcp_1201_050554: Alive / Approach / Wallet f45–60 3/15/0, f67–128 2/15/750, f136–143 2/31/750, f151–166 2/63/750, f173–225 0/63/1500."
+proves = "The Hammer starts in both approach areas. It remains alive after EMP clears at f135 and is recycled after a new named order at f150 (bit 32), adding 750 to the vehicle owner's wallet. The E452 no-reissue control keeps the Hammer alive. Native order acceptance and exact payment timing are INFERRED."
+expect = """
+(any(135 <= r['Frame'] < 150 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 31, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 63, 1500))
+"""
+
+[[reading]]
 id = "a_new_named_order_recycles_a_hammer_after_scripted_emp_clears"
 scene = {build = "engine_cranerecycle", check = "u", until = 15.5}
 bench = "E434 CampRecycleU_mcp_1201_023821: Alive / Approach / Wallet f98–128 2/15/750, f137–143 2/31/750, f152 2/63/750, f159–225 0/63/1500. The no-reissue t control ends 2/31/750 (E433)."
