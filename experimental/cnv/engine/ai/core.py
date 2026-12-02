@@ -1516,13 +1516,13 @@ class Brain:
         """AIPlayer.no_conyard (the no-conyard emergency, d126): no CONYARDS (KindOf CONSTRUCTION_YARD), no MCVS
         (KindOf MCV) of the player's, and `template` neither waiting nor in a factory's queue."""
         if any(b.owner == self.player and ('CONSTRUCTION_YARD' in b.kinds or 'MCV' in b.kinds)
-               for b in self.world.living()):
+               for b in self.living()):
             return False
         return template not in self.unit_q and not any(template in self.systems.making(f) for f in self.factories())
 
     def economy(self, ai, frame):
         """AIPlayer.economy (the no-income emergency): a HARVESTER and a REFINERY of the player's."""
-        mine = [b for b in self.world.living() if b.owner == self.player]
+        mine = [b for b in self.living() if b.owner == self.player]
         return any('HARVESTER' in b.kinds for b in mine) and any('REFINERY' in b.kinds for b in mine)
 
     def cancel_all(self, ai, frame):
@@ -1538,9 +1538,9 @@ class Brain:
     def sell_for(self, ai, frame, amount):
         """AIPlayer.sell_for: structures sold till their refunds make `amount` -- a power plant first while another
         stands, then the rest but the yards and the last plant (INFERRED from aiopenpoort / aiopenpoortp)."""
-        mine = [b for b in self.world.living() if b.owner == self.player and 'STRUCTURE' in b.kinds
+        mine = [b for b in self.living() if b.owner == self.player and 'STRUCTURE' in b.kinds
                 and 'SOLD' not in b.script_status and 'CONSTRUCTION_YARD' not in b.kinds]
-        plants = [b for b in mine if simunits.energy(b.template, self.world.own) > 0]
+        plants = [b for b in mine if self.ai.energy_of(b.template) > 0]
         rest = [b for b in mine if b not in plants]
         before = self.systems.held(self.player)
         for b in plants[1:] + rest:
