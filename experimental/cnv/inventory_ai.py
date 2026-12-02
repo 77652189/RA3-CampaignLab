@@ -896,6 +896,9 @@ def quoted(word, code):
     return re.search('[\'"]' + re.escape(word) + '[\'"]', code) is not None
 
 
+MIN_WORD = 5    # shorter words (Team / Help / Hunt) match too much prose: their readings carry an explicit `item`
+
+
 def ai_items(bench_sources, tested):
     """The AI items; bench_sources = inventory.bench_sources() ([(source, text)]), tested = inventory.backing() (the
     sources the readings data or a frozen legacy test matches: only those make an item 已对拍, as
@@ -913,7 +916,7 @@ def ai_items(bench_sources, tested):
             state, why = GUESSED, 'AI 模型代码里读了这个名字'
         else:
             state, why = TODO, 'AI 模型代码里没有这个名字'
-        if state == GUESSED and word not in GENERIC and len(word) >= 5:
+        if state == GUESSED and word not in GENERIC and len(word) >= MIN_WORD:
             rx = re.compile(r'(?<![A-Za-z0-9_])' + re.escape(word) + r'(?![A-Za-z0-9_])')
             hits = [s for s, t in src if rx.search(t)]
             run = next((s for s in hits if s in tested), None)

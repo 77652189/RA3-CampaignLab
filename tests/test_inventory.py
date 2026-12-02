@@ -407,6 +407,12 @@ def test_every_retail_tactic_and_heuristic_kind_is_an_ai_item():
     assert any(n.endswith('/ConstantHeuristic') for n in names)
 
 
+def test_no_ai_item_with_a_short_word_is_left_guessed():
+    # the auto rule cannot match a short word to a bench (A508: Tactic=Hunt stayed 推断 with readings in hand)
+    assert not [i['name'] for i in items() if i['part'] == inventory.AI and i['state'] == inventory.GUESSED
+                and len(inventory_ai.last_word(i['name'])) < inventory_ai.MIN_WORD]
+
+
 def test_the_ai_registers_point_at_real_items_and_sources():
     names = {i['name'] for i in items() if i['part'] == inventory.AI}
     problems = [f'NOTES: {name}' for name, (state, _) in inventory_ai.NOTES.items()
