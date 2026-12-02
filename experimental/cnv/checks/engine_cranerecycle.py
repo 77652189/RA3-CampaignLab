@@ -656,6 +656,24 @@ def wet_riptide_with_two_passengers(m, *, spare_passengers=False, kill_control=F
     return t
 
 
+def kill_loaded_riptide_ashore(m):
+    """Repeat the altered Riptide's scripted kill once both passengers reach dry land."""
+    t = wet_riptide_with_two_passengers(m, spare_passengers=True)
+    move_to_dry_approach(m, t)
+    tank = m.role('tank apoc').name
+    area = 'Dry kill area'
+    t.areas[area] = square(*t.waypoints['Dry approach'], 25)
+    t.scripts.append(Script('Test - kill loaded Riptide ashore', [
+        ('NAMED_INSIDE_AREA', tank, area),
+        ('COUNTER', 'Frame', 3, 105),
+        *(('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'))
+          for crew in ('Passenger apoc', 'Passenger apoc second')),
+    ], [('NAMED_KILL', tank)]))
+    t.expect = [('State', 0, 'ever==', 4870), ('State', 15, '==', 2625),
+                ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
+    return t
+
+
 def loaded_riptide_with_crane_relations(m, *, click=False, crane_relation=NEUTRAL, tank_relation=NEUTRAL):
     """Vary both owners' relations in the loaded wet-start Riptide test."""
     m.name = 'CampRecyclBay'  # Leave room for the two-character check suffix.
@@ -1705,4 +1723,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'ap': wet_riptide_with_two_passengers,
                                       'aq': lambda m: wet_riptide_with_two_passengers(m, spare_passengers=True),
                                       'ar': lambda m: wet_riptide_with_two_passengers(
-                                          m, spare_passengers=True, kill_control=True)}}
+                                          m, spare_passengers=True, kill_control=True),
+                                      'as': kill_loaded_riptide_ashore}}

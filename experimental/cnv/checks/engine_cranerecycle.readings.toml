@@ -2750,6 +2750,26 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "killing_the_loaded_riptide_ashore_leaves_only_the_hammer_refund"
+scene = {build = "engine_cranerecyclebay", check = "as", until = 15.5}
+bench = "E565 CampRecyclBayAs_mcp_1202_005208 and 005410: State 4870 before movement and 4865 before the kill. At f138 the loaded Riptide reaches the dry kill area and drops to zero health. The money log shows one 750 credit at f77 for the Hammer."
+proves = "The edited Riptide crosses into the dry approach with both passengers enclosed. The scripted kill adds no refund. Recycling the land Hammer at the intact Crane provides the 750 credit."
+expect = """
+(any(45 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (4870, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (4865, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'] % 100, rows[-1]['Wallet']) == (225, 25, 750)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "scripted_kill_ashore_removes_both_passengers_with_the_death_flag_off"
+scene = {build = "engine_cranerecyclebay", check = "as", until = 15.5}
+bench = "E565 CampRecyclBayAs_mcp_1202_005208: State / Wallet / Ally Wallet f99–137 4865/750/0, f145–225 1525/750/0. In 005410 both passengers switch from the Riptide container to in=0 at f138, then disappear at f139 with the Riptide."
+proves = "After reaching dry ground, the Riptide with KillPassengersOnDeath false takes a scripted kill. The two passengers leave the container link and disappear before either is observed at its disembark destination. Their death dispatch and cause remain gaps."
+mismatch = "E565: the game ends at State 1525; replay ends at 2625 with both passengers alive and outside the transport. See work/re/e565_riptide_dry_kill.md."
+expect = "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 1525, 750, 0)"
+
+[[reading]]
 id = "a_loaded_wet_start_riptide_moves_ashore_without_recycling_at_a_module_off_crane"
 scene = {build = "engine_cranerecyclebay", check = "9", until = 15.5}
 bench = "E510 CampRecycleBay9_mcp_1201_130543: State / Wallet / Ally Wallet f45–59 1870/0/0, f68–75 1871/0/0, f83–90 1861/750/0, f97 1867/750/0, f106–225 1527/1313/0."
