@@ -168,6 +168,20 @@ def test_costly_ext_logs_are_on_only_when_the_mod_names_them(tmp_path):
     from benches.ai.production.scenes import aiexpansion_bench
     expansion = aiexpansion_bench()["shared"].mission
     assert 'target' in point('CampPtX', 1).ext_logs and 'target' not in expansion().ext_logs
+    # A496: the per-frame unit log, all frames or a window; read back by teamlog.units
+    package.mark_ext(str(tmp_path), True, ('units',))
+    assert harness.ext_logs(args) == {'RA3EXT_UNITS': '1'}
+    package.mark_ext(str(tmp_path), True, ('units10to90',))
+    assert harness.ext_logs(args) == {'RA3EXT_UNITS': '10-90'}
+    import teamlog
+    (tmp_path / 'ra3ext.log').write_text(
+        'unit: frame=12 id=7 own=2 tp=1a x=1.5 y=2.0 z=0.0 hd=0.100 st=1 goal=0 gp=3.0:4.0:0.0 cmd=ffffffff in=0 s=0.0.0.0\n'
+        'ucmd: frame=12 id=7 type=x22 src=3 obj=9 p=3.0:4.0:0.0\nunitgone: frame=20 id=7\n'
+        'unit: frame=13 id=8 own=2 tp=1a x=1.0 y=1.0 z=0.0 hd=0.000 st=0 goal=0 gp=0.0:0.0:0.0 cmd=0 in=5 s=0.0.0.0\n')
+    rows = teamlog.units(str(tmp_path), ids={7})
+    assert [(r['kind'], r['frame']) for r in rows] == [('unit', 12), ('order', 12), ('gone', 20)]
+    assert rows[0]['gp'] == (3.0, 4.0, 0.0) and rows[0]['x'] == 1.5 and rows[1]['obj'] == 9
+    assert [r['in'] for r in teamlog.units(str(tmp_path), frames=(13, 13))] == [5]
 
 
 def test_ext_summary_counts_the_dll_lines(tmp_path):

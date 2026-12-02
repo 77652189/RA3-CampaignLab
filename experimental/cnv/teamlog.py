@@ -756,3 +756,25 @@ def dock_phases(run, obj=None):
                                old_name=names.get(old), new_name=names.get(new), goal=int(d['goal']),
                                pos=int(d['pos']), cargo=int(d['cargo'])))
     return dict(phases=phases, faults=faults)
+
+
+def units(run, ids=None, frames=None):
+    """A496 per-frame unit log (ra3ext.allow word `units` / `units<F>-<T>`, Mission.ext_logs): rows in log order, each
+    a dict with kind 'unit' (a change of an object with an AI: id own tp x y z hd st goal gp cmd in s), 'gone' (id left
+    the object map), 'order' (`ucmd:` an order reaching the object's AI: id type src obj p) or 'money' (`money:` a
+    money add: at ra a ref). `ids` / `frames` (a, b) narrow it. Numbers stay raw readings (in = container id INFERRED)."""
+    kinds = {'unit: ': 'unit', 'unitgone: ': 'gone', 'ucmd: ': 'order', 'money: ': 'money'}
+    out = []
+    with open(_log(run), encoding='utf-8', errors='replace') as f:
+        for line in f:
+            kind = next((k for p, k in kinds.items() if line.startswith(p)), None)
+            d = dict(re.findall(r'(\w+)=(\S+)', line)) if kind else {}
+            if 'frame' not in d or (kind == 'unit' and 'id' not in d):
+                continue
+            row = dict(kind=kind, frame=int(d.pop('frame')))
+            for k, v in d.items():
+                row[k] = tuple(float(x) for x in v.split(':')) if k in ('gp', 'p') else (
+                    float(v) if k in ('x', 'y', 'z', 'hd') else int(v) if re.fullmatch(r'-?\d+', v) else v)
+            if (ids is None or row.get('id') in ids) and (frames is None or frames[0] <= row['frame'] <= frames[1]):
+                out.append(row)
+    return out

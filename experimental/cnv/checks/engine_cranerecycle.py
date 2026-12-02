@@ -383,6 +383,7 @@ def unpacked_soviet_mcv(m, *, en_route=False, repack=False, reissue=True, pack_f
 def time_crane_approaches(m, *, vehicle='JapanAntiStructureVehicle', swap=False, move=True):
     """Latch both arrivals on the named-entry layout, with an ordinary move control."""
     t = matched_vehicles(m, vehicle, None)
+    m.ext_logs = ('units0to240',)   # A496: per-frame unit / order / money lines (E495 asked for each vehicle's track)
     if swap:
         hammer, artillery = m.role('tank on'), m.role('tank apoc')
         m.find(hammer.name).template = hammer.template = vehicle

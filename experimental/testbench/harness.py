@@ -366,6 +366,10 @@ def ext_logs(args):
     with open(path, encoding='ascii', errors='replace') as f:
         words = f.read().split()
     out = {EXT_LOGS[w]: '1' for w in words if w in EXT_LOGS}
+    units = [re.fullmatch(r'units(?:(\d+)to(\d+))?', w) for w in words]
+    units = [u for u in units if u]
+    if units:   # A496: the per-frame unit log (unit: / ucmd: / money: lines, teamlog.units); units<F>to<T> = frames
+        out['RA3EXT_UNITS'] = '-'.join(units[0].groups()) if units[0].group(1) else '1'
     specs = [entry_spec(w[len('entry'):]) for w in words if w.startswith('entry') and len(w) > len('entry')]
     if any(specs):
         out['RA3EXT_ENTRY'] = ','.join(x for x in specs if x)
