@@ -72,7 +72,7 @@ def killed(m):
     return t
 
 
-def transferred(m):
+def transferred(m, return_to_owner=False):
     """Transfer only the secondary wall and count its status for both owners."""
     m.ext = True
     t = check(m, roles=('hub', 'segment'))
@@ -86,6 +86,13 @@ def transferred(m):
     counted('New owner wall status', 'NewWallStatus', t, status=status('WALL_SEGMENT'), player=new_owner, most=4)
     t.expect = t.expect[:2] + [('WallStatus', 2, '==', 1, 5), ('NewWallStatus', 2, '==', 0, 5),
                                ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1)]
+    if return_to_owner:
+        back = 'Wall return delay'
+        t.scripts[0].do.append(('SET_TIMER', back, 180))
+        t.scripts.insert(2, Script('Test - return wall segment', [('TIMER_EXPIRED', back)], [
+            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', m.role('segment').name, m.player('p1'))]))
+        t.expect[-2:] = [('WallStatus', 8, '==', 0, 11), ('NewWallStatus', 8, '==', 1, 11),
+                         ('WallStatus', 14, '==', 1), ('NewWallStatus', 14, '==', 0)]
     t.bench[0][1].update(seconds=18, lines=len(t.counters))
     return t
 
@@ -236,7 +243,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': transferred},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
-                          'b': lambda m: check(m, spawn=True, roles=('hub', 'segment'))},
+                          'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
+                          'c': lambda m: transferred(m, return_to_owner=True)},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True)},
