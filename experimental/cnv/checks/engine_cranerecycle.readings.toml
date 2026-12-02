@@ -1735,6 +1735,26 @@ expect = "any(98 <= r['Frame'] <= 105 and (r['State'], r['Wallet'], r['Ally Wall
 mismatch = "Replay samples 1571/0/0 at f91 and first reads 1561/750/0 at f106. The native entry predicate and exact script sampling phase remain gaps. See work/re/handoff-e-archive.md, E603."
 
 [[reading]]
+id = "named_entry_rejects_a_neutral_loaded_ifv_when_the_crane_is_hostile"
+scene = {build = "engine_cranerecycleapoc", check = "cq", until = 15.5}
+bench = "E604 CampRecycleApCq_mcp_1202_101432: State / Wallet / Ally Wallet f45–67 1570/0/0, f76–90 1571/0/0, f98–225 1561/750/0. Only the Hammer logs an enter order at f45 and receives 750 at f91."
+proves = "When an IFV owner's relationship to the intact Crane is neutral but the Crane owner's relationship to the IFV is hostile, both loaded IFVs stay outside their approach areas with their passengers alive and enclosed. Only the same-owner Hammer recycles."
+expect = """
+(list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Frame'] >= 45))
+    == [(1570, 0), (1571, 0), (1561, 750)]
+and rows[-1]['Frame'] == 225
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "hostile_crane_named_entry_control_refund_visible_by_frame_105"
+scene = {build = "engine_cranerecycleapoc", check = "cq", until = 15.5}
+bench = "E604 CampRecycleApCq_mcp_1202_101432: f98 and f105 State / Wallet / Ally Wallet = 1561/750/0."
+proves = "The HUD shows the same-owner Hammer removed and its refund credited by f105."
+expect = "any(98 <= r['Frame'] <= 105 and (r['State'], r['Wallet'], r['Ally Wallet']) == (1561, 750, 0) for r in rows)"
+mismatch = "Bench first reads 1561/750/0 at f98; replay first reads it at f106. Unit command logs do not expose IFV rejection reasons; money logs do not expose the script sampling phase. See work/re/handoff-e-archive.md, E604."
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_imperial_ore_collector_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "x", until = 15.5}
 bench = "E379 CampRecycleApX_mcp_1130_005830: State / Wallet / Ally Wallet f44–66 70/0/0, f75–89 71/0/0, f97–112 61/750/0, f119–135 65/750/0, f143–225 25/1800/0."
