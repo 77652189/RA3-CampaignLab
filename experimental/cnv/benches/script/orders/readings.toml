@@ -699,7 +699,7 @@ item = "脚本动作 NAMED_ATTACK_AREA"
 scene = {build = "engine_attackarea", check = "a", until = 31, script = "不打"}
 bench = "a, line C: 北靶 南靶 位置码 f329 100 100 3100 | f337 100 75 3100 | f354 100 50 3075 | f369 100 25 3050 | f377..450 100 25 3025 (10 readings at f377..450)"
 proves = "the positive control: NAMED_ATTACK_NAMED at 18 s (gun on the south plant, control ship on the other) hits within a second, the south plant to 25 %, the other's 位置码 to 3025. Moved from the strict-xfail full replay (A338)"
-mismatch = "sim 100 100 3100 at every row to f451 (bench 100 25 3025 from f377): with the player's units holding fire (不打) the simulator's named attacks never fire, and NAMED_ATTACK_AREA is not recognised (sim unknown 1); full missile timing unresolved after two runs"
+mismatch = "sim 100 100 3100 at every row to f451 (bench 100 25 3025 from f377): with the player's units holding fire (不打) the simulator's named attacks never fire; full missile timing unresolved after two runs"
 let = {w = "[v[:3] for v in vals(rows) if 377 <= v[3] <= 450]"}
 expect = "w[0] == [100, 25, 3025] and all(x == w[0] for x in w)"
 
@@ -713,6 +713,54 @@ proves = "the same with the areas swapped: the gun's named attack on the north p
 mismatch = "sim 100 100 3100 at every row to f451 (bench 25 100 3025 from f372); as a"
 let = {w = "[v[:3] for v in vals(rows) if 372 <= v[3] <= 453]"}
 expect = "w[0] == [25, 100, 3025] and all(x == w[0] for x in w)"
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "atkarea2_c_area_orders_fire_at_nothing"
+item = "脚本动作 NAMED_ATTACK_AREA"
+scene = {build = "engine_atkarea2", check = "c", until = 32}
+bench = """\
+A493 (12-01) CampAtkArea2C_mcp_1201_154514: the player's five Dreadnoughts, autoacquire on, the map not revealed; \
+命中码 (digit k: 1 hurt, 2 gone) 船离位码 逻辑帧: f45..394 0 0, f401 10000, f431..531 20000. Groups 1-3 ordered every \
+evaluation (a02's way), 4 once at 4 s, 5 none"""
+proves = """\
+NAMED_ATTACK_AREA on the player's ship hits nothing in the area and does not move it: a plant or a tank 800 off \
+(range and vision 750), a tank 1250 off, the order every frame or once (C's a / b: autoacquire off, revealed or not)"""
+let = {w = "[v[:2] for v in vals(rows) if 44 <= v[2] <= 392]"}
+expect = "len(w) >= 20 and all(x == [0, 0] for x in w)"
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "atkarea3_e_the_computers_ships_fire_at_nothing_either"
+item = "脚本动作 NAMED_ATTACK_AREA"
+scene = {build = "engine_atkarea3", check = "e", until = 32}
+bench = """\
+A493 CampAtkArea3E_mcp_1201_155254: c with the sides swapped (the ships Soviet_5's, a02's way; the targets the \
+player's): 命中码 船离位码 f45..394 0 0, f401 10000, f424..529 20000. ra3ext: the area order goes in every frame to \
+ships 1-3 (once, f61, to 4) with no target object and no point, each going into one new state and staying there"""
+proves = "NAMED_ATTACK_AREA on the computer's ships does nothing either: no shot, no move"
+let = {w = "[v[:2] for v in vals(rows) if 45 <= v[2] <= 394]"}
+expect = "len(w) >= 20 and all(x == [0, 0] for x in w)"
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "atkarea2_c_named_attack_on_an_unseen_tank_800_off"
+scene = {build = "engine_atkarea2", check = "c", until = 32}
+bench = "c: 命中码 f394 0, f401 10000, f431..531 20000 (ship 5's NAMED_ATTACK_NAMED at 22 s, its tank 800 off, unseen)"
+proves = "the positive control: a named attack reaches a tank 800 off (range and vision 750) out of sight, ~4 s to hurt it, ~2 s more to kill it, the ship staying on its pad"
+mismatch = "sim 命中码 0 at every row to f466 (bench 20000 from f431): the simulator's named attack never fires at the unseen tank 800 off"
+let = {p = "[v[:2] for v in vals(rows) if 440 <= v[2] <= 525]"}
+expect = "len(p) >= 4 and all(x == [20000, 0] for x in p)"
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "atkarea2_d_revealed_no_autoacquire_past_750"
+scene = {build = "engine_atkarea2", check = "d", until = 32}
+bench = "A493 CampAtkArea2D_mcp_1201_*: as c with the map revealed: 命中码 船离位码 f44..392 0 0, f399 10000, f430..529 20000"
+proves = "with the map revealed the area orders still hit nothing, and no ship autoacquires its target 800 off"
+mismatch = "sim 命中码 11010 from f16, 22020 from f91 (bench 0 to f392): revealed, the simulator's ships 2, 4, 5 autoacquire their tanks 800 off (not ship 1's plant, not ship 3's tank 1250 off)"
+let = {w = "[v[:2] for v in vals(rows) if 44 <= v[2] <= 392]"}
+expect = "len(w) >= 20 and all(x == [0, 0] for x in w)"
 
 # Bench readings of benches/script/orders/checks.py#engine_cast (format: experimental/cnv/readings.py; runner: tests/conformance).
 

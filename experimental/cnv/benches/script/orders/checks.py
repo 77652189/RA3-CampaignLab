@@ -1871,8 +1871,60 @@ def engine_attackarea():
         return t
 
 
-    MISSION = {'engine_attackarea': mission}
-    CHECKS = {'engine_attackarea': {w: (lambda m, w=w: check(m, w)) for w in 'ab'}}
+    # engine_atkarea2: a02's use (AI-side ships, autoacquire on, the order re-issued every evaluation while enemies
+    # are in the area, which reaches ~1600 past ships with range and vision 750). Five ships, each >= 1000 from the
+    # others' targets: k -> (ship x, y, target, distance, how the area order goes)
+    GROUPS = (('1', 450., 2500., 'AlliedPowerPlant', 800., 'repeat'),
+              ('2', 450., 1900., 'AlliedAntiVehicleVehicleTech1', 800., 'repeat'),
+              ('3', 450., 3100., 'AlliedAntiVehicleVehicleTech1', 1250., 'repeat'),
+              ('4', 4550., 1900., 'AlliedAntiVehicleVehicleTech1', -800., 'once'),
+              ('5', 4550., 2500., 'AlliedAntiVehicleVehicleTech1', -800., 'none'))
+
+    def mission2(name='CampAtkArea2', gun='p1', aim='s4'):     # engine_atkarea3: the ships the computer's (a02's)
+        from benches.ai.tactics.scenes import aiteams_bench
+        host = aiteams_bench()["shared"]
+        m = Mission(name=name, map=island, units=[host.host_unit()], facts={})
+        for k, x, y, template, d, _ in GROUPS:
+            m.put('SovietAntiStructureShip', 'start', x-1250., y-2500., side=gun, role='gun'+k, name='CNV AA2 gun'+k)
+            m.put(template, 'start', x+d-1250., y-2500., side=aim, role='aim'+k, name='CNV AA2 aim'+k)
+            m.waypoint('gun'+k, 'CNV AA2 gun spot'+k, 'start', x-1250., y-2500.)
+            m.waypoint('aim'+k, 'CNV AA2 aim spot'+k, 'start', x+d-1250., y-2500.)
+        m.put(host.HOST, 'start', 1750., 100., side=gun, role='teams host')
+        m.ext = True
+        return m
+
+    def check2(m, which):
+        t = Test()
+        if which == 'd':
+            t.scripts.append(Script('Test AA2 reveal', [], [('MAP_REVEAL_ALL_PERM', m.player())]))
+        mask, hits = 'CNV_AA2_Moved', 'CNV_AA2_Hits'
+        t.counters += [(hits, '命中码'), (mask, '船离位码')]
+        for k, *_, how in GROUPS:
+            gun, aim, area = m.role('gun'+k).name, m.role('aim'+k).name, 'CNV AA2 area'+k
+            t.areas[area] = square(*m.point('aim'+k), 60.)
+            t.areas['CNV AA2 pad'+k] = square(*m.point('gun'+k), 60.)
+            t.scripts.append(Script('Test AA2 hold '+k, [], [('UNIT_CHANGE_OBJECT_STATUS', aim, 'NO_ATTACK', 1)]))
+            if how == 'repeat':
+                t.scripts.append(Script('Test AA2 order '+k, [], [('NAMED_ATTACK_AREA', gun, area)], once=False))
+            elif how == 'once':
+                s8.at(t, 'AA2 order '+k, 4., [('NAMED_ATTACK_AREA', gun, area)])
+            digit = 10 ** (int(k) - 1)      # 命中码 digit k: 1 once the target is hurt, 2 once it is gone
+            t.scripts.append(Script('Test AA2 hurt '+k, [('UNIT_HEALTH', aim, 0, 100)],
+                                    [('INCREMENT_COUNTER', digit, hits)]))
+            t.scripts.append(Script('Test AA2 gone '+k, [('NAMED_DESTROYED', aim)], [('INCREMENT_COUNTER', digit, hits)]))
+            t.scripts.append(Script('Test AA2 off pad '+k, [('NAMED_INSIDE_AREA', gun, 'CNV AA2 pad'+k, 'NOT')],
+                                    [('INCREMENT_COUNTER', 10 ** (int(k) - 1), mask)]))
+        s8.at(t, 'AA2 positive', 22., [('NAMED_ATTACK_NAMED', m.role('gun5').name, m.role('aim5').name)])
+        s8.frames(t, 'CNV_AA2_Frame', '逻辑帧', [])
+        t.expect = [('命中码', 23., 'ever>=', 10000, 30.)]
+        s8.watch(t, 32., .5)
+        return t
+
+    MISSION = {'engine_attackarea': mission, 'engine_atkarea2': mission2,
+               'engine_atkarea3': lambda: mission2('CampAtkArea3', 's5', 'p1')}
+    CHECKS = {'engine_attackarea': {w: (lambda m, w=w: check(m, w)) for w in 'ab'},
+              'engine_atkarea2': {w: (lambda m, w=w: check2(m, w)) for w in 'cd'},
+              'engine_atkarea3': {'e': lambda m: check2(m, 'e')}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

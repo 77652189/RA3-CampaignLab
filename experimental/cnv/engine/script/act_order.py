@@ -84,6 +84,14 @@ def named_attack_named(sim, name, a, script):
     _order(sim, 'attack', [a[0]], target=a[1])
 
 
+def named_attack_area(sim, name, a, script):
+    # (unit, area): nothing. Bench A493 engine_atkarea2 c / d, engine_atkarea3 e (and C's engine_attackarea a / b):
+    # Dreadnoughts, the player's or the computer's, autoacquire on or off, hidden or revealed, a plant or a tank 800 /
+    # 1250 off, the order every frame (a02's way) or once: never a shot, never a move. The command goes in with no
+    # target and no point (ra3ext) and the unit sits in its new state till the next order
+    return None
+
+
 def unit_guard_area(sim, name, a, script):
     _order(sim, 'guard', [a[0]], place=a[1])
 
@@ -378,6 +386,7 @@ ACTIONS = {
     'NAMED_ATTACK_FOLLOW_WAYPOINTS': named_follow_waypoints,
     'NAMED_FOLLOW_WAYPOINTS_STARTING_AT_WAYPOINT': named_follow_waypoints,
     'NAMED_ATTACK_NAMED': named_attack_named,
+    'NAMED_ATTACK_AREA': named_attack_area,
     'UNIT_GUARD_AREA': unit_guard_area,
     'NAMED_STOP': named_stop,
     'UNIT_CONTEXT_SENSITIVE_ATTACK': unit_context_sensitive_attack,
