@@ -1889,6 +1889,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_leaves_loaded_ifvs_outside_cranes_neutral_toward_them"
+scene = {build = "engine_cranerecycleapoc", check = "cj", until = 130.73, script = "37.0667 回收 Tank on 去 Crane on; 74 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
+bench = "E598 CampRecycleApCj_mcp_1202_092317: State / Wallet / Ally Wallet f45–409 1570/0/0, f615–1961 1561/750/0. The IFV/Crane pairs are visible in the f1171 and f1736 captures. Only the Hammer takes a new unit order (f556) and refunds (f602)."
+proves = "With only the IFV owner friendly, both selected loaded IFVs stay outside their Cranes after right-clicking, and both passengers stay alive inside. The same-owner Hammer refunds 750. Replay uses named inputs; UI dispatch and exact click and settlement frames are INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 409 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(615 <= r['Frame'] <= 966 and (r['State'], r['Wallet']) == (1561, 750) for r in rows)
+and all((r['State'], r['Wallet']) == (1561, 750) for r in rows if r['Frame'] >= 1171)
+and 1736 <= rows[-1]['Frame'] <= 1961
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_riptide_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "l", until = 131, script = "34 回收 Tank on 去 Crane on; 72 回收 Tank apoc 去 Crane apoc; 110 回收 Tank off 去 Crane off"}
 bench = "E361 CampRecycleApL_mcp_1129_122735: State / Wallet / Ally Wallet f44–402 1570/0/0, f609–966 1561/750/0, f1172–1966 1225/1313/0. Box/click captures f402/609, f966/1172, f1533/1737. The last pair shows the control Riptide selected and its Crane highlighted."

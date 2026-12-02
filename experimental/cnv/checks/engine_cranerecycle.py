@@ -168,7 +168,7 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
         control_crane = m.role('crane off')
         control_crane.side = m.find(control_crane.name).side = 's2'
     if reverse_friendship:
-        m.ext_logs = ('units0to225',)
+        m.ext_logs = ('units0to2000' if click else 'units0to225',)
     t = check(m, allied=True, one_way=True, apocalypse=True, click=click, cross_unit=vehicle,
               cross_cost=cost, crane_relation=NEUTRAL if reverse_friendship else FRIEND,
               tank_relation=FRIEND if reverse_friendship else NEUTRAL)
@@ -176,10 +176,11 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
         click_lanes(m, t, x, y, tags)
     add_passengers(m, t, 70, 200)
-    t.expect = [('Frame', 0, 'ever==', 225), ('State', 0, 'ever==', 1570),
+    t.expect = [('Frame', 0, 'ever>=' if click else 'ever==', 225), ('State', 0, 'ever==', 1570),
                 ('Wallet', 0, 'ever>=', 750), ('Ally Wallet', 15, '==', 0)]
     if reverse_friendship:
-        t.expect += [('State', 15, '==', 1561), ('Wallet', 15, '==', 750)]
+        settled = 120 if click else 15
+        t.expect += [('State', settled, '==', 1561), ('Wallet', settled, '==', 750)]
     elif click:
         t.expect = [('State', 0, 'ever==', 1570), ('Wallet', 0, 'ever==', 750),
                     ('Wallet', 0, 'ever==', 750 + (cost * 3 + 2) // 4), ('State', 0, 'ever==', 1225),
@@ -1764,6 +1765,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'ch': lambda m: click_empty_sudden_transport(m, ground=True),
               'ci': lambda m: loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900,
                                                reverse_friendship=True),
+              'cj': lambda m: loaded_transports(m, click=True, vehicle='AlliedAntiAirVehicleTech1',
+                                               cost=900, reverse_friendship=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
