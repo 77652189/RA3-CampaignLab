@@ -20,6 +20,32 @@ expect = [
 
 [[reading]]
 bench_id = "engine_acts2"
+id = "unit_sequential_loop_zero_repeats_until_stopped"
+scene = {build = "engine_acts_seq", check = "loop", until = 12}
+bench = """CampActsSLoop_mcp_1202_000513: 普 / 零 / 壹 reads 11 / 21 / 11 at f45, 11 / 54 / 11 at f77,
+then 11 / 65 / 11 at f95 through f230. Tens count starts, ones count finishes."""
+proves = """The ordinary action and loop argument 1 each run once. Loop argument 0 keeps repeating;
+stopping it cuts the sixth run short during its wait and prevents another run."""
+item = "脚本动作 UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING"
+expect = [
+    "any(11 < v[1] < 65 for v in vals(rows))",
+    "[v[:3] for v in vals(rows)[-3:]] == [[11, 65, 11]] * 3",
+]
+
+[[reading]]
+bench_id = "engine_acts2"
+id = "unit_sequential_loop_positive_argument_counts_total_runs"
+scene = {build = "engine_acts_seq", check = "loop2", until = 12}
+bench = """CampActsSLoop2_mcp_1202_000819: 贰 reads 21 at f42 and 22 from f50 through f228.
+The other two finish at 零 65 / 壹 11, as in loop."""
+proves = "Loop argument 2 runs twice in total, with the wait still observed in the second pass."
+expect = [
+    "21 in [r['贰'] for r in rows]",
+    "[v[:3] for v in vals(rows)[-3:]] == [[22, 65, 11]] * 3",
+]
+
+[[reading]]
+bench_id = "engine_acts2"
 id = "acts_more_as_the_bench"
 scene = {build = "engine_acts_more", check = "more", until = 31}
 bench = """more, bench 11-13 `run_queue engine_acts_more:more` (CampActsMMore, round 212; the bench's seconds 1-2 ahead): 驻 767 -> \

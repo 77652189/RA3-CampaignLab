@@ -204,8 +204,7 @@ def unit_stop_sequential_script(sim, name, a, script):
 
 
 def unit_execute_sequential_script(sim, name, a, script):
-    # (unit, script) d115 14: queued on the unit (simseq.queue). The loop count is 0 here (one run; the
-    # catalog's action has no third argument). TEAM_: (team, script) queued on the team, its group the members now
+    # (unit, script) d115 14: queued on the unit (simseq.queue). TEAM_: queued on the team, its group the members now
     # (A288 read: an AI team not made yet, or no such script -> nothing)
     sc = sim.executor.script_named(a[1])
     if name.startswith('TEAM_'):
@@ -215,7 +214,12 @@ def unit_execute_sequential_script(sim, name, a, script):
         return
     b = sim.body(a[0])
     if b and b.alive and sc is not None:
-        simseq.queue(sim.seq, b, sc, int(a[2]) if len(a) > 2 else 0)
+        loops = int(a[2]) if len(a) > 2 else 0
+        if name == 'UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING':
+            # engine_acts_seq:loop/loop2: the argument counts total runs, with 0 repeating until stopped.
+            # INFERRED: negative arguments also repeat indefinitely.
+            loops = max(0, loops) - 1
+        simseq.queue(sim.seq, b, sc, loops)
 
 
 def set_unit_health_percentage_to_counter(sim, name, a, script):
@@ -326,6 +330,7 @@ ACTIONS = {
     'TEAM_TRANSFER_TO_PLAYER': team_transfer_to_player,
     'UNIT_STOP_SEQUENTIAL_SCRIPT': unit_stop_sequential_script,
     'UNIT_EXECUTE_SEQUENTIAL_SCRIPT': unit_execute_sequential_script,
+    'UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING': unit_execute_sequential_script,
     'TEAM_STOP_SEQUENTIAL_SCRIPT': unit_stop_sequential_script,
     'TEAM_EXECUTE_SEQUENTIAL_SCRIPT': unit_execute_sequential_script,
     'SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER': set_unit_health_percentage_to_counter,

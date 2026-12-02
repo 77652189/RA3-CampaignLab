@@ -3267,6 +3267,16 @@
 ],
 "uses": 31
 },
+"UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING": {
+"kind": "ScriptAction",
+"ctype": 152,
+"args": [
+14,
+2,
+0
+],
+"uses": 14
+},
 "UNIT_GIVE_EXPERIENCE_POINTS": {
 "kind": "ScriptAction",
 "ctype": 269,

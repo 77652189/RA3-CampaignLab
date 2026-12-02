@@ -122,6 +122,29 @@ def engine_acts2():
         return t
 
 
+    def seqloop(m, first=()):
+        """The same two increments around a one-second wait, with plain execution or 2, then 0 and 1.
+
+        The tens count starts, the ones count finishes. Stop all three at 7 s and keep sampling.
+        """
+        t = Test()
+        start, stop = [], []
+        for role, label, args in [('runner', '贰' if first else '普', first),
+                                  ('queuer', '零', (0,)), ('sitter', '壹', (1,))]:
+            unit, child, counter = _n(role), f'Test - Seq Loop {role}', f'CNV_Seq_Loop_{role}'
+            action = 'UNIT_EXECUTE_SEQUENTIAL_SCRIPT_LOOPING' if args else 'UNIT_EXECUTE_SEQUENTIAL_SCRIPT'
+            start.append((action, unit, child, *args))
+            stop.append(('UNIT_STOP_SEQUENTIAL_SCRIPT', unit))
+            t.scripts.append(Script(child, [], [('INCREMENT_COUNTER', 10, counter),
+                ('UNIT_IDLE_FOR_SECONDS', '<This Object>', 1), ('INCREMENT_COUNTER', 1, counter)], sub=True))
+            t.counters.append((counter, label))
+        s8.frames(t, 'CNV_Seq_Loop_Frame', '逻辑帧', [])
+        s8.at(t, 'seq loop start', 1., start)
+        s8.at(t, 'seq loop stop', 7., stop)
+        s8.watch(t, 12., every=0.5)
+        return t
+
+
     def mission_more():
         m = Mission(name='CampActsM', map=probe_border, units=[], facts={})
         m.spawns |= {TANK, PLANT, MAN, FROG}
@@ -187,7 +210,8 @@ def engine_acts2():
 
 
     MISSION = {'engine_acts_seq': mission_seq, 'engine_acts_more': mission_more}
-    CHECKS = {'engine_acts_seq': {'seq': seq}, 'engine_acts_more': {'more': more}}
+    CHECKS = {'engine_acts_seq': {'seq': seq, 'loop': seqloop, 'loop2': lambda m: seqloop(m, (2,))},
+              'engine_acts_more': {'more': more}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
