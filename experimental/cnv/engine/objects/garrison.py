@@ -302,8 +302,8 @@ class Garrisons:
         if rate == '0%':
             return 0
         cost, _ = simunits.production(u.template, self.templates)
-        # E347: 75% of 950 pays 713. E534: named entry at 50% pays 500 for a 1000-credit Hammer.
-        # Other fractional refunds and right-click at 50% are INFERRED.
+        # E347: 75% of 950 pays 713. E534/E535: 50% pays 500 for a Hammer on named entry and right-click.
+        # Rounding other fractional-credit payouts remains INFERRED.
         return (cost * int(rate[:-1]) + 50) // 100
 
     def handle_named_recycle(self, u, g):

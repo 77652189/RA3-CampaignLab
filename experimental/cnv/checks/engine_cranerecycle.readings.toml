@@ -35,6 +35,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "crane_right_click_recycles_a_hammer_for_half_cash_back"
+scene = {build = "engine_cranerecycle", check = "cm", until = 93.53, script = "41.13 回收 Tank on 去 Crane on; 78.73 回收 Tank off 去 Crane off"}
+bench = "E535 CampRecycleCm_mcp_1201_162559: Frame / Alive / Approach / Wallet 411/3/0/0 before either click, 617/2/1/750 after the stock click, and 900/0/3/1250 after the edited click (Frame caps at 900)."
+proves = "Right-click recycles both Hammers. The stock Crane credits 750 and the 50% Crane adds 500. Precise dispatch, entry and refund frames remain INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 411 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(617 <= r['Frame'] <= 839 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1250))
+"""
+
+[[reading]]
 id = "crane_explicit_exclusion_rejects_the_hammer_but_keeps_recycling_the_sickle"
 scenes = {hammers = {build = "engine_cranerecycle", check = "cd", until = 15.5}, sickles = {build = "engine_cranerecycle", check = "ce", until = 15.5}}
 bench = "E528 CampRecycleCd_mcp_1201_152929: Alive / Approach / Wallet f69–91 3/1/0, f98–225 2/1/750. CampRecycleCe_mcp_1201_153210: f60–67 3/3/0, f75–225 0/3/1350."

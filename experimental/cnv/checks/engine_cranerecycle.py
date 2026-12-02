@@ -726,6 +726,8 @@ def edited_refund(m, *, percent=0, click=False):
         t = clicked(m)
         t.expect += [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', 0),
                      ('Approach', 0, 'ever==', 3), ('Wallet', 0, '<=', wallet)]
+        if percent:
+            t.expect.append(('Wallet', 0, 'ever==', wallet))
         return t
     t = check(m)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
@@ -1442,7 +1444,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ci': lambda m: excluded_hammer(m, click=True),
                                  'cj': lambda m: excluded_hammer(m, sickles=True, click=True),
                                  'ck': lambda m: edited_refund(m, click=True),
-                                 'cl': lambda m: edited_refund(m, percent=50)},
+                                 'cl': lambda m: edited_refund(m, percent=50),
+                                 'cm': lambda m: edited_refund(m, percent=50, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
