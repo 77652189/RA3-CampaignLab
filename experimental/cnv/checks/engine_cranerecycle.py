@@ -756,6 +756,8 @@ def excluded_hammer(m, *, sickles=False, click=False, include=False):
                                 [('NAMED_SELECTED', m.role('tank off').name)],
                                 [('INCREMENT_COUNTER', 4, 'Approach')]))
         alive, approach, wallet = (0, 7, 1350) if sickles else (2, 5, 750)
+        if include:
+            alive, approach, wallet = 0, 7, 1500
         t.expect = [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', alive),
                     ('Alive', 0, '>=', alive), ('Approach', 0, 'ever==', approach),
                     ('Approach', 0, '<=', approach), ('Wallet', 0, 'ever==', wallet),
@@ -1470,7 +1472,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
-                                 'cv': lambda m: excluded_hammer(m, include=True)},
+                                 'cv': lambda m: excluded_hammer(m, include=True),
+                                 'cw': lambda m: excluded_hammer(m, click=True, include=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

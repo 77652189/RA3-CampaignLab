@@ -114,7 +114,7 @@ and (sickles[-1]['Frame'], sickles[-1]['Alive'], sickles[-1]['Approach'], sickle
 id = "crane_named_enter_accepts_a_hammer_listed_in_both_filters"
 scene = {build = "engine_cranerecycle", check = "cv", until = 15.5}
 bench = "E544 CampRecycleCv_mcp_1201_201216: Frame / Alive / Approach / Wallet 45–67/3/0/0, 76–89/3/3/0, 98–225/0/3/1500."
-proves = "Adding the Hammer to IncludeThing while retaining its ExcludeThing lets the edited Crane take it on named entry. Both Hammers disappear and credit 750 each. Exact entry and refund frames and right-click with this overlap remain INFERRED."
+proves = "Adding the Hammer to IncludeThing while retaining its ExcludeThing lets the edited Crane take it on named entry. Both Hammers disappear and credit 750 each. Exact entry and refund frames remain INFERRED."
 expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (3, 3, 0) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1500)"]
 
@@ -168,6 +168,17 @@ expect = """
 and any(550 <= r['Frame'] < 843 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 750) for r in rows)
 and all(r['Approach'] & 2 == 0 for r in rows)
 and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 2, 1, 750))
+"""
+
+[[reading]]
+id = "crane_right_click_accepts_a_hammer_listed_in_both_filters"
+scene = {build = "engine_cranerecycle", check = "cw", until = 93.33, script = "38.7 回收 Tank on 去 Crane on; 75.3 回收 Tank off 去 Crane off"}
+bench = "E545 CampRecycleCw_mcp_1201_201927: Frame / Alive / Approach / Wallet 45–408/3/0/0 before clicking, 612–837/2/1/750 after the stock click, 900/2/5/750 at s64.87 after selecting the second Hammer, 900/0/7/1500 at s78.47–93.33 after the edited click (Frame caps at 900)."
+proves = "The stock Crane and the Crane listing the Hammer in both filters each take a right-clicked Hammer and refund 750. Approach bit 4 records selection on the bench. The named replay compares the two approach bits and both refunds. Native dispatch and exact entry and refund frames remain INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 408 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (3, 0, 0) for r in rows)
+and any(612 <= r['Frame'] <= 837 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 0, 3, 1500))
 """
 
 [[reading]]
