@@ -927,9 +927,11 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     if vehicle:
         tank = m.role('tank off')
         tank.template = m.find(tank.name).template = vehicle
+    if exclude:
+        wallet = 750
     t = check(m)
-    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
-                ('Approach', 15, '==', 3), ('Wallet', 15, '==', wallet)]
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', int(exclude)),
+                ('Approach', 15, '==', 1 if exclude else 3), ('Wallet', 15, '==', wallet)]
     return t
 
 
@@ -956,15 +958,19 @@ def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False)
     return t
 
 
-def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passengers=False):
+def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passengers=False, exclude=False):
     """Send a loaded Transport to an edited Crane on the dry named-entry layout."""
     m.ext_logs = ('units0to225',)
-    t = edited_refund(m, percent=percent, vehicle='JapanLightTransportVehicle', cost=500)
+    t = edited_refund(m, percent=percent, vehicle='JapanLightTransportVehicle', cost=500, exclude=exclude)
     add_passengers(m, t, 70, 200, lanes=(('off', 100),))
     if two_passengers:
         add_passengers(m, t, 90, 200, lanes=(('off', 400),), suffix=' second')
-    t.expect.append(('Alive', 0, 'ever==', 1503 if two_passengers else 303))
-    if percent:
+    loaded_alive = 1503 if two_passengers else 303
+    t.expect.append(('Alive', 0, 'ever==', loaded_alive))
+    if exclude:
+        t.expect.remove(('Alive', 15, '==', 1))
+        t.expect.append(('Alive', 15, '==', loaded_alive - 1))
+    elif percent:
         t.expect.append(('Wallet', 0, 'ever==', (500 * percent + 50) // 100))
     if damaged:
         tank = m.role('tank off').name
@@ -1764,6 +1770,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'do': lambda m: click_sudden_transport_refund(m, passengers=2),
                                  'dp': lambda m: click_sudden_transport_refund(m, passengers=2, percent=0),
                                  'dq': lambda m: click_sudden_transport_refund(m, passengers=2, percent=0, exclude=True),
+                                 'dr': lambda m: loaded_sudden_transport_refund(
+                                     m, percent=0, two_passengers=True, exclude=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

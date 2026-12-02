@@ -184,6 +184,15 @@ expect = "any(76 <= r['Frame'] <= 90 and (r['Alive'], r['Approach'], r['Wallet']
 mismatch = "Replay first samples 1/3/0 at f91. The same delay in the sampled disappearance persists with zero Transport refund. Native entry and passenger removal dispatch remain gaps. See work/re/handoff-e-archive.md, E627."
 
 [[reading]]
+id = "named_entry_leaves_two_passengers_aboard_when_the_zero_refund_crane_excludes_the_transport"
+scene = {build = "engine_cranerecycle", check = "dr", until = 15.5}
+bench = "E631 CampRecycleDr_mcp_1202_145253: Alive / Approach / Wallet f45–68 1503/0/0, f75–90 1503/1/0, f99–225 1502/1/750. Both passengers enter at f20. Only the Hammer receives an enter order at f45, and it refunds 750 at f91."
+proves = "With the exclusion, the named order leaves the Transport at its start with both passengers enclosed. The stock Crane still recycles and refunds the Hammer. The native rejection stage remains a gap."
+expect = ["any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet']) == (1503, 0, 0) for r in rows)",
+          "all(r['Approach'] & 2 == 0 for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1502, 1, 750)"]
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."
