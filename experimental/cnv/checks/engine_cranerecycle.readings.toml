@@ -1961,6 +1961,18 @@ expect = "any(r['Frame'] == 601 and (r['State'], r['Wallet'], r['Ally Wallet']) 
 mismatch = "Replay samples 1571/0/0 at f601 and first samples 1561/750/0 at f616. The native entry predicate and exact refund timing remain gaps. See work/re/handoff-e-archive.md, E601."
 
 [[reading]]
+id = "right_click_attacks_neutral_cranes_seen_as_enemies_by_loaded_ifvs"
+scene = {build = "engine_cranerecycleapoc", check = "co", until = 130.67, script = "36.8667 回收 Tank on 去 Crane on; 74.4 攻击 Tank apoc 打 Crane apoc; 111.9334 攻击 Tank off 打 Crane off"}
+bench = "E602 CampRecycleApCo_mcp_1202_095758: State / Wallet / Ally Wallet f44–406 1570/0/0, f613–1960 1561/750/0. The Hammer takes its recycle order at f553 and refunds 750 at f599. The two IFVs take targeted orders at f1116/f1679 and first damage their Cranes at f1124/f1687."
+proves = "The loaded IFVs attack Cranes whose owners are neutral toward them when the IFV owner is hostile. Both IFVs stay outside the approach areas and keep their passengers alive and enclosed. Only the same-owner Hammer refunds 750. Replay supplies the observed attack orders explicitly and checks the resulting counters. The native right-click decision and exact refund timing remain gaps."
+expect = """
+(any(44 <= r['Frame'] <= 406 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and all((r['State'], r['Wallet']) == (1561, 750) for r in rows if r['Frame'] >= 742)
+and 1869 <= rows[-1]['Frame'] <= 1960
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_riptide_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "l", until = 131, script = "34 回收 Tank on 去 Crane on; 72 回收 Tank apoc 去 Crane apoc; 110 回收 Tank off 去 Crane off"}
 bench = "E361 CampRecycleApL_mcp_1129_122735: State / Wallet / Ally Wallet f44–402 1570/0/0, f609–966 1561/750/0, f1172–1966 1225/1313/0. Box/click captures f402/609, f966/1172, f1533/1737. The last pair shows the control Riptide selected and its Crane highlighted."

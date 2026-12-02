@@ -1776,6 +1776,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                crane_relation=ENEMY, tank_relation=ENEMY),
                'cn': lambda m: loaded_transports(m, click=True, vehicle='AlliedAntiAirVehicleTech1',
                                                 cost=900, crane_relation=ENEMY, tank_relation=ENEMY),
+              'co': lambda m: loaded_transports(m, click=True, vehicle='AlliedAntiAirVehicleTech1',
+                                               cost=900, crane_relation=NEUTRAL, tank_relation=ENEMY),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
