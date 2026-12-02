@@ -1688,6 +1688,20 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "ground_click_moves_the_empty_sudden_transport_without_recycling"
+scene = {build = "engine_cranerecycleapoc", check = "ch", until = 131.07, script = "36.6667 回收 Tank on 去 Crane on; 74.6 回收 Tank apoc 去 Crane apoc; 112.2667 走 Tank off 去 @2565.5,3450.4"}
+bench = "E584 CampRecycleApCh_mcp_1202_045148: State / Wallet / Ally Wallet f45–404 70/0/0, f610–973 61/750/0, f1179–1966 25/1125/0. The control gets a ground order at f1684 and moves from (2620, 3500) to (2561.2, 3461.2) by f1706. Its logged destination is (2565.5, 3450.4), outside the approach square. The Hammer and intact-lane Transport refund 750 and 375 at f596 and f1147."
+proves = "The empty control Transport takes a move order on a ground click and survives without a refund. The ground click resolves outside the approach square, so the approach bit stays clear. Replay uses the observed command target and verifies the original square and both wallets. The click projection and the missing Crane-target order's rejection reason remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 404 and (r['State'], r['Wallet']) == (70, 0) for r in rows)
+and any(610 <= r['Frame'] <= 973 and (r['State'], r['Wallet']) == (61, 750) for r in rows)
+and any(1179 <= r['Frame'] <= 1539 and (r['State'], r['Wallet']) == (25, 1125) for r in rows)
+and all((r['State'], r['Wallet']) == (25, 1125) for r in rows if r['Frame'] >= 1179)
+and 1744 <= rows[-1]['Frame'] <= 1966
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_ifv_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "af", until = 130.53, script = "38 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
 bench = "E416 CampRecycleApAf_mcp_1130_235902: State / Wallet / Ally Wallet f45–403 1570/0/0, f608–969 1561/750/0, f1175–1958 1225/1425/0. Box/click captures f403/608, f969/1175 and f1528/1733."
