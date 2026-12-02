@@ -2726,6 +2726,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_recycles_a_loaded_wet_start_riptide_at_a_mutually_friendly_crane"
+scene = {build = "engine_cranerecyclebay", check = "ai", until = 15.5}
+bench = "E556 CampRecyclBayAi_mcp_1201_220855: State / Wallet / Ally Wallet f44–59 1870/0/0, f67–74 1871/0/0, f81–90 1861/750/0, f97 1865/750/0, f105–225 1525/1313/0."
+proves = "Both owners see each other as Friend. Named entry takes the intact-side wet-start Riptide to its dry approach and recycles it with its passenger, refunding 563 to the vehicle owner. The module-off Riptide stays outside its dry approach area with its passenger alive and enclosed. Native order acceptance, the full route and exact entry and refund frames remain gaps."
+expect = """
+(any(44 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Frame'] >= 44))
+    == [(1870, 0), (1871, 0), (1861, 750), (1865, 750), (1525, 1313)]
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1525, 1313)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_wet_start_stingray_refund_is_still_absent_at_frame_111"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: f111 365/750/0, f120 325/1500/0."
