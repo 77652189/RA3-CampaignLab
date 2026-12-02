@@ -2801,6 +2801,18 @@ and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wa
 """
 
 [[reading]]
+id = "both_riptide_passengers_survive_lethal_damage_after_evacuation_ashore"
+scene = {build = "engine_cranerecyclebay", check = "av", until = 15.5}
+bench = "E568 CampRecyclBayAv_mcp_1202_012137: State / Wallet / Ally Wallet f43–58 4870/0/0, f97–134 4865/750/0, f141–156 2665/750/0, f164–225 2625/750/0. In 012457 both passengers clear the container link at f138 and stop at their destinations on f152/f153. The Riptide reaches zero health on f160 and disappears on f161."
+proves = "Both passengers evacuate ashore and survive lethal damage applied to their former transport after the evacuation. The Riptide disappears without a refund. The land Hammer accounts for the 750 credit. Passenger death dispatch in the loaded controls remains a gap."
+expect = """
+(any(43 <= r['Frame'] <= 58 and (r['State'], r['Wallet']) == (4870, 0) for r in rows)
+and any(97 <= r['Frame'] <= 134 and (r['State'], r['Wallet']) == (4865, 750) for r in rows)
+and any(141 <= r['Frame'] <= 156 and (r['State'], r['Wallet']) == (2665, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 2625, 750, 0))
+"""
+
+[[reading]]
 id = "a_loaded_wet_start_riptide_moves_ashore_without_recycling_at_a_module_off_crane"
 scene = {build = "engine_cranerecyclebay", check = "9", until = 15.5}
 bench = "E510 CampRecycleBay9_mcp_1201_130543: State / Wallet / Ally Wallet f45–59 1870/0/0, f68–75 1871/0/0, f83–90 1861/750/0, f97 1867/750/0, f106–225 1527/1313/0."

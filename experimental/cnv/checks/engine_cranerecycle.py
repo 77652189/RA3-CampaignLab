@@ -656,7 +656,7 @@ def wet_riptide_with_two_passengers(m, *, spare_passengers=False, kill_control=F
     return t
 
 
-def loaded_riptide_ashore(m, *, action='kill'):
+def loaded_riptide_ashore(m, *, action='kill', damage_after_evacuation=False):
     """Compare lethal actions and ordinary evacuation at the same dry-land gate."""
     t = wet_riptide_with_two_passengers(m, spare_passengers=True)
     if action != 'kill':
@@ -667,14 +667,23 @@ def loaded_riptide_ashore(m, *, action='kill'):
     orders = {'kill': ('NAMED_KILL', tank), 'damage': ('NAMED_DAMAGE', tank, 5000),
               'evacuate': ('NAMED_USE_COMMANDBUTTON_ABILITY', tank,
                            'Command_AlliedAntiInfantryVehicleEvacuate')}
+    passengers = ('Passenger apoc', 'Passenger apoc second')
     t.areas[area] = square(*t.waypoints['Dry approach'], 25)
     t.scripts.append(Script(f'Test - {action} loaded Riptide ashore', [
         ('NAMED_INSIDE_AREA', tank, area),
         ('COUNTER', 'Frame', 3, 105),
         *(('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'))
-          for crew in ('Passenger apoc', 'Passenger apoc second')),
+          for crew in passengers),
     ], [orders[action]]))
     end_state = {'kill': 2625, 'damage': 1525, 'evacuate': 2665}[action]
+    if damage_after_evacuation:
+        # E567: both passengers finish walking to their unload destinations by f153.
+        t.scripts.append(Script('Test - damage Riptide after evacuation', [
+            ('COUNTER', 'Frame', 3, 160), ('NAMED_INSIDE_AREA', tank, area),
+            *(condition for crew in passengers for condition in (
+                ('NAMED_NOT_DESTROYED', crew), ('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'), 'NOT'))),
+        ], [orders['damage']]))
+        end_state = 2625
     t.expect = [('State', 0, 'ever==', 4870), ('State', 15, '==', end_state),
                 ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
     return t
@@ -1732,4 +1741,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                           m, spare_passengers=True, kill_control=True),
                                       'as': loaded_riptide_ashore,
                                       'at': lambda m: loaded_riptide_ashore(m, action='damage'),
-                                      'au': lambda m: loaded_riptide_ashore(m, action='evacuate')}}
+                                      'au': lambda m: loaded_riptide_ashore(m, action='evacuate'),
+                                      'av': lambda m: loaded_riptide_ashore(
+                                          m, action='evacuate', damage_after_evacuation=True)}}
