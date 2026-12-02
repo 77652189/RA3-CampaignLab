@@ -2444,6 +2444,16 @@
 ],
 "uses": 68
 },
+"SKIRMISH_COMMAND_BUTTON_READY_PARTIAL": {
+"kind": "Condition",
+"ctype": 69,
+"args": [
+11,
+3,
+42
+],
+"uses": 3
+},
 "SKIRMISH_FIRE_SPECIAL_POWER_AT_MOST_COST": {
 "kind": "ScriptAction",
 "ctype": 200,

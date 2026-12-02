@@ -1,0 +1,9 @@
+[[reading]]
+id = "partial_ready_stock_runtime_negative_control"
+scene = {build = "engine_partial_ready", check = "a", until = 13}
+bench = "X26 CampPartReadyA: 帧 46–115 gave 载/备/活 3/0/63. 帧 122–303 gave 0/0/63."
+proves = "The stock runtime loaded and unloaded both transports on command. None of the five readiness queries became true. This is a negative control for the Uprising condition, without item coverage. See work/re/x26_partial_ready.md."
+expect = [
+    "all(v == 3 for v in win(4, 7, '载')) and all(v == 0 for v in win(9, 12, '载'))",
+    "all(r['备'] == 0 and r['活'] == 63 for r in rows if 4 <= r['帧'] / 15 <= 12)",
+]

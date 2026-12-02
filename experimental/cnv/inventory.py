@@ -245,6 +245,9 @@ BENCHED_TESTS = {
 # (part, name) -> (state, why): where the name rule above is wrong (a module read under another name ...)
 _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
+    (CONDITION, 'SKIRMISH_COMMAND_BUTTON_READY_PARTIAL'): (
+        TODO, 'X26 两局：人类队伍正常装卸，备位全程 0；日本 Hunt 电脑队伍的具名单位存活，队伍计数位和载员位未成立。'
+        '缺电脑玩家的有效队伍装载对照和条件返回观测，保留未做；见 work/re/x26_partial_ready.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleJapanFortressShipTransformMode'): (
         TODO, 'X23 engine_fortress_button:go 一局：海豚存活并到点，按键组和未按键组的 JapanFortressShip 具名存活位全程为 0。'
         '脚本发出按钮动作，台上缺原宿主和按钮接受读数。原宿主可生成后再对拍；见 work/re/x23_fortress_button.md。'),
