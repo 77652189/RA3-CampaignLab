@@ -195,7 +195,8 @@ def loaded_sudden_transport(m, *, click=False):
     return loaded_transports(m, click=click, vehicle='JapanLightTransportVehicle', cost=500)
 
 
-def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_frame=59):
+def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_frame=59,
+                                           restore_frame=None):
     """Transfer the intact Crane around the f45 order, before the baseline refund at f71."""
     m.ext_logs = ('units0to225',)
     t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900,
@@ -203,6 +204,9 @@ def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_
     crane = m.role('crane apoc')
     crane.side = m.find(crane.name).side = 'p1'
     other = m.player('s2')
+    if restore_frame is not None:
+        t.scripts.append(Script('Test - restore IFV destination', [('COUNTER', 'Frame', 2, restore_frame)],
+                                [('NAMED_TRANSFER_OWNERSHIP_PLAYER', crane.name, m.player('p1'))]))
     t.scripts.extend([
         Script('Test - transfer IFV destination', [('COUNTER', 'Frame', 2, transfer_frame)],
                [('NAMED_TRANSFER_OWNERSHIP_PLAYER', crane.name, other)]),
@@ -216,7 +220,8 @@ def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_
         if transfer_frame < 45:
             # The first HUD sample is after the transfer, so it includes the ownership bit.
             t.expect[1] = ('State', 0, 'ever==', 3570)
-        t.expect[-2] = ('State', 15, '==', 3561 if transfer_frame < 45 else 3565)
+        settled = 1561 if restore_frame is not None else 3561 if transfer_frame < 45 else 3565
+        t.expect[-2] = ('State', 15, '==', settled)
     return t
 
 
@@ -1818,6 +1823,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'cw': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL),
               'cx': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
                                                                    transfer_frame=44),
+              'cy': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
+                                                                   transfer_frame=44, restore_frame=75),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

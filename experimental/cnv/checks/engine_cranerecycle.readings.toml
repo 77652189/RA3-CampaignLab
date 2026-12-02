@@ -1780,6 +1780,27 @@ expect = "any(91 <= r['Frame'] <= 98 and (r['State'], r['Wallet'], r['Ally Walle
 mismatch = "Replay first reads 3561/750/0 at f106. The native entry decision and HUD sampling phase remain gaps. See work/re/handoff-e-archive.md, E611."
 
 [[reading]]
+id = "restoring_crane_ownership_does_not_reissue_the_blocked_loaded_ifv_order"
+scene = {build = "engine_cranerecycleapoc", check = "cy", until = 15.5}
+bench = "E612 CampRecycleApCy_mcp_1202_111750: State / Wallet / Ally Wallet f45–67 3570/0/0, f74 3571/0/0, f83–89 1571/0/0, f98–225 1561/750/0. The Crane is returned at f75 and the IFV records no new command."
+proves = "Returning the neutral Crane to its original owner without a fresh order leaves the loaded IFV outside the approach area. Both IFVs and their enclosed passengers survive. Only the control Hammer refunds. The native rejection stage remains a gap."
+expect = """
+(any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (3570, 0) for r in rows)
+and any(75 <= r['Frame'] <= 89 and (r['State'], r['Wallet']) == (1571, 0) for r in rows)
+and all(r['State'] in (3570, 3571, 1570, 1571, 1561) for r in rows if r['Frame'] >= 45)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1561, 750)
+and all(r['Wallet'] in (0, 750) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "restored_crane_control_refund_visible_by_frame_98"
+scene = {build = "engine_cranerecycleapoc", check = "cy", until = 15.5}
+bench = "E612 CampRecycleApCy_mcp_1202_111750: the control Hammer refunds 750 at f91; the first HUD sample with the refund is f98."
+proves = "By f98 the Hammer is gone and its refund is visible while both IFVs are still loaded."
+expect = "any(91 <= r['Frame'] <= 98 and (r['State'], r['Wallet'], r['Ally Wallet']) == (1561, 750, 0) for r in rows)"
+mismatch = "Replay first reads 1561/750/0 at f106. The native entry decision and HUD sampling phase remain gaps. See work/re/handoff-e-archive.md, E612."
+
+[[reading]]
 id = "named_entry_recycles_a_loaded_ifv_that_sees_the_crane_as_an_enemy"
 scene = {build = "engine_cranerecycleapoc", check = "cl", until = 15.5}
 bench = "E599 CampRecycleApCl_mcp_1202_093429: State / Wallet / Ally Wallet f45–52 1570/0/0, f61–68 1574/0/0, f75–91 1235/675/0, f98–225 1225/1425/0. Both vehicles take their named orders at f45. The IFV refunds 675 at f71 and the Hammer refunds 750 at f91."
