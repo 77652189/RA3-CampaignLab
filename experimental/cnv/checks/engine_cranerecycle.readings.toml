@@ -157,6 +157,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['W
 """
 
 [[reading]]
+id = "crane_right_click_accepts_a_loaded_ifv_listed_in_both_filters"
+scene = {build = "engine_cranerecycle", check = "dg", until = 92.47, script = "36.3333 回收 Tank on 去 Crane on; 73.6 回收 Tank off 去 Crane off"}
+bench = "E594 CampRecycleDg_mcp_1202_085147: Frame / Alive / Approach / Wallet f45–400 303/0/0, f605–826 302/1/750, then 900/302/5/750 after selection and 900/0/7/1425 after the second click. Enter orders arrive at f545 and f1104, with refunds at f591 and f1130. The IFV and its enclosed passenger both reach zero health at f1130."
+proves = "A player right-click sends the loaded IFV to the edited Crane despite the matching exclusion. The stock Crane refunds 750 for the Hammer and the edited Crane refunds 675 for the IFV. The passenger stops counting as alive or enclosed. The replay uses the observed order frames and masks the selection bit. Native entry and passenger death dispatch remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 400 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (303, 0, 0) for r in rows)
+and any(605 <= r['Frame'] <= 826 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (302, 1, 750) for r in rows)
+and any(r['Frame'] == 900 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (302, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 0, 3, 1425))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_a_hammer_for_half_cash_back_at_an_edited_crane"
 scene = {build = "engine_cranerecycle", check = "cl", until = 15.5}
 bench = "E534 CampRecycleCl_mcp_1201_161801: Alive / Approach / Wallet f44–67 3/0/0, f74–89 3/3/0, f96–225 0/3/1250."

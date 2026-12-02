@@ -316,7 +316,7 @@ class Garrisons:
                     return None
             # E528/E589: exclusion blocks named entry. E544/E545/E591/E592: inclusion overrides
             # exclusion for the Hammer and loaded Sudden Transport on named entry and right-click.
-            # E593 confirms named entry for the loaded IFV. IFV right-click and other templates are INFERRED.
+            # E593/E594 confirm both routes for the loaded IFV. Other templates are INFERRED.
             elif u.template.lower() in excluded and u.template not in overrides:
                 return None
         if rate == '0%':
