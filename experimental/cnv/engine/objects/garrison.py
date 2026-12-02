@@ -279,7 +279,7 @@ class Garrisons:
             return (rate, entry) if rate is not None else None
 
         rate, entry = simunits._chain(g.template, self.templates, read) or (None, '')
-        if rate not in ('0%', '75%'):
+        if rate not in ('0%', '50%', '75%'):
             return None
         if g.template != 'SovietCrane':
             # E527–E529: stock Crane rules, with changes to the rate or explicit template lists.
@@ -302,8 +302,9 @@ class Garrisons:
         if rate == '0%':
             return 0
         cost, _ = simunits.production(u.template, self.templates)
-        # E347: 75% of 950 pays 713. Other fractional refunds are INFERRED.
-        return (cost * 3 + 2) // 4
+        # E347: 75% of 950 pays 713. E534: named entry at 50% pays 500 for a 1000-credit Hammer.
+        # Other fractional refunds and right-click at 50% are INFERRED.
+        return (cost * int(rate[:-1]) + 50) // 100
 
     def handle_named_recycle(self, u, g):
         """Handle a named entry when it targets an otherwise eligible recycler."""

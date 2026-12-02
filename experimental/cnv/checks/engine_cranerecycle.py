@@ -716,18 +716,20 @@ def edit_crane_control(m, template, old, new):
     crane.template = m.find(crane.name).template = template
 
 
-def zero_refund(m, *, click=False):
-    """Compare the stock Crane with one whose only behavior edit is CashBackPercent=0%."""
-    edit_crane_control(m, 'CNVCraneZeroRefund', 'CashBackPercent="75%"', 'CashBackPercent="0%"')
+def edited_refund(m, *, percent=0, click=False):
+    """Compare the stock Crane with one whose only behavior edit is CashBackPercent."""
+    template = f'CNVCraneRefund{percent}' if percent else 'CNVCraneZeroRefund'
+    edit_crane_control(m, template, 'CashBackPercent="75%"', f'CashBackPercent="{percent}%"')
+    wallet = 750 + 10 * percent  # Stock refund plus the edited share of a 1000-credit Hammer.
     if click:
         m.ext = True
         t = clicked(m)
         t.expect += [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', 0),
-                     ('Approach', 0, 'ever==', 3), ('Wallet', 0, '<=', 750)]
+                     ('Approach', 0, 'ever==', 3), ('Wallet', 0, '<=', wallet)]
         return t
     t = check(m)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
-                ('Approach', 15, '==', 3), ('Wallet', 15, '==', 750)]
+                ('Approach', 15, '==', 3), ('Wallet', 15, '==', wallet)]
     return t
 
 
@@ -1431,7 +1433,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'bz': lambda m: concurrent_hammer_recycle(m, allied_lane='off', crane_side='s2'),
                                  'ca': lambda m: concurrent_hammer_recycle(m, allied_lane='off',
                                                                            foreign_relation=NEUTRAL),
-                                 'cc': zero_refund,
+                                 'cc': edited_refund,
                                  'cd': excluded_hammer,
                                  'ce': lambda m: excluded_hammer(m, sickles=True),
                                  'cf': scout_inclusion,
@@ -1439,7 +1441,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ch': lambda m: scout_inclusion(m, click=True),
                                  'ci': lambda m: excluded_hammer(m, click=True),
                                  'cj': lambda m: excluded_hammer(m, sickles=True, click=True),
-                                 'ck': lambda m: zero_refund(m, click=True)},
+                                 'ck': lambda m: edited_refund(m, click=True),
+                                 'cl': lambda m: edited_refund(m, percent=50)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
