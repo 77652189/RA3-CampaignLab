@@ -7,6 +7,7 @@ from engine.kernel import interfaces
 ACTED_STATUS = frozenset({'SOLD', 'GENERIC_TOGGLE_STATE', 'IMMOBILE', 'NO_ATTACK', 'NO_ATTACK_FROM_AI', 'UNATTACKABLE', 'NON_AUTOACQUIRABLE', 'NO_AUTO_ACQUIRE', 'IN_STASIS', 'UNDER_FROZEN', 'ATTACHED', 'SHROUD_REVEAL_TO_ALL',
                           'NO_COLLISIONS', 'UNDER_IRON_CURTAIN',   # MetaImpact: XML collision exclusion / magnetic status gate (line C)
                           'POINT_DEFENSE_DRONE_ATTACHED',   # a script's drones protocol (act_ability._book_cast)
+                          'NO_BRIBE',  # the spy skips a protected victim (DominateEnemy, X40)
                           'MAGNETIZED',   # one black hole pulls it at a time (engine/modules/magnet.py, E225)
                           'BOOBY_TRAPPED', 'NOT_IN_WORLD',   # a repair drone's parent choice (engine/modules/attach.py, E235)
                           'CONTAINER_OCCUPIED',   # automatic targeting of occupied buildings (orders/target.py, A485)

@@ -133,6 +133,34 @@ def again(m, two='Two', plan=None, end=GO + LONG):
     return t
 
 
+def no_bribe(m):
+    """X40: identical infantry 40 away on D (control) and P (NO_BRIBE set before the press)."""
+    t = check(m)
+    end = GO + LONG
+    bit = status('NO_BRIBE')
+    t.counters = [('E216Frame', '完成帧'), ('NoBribeBit', '设位'),
+                  ('NoBribeAlive', '存活'), ('NoBribeOwner', '归属')]
+    t.scripts = t.scripts[:3]
+    t.scripts.append(Script('Test - protect', [('COUNTER', 'E216Frame', 2, GO // 2)],
+                            [('UNIT_CHANGE_OBJECT_STATUS', m.role('OneP').name, bit, 1)]))
+    for lane, weight, side in [('D', 1, 'p1'), ('P', 2, 's1')]:
+        spy, victim = m.role('spy ' + lane).name, m.role('One' + lane).name
+        t.scripts += [
+            Script('Test - read bit ' + lane, [('COUNTER', 'E216Frame', 2, GO - 1),
+                                              ('UNIT_HAS_OBJECT_STATUS', victim, bit)],
+                   [('INCREMENT_COUNTER', weight, 'NoBribeBit')]),
+            Script('Test - bribe ' + lane, [('COUNTER', 'E216Frame', 2, GO)],
+                   [('NAMED_USE_COMMANDBUTTON_ABILITY', spy, BUTTON)]),
+            Script('Test - alive ' + lane, [('COUNTER', 'E216Frame', 2, end),
+                                           ('NAMED_NOT_DESTROYED', victim)],
+                   [('INCREMENT_COUNTER', weight, 'NoBribeAlive')]),
+            Script('Test - owner ' + lane, [('COUNTER', 'E216Frame', 2, end),
+                                           ('NAMED_OWNED_BY_PLAYER', m.player(side), victim)],
+                   [('INCREMENT_COUNTER', weight, 'NoBribeOwner')]),
+        ]
+    return t
+
+
 MISSION = {'engine_dominate_e': mission}
 CHECKS = {'engine_dominate_e': {'a': check, 'b': again, 'c': lambda m: again(m, 'Own'),
-                                'd': lambda m: again(m, 'Own', LATE, GO + 180)}}
+                                'd': lambda m: again(m, 'Own', LATE, GO + 180), 'nob': no_bribe}}

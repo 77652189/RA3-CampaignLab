@@ -172,14 +172,16 @@ class DominateData(SpecialPowerData):
 class DominateEnemy(SpecialPower, interfaces.Dominate):
     """DominateEnemySpecialPower (E216, checks/engine_dominate_e.readings.toml): a cast takes for its holder's owner the
     living things of the Relationship and an Include kind within DominateRadius of it, the press's frame (the host
-    hands them over: act_ability). The spy's bribe benched (40 / 50 taken, 90 and a structure not). INFERRED: the
-    centre distance, Rule ANY; not modelled: the pack / BUSY / stealth options, the FX, a StatusBitFlags filter (our
+    hands them over: act_ability). The spy's bribe benched (40 / 50 taken, 90 and a structure not). X40: a victim with
+    scripted NO_BRIBE is skipped. INFERRED: other sources of that bit, other casters, the centre distance, Rule ANY.
+    Not modelled: the pack / BUSY / stealth options, the FX, a StatusBitFlags filter (our
     mind maiden's, units/clone.py: such a block takes nothing, as before)."""
     DATA = DominateData
 
     def taken(self, things, stands):
         me, d = self.thing, self.data
-        return [t for t in things if t.alive and t is not me and stands(me.owner, t.owner, d.rels)
+        return [t for t in things if t.alive and t is not me and 'NO_BRIBE' not in t.status
+                and stands(me.owner, t.owner, d.rels)
                 and set(d.kinds) & t.kinds and math.hypot(t.x - me.x, t.y - me.y) <= d.radius] if d.keep else []
 
 

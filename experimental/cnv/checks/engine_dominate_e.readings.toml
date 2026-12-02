@@ -34,3 +34,13 @@ the press is not taken -- d takes it handed over 10 frames before; INFERRED: the
 before the frame's script actions (a partition / relation refresh later in the frame), not read in the program"""
 expect = ["b[-1]['Two'] == 0", "c[-1]['Two'] == 0"]
 mismatch = "sim Two 1111, W 0 in b and c (the press sees the script's earlier actions); bench Two 0, W 105120"
+
+[[reading]]
+id = "nob_scripted_no_bribe_keeps_a_living_infantry_with_its_owner"
+scene = {build = "engine_dominate_e", check = "nob", until = 13}
+item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:NO_BRIBE"
+bench = "CampDominENob_mcp_1202_113636, X40 at 1a3c51f4 + check: s15-s50 150 2 3 3"
+proves = """NO_BRIBE set by script (frame 15, read back at 29) protects enemy infantry from a spy's scripted bribe.
+At equal 40-unit distance both infantry live, the control changes hands, and the protected infantry stays with s1.
+Clearing NO_BRIBE was not measured."""
+expect = ["counter('NoBribeBit') == 2", "counter('NoBribeAlive') == 3", "counter('NoBribeOwner') == 3"]
