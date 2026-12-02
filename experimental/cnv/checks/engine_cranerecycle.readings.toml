@@ -2711,6 +2711,21 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_wet_start_riptide_at_a_mutually_friendly_crane"
+scene = {build = "engine_cranerecyclebay", check = "ah", until = 93.13, script = "34 回收 Tank apoc 去 Crane apoc; 71 走 Tank off 去 Crane off"}
+bench = "E555 CampRecyclBayAh_mcp_1201_220037: State / Wallet / Ally Wallet f45–60 1870/0/0, f68–75 1871/0/0, f156–400 1861/750/0, f606–967 1525/1313/0, f1173–1397 1527/1313/0."
+proves = "Both owners see each other as Friend. The loaded wet-start Riptide reaches the intact Crane's dry approach area and is recycled with its passenger, refunding 563 to the vehicle owner. The module-off Riptide reaches its dry approach area with its passenger alive and enclosed and credits nothing. Replay uses named recycle and plain move at inferred times within the click capture windows. Native dispatch and exact crossing, entry and refund frames remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any(156 <= r['Frame'] <= 400 and (r['State'], r['Wallet']) == (1861, 750) for r in rows)
+and any(400 < r['Frame'] <= 606 and (r['State'], r['Wallet']) == (1525, 1313) for r in rows)
+and any(967 < r['Frame'] <= 1173 and (r['State'], r['Wallet']) == (1527, 1313) for r in rows)
+and 1173 <= rows[-1]['Frame'] <= 1397
+and all((r['State'], r['Wallet']) == (1527, 1313) for r in rows if r['Frame'] >= 1173)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_wet_start_stingray_refund_is_still_absent_at_frame_111"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: f111 365/750/0, f120 325/1500/0."
