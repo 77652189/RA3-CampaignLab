@@ -866,6 +866,15 @@ def click_sudden_transport_refund(m):
     return edited_refund(m, percent=25, click=True, vehicle='JapanLightTransportVehicle', cost=500)
 
 
+def loaded_sudden_transport_refund(m):
+    """Send a loaded Transport to the quarter-refund Crane on the dry named-entry layout."""
+    m.ext_logs = ('units0to225',)
+    t = edited_refund(m, percent=25, vehicle='JapanLightTransportVehicle', cost=500)
+    add_passengers(m, t, 70, 200, lanes=(('off', 100),))
+    t.expect += [('Alive', 0, 'ever==', 303), ('Wallet', 0, 'ever==', 125)]
+    return t
+
+
 def excluded_hammer(m, *, sickles=False, click=False, include=False):
     """Compare Hammer exclusion alone with both lists, or test unaffected Sickles."""
     close = '</CanAlwaysEnterObjectFilter>'
@@ -1601,6 +1610,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cx': lambda m: edited_refund(m, percent=25,
                                                                vehicle='JapanLightTransportVehicle', cost=500),
                                  'cy': click_sudden_transport_refund,
+                                 'cz': loaded_sudden_transport_refund,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
