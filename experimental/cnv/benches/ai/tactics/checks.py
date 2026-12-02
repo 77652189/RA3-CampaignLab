@@ -629,7 +629,7 @@ def engine_aidelay():
         end = 80 if 'lock team' in m.facts else 50      # ailock*: the angels build 10 s each (aidelay_bench.lock)
         up = [('盾', 14, 'ever>=', 1, end), ('曾双', 14, '==', 0, end)] if m.facts['delayed'] \
             else [('盾', 14, '==', 0, end)] if 'lock team' in m.facts \
-            else [('曾落', 14, 'ever>=', 1, end), ('曾双', 14, 'ever>=', 1, end)]
+            else [('曾落', 14, 'ever>=', 1, end), *([] if m.facts.get('self only') else [('曾双', 14, 'ever>=', 1, end)])]
         if m.facts['delayed'] and 'lock team' not in m.facts:
             up.append(('曾落', 14, '==', 0, end))
         t.expect = [('造出', 14, 'ever>=', 2, end), *up]
@@ -639,7 +639,7 @@ def engine_aidelay():
 
     CHECKS = {key: {'a': check} for key in ('aidelay0', 'aidelay999', 'aidelaytype', 'aidelaymin', 'aidelayteam',
                                                  'aidelayteammin')}
-    CHECKS.update({key: {'t': toggled} for key in ('aidelaytog', 'aidelaytogdef', 'ailock2', 'ailock1', 'ailockm')})
+    CHECKS.update({key: {'t': toggled} for key in ('aidelaytog', 'aidelaytogdef', 'aidelaytogs', 'aidelaytogs0', 'ailock2', 'ailock1', 'ailockm')})
     CHECKS['aidelay0']['p'] = where
     return dict(CHECKS=CHECKS)
 

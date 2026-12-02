@@ -598,6 +598,9 @@ def aidelay_bench():
     (l4_toggle.md) -- built from a copied barracks; the line is TOGGLE 999 s on sub type TOGGLE_ALWAYS / TOGGLE_DEFAULT.
     The program keys a TOGGLE cooldown by the hint of the state being switched to and keeps it per micro manager (the
     team): predicted aidelaytog one shield up for good after the first switch, aidelaytogdef switching on and off.
+    aidelaytogs / aidelaytogs0 (TOGGLE_DEFENSE_SELF_ONLY, the retail shield's own hint): TOG_PK's two states both say
+    TOGGLE_DEFENSE_SELF_ONLY, DontUseIfInRange dropped -- it switches every round while an enemy targets it (the
+    kept-up conscripts); the line is TOGGLE 999 s / 0 s on that sub type: predicted as aidelaytog / as aidelaytogdef.
     aidelayteam / aidelayteammin: the RUSH_ATTACK line 0 s, the micro manager's SpecialPowerDelayMinimum / Maximum
     999 / 999 and 999 / 0 -- the team's delay after any fire, the same draw: predicted no second charge / as zero.
     """
@@ -608,27 +611,29 @@ def aidelay_bench():
     from units import production
 
     TOG_PK, TOG_BARRACKS = 'CNVTogPK', 'CNVTogBarracks'
+    SELF = 'TOGGLE_DEFENSE_SELF_ONLY'
 
 
-    def toggle_pk():
+    def toggle_pk(hint='TOGGLE_ALWAYS'):
         pk = sk.new_pk(TOG_PK)
         x = pk.xml
         # MaxHealth x 100: the kept-up conscripts killed them by s41 in the simulator; a death reads as a switch back
-        for old, new in [*((h, 'ToggleHint="TOGGLE_ALWAYS"') for h in ('ToggleHint="TOGGLE_DEFAULT"',
-                                                                        'ToggleHint="TOGGLE_DEFENSE_SELF_ONLY"')),
-                         ('MaxHealth="150.0"', 'MaxHealth="15000.0"')]:
+        for old, new in [*((h, f'ToggleHint="{hint}"') for h in ('ToggleHint="TOGGLE_DEFENSE_SELF_ONLY"',
+                                                                  'ToggleHint="TOGGLE_DEFAULT"')),
+                         ('MaxHealth="150.0"', 'MaxHealth="15000.0"'),
+                         *([('DontUseIfInRange="true"', '')] if hint != 'TOGGLE_ALWAYS' else [])]:
             assert x.count(old) == 1, old
             x = x.replace(old, new)
-        return dataclasses.replace(pk, xml=x, what='维和换 id，盾的两个状态都标 TOGGLE_ALWAYS（AI 每轮都切），血 ×100')
+        return dataclasses.replace(pk, xml=x, what=f'维和换 id，盾的两个状态都标 {hint}（AI 每轮都切），血 ×100')
 
 
-    def mission(maximum, minimum=0, power='RUSH_ATTACK', name=None, sub=None, team=None):
+    def mission(maximum, minimum=0, power='RUSH_ATTACK', name=None, sub=None, team=None, hint='TOGGLE_ALWAYS'):
         name = name or ('Long' if maximum else 'Zero')
         toggle = sub is not None
         unit = dict(unit=TOG_PK, factory=TOG_BARRACKS) if toggle else {}
         m = am.built('CampAD' + name, tactic='Hunt', foes=True, spow=True, **unit)
         if toggle:
-            pk = toggle_pk()
+            pk = toggle_pk(hint)
             m.units += [pk, production.building('AlliedBarracks', [pk.id], TOG_BARRACKS)]
         filename, xml, asset = m.assets[0]
         tag = (f'<SpecificSpecialPowerDelay PowerType="{power}" '
@@ -648,7 +653,9 @@ def aidelay_bench():
         m.facts['specific maximum'] = maximum
         # the draw: max when max <= min, else in [min, max]; a TOGGLE line holds only its own sub type
         own = 'TOGGLE' if toggle else 'RUSH_ATTACK'
-        m.facts['delayed'] = power == own and sub in (None, 'TOGGLE_ALWAYS') and maximum > 0 or (team or (0, 0))[1] > 0
+        m.facts['delayed'] = power == own and sub in (None, hint) and maximum > 0 or (team or (0, 0))[1] > 0
+        # bench 12-02: only the Peacekeeper the conscripts aim at switches, so never two up (曾双) without a line either
+        m.facts['self only'] = float(toggle and hint == SELF)
         return m
 
 
@@ -703,7 +710,9 @@ def aidelay_bench():
                'aidelayteam': lambda: mission(0, name='Team', team=(999, 999)),
                'aidelayteammin': lambda: mission(0, name='TeamMin', team=(999, 0)),
                'aidelaytog': lambda: mission(999, power='TOGGLE', name='Tog', sub='TOGGLE_ALWAYS'),
-               'aidelaytogdef': lambda: mission(999, power='TOGGLE', name='TogDef', sub='TOGGLE_DEFAULT')}
+               'aidelaytogdef': lambda: mission(999, power='TOGGLE', name='TogDef', sub='TOGGLE_DEFAULT'),
+               **{f'aidelaytogs{k}': (lambda k=k: mission(int(k or 999), power='TOGGLE', name='TogS' + k,
+                                                          sub=SELF, hint=SELF)) for k in ('', '0')}}
     return dict(MISSION=MISSION, shared=SimpleNamespace(mission=mission))
 
 
