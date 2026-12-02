@@ -122,6 +122,23 @@ expect = "any(76 <= r['Frame'] <= 82 and (r['Alive'], r['Health'], r['Wallet']) 
 mismatch = "Replay first samples 1/50/500 at f91. Native entry acceptance and the refund sampling stage are unobserved. See work/re/handoff-e-archive.md, E625."
 
 [[reading]]
+id = "named_entry_recycles_a_two_passenger_sudden_transport_for_its_full_cost"
+scene = {build = "engine_cranerecycle", check = "dm", until = 15.5}
+bench = "E626 CampRecycleDm_mcp_1202_131903: Alive / Approach / Wallet f45–53 1503/0/0, f61–68 1503/2/0, f76–83 1/3/500, f94–225 0/3/1250. Refund events are f73 +500 and f91 +750."
+proves = "Both independently counted passengers are alive and enclosed when the Sudden Transport receives its named entry order. The Transport and both passengers stop counting with the 500-credit refund. The stock Crane refunds another 750 for the Hammer."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (1503, 0, 0) for r in rows)",
+          "any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 500) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1250)"]
+
+[[reading]]
+id = "two_passenger_sudden_transport_refund_is_visible_by_the_f83_sample"
+scene = {build = "engine_cranerecycle", check = "dm", until = 15.5}
+bench = "E626 CampRecycleDm_mcp_1202_131903: f76 and f83 both read Alive / Approach / Wallet 1/3/500."
+proves = "The Transport and both passengers have stopped counting by the f76 HUD sample, when the full Transport refund is visible."
+expect = "any(76 <= r['Frame'] <= 83 and (r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 500) for r in rows)"
+mismatch = "Replay first samples 1/3/500 at f91. The native entry decision, passenger removal dispatch and refund sampling stage remain gaps. See work/re/handoff-e-archive.md, E626."
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."
