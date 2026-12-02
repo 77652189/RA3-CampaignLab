@@ -181,6 +181,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['W
 """
 
 [[reading]]
+id = "crane_named_entry_rejects_an_excluded_loaded_ifv"
+scene = {build = "engine_cranerecycle", check = "di", until = 15.5}
+bench = "E596 CampRecycleDi_mcp_1202_090722: Alive / Approach / Wallet f44–67 303/0/0, f75–90 303/1/0, f97–225 302/1/750. The passenger is enclosed at f20. Only the Hammer receives an enter order at f45 and refunds 750 at f91. The IFV stays at its start."
+proves = "With only ExcludeThing matching, the named order leaves the IFV outside with its passenger alive and enclosed. The stock Crane recycles the Hammer. The native rejection stage remains a gap."
+expect = """
+(list(dict.fromkeys((r['Alive'], r['Approach'], r['Wallet']) for r in rows if r['Frame'] >= 44))
+    == [(303, 0, 0), (303, 1, 0), (302, 1, 750)]
+and rows[-1]['Frame'] == 225)
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_a_hammer_for_half_cash_back_at_an_edited_crane"
 scene = {build = "engine_cranerecycle", check = "cl", until = 15.5}
 bench = "E534 CampRecycleCl_mcp_1201_161801: Alive / Approach / Wallet f44–67 3/0/0, f74–89 3/3/0, f96–225 0/3/1250."
