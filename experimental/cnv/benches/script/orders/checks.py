@@ -3059,20 +3059,24 @@ def engine_sovdeploy():
     from checks import engine_scripts8 as s8
 
     ROLES = ('first', 'second', 'control')
-    BUTTON = 'Command_UnPackSovietMCV'
+    VARIANTS = {
+        'engine_sovdeploy': ('CampSovDeploy', 'SovietMCV', 'SovietConstructionYard', 'Command_UnPackSovietMCV'),
+        # X37: SDK ReplaceSelf says Sputnik becomes a SovietOutpost. Same 3/7/4 prediction.
+        'engine_sputnik': ('CampSputnik', 'SovietSurveyor', 'SovietOutpost', 'Command_UnPackSovietSurveyor'),
+    }
 
 
-    def mission():
-        m = Mission(name='CampSovDeploy', map=probe_border, units=[], facts={})
-        m.spawns.add('SovietConstructionYard')
+    def mission(mod, unit, replacement):
+        m = Mission(name=mod, map=probe_border, units=[], facts={})
+        m.spawns.add(replacement)
         for k, role in enumerate(ROLES):
-            m.put('SovietMCV', 'stop row', 0., -3100.+900.*k,
+            m.put(unit, 'stop row', 0., -3100.+900.*k,
                   role=role, name='CNV SovDeploy '+role)
             m.waypoint(role, 'Test SovDeploy '+role, 'stop row', 400., -3100.+900.*k)
         return m
 
 
-    def check(m):
+    def check(m, unit, replacement, button):
         t = Test()
         for role in ROLES:
             x, y = m.point(role)
@@ -3080,22 +3084,24 @@ def engine_sovdeploy():
             t.areas['Test SovGoal '+role] = square(*m.point(role), 100.)
         s8.at(t, 'deploy', 5., [
             ('NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', m.role(role).name,
-             BUTTON, m.mark(role)) for role in ROLES[:2]])
+             button, m.mark(role)) for role in ROLES[:2]])
         s8.total(t, 'CNV_SD_Yard', '场位', [
             (2**k, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player(), 3, 1,
-                    'SovietConstructionYard', 'Test SovGoal '+role)) for k, role in enumerate(ROLES)])
+                    replacement, 'Test SovGoal '+role)) for k, role in enumerate(ROLES)])
         s8.total(t, 'CNV_SD_Name', '名字位', [
             (2**k, ('NAMED_NOT_DESTROYED', m.role(role).name)) for k, role in enumerate(ROLES)])
         s8.total(t, 'CNV_SD_Home', '原车位', [
             (2**k, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player(), 3, 1,
-                    'SovietMCV', 'Test SovHome '+role)) for k, role in enumerate(ROLES)])
+                    unit, 'Test SovHome '+role)) for k, role in enumerate(ROLES)])
         s8.frames(t, 'CNV_SD_Frame', '逻辑帧', [])
         s8.watch(t, 28., .5)
         return t
 
 
-    MISSION = {'engine_sovdeploy': mission}
-    CHECKS = {'engine_sovdeploy': {'a': check}}
+    MISSION = {key: (lambda mod=mod, unit=unit, replacement=replacement: mission(mod, unit, replacement))
+               for key, (mod, unit, replacement, _) in VARIANTS.items()}
+    CHECKS = {key: {'a': lambda m, unit=unit, replacement=replacement, button=button: check(m, unit, replacement, button)}
+              for key, (_, unit, replacement, button) in VARIANTS.items()}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

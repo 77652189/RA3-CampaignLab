@@ -1109,6 +1109,19 @@ expect = [
 # Bench readings of benches/script/orders/checks.py#engine_sovdeploy (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
+bench_id = "engine_sputnik"
+id = "sputnik_a_named_surveyors_unpack_at_the_waypoint"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackSovietSurveyor"
+scene = {build = "engine_sputnik", check = "a", until = 32}
+bench = "X37, CampSputnikA_mcp_1202_110336, outpost/alive/home masks: f44..113 0/7/7, f120..211 0/7/4, f218..469 3/7/4"
+proves = "Two ordered Sputniks deploy at separate clear ground waypoints, both names stay live, and the untouched Sputnik remains at home. Exact travel and unfold timing, blocked ground and water are gaps."
+let = {want = "lambda f: [0, 7, 7] if 44 <= f <= 68 else [3, 7, 4] if 218 <= f <= 469 else None"}
+expect = [
+  "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
+  "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 7, 7), (3, 7, 4)}",
+]
+
+[[reading]]
 bench_id = "engine_sovdeploy"
 id = "sovdeploy_a_two_named_mcvs_unpack_at_the_waypoint"
 item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackSovietMCV"
