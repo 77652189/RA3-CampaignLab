@@ -2335,8 +2335,34 @@ def engine_enter():
         return t
 
 
+    def exit_area(m):
+        """X44 prediction: one frame per ground exit, including a preplaced member's first exit.
+
+        Go 2 stays in Home. Go 1 leaves Home twice and F once; the water filter should stay silent.
+        The accumulated exit counter should read 0, 1, 11, 12 around the three moves.
+        """
+        t = Test()
+        go = m.teams['Go']
+        mover, anchor = (m.role(r).name for r in GO)
+        home, far = 'Test Area Home', 'Test Area F'
+        t.areas.update({home: square(*HOME, 150.0), far: square(*F, 150.0)})
+        for key, secs, dest in (('leave', 5, 'to go 1'), ('return', 13, 'home go 1'), ('leave again', 21, 'to go 1')):
+            s8.at(t, key, secs, [('MOVE_NAMED_UNIT_TO', mover, m.mark(dest))])
+        counter = 'CNV_Area_Exit'
+        t.counters.append((counter, '离区'))
+        t.scripts += [Script(f'Test - Area exit {w}', [('TEAM_EXITED_AREA_PARTIALLY', go, area, surface)],
+                             [('INCREMENT_COUNTER', w, counter)], once=False)
+                      for w, area, surface in ((1, home, 0), (10, far, 0), (100, home, 1))]
+        s8.total(t, 'CNV_Exit_Presence', '区内', [
+            (1, ('NAMED_INSIDE_AREA', mover, home)), (2, ('NAMED_INSIDE_AREA', anchor, home)),
+            (4, ('NAMED_INSIDE_AREA', mover, far))])
+        s8.frames(t, 'CNV_Exit_Frame', '逻辑帧', [])
+        s8.watch(t, 29, every=0.5)
+        return t
+
+
     MISSION = {'engine_enter': mission}
-    CHECKS = {'engine_enter': {'all': all_}}
+    CHECKS = {'engine_enter': {'all': all_, 'exit': exit_area}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

@@ -202,9 +202,11 @@ def team_outside_area_entirely(sim, name, a):
                 or team_inside_area_partially(sim, 'TEAM_INSIDE_AREA_PARTIALLY', a))
 
 
-def team_entered_area_partially(sim, name, a):
-    # retail batch 6 (round 245, benches/script/orders/checks.py#engine_enter all)
-    return sim.team_entered(a)
+def team_crossed_area_partially(sim, name, a):
+    # engine_enter:all measures entry, and :exit measures one ground member crossing out.
+    # INFERRED: other surfaces and member filters follow team entry. Membership changes and
+    # crossings while no script samples the condition are gaps.
+    return sim.team_entered(a, exiting=name == 'TEAM_EXITED_AREA_PARTIALLY')
 
 
 CONDITIONS = {
@@ -229,5 +231,6 @@ CONDITIONS = {
     'MISSION_HOT_SPOT_ACTIVE': mission_hot_spot_active,
     'TEAM_CAN_PATH_TO_WAYPOINT': team_can_path_to_waypoint,
     'TEAM_OUTSIDE_AREA_ENTIRELY': team_outside_area_entirely,
-    'TEAM_ENTERED_AREA_PARTIALLY': team_entered_area_partially,
+    'TEAM_ENTERED_AREA_PARTIALLY': team_crossed_area_partially,
+    'TEAM_EXITED_AREA_PARTIALLY': team_crossed_area_partially,
 }

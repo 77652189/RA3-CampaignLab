@@ -858,6 +858,18 @@ expect = [
     "all(by[k][3] == 31 for k in range(4, 31))",
 ]
 
+[[reading]]
+bench_id = "engine_enter"
+id = "a_team_member_crossing_out_repeats_on_each_exit"
+item = "脚本条件 TEAM_EXITED_AREA_PARTIALLY"
+scene = {build = "engine_enter", check = "exit", until = 29}
+bench = "X44, 2026-12-02 CampEnterExit_mcp_1202_123840: (exit tally, named area mask) at f104 (0,3), f112 (1,2), f180 (1,6), f225 (11,2), f302 (11,3), f347 (12,2), f422–483 (12,6). See work/re/handoff-x-archive.md."
+proves = "One ground member leaving either area adds one event while its teammate remains in Home. The preplaced member can leave Home again after returning. A water-only query stays silent for these ground units."
+let = {pairs = "[(r['离区'], r['区内']) for r in rows]"}
+expect = [
+    "[p for k, p in enumerate(pairs) if k == 0 or p != pairs[k - 1]] == [(0, 3), (1, 2), (1, 6), (11, 2), (11, 3), (12, 2), (12, 6)]",
+]
+
 # Bench readings of benches/script/orders/checks.py#engine_exitbld (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]

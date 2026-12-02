@@ -2831,6 +2831,16 @@
 ],
 "uses": 4
 },
+"TEAM_EXITED_AREA_PARTIALLY": {
+"kind": "Condition",
+"ctype": 36,
+"args": [
+3,
+9,
+37
+],
+"uses": 1
+},
 "TEAM_EXIT_ALL_BUILDINGS": {
 "kind": "ScriptAction",
 "ctype": 93,

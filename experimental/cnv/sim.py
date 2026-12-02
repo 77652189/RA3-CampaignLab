@@ -1432,35 +1432,35 @@ class Sim:
     def cond(self, name, a):
         return simcond.cond(self, name, a)             # the conditions as a lookup table (ADR 0029 step 3)
 
-    def team_entered(self, a):
-        """TEAM_ENTERED_AREA_PARTIALLY (team, area, k): one frame as a member (living, not INERT / MOVE_ONLY, on
-        surface k) comes into the area (Generals Team::didPartialEnter). engine_enter all, 进入 10000 / 20000 / 30001 /
-        30002 / 30003: the Guardians count on the first frame (placed inside Home), AGAIN on the frame each leaves Home
-        -- but not on leaving F, entered later. INFERRED: an entry seen on the first frame stays marked until the
-        member leaves (the program's area record of a placed unit; a 'stale mark' rule, every exit counting once after an
-        entry, needs go 1's exit from F and go 2's entry to share a frame: the hypothesis table, round 245)."""
-        key = ('entered', a[0], a[1], int(a[2]))
+    def team_entered(self, a, *, exiting=False):
+        """One frame per crossing by an eligible team member (engine_enter:all/exit).
+
+        INFERRED entry rule (round 245): a member first seen inside counts again on its first departure."""
+        team, area, k = a
+        key = ('team exited' if exiting else 'entered', team, area, int(k))
         st = self.cond_memory.setdefault(key, {'frame': None, 'val': False, 'was': {}, 'start': set()})
         now = self.frame_now()
         if st['frame'] == now:
             return st['val']
-        face = SURFACES[int(a[2])] if 0 <= int(a[2]) < len(SURFACES) else None
-        crew = [b for b in self.members(a[0]) if not ({'INERT', 'MOVE_ONLY'} & set(b.kinds)) and face in self.surfaces(b)]
+        face = SURFACES[int(k)] if 0 <= int(k) < len(SURFACES) else None
+        crew = [b for b in self.members(team) if not ({'INERT', 'MOVE_ONLY'} & set(b.kinds)) and face in self.surfaces(b)]
+        positions = {} if exiting else st['was']
         val = False
         for b in crew:
-            ins = inside(self.areas[a[1]], b.x, b.y)
+            ins = inside(self.areas[area], b.x, b.y)
             was = st['was'].get(b.serial)
-            if was is None:
-                hit = ins
-                if ins:
-                    st['start'].add(b.serial)
+            left = was is True and not ins
+            if exiting:
+                hit = left
             else:
-                hit = (ins and not was) or (was and not ins and b.serial in st['start'])
-                if was and not ins:
+                hit = (ins and not was) or (left and b.serial in st['start'])
+                if was is None and ins:
+                    st['start'].add(b.serial)
+                elif left:
                     st['start'].discard(b.serial)
-            st['was'][b.serial] = ins
+            positions[b.serial] = ins
             val = val or hit
-        st['frame'], st['val'] = now, val
+        st['frame'], st['val'], st['was'] = now, val, positions
         return val
 
     def surfaces(self, b):
