@@ -213,10 +213,18 @@ def _crew(sim, name, who):
     return sim.members(who) if name.startswith('TEAM_') else [b for b in [sim.body(who)] if b and b.alive]
 
 
-def team_face_waypoint(sim, name, a, script):
-    # (team, waypoint) A298 read: NAMED_FACE_WAYPOINT on each member with an AI
-    if _to_place(sim, 'face', [b for b in _crew(sim, name, a[0]) if b.speed], a[1]):
-        sim.change()
+def team_face(sim, name, a, script):
+    crew = [b for b in _crew(sim, name, a[0]) if b.speed]
+    if name == 'TEAM_FACE_NAMED':
+        # INFERRED for moving units and missing/dead targets.
+        targets = _crew(sim, 'NAMED', a[1])
+        if not (crew and targets):
+            return
+        target = targets[0]
+        _order_bodies(sim, 'face', crew, pos=(target.x, target.y))
+    elif not _to_place(sim, 'face', crew, a[1]):
+        return
+    sim.change()
 
 
 def _to_place(sim, kind, crew, place, *args):
@@ -459,7 +467,8 @@ ACTIONS = {
     'TEAM_ENTER_NAMED': team_enter_named,
     'NAMED_FACE_NAMED': named_face,
     'NAMED_FACE_WAYPOINT': named_face,
-    'TEAM_FACE_WAYPOINT': team_face_waypoint,
+    'TEAM_FACE_NAMED': team_face,
+    'TEAM_FACE_WAYPOINT': team_face,
     'UNIT_TELEPORT_TO_WAYPOINT': unit_teleport_to_waypoint,
     'TEAM_TELEPORT_TO_WAYPOINT': team_teleport_to_waypoint,
     'UNIT_ALLOW_AI_AUTOACQUIRE': unit_allow_ai_autoacquire,

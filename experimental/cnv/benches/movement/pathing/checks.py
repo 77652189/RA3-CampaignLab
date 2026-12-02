@@ -1376,6 +1376,8 @@ def engine_facewp():
     Named objects (engine_facenamed:c): alpha faces the observer, beta faces
     alpha through a sequential <This Object> step, and control stays east.
     Predicted stable hull headings: -120 / 180 / 0. See work/re/x16_face_named.md.
+    Team (engine_teamface:d): after explicit assignment, both members face the observer
+    and the outside tank stays east. See work/re/handoff-x-archive.md (X42).
     """
     import os
 
@@ -1389,7 +1391,7 @@ def engine_facewp():
     ROLES = ('alpha', 'beta', 'control')
 
 
-    def mission(side='p1', named=False):
+    def mission(side='p1', named=False, team=False):
         source = os.path.join(labpaths.SDK3, 'SageXML', 'Allied', 'Structures', 'AlliedPowerPlant.xml')
         with open(source, encoding='utf-8') as f:
             xml = f.read()
@@ -1400,12 +1402,13 @@ def engine_facewp():
         unit = Unit(HOST, xml, names=dict(unit=HOST),
                     what='电厂复制体，只用 CNVTeams 记录所属玩家队伍的真实朝向',
                     params=dict(of='AlliedPowerPlant', every=15))
-        m = Mission(name='CampFaceNamed' if named else 'CampFaceWP', map=probe_border,
+        mod = 'CampTeamFace' if team else 'CampFaceNamed' if named else 'CampFaceWP'
+        m = Mission(name=mod, map=probe_border,
                     units=[unit], facts={}, ext=True)
         m.put(HOST, 'stop row', -500., -3000., side=side, role='observer',
               name='CNV Face Observer' if named else '')
         for k, role in enumerate(ROLES):
-            crew = m.crew('Face'+role.title(), side=side)
+            crew = m.crew('FacePair' if team and k < 2 else 'Face'+role.title(), side=side)
             m.put(TANK, 'stop row', 200.+500.*k, -1800., angle=0.,
                   side=side, role=role, name='CNV Face '+role, props={'originalOwner': crew})
         m.waypoint('north', 'CNV Face North', 'stop row', 200., -800.)
@@ -1424,6 +1427,16 @@ def engine_facewp():
             s8.at(t, 'face order', 4., [
                 ('NAMED_FACE_NAMED', alpha, m.role('observer').name),
                 ('UNIT_EXECUTE_SEQUENTIAL_SCRIPT', beta, seq)])
+        elif which == 'd':
+            # Two team members face the named observer: predict -120/-135 degrees; control stays east.
+            # The AI puts placed units on its default team at load, so explicitly assign the pair after that.
+            pair = m.crew('FacePair', side='s1')
+            s8.at(t, 'face crew', 2., [
+                ('UNIT_SET_TEAM', m.role(r).name, pair) for r in ROLES[:2]])
+            s8.at(t, 'face order', 4., [
+                ('TEAM_FACE_NAMED', pair, m.role('observer').name)])
+            s8.total(t, 'CNV_FW_Pair', '队员数', [
+                (n, ('TEAM_COMPARE_NUM_MEMBERS', pair, 2, n)) for n in (1, 2, 3)])
         else:
             directions = ('north', 'west') if which == 'a' else ('west', 'north')
             s8.at(t, 'face order', 4., [
@@ -1434,15 +1447,19 @@ def engine_facewp():
             for k, r in enumerate(ROLES)])
         s8.frames(t, 'CNV_FW_Frame', '逻辑帧', [])
         t.expect = [('存活位', 0., '==', 7)]
+        if which == 'd':
+            t.expect.append(('队员数', 5., '==', 2))
         s8.watch(t, 12., .5)
         return t
 
 
     MISSION = {'engine_facewp': mission, 'engine_facewpai': lambda: mission('s1'),
-               'engine_facenamed': lambda: mission('s1', named=True)}
+               'engine_facenamed': lambda: mission('s1', named=True),
+               'engine_teamface': lambda: mission('s1', named=True, team=True)}
     CHECKS = {'engine_facewp': {'a': lambda m: check(m, 'a')},
               'engine_facewpai': {'b': lambda m: check(m, 'b')},
-              'engine_facenamed': {'c': lambda m: check(m, 'c')}}
+              'engine_facenamed': {'c': lambda m: check(m, 'c')},
+              'engine_teamface': {'d': lambda m: check(m, 'd')}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

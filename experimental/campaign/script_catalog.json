@@ -2829,6 +2829,15 @@
 ],
 "uses": 7
 },
+"TEAM_FACE_NAMED": {
+"kind": "ScriptAction",
+"ctype": 232,
+"args": [
+3,
+14
+],
+"uses": 1
+},
 "TEAM_FACE_WAYPOINT": {
 "kind": "ScriptAction",
 "ctype": 233,

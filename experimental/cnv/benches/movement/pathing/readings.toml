@@ -721,3 +721,13 @@ bench = "2026-12-02 engine_facenamed:c, tstate hd (alpha/beta/control): f46 = 0/
 proves = "act_order.named_face: a parked Guardian faces a living named structure directly or a living named unit through a sequential <This Object> step. INFERRED for missing/dead names; moving hosts/targets and exact turn phase are gaps."
 let = {roles = "('alpha', 'beta', 'control')", matches = "lambda scene, values: all(abs((heading(role, scene) - native + 180) % 360 - 180) <= 1 for role, native in zip(roles, values))"}
 expect = ["matches('before', (0, 0, 0))", "matches('after', (-120, -180, 0))", "matches('held', (-120, -180, 0))", "held and all(row['存活位'] == 7 for row in held)"]
+
+[[reading]]
+bench_id = "engine_facewp"
+id = "team_face_named_turns_both_members_only"
+item = "脚本动作 TEAM_FACE_NAMED"
+scenes = {before = {build = "engine_teamface", check = "d", until = 3}, after = {build = "engine_teamface", check = "d", until = 6}, held = {build = "engine_teamface", check = "d", until = 12}}
+bench = "2026-12-02 engine_teamface:d after UNIT_SET_TEAM, tstate hd (alpha/beta/control): f46 = 0/0/0, f76–226 = -120/-135/0 on the shared samples. Displayed member count 2 and alive mask 7 on all 25 samples, f44–226. See work/re/handoff-x-archive.md (X42)."
+proves = "act_order.team_face: both parked members turn towards the living named target; the outside tank keeps its heading. Moving members/targets, invalid targets and exact turn timing remain gaps."
+let = {roles = "('alpha', 'beta', 'control')", matches = "lambda scene, values: all(abs((heading(role, scene) - native + 180) % 360 - 180) <= 1 for role, native in zip(roles, values))", samples = "[row for row in held if row['逻辑帧'] >= 44]"}
+expect = ["matches('before', (0, 0, 0))", "matches('after', (-120, -135, 0))", "matches('held', (-120, -135, 0))", "samples and all(row['队员数'] == 2 and row['存活位'] == 7 for row in samples)"]

@@ -1033,7 +1033,7 @@ bench = """engine_seqguard:g, CampSeqGuardG_mcp_1122_073359 (A302): crew G (two 
 TEAM_FACE_WAYPOINT to a waypoint west of it, crew K not; then both wait 90 and drive 600 east. 守闲帧 s1 29021: G's wait \
 began 8 frames after K's (the half turn, 360 deg/s); 行帧 = G's frames on the move + 1000 x K's, s14-s21 117123: G 123, \
 K 117 -- G turns back east before it drives"""
-proves = """sim TEAM_FACE_WAYPOINT turns each member's hull to the waypoint (act_order.team_face_waypoint: a face order, \
+proves = """sim TEAM_FACE_WAYPOINT turns each member's hull to the waypoint (act_order.team_face: a face order, \
 locomotion.turn), and a sequential script's next step waits for the turn (engine.orders.seq.idle: a facing still to \
 reach is not idle). A face that turned nothing reads lag 1, G - K 0 (1122uu P2). Frame clock: on the coarse tick the 8 \
 frames are a tick's 15"""
