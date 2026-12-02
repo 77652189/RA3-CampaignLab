@@ -605,7 +605,7 @@ def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_
     t = tsunami_from_water(m, click=click, crane_relation=crane_relation,
                           tank_relation=tank_relation, vehicle=vehicle, cost=cost)
     add_passengers(m, t, 170, 90, sites=('start', 'start'))
-    if crane_relation == NEUTRAL or (click and crane_relation == ENEMY):
+    if crane_relation in (NEUTRAL, ENEMY):
         end, state = (87, 1863) if click else (15, 1861)
         t.expect = [('State', 0, 'ever==', 1870), ('State', end, '==', state),
                     ('Wallet', end, '==', 750), ('Ally Wallet', end, '==', 0)]
@@ -1647,4 +1647,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'ad': lambda m: loaded_riptide_at_enemy_crane(m, click=True),
                                       'ae': loaded_riptide_at_enemy_crane,
                                       'af': lambda m: loaded_riptide_with_crane_relations(
-                                          m, click=True, crane_relation=ENEMY, tank_relation=FRIEND)}}
+                                          m, click=True, crane_relation=ENEMY, tank_relation=FRIEND),
+                                      'ag': lambda m: loaded_riptide_with_crane_relations(
+                                          m, crane_relation=ENEMY, tank_relation=FRIEND)}}
