@@ -195,6 +195,23 @@ def loaded_sudden_transport(m, *, click=False):
     return loaded_transports(m, click=click, vehicle='JapanLightTransportVehicle', cost=500)
 
 
+def transfer_crane_after_loaded_ifv_order(m):
+    """Transfer the intact Crane after f45 entry and before the IFV baseline refunds at f71."""
+    t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900, crane_relation=ENEMY)
+    crane = m.role('crane apoc')
+    crane.side = m.find(crane.name).side = 'p1'
+    other = m.player('s2')
+    t.scripts.extend([
+        Script('Test - transfer IFV destination', [('COUNTER', 'Frame', 2, 59)],
+               [('NAMED_TRANSFER_OWNERSHIP_PLAYER', crane.name, other)]),
+        Script('Test - IFV destination transferred', [('NAMED_OWNED_BY_PLAYER', other, crane.name)],
+               [('INCREMENT_COUNTER', 2000, 'Alive')], once=False),
+    ])
+    # Predict that the IFV reaches the outer area but stays loaded and cannot recycle.
+    t.expect[-2] = ('State', 15, '==', 3565)
+    return t
+
+
 def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun'), *,
                    lanes=(('apoc', 100), ('off', 400)), suffix=''):
     for (tag, weight), site in zip(lanes, sites):
@@ -1788,6 +1805,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                cost=900, crane_relation=ENEMY, tank_relation=FRIEND),
               'ct': lambda m: loaded_transports(m, click=True, vehicle='AlliedAntiAirVehicleTech1',
                                                cost=900, crane_relation=ENEMY, tank_relation=NEUTRAL),
+              'cu': transfer_crane_after_loaded_ifv_order,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
