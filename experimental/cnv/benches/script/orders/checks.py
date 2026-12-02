@@ -2571,8 +2571,17 @@ def engine_modeldur():
         return t
 
 
+    def clear(m):
+        """Set STUNNED on all three engineers, then clear it only on the team at 8 s. Predict mask 0, 7, then 4."""
+        condition = 'STUNNED'
+        fires = [(2., 'stun ' + role, ('UNIT_SET_MODELCONDITION_GENERIC', m.role(role).name, condition, 0.))
+                 for role in ('e1', 'e2', 'loner')]
+        fires.append((8., 'clear team stun', ('TEAM_CLEAR_MODELCONDITION', m.crew('E'), condition)))
+        return _team(m, condition, fires, 12.)
+
+
     MISSION = {'engine_modeldur': mission}
-    CHECKS = {'engine_modeldur': {'a': check, 'b': b, 't': t, 'u': u, 'n': n}}
+    CHECKS = {'engine_modeldur': {'a': check, 'b': b, 't': t, 'u': u, 'n': n, 'c': clear}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

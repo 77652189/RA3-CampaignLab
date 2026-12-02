@@ -2706,6 +2706,15 @@
 ],
 "uses": 34
 },
+"TEAM_CLEAR_MODELCONDITION": {
+"kind": "ScriptAction",
+"ctype": 330,
+"args": [
+3,
+58
+],
+"uses": 1
+},
 "TEAM_COMPARE_NUM_MEMBERS": {
 "kind": "Condition",
 "ctype": 148,

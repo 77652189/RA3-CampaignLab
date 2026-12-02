@@ -926,6 +926,17 @@ item = "脚本动作 TEAM_SET_MODELCONDITION"
 
 [[reading]]
 bench_id = "engine_modeldur"
+id = "team_clear_leaves_the_outside_engineer_stunned"
+item = "脚本动作 TEAM_CLEAR_MODELCONDITION"
+scene = {build = "engine_modeldur", check = "c", until = 12}
+bench = "CampModelDurC_mcp_1202_114728: 状态 7 at f45–119 and 4 at f128–226; both members ended at 90 active frames"
+proves = "Clearing scripted STUNNED removes it from both engineers in the named team; the engineer outside it stays stunned. Native condition sources remain a gap."
+expect = ["{r['状态'] for r in rows if 45 <= r['逻辑帧'] <= 119} == {7}",
+          "{r['状态'] for r in rows if r['逻辑帧'] >= 128} == {4}",
+          "counter('CNV_ModelDur_e1') == 90", "counter('CNV_ModelDur_e2') == 90"]
+
+[[reading]]
+bench_id = "engine_modeldur"
 id = "player_count_of_objects_with_a_model_condition"
 scene = {build = "engine_modeldur", check = "n", until = 14}
 bench = "CampModelDurN_mcp_1123_013856: 至少1 / 正好2 / 正好3 / 敌方 151 / 120 / 31 / 0 from s10 to the end (正好2 held at 30 through the loner's 31 frames, 敌方 0 every row)"

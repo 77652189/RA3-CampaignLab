@@ -214,13 +214,13 @@ def unit_set_modelcondition_for_duration(sim, name, a, script):
 
 
 def unit_set_modelcondition_generic(sim, name, a, script):
-    b = sim.body(a[0])
     condition = a[1][2] if isinstance(a[1], tuple) else a[1]
-    if sim.present(b):
-        if name == 'UNIT_CLEAR_MODELCONDITION':
-            b.model_conditions.pop(condition, None)
-        else:
-            sim.set_model_condition(b, condition, float(a[2]))
+    for b in _unit_or_team(sim, name, a):
+        if sim.present(b):
+            if name.endswith('_CLEAR_MODELCONDITION'):
+                b.model_conditions.pop(condition, None)
+            else:
+                sim.set_model_condition(b, condition, float(a[2]))
 
 
 def unit_change_object_status(sim, name, a, script, unit=None):
@@ -420,6 +420,7 @@ ACTIONS = {
     'TEAM_SET_MODELCONDITION_FOR_DURATION': unit_set_modelcondition_for_duration,
     'UNIT_SET_MODELCONDITION_GENERIC': unit_set_modelcondition_generic,
     'UNIT_CLEAR_MODELCONDITION': unit_set_modelcondition_generic,
+    'TEAM_CLEAR_MODELCONDITION': unit_set_modelcondition_generic,
     'UNIT_CHANGE_OBJECT_STATUS': unit_change_object_status,
     'UNIT_AFFECT_OBJECT_PANEL_FLAGS': unit_affect_object_panel_flags,
     'TEAM_AFFECT_OBJECT_PANEL_FLAGS': unit_affect_object_panel_flags,
