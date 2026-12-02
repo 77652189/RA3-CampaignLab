@@ -86,6 +86,21 @@ def killed(m, kill_hub=False, roles=('hub', 'segment', 'none')):
     return t
 
 
+def rebuilt_segment(m):
+    """Replace a killed, preplaced Soviet segment at the same site and under the same name."""
+    t = killed(m, roles=('hub', 'segment'))
+    segment = m.role('segment')
+    timer = 'Wall rebuild delay'
+    site = 'Wall rebuild site'
+    t.waypoints[site] = m.site('west field', 0, -105)
+    t.scripts[0].do.append(('SET_TIMER', timer, 180))
+    t.scripts.insert(2, Script('Test - rebuild wall segment', [('TIMER_EXPIRED', timer)], [
+        ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', segment.name, segment.template, m.team('p1'), site)]))
+    t.expect[-3:] = [('hub', 12, '==', 10), ('segment', 8, '==', 0, 11), ('WallStatus', 8, '==', 0, 11),
+                     ('segment', 14, '==', 11), ('WallStatus', 14, '==', 1)]
+    return t
+
+
 def transferred(m, return_to_owner=False, kill_after_transfer=False):
     """Transfer only the secondary wall and count its status for both owners."""
     m.ext = True
@@ -262,7 +277,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                              'e': transferred},
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
-                         'b': lambda m: killed(m, roles=('hub', 'segment'))},
+                         'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},

@@ -76,6 +76,13 @@ proves = "With a preplaced Soviet hub and segment 45 units apart, a named kill o
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 14, 18)] == [(10, 11, 1)] + [(10, 0, 0)] * 3"
 
 [[reading]]
+id = "rebuilding_a_killed_soviet_wall_segment_under_the_same_name_restores_one_status_count"
+scene = {build = "wallhubadj", check = "c", until = 19}
+bench = "E634 CampWallHubAdjC_mcp_1202_151506: hub / segment / WallStatus = 10 / 11 / 1 at logic s2.93–5.93, 10 / 0 / 0 at s7.27–10.93, and 10 / 11 / 1 at s12.33–21.8."
+proves = "After a named kill and a delay, a scripted creation of the same Soviet segment at its original site and under its original name restores the segment status and brings the owner-wide WALL_SEGMENT count back to one. The adjacent hub survives throughout."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 10, 14, 18)] == [(10, 11, 1)] + [(10, 0, 0)] * 2 + [(10, 11, 1)] * 2"
+
+[[reading]]
 id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
 scene = {build = "wallspawnhubs", check = "a", until = 20}
 bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."
