@@ -1451,3 +1451,24 @@ expect = [
     "all(r['伪装'] == 0 for t, r in zip(times, rows) if t < 4)",
     "rows[-1]['伪装'] == 5",
 ]
+
+[[reading]]
+bench_id = "engine_yurikodynamics"
+id = "base_yuriko_reads_the_raw_status_and_reaches_both_goals"
+scene = {build = "engine_yurikodynamics", check = "a", until = 26}
+bench = "CampDynamicsA_mcp_1202_093648, s5-s12: 3/0/1/3; s17-s27: 0/3/0/3 (first goal, second goal, status, alive)."
+proves = "On 1.12, both base Yuriko units reach the first goal while only the treated unit reports DYNAMICS_DISABLED. Both reach the second goal after clear. The base SDK name for the same ordinal never reads true. This measures base movement, leaving expansion and external physics behavior open."
+expect = [
+    "all(r['存活'] & 3 == 3 for r in rows[1:])",
+    "all(r['首点'] & 3 == 3 and r['状态'] & 51 == 1 for t, r in zip(times, rows) if 10 <= t <= 12)",
+    "rows[-1]['次点'] & 3 == 3 and rows[-1]['状态'] & 51 == 0",
+]
+
+[[reading]]
+bench_id = "engine_yurikodynamics"
+id = "expansion_yuriko_never_appears_on_the_base_bench"
+scene = {build = "engine_yurikodynamics", check = "a", until = 26}
+bench = "CampDynamicsA_mcp_1202_093648, s1-s27: alive mask 3, both base units only."
+proves = "The native base bench provides no live expansion host for the original action."
+mismatch = "The simulator reports alive mask 15, the 1.12 bench reports 3. See work/re/x31_yurikodynamics.md."
+expect = ["all(r['存活'] == 3 for r in rows[1:])"]

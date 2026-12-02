@@ -3853,6 +3853,64 @@ def engine_spybutton():
     return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
 
 
+def engine_yurikodynamics():
+    """X31: set and clear DYNAMICS_DISABLED on expansion and base Yuriko.
+
+    Each pair receives the same move. Predict the bit stays set until clear.
+    If it only disables external physics, both walks should still reach the
+    first goal. If it gates locomotion, only the control should reach it before
+    clear. A fresh equal move after clear checks that both can walk again.
+    Measured on 1.12: both base units reached both goals, the raw name read back
+    before clear, and neither expansion unit appeared. See work/re/x31_yurikodynamics.md.
+    """
+    from checks import engine_scripts8 as s8
+    from maps import probe_border
+    from parts import Mission, Test, square, status
+
+    lanes = ('disabled', 'control', 'expansion disabled', 'expansion control')
+    # The expansion map's argument. The base SDK calls ordinal 117 HAS_TIBERIUM_UPGRADE.
+    bit = (117, 0.0, 'DYNAMICS_DISABLED')
+
+    def mission():
+        m = Mission(name='CampDynamics', map=probe_border, units=[], facts={})
+        for lane, site in zip(lanes, ('stop row', 'guard row')):
+            m.put('JapanCommandoTech1', site, -650, 0, name=f'X Yuriko {lane}', role=lane)
+        return m
+
+    def check(m):
+        t = Test()
+        units = [f'X Yuriko {lane}' for lane in lanes]
+        starts = [(m.find(u).x, m.find(u).y) for u in units[:2]]
+        starts += [(x, y + 100) for x, y in starts]
+        for k in (2, 3):
+            spawn = f'X Dynamics Spawn {k}'
+            t.waypoints[spawn] = starts[k]
+            s8.at(t, f'dynamics spawn {k}', 0.1,
+                  [('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', units[k], 'JapanYurikoTech3', m.team('p1'), spawn)])
+        for phase, distance, when in (('first', 270, 3.), ('second', 540, 15.)):
+            moves, arrivals = [], []
+            for k, (unit, (x, y)) in enumerate(zip(units, starts)):
+                goal = f'X Dynamics {phase} {k}'
+                t.waypoints[goal] = (x + distance, y)
+                t.areas[goal] = square(*t.waypoints[goal], 30)
+                moves.append(('MOVE_NAMED_UNIT_TO', unit, goal))
+                arrivals.append((1 << k, ('NAMED_INSIDE_AREA', unit, goal)))
+            s8.at(t, f'dynamics move {phase}', when, moves)
+            s8.total(t, f'XDynamics{phase}', '首点' if phase == 'first' else '次点', arrivals)
+        for when, value in ((2., 1), (14., 0)):
+            s8.at(t, f'dynamics switch {value}', when,
+                  [('UNIT_CHANGE_OBJECT_STATUS', units[k], bit, value) for k in (0, 2)])
+        s8.total(t, 'XDynamicsStatus', '状态', [(1 << (k + shift), ('UNIT_HAS_OBJECT_STATUS', u, arg))
+                                              for k, u in enumerate(units)
+                                              for shift, arg in ((0, bit), (4, status('HAS_TIBERIUM_UPGRADE')))])
+        s8.total(t, 'XDynamicsAlive', '存活', [(1 << k, ('NAMED_NOT_DESTROYED', u)) for k, u in enumerate(units)])
+        s8.watch(t, 26.)
+        return t
+
+    build = 'engine_yurikodynamics'
+    return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
@@ -3860,5 +3918,5 @@ BENCHES = (
     engine_engsprint, engine_enter, engine_exitbld, engine_jpndeploy, engine_modeldur,
     engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
     engine_sighted, engine_sovdeploy, engine_spybutton, engine_teamexit, engine_teamgarr,
-    engine_teamhp, engine_teamup, engine_unitban, engine_wayatk,
+    engine_teamhp, engine_teamup, engine_unitban, engine_wayatk, engine_yurikodynamics,
 )
