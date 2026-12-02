@@ -1647,6 +1647,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_recycles_a_loaded_sudden_transport_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "ce", until = 15.5}
+bench = "E579 CampRecycleApCe_mcp_1202_040533: State / Wallet / Ally Wallet f45–59 1570/0/0, f68 1574/0/0, f75–91 1235/375/0, f98–225 1225/1125/0. The unit log has both passengers enclosed at f20, the entry order at f45, refund and transport zero health at f73, and no further transport or passenger samples after f73."
+proves = "A named entry on dry ground recycles the loaded Sudden Transport. Its passenger stops counting as alive and the transport owner receives 375 before the Hammer adds 750. The module-off transport stays outside approach range with a live enclosed passenger. Native entry and passenger death dispatch are gaps."
+expect = """
+(list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Wallet']))
+    == [(1235, 375), (1225, 1125)]
+and any((r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1225, 1125)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_ifv_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "af", until = 130.53, script = "38 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
 bench = "E416 CampRecycleApAf_mcp_1130_235902: State / Wallet / Ally Wallet f45–403 1570/0/0, f608–969 1561/750/0, f1175–1958 1225/1425/0. Box/click captures f403/608, f969/1175 and f1528/1733."
