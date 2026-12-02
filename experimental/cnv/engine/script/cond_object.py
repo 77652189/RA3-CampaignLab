@@ -7,6 +7,7 @@ CONDITIONS. None back: not taken (a gap)."""
 import math
 
 from engine.script.common import CMP, players_of
+from engine.objects.power import charged
 from engine.objects.status import ACTED_STATUS, counted
 from engine.world.handle import GAP_CONDITION, held, inside
 from engine.kernel import interfaces, module
@@ -33,8 +34,19 @@ def named_dying(sim, name, a):
     return sim.dying(sim.body(a[0]), named=True)
 
 
+def unit_special_power_ready(sim, name, a):
+    # engine_unitready: a named Athena's own shield reload, independent of a second Athena's.
+    # INFERRED: missing/dead hosts and missing powers are false; other power families are unmeasured.
+    b = _named_body(sim, a[0])
+    return b is not None and bool(charged(sim, a[1], unit=b))
+
+
+def _named_body(sim, name):
+    return sim.body(name)
+
+
 def _present_named_body(sim, name):
-    b = sim.body(name)
+    b = _named_body(sim, name)
     return b if sim.present(b) else None
 
 
@@ -319,6 +331,7 @@ def player_has_comparison_unit_type_in_trigger_area_completely_built(sim, name, 
 
 
 CONDITIONS = {
+    'UNIT_SPECIAL_POWER_READY': unit_special_power_ready,
     'NAMED_DESTROYED': named_destroyed,
     'NAMED_NOT_DESTROYED': named_destroyed,
     'NAMED_DYING': named_dying,

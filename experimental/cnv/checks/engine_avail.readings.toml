@@ -8,3 +8,14 @@ bench = "A346 (bench 11-24 CampAvlAn_mcp_1124_025210): Soviet_1's SpecialPower_T
 proves = "sim NAMED_USE_COMMANDBUTTON_ABILITY does not ask PLAYER_SPECIAL_POWER_AVAILABILITY (only a player's click does, power_refusal, INFERRED); the availability alias's expansion is the program's (l2_specialpower 4.5), tests/modules/test_specialpower"
 expect = ["all(r['我方'] == r['敌方'] == 100 for r in rows if r['帧数'] <= 68)",
           "all(r['我方'] == r['敌方'] == 101 for r in rows if 77 <= r['帧数'] <= 290)"]
+
+[[reading]]
+id = "named_athena_shield_readiness_follows_its_own_reload"
+item = "脚本条件 UNIT_SPECIAL_POWER_READY"
+scene = {build = "engine_unitready", check = "r", until = 30}
+bench = "X17 (CampAvlR_mcp_1202_035259): two same-owner Athenas, only the first presses at 5 s. Cast/idle HUD f45–68: 110/110, f76–371: 101/110, f378–499: 110/110. Codes are 100 alive + 10 ready + 1 shield active."
+proves = "UNIT_SPECIAL_POWER_READY reads the named object's own mounted shield power and recovers after its reload; another unit of the same owner stays ready."
+expect = ["{r['闲置'] for r in rows if 45 <= r['帧数'] <= 499} == {110}",
+          "{r['施放'] for r in rows if 45 <= r['帧数'] <= 68} == {110}",
+          "{r['施放'] for r in rows if 76 <= r['帧数'] <= 371} == {101}",
+          "{r['施放'] for r in rows if 378 <= r['帧数'] <= 499} == {110}"]

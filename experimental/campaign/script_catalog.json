@@ -3465,6 +3465,15 @@
 ],
 "uses": 29
 },
+"UNIT_SPECIAL_POWER_READY": {
+"kind": "Condition",
+"ctype": 139,
+"args": [
+14,
+31
+],
+"uses": 7
+},
 "UNIT_SPAWN_NAMED_OBJECT_ON_TEAM_AT_NAMED_OBJECT_LOCATION": {
 "kind": "ScriptAction",
 "ctype": 527,

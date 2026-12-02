@@ -24,15 +24,16 @@ def charge_due(world, frame, unpowered):
                 m.set_first_charge(at + 1)
 
 
-def charged(world, players, power):
-    """SKIRMISH_SPECIAL_POWER_READY of a thing's own power (no RequiredPlayerTech: the superweapons): a living thing of
-    the players has a SpecialPower module serving it whose first charge or reload is over (ready_by; bench engine_a1cd
+def charged(world, power, *, players=(), unit=None):
+    """A named unit's readiness (engine_unitready), or SKIRMISH_SPECIAL_POWER_READY of a thing's own power:
+    a living thing in scope has a SpecialPower module serving it whose first charge or reload is over (bench engine_a1cd
     g: a Chronosphere ready ~180 s after the start). INFERRED: AvailableAtStart true, never cast, ready at once.
     Such modules none ready: NotReady (falsy) with the frames to the soonest one's ready frame (the program keeps it
     as the condition's next look: l2_specialpower 4.8); no such module: False."""
     now, key = world.frame_now(), power.lower()
-    mods = [m for b in world.bodies.values() if b.modules and b.alive and b.owner in players
-            for m in b.find(interfaces.SpecialPower) if m.power().lower() == key]
+    bodies = (unit,) if unit is not None else (b for b in world.bodies.values() if b.owner in players)
+    mods = [m for b in bodies if b.modules and b.alive
+            for m in b.find(interfaces.SpecialPower) if (m.power() or '').lower() == key]
     if any(m.ready_by(now) for m in mods):
         return True
     return NotReady(min(NEVER if m.ready_from() is None else m.ready_from() - now for m in mods)) if mods else False

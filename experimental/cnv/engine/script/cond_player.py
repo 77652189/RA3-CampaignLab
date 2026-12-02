@@ -28,7 +28,7 @@ def skirmish_special_power_ready(sim, name, a):
     if needs is None:
         return None
     if not needs[0]:                        # a thing's own power (the superweapons): its charge (simpower.charged)
-        return simpower.charged(sim, players_of(sim, a[0], books=False), str(a[1]))
+        return simpower.charged(sim, str(a[1]), players=players_of(sim, a[0], books=False))
     sim.used.add('protocols')
     return sim.spellbook_ready(a[0], str(a[1]))
 

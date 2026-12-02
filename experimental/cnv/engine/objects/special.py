@@ -18,7 +18,7 @@ import engine.data.units as simunits
 import engine.objects.locomotion as simlocomotion
 from engine.kernel import interfaces
 from engine.kernel.module import status_now
-from engine.objects.power import hit_at
+from engine.objects.power import hit_at, start_reload
 from engine.world.handle import CIV, GAP_WEAPON
 
 WFIRE_LAG = 0                  # frames between a weapon-fire ability's UnpackTime and its weapon (engine_wfire)
@@ -100,7 +100,8 @@ class Specials:
         That module stands b through its UnpackTime + PackTime, then b goes on with what it was doing when its Options
         have RECONSTITUTE_STORED_COMMAND, else stays put (engine_specialability_e b: a shinobi smoked mid-walk gets
         there 8 script frames late, without the option never; INFERRED: stands as EMP'd, firing held too)."""
-        sp = simunits.self_module_power(b.template, button, world.own)
+        own = world.own
+        sp = simunits.self_module_power(b.template, button, own)
         xml = world.xml_of(b.template)
         mod = simunits.modifier(xml, sp['modifier'])
         now = world.frame_now()
@@ -116,7 +117,11 @@ class Specials:
             new = sp['trigger'] - b.script_status
             b.script_status |= new
             self.self_bits_due.append((now + sp['pack'], b, new, None))
-        for ident, bits, duration in sp.get('shields', ()):
+        if sp['shields']:
+            rules = simunits.power_rules(b.template, sp['power'], own)
+            if rules and rules['reload']:
+                start_reload(world, b, sp['power'], now + rules['reload'])
+        for ident, bits, duration in sp['shields']:
             # E153 engine_activate: the linked consumer's status lifetime; its shells taken and early end: the module
             # (engine/modules/shield.py, bench engine_shield). INFERRED: overlapping/repeated activations use the same
             # bit ownership convention as the existing pack phase; only a single press is measured.
