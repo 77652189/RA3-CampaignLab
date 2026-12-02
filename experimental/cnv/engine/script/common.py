@@ -83,6 +83,16 @@ def players_of(sim, player, books=False):
     return sim.book_players(player, books=books)
 
 
+def map_team_active(sim, team, owner=None):
+    """Check for a map or script team instance, optionally scoped to one player."""
+    if owner is not None:
+        prefix, _, name = team.rpartition('/')
+        if prefix and prefix != owner:
+            return False
+        team = f'{owner}/{name}'
+    return sim.team_active(team)
+
+
 def team_crew(sim, team, every=False):
     """The team the game finds by this name, looked up without making it (D 115): its living members (the oldest
     instance's, as Sim.members; every instance's with `every`, as TEAM_HAS_UNITS), None when none goes by it -- an
@@ -91,7 +101,7 @@ def team_crew(sim, team, every=False):
     115 did not read). Every team action / condition asking whether the team is there asks here (review 1121pp #1
     and its class: an AI tactic team turned away as no map team). A map / script team the name is is that team: the
     AI's lookup only for names none is (review 1122rr #1: an emptied map team ..._0_0 taken for an absent AI team)."""
-    if sim.team_active(team):
+    if map_team_active(sim, team):
         return [b for b in sim.bodies.values() if b.alive and same_team(b.team, team)] if every else sim.members(team)
     named = sim.named_team(team)
     if named is not None and not named[0]:

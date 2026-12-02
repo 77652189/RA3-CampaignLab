@@ -11,7 +11,7 @@ import engine.orders.seq as simseq
 from engine.data.units import LIFE_FPS
 from engine.kernel import interfaces
 from engine.script.cond_object import attacker
-from engine.script.common import CMP, SURFACES, team_center, team_crew
+from engine.script.common import CMP, SURFACES, map_team_active, players_of, team_center, team_crew
 from engine.world.handle import inside, same_team
 
 
@@ -209,6 +209,12 @@ def team_crossed_area_partially(sim, name, a):
     return sim.team_entered(a, exiting=name == 'TEAM_EXITED_AREA_PARTIALLY')
 
 
+def team_owned_by_player(sim, name, a):
+    # engine_scripts1:owner: the map team keeps its owner even after all members transfer out.
+    # INFERRED: player masks and bare names use the shared script lookups. AI-only teams are a gap.
+    return any(map_team_active(sim, a[1], player) for player in players_of(sim, a[0]))
+
+
 CONDITIONS = {
     'FLAG': flag,
     'COUNTER': counter,
@@ -220,6 +226,7 @@ CONDITIONS = {
     'CURRENT_PLATFORM': current_platform,
     'PLAYER_TRIGGERED_SCRIPT_EVENT': player_triggered_script_event,
     'TEAM_HAS_UNITS': team_has_units,
+    'TEAM_OWNED_BY_PLAYER': team_owned_by_player,
     'TEAM_INSIDE_AREA_PARTIALLY': team_inside_area_partially,
     'TEAM_INSIDE_AREA_ENTIRELY': team_inside_area_partially,
     'TEAM_CREATED': team_created,

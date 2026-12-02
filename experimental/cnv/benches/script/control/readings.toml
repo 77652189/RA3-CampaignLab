@@ -623,6 +623,16 @@ expect = "vals(rows)[-1][:3] == [1, 0, 2]"
 
 [[reading]]
 bench_id = "engine_scripts1"
+id = "team_ownership_survives_member_transfer"
+item = "脚本条件 TEAM_OWNED_BY_PLAYER"
+scene = {build = "engine_scripts1", check = "owner", until = 10}
+bench = "X45, 2026-12-02 CampScr1Owner_mcp_1202_125903: 21 samples of (队主, 易主, 队员俱在), [5,0,1] before transfer and [5,2,0] afterward. See work/re/handoff-x-archive.md."
+proves = "Go and Hunt match their original map owners, and reject the other player tested. Empty Go still matches Player_1 after both members transfer to Soviet_2."
+let = {samples = "vals(rows)"}
+expect = ["samples[0] == [5, 0, 1]", "samples[-1] == [5, 2, 0]", "all(v in ([5, 0, 1], [5, 2, 0]) for v in samples)"]
+
+[[reading]]
+bench_id = "engine_scripts1"
 id = "scripts1_idle_for_seconds_drops_the_move"
 scene = {build = "engine_scripts1", check = "idle", until = 46}
 bench = "idle: the tank without the idle order arrives (bench s7, about 9 game s), the one told UNIT_IDLE_FOR_SECONDS 3 at 3 s never does in 45 s -- the order dropped, not a 3 s pause"

@@ -3117,6 +3117,15 @@
 ],
 "uses": 2
 },
+"TEAM_OWNED_BY_PLAYER": {
+"kind": "Condition",
+"ctype": 26,
+"args": [
+11,
+3
+],
+"uses": 1
+},
 "TEAM_PARTIAL_USE_COMMANDBUTTON": {
 "kind": "ScriptAction",
 "ctype": 210,

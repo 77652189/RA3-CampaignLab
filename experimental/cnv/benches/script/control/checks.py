@@ -2140,6 +2140,26 @@ def engine_scripts1():
         return t
 
 
+    def owner(m):
+        """X45: compare team ownership with the units' ownership as they leave Go.
+
+        Prediction: Go stays Player_1's team, Hunt stays Soviet_1's, and the
+        transferred units leave Go. The Go/Soviet_2 bit stays clear.
+        """
+        t = Test()
+        p1, s1, s2 = (m.player(side) for side in ('p1', 's1', 's2'))
+        go, hunt = (m.teams[key] for key in ('Go', 'Hunt'))
+        names = [m.role(f'go {k}').name for k in (1, 2)]
+        _at(t, 'owner xfer', XFER_AT, [('TEAM_TRANSFER_TO_PLAYER', go, s2)])
+        cond = 'TEAM_OWNED_BY_PLAYER'
+        _sum(t, 'CNV_S1_TeamOwner', '队主', [(w, (cond, p, team)) for w, p, team in
+             ((1, p1, go), (2, s2, go), (4, s1, hunt), (8, p1, hunt))])
+        _sum(t, 'CNV_S1_UnitOwner', '易主', [(1, ('NAMED_OWNED_BY_PLAYER', s2, n)) for n in names])
+        _sum(t, 'CNV_S1_StillGo', '队员俱在', [(1, ('TEAM_COMPARE_NUM_MEMBERS', go, 2, 2))])
+        _watch(t, 10.0, 0.5)
+        return t
+
+
     def idle(m):
         t = Test()
         names = [m.role(f'idle {k}').name for k in (1, 2)]
@@ -2171,7 +2191,8 @@ def engine_scripts1():
         return t
 
 
-    CHECKS = {'engine_scripts1': {'cond': cond, 'xfer': xfer, 'idle': idle, 'hunt': hunt, 'button': button}}
+    CHECKS = {'engine_scripts1': {'cond': cond, 'xfer': xfer, 'owner': owner,
+                                 'idle': idle, 'hunt': hunt, 'button': button}}
     return dict(CHECKS=CHECKS)
 
 
