@@ -1055,7 +1055,7 @@ def aistate_bench():
 
     def mission(name='CampAIState', near=False, gate='flag', flags=(FLAG_INF, FLAG_TANK), scope=None, off_at=None,
                 end='RAMPAGE', hunt=False, copies=None, far2=False, beacon=None, inactive=None, log=False,
-                slots=None):
+                slots=None, hit_at=None):
         """near: the player also has a power plant 300 west of the east gate, ~750 from the AI's units (the yard on the
         west bank is ~2600 away; A round 67 read: ClosestStructureHeuristic measures no distance, SearchRange is only the
         tech heuristic's -- aistatefar tests it). gate 'const': both states
@@ -1068,9 +1068,11 @@ def aistate_bench():
         Assault beacon exists (BeaconExistsHeuristic Exists=true), the tanks' while none does (Exists=false); 'target':
         both always on, the infantry aimed at retail BeaconAssaultHeuristic_Land (HeuristicType=Beacon) instead.
         inactive (B 11-28): the hunt state's MaxInactiveCopies; log: ra3ext's team log on (each copy a team: line).
-        slots (A512): the personality's MaxStrategicTargets (aistmst = aistateconst with 1: does one team stay home?)."""
+        slots (A512): the personality's MaxStrategicTargets (aistmst = aistateconst with 1: does one team stay home?).
+        hit_at (A514): then a player Twinblade (no AI unit here hits the air) is made SW of the AI yard and attacks it
+        (aistatehit: both states on StructureOrHarvesterUnderAttackHeuristic -- home until the yard is hit?)."""
         facts = {'wake at': WAKE_AT, 'infantry at': INF_AT, 'tanks at': TANK_AT, 'infantry off at': off_at,
-                 'hunt copies': (copies or 0) if hunt else None}   # 0: not written
+                 'hunt copies': (copies or 0) if hunt else None, 'hit at': hit_at}   # 0: not written
         m = Mission(name=name, map=resources.measured(niagara), facts={k: v for k, v in facts.items() if v is not None})
         m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': f'AIPersonalityDefinition:{PID}'}
         m.assets.append((f'{PID}.xml', personality_xml(gate, flags, end, hunt, copies, beacon, inactive, slots),
@@ -1110,6 +1112,14 @@ def aistate_bench():
             Script('CNV AI - Infantry on', [('TIMER_EXPIRED', 'CNV AI Inf')], [('SET_FLAG', flags[0], 1)]),
             Script('CNV AI - Tanks on', [('TIMER_EXPIRED', 'CNV AI Tank')],
                    [('SET_FLAG', flags[0], 0), ('SET_FLAG', flags[1], 1)])]
+        if hit_at is not None:
+            hitter, kind = 'UNIT - CNV AI Hitter', 'SovietAntiGroundAircraft'
+            m.spawns.add(kind)
+            m.waypoint('hit spot', 'CNV AI Hit Spot', 'east base', -400.0, -300.0)
+            next(s for s in m.scripts if s.name == 'CNV AI - Start').do.append(('SET_MILLISECOND_TIMER', 'CNV AI Hit', hit_at))
+            m.scripts.append(Script('CNV AI - Hit', [('TIMER_EXPIRED', 'CNV AI Hit')], [
+                ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', hitter, kind, m.team('p1'), m.mark('hit spot')),
+                *m.order('attack', [hitter], 'UNIT - CNV AI Yard', 'p1')]))
         if off_at is not None:
             next(s for s in m.scripts if s.name == 'CNV AI - Start').do.append(
                 ('SET_MILLISECOND_TIMER', 'CNV AI Inf Off', off_at))
@@ -1123,6 +1133,8 @@ def aistate_bench():
                'aistatenear': lambda: mission('CampAINear', near=True),
                'aistateconst': lambda: mission('CampAIConst', near=True, gate='const'),
                'aistmst': lambda: mission('CampAIMst', near=True, gate='const', slots=1),
+               'aistatehit': lambda: mission('CampAIHit', near=True, hit_at=30.0,
+                                             gate='<StructureOrHarvesterUnderAttackHeuristic UnderAttack="true"/>'),
                # both states always on, only the player's yard ~2600 away: does distance stop a team (A round 67 read:
                # the enemy structure / unit heuristics measure no distance, only the tech one uses SearchRange)
                'aistatefar': lambda: mission('CampAIFar', gate='const'),

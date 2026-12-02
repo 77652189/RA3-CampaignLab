@@ -744,7 +744,9 @@ def engine_aistate():
                 ('FLAG', flag, 1), ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 3, 4, unit, AREA)],
                 [('INCREMENT_COUNTER', 1, c)], once=False))
         w, i, k = (m.facts[x] for x in ('wake at', 'infantry at', 'tanks at'))
-        t.expect += [('步兵在家', k, '<', 4, k + 1), ('坦克在家', k, '==', 4, k + 1), ('坦克在家', SECONDS, '<', 4, SECONDS + 1)]
+        h = m.facts.get('hit at')               # aistatehit: home till the yard is hit, out after
+        t.expect += ([(lab, w + 5, '==', 4, h) for lab in ('步兵在家', '坦克在家')] + [(lab, h + 15, '<', 4, h + 16) for lab in ('步兵在家', '坦克在家')]
+                     if h else [('步兵在家', k, '<', 4, k + 1), ('坦克在家', k, '==', 4, k + 1), ('坦克在家', SECONDS, '<', 4, SECONDS + 1)])
         t.bench = [('bench_watch', dict(seconds=SECONDS + LAG, every=1, sheet=False, lines=len(t.counters)))]
         return t
 
@@ -820,7 +822,7 @@ def engine_aistate():
         return t
 
 
-    CHECKS = {'aibeaconex': {'bcn': beacon}, 'aibeacontg': {'bcn': beacon}, 'aistate': {'a': a}, 'aistatenear': {'a': a}, 'aistateconst': {'a': a}, 'aistmst': {'a': a},'aistatefar': {'a': a}, 'aistatefar2': {'a': a},'aistateplain': {'a': a},
+    CHECKS = {'aibeaconex': {'bcn': beacon}, 'aibeacontg': {'bcn': beacon}, 'aistate': {'a': a}, 'aistatenear': {'a': a}, 'aistateconst': {'a': a}, 'aistmst': {'a': a}, 'aistatehit': {'a': a},'aistatefar': {'a': a}, 'aistatefar2': {'a': a},'aistateplain': {'a': a},
               'aistateslash': {'a': a}, 'aistateoff': {'off': off}, 'aistateoffhome': {'off': off},
               'aistateoff1': {'off': off}, 'aistateoffh': {'off': off}, 'aihunt': {'hunt': hunt}, 'aihunt2': {'hunt': hunt},
               'aiinac3': {'hunt': hunt}, 'aiinacn': {'hunt': hunt}}

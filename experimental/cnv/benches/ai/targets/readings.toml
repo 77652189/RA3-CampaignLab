@@ -369,6 +369,19 @@ expect = ["sorted([set(inf), set(tank)], key=min) == [{0}, {4}]"]
 
 [[reading]]
 bench_id = "engine_aistate"
+id = "a_state_on_structure_under_attack_waits_for_the_yard_to_be_hit"
+scene = {build = "aistatehit", check = "a", until = 60.0}
+bench = """\
+aistatehit a (A514, 12-02; both states on StructureOrHarvesterUnderAttackHeuristic UnderAttack="true", a player \
+Twinblade made at s30 ~500 SW of the AI yard and ordered at it): 步兵在家 / 坦克在家 4 from s1 to s37; infantry 2 at \
+s38, both 0 from s39 to s128 (PASS)"""
+proves = "simai strategic states: StructureOrHarvesterUnderAttackHeuristic keeps both teams home until the AI yard is hit, then sends them"
+item = ["AI 启发条件/StructureOrHarvesterUnderAttackHeuristic"]
+let = {inf = "times[first('步兵在家', lambda v: v < 4)]", tank = "times[first('坦克在家', lambda v: v < 4)]"}
+expect = ["abs(inf - 38) <= 2", "abs(tank - 39) <= 2"]
+
+[[reading]]
+bench_id = "engine_aistate"
 id = "slash_flags_switch_the_states_tanks"
 scene = {build = "aistateslash", check = "a", until = 75.0}
 bench = "aistateslash a (bench 2026-11-06): '/CNVAITanks' at 60 s, 坦克在家 4 -> 0 @ s63, 坦克等帧 stops at 77"
