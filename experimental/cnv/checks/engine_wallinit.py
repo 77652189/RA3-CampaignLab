@@ -55,19 +55,21 @@ def unnamed(m, roles=('hub', 'none', 'segment')):
     return t
 
 
-def killed(m):
-    """Kill a preplaced segment and the no-module control, leaving the hub intact."""
+def killed(m, kill_hub=False):
+    """Kill named preplaced wall controls and count the surviving segment status."""
     m.ext = True
-    t = check(m)
+    roles = ('hub', 'segment') if kill_hub else ('hub', 'segment', 'none')
+    targets = ('hub',) if kill_hub else ('segment', 'none')
+    t = check(m, roles=roles)
     timer = 'Wall kill delay'
     t.scripts[:0] = [
         Script('Test - start wall kill timer', [], [('SET_TIMER', timer, 90)]),
         Script('Test - kill wall controls', [('TIMER_EXPIRED', timer)], [
-            ('NAMED_KILL', m.role(role).name) for role in ('segment', 'none')]),
+            ('NAMED_KILL', m.role(role).name) for role in targets]),
     ]
+    cleared = targets if kill_hub else (*targets, 'WallStatus')
     t.expect = [(*entry, 5) for entry in t.expect] + [
-        (label, 12, '==', value) for label, value in
-        [('hub', 10), ('segment', 0), ('none', 0), ('WallStatus', 0)]]
+        (label, 12, '==', 0 if label in cleared else value) for label, _, _, value in t.expect]
     t.bench[0][1]['seconds'] = 18
     return t
 
@@ -196,12 +198,12 @@ def plug_scene():
     return m
 
 
-def retail_spawn_scene(name, faction):
+def retail_spawn_scene(name, faction, separation=300):
     from maps import festival
     from parts import Mission
 
     m = Mission(name=name, map=festival, ext=True)
-    for role, suffix, dy in [('hub', 'WallPiece', -150), ('segment', 'WallSegmentPiece', 150)]:
+    for role, suffix, dy in [('hub', 'WallPiece', -150), ('segment', 'WallSegmentPiece', -150 + separation)]:
         m.put(faction + suffix, 'west field', 0, dy, role=role, name='Wall ' + role)
         m.waypoint('spawn ' + role, 'Wall Spawn ' + role, 'west field', 300, dy)
     return m
@@ -239,11 +241,13 @@ def plug(m, delete_flanks=False):
 
 
 MISSION = {'wallinitplug': plug_scene,
+           'wallhubadj': lambda: retail_spawn_scene('CampWallHubAdj', 'Soviet', separation=45),
            'wallinitsov': lambda: retail_spawn_scene('CampWallSov', 'Soviet'),
            'wallinitall': lambda: retail_spawn_scene('CampWallAll', 'Allied'),
            'wallinitjpn': lambda: retail_spawn_scene('CampWallJpn', 'Japan')}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
+          'wallhubadj': {'a': lambda m: killed(m, kill_hub=True)},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
