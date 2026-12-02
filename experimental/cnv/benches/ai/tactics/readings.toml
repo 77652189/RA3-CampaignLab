@@ -295,6 +295,30 @@ bench = "aicrush1: 坦克数 4 at s28-s33, independent of the kill gap"
 proves = "sim crush: the crushing tanks take no harm"
 expect = "win(28, 33, '坦克数') == [4] * 6"
 
+# A518 (bench 12-02, check b, both PASS): four Hammers sent at the far plant inside a closed ring of 46 player wall
+# segments. aifbw1 (FractionBlockedToDestroyWalls 1.0): s1-s128 46 100 0 -- not one shot at a wall. aifbw2 (0.2):
+# a wall falls s14 / s18 / s21, then none (43 to s128); the plant 2% by s34 through the gap, tanks in s37-56.
+
+[[reading]]
+bench_id = "engine_aicrush"
+id = "a_team_held_by_walls_at_fraction_one_never_shoots_them"
+scene = {build = "aifbw1", check = "b", until = 120}
+bench = "aifbw1: 墙数 46 s1-s128"
+proves = "simai micro: walls are no passive target (tactics._team_state)"
+expect = "all(r['墙数'] == 46 for r in rows)"
+
+[[reading]]
+bench_id = "engine_aicrush"
+id = "a_team_held_by_walls_at_fraction_one_fifth_breaks_three"
+scene = {build = "aifbw2", check = "b", until = 120}
+bench = "aifbw2: 墙数 46 to s13, 45 s14, 44 s18, 43 s21-s128"
+proves = "simai micro: blocked members over members x FractionBlockedToDestroyWalls -> the team shoots its first blocker"
+item = "AI 微操/AIMicroManagerData.FractionBlockedToDestroyWalls"
+expect = "win(14, 20, '墙数')[0] == 45 and all(r['墙数'] == 43 for t, r in zip(times, rows) if t >= 21)"
+mismatch = """the simulator's AI has no wall state (work/re a518_fbwalls.md: read, not modelled): its \
+Hammers squeeze to 196 from the plant inside the 220 ring (the wall cylinders leave cells open, R2) and shoot the plant, \
+no wall falls."""
+
 # Bench rerun aicrush1t with ext (CampAICrush1TA_mcp_1122_201611): (1) the four tanks hold their attack on the plant
 # f230-346 under the guards' fire (no target taken by itself under an attack order); (2) an AI special-power aircraft
 # takes 237 off the plant at f212; (3) after the fall each tank whose target died gets a new crush move, the crush

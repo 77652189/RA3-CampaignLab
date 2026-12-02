@@ -407,10 +407,11 @@ def aicrush_bench():
     ar = airetreat_bench()["shared"]
 
     TANK = 'SovietAntiVehicleVehicleTech1'
+    WALL, WALL_RING = 'SovietWallSegmentPiece', 220.0
 
 
-    def mission(mod, observe=False, **fields):
-        m = ar.mission(mod, guards=ar.GUARDS, RetreatPowerAdvantage='0.0', **fields)
+    def mission(mod, observe=False, guards=ar.GUARDS, **fields):
+        m = ar.mission(mod, guards=guards, RetreatPowerAdvantage='0.0', **fields)
         (fname, xml, asset), = m.assets
         assert f'<IncludeThing>{at.INF}</IncludeThing>' in xml
         m.assets = [(fname, xml.replace(f'<IncludeThing>{at.INF}</IncludeThing>', f'<IncludeThing>{TANK}</IncludeThing>'),
@@ -437,7 +438,26 @@ def aicrush_bench():
         'aicrushlo': lambda: mission('CampAICrushLo', Crush='true', CrushPreference='0.01'),
         'aicrush1t': lambda: mission('CampAICrush1T', observe=True, Crush='true', CrushPreference='1.0'),
         'aicrush1g': lambda: ringed(40.0, lambda: mission('CampAICrush1G', observe=True, Crush='true', CrushPreference='1.0')),
+        'aifbw2': lambda: walled('CampAIFbw2', 0.2), 'aifbw1': lambda: walled('CampAIFbw1', 1.0),
     }
+
+
+    def walled(mod, fraction):
+        """A518: no guards; the far plant inside a closed ring of the player's preplaced Soviet wall segments (radius
+        WALL_RING, 30 apart: touching cylinders of 15; the plant beyond a Hammer's 150 from outside the ring), the
+        team's micro FractionBlockedToDestroyWalls = fraction (work/re a518_fbwalls.md: more than members x fraction
+        blocked -> the whole team attacks the first blocker; 1.0 never)."""
+        import math
+        m = mission(mod, guards=0, FractionBlockedToDestroyWalls=f'{fraction:g}')
+        o = m.find(m.role('far plant').name)
+        cx, cy = m.site('carrier home')[:2]
+        n = round(2 * math.pi * WALL_RING / 30.0)
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            m.put(WALL, 'carrier home', o.x - cx + WALL_RING * math.cos(a), o.y - cy + WALL_RING * math.sin(a),
+                  angle=a + math.pi / 2, role=f'wall {k + 1}')
+        m.facts['walls'] = n
+        return m
 
 
     def ringed(r, make):
@@ -448,7 +468,7 @@ def aicrush_bench():
             return make()
         finally:
             ar.GUARD_RING = old
-    return dict(MISSION=MISSION, shared=SimpleNamespace(TANK=TANK, mission=mission))
+    return dict(MISSION=MISSION, shared=SimpleNamespace(TANK=TANK, WALL=WALL, mission=mission))
 
 
 @cache

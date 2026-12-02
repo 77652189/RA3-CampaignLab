@@ -149,6 +149,8 @@ def test_every_refinery_by_its_ore():
 # turrets on a fence and a tree; moving them changes which turrets the team reaches (test_simai turret order), and the
 # bench readings were taken there. A new probe goes clear of the scenery instead of joining this list.
 ON_SCENERY_AS_BENCHED = {'aibd0', 'aibd1', 'aibdidle', 'aibdwho', 'aibdpre',
+                         # A518's wall ring crosses two Cape Cod wood fences as benched (12-02, readings.toml)
+                         'aifbw1', 'aifbw2',
                          # C's ThreatToWater guard stands on a bush as it was benched (c_water_report.md)
                          'aiwaterdist', 'aiwaterthreat', 'aiwaternear', 'aiwaterfar',
                          # C's 11-15 target-pick benches on niagara: the control at (2900, 3300) / the plant at

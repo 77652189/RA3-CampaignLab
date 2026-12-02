@@ -417,7 +417,30 @@ def engine_aicrush():
         return t
 
 
+    def b(m, build):
+        """A518 (aifbw2 / aifbw1): 墙数 the player's wall segments, 厂血 the far plant's health %, 圈内 Hammers of s1 within
+        150 of the plant (inside the ring). Program prediction: 0.2 -> a wall falls and the tanks go in; 1.0 -> no wall
+        falls (a FAIL is a reading too)."""
+        t = Test()
+        s1, p1 = m.player('s1'), m.player('p1')
+        t.scripts += [Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', p1)]),   # the AI's strike (aicrush1t) off
+                      Script('Test - no AI power', [], [('PLAYER_SET_SPECIAL_POWER_COUNTDOWN', s1,
+                                                         'SpecialPowerPrecisionStrike', 3600)], once=False)]
+        plant = m.role('far plant').name
+        o = m.find(plant)
+        t.areas['CNV FBW In'] = square(o.x, o.y, 150.0)
+        counted('CNV_FBW_Walls', '墙数', t, template=m.role('wall 1').template, player=p1)
+        counted('CNV_FBW_Plant', '厂血', t, health=plant)
+        counted('CNV_FBW_In', '圈内', t, template=m.cnv_units[1], area='CNV FBW In', player=s1)
+        end = m.facts['wake at'] + 110.0
+        walls = m.facts['walls']
+        t.expect += [('墙数', end, '<' if build == 'aifbw2' else '==', walls)]
+        t.bench = [('bench_watch', dict(seconds=end + at.LAG, every=1, sheet=False, lines=len(t.counters)))]
+        return t
+
+
     CHECKS = {k: {'a': (lambda m, k=k: a(m, k))} for k in ('aicrush1', 'aicrush0', 'aicrushlo', 'aicrush1t', 'aicrush1g')}
+    CHECKS |= {k: {'b': (lambda m, k=k: b(m, k))} for k in ('aifbw2', 'aifbw1')}
     return dict(CHECKS=CHECKS)
 
 
