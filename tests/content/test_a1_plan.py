@@ -158,3 +158,16 @@ def test_losing_both_starting_buildings_before_retake_loses():
     s.act('NAMED_KILL', [m.role('home_power_2').name], 'test')
     s.advance(75)
     assert s.ending and s.ending[0] == '输'
+
+
+def test_the_outpost_lets_the_home_barracks_build_spies_and_javelins():
+    """User 11-29: retail T2 infantry, an outpost giving the tech. The spy alone needs Upgrade_AlliedTech2 (SDK); the
+    outpost holds it from the start and passes it to the barracks in range; its Tech3 button is banned."""
+    m, s = state()
+    s.advance(2)
+    me, barracks, outpost = m.player('p1'), s.body(m.role('home_barracks').name), s.body(m.role('home_outpost').name)
+    assert s.can_build(me, 'AlliedInfiltrationInfantry', barracks)
+    assert s.can_build(me, 'AlliedAntiVehicleInfantry', barracks)
+    assert not s.upgrade_sellers(me, 'Upgrade_AlliedTech3')
+    outpost.x += 700                                    # past the barracks' receiver radius (600, rectangular)
+    assert not s.can_build(me, 'AlliedInfiltrationInfantry', barracks)

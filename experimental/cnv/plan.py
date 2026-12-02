@@ -830,6 +830,9 @@ class Compiler:
             raise PlanError(f'禁造 / 准造 {names!r}: a list of buildings or units, [机场, ...]')
         out = []
         for u in names:
+            if str(u).startswith('Upgrade_'):           # a button that buys it (Upgrade_AlliedTech3 at an outpost)
+                out.append(('ALLOW_DISALLOW_ONE_UPGRADE', self.m.player('p1'), str(u), allow))
+                continue
             try:
                 low = self.unit(str(u)).lower()
             except (AssertionError, KeyError, ValueError) as e:
@@ -1047,7 +1050,8 @@ class Compiler:
             dx0, dy0 = spec.get('偏移', (0, 0))
             role = spec.get('角色', '')
             levels = self.difficulty(spec, f'部队 {spec}')
-            if not role and (spec.get('守') or len(set(ns)) > 1 or levels != ALL or spec.get('无敌') or spec.get('驻守')):
+            if not role and (spec.get('守') or len(set(ns)) > 1 or levels != ALL or spec.get('无敌') or spec.get('驻守')
+                             or spec.get('升级')):
                 role = f'{tmpl} {self.uid()}'           # named: a script orders or deletes them
             base = role if role.isascii() else f'Part {self.uid()}'
             parts = [f'{role} {j + 1}' if role and n > 1 else role for j in range(n)]
@@ -1067,6 +1071,9 @@ class Compiler:
             if spec.get('无敌'):
                 m.scripts.append(Script(f'CNV {self.tag} - Unattackable {base}', [],
                                         [('UNIT_CHANGE_OBJECT_STATUS', g, 'UNATTACKABLE', 1) for g in objs]))
+            if spec.get('升级'):                         # retail: a pre-placed building's tier, bought already
+                m.scripts.append(Script(f'CNV {self.tag} - Upgrades {base}', [],
+                                        [('NAMED_RECEIVE_UPGRADE', up, g) for g in objs for up in spec['升级']]))
             if spec.get('守') and role:
                 m.scripts.append(Script(f'CNV {self.tag} - Guard {base}', [],
                                         self.ctx.order('guard', self.part_names(role), self.area(spec['守']), side)))
