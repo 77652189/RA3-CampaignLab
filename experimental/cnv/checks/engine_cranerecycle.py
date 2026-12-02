@@ -716,9 +716,15 @@ def edit_crane_control(m, template, old, new):
     crane.template = m.find(crane.name).template = template
 
 
-def zero_refund(m):
+def zero_refund(m, *, click=False):
     """Compare the stock Crane with one whose only behavior edit is CashBackPercent=0%."""
     edit_crane_control(m, 'CNVCraneZeroRefund', 'CashBackPercent="75%"', 'CashBackPercent="0%"')
+    if click:
+        m.ext = True
+        t = clicked(m)
+        t.expect += [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', 0),
+                     ('Approach', 0, 'ever==', 3), ('Wallet', 0, '<=', 750)]
+        return t
     t = check(m)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
                 ('Approach', 15, '==', 3), ('Wallet', 15, '==', 750)]
@@ -1432,7 +1438,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cg': lambda m: scout_inclusion(m, hammers=True),
                                  'ch': lambda m: scout_inclusion(m, click=True),
                                  'ci': lambda m: excluded_hammer(m, click=True),
-                                 'cj': lambda m: excluded_hammer(m, sickles=True, click=True)},
+                                 'cj': lambda m: excluded_hammer(m, sickles=True, click=True),
+                                 'ck': lambda m: zero_refund(m, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
