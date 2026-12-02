@@ -2129,7 +2129,7 @@ def engine_aiskirm():
         counted('CNV_AK_SRPk', '维和总数', t, template=PK, player=s1)
         counted('CNV_AK_SRJav', '标枪总数', t, template=JAV, player=s1)
         w = m.facts['wake at']
-        t.expect += [('新标枪' if m.facts['difficulty gate'] else '新维和', w + 140.0, 'ever>=', 1, w + 150.0)]
+        t.expect += [('新标枪' if m.facts['javelin wins'] else '新维和', w + 140.0, 'ever>=', 1, w + 150.0)]
         t.bench = [('bench_watch', dict(seconds=w + 154.0, every=1, sheet=False, lines=len(t.counters)))]
         return t
 
@@ -2993,6 +2993,7 @@ def engine_aiskirm():
               'aiskmtl': {'mt': mt},
               'aiskrand': {'s': s},
               'aiskdiff': {'s': s},
+              'aisksp': {'s': s}, 'aisksj': {'s': s},
               'aiskvinf': {'z': z, 't': t},
               'aiskvveh': {'z': z, 't': t},
               'aiskvd0': {'z': z},

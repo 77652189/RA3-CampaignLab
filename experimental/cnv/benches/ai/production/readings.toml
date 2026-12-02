@@ -917,6 +917,28 @@ expect = ["max(r['新维和'] for r in rows) == 0", "rows[166]['新标枪'] >= 1
 
 [[reading]]
 bench_id = "engine_aiskirm"
+id = "the_higher_constant_score_takes_the_barracks_every_time"
+item = "AI 造兵/BuildEntry.Score"
+scene = {build = "aisksp", check = "s", until = 170}
+bench = """\
+A516 aisksp (CampAISkSPS_mcp_1202_134817; one state, NEW_PK CONSTANT 1000 and NEW_JAV CONSTANT 1, one barracks \
+builds both): 新维和 1 at s27, 9 by s167; 新标枪 0 to s168"""
+proves = "simai CONSTANT entries: the Score is the score, the higher one is ordered every time"
+expect = ["max(r['新标枪'] for r in rows) == 0", "rows[166]['新维和'] >= 4"]
+
+[[reading]]
+bench_id = "engine_aiskirm"
+id = "the_constant_scores_swapped_swap_the_unit"
+item = "AI 造兵/BuildEntry.Score"
+scene = {build = "aisksj", check = "s", until = 170}
+bench = """\
+A516 aisksj (CampAISkSJS_mcp_1202_134945; aisksp with the scores swapped): 新标枪 1 at s27, 8 by s167; 新维和 0 to \
+s168 -- the order of the entries does not decide it"""
+proves = "simai CONSTANT entries: swapping the Scores swaps the unit"
+expect = ["max(r['新维和'] for r in rows) == 0", "rows[166]['新标枪'] >= 4"]
+
+[[reading]]
+bench_id = "engine_aiskirm"
 id = "no_team_is_polled_with_no_teams_to_recruit"
 item = "AI 全局常量/AIData.Optimization_NumTeamsToRecruit"
 scene = {build = "aiskad", check = "a", until = 356}

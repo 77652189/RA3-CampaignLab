@@ -366,6 +366,7 @@ def new_xml(cap=None, block=None, off=False, dear=None, unitcap=None):
 NEW_JAV = 'CNVNewJav'                 # aiskrand / aiskdiff (check s): the Javelin soldier under a new id, the same way
 RAND_PID, RAND_STATE = 'CNVRand', 'CNVRandBuild'
 DIFF_PID = 'CNVDiff'
+SCORE_PID = 'CNVScore'                # aisksp / aisksj (check s): two CONSTANT entries, Score 1000 / 1
 
 
 def new_jav():
@@ -414,6 +415,15 @@ def diff_xml():
     (the bench's skirmish AI plays MEDIUM): BuildState.Difficulty gates the state."""
     return _two_new_xml(DIFF_PID, [('CNVHardBuild', 'HARD', [f'Build="{NEW_PK}" Heuristic="FEWEST_UNIT"']),
                                    ('CNVMedBuild', 'MEDIUM', [f'Build="{NEW_JAV}" Heuristic="FEWEST_UNIT"'])])
+
+
+def score_xml(jav):
+    """aisksp / aisksj: one ConstantHeuristic state, NEW_PK and NEW_JAV both CONSTANT, Score 1000 on NEW_JAV if jav
+    else on NEW_PK and 1 on the other -- does the higher Score win the one barracks every evaluation?"""
+    hi, lo = (NEW_JAV, NEW_PK) if jav else (NEW_PK, NEW_JAV)
+    return _two_new_xml(SCORE_PID, [('CNVScoreBuild', 'EASY MEDIUM HARD BRUTAL',
+                                     [f'Build="{NEW_PK}" Heuristic="CONSTANT" Score="{1000 if hi == NEW_PK else 1}"',
+                                      f'Build="{NEW_JAV}" Heuristic="CONSTANT" Score="{1000 if hi == NEW_JAV else 1}"'])])
 
 
 AIDATA = 'AIData:AIData'              # aiskad / aiskfon / aiskfof (check a / fm): the global AIData under its retail id
@@ -812,8 +822,10 @@ def mission(name='CampAISkirm', money=MONEY, jav=False, lib=True, expire=None, u
         from units import production
         pk, jav = new_pk(), new_jav()
         m.units += [pk, jav, production.building('AlliedBarracks', [pk.id, jav.id], NEW_BARRACKS)]
-        pid, xml = {'rand': (RAND_PID, rand_xml), 'diff': (DIFF_PID, diff_xml)}[two]
+        pid, xml = {'rand': (RAND_PID, rand_xml), 'diff': (DIFF_PID, diff_xml),
+                    'sp': (SCORE_PID, lambda: score_xml(False)), 'sj': (SCORE_PID, lambda: score_xml(True))}[two]
         m.facts['difficulty gate'] = int(two == 'diff')
+        m.facts['javelin wins'] = int(two in ('diff', 'sj'))
         m.sides['s1']['aiPersonality'] = f'AIPersonalityDefinition:{pid}'
         m.assets.append((f'{pid}.xml', xml(), f'AIPersonalityDefinition:{pid}'))
         m.put(NEW_BARRACKS, 'east base', NEW_AT[0], NEW_AT[1], side='s1', angle=3.1416, name='UNIT - CNV AI New Barracks',

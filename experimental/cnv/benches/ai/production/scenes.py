@@ -2039,6 +2039,8 @@ def aiskirm_bench():
         'aiskmtl': lambda: mission('CampAISkMTL', mintime=(None, None, MT_TECH, MT_TECH, 200)),   # mt: CONST 200 tech
         'aiskrand': lambda: mission('CampAISkRand', two='rand'),   # check s: RANDOM_UNIT 0%-30% / bare 30-100
         'aiskdiff': lambda: mission('CampAISkDiff', two='diff'),   # check s: a HARD-only state at MEDIUM
+        'aisksp': lambda: mission('CampAISkSP', two='sp'),   # check s: CONSTANT new PK 1000 / new Javelin 1
+        'aisksj': lambda: mission('CampAISkSJ', two='sj'),   # check s: the same, the scores swapped
         'aiskvinf': lambda: mission('CampAISkVInf', army=ARMY_INF),   # check z: the player owns 10 conscripts
         'aiskvveh': lambda: mission('CampAISkVVeh', army=ARMY_VEH),   # check z: 10 Hammer tanks
         # UnitBuilderOverallDefensivePreference A/B on the aiskvveh layout. Model: BEST_UNIT_EXPECTED scores the
