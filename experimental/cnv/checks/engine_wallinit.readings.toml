@@ -83,6 +83,13 @@ proves = "After CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT, both retail Soviet wall temp
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0), (1, 1, 1), (1, 1, 1)]"
 
 [[reading]]
+id = "unnamed_spawn_sets_wall_segment_on_the_retail_japanese_segment"
+scene = {build = "wallinitjpn", check = "a", until = 13}
+bench = "E574 CampWallJpnA_mcp_1202_022314: hub area / segment area / WallStatus = 1 / 0 / 0 at logic s2.8–5.6 and 1 / 1 / 1 at s6.8–23.73."
+proves = "After CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT, both retail Japanese wall templates appear in their separate spawn areas. Only the spawn of JapanWallSegmentPiece increases the player-wide WALL_SEGMENT count."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0), (1, 1, 1), (1, 1, 1)]"
+
+[[reading]]
 id = "one_wall_order_places_one_paid_hub"
 scene = {build = "wallbuildon", check = "a", until = 59, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 45 放置 AlliedWallPiece 在 @650,1500"}
 bench = "E335 CampWallOnA_mcp_1128_132226: hubs / segments / funds 0 / 0 / 10000 through f344, 1 / 0 / 9992 at f486, 1 / 0 / 9990 through f894, including after the second ground click"

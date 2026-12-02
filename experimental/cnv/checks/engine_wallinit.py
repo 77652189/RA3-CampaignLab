@@ -225,12 +225,14 @@ def plug(m, delete_flanks=False):
 
 MISSION = {'wallinitplug': plug_scene,
            'wallinitsov': lambda: retail_spawn_scene('CampWallSov', 'Soviet'),
-           'wallinitall': lambda: retail_spawn_scene('CampWallAll', 'Allied')}
+           'wallinitall': lambda: retail_spawn_scene('CampWallAll', 'Allied'),
+           'wallinitjpn': lambda: retail_spawn_scene('CampWallJpn', 'Japan')}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment'))},
           'wallinitall': {'a': lambda m: unnamed(m, roles=('hub', 'segment'))},
+          'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment'))},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True)},
