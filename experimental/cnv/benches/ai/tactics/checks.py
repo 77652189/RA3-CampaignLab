@@ -196,8 +196,28 @@ def engine_aibasedef():
         return t
 
 
+    def crate(m):
+        """aicrt1 / aicrt0: 箱子 = crates on the map (KindOf CRATE, any player's), 箱旁 = s1's Peacekeepers within 80 of
+        the crate. Prediction (l4_state8.md 1.5): aicrt1 -- the men walk to it, one picks it up (箱子 1 -> 0); aicrt0 --
+        箱子 1 all along. Bench 12-02 (CampAICrt1A_mcp_1202_141850 / CampAICrt0A_mcp_1202_141725): BOTH 箱子 1 箱旁 0
+        to s57 -- aicrt1 FAIL, nobody went (the field is written; next: the crate nearer, work/re/handoff.md A517)."""
+        from parts import kindof
+        (inf,) = m.cnv_units
+        o = m.find(m.role('crate').name)
+        t = Test()
+        t.areas['CNV_Crate_Near'] = square(o.x, o.y, 80.0)
+        counted('CNV_Crate_N', '箱子', t, kind=kindof('CRATE'), area='CNV_Crate_Near')
+        counted('CNV_Crate_By', '箱旁', t, template=inf, area='CNV_Crate_Near', player=m.player('s1'))
+        on = m.facts['micro']['CanCollectCratesWhenIdle'] == 'true'
+        end = m.facts['wake at'] + IDLE_AFTER
+        t.expect += [('箱子', 1, 'ever<=' if on else '==', 0 if on else 1, end)]
+        t.bench = [('bench_watch', dict(seconds=end + at.LAG, every=1, sheet=False, lines=len(t.counters)))]
+        return t
+
+
     CHECKS = {k: {'a': (lambda m, k=k: a(m, k))} for k in ('aibd1', 'aibd0', 'aibdidle', 'aibdwho', 'aibdpre',
                                                                'aibdi1', 'aibdi0', 'aibdi2')}
+    CHECKS |= {'aicrt1': {'a': crate}, 'aicrt0': {'a': crate}}
     return dict(CHECKS=CHECKS)
 
 

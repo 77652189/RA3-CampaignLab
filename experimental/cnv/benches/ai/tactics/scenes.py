@@ -171,7 +171,19 @@ def aibasedef_bench():
         return m
 
 
+    def crate_mission(mod, on):
+        """A517 (work/re l4_state8.md 1.5, read): the idle team's micro state 8 sends its members to a crate near one of
+        them, only with CanCollectCratesWhenIdle on. idle_mission with both base-defense switches off and a neutral
+        MoneyCrate 60 north of the northern man."""
+        m = idle_mission(mod, EnterBaseDefenses='false', EnterBaseDefensesWhenIdle='false',
+                         CanCollectCratesWhenIdle='true' if on else 'false')
+        m.put('MoneyCrate', 'east base', -100.0, 150.0, side='neutral', name='UNIT - CNV AI Crate', role='crate')
+        return m
+
+
     MISSION = {
+        'aicrt1': lambda: crate_mission('CampAICrt1', True),
+        'aicrt0': lambda: crate_mission('CampAICrt0', False),
         'aibdi1': lambda: idle_mission('CampAIBdI1', EnterBaseDefenses='true', EnterBaseDefensesWhenIdle='true'),
         'aibdi0': lambda: idle_mission('CampAIBdI0', EnterBaseDefenses='true', EnterBaseDefensesWhenIdle='false'),
         'aibdi2': lambda: idle_mission('CampAIBdI2', EnterBaseDefenses='false', EnterBaseDefensesWhenIdle='true'),
