@@ -314,9 +314,9 @@ class Garrisons:
             if u.template == scout:
                 if inclusion not in filter_body:
                     return None
-            # E528/E589: exclusion blocks named entry. E544/E545/E591: inclusion overrides
-            # exclusion for the Hammer and loaded Sudden Transport in the observed inputs.
-            # Named entry with the Transport overlap and precedence for other templates are INFERRED.
+            # E528/E589: exclusion blocks named entry. E544/E545/E591/E592: inclusion overrides
+            # exclusion for the Hammer and loaded Sudden Transport on named entry and right-click.
+            # Precedence for other templates is INFERRED.
             elif u.template.lower() in excluded and u.template not in overrides:
                 return None
         if rate == '0%':

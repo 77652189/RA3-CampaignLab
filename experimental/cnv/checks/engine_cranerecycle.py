@@ -905,8 +905,9 @@ def excluded_loaded_transport(m, *, click=False, include=False):
         if include:
             t.expect += [('Alive', 0, 'ever==', alive), ('Approach', 0, 'ever==', approach)]
         return t
-    t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 15, '==', 302),
-                ('Approach', 15, '==', 1), ('Wallet', 15, '==', 750)]
+    alive, approach, wallet = (0, 3, 1125) if include else (302, 1, 750)
+    t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 15, '==', alive),
+                ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     return t
 
 
@@ -1650,6 +1651,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'db': excluded_loaded_transport,
                                  'dc': lambda m: excluded_loaded_transport(m, click=True),
                                  'dd': lambda m: excluded_loaded_transport(m, click=True, include=True),
+                                 'de': lambda m: excluded_loaded_transport(m, include=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
