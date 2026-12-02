@@ -1690,6 +1690,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_recycles_a_loaded_ifv_that_sees_the_crane_as_an_enemy"
+scene = {build = "engine_cranerecycleapoc", check = "cl", until = 15.5}
+bench = "E599 CampRecycleApCl_mcp_1202_093429: State / Wallet / Ally Wallet f45–52 1570/0/0, f61–68 1574/0/0, f75–91 1235/675/0, f98–225 1225/1425/0. Both vehicles take their named orders at f45. The IFV refunds 675 at f71 and the Hammer refunds 750 at f91."
+proves = "Named entry also admits the loaded IFV when its owner sees the Crane as an enemy and the Crane owner sees the IFV as friendly. The IFV is recycled first and its passenger dies. The module-off control in the named scene is owned by the IFV player. It survives with its passenger enclosed. Exact simulation timing and passenger death dispatch remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 52 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(61 <= r['Frame'] <= 68 and (r['State'], r['Wallet']) == (1574, 0) for r in rows)
+and any(75 <= r['Frame'] <= 91 and (r['State'], r['Wallet']) == (1235, 675) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1225, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_imperial_ore_collector_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "x", until = 15.5}
 bench = "E379 CampRecycleApX_mcp_1130_005830: State / Wallet / Ally Wallet f44–66 70/0/0, f75–89 71/0/0, f97–112 61/750/0, f119–135 65/750/0, f143–225 25/1800/0."
@@ -1898,6 +1911,20 @@ expect = """
 and any(615 <= r['Frame'] <= 966 and (r['State'], r['Wallet']) == (1561, 750) for r in rows)
 and all((r['State'], r['Wallet']) == (1561, 750) for r in rows if r['Frame'] >= 1171)
 and 1736 <= rows[-1]['Frame'] <= 1961
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "right_click_recycles_a_loaded_ifv_that_sees_the_crane_as_an_enemy"
+scene = {build = "engine_cranerecycleapoc", check = "ck", until = 130.87, script = "36.7334 回收 Tank on 去 Crane on; 74.5334 回收 Tank apoc 去 Crane apoc; 112.0667 攻击 Tank off 打 Crane off"}
+bench = "E599 CampRecycleApCk_mcp_1202_093117: State / Wallet / Ally Wallet f44–403 1570/0/0, f612–972 1561/750/0, f1178–1963 1225/1425/0. The Hammer takes its order at f551 and refunds 750 at f597. The IFV takes the same order kind at f1118 and refunds 675 at f1144. The module-off IFV receives a different targeted order at f1681."
+proves = "When the Crane owner is friendly and the IFV owner is hostile, right-click recycles the loaded IFV and refunds its owner. Its passenger dies. The module-off control attacks from outside the approach area and its passenger stays alive and enclosed. Replay represents the clicks as recycle and attack orders. Exact simulation timing and passenger death dispatch remain gaps."
+expect = """
+(any(44 <= r['Frame'] <= 403 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(612 <= r['Frame'] <= 972 and (r['State'], r['Wallet']) == (1561, 750) for r in rows)
+and any(1178 <= r['Frame'] <= 1533 and (r['State'], r['Wallet']) == (1225, 1425) for r in rows)
+and all((r['State'], r['Wallet']) == (1225, 1425) for r in rows if r['Frame'] >= 1741)
+and 1741 <= rows[-1]['Frame'] <= 1963
 and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
