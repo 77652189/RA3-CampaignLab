@@ -630,11 +630,11 @@ def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_
     return t
 
 
-def loaded_sudden_transport_from_water(m):
+def loaded_sudden_transport_from_water(m, *, click=False):
     """Use the Bullfrog's wet-start lanes with stock Sudden Transports."""
     m.name = 'CampRecyclBay'  # Leave room for the two-character check suffix.
-    m.ext_logs = ('units0to225',)
-    return loaded_transports_from_water(m, vehicle='JapanLightTransportVehicle', cost=500)
+    m.ext_logs = ('units0to1400' if click else 'units0to225',)
+    return loaded_transports_from_water(m, click=click, vehicle='JapanLightTransportVehicle', cost=500)
 
 
 def wet_riptide_with_two_passengers(m, *, spare_passengers=False, kill_control=False):
@@ -1779,4 +1779,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                           m, action='evacuate', evacuation_damage_frame=145),
                                       'ax': lambda m: loaded_riptide_starts_ashore(m, x=1200),
                                       'ay': lambda m: loaded_riptide_starts_ashore(m, x=1160),
-                                      'az': loaded_sudden_transport_from_water}}
+                                      'az': loaded_sudden_transport_from_water,
+                                      'ba': lambda m: loaded_sudden_transport_from_water(m, click=True)}}
