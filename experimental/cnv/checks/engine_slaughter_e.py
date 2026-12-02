@@ -641,6 +641,7 @@ def _approach_row(t, meter, frame, events):
 def check_w3(m):
     """Track the first referenced drone across nested carrier squares, then the target and its first HP drop."""
     t = check_w2(m)
+    m.ext_logs = ('units600to700',)   # A497: each drone's x/y/z, state and container, frame by frame
     frame, attacks = 'E251Frame', []
     x, y = _sortie_point(m, 'yard')
     for lane, centre, team in (
@@ -671,6 +672,7 @@ def check_w3(m):
 def check_y3(m):
     """Store each script frame's deck-area and state bits, even when the watcher skips screenshots."""
     t = check_y(m)
+    m.ext_logs = ('units600to700',)   # A497: the drone's hover, landing and removal, frame by frame
     frame, deleted, gone = 'E291Frame', 'E254Delete', 'E254Gone'
     x, y = _sortie_point(m, 'On host')
     for radius in (10, 30):
