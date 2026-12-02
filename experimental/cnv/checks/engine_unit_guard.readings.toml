@@ -1,0 +1,11 @@
+[[reading]]
+id = "unit_guard_object_leaves_idle_javelin_at_start"
+item = "脚本动作 UNIT_GUARD_OBJECT"
+scene = {build = "engine_unit_guard", check = "go", until = 18}
+bench = "X22 CampUnitGuardGo_mcp_1202_050852. Start / near-and-flags / Hammer HP: f44 3/4/100, f60–287 3/12/100, f302–424 2/12/100, f438/454/468 2/12/95, 2/12/85, 2/12/80."
+proves = "With the named guard order issued and the friendly engineer alive, both idle Javelins stay at their starts, neither enters the engineer's area, and the held Hammer near the engineer takes no damage. A later explicit attack moves the ordered Javelin and damages the Hammer on the bench. Moving guards, attacks on the ward itself, and other host types remain gaps."
+expect = [
+    "win(5, 17, '起') == [3] * 13",
+    "win(5, 17, '近') == [12] * 13",
+    "win(5, 17, '血') == [100] * 13",
+]

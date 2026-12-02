@@ -3378,6 +3378,15 @@
 ],
 "uses": 2
 },
+"UNIT_GUARD_OBJECT": {
+"kind": "ScriptAction",
+"ctype": 346,
+"args": [
+14,
+14
+],
+"uses": 4
+},
 "UNIT_HAS_MODELCONDITION": {
 "kind": "Condition",
 "ctype": 150,

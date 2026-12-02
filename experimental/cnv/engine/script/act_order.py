@@ -160,9 +160,9 @@ def team_guard_area_from_position(sim, name, a, script):
 
 
 def team_guard_object(sim, name, a, script):
-    # (team, object): bench 11-22 engine_guard:go -- an idle IFV told to guard an engineer 300 / 1 000 off, standing
-    # or walked away, never left its spot in 45 s: no move given. Whether it fights for the object: not read
-    # (INFERRED: as any idle unit, nothing more)
+    # (team or unit, object): engine_guard:go saw idle IFVs stay put for standing and walking wards.
+    # X22 engine_unit_guard:go likewise saw an idle named Javelin stay put without engaging a tank near the ward.
+    # INFERRED: existing orders are preserved, and normal idle combat still applies within range.
     pass
 
 
@@ -433,6 +433,7 @@ ACTIONS = {
     'NAMED_ATTACK_NAMED': named_attack_named,
     'NAMED_ATTACK_AREA': named_attack_area,
     'UNIT_GUARD_AREA': unit_guard_area,
+    'UNIT_GUARD_OBJECT': team_guard_object,
     'NAMED_STOP': named_stop,
     'UNIT_CONTEXT_SENSITIVE_ATTACK': unit_context_sensitive_attack,
     'TEAM_CONTEXT_SENSITIVE_ATTACK': unit_context_sensitive_attack,
