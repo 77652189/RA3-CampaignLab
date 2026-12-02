@@ -243,7 +243,7 @@ mismatch = "The simulator has no player wall placement replay, leaving no connec
 id = "killing_one_paid_wall_segment_leaves_the_other_segment_status"
 scene = {build = "wallbuildon", check = "i", until = 116, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @574,1553"}
 bench = "E635 CampWallOnI_mcp_1202_152215: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s67.47–68.73, then 3 / 1 / 9960 / 4 at s69.27–116.33. The object in the near middle area reaches 0 HP at f1033."
-proves = "Killing the near middle object clears its area bit (1) and removes one of the two WALL_SEGMENT counts. The first hub's area bit (4) stays set. The template count rises to three; the template identity of the killed object remains a gap."
+proves = "Killing the near middle object clears its area bit (1) and removes one of the two WALL_SEGMENT counts. The first hub's area bit (4) stays set. The template count rises to three. E636 reproduced the counter transition and found the zero-HP object at the same coordinates. The active unit log omitted that object, leaving its template identity and removal frame open. See work/re/e636_wallsegment_unitlog.md."
 expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (2, 2, 9960, 5) for r in rows) and all((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (3, 1, 9960, 4) for r in rows[-10:])"
 mismatch = "The replay uses the inferred endpoint from E378 and ends at 2 / 0 / 9980 / 4. It lacks the connection charge and WALL_SEGMENT objects, so the timed area kill never arms. See work/re/handoff-e-archive.md, E635."
 
