@@ -1055,7 +1055,7 @@ def aistate_bench():
 
     def mission(name='CampAIState', near=False, gate='flag', flags=(FLAG_INF, FLAG_TANK), scope=None, off_at=None,
                 end='RAMPAGE', hunt=False, copies=None, far2=False, beacon=None, inactive=None, log=False,
-                slots=None, hit_at=None):
+                slots=None, hit_at=None, away_at=None, memory=None):
         """near: the player also has a power plant 300 west of the east gate, ~750 from the AI's units (the yard on the
         west bank is ~2600 away; A round 67 read: ClosestStructureHeuristic measures no distance, SearchRange is only the
         tech heuristic's -- aistatefar tests it). gate 'const': both states
@@ -1070,9 +1070,13 @@ def aistate_bench():
         inactive (B 11-28): the hunt state's MaxInactiveCopies; log: ra3ext's team log on (each copy a team: line).
         slots (A512): the personality's MaxStrategicTargets (aistmst = aistateconst with 1: does one team stay home?).
         hit_at (A514): then a player Twinblade (no AI unit here hits the air) is made SW of the AI yard and attacks it
-        (aistatehit: both states on StructureOrHarvesterUnderAttackHeuristic -- home until the yard is hit?)."""
+        (aistatehit: both states on StructureOrHarvesterUnderAttackHeuristic -- home until the yard is hit?).
+        away_at / memory (A515): then the Twinblade is sent off to the player's yard; both states on that heuristic
+        with TimeSinceAttacked = memory s (aistatemem / aistatemem0: hit before the wake, 30 s / 2 s -- does the state still see the hit when first asked after the wake?)."""
         facts = {'wake at': WAKE_AT, 'infantry at': INF_AT, 'tanks at': TANK_AT, 'infantry off at': off_at,
-                 'hunt copies': (copies or 0) if hunt else None, 'hit at': hit_at}   # 0: not written
+                 'hunt copies': (copies or 0) if hunt else None, 'hit at': hit_at,
+                 'hit memory': memory}   # 0: not written
+        gate = gate if memory is None else MEM.format(memory)
         m = Mission(name=name, map=resources.measured(niagara), facts={k: v for k, v in facts.items() if v is not None})
         m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': f'AIPersonalityDefinition:{PID}'}
         m.assets.append((f'{PID}.xml', personality_xml(gate, flags, end, hunt, copies, beacon, inactive, slots),
@@ -1120,6 +1124,11 @@ def aistate_bench():
             m.scripts.append(Script('CNV AI - Hit', [('TIMER_EXPIRED', 'CNV AI Hit')], [
                 ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', hitter, kind, m.team('p1'), m.mark('hit spot')),
                 *m.order('attack', [hitter], 'UNIT - CNV AI Yard', 'p1')]))
+            if away_at is not None:
+                m.waypoint('away spot', 'CNV AI Away Spot', 'base yard')
+                next(s for s in m.scripts if s.name == 'CNV AI - Start').do.append(('SET_MILLISECOND_TIMER', 'CNV AI Away', away_at))
+                m.scripts.append(Script('CNV AI - Away', [('TIMER_EXPIRED', 'CNV AI Away')],
+                                        m.order('move', [hitter], m.mark('away spot'), 'p1')))
         if off_at is not None:
             next(s for s in m.scripts if s.name == 'CNV AI - Start').do.append(
                 ('SET_MILLISECOND_TIMER', 'CNV AI Inf Off', off_at))
@@ -1128,6 +1137,7 @@ def aistate_bench():
         return m
 
 
+    MEM = '<StructureOrHarvesterUnderAttackHeuristic UnderAttack="true" TimeSinceAttacked="{}s"/>'
     MISSION = {'aistate': mission,
                'aistateplain': lambda: mission('CampAIPlain', near=True, flags=PLAIN),
                'aistatenear': lambda: mission('CampAINear', near=True),
@@ -1135,6 +1145,8 @@ def aistate_bench():
                'aistmst': lambda: mission('CampAIMst', near=True, gate='const', slots=1),
                'aistatehit': lambda: mission('CampAIHit', near=True, hit_at=30.0,
                                              gate='<StructureOrHarvesterUnderAttackHeuristic UnderAttack="true"/>'),
+               'aistatemem': lambda: mission('CampAIMem', near=True, hit_at=1.0, away_at=6.0, memory=30),
+               'aistatemem0': lambda: mission('CampAIMem0', near=True, hit_at=1.0, away_at=6.0, memory=2),
                # both states always on, only the player's yard ~2600 away: does distance stop a team (A round 67 read:
                # the enemy structure / unit heuristics measure no distance, only the tech one uses SearchRange)
                'aistatefar': lambda: mission('CampAIFar', gate='const'),

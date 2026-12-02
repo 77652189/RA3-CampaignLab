@@ -382,6 +382,30 @@ expect = ["abs(inf - 38) <= 2", "abs(tank - 39) <= 2"]
 
 [[reading]]
 bench_id = "engine_aistate"
+id = "a_hit_30_s_back_still_sends_the_teams_at_the_wake"
+scene = {build = "aistatemem", check = "a", until = 40.0}
+bench = """\
+aistatemem a (A515, 12-02; aistatehit's set-up, the Twinblade made at s1, sent off at s6 -- yard hit ~s4-6 --, the AI \
+woken at s10, both states on TimeSinceAttacked="30s"): infantry 3 at s13, 0 from s14, tanks 2 at s14, 0 from s15, \
+out to s128 (PASS) -- as aistateconst (out s14-16; the bench clock ~1 s behind)"""
+proves = "simai strategic states: StructureOrHarvesterUnderAttackHeuristic still sees a hit TimeSinceAttacked (30 s) on"
+item = ["AI 启发条件/StructureOrHarvesterUnderAttackHeuristic.TimeSinceAttacked"]
+let = {inf = "times[first('步兵在家', lambda v: v < 4)]", tank = "times[first('坦克在家', lambda v: v < 4)]"}
+expect = ["abs(inf - (10 + 5)) <= 1.5", "abs(tank - (10 + 5)) <= 1.5", "rows[-1]['步兵在家'] == 0 and rows[-1]['坦克在家'] == 0"]
+
+[[reading]]
+bench_id = "engine_aistate"
+id = "a_hit_2_s_back_is_forgotten_by_the_wake"
+scene = {build = "aistatemem0", check = "a", until = 40.0}
+bench = """\
+aistatemem0 a (A515, 12-02; aistatemem with TimeSinceAttacked="2s"): 步兵在家 / 坦克在家 4 from s1 to s128 (PASS)"""
+proves = "simai strategic states: StructureOrHarvesterUnderAttackHeuristic forgets a hit TimeSinceAttacked (2 s) on"
+item = ["AI 启发条件/StructureOrHarvesterUnderAttackHeuristic.TimeSinceAttacked"]
+let = {home = "win(1, 39, '步兵在家') + win(1, 39, '坦克在家')"}
+expect = ["set(home) == {4}"]
+
+[[reading]]
+bench_id = "engine_aistate"
 id = "slash_flags_switch_the_states_tanks"
 scene = {build = "aistateslash", check = "a", until = 75.0}
 bench = "aistateslash a (bench 2026-11-06): '/CNVAITanks' at 60 s, 坦克在家 4 -> 0 @ s63, 坦克等帧 stops at 77"
