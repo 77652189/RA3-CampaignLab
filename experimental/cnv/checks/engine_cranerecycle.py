@@ -620,10 +620,11 @@ def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_
     return t
 
 
-def loaded_riptide_at_neutral_crane(m):
-    """Keep the loaded wet-start Riptide scene and make the Crane mutually neutral."""
+def loaded_riptide_at_neutral_crane(m, *, tank_relation=NEUTRAL):
+    """Keep the Crane neutral and vary the wet-start Riptide owner's relation."""
     m.name = 'CampRecyclBay'  # Leave room for the two-character check suffix.
     return loaded_transports_from_water(m, crane_relation=NEUTRAL,
+                                        tank_relation=tank_relation,
                                         vehicle='AlliedAntiInfantryVehicle', cost=750)
 
 
@@ -1633,4 +1634,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       '0': lambda m: loaded_transports_from_water(
                                           m, click=True, crane_relation=NEUTRAL,
                                           vehicle='AlliedAntiInfantryVehicle', cost=750),
-                                      'aa': loaded_riptide_at_neutral_crane}}
+                                      'aa': loaded_riptide_at_neutral_crane,
+                                      'ab': lambda m: loaded_riptide_at_neutral_crane(
+                                          m, tank_relation=FRIEND)}}
