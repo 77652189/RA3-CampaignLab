@@ -4,7 +4,7 @@
 
 用户 12-01 定：A1 地图按新四层流程重画骨架，整片斜 45°，原话"可以重排，地形基本上不影响玩法，玩家可以自己拆除挡路的障碍"。所以坐标全都可以动，要保住的只是下面这些**关系**。
 
-- JSON 里的 `now` 是旧图 a1old 的坐标，只当参照。
+- JSON 里的 `now` 从 `2026-12-02 r34` 起是新路网（GPT 底图）上的落位（用户 12-02 定要塞 F1b、P3a，核对见 [a1-contract-check.md](a1-contract-check.md)，给城区线的工单见 [a1-graph-workorder.md](a1-graph-workorder.md)）；`a1old` 是旧图坐标，只当对照；`zone_poly` 是分区外轮廓。
 - 写这页时（计划 `937bb354`）按旧图坐标核过：能直接算的直线类关系全部成立（核对脚本没进仓库）。
 - 来源里的"plan N"是 `docs/story/plans/a1.md` 第 N 行；"handoff"指 [handoff.md](handoff.md) 的读数。
 
