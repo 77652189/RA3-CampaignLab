@@ -880,6 +880,23 @@ def loaded_sudden_transport_refund(m):
     return t
 
 
+def excluded_loaded_transport(m):
+    """A named entry order tests whether excluding the carrier also leaves its passenger aboard."""
+    transport = 'JapanLightTransportVehicle'
+    close = '</CanAlwaysEnterObjectFilter>'
+    edit_crane_control(m, 'CNVCraneExcludeTransport', close,
+                       f'<ExcludeThing>{transport}</ExcludeThing>' + close)
+    tank = m.role('tank off')
+    tank.template = m.find(tank.name).template = transport
+    m.ext = True
+    m.ext_logs = ('units0to225',)
+    t = check(m)
+    add_passengers(m, t, 70, 200, lanes=(('off', 100),))
+    t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 15, '==', 302),
+                ('Approach', 15, '==', 1), ('Wallet', 15, '==', 750)]
+    return t
+
+
 def excluded_hammer(m, *, sickles=False, click=False, include=False):
     """Compare Hammer exclusion alone with both lists, or test unaffected Sickles."""
     close = '</CanAlwaysEnterObjectFilter>'
@@ -1617,6 +1634,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cy': click_sudden_transport_refund,
                                  'cz': loaded_sudden_transport_refund,
                                  'da': lambda m: click_sudden_transport_refund(m, loaded=True),
+                                 'db': excluded_loaded_transport,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
