@@ -29,13 +29,15 @@ def mission(name='CampSleep'):
     return m
 
 
-def attack(m):
+def attack(m, named=False):
     t = Test()
+    action = 'NAMED_SET_SLEEP_STATUS' if named else 'TEAM_SET_SLEEP_STATUS'
+    subject = {row: _name(row, 0, 'Tank') if named else m.teams[row] for row in ('Sleep', 'Wake')}
     quiet = [('UNIT_CHANGE_OBJECT_STATUS', _name(row, i, 'Target'), status('NO_ATTACK'), 1)
              for row in ROWS for i in range(len(LANES))]
-    quiet += [('TEAM_SET_SLEEP_STATUS', m.teams[row], 1) for row in ('Sleep', 'Wake')]
+    quiet += [(action, name, 1) for name in subject.values()]
     t.scripts.append(Script('Test - apply sleep', [], quiet + [('SET_COUNTER', 'CNV_SleepPhase', 1)]))
-    s8.at(t, 'wake', 10.0, [('TEAM_SET_SLEEP_STATUS', m.teams['Wake'], 0),
+    s8.at(t, 'wake', 10.0, [(action, subject['Wake'], 0),
                              ('SET_COUNTER', 'CNV_SleepPhase', 2)])
     for row, (_, caption) in ROWS.items():
         counter = f'CNV_Sleep{row}'
@@ -49,5 +51,10 @@ def attack(m):
     return t
 
 
+def named(m):
+    """Only the first Guardian in each ordered team should sleep. Only one is woken after ten seconds."""
+    return attack(m, named=True)
+
+
 MISSION = {'engine_team_sleep': mission}
-CHECKS = {'engine_team_sleep': {'attack': attack}}
+CHECKS = {'engine_team_sleep': {'attack': attack, 'named': named}}

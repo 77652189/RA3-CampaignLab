@@ -1273,6 +1273,15 @@
 ],
 "uses": 29
 },
+"NAMED_SET_SLEEP_STATUS": {
+"kind": "ScriptAction",
+"ctype": 453,
+"args": [
+14,
+8
+],
+"uses": 1
+},
 "NAMED_SET_SPECIAL_POWER_COUNTDOWN": {
 "kind": "ScriptAction",
 "ctype": 136,

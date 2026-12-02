@@ -351,8 +351,8 @@ def team_set_stance(sim, name, a, script):
         unit_set_stance(sim, 'UNIT_SET_STANCE', [b.name, a[1]], script, unit=b)
 
 
-def team_set_sleep_status(sim, name, a, script):
-    # X20: both idle Guardians stop taking their nearby targets until woken.
+def set_sleep_status(sim, name, a, script):
+    # X20: both team members stop idle fire until woken. X36: only the named member does.
     # INFERRED: state lives on current members and gates other autonomous scans too.
     # Active orders, late joiners and the underlying engine state remain unmeasured.
     asleep = bool(int(a[1]))
@@ -476,7 +476,8 @@ ACTIONS = {
     'UNIT_AI_TRANSFER': unit_ai_transfer,
     'TEAM_AI_TRANSFER': unit_ai_transfer,
     'TEAM_SET_STANCE': team_set_stance,
-    'TEAM_SET_SLEEP_STATUS': team_set_sleep_status,
+    'TEAM_SET_SLEEP_STATUS': set_sleep_status,
+    'NAMED_SET_SLEEP_STATUS': set_sleep_status,
     'TEAM_ALLOW_AI_AUTOACQUIRE': team_allow_ai_autoacquire,
     'NAMED_FORCE_ATTACK_NAMED': named_force_attack_named,
     'NAMED_FORCE_ATTACK_WAYPOINT': named_force_attack_waypoint,
