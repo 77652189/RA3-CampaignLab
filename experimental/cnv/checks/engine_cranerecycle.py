@@ -180,10 +180,10 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
     return t
 
 
-def loaded_sudden_transport(m):
+def loaded_sudden_transport(m, *, click=False):
     """Compare loaded Sudden Transports on dry ground and log their passengers."""
-    m.ext_logs = ('units0to225',)
-    return loaded_transports(m, vehicle='JapanLightTransportVehicle', cost=500)
+    m.ext_logs = ('units0to2000' if click else 'units0to225',)
+    return loaded_transports(m, click=click, vehicle='JapanLightTransportVehicle', cost=500)
 
 
 def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun'), *,
@@ -1676,6 +1676,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'cc': lambda m: loaded_transports(m, vehicle='SovietAntiAirShip', cost=900),
               'cd': lambda m: matched_vehicles(m, 'JapanLightTransportVehicle', 500),
               'ce': loaded_sudden_transport,
+              'cf': lambda m: loaded_sudden_transport(m, click=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

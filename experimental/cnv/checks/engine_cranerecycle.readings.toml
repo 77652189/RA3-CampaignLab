@@ -1660,6 +1660,20 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_sudden_transport_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "cf", until = 130.67, script = "36.8 回收 Tank on 去 Crane on; 74.2667 回收 Tank apoc 去 Crane apoc"}
+bench = "E582 CampRecycleApCf_mcp_1202_043234: State / Wallet / Ally Wallet f45–405 1570/0/0, f612–967 1561/750/0, f1174–1960 1225/1125/0. Both passengers are enclosed at f20. The Hammer refunds 750 at f598. The loaded Transport receives the entry order at f1114 and refunds 375 at f1142. The off-lane click shows the selected Transport and highlighted Crane but yields no command for that Transport in the unit log."
+proves = "On dry ground, the loaded Sudden Transport right-clicks to enter the intact Crane, refunds 375 to its owner and disappears with its passenger. In the module-off lane the transport stays outside the approach area with its live passenger enclosed through the end. The native entry check, the passenger death dispatch and the reason for the missing control order remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 405 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(612 <= r['Frame'] <= 967 and (r['State'], r['Wallet']) == (1561, 750) for r in rows)
+and any(1174 <= r['Frame'] <= 1531 and (r['State'], r['Wallet']) == (1225, 1125) for r in rows)
+and all((r['State'], r['Wallet']) == (1225, 1125) for r in rows if r['Frame'] >= 1174)
+and 1737 <= rows[-1]['Frame'] <= 1960
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_ifv_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "af", until = 130.53, script = "38 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
 bench = "E416 CampRecycleApAf_mcp_1130_235902: State / Wallet / Ally Wallet f45–403 1570/0/0, f608–969 1561/750/0, f1175–1958 1225/1425/0. Box/click captures f403/608, f969/1175 and f1528/1733."
