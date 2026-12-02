@@ -69,6 +69,13 @@ proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, the retail SovietWallSegmentPi
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment')) for s in (4, 8, 12)] == [(10, 11)] * 3"
 
 [[reading]]
+id = "named_spawn_sets_wall_segment_on_the_retail_allied_segment"
+scene = {build = "wallinitall", check = "b", until = 13}
+bench = "E576 CampWallAllB_mcp_1202_033720: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–14.93."
+proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, the retail AlliedWallSegmentPiece is alive with WALL_SEGMENT. The spawned AlliedWallPiece is alive without the status."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment')) for s in (4, 8, 12)] == [(10, 11)] * 3"
+
+[[reading]]
 id = "unnamed_spawn_sets_wall_segment_on_the_retail_allied_segment"
 scene = {build = "wallinitall", check = "a", until = 13}
 bench = "E572 CampWallAllA_mcp_1202_020552: hub area / segment area / WallStatus = 1 / 0 / 0 at logic s2.8–5.73 and 1 / 1 / 1 at s6.8–23.53."
