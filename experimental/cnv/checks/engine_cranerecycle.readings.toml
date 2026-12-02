@@ -2582,6 +2582,40 @@ and all(r['State'] % 10 in (0, 1, 3) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_wet_start_riptide_that_sees_an_enemy_crane"
+scene = {build = "engine_cranerecyclebay", check = "ad", until = 92.6, script = "33 回收 Tank apoc 去 Crane apoc; 71 攻击 Tank off 打 Crane off"}
+bench = "E550 CampRecyclBayAd_mcp_1201_205837: State / Wallet / Ally Wallet f45–59 1870/0/0, f68–75 1871/0/0, f154–399 1861/750/0, f602–1390 1525/1313/0. Box/click captures f399/602 and f961/1168. The second Riptide fires at the module-off Crane from outside the dry approach area (ua: f1154)."
+proves = "The Riptide owner sees the Crane owner as Enemy, and the Crane owner sees the Riptide owner as Friend. The loaded Riptide reaches the intact Crane's dry approach area and is recycled with its passenger, refunding 563 to the vehicle owner. The second Riptide and its enclosed passenger survive outside the dry approach area without a refund. Replay uses named recycle and attack to approximate the clicks. Exact command, crossing and entry frames are INFERRED. Native dispatch is a gap."
+expect = """
+(any(45 <= r['Frame'] <= 59 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any(154 <= r['Frame'] <= 399 and (r['State'], r['Wallet']) == (1861, 750) for r in rows)
+and any(399 < r['Frame'] <= 602 and (r['State'], r['Wallet']) == (1525, 1313) for r in rows)
+and 1168 <= rows[-1]['Frame'] <= 1390
+and all((r['State'], r['Wallet']) == (1525, 1313) for r in rows if r['Frame'] >= 602)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "named_entry_recycles_a_loaded_wet_start_riptide_that_sees_an_enemy_crane"
+scene = {build = "engine_cranerecyclebay", check = "ae", until = 15.5}
+bench = "E550 CampRecyclBayAe_mcp_1201_210141: State / Wallet / Ally Wallet f44–60 1870/0/0, f67–74 1871/0/0, f83–89 1861/750/0, f98 1865/750/0, f105–225 1525/1313/0. No damage to the module-off Crane was logged."
+proves = "In the same layout and diplomacy, named entry also recycles the intact-side Riptide and its passenger. The module-off Riptide stays outside its dry approach area with its passenger still enclosed. The 563 refund goes to the vehicle owner. Exact entry, passenger death and refund frames are INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and rows[-1]['Frame'] == 225
+and all((r['State'], r['Wallet']) == (1525, 1313) for r in rows if r['Frame'] >= 120)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "named_entry_has_credited_the_riptide_refund_by_frame_105"
+scene = {build = "engine_cranerecyclebay", check = "ae", until = 7}
+bench = "E550 CampRecyclBayAe_mcp_1201_210141: f98 State/Wallet 1865/750; f105 1525/1313."
+proves = "By the f105 HUD sample, the intact-side Riptide and its passenger are gone and the refund is visible."
+mismatch = "At f105 replay still reads 1865/750 and first reaches 1525/1313 at f113. Exact native entry and refund frames are gaps. See work/re/handoff-e-archive.md, E550."
+expect = "(counter('Alive'), counter('Wallet')) == (1525, 1313)"
+
+[[reading]]
 id = "right_click_leaves_a_loaded_wet_start_riptide_when_only_its_owner_is_friendly"
 scene = {build = "engine_cranerecyclebay", check = "ac", until = 92.8, script = "34 回收 Tank apoc 去 Crane apoc; 71 走 Tank off 去 Crane off"}
 bench = "E549 CampRecyclBayAc_mcp_1201_205038: State / Wallet / Ally Wallet f45–59 1870/0/0, f67–74 1871/0/0, f83–967 1861/750/0, f1171–1392 1863/750/0. Box and click captures f404/610 and f967/1171. The f819 HUD read is incomplete."

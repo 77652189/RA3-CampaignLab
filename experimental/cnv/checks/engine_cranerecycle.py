@@ -628,6 +628,13 @@ def loaded_riptide_at_neutral_crane(m, *, click=False, tank_relation=NEUTRAL):
                                         vehicle='AlliedAntiInfantryVehicle', cost=750)
 
 
+def loaded_riptide_at_enemy_crane(m, *, click=False):
+    """The wet-start Riptide sees an enemy Crane that sees it as friendly."""
+    m.name = 'CampRecyclBay'  # Leave room for the two-character check suffix.
+    return loaded_transports_from_water(m, click=click, tank_relation=ENEMY,
+                                        vehicle='AlliedAntiInfantryVehicle', cost=750)
+
+
 def loaded_riptide_moves_ashore(m):
     """Replace only the module-off Riptide's entry order with a move into its dry area."""
     t = loaded_transports_from_water(m, vehicle='AlliedAntiInfantryVehicle', cost=750)
@@ -1638,4 +1645,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'ab': lambda m: loaded_riptide_at_neutral_crane(
                                           m, tank_relation=FRIEND),
                                       'ac': lambda m: loaded_riptide_at_neutral_crane(
-                                          m, click=True, tank_relation=FRIEND)}}
+                                          m, click=True, tank_relation=FRIEND),
+                                      'ad': lambda m: loaded_riptide_at_enemy_crane(m, click=True),
+                                      'ae': loaded_riptide_at_enemy_crane}}
