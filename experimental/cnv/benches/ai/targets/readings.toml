@@ -356,6 +356,19 @@ expect = ["abs(inf - (10 + 5)) <= 1.5", "abs(tank - (10 + 5)) <= 1.5", "rows[-1]
 
 [[reading]]
 bench_id = "engine_aistate"
+id = "one_strategic_slot_sends_one_team"
+scene = {build = "aistmst", check = "a", until = 128.0}
+bench = """\
+aistmst a (A512, 12-02; aistateconst with MaxStrategicTargets="1"): 坦克在家 4 -> 3 @ s14, -> 0 @ s15 and stays; \
+步兵在家 4 from s1 to s128 (aistateconst: both out by s16). Which state draws the one slot is the weighted random draw \
+(the simulator draws the infantry); simulator before A512: both out"""
+proves = "simai strategic states: the personality's MaxStrategicTargets is the slot count -- one slot, two always-on states, one team"
+item = ["AI 人格/AIPersonalityDefinition.MaxStrategicTargets"]
+let = {inf = "win(20, 127, '步兵在家')", tank = "win(20, 127, '坦克在家')"}
+expect = ["sorted([set(inf), set(tank)], key=min) == [{0}, {4}]"]
+
+[[reading]]
+bench_id = "engine_aistate"
 id = "slash_flags_switch_the_states_tanks"
 scene = {build = "aistateslash", check = "a", until = 75.0}
 bench = "aistateslash a (bench 2026-11-06): '/CNVAITanks' at 60 s, 坦克在家 4 -> 0 @ s63, 坦克等帧 stops at 77"

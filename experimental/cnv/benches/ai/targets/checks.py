@@ -820,7 +820,7 @@ def engine_aistate():
         return t
 
 
-    CHECKS = {'aibeaconex': {'bcn': beacon}, 'aibeacontg': {'bcn': beacon}, 'aistate': {'a': a}, 'aistatenear': {'a': a}, 'aistateconst': {'a': a}, 'aistatefar': {'a': a}, 'aistatefar2': {'a': a},'aistateplain': {'a': a},
+    CHECKS = {'aibeaconex': {'bcn': beacon}, 'aibeacontg': {'bcn': beacon}, 'aistate': {'a': a}, 'aistatenear': {'a': a}, 'aistateconst': {'a': a}, 'aistmst': {'a': a},'aistatefar': {'a': a}, 'aistatefar2': {'a': a},'aistateplain': {'a': a},
               'aistateslash': {'a': a}, 'aistateoff': {'off': off}, 'aistateoffhome': {'off': off},
               'aistateoff1': {'off': off}, 'aistateoffh': {'off': off}, 'aihunt': {'hunt': hunt}, 'aihunt2': {'hunt': hunt},
               'aiinac3': {'hunt': hunt}, 'aiinacn': {'hunt': hunt}}

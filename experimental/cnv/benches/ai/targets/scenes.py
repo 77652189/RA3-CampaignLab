@@ -1022,7 +1022,7 @@ def aistate_bench():
 
 
     def personality_xml(gate='flag', flags=(FLAG_INF, FLAG_TANK), end='RAMPAGE', hunt=False, copies=None, beacon=None,
-                        inactive=None):
+                        inactive=None, slots=None):
         removed = [f'    <StrategicState id="{k}" xai:joinAction="Remove"/>' for k in INHERITED]
         if hunt:
             states = [_hunt(copies, inactive)]
@@ -1045,7 +1045,8 @@ def aistate_bench():
             f'    <Include type="instance" source="DATA:SkirmishAI/Personalities/{BASE}.xml" />',
             '  </Includes>',
             *states,
-            f'  <AIPersonalityDefinition id="{PID}" PersonalityType="{PID}" inheritFrom="{BASE}">',
+            f'  <AIPersonalityDefinition id="{PID}" PersonalityType="{PID}" inheritFrom="{BASE}"'
+            + (f' MaxStrategicTargets="{slots}"' if slots is not None else '') + '>',
             *removed,
             *used,
             '  </AIPersonalityDefinition>',
@@ -1053,7 +1054,8 @@ def aistate_bench():
 
 
     def mission(name='CampAIState', near=False, gate='flag', flags=(FLAG_INF, FLAG_TANK), scope=None, off_at=None,
-                end='RAMPAGE', hunt=False, copies=None, far2=False, beacon=None, inactive=None, log=False):
+                end='RAMPAGE', hunt=False, copies=None, far2=False, beacon=None, inactive=None, log=False,
+                slots=None):
         """near: the player also has a power plant 300 west of the east gate, ~750 from the AI's units (the yard on the
         west bank is ~2600 away; A round 67 read: ClosestStructureHeuristic measures no distance, SearchRange is only the
         tech heuristic's -- aistatefar tests it). gate 'const': both states
@@ -1065,12 +1067,13 @@ def aistate_bench():
         beacon (B 11-24): no player places a co-op command beacon here. 'exists': the infantry state on while an ally's
         Assault beacon exists (BeaconExistsHeuristic Exists=true), the tanks' while none does (Exists=false); 'target':
         both always on, the infantry aimed at retail BeaconAssaultHeuristic_Land (HeuristicType=Beacon) instead.
-        inactive (B 11-28): the hunt state's MaxInactiveCopies; log: ra3ext's team log on (each copy a team: line)."""
+        inactive (B 11-28): the hunt state's MaxInactiveCopies; log: ra3ext's team log on (each copy a team: line).
+        slots (A512): the personality's MaxStrategicTargets (aistmst = aistateconst with 1: does one team stay home?)."""
         facts = {'wake at': WAKE_AT, 'infantry at': INF_AT, 'tanks at': TANK_AT, 'infantry off at': off_at,
                  'hunt copies': (copies or 0) if hunt else None}   # 0: not written
         m = Mission(name=name, map=resources.measured(niagara), facts={k: v for k, v in facts.items() if v is not None})
         m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': f'AIPersonalityDefinition:{PID}'}
-        m.assets.append((f'{PID}.xml', personality_xml(gate, flags, end, hunt, copies, beacon, inactive),
+        m.assets.append((f'{PID}.xml', personality_xml(gate, flags, end, hunt, copies, beacon, inactive, slots),
                          f'AIPersonalityDefinition:{PID}'))
         if log:                                 # as benches/ai/production/scenes.py observed(): the teams host
             from benches.ai.tactics.scenes import aiteams_bench
@@ -1119,6 +1122,7 @@ def aistate_bench():
                'aistateplain': lambda: mission('CampAIPlain', near=True, flags=PLAIN),
                'aistatenear': lambda: mission('CampAINear', near=True),
                'aistateconst': lambda: mission('CampAIConst', near=True, gate='const'),
+               'aistmst': lambda: mission('CampAIMst', near=True, gate='const', slots=1),
                # both states always on, only the player's yard ~2600 away: does distance stop a team (A round 67 read:
                # the enemy structure / unit heuristics measure no distance, only the tech one uses SearchRange)
                'aistatefar': lambda: mission('CampAIFar', gate='const'),
