@@ -1,6 +1,6 @@
 {
   "level": "A1",
-  "version": "2026-12-02 r36",
+  "version": "2026-12-02 r38",
   "plan": "docs/story/plans/a1.md @ 937bb354",
   "units": "游戏距离单位（和计划偏移、地图坐标同一单位）；步兵模拟器里约每秒 47",
   "note": "now 是新路网（work/mapgen_probe/a1comp/a1_graph.json，GPT 底图 gpt_v2）上的落位，用户 12-02 定：要塞 F1b、P3a，潟湖和高地不放；核对见 a1-contract-check.md（61/62 成立，R24 无高程判不了）。a1old 是旧图坐标，只留作对照。zone_poly 是分区外轮廓（世界坐标，墙沿外圈路走）。soft=true 的条是愿望，违反报警告不报错。",
@@ -46,7 +46,7 @@
     {"name": "wash_house", "what": "P1 旁民楼，东码头每波第一人去驻（用户 12-01 保留）", "now": [3176, 1424], "a1old": [3160, 1478], "src": "plan 50; missions/a1.py:49"},
     {"name": "wash_sq", "what": "广场中心；开场机位 4（半径 500）", "now": [3309, 1689], "a1old": [3400, 1560], "src": "plan 51-53, 108"},
     {"name": "spy_start", "what": "广场东北角：间谍走到这里沃斯提示走后巷", "now": [3519, 1836], "a1old": [3500, 1760], "src": "plan 54, 197-200"},
-    {"name": "lombard_bend", "what": "伦巴底街弯，正街巡逻的熊", "now": [3682, 2228], "a1old": [3420, 2300], "src": "plan 78"},
+    {"name": "lombard_bend", "what": "伦巴底街弯，正街巡逻的熊", "now": [3580, 2200], "a1old": [3420, 2300], "src": "plan 78"},
     {"name": "sov_forward", "what": "前进兵营（全图唯一能占的苏军兵营，奖励目标）", "now": [3975, 2431], "a1old": [3800, 2440], "src": "plan 60, 170-172"},
     {"name": "forward_rally", "what": "前进营院内集结点（9 名集结兵，贿赂对象）", "now": [3844, 2360], "a1old": [3800, 2260], "src": "plan 69-77, 190"},
     {"name": "forward_mouth", "what": "前进营院口（南口），波次守这里", "now": [3844, 2285], "a1old": [3800, 2220], "src": "plan 109, 190"},
@@ -70,8 +70,8 @@
     {"name": "fort_support", "what": "开场机位 3（要塞里）", "now": [1255, 2572], "a1old": [795, 2190], "src": "plan 105"},
     {"name": "postern", "what": "主基地旁小门；开场机位 2；兵少时送步兵车", "now": [485, 2606], "a1old": [330, 2560], "src": "plan 103, 235"},
     {"name": "gate_north", "what": "要塞北门：车队出去的门", "now": [985, 2845], "a1old": [900, 2765], "src": "地图点；handoff 桥头条"},
-    {"name": "jam","what": "收费站前的民用车流；开场机位 1", "now": [609, 3154], "a1old": [640, 2700], "src": "plan 99"},
-    {"name": "toll", "what": "收费站：护卫铁锤 + 磁暴步兵，车队在这停", "now": [392, 3175], "a1old": [480, 2845], "src": "plan 90-91, 237-242"},
+    {"name": "jam","what": "收费站前的民用车流；开场机位 1", "now": [574, 2994], "a1old": [640, 2700], "src": "plan 99"},
+    {"name": "toll", "what": "收费站：护卫铁锤 + 磁暴步兵，车队在这停", "now": [481, 3192], "a1old": [480, 2845], "src": "plan 90-91, 237-242"},
     {"name": "bridgehead", "what": "桥头（揭开）", "now": [392, 3278], "a1old": [396, 2915], "src": "plan 139"},
     {"name": "convoy_escape", "what": "桥面终点：车到这算过了桥", "now": [392, 3396], "a1old": [396, 3110], "src": "plan 270; missions/a1.py"}
   ],
