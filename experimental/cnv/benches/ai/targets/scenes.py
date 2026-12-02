@@ -1141,8 +1141,9 @@ def aistate_bench():
                'aibeaconex': lambda: mission('CampAIBcnEx', near=True, beacon='exists'),
                'aibeacontg': lambda: mission('CampAIBcnTg', near=True, beacon='target')}
     return dict(MISSION=MISSION, shared=SimpleNamespace(
-        BASE=BASE, FLAG_TANK=FLAG_TANK, INF=INF, INHERITED=INHERITED, TANK=TANK, _state=_state,
-        mission=mission,))
+        BASE=BASE, FLAG_INF=FLAG_INF, FLAG_TANK=FLAG_TANK, INF=INF, INHERITED=INHERITED, TANK=TANK, PID=PID,
+        WAKE_AT=WAKE_AT, INF_AT=INF_AT, TANK_AT=TANK_AT, OFF_AT=OFF_AT, _state=_state,
+        personality_xml=personality_xml, mission=mission,))
 
 
 @cache
