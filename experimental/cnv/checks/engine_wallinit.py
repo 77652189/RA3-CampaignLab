@@ -35,12 +35,11 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
     return t
 
 
-def unnamed(m):
-    """Spawn the three controls in sequence and count each change in WALL_SEGMENT."""
+def unnamed(m, roles=('hub', 'none', 'segment')):
+    """Spawn the controls in sequence and count each change in WALL_SEGMENT."""
     m.ext = True
     t = Test()
     p1 = m.player('p1')
-    roles = ('hub', 'none', 'segment')
     t.scripts.append(Script('Test - clear preplaced controls', [], [
         ('NAMED_DELETE', m.role(role).name) for role in roles]))
     for i, role in enumerate(roles):
@@ -182,13 +181,13 @@ def plug_scene():
     return m
 
 
-def retail_spawn_scene():
+def retail_spawn_scene(name, faction):
     from maps import festival
     from parts import Mission
 
-    m = Mission(name='CampWallSov', map=festival, ext=True)
-    for role, template, dy in [('hub', 'SovietWallPiece', -150), ('segment', 'SovietWallSegmentPiece', 150)]:
-        m.put(template, 'west field', 0, dy, role=role, name='Wall ' + role)
+    m = Mission(name=name, map=festival, ext=True)
+    for role, suffix, dy in [('hub', 'WallPiece', -150), ('segment', 'WallSegmentPiece', 150)]:
+        m.put(faction + suffix, 'west field', 0, dy, role=role, name='Wall ' + role)
         m.waypoint('spawn ' + role, 'Wall Spawn ' + role, 'west field', 300, dy)
     return m
 
@@ -224,10 +223,13 @@ def plug(m, delete_flanks=False):
     return t
 
 
-MISSION = {'wallinitplug': plug_scene, 'wallinitsov': retail_spawn_scene}
+MISSION = {'wallinitplug': plug_scene,
+           'wallinitsov': lambda: retail_spawn_scene('CampWallSov', 'Soviet'),
+           'wallinitall': lambda: retail_spawn_scene('CampWallAll', 'Allied')}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment'))},
+          'wallinitall': {'a': lambda m: unnamed(m, roles=('hub', 'segment'))},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True)},
