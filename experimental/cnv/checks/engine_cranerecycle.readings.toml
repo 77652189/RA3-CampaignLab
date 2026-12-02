@@ -169,6 +169,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['W
 """
 
 [[reading]]
+id = "crane_right_click_leaves_an_excluded_loaded_ifv_in_place"
+scene = {build = "engine_cranerecycle", check = "dh", until = 92.67, script = "36.2 回收 Tank on 去 Crane on; 77.8 回收 Tank off 去 Crane off"}
+bench = "E595 CampRecycleDh_mcp_1202_085903: Frame / Alive / Approach / Wallet f44–396 303/0/0, f603–827 302/1/750, then 900/302/5/750 through s92.67. The Hammer receives the enter order at f543 and refunds 750 at f589. After the IFV selection and f1167 right-click capture, unit: shows no position or container change and ucmd: shows no new IFV order."
+proves = "With only ExcludeThing matching, the loaded IFV stays at its start with the passenger alive and enclosed. Only the Hammer approaches and refunds. The named replay tries the excluded lane at the click capture frame and masks the selection bit. Native right-click dispatch and rejection reason remain gaps."
+expect = """
+(any(44 <= r['Frame'] <= 396 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (303, 0, 0) for r in rows)
+and any(603 <= r['Frame'] <= 827 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (302, 1, 750) for r in rows)
+and all(r['Approach'] & 2 == 0 for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 302, 1, 750))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_a_hammer_for_half_cash_back_at_an_edited_crane"
 scene = {build = "engine_cranerecycle", check = "cl", until = 15.5}
 bench = "E534 CampRecycleCl_mcp_1201_161801: Alive / Approach / Wallet f44–67 3/0/0, f74–89 3/3/0, f96–225 0/3/1250."
