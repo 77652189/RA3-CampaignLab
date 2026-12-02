@@ -1728,6 +1728,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'dh': lambda m: excluded_loaded_transport(m, click=True, ifv=True),
                                  'di': lambda m: excluded_loaded_transport(m, ifv=True),
                                  'dj': lambda m: loaded_sudden_transport_refund(m, percent=0),
+                                 'dk': lambda m: loaded_sudden_transport_refund(m, percent=100),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
