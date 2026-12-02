@@ -1035,13 +1035,13 @@ bench_id = "engine_aiskirm"
 id = "an_immobile_reach_cache_of_an_hour_brings_the_riders_in_with_the_riptides"
 scene = {build = "aiskoci", check = "fm", until = 268}
 bench = """\
-B 11-27 aiskoci (CampAISkOCIFm_mcp_1127_122457; Optimization_TimeToCacheCanReachImmobileTarget 3600s, stock 2s) reads \
-as the three Optimization_ fields at once did (aiskoc, CampAISkOCFm_mcp_1127_113944 / _114630) to a second: 激流到 1 \
-at s154, 维和到 3 at s162 (with the Riptides; aiskfon 15 s behind), at most 5 there, all home by s205-206 (aiskfon \
-s237), and the next wave stays home, 8 Riptides from s238 to the end (aiskfon's leaves from s249). The other two \
-(aiskocm, aiskock) read as aiskfon: this field alone splits it"""
-proves = "simai: a can-reach answer for a building target held an hour sends the riders in with the Riptides, no next wave"
-mismatch = "the simulator does not read the immobile reach cache: its aiskoci is stock -- riders 15 s behind, the next wave leaves"
+A503 12-02 aiskoci (CampAISkOCIFm_mcp_1202_071709, PASS; Optimization_TimeToCacheCanReachImmobileTarget 3600s, stock \
+2s, units logged): 激流到 1 at s160, 维和到 2 at s161 (with the Riptides), all home by s204, 8 Riptides home from s234 \
+to the end. No monotonic effect: the same day stock (CampAISkFOnFm_mcp_1202_072613) brings the riders with the \
+Riptides too (s188), 1 s reads as an hour, 5 s as stock, 0 s puts them 16 s behind (aiskoci0). The cache only answers \
+can-reach; it flips the route the Riptides take (direct west or a south detour, work/re a503_reach_cache.md) as any \
+perturbation would -- the simulator does not read it (INFERRED) and matches the hour"""
+proves = "simai: the skirmish attack team brings its riders with the Riptides and the next wave stays home"
 let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
 expect = ["pk - riptide <= 10", "all(r['激流在家'] >= 8 for r in rows[-20:])"]
 
@@ -1050,15 +1050,14 @@ bench_id = "engine_aiskirm"
 id = "no_immobile_reach_cache_holds_the_riders_back"
 scene = {build = "aiskoci0", check = "fm", until = 268}
 bench = """\
-B 11-28 aiskoci0 (CampAISkOCI0Fm_mcp_1128_210936, PASS; Optimization_TimeToCacheCanReachImmobileTarget 0s, stock 2s) \
-reads off aiskfon run in the same batch (CampAISkFOnFm_mcp_1128_211422): 激流到 1 at s160 / s156, but 维和到 1 not \
-before s205 (aiskfon s173: 45 s behind the Riptides, not 15), all home by s217 (aiskfon s239). With aiskoci (an hour: \
-the riders with the Riptides) the longer the answer is kept, the sooner the riders come -- the stock 2 s cache is not \
-the same as none (work/re handoff-b, hypotheses)"""
-proves = "simai: with no can-reach cache for a building target the riders come 45 s behind the Riptides"
-mismatch = "the simulator does not read the immobile reach cache: its aiskoci0 is stock -- riders with the Riptides"
+A503 12-02 aiskoci0 (CampAISkOCI0Fm_mcp_1202_071438, PASS; Optimization_TimeToCacheCanReachImmobileTarget 0s, \
+stock 2s, units logged): 激流到 1 at s165, 维和到 1 at s181 (16 s behind; B 11-28 read 45 s), never all home by s268. \
+The Riptides take the south detour (work/re a503_reach_cache.md): the cache is not read for the route, it only \
+perturbs the run into one of two routes, and not monotonically (aiskoci)"""
+proves = "simai: with no can-reach cache for a building target the riders come 16 s behind the Riptides"
+mismatch = "the simulator does not read the immobile reach cache (INFERRED: it only flips the route) -- riders with the Riptides"
 let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["pk - riptide >= 30"]
+expect = ["pk - riptide >= 12"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
