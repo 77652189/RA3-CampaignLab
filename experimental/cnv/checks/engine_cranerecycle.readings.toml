@@ -1677,6 +1677,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_loaded_ifv_stays_outside_a_neutral_crane_when_only_the_ifv_owner_is_friendly"
+scene = {build = "engine_cranerecycleapoc", check = "ci", until = 15.5}
+bench = "E597 CampRecycleApCi_mcp_1202_091438: State / Wallet / Ally Wallet f44–67 1570/0/0, f74–89 1571/0/0, f98–225 1561/750/0. The Hammer takes the order at f45 and refunds 750 at f91."
+proves = "Reversing only the friendship from the loaded IFV named-entry check leaves both IFVs outside their approach areas with their passengers alive and enclosed. Only the same-owner Hammer recycles. Exact approach and refund frames in the simulator are INFERRED."
+expect = """
+(any((r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (1571, 0) for r in rows)
+and all(r['State'] in (1570, 1571, 1561) and r['Wallet'] in (0, 750) for r in rows if r['Frame'] >= 44)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1561, 750)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_imperial_ore_collector_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "x", until = 15.5}
 bench = "E379 CampRecycleApX_mcp_1130_005830: State / Wallet / Ally Wallet f44–66 70/0/0, f75–89 71/0/0, f97–112 61/750/0, f119–135 65/750/0, f143–225 25/1800/0."

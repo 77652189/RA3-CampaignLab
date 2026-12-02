@@ -151,12 +151,14 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
     return t
 
 
-def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', cost=750):
+def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', cost=750,
+                      reverse_friendship=False):
     """Compare loaded transports at a friendly Crane and at the module-off control.
 
     State adds 100/200 for the test passenger alive/enclosed, and 400/800
     for the control passenger. KillPassengersOnDeath predicts 1570 before
     the orders and 1225 after recycling, with both refunds going to the vehicle owner.
+    Reversed friendship predicts 1561 and only the same-owner Hammer refund.
     """
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
@@ -165,15 +167,20 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
         x, y = parallel_lanes(m, zip(tags, (-320, 0, 320)))
         control_crane = m.role('crane off')
         control_crane.side = m.find(control_crane.name).side = 's2'
+    if reverse_friendship:
+        m.ext_logs = ('units0to225',)
     t = check(m, allied=True, one_way=True, apocalypse=True, click=click, cross_unit=vehicle,
-              cross_cost=cost)
+              cross_cost=cost, crane_relation=NEUTRAL if reverse_friendship else FRIEND,
+              tank_relation=FRIEND if reverse_friendship else NEUTRAL)
     if click:
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
         click_lanes(m, t, x, y, tags)
     add_passengers(m, t, 70, 200)
     t.expect = [('Frame', 0, 'ever==', 225), ('State', 0, 'ever==', 1570),
                 ('Wallet', 0, 'ever>=', 750), ('Ally Wallet', 15, '==', 0)]
-    if click:
+    if reverse_friendship:
+        t.expect += [('State', 15, '==', 1561), ('Wallet', 15, '==', 750)]
+    elif click:
         t.expect = [('State', 0, 'ever==', 1570), ('Wallet', 0, 'ever==', 750),
                     ('Wallet', 0, 'ever==', 750 + (cost * 3 + 2) // 4), ('State', 0, 'ever==', 1225),
                     ('Ally Wallet', 0, '==', 0)]
@@ -1755,6 +1762,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'cf': lambda m: loaded_sudden_transport(m, click=True),
               'cg': click_empty_sudden_transport,
               'ch': lambda m: click_empty_sudden_transport(m, ground=True),
+              'ci': lambda m: loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900,
+                                               reverse_friendship=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
