@@ -1262,6 +1262,16 @@ expect = [
   "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 0, 0), (3, 0, 3), (2, 0, 1)}",
 ]
 
+[[reading]]
+bench_id = "engine_teamup"
+id = "unit_has_upgrade_reads_each_named_holder"
+item = "脚本条件 UNIT_HAS_UPGRADE"
+scene = {build = "engine_teamup", check = "has", until = 31}
+bench = "CampTeamUpHas 12-02, 本队位/异队位/升级查询: 0/0/0 at f44–150, 3/0/3 at f157–240, 2/0/1 at f249–324, 3/0/3 at f332–469 (57 samples)."
+proves = "The named-unit query reads its OBJECT upgrade after grant, removal and re-grant. Same-owner and enemy non-holders stay false. The expansion's map-local upgrade and <This Object> event binding, dead or missing units, and other upgrade kinds remain gaps."
+let = {v = "vals(rows)", phases = "[r[:3] for i, r in enumerate(v) if i == 0 or r[:3] != v[i - 1][:3]]"}
+expect = ["phases == [[0, 0, 0], [3, 0, 3], [2, 0, 1], [3, 0, 3]]"]
+
 # Bench readings of benches/script/orders/checks.py#engine_unitban (format: experimental/cnv/readings.py; runner: tests/conformance).
 # The money columns fall about 50 a second while a job pays, and the simulator's rows sit on other logic frames than
 # the bench's: `at` reads a column at a bench frame by linear interpolation between the two rows around it (+-4).

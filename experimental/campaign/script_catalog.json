@@ -3443,6 +3443,15 @@
 ],
 "uses": 186
 },
+"UNIT_HAS_UPGRADE": {
+"kind": "Condition",
+"ctype": 138,
+"args": [
+14,
+33
+],
+"uses": 2
+},
 "UNIT_IDLE_FOR_SECONDS": {
 "kind": "ScriptAction",
 "ctype": 307,

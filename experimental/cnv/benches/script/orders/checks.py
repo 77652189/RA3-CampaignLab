@@ -3390,6 +3390,8 @@ def engine_teamup():
     MEASURED A: f150 0/0/0/150; f157 3/0/3/157; f248 2/0/1/248;
     f323 2/0/1/323; f332 3/0/3/332; f453 3/0/3/453.
     Map-local j05 effects, future members, dead/absent teams remain gaps.
+    X28 check 'has' reads UNIT_HAS_UPGRADE instead of the status bit.
+    Predict the same masks from grant, removal and re-grant.
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
@@ -3410,16 +3412,18 @@ def engine_teamup():
         return m
 
 
-    def check(m):
+    def check(m, has=False):
         t = Test()
         t.scripts.append(Script('Test TeamUp hold', [], [
             ('UNIT_CHANGE_OBJECT_STATUS', m.role(r).name, 'NO_ATTACK', 1) for r in ROLES]))
         s8.at(t, 'teamup grant', 10., [('TEAM_UPGRADE', m.teams['Given'], UPGRADE)])
         s8.at(t, 'teamup remove', 16., [('NAMED_REMOVE_UPGRADE', UPGRADE, m.role('first').name)])
         s8.at(t, 'teamup again', 22., [('TEAM_UPGRADE', m.teams['Given'], UPGRADE)])
+        cond, arg = ('UNIT_HAS_UPGRADE', UPGRADE) if has else (
+            'UNIT_HAS_OBJECT_STATUS', status('WEAPON_UPGRADED_02'))
         for key, label, roles in [('Given', '本队位', ROLES[:2]), ('Other', '异队位', ROLES[2:])]:
             s8.total(t, 'CNV_TeamUp_'+key, label, [
-                (2**k, ('UNIT_HAS_OBJECT_STATUS', m.role(r).name, status('WEAPON_UPGRADED_02')))
+                (2**k, (cond, m.role(r).name, arg))
                 for k, r in enumerate(roles)])
         s8.total(t, 'CNV_TeamUp_Query', '升级查询', [
             (2**k, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', m.player(), n, UPGRADE))
@@ -3430,7 +3434,7 @@ def engine_teamup():
 
 
     MISSION = {'engine_teamup': mission}
-    CHECKS = {'engine_teamup': {'a': check}}
+    CHECKS = {'engine_teamup': {'a': check, 'has': lambda m: check(m, has=True)}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

@@ -138,6 +138,14 @@ def unit_has_modelcondition(sim, name, a):
     return _reads(sim, sim.body(a[0]), condition)
 
 
+def unit_has_upgrade(sim, name, a):
+    # X28 engine_teamup:has reads an OBJECT upgrade held by a named living unit.
+    # Dead and missing units returning false is INFERRED.
+    b = _named_body(sim, a[0])
+    upgrade = a[1].lower()
+    return bool(b and b.alive and any(u.lower() == upgrade for u in b.upgrades))
+
+
 def unit_health(sim, name, a):
     # whole percent, rounded down (int(health * 100 / max): 99.9 % reads 99, so "< 50" holds at 49.9 %); a dying
     # unit reads 0 (E4); one deleted this tick the health it had (engine_a1coil k: engineers deleted whole read
@@ -345,6 +353,7 @@ CONDITIONS = {
     'NAMED_OWNED_BY_PLAYER': named_owned_by_player,
     'NAMED_ATTACKED_BY_PLAYER': named_attacked_by_player,
     'UNIT_HAS_MODELCONDITION': unit_has_modelcondition,
+    'UNIT_HAS_UPGRADE': unit_has_upgrade,
     'UNIT_HEALTH': unit_health,
     'UNIT_HAS_OBJECT_STATUS': unit_has_object_status,
     'PLAYER_HAS_NUMBER_OBJECTS_WITH_OBJECT_STATUS': player_has_number_objects_with_object_status,
