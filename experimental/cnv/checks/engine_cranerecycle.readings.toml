@@ -1846,6 +1846,17 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "stopping_at_the_returned_crane_without_reissuing_leaves_the_ifv_loaded"
+scene = {build = "engine_cranerecycleapoc", check = "dc", until = 15.5}
+bench = "E615 CampRecycleApDc_mcp_1202_115436: State / Wallet / Ally Wallet f75–91 1575/0/0, f98–225 1565/750/0. At f83 the stop clears the IFV's target and its passenger is still enclosed. Only the Hammer refunds, at f91."
+proves = "With the same stop as the stop-and-reissue scene, omitting the new entry order leaves the IFV alive and its passenger enclosed. The vehicle owner's only refund is the control Hammer's 750."
+expect = """
+(any(75 <= r['Frame'] <= 91 and (r['State'], r['Wallet']) == (1575, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1565, 750)
+and all(r['Wallet'] in (0, 750) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "named_entry_recycles_a_loaded_ifv_that_sees_the_crane_as_an_enemy"
 scene = {build = "engine_cranerecycleapoc", check = "cl", until = 15.5}
 bench = "E599 CampRecycleApCl_mcp_1202_093429: State / Wallet / Ally Wallet f45–52 1570/0/0, f61–68 1574/0/0, f75–91 1235/675/0, f98–225 1225/1425/0. Both vehicles take their named orders at f45. The IFV refunds 675 at f71 and the Hammer refunds 750 at f91."

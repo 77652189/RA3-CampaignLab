@@ -196,8 +196,8 @@ def loaded_sudden_transport(m, *, click=False):
 
 
 def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_frame=59,
-                                           restore_frame=None, reissue=False, stop_before_reissue=False):
-    """Transfer the intact Crane around the f45 order and optionally reissue at f84."""
+                                           restore_frame=None, reissue=False, stop=False):
+    """Transfer the Crane around the f45 order, with optional stop at f83 and reissue at f84."""
     m.ext_logs = ('units0to225',)
     t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900,
                           crane_relation=crane_relation)
@@ -224,11 +224,12 @@ def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_
         if restore_frame is not None:
             settled -= 2000
         t.expect[-2] = ('State', 15, '==', settled)
+    tank = m.role('tank apoc').name
+    if stop:
+        t.scripts.append(Script('Test - stop IFV', [('COUNTER', 'Frame', 2, 83)],
+                                [('NAMED_STOP', tank)]))
     if reissue:
-        tank = m.role('tank apoc').name
-        if stop_before_reissue:
-            t.scripts.append(Script('Test - stop IFV before reissue', [('COUNTER', 'Frame', 2, 83)],
-                                    [('NAMED_STOP', tank)]))
+        if stop:
             t.expect[-2:] = [('State', 15, '==', 1225), ('Wallet', 15, '==', 1425)]
         t.scripts.append(Script('Test - reissue IFV order', [('COUNTER', 'Frame', 2, 84)],
                                 [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane.name)]))
@@ -1840,8 +1841,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'da': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
                                                                  restore_frame=63, reissue=True),
               'db': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
-                                                                 restore_frame=63, reissue=True,
-                                                                 stop_before_reissue=True),
+                                                                   restore_frame=63, reissue=True, stop=True),
+                'dc': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
+                                                                   restore_frame=63, stop=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
