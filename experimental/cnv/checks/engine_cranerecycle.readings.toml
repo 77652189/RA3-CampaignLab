@@ -1801,6 +1801,27 @@ expect = "any(91 <= r['Frame'] <= 98 and (r['State'], r['Wallet'], r['Ally Walle
 mismatch = "Replay first reads 1561/750/0 at f106. The native entry decision and HUD sampling phase remain gaps. See work/re/handoff-e-archive.md, E612."
 
 [[reading]]
+id = "ifv_approaches_without_refund_after_the_ordered_crane_is_returned"
+scene = {build = "engine_cranerecycleapoc", check = "cz", until = 15.5}
+bench = "E613 CampRecycleApCz_mcp_1202_112516: State / Wallet / Ally Wallet f45–52 1570/0/0, f60 3570/0/0, f68 1574/0/0, f75–83 1575/0/0, f93–225 1565/750/0. IFV takes the order at f45, still targets the Crane at f83, and receives no fresh command."
+proves = "After the f59 neutral transfer and f63 return, the previously ordered IFV enters the approach area and survives with its passenger enclosed. Only the control Hammer earns a refund."
+expect = """
+(any(45 <= r['Frame'] <= 52 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and any(59 <= r['Frame'] < 63 and r['State'] in (3570, 3574) for r in rows)
+and any(63 <= r['Frame'] <= 83 and r['State'] in (1574, 1575) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1565, 750)
+and all(r['Wallet'] in (0, 750) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "post_order_crane_return_control_refund_visible_by_frame_93"
+scene = {build = "engine_cranerecycleapoc", check = "cz", until = 15.5}
+bench = "E613 CampRecycleApCz_mcp_1202_112516: the control Hammer refunds 750 at f91; the HUD reads 1565/750/0 at f93."
+proves = "By f93 the Hammer is gone and its refund is visible. Both IFVs are still loaded."
+expect = "any(91 <= r['Frame'] <= 93 and (r['State'], r['Wallet'], r['Ally Wallet']) == (1565, 750, 0) for r in rows)"
+mismatch = "Replay first reads 1565/750/0 at f106. Native entry decisions and the HUD sampling phase remain gaps. See work/re/handoff-e-archive.md, E613."
+
+[[reading]]
 id = "named_entry_recycles_a_loaded_ifv_that_sees_the_crane_as_an_enemy"
 scene = {build = "engine_cranerecycleapoc", check = "cl", until = 15.5}
 bench = "E599 CampRecycleApCl_mcp_1202_093429: State / Wallet / Ally Wallet f45–52 1570/0/0, f61–68 1574/0/0, f75–91 1235/675/0, f98–225 1225/1425/0. Both vehicles take their named orders at f45. The IFV refunds 675 at f71 and the Hammer refunds 750 at f91."

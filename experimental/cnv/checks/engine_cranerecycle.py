@@ -213,14 +213,16 @@ def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_
         Script('Test - IFV destination transferred', [('NAMED_OWNED_BY_PLAYER', other, crane.name)],
                [('INCREMENT_COUNTER', 2000, 'Alive')], once=False),
     ])
-    # Predict the friendly baseline survives the transfer, with 2000 added for ownership.
     if crane_relation == FRIEND:
         t.expect += [('State', 15, '==', 3225), ('Wallet', 15, '==', 1425)]
     else:
         if transfer_frame < 45:
             # The first HUD sample is after the transfer, so it includes the ownership bit.
             t.expect[1] = ('State', 0, 'ever==', 3570)
-        settled = 1561 if restore_frame is not None else 3561 if transfer_frame < 45 else 3565
+        # E613: an accepted order still reaches the Crane after restoration, with no IFV refund.
+        settled = 3561 if transfer_frame < 45 else 3565
+        if restore_frame is not None:
+            settled -= 2000
         t.expect[-2] = ('State', 15, '==', settled)
     return t
 
@@ -1825,6 +1827,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                    transfer_frame=44),
               'cy': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
                                                                    transfer_frame=44, restore_frame=75),
+              'cz': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
+                                                                 restore_frame=63),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
