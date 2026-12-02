@@ -17,3 +17,41 @@ bench = "E178 retail toggle emits three player cast observations (work/re/e178_s
 proves = "SpiderHoleUpdate: the retail toggle's cast dispatch events"
 expect = "list(rows[-1].values())[3] == 3"
 mismatch = "sim 0 cast observations; bench 3 (dispatch event gap)"
+
+[[reading]]
+id = "spider_crush_direct_approach_preconditions"
+scene = {build = "spidercrush_e", check = "a", until = 19}
+bench = "E553 CampSpiderCrA: both toggled in, all three Hammers reached the far goals, only the standing lane hit the center box, both burrowed Tankbusters lived (work/re/e553_spidercrush.md)"
+proves = "Both variants can dig in and all three lanes reach the far goal"
+expect = "rows[-1]['入洞'] == 3 and rows[-1]['抵达'] == 7"
+
+[[reading]]
+id = "spider_crush_direct_approach_contact"
+scene = {build = "spidercrush_e", check = "a", until = 19}
+bench = "E553 CampSpiderCrA: center mask 4, alive mask 3 (work/re/e553_spidercrush.md)"
+proves = "Vehicle contact and its survival result with a direct move order"
+expect = "rows[-1]['穿心'] == 4 and rows[-1]['存活'] == 3"
+mismatch = "Sim crosses all centers and crushes all three (7/0). Bench only crosses the standing lane and kills its infantry (4/3); contact with either burrowed target is unresolved"
+
+[[reading]]
+id = "spider_crush_center_order_preconditions"
+scene = {build = "spidercrush_e", check = "b", until = 22}
+bench = "E553 CampSpiderCrB: both dug in and all three tanks reached their far goals (work/re/e553_spidercrush.md)"
+proves = "The intermediate center order still allows all three tanks to reach the far goal after the hold-fire setup"
+expect = "rows[-1]['入洞'] % 10 == 3 and rows[-1]['抵达'] == 7"
+
+[[reading]]
+id = "spider_crush_center_order_collision_bit"
+scene = {build = "spidercrush_e", check = "b", until = 22}
+bench = "E553 CampSpiderCrB: at script frame 75 only the intact, burrowed Tankbuster has NO_COLLISIONS (work/re/e553_spidercrush.md)"
+proves = "SpiderHoleUpdate: the module-removal control lacks the intact lane's NO_COLLISIONS bit"
+expect = "rows[-1]['入洞'] // 10 == 1"
+mismatch = "Sim collision-bit mask 0, bench 1; the toggle replays but its SpiderHoleUpdate collision state is missing"
+
+[[reading]]
+id = "spider_crush_center_order_contact"
+scene = {build = "spidercrush_e", check = "b", until = 22}
+bench = "E553 CampSpiderCrB: center mask 5, alive mask 3 (work/re/e553_spidercrush.md)"
+proves = "Only the standing and intact burrowed lanes reach the center box; the standing infantry dies"
+expect = "rows[-1]['穿心'] == 5 and rows[-1]['存活'] == 3"
+mismatch = "Sim crosses all centers and crushes all three (7/0). Bench kills the standing infantry only (5/3); the removal lane never enters the center box, and the native contact test is unobserved"

@@ -16,12 +16,11 @@ from pathlib import Path
 
 import labpaths
 from maps import probe_range
-from parts import Mission, Script, Test, Unit
+from parts import Mission, Script, Test, Unit, square
 
 
-def mission(enabled=True):
+def tankbuster(enabled):
     tag = 'On' if enabled else 'Off'
-    m = Mission(name='CampSpider' + tag, map=probe_range, units=[], facts={'enabled': enabled})
     xml = (Path(labpaths.SDK3) / 'SageXML/Japan/Units/JapanAntiVehicleInfantry.xml').read_text(encoding='utf-8-sig')
     # The same SDK file also declares an unrelated pre-burrowed retail variant.
     xml, n = re.subn(r'<GameObject\s+id="JapanAntiVehicleInfantry_Ambush".*?</GameObject>', '', xml, flags=re.S)
@@ -31,10 +30,16 @@ def mission(enabled=True):
     if not enabled:
         xml, n = re.subn(r'<SpiderHoleUpdate\b.*?</SpiderHoleUpdate>', '', xml, flags=re.S)
         assert n == 1
-    m.units.append(Unit(ident, xml, abilities={'toggle': 'Command_ToggleSpiderHole',
-                                           'power': 'SpecialPower_ToggleSpiderHole'}))
+    return Unit(ident, xml, abilities={'toggle': 'Command_ToggleSpiderHole',
+                                       'power': 'SpecialPower_ToggleSpiderHole'})
+
+
+def mission(enabled=True):
+    unit = tankbuster(enabled)
+    tag = 'On' if enabled else 'Off'
+    m = Mission(name='CampSpider' + tag, map=probe_range, units=[unit], facts={'enabled': enabled})
     for role, site in [('quiet', 'base gun'), ('contact', 'order gun')]:
-        m.put(ident, site, role=role, name='E178 ' + role)
+        m.put(unit.id, site, role=role, name='E178 ' + role)
     m.put('AlliedAntiVehicleVehicleTech1', 'order gun', role='vehicle', name='E178 vehicle')
     return m
 
@@ -77,3 +82,76 @@ def check(m):
 MISSION = {'spideron_e': mission, 'spideroff_e': lambda: mission(False)}
 CHECKS = {name: {'a': check} for name in MISSION}
 CONTROLS = {'spideroff_e': 'spideron_e'}
+
+CRUSH_LANES = ('base gun', 'high gun', 'order gun')
+
+
+def crush_mission():
+    on, off = tankbuster(True), tankbuster(False)
+    m = Mission(name='CampSpiderCr', map=probe_range, units=[on, off], ext=True)
+    for i, (site, unit) in enumerate(zip(CRUSH_LANES, (on, off, on))):
+        m.put(unit.id, site, role=f'infantry {i}', name=f'Spider Infantry {i}')
+        m.put('SovietAntiVehicleVehicleTech1', site, -150, 0, angle=0., side='s1',
+              role=f'tank {i}', name=f'Spider Tank {i}')
+    return m
+
+
+def crush_check(m, aim_at_center=False):
+    """E553: INFERRED from A419, the live hole module protects against crush.
+
+    All lanes receive the same crossing order with hold fire. Lanes 0 and 1
+    dig in; lane 2 stays upright to confirm the crossing can crush infantry.
+    Each counter uses bits 1/2/4 for intact, removed and standing lanes.
+    Check b adds a move to the infantry's position before the exit order
+    and puts the NO_COLLISIONS mask in the tens digit of the hole counter.
+    """
+    t = Test()
+    t.counters = [('Hole', '入洞'), ('Cross', '穿心'), ('Arrived', '抵达'), ('Alive', '存活')]
+    lanes = [(m.role(f'infantry {i}').name, m.role(f'tank {i}').name) for i in range(len(CRUSH_LANES))]
+    exit_frame, sample_frame = (150, 270) if aim_at_center else (90, 210)
+    t.scripts = [
+        Script('Test - hold', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
+               + [('UNIT_SET_STANCE', name, 3) for lane in lanes for name in lane]),
+        Script('Test - clock', [('COUNTER', 'SpiderFrame', 0, 300)],
+               [('INCREMENT_COUNTER', 1, 'SpiderFrame')], once=False),
+        Script('Test - dig in', [('COUNTER', 'SpiderFrame', 2, 45)], [
+            ('NAMED_USE_COMMANDBUTTON_ABILITY', infantry, 'Command_ToggleSpiderHole')
+            for infantry, _ in lanes[:2]]),
+    ]
+    for i, (site, (infantry, tank)) in enumerate(zip(CRUSH_LANES, lanes)):
+        x, y = m.site(site)
+        center, goal = f'Spider Center {i}', f'Spider Goal {i}'
+        t.waypoints[goal] = (x + 150, y)
+        t.areas[center] = square(x, y, 9)
+        t.areas[goal] = square(x + 150, y, 20)
+        if aim_at_center:
+            t.waypoints[center] = (x, y)
+            t.scripts += [
+                Script(f'Test - to center {i}', [('COUNTER', 'SpiderFrame', 2, 90)],
+                       [('MOVE_NAMED_UNIT_TO', tank, center)]),
+                Script(f'Test - collision bit {i}', [('COUNTER', 'SpiderFrame', 2, 75),
+                       ('UNIT_HAS_OBJECT_STATUS', infantry, 'NO_COLLISIONS')],
+                       [('INCREMENT_COUNTER', 10 * (1 << i), 'Hole')]),
+            ]
+        t.scripts += [
+            Script(f'Test - cross {i}', [('COUNTER', 'SpiderFrame', 2, exit_frame)],
+                   [('MOVE_NAMED_UNIT_TO', tank, goal)]),
+            Script(f'Test - hole {i}', [('COUNTER', 'SpiderFrame', 2, 75),
+                   ('UNIT_HAS_OBJECT_STATUS', infantry, 'IN_SPIDER_HOLE')],
+                   [('INCREMENT_COUNTER', 1 << i, 'Hole')]),
+            Script(f'Test - center {i}', [('NAMED_INSIDE_AREA', tank, center)],
+                   [('INCREMENT_COUNTER', 1 << i, 'Cross')]),
+            Script(f'Test - arrived {i}', [('NAMED_INSIDE_AREA', tank, goal)],
+                   [('INCREMENT_COUNTER', 1 << i, 'Arrived')]),
+            Script(f'Test - alive {i}', [('COUNTER', 'SpiderFrame', 2, sample_frame),
+                   ('NAMED_NOT_DESTROYED', infantry)],
+                   [('INCREMENT_COUNTER', 1 << i, 'Alive')]),
+        ]
+    t.expect = [(label, sample_frame // 15 + 1, '==', value)
+                for (_, label), value in zip(t.counters, (13 if aim_at_center else 3, 7, 7, 1))]
+    t.bench = [('bench_watch', dict(seconds=42, every=1, sheet=False, lines=4))]
+    return t
+
+
+MISSION['spidercrush_e'] = crush_mission
+CHECKS['spidercrush_e'] = {'a': crush_check, 'b': lambda m: crush_check(m, aim_at_center=True)}
