@@ -329,6 +329,13 @@ def click_matched_vehicles(m, vehicle, cost):
     return t
 
 
+def click_empty_sudden_transport(m):
+    """Repeat the loaded dry-ground clicks with both transports empty."""
+    m.ext = True
+    m.ext_logs = ('units0to2000',)
+    return matched_vehicles(m, 'JapanLightTransportVehicle', 500, click=True)
+
+
 def unpacked_soviet_mcv(m, *, en_route=False, repack=False, reissue=True, pack_frame=110,
                        expected_form=None, unpack_at_rest=None):
     """Test recycling across unpacking, with an optional new order after repacking."""
@@ -1677,6 +1684,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'cd': lambda m: matched_vehicles(m, 'JapanLightTransportVehicle', 500),
               'ce': loaded_sudden_transport,
               'cf': lambda m: loaded_sudden_transport(m, click=True),
+              'cg': click_empty_sudden_transport,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
