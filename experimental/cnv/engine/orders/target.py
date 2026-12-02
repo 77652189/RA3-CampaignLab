@@ -25,7 +25,8 @@ def takes_by_itself(a, t, q):
     Bench 2026-11-08 engine_seal: the player's idle peacekeeper leaves the enemy's bunkers alone (erow), the enemy's
     (a computer player's) idle and attack-moving past leaves the player's bunker and plant alone (ebld / ebldam) --
     RA3 drops that exception. An order naming the target (`a.goal`) is not filtered here."""
-    if t.template in q.unshot:
+    state = a.find(interfaces.AIUpdate) if getattr(a, 'modules', None) else None
+    if getattr(state, 'script_sleep', False) or t.template in q.unshot:
         return False
     # engine_no_ai_attack: an idle computer Guardian skips the marked target;
     # a named order still hits it. The computer's other autonomous modes and

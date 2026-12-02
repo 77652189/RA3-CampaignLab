@@ -338,6 +338,15 @@ def team_set_stance(sim, name, a, script):
         unit_set_stance(sim, 'UNIT_SET_STANCE', [b.name, a[1]], script, unit=b)
 
 
+def team_set_sleep_status(sim, name, a, script):
+    # X20: both idle Guardians stop taking their nearby targets until woken.
+    # INFERRED: state lives on current members and gates other autonomous scans too.
+    # Active orders, late joiners and the underlying engine state remain unmeasured.
+    asleep = bool(int(a[1]))
+    for b in _crew(sim, name, a[0]):
+        b.aiupdate.script_sleep = asleep
+
+
 def team_allow_ai_autoacquire(sim, name, a, script):
     # (team, on) d115 11: each member now takes what only a computer's units take by themselves (the
     # NOT_AUTOACQUIRABLE + AUTO_ACQUIRABLE_BY_AI ones: structures); takes_by_itself reads it
@@ -444,6 +453,7 @@ ACTIONS = {
     'UNIT_AI_TRANSFER': unit_ai_transfer,
     'TEAM_AI_TRANSFER': unit_ai_transfer,
     'TEAM_SET_STANCE': team_set_stance,
+    'TEAM_SET_SLEEP_STATUS': team_set_sleep_status,
     'TEAM_ALLOW_AI_AUTOACQUIRE': team_allow_ai_autoacquire,
     'NAMED_FORCE_ATTACK_NAMED': named_force_attack_named,
     'NAMED_FORCE_ATTACK_WAYPOINT': named_force_attack_waypoint,

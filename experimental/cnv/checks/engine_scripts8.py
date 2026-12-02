@@ -24,8 +24,12 @@ def _put(m, template, x, y, **kw):
     m.put(template, 'stop row', x - O[0], y - O[1], **kw)
 
 
+def border_mission(name):
+    return Mission(name=name, map=probe_border, units=[], facts={})
+
+
 def mission(name='CampScr8'):
-    m = Mission(name=name, map=probe_border, units=[], facts={})
+    m = border_mission(name)
     m.spawns |= {TANK}
     for crew, x in TEAM_ROW.items():
         c = m.crew(crew)

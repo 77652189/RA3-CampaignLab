@@ -3128,6 +3128,15 @@
 ],
 "uses": 14
 },
+"TEAM_SET_SLEEP_STATUS": {
+"kind": "ScriptAction",
+"ctype": 454,
+"args": [
+3,
+8
+],
+"uses": 5
+},
 "TEAM_SET_STANCE": {
 "kind": "ScriptAction",
 "ctype": 537,

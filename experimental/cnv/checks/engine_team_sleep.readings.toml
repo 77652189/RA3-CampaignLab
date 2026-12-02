@@ -1,0 +1,12 @@
+[[reading]]
+id = "team_sleep_suppresses_idle_attacks_until_the_team_wakes"
+scene = {build = "engine_team_sleep", check = "attack", until = 25}
+bench = "X20 CampSleepAttack_mcp_1202_044221. Sleep, wake, control, phase: s1-s8 0/0/3/1; s9-s25 0/3/3/2. Each damage mask records the first hit to each of two passive targets."
+proves = "TEAM_SET_SLEEP_STATUS holds automatic fire for both idle Guardians. Clearing it restores automatic fire in the woken team. Active orders, late joiners, and native sleep state are unmeasured."
+expect = [
+    "all(r['休眠'] == 0 for r in rows)",
+    "all(r['唤醒'] == 0 for r in rows if r['阶段'] == 1)",
+    "any(r['对照'] == 3 and r['阶段'] == 1 for r in rows)",
+    "[rows[-1][k] for k in ('休眠', '唤醒', '对照', '阶段')] == [0, 3, 3, 2]",
+]
+item = "脚本动作 TEAM_SET_SLEEP_STATUS"
