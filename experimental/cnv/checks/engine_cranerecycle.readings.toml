@@ -63,6 +63,15 @@ expect = ["any(45 <= r['Frame'] <= 407 and (r['Alive'], r['Approach'], r['Wallet
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 875)"]
 
 [[reading]]
+id = "right_click_recycles_a_two_passenger_sudden_transport_without_cash_back"
+scene = {build = "engine_cranerecycle", check = "dp", until = 94.53, script = "37.3333 回收 Tank on 去 Crane on; 75.4 回收 Tank off 去 Crane off"}
+bench = "E629 CampRecycleDp_mcp_1202_143548: Frame / Alive / Approach / Wallet f46–412 1503/0/0, f620–846 1502/1/750, then 0/3/750 from s79.33 with Frame capped at 900. Both passengers are enclosed at f20. The Hammer and Transport receive orders at f560 and f1131. Only the Hammer credits the wallet, at f606. The Transport reaches zero health at f1159 and disappears with both passengers at f1160."
+proves = "Zero cash back still allows right-click recycling of the loaded Transport and clears both passengers after the stock Crane has refunded the Hammer. Replay uses the logged order frames. Native entry timing and passenger death dispatch remain gaps."
+expect = ["any(46 <= r['Frame'] <= 412 and (r['Alive'], r['Approach'], r['Wallet']) == (1503, 0, 0) for r in rows)",
+          "any(620 <= r['Frame'] <= 846 and (r['Alive'], r['Approach'], r['Wallet']) == (1502, 1, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 750)"]
+
+[[reading]]
 id = "named_entry_recycles_an_empty_sudden_transport_for_quarter_cash_back"
 scene = {build = "engine_cranerecycle", check = "cx", until = 15.5}
 bench = "E585 CampRecycleCx_mcp_1202_050051: Alive / Approach / Wallet f45–53 3/0/0, f61–68 3/2/0, f75–90 1/3/125, f98–225 0/3/875."
