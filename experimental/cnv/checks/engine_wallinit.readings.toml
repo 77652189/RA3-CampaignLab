@@ -90,6 +90,13 @@ proves = "After CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT, both retail Soviet wall temp
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0), (1, 1, 1), (1, 1, 1)]"
 
 [[reading]]
+id = "named_spawn_sets_wall_segment_on_the_retail_japanese_segment"
+scene = {build = "wallinitjpn", check = "b", until = 13}
+bench = "E577 CampWallJpnB_mcp_1202_034938: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–14.93."
+proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, the retail JapanWallSegmentPiece is alive with WALL_SEGMENT. The spawned JapanWallPiece is alive without the status."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment')) for s in (4, 8, 12)] == [(10, 11)] * 3"
+
+[[reading]]
 id = "unnamed_spawn_sets_wall_segment_on_the_retail_japanese_segment"
 scene = {build = "wallinitjpn", check = "a", until = 13}
 bench = "E574 CampWallJpnA_mcp_1202_022314: hub area / segment area / WallStatus = 1 / 0 / 0 at logic s2.8–5.6 and 1 / 1 / 1 at s6.8–23.73."
