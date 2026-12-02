@@ -299,7 +299,7 @@ class Garrisons:
             excluded = {name.lower() for name in re.findall(exclude, filter_body)}
             base_filter = re.sub(exclude, '', filter_body)
             overrides = set()
-            for template in ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle'):
+            for template in ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle', 'AlliedAntiAirVehicleTech1'):
                 explicit = f'<IncludeThing>{template}</IncludeThing>'
                 if template.lower() in excluded and explicit in filter_body:
                     base_filter = base_filter.replace(explicit, '', 1)
@@ -316,7 +316,7 @@ class Garrisons:
                     return None
             # E528/E589: exclusion blocks named entry. E544/E545/E591/E592: inclusion overrides
             # exclusion for the Hammer and loaded Sudden Transport on named entry and right-click.
-            # Precedence for other templates is INFERRED.
+            # E593 confirms named entry for the loaded IFV. IFV right-click and other templates are INFERRED.
             elif u.template.lower() in excluded and u.template not in overrides:
                 return None
         if rate == '0%':

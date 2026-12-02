@@ -114,6 +114,25 @@ mismatch = "Replay first applies the individual approach bits at f68 and f75, an
 expect = "(any(61 <= r['Frame'] <= 68 and r['Approach'] == 2 for r in rows) and any(75 <= r['Frame'] <= 82 and r['Wallet'] == 375 for r in rows))"
 
 [[reading]]
+id = "crane_named_entry_accepts_a_loaded_ifv_listed_in_both_filters"
+scene = {build = "engine_cranerecycle", check = "df", until = 15.5}
+bench = "E593 CampRecycleDf_mcp_1202_060527: Alive / Approach / Wallet f44–51 303/0/0, f60–67 303/2/0, f74–89 1/3/675, f97–225 0/3/1425. Both vehicles receive enter orders at f45. The IFV credits 675 at f71, when it and its enclosed passenger reach zero health. The Hammer credits 750 at f91."
+proves = "Named entry admits the loaded IFV with the same template in both filters. It reaches the edited Crane and is recycled, and the passenger stops counting as alive or enclosed. The stock Crane recycles the Hammer. Native entry and passenger death dispatch remain gaps."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (303, 2, 0) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 675) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1425))
+"""
+
+[[reading]]
+id = "named_ifv_recycling_has_refunded_by_frame_74"
+scene = {build = "engine_cranerecycle", check = "df", until = 15.5}
+bench = "E593 CampRecycleDf_mcp_1202_060527: Alive / Approach / Wallet f74 1/3/675."
+proves = "The edited Crane's IFV refund is already visible by f74."
+mismatch = "The replay first samples 1/3/675 at f91. The native entry decision and script sampling phase remain gaps. See work/re/e593_ifv_named_overlap.md."
+expect = "any(60 <= r['Frame'] <= 74 and (r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 675) for r in rows)"
+
+[[reading]]
 id = "right_click_excludes_a_loaded_sudden_transport_and_leaves_it_stationary"
 scene = {build = "engine_cranerecycle", check = "dc", until = 96.07, script = "36.4 回收 Tank on 去 Crane on; 81.1333 回收 Tank off 去 Crane off"}
 bench = "E590 CampRecycleDc_mcp_1202_054009: Frame / Alive / Approach / Wallet 45–396 / 303 / 0 / 0, 606–881 / 302 / 1 / 750, then 900 / 302 / 5 / 750 with Frame capped. The Hammer receives an enter command at f546 and refunds 750 at f592. The f1013 selection sets bit 4. At the f1217 right-click capture and afterward the Transport logs no new command or position change."

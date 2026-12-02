@@ -880,9 +880,9 @@ def loaded_sudden_transport_refund(m):
     return t
 
 
-def excluded_loaded_transport(m, *, click=False, include=False):
+def excluded_loaded_transport(m, *, click=False, include=False, ifv=False):
     """Test an excluded carrier, optionally with a matching explicit inclusion."""
-    transport = 'JapanLightTransportVehicle'
+    transport, refund = ('AlliedAntiAirVehicleTech1', 675) if ifv else ('JapanLightTransportVehicle', 375)
     close = '</CanAlwaysEnterObjectFilter>'
     inclusion = f'<IncludeThing>{transport}</IncludeThing>' if include else ''
     edit_crane_control(m, 'CNVCraneExcludeTransport', close,
@@ -897,7 +897,7 @@ def excluded_loaded_transport(m, *, click=False, include=False):
         t.scripts.append(Script('Test - selected at edited Crane',
                                 [('NAMED_SELECTED', tank.name)],
                                 [('INCREMENT_COUNTER', 4, 'Approach')]))
-        alive, approach, wallet = (0, 7, 1125) if include else (302, 5, 750)
+        alive, approach, wallet = (0, 7, 750 + refund) if include else (302, 5, 750)
         t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 0, 'ever==', 302),
                     ('Alive', 0, '>=', alive), ('Approach', 0, 'ever==', 5),
                     ('Approach', 0, '<=', approach),
@@ -905,7 +905,7 @@ def excluded_loaded_transport(m, *, click=False, include=False):
         if include:
             t.expect += [('Alive', 0, 'ever==', alive), ('Approach', 0, 'ever==', approach)]
         return t
-    alive, approach, wallet = (0, 3, 1125) if include else (302, 1, 750)
+    alive, approach, wallet = (0, 3, 750 + refund) if include else (302, 1, 750)
     t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 15, '==', alive),
                 ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     return t
@@ -1652,6 +1652,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'dc': lambda m: excluded_loaded_transport(m, click=True),
                                  'dd': lambda m: excluded_loaded_transport(m, click=True, include=True),
                                  'de': lambda m: excluded_loaded_transport(m, include=True),
+                                 'df': lambda m: excluded_loaded_transport(m, include=True, ifv=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
