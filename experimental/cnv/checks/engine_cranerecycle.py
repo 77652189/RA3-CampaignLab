@@ -195,8 +195,8 @@ def loaded_sudden_transport(m, *, click=False):
     return loaded_transports(m, click=click, vehicle='JapanLightTransportVehicle', cost=500)
 
 
-def transfer_crane_after_loaded_ifv_order(m, *, crane_relation=ENEMY):
-    """Transfer the intact Crane after f45 entry and before the IFV baseline refunds at f71."""
+def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_frame=59):
+    """Transfer the intact Crane around the f45 order, before the baseline refund at f71."""
     m.ext_logs = ('units0to225',)
     t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900,
                           crane_relation=crane_relation)
@@ -204,7 +204,7 @@ def transfer_crane_after_loaded_ifv_order(m, *, crane_relation=ENEMY):
     crane.side = m.find(crane.name).side = 'p1'
     other = m.player('s2')
     t.scripts.extend([
-        Script('Test - transfer IFV destination', [('COUNTER', 'Frame', 2, 59)],
+        Script('Test - transfer IFV destination', [('COUNTER', 'Frame', 2, transfer_frame)],
                [('NAMED_TRANSFER_OWNERSHIP_PLAYER', crane.name, other)]),
         Script('Test - IFV destination transferred', [('NAMED_OWNED_BY_PLAYER', other, crane.name)],
                [('INCREMENT_COUNTER', 2000, 'Alive')], once=False),
@@ -213,7 +213,10 @@ def transfer_crane_after_loaded_ifv_order(m, *, crane_relation=ENEMY):
     if crane_relation == FRIEND:
         t.expect += [('State', 15, '==', 3225), ('Wallet', 15, '==', 1425)]
     else:
-        t.expect[-2] = ('State', 15, '==', 3565)
+        if transfer_frame < 45:
+            # The first HUD sample is after the transfer, so it includes the ownership bit.
+            t.expect[1] = ('State', 0, 'ever==', 3570)
+        t.expect[-2] = ('State', 15, '==', 3561 if transfer_frame < 45 else 3565)
     return t
 
 
@@ -1810,9 +1813,11 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                cost=900, crane_relation=ENEMY, tank_relation=FRIEND),
               'ct': lambda m: loaded_transports(m, click=True, vehicle='AlliedAntiAirVehicleTech1',
                                                cost=900, crane_relation=ENEMY, tank_relation=NEUTRAL),
-              'cu': transfer_crane_after_loaded_ifv_order,
-              'cv': lambda m: transfer_crane_after_loaded_ifv_order(m, crane_relation=FRIEND),
-              'cw': lambda m: transfer_crane_after_loaded_ifv_order(m, crane_relation=NEUTRAL),
+              'cu': transfer_crane_around_loaded_ifv_order,
+              'cv': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=FRIEND),
+              'cw': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL),
+              'cx': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
+                                                                   transfer_frame=44),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
