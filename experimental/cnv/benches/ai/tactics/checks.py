@@ -197,20 +197,19 @@ def engine_aibasedef():
 
 
     def crate(m):
-        """aicrt1 / aicrt0: 箱子 = crates on the map (KindOf CRATE, any player's), 箱旁 = s1's Peacekeepers within 80 of
-        the crate. Prediction (l4_state8.md 1.5): aicrt1 -- the men walk to it, one picks it up (箱子 1 -> 0); aicrt0 --
-        箱子 1 all along. Bench 12-02 (CampAICrt1A_mcp_1202_141850 / CampAICrt0A_mcp_1202_141725): BOTH 箱子 1 箱旁 0
-        to s57 -- aicrt1 FAIL, nobody went (the field is written; next: the crate nearer, work/re/handoff.md A517)."""
+        """aicrt1 / aicrt0: 箱子 = crates in the 220 square round the four, 箱旁 = s1's Peacekeepers in it. The idle-crate
+        routine (l4_state8.md 1.5) returns at once in a campaign-type game mode (work/re handoff A517), so: 箱子 4 all
+        along, switch on or off. Bench 12-02: aicrt1 4 4 from s2.8 to s57 (the men beside the crates, none taken);
+        one crate 60 or 20 from a man (earlier layouts) was never taken either."""
         from parts import kindof
         (inf,) = m.cnv_units
-        o = m.find(m.role('crate').name)
+        cs = [m.find(m.role(f'crate {k}').name) for k in (1, 2, 3, 4)]
         t = Test()
-        t.areas['CNV_Crate_Near'] = square(o.x, o.y, 80.0)
+        t.areas['CNV_Crate_Near'] = square(sum(o.x for o in cs) / 4, sum(o.y for o in cs) / 4, 220.0)
         counted('CNV_Crate_N', '箱子', t, kind=kindof('CRATE'), area='CNV_Crate_Near')
         counted('CNV_Crate_By', '箱旁', t, template=inf, area='CNV_Crate_Near', player=m.player('s1'))
-        on = m.facts['micro']['CanCollectCratesWhenIdle'] == 'true'
         end = m.facts['wake at'] + IDLE_AFTER
-        t.expect += [('箱子', 1, 'ever<=' if on else '==', 0 if on else 1, end)]
+        t.expect += [('箱子', 1, '==', 4, end)]
         t.bench = [('bench_watch', dict(seconds=end + at.LAG, every=1, sheet=False, lines=len(t.counters)))]
         return t
 

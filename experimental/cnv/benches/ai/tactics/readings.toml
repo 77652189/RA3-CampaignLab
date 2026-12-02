@@ -156,6 +156,18 @@ mismatch = """\
 simai from s5 (its second round at mission frame 60, the order seen by the next half-second tick), bench s4: the \
 bench's AI runs ~25 frames before the mission clock (index.json), the model from its frame 0. work/re/d137_f80.md"""
 
+[[reading]]
+bench_id = "engine_aibasedef"
+id = "an_idle_team_leaves_crates_alone_in_a_campaign_game"
+scene = {build = "aicrt1", check = "a", until = 56.0}
+bench = """\
+aicrt1 (aibdi's idle team, CanCollectCratesWhenIdle on, four neutral MoneyCrates beside the four men): 箱子 4 箱旁 4 \
+from s2.8 to s57, none taken (bench 12-02). The idle-crate routine returns at once in a campaign-type game mode \
+(gate read, the mode's meaning INFERRED: work/re/handoff.md A517)"""
+proves = "simai micro: an idle campaign team never goes for a crate, CanCollectCratesWhenIdle or not"
+item = "AI 微操/AIMicroManagerData.CanCollectCratesWhenIdle"
+expect = ["win(3, 55, '箱子') == [4] * 53", "min(win(3, 55, '箱旁')) >= 1"]
+
 # CannotAttackTargetReaction (C 11-13 aicantig / aicantdi / aicantsu: one CNVCannot team of two Guardians given an
 # air target it cannot hit; only the reaction switched). The bench's clock is the team carrier's, not the map's, so
 # the readings check the team's lifecycle order from the first frame it holds the air target, not its frames.
