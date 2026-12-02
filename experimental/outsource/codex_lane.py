@@ -250,7 +250,7 @@ def warnings(cmds, pushed, handoff_changed, minutes, limit):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('lane', choices=['c', 'e'])
+    ap.add_argument('lane', choices=['c', 'e', 'x'])  # x: the SDK-wide leftovers outside the 27 retail levels (user 12-02)
     ap.add_argument('--minutes', type=int, default=120)
     ap.add_argument('--effort', default='medium')
     a = ap.parse_args()
