@@ -647,7 +647,9 @@ def ainodesfull_bench():
                 'aicbn': ('Surfaces="LAND" MinPlacementGridCells="2000"', 'Surfaces="LAND" MinPlacementGridCells="30000"'),
                 'aicbm': ('Surfaces="LAND" MinPlacementGridCells="12500"', 'Surfaces="LAND" MinPlacementGridCells="16000"'),
                 'aicbx': ('Surfaces="WATER" MinPlacementGridCells="2000"',
-                          'Surfaces="DEEP_WATER" MinPlacementGridCells="2000"')}
+                          'Surfaces="DEEP_WATER" MinPlacementGridCells="2000"'),
+                'aicby': ('Surfaces="WATER DEEP_WATER" MinPlacementGridCells="100"',
+                          'Surfaces="WATER DEEP_WATER" MinPlacementGridCells="1000"')}
 
     def mission(name, refineries, miners=0, open_node=None, share=None, extra=False, income=None, surface=None):
         m = setup.mission(name, near=True)
@@ -2155,18 +2157,24 @@ def aislush_bench():
         return m
 
 
-    def rich():
+    def rich(account='SLUSH_FUND', name='CampAISlRich'):
         """Round three (B): aitowerinc10r (PRODUCTION 90 / DEFENSE 10, 20000 at the wake: two turrets, no third) plus
         SLUSH_FUND 100 %. Read (work/re d64 2): the shares sum only the other accounts' lines, SLUSH_FUND takes what they
-        leave -- its own line is ignored, DEFENSE stays 10 %: two turrets. Counted (200 %, each halved): 5 %, one."""
-        m = tower_mission('CampAISlRich', 0.5, opener=False, refinery=True, defense=10, watch=RICH_WATCH, money=RICH)
-        name, xml, ref = m.assets[0]
-        m.assets[0] = name, xml.replace('Account="SLUSH_FUND" Percent="0%"', 'Account="SLUSH_FUND" Percent="100%"'), ref
+        leave -- its own line is ignored, DEFENSE stays 10 %: two turrets. Counted (200 %, each halved): 5 %, one.
+        aislspec / aisltech (A 12-02): the same with a SPECIAL_OPERATIONS / TECHNOLOGY 100 % line (accounts 1 / 4,
+        summed): predicted halved, one turret."""
+        m = tower_mission(name, 0.5, opener=False, refinery=True, defense=10, watch=RICH_WATCH, money=RICH)
+        file, xml, ref = m.assets[0]
+        line = f'<AccountShare Account="{account}" Percent="100%"/>'
+        m.assets[0] = file, xml.replace('<AccountShare Account="SLUSH_FUND" Percent="0%"/>', line
+                                        if account == 'SLUSH_FUND' else '<AccountShare Account="SLUSH_FUND" Percent="0%"/>' + line), ref
         return m
 
 
     MISSION = {'aislush100': lambda: mission(True), 'aislush0': lambda: mission(False),
-               'aislsdef': lambda: defense(True), 'aislddef': lambda: defense(False), 'aislrich': rich}
+               'aislsdef': lambda: defense(True), 'aislddef': lambda: defense(False), 'aislrich': rich,
+               'aislspec': lambda: rich('SPECIAL_OPERATIONS', 'CampAISlSpec'),
+               'aisltech': lambda: rich('TECHNOLOGY', 'CampAISlTech')}
     return dict(MISSION=MISSION)
 
 

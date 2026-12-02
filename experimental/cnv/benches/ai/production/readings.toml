@@ -415,6 +415,17 @@ water there is not the yard's ~11000 land cells read as water"""
 proves = "simai Brain.placeable_cells: WATER / DEEP_WATER do not count the land cells"
 expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 10, [4] * 10]"
 
+[[reading]]
+bench_id = "engine_ainodesfull"
+id = "water_cells_at_the_east_base_are_fewer_than_100"
+scene = {build = "aicby", check = "a", until = 70.0}
+bench = """\
+A 12-02 (CampCanBuildY, run_queue PASS): WATER DEEP_WATER Min 100 / Min 1000 both 4 at home s1-s132 -- with aicbw \
+the engine counts 1..99 water cells there, so not a wider circle (land fits radius 600; the simulator's water starts \
+at 875 and has 291 cells by 1000)"""
+proves = "simai Brain.placeable_cells: no wider area for the water cells"
+expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 10, [4] * 10]"
+
 # Bench readings of benches/ai/production/checks.py#engine_aiomove (format: experimental/cnv/readings.py; runner: tests/conformance).
 # What an OpeningMove line builds (bench 2026-11-09, rounds 83-90).
 
@@ -1955,6 +1966,19 @@ Bench 2026-11-24 aislrich f (aitowerinc10r + SLUSH_FUND 100 %), PASS as predicte
 read): 塔在基地 1 s29, 2 s49-s158, no third -- as the control (a 100 % share in the line would have bought more)"""
 proves = "simai base defense tower: a SLUSH_FUND line does not count in the defense share"
 expect = "max(r['塔在基地'] for r in rows) == 2 and rows[60]['塔在基地'] == 2"
+
+[[reading]]
+bench_id = "engine_aislush"
+id = "a_special_operations_or_technology_line_halves_the_defense_share"
+item = ["AI 经济/AccountShare.Account=SPECIAL_OPERATIONS", "AI 经济/AccountShare.Account=TECHNOLOGY"]
+scene = {build = "aislspec", check = "f", until = 150.0}
+each = [{build = "aislspec"}, {build = "aisltech"}]
+bench = """\
+Bench 2026-12-02 aislspec / aisltech f (A; aislrich with a SPECIAL_OPERATIONS / TECHNOLOGY 100 % line in place of \
+the SLUSH_FUND one), PASS both, as predicted (work/re d64 2: accounts 0-4 summed, over 100 % each scaled): 塔在基地 1 \
+s29-s172, no second -- aislrich (the same, slush) 2 from s49"""
+proves = "simai budget: the shares of accounts 0-4 over 100 % are scaled to sum 100 %"
+expect = "max(r['塔在基地'] for r in rows) == 1 and rows[60]['塔在基地'] == 1"
 
 # Bench readings of benches/ai/production/checks.py#engine_aitechshare (format: experimental/cnv/readings.py; runner: tests/conformance).
 

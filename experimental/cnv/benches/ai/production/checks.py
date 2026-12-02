@@ -579,7 +579,7 @@ def engine_ainodesfull():
             share = 100 * m.facts['ai refineries'] / (2 * (m.facts['ore nodes'] - 1)) * 8
             later = tuple(4 * (share >= p) for p in m.facts['share'])
         if m.facts.get('surface'):   # aicb* as benched 11-27/28: LAND ~2000..12499 cells, WATER 1..1999 at the east base
-            later = {'W': (4, 0), 'M': (4, 4), 'X': (4, 4)}.get(m.name[-1], (0, 4))
+            later = {'W': (4, 0), 'M': (4, 4), 'X': (4, 4), 'Y': (4, 4)}.get(m.name[-1], (0, 4))
         windows = ((8, (4, 4), 13), (60, later, 70), (110, later, 120))
         if m.facts.get('income'):    # aiinc*: woken at 100 s, own / enemy ~1 (a refinery each) or 0; home iff not passed
             above, values, kill = m.facts['income']
@@ -597,7 +597,7 @@ def engine_ainodesfull():
 
     CHECKS = {k: {'a': a} for k in ('ainf0', 'ainf1', 'ainf2', 'ainf3', 'ainf4', 'ainf5', 'aiopn1900', 'aiopn2250',
                                     'ains1', 'ains2', 'ains2l', 'ains2a', 'ains2b', 'ains2c', 'ains2d', 'ains2n',
-                                    'aiinca', 'aiincb', 'aiincc', 'aicbl', 'aicbw', 'aicbn', 'aicbm', 'aicbx')}
+                                    'aiinca', 'aiincb', 'aiincc', 'aicbl', 'aicbw', 'aicbn', 'aicbm', 'aicbx', 'aicby')}
     return dict(CHECKS=CHECKS)
 
 
@@ -3063,7 +3063,7 @@ def engine_aislush():
 
 
     CHECKS.update({build: {'d': d} for build in ('aislsdef', 'aislddef')})
-    CHECKS['aislrich'] = {'f': f}                # aitowerinc10r's: 塔在基地 and AI钱
+    CHECKS.update(dict.fromkeys(('aislrich', 'aislspec', 'aisltech'), {'f': f}))   # aitowerinc10r's: 塔在基地 and AI钱
     return dict(CHECKS=CHECKS)
 
 
