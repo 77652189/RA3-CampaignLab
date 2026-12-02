@@ -2285,6 +2285,48 @@ def engine_unpack():
 
     MISSION = {f'engine_unpack_{v}': (lambda v=v: mission(v)) for v in VARIANTS}
     CHECKS = {f'engine_unpack_{v}': {'go': frames} for v in VARIANTS}      # mod CampUnpackMcvGo: 15 characters at most
+
+    lanes = (('Story', 'ep1_s03_alliedminer', -140), ('Order', 'AlliedMiner', 0),
+             ('Idle', 'AlliedMiner', 140))
+
+    def miner_mission():
+        m = Mission(name='CampUnpackMin', map=resources.measured(niagara), units=[])
+        m.spawns |= {'AlliedMiner', 'AlliedOutpost'}
+        for lane, _, dy in lanes:
+            m.waypoint(f'{lane} Home', f'Test {lane} Home', AT[0], AT[1], dy)
+            m.waypoint(f'{lane} Goal', f'Test {lane} Goal', THERE[0], THERE[1], dy)
+        return m
+
+    def miner_check(m):
+        """1 = name in its start area, 2 = name in its destination, 4 = outpost in that destination, 8 = name alive."""
+        from checks import engine_scripts8 as s8
+
+        t = Test()
+        p1 = m.player('p1')
+        start = [('MAP_REVEAL_ALL_PERM', p1), ('SET_MILLISECOND_TIMER', 'Test Go', 4.0)]
+        go = []
+        for lane, unit, _ in lanes:
+            name, home, goal = f'Test Miner {lane}', f'{lane} Home', f'{lane} Goal'
+            start.append(('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', name, unit, m.team('p1'), m.mark(home)))
+            if lane != 'Idle':
+                go.append(('NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', name,
+                           'Command_UnPackAlliedMiner', m.mark(goal)))
+            for region in (home, goal):
+                t.areas[region] = square(*m.point(region), 60.0)
+            s8.total(t, f'Test_{lane}', {'Story': '原车', 'Order': '下令', 'Idle': '对照'}[lane], [
+                (1, ('NAMED_INSIDE_AREA', name, home)),
+                (2, ('NAMED_INSIDE_AREA', name, goal)),
+                (4, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p1, 3, 1, 'AlliedOutpost', goal)),
+                (8, ('NAMED_NOT_DESTROYED', name)),
+            ])
+        t.scripts[:0] = [Script('Test - spawn miners', [], start),
+                         Script('Test - unpack miners', [('TIMER_EXPIRED', 'Test Go')], go)]
+        t.expect = [('对照', 1, 'ever>=', 8, 25)]
+        s8.watch(t, 32.0)
+        return t
+
+    MISSION['engine_unpack_min'] = miner_mission
+    CHECKS['engine_unpack_min'] = {'go': miner_check}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

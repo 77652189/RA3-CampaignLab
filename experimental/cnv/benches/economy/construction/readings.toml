@@ -688,6 +688,17 @@ expect = ["95 <= unit % 1000 <= 115 and unit // 1000 > 0", "yard % 1000 == frame
 
 [[reading]]
 bench_id = "engine_unpack"
+id = "stock_allied_miner_unpacks_at_its_far_waypoint"
+scene = {build = "engine_unpack_min", check = "go", until = 32}
+bench = """\
+CampUnpackMinGo_mcp_1202_015400 (story, ordered, idle): s1–s10 0/8/8, s11 0/10/8, s12–s34 0/14/8. \
+Bits 2/4/8 are name at destination, AlliedOutpost at destination, and name alive. The original story \
+template did not spawn. Bit 1 (name at home) is diagnostic only."""
+proves = "the stock miner keeps its name through replacement by an outpost at the ordered waypoint, while the idle control survives without deploying there"
+expect = ["rows[0]['下令'] & 14 == 8", "rows[-1]['下令'] & 14 == 14", "rows[-1]['对照'] & 14 == 8"]
+
+[[reading]]
+bench_id = "engine_unpack"
 id = "barracks_refinery_factory_eggs_unfold_at_a_far_waypoint_as_the_bench"
 item = ["脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackJapanBarracksEgg",
         "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackJapanRefineryEgg",

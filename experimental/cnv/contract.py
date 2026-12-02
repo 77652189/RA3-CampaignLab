@@ -27,6 +27,7 @@ RETAIL_COMMANDS = {'Command_UnPackJapanEgg',          # serialized retail a04/j0
                    'Command_PurchaseAlliedTech2',       # the outpost's / yard's Tech2 (engine_techbuy b)
                    'Command_ToggleArmorUp',            # retail SovietMiner's reactive armor (InformTarget control)
                    'Command_UnPackAlliedMCV',           # the MCV deploys (AlliedMCVCommandSet)
+                   'Command_UnPackAlliedMiner',         # the miner deploys (AlliedMinerCommandSet)
                    'Command_UnPackSovietMCV', 'Command_UnPackJapanMCV',     # the same ReplaceSelfSpecialAbility
                    'Command_PackAlliedMCV', 'Command_PackSovietMCV',        # a yard packs back up (engine_pack)
                    'Command_PackJapanMCV',

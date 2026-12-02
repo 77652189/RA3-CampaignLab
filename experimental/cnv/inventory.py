@@ -245,6 +245,9 @@ BENCHED_TESTS = {
 # (part, name) -> (state, why): where the name rule above is wrong (a module read under another name ...)
 _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackAlliedMiner'): (GUESSED,
+        'X12 engine_unpack_min:go 两局：普通矿车下令后到目标区，展开为前哨站并保留原名；未下令对照存活。'
+        '资料片原关模板 ep1_s03_alliedminer 的具名存活位始终为 0。保留推断，待原宿主可生成再对拍；见 work/re/x12_miner.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_ArcherArrowBarrageSpecialPower'): (
         TODO, 'X8：资料片具名宿主为 JapanArcherInfantry。现用台子未发布箭雨按钮；生成对照一局 s1–s19 存活码均为 14，'
         '征召兵和两目标存活，弓箭少女未出现。待有原宿主和按钮的运行环境再对拍，见 work/re/x8_archer.md。'),
