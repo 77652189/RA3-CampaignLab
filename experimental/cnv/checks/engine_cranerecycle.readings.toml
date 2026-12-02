@@ -2626,8 +2626,8 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 [[reading]]
 id = "named_entry_recycles_a_loaded_wet_start_riptide_that_sees_an_enemy_crane"
 scene = {build = "engine_cranerecyclebay", check = "ae", until = 15.5}
-bench = "E550 CampRecyclBayAe_mcp_1201_210141: State / Wallet / Ally Wallet f44–60 1870/0/0, f67–74 1871/0/0, f83–89 1861/750/0, f98 1865/750/0, f105–225 1525/1313/0. No damage to the module-off Crane was logged."
-proves = "In the same layout and diplomacy, named entry also recycles the intact-side Riptide and its passenger. The module-off Riptide stays outside its dry approach area with its passenger still enclosed. The 563 refund goes to the vehicle owner. Exact entry, passenger death and refund frames are INFERRED."
+bench = "E550 CampRecyclBayAe_mcp_1201_210141: State / Wallet / Ally Wallet f44–60 1870/0/0, f67–74 1871/0/0, f83–89 1861/750/0, f98 1865/750/0, f105–225 1525/1313/0. E570 CampRecyclBayAe_mcp_1202_014345: same terminal counters at f225. The intact-side Riptide gets the Crane as its target at f45 and first changes position at f50. It reaches (1179.9, 2508.2) at f102, when it reaches zero health and 563 is credited. It and its passenger disappear at f103."
+proves = "Named entry recycles the intact-side Riptide and its passenger. The module-off Riptide stays outside its dry approach area with its passenger still enclosed. The refund goes to the vehicle owner in the same frame as zero vehicle health, one frame before both units disappear. The native entry predicate and passenger death dispatch remain gaps."
 expect = """
 (any(44 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
 and rows[-1]['Frame'] == 225
@@ -2638,9 +2638,9 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 [[reading]]
 id = "named_entry_has_credited_the_riptide_refund_by_frame_105"
 scene = {build = "engine_cranerecyclebay", check = "ae", until = 7}
-bench = "E550 CampRecyclBayAe_mcp_1201_210141: f98 State/Wallet 1865/750; f105 1525/1313."
+bench = "E550 CampRecyclBayAe_mcp_1201_210141: f98 State/Wallet 1865/750; f105 1525/1313. E570 repeats the transition between HUD f97 and f106 and records the f102 credit and f103 disappearances in the unit log."
 proves = "By the f105 HUD sample, the intact-side Riptide and its passenger are gone and the refund is visible."
-mismatch = "At f105 replay still reads 1865/750 and first reaches 1525/1313 at f113. Exact native entry and refund frames are gaps. See work/re/handoff-e-archive.md, E550."
+mismatch = "At f105 replay still reads 1865/750 and first samples 1525/1313 at f113. The engine credited the refund at f102; the native entry predicate is still unknown. See work/re/e570_riptide_refund_frame.md."
 expect = "(counter('Alive'), counter('Wallet')) == (1525, 1313)"
 
 [[reading]]

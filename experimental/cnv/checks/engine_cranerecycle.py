@@ -699,6 +699,8 @@ def loaded_riptide_with_crane_relations(m, *, click=False, crane_relation=NEUTRA
 
 def loaded_riptide_at_enemy_crane(m, *, click=False):
     """The wet-start Riptide sees an enemy Crane that sees it as friendly."""
+    if not click:
+        m.ext_logs = ('units0to120',)
     return loaded_riptide_with_crane_relations(m, click=click, crane_relation=FRIEND, tank_relation=ENEMY)
 
 
