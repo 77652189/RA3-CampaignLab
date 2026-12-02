@@ -371,9 +371,10 @@ expect = ["counter('E211Frame') == 120", "counter('E211On') % 1000 == counter('E
 bench_id = "engine_discharge_e"
 id = "test_discharge_on_named_measured_snapshot"
 scene = {build = "dischargeon_e", check = "a", until = 16, shot_clock = true}
-item = "物体模块 Behaviors/PrematureDischargeSpecialPower"
+item = ["物体模块 Behaviors/PrematureDischargeSpecialPower",
+        "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_JASV_FireKiCannon"]
 bench = "E177 original: frame 210, first target damage at script frame 76, off 0, cast seen once (work/re/e177_discharge.md)"
-proves = "PrematureDischargeSpecialPower: the press at 75, 30 frames into the 4 s pre-attack, fires the shot the next frame (76) and is seen cast once (engine/modules/specialpower.py Discharge)"
+proves = "On a Waveforce with PrematureDischargeSpecialPower, Command_JASV_FireKiCannon at frame 75, 30 frames into the 4 s pre-attack, causes first damage at frame 76 and one cast event. Other hosts and charge phases remain gaps."
 expect = "list(rows[-1].values()) == [210, 76, 0, 1]"
 
 [[reading]]
