@@ -45,8 +45,8 @@ Bench 11-11 (round 156, run_queue one at a time, all PASS; rows at frame n, the 
   pressing a HELD-free 3-state toggle, or the engineer after a NAMED_STOP, would tell).
 """
 import resources
-from maps import niagara
-from parts import NOT, Mission, Script, Test, status
+from maps import niagara, probe_range
+from parts import NOT, Mission, Script, Test, counted, status
 
 UNITS = {'a': ('AlliedAntiInfantryInfantry', 'Command_ToggleRiotShieldSpecialPower', 'GENERIC_TOGGLE_STATE',
                'CAN_CONTEST_GARRISON', (0, 60)),
@@ -110,5 +110,35 @@ def toggle_test(m, which='a'):
     return t
 
 
-MISSION = {'engine_toggle': mission}
-CHECKS = {'engine_toggle': {w: (lambda m, w=w: toggle_test(m, w)) for w in UNITS}}
+def heal_mission():
+    m = Mission(name='CampToggleHeal', map=probe_range, units=[])
+    for role, site in (('pressed', 'order gun'), ('control', 'base gun')):
+        m.put(UNITS['d'][0], site, role=role, name=_n(role))
+        m.put('AlliedAntiInfantryInfantry', site, 40, 0, role=role + ' patient', name=_n(role + ' patient'))
+    return m
+
+
+def heal_check(m):
+    """Both patients start at 50%. Only the pressed engineer should deploy and restore its patient to 100%."""
+    t = Test()
+    pressed, control = (m.role(role + ' patient').name for role in ('pressed', 'control'))
+    t.counters = [('ToggleHealFrame', 'frame')]
+    t.scripts = [
+        Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')),
+                                    ('UNIT_SET_HEALTH', pressed, 50.0), ('UNIT_SET_HEALTH', control, 50.0)]),
+        Script('Test - frame', [('COUNTER', 'ToggleHealFrame', 0, 240)],
+               [('INCREMENT_COUNTER', 1, 'ToggleHealFrame')], once=False),
+        Script('Test - deploy', [('COUNTER', 'ToggleHealFrame', 2, 60)],
+               [('NAMED_USE_COMMANDBUTTON_ABILITY', m.role('pressed').name, UNITS['d'][1])]),
+    ]
+    counted('ToggleHealTents', 'tents', t, status=status('GENERIC_TOGGLE_STATE'), most=2)
+    counted('ToggleHealPressed', 'pressed HP', t, health=pressed)
+    counted('ToggleHealControl', 'control HP', t, health=control)
+    t.expect = [(label, 0, 'ever>=', value) for label, value in (('frame', 240), ('tents', 1), ('pressed HP', 100))]
+    t.bench = [('bench_watch', dict(seconds=100, every=1, sheet=False, lines=4, until='c1>=240'))]
+    return t
+
+
+MISSION = {'engine_toggle': mission, 'engine_toggleheal': heal_mission}
+CHECKS = {'engine_toggle': {w: (lambda m, w=w: toggle_test(m, w)) for w in UNITS},
+          'engine_toggleheal': {'a': heal_check}}
