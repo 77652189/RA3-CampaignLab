@@ -127,6 +127,10 @@ def team_move_to_nearest_object(sim, name, a, script):
     if name == 'TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE':
         want = str(a[1]).split(':')[-1].lower()
         _to_nearest(sim, 'move', crew, mid, lambda o: o.template.lower() == want)
+    elif name == 'TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER':
+        # INFERRED beyond the X11 contrasts: the spread crew's midpoint, ties, absent matches and moving targets.
+        # A bare template takes the same route as a list (INFERRED).
+        _to_nearest(sim, 'move', crew, mid, _nearest_type_filter(sim, a[1:]))
     else:
         # X7: both tanks went to the nearer Infantry of the requested player. The reference point for a spread crew,
         # equal distances, a missing match and a moving target are INFERRED (midpoint and a move to the sampled point).
@@ -140,6 +144,12 @@ def _to_nearest(sim, kind, crew, at, which):
     goal = min((o for o in sim.living() if which(o)), key=lambda o: math.hypot(o.x - at[0], o.y - at[1]), default=None)
     if goal is not None:
         _order_bodies(sim, kind, crew, ('group', True), pos=(goal.x, goal.y))
+
+
+def _nearest_type_filter(sim, args):
+    """Match the type or object list, and the player if the script supplied one."""
+    want = sim.of_types(args[0])
+    return lambda o: (len(args) == 1 or o.owner == args[1]) and o.template.lower() in want
 
 
 def team_guard_area_from_position(sim, name, a, script):
@@ -354,10 +364,9 @@ def attack_move_team_to_nearest_object_of_type_of_player(sim, name, a, script):
     # type nearest the team's first member (INFERRED: not its middle); none of them: nothing done.
     # TEAM_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE (team, type) is the same handler with no player: any owner's
     # (bench round 305, engine_acts_near tow: the crew went to its own side's plant)
-    crew, want = sim.members(a[0]), sim.of_types(a[1])
+    crew = sim.members(a[0])
     if crew:
-        _to_nearest(sim, 'attack_move', crew, (crew[0].x, crew[0].y),
-                    lambda o: (len(a) < 3 or o.owner == a[2]) and o.template.lower() in want)
+        _to_nearest(sim, 'attack_move', crew, (crew[0].x, crew[0].y), _nearest_type_filter(sim, a[1:]))
 
 
 def player_set_all_units_to_flee(sim, name, a, script):
@@ -403,6 +412,7 @@ ACTIONS = {
     'TEAM_CONTEXT_SENSITIVE_ATTACK': unit_context_sensitive_attack,
     'TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER': team_move_to_nearest_object,
     'TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE': team_move_to_nearest_object,
+    'TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER': team_move_to_nearest_object,
     'TEAM_GUARD_AREA_FROM_POSITION': team_guard_area_from_position,
     'TEAM_GUARD_OBJECT': team_guard_object,
     'TEAM_ENTER_NAMED': team_enter_named,

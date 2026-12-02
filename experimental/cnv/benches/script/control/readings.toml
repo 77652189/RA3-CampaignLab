@@ -130,6 +130,32 @@ expect = [
 
 [[reading]]
 bench_id = "engine_acts5"
+id = "typenear_reaches_the_nearer_owned_list_member"
+item = "脚本动作 TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER"
+scene = {build = "engine_typenear", check = "go", until = 25}
+bench = "X11 (work/re/x11_typenear.md), 到: s1-s8 0 | s9-s26 2 (capture seconds)"
+proves = "Both tanks reach the west engineer, ahead of a farther eligible engineer and past a closer same-owner infantry template outside the list."
+expect = [
+    "{r['到'] for t, r in zip(times, rows) if 1 <= t < 4} == {0}",
+    "{r['到'] for r in rows} <= {0, 1, 2}",
+    "{r['到'] for t, r in zip(times, rows) if t >= 12} == {2}",
+]
+
+[[reading]]
+bench_id = "engine_acts5"
+id = "typenear_skips_the_nearer_list_member_owned_by_another_player"
+item = "脚本动作 TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER"
+scene = {build = "engine_typeswap", check = "go", until = 25}
+bench = "X11 (work/re/x11_typenear.md), 到: s1-s9 0 | s10-s32 20 (capture seconds)"
+proves = "After swapping owners, both tanks pass over the closer engineer and reach the east conscript, the other list template."
+expect = [
+    "{r['到'] for t, r in zip(times, rows) if 1 <= t < 4} == {0}",
+    "{r['到'] for r in rows} <= {0, 10, 20}",
+    "{r['到'] for t, r in zip(times, rows) if t >= 12} == {20}",
+]
+
+[[reading]]
+bench_id = "engine_acts5"
 id = "kindnear_reaches_the_nearer_eligible_infantry"
 item = "脚本动作 TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER"
 scene = {build = "engine_kindnear", check = "go", until = 25}

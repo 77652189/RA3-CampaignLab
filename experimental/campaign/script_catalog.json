@@ -2996,6 +2996,16 @@
 ],
 "uses": 14
 },
+"TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER": {
+"kind": "ScriptAction",
+"ctype": 290,
+"args": [
+3,
+61,
+11
+],
+"uses": 9
+},
 "TEAM_OUTSIDE_AREA_ENTIRELY": {
 "kind": "Condition",
 "ctype": 14,

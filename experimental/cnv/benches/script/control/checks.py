@@ -402,25 +402,33 @@ def engine_acts5():
     SITES = {'west': (2100, 1950), 'east': (3350, 1950), 'north': (2650, 1580), 'south': (2650, 3000)}
     MOVERS = ('chase a', 'chase b')
 
-    def kind_mission(west_owner):
-        m = Mission(name='CampKindNear' if west_owner == 's4' else 'CampKindSwap', map=probe_border, units=[], facts={})
-        m.spawns |= {TANK, PLANT, ENGINEER}
+    def kind_mission(west_owner, *, by_type=False):
+        name = ('CampType' if by_type else 'CampKind') + ('Near' if west_owner == 's4' else 'Swap')
+        m = Mission(name=name, map=probe_border, units=[], facts={})
+        templates = {'north': 'AlliedAntiInfantryInfantry' if by_type else PLANT,
+                     'east': MAN if by_type else ENGINEER}
+        m.spawns |= {TANK, ENGINEER, *templates.values()}
         for role, y in zip(MOVERS, (1920, 1980)):
             _unit(m, role, 'p1', TANK, 2650, y, crew='Chase')
         for role, (x, y) in SITES.items():
             side = {'west': west_owner, 'east': 'p1' if west_owner == 's4' else 's4'}.get(role, 's4')
-            _unit(m, role, side, PLANT if role == 'north' else ENGINEER, x, y)
+            _unit(m, role, side, templates.get(role, ENGINEER), x, y)
         return m
 
-    def kind_near(m):
-        """The north power plant is closest but has the wrong KindOf; the south engineer is always eligible and farther.
-        West and east engineers swap owners. At 5 s, Chase moves to the nearest Soviet_4 infantry.
+    def kind_near(m, *, by_type=False):
+        """North is closest but excluded; the south engineer is always eligible and farther.
+        West and east swap owners. At 5 s, Chase moves to the nearest Soviet_4 infantry by KindOf, or (by_type)
+        by a list of engineer and conscript templates. In the list scenes, the east target is a conscript.
         到 counts Chase tanks in west/east/north/south, with weights 1/10/100/1000.
         """
         t = Test()
         s8.at(t, 'hold', 1.0, [('UNIT_SET_STANCE', _n(u), 3) for u in MOVERS])
-        s8.at(t, 'chase', 5.0, [('TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER',
-                                m.teams['Chase'], kindof('INFANTRY'), m.player('s4'))])
+        action, target = 'TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER', kindof('INFANTRY')
+        if by_type:
+            action, target = 'TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER', 'Test Near Targets'
+            s8.at(t, 'list', 1.0, [('OBJECTLIST_ADDOBJECTTYPE', unit.lower(), target) for unit in (ENGINEER, MAN)]
+                  + [('UNIT_SET_STANCE', _n(role), 3) for role in ('north', 'east')])
+        s8.at(t, 'chase', 5.0, [(action, m.teams['Chase'], target, m.player('s4'))])
         for role, at in SITES.items():
             t.areas[f'Test Kind {role}'] = square(*at, 175)
         s8.total(t, 'CNV_KindNear', '到', [
@@ -459,9 +467,13 @@ def engine_acts5():
 
     MISSION = {'engine_acts_v': mission, 'engine_acts_near': near_mission,
                'engine_kindnear': lambda: kind_mission('s4'), 'engine_kindswap': lambda: kind_mission('p1'),
+               'engine_typenear': lambda: kind_mission('s4', by_type=True),
+               'engine_typeswap': lambda: kind_mission('p1', by_type=True),
                'engine_kindcount': kind_count_mission}
     CHECKS = {'engine_acts_v': {'acts': acts}, 'engine_acts_near': {'all': near, 'tow': tow},
               'engine_kindnear': {'go': kind_near}, 'engine_kindswap': {'go': kind_near},
+              'engine_typenear': {'go': lambda m: kind_near(m, by_type=True)},
+              'engine_typeswap': {'go': lambda m: kind_near(m, by_type=True)},
               'engine_kindcount': {'count': kind_count}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
