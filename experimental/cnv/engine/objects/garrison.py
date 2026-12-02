@@ -293,8 +293,8 @@ class Garrisons:
             inclusion = f'<IncludeThing>{scout}</IncludeThing>'
             if base_entry.split() not in (stock[1].split(), stock[1].replace(inclusion, '', 1).split()):
                 return None
-            # E529/E542 named entry: the Terror Drone needs inclusion, which wins over
-            # simultaneous exclusion for this template. Right-click with both is INFERRED.
+            # E529/E530/E542/E543: the Terror Drone needs inclusion, which wins over
+            # simultaneous exclusion for this template on named entry and right-click.
             if u.template == scout:
                 if inclusion not in filter_body:
                     return None

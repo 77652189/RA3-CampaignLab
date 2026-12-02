@@ -140,6 +140,17 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "crane_right_click_accepts_a_terror_drone_listed_in_both_filters"
+scene = {build = "engine_cranerecycle", check = "cu", until = 93.07, script = "38.2 回收 Tank on 去 Crane on; 74.8 回收 Tank off 去 Crane off"}
+bench = "E543 CampRecycleCu_mcp_1201_200514: Frame / Alive / Approach / Wallet 45/3/0/0 at s3.0, 610/2/1/450 at s40.67, 900/0/3/900 at s78.27–93.07 (frame counter capped at 900)."
+proves = "The stock and edited Cranes each recycle a Terror Drone by player right-click and credit 450 each. The edited Crane lists that template in both IncludeThing and ExcludeThing. Native dispatch and exact entry and refund frames remain INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(610 <= r['Frame'] < 900 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 450) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 900))
+"""
+
+[[reading]]
 id = "crane_right_click_respects_explicit_hammer_exclusion"
 scene = {build = "engine_cranerecycle", check = "ci", until = 80.67, script = "36.6 回收 Tank on 去 Crane on; 65.87 回收 Tank off 去 Crane off"}
 bench = "E531 CampRecycleCi_mcp_1201_155609: Frame / Alive / Approach / Wallet 348/3/0/0 before the stock click, 550/2/1/750 after it, 843/2/5/750 after selecting the second Hammer, and 900/2/5/750 after the edited click (Frame caps at 900)."

@@ -781,10 +781,11 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
     m.ext = True
     if click:
         t = clicked(m)
-        t.expect = [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', 2),
-                    ('Alive', 0, '>=', 2), ('Approach', 0, 'ever==', 1),
-                    ('Approach', 0, '<=', 1), ('Wallet', 0, 'ever==', 450),
-                    ('Wallet', 0, '<=', 450)]
+        alive, approach, wallet = (0, 3, 900) if exclude else (2, 1, 450)
+        t.expect = [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', alive),
+                    ('Alive', 0, '>=', alive), ('Approach', 0, 'ever==', approach),
+                    ('Approach', 0, '<=', approach), ('Wallet', 0, 'ever==', wallet),
+                    ('Wallet', 0, '<=', wallet)]
         return t
     t = check(m)
     alive, approach, wallet = (0, 3, 1500) if hammers else (2, 1, 450)
@@ -1463,7 +1464,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                  'cs': lambda m: edited_refund(m, percent=25,
                                                                vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
-                                 'ct': lambda m: scout_inclusion(m, exclude=True)},
+                                 'ct': lambda m: scout_inclusion(m, exclude=True),
+                                 'cu': lambda m: scout_inclusion(m, click=True, exclude=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
