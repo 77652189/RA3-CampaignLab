@@ -1,6 +1,7 @@
 """AttackDroneSortie (engine/modules/drone.py) and the carrier's WeaponOCLNugget launch (engine/combat/drone.py). Read
 on the bench: checks/engine_slaughter_e.readings.toml (p, q, engine_droneproducer_on / off)."""
 import engine.testing.small as simsmall
+from engine.kernel import interfaces
 from engine.ports.command import Command
 
 
@@ -25,6 +26,24 @@ def test_a_clip_sends_five_drones_that_fire_once_each_and_the_retail_carrier_tak
     s.advance(40)                               # the clip spent, the drones home: none left out, no more hits
     assert not _drones(s) and plant.max_hp - plant.hp == hit
     assert sum(1 for b in s.bodies.values() if b.template == 'AlliedAttackDrone') == 5
+
+
+def test_a_drone_climbs_in_place_then_its_missile_lands_nine_frames_after_the_shot():
+    s = _ordered()
+    simsmall.preload_clips(s.bodies['carrier'])
+    while not _drones(s):
+        s.advance(1)
+    d, plant, carrier = _drones(s)[0], s.bodies['plant'], s.bodies['carrier']
+    sortie = next(m for m in d.find(interfaces.Update) if type(m).__name__ == 'Sortie')
+    assert (d.x, d.y) == (carrier.x - 25, carrier.y) and sortie.wait     # a step on, still in its takeoff climb
+    while not sortie.fired:
+        s.advance(1)
+    assert sortie.shot and plant.hp == plant.max_hp     # the missile in flight
+    due, held = sortie.shot[0], []
+    while s.world.frame < due + 1:              # the world's frames run several to one advance
+        held.append(plant.hp == plant.max_hp or s.world.frame >= due)
+        s.advance(1)
+    assert all(held) and plant.hp < plant.max_hp
 
 
 def test_a_dead_carriers_drones_die_with_it():

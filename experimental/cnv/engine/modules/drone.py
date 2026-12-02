@@ -6,28 +6,35 @@ SlaughterHordeContain whose filter names the drone takes it in (gone: the bench 
 carrier after its target is deleted, the stripped copy keeps them up); without one, or with the carrier dead, it
 stays there, still AIRCRAFT (bench engine_droneproducer_off: a dead carrier's drone stays up).
 A drone with DieOnProducerDeathUpdate dies once its carrier is dead (bench: within 7 frames; here the next frame).
-INFERRED: straight flight, no turn or climb; the warhead lands at once (no missile flight); the drone parks on the
-carrier's spot. Not modelled: DieOnProducerDisabled, the parking slots, the drone shot at while home, a held drone
-going out again (the carrier's next clip makes new ones)."""
+A498 ra3ext unit log (w3 / y3): a new drone climbs in place for CLIMB frames before it moves; its missile lands
+FLIGHT frames after the shot; home is the deck point DECK in front of the carrier's centre, where it descends and is
+taken in LAND frames after it arrives (the stripped copy hovers there); it steps, then fires the same frame once in
+RANGE of the target's centre. INFERRED from these two runs: the same numbers for other carriers, targets and ranges,
+straight flight (the bench turns home in an 11-frame arc), AIRBORNE_TARGET from birth (the bench: two frames into the
+climb until three into the landing) and no LANDING bits. Not modelled:
+DieOnProducerDisabled, the parking slots, the drone shot at while home, a held drone going out again."""
 import math
 import re
 
 from engine.kernel import factory, interfaces, module
 
 FPS = 15
-RANGE = 100.0           # AlliedAttackDroneMissle AttackRange
+RANGE = 100.0 + 15.0# AlliedAttackDroneMissle AttackRange, from the target's centre: the bench fires 105 / 109
+                        # off and holds at 120 / 124 (A500 w3, INFERRED for other targets)
 WARHEAD = 'AlliedAttackDroneMissileProjectileWarhead'
+CLIMB, FLIGHT, DECK, LAND = 8, 9, 28.7, 9
 
 
 @factory.module('AttackDroneSortie')
 class Sortie(module.Module, interfaces.Update):
     PHASE = 'seq'
-    STATE = ('carrier', 'target', 'fired', 'home')
-    carrier = target = None
+    STATE = ('carrier', 'target', 'fired', 'home', 'wait', 'shot')
+    carrier = target = shot = None
     fired = home = False        # its one shot is spent; it is back on the carrier (not taken in)
+    wait = 0                    # frames left of the climb (out) or of the landing (home)
 
     def launch(self, carrier, target):
-        self.carrier, self.target = carrier, target
+        self.carrier, self.target, self.wait = carrier, target, CLIMB
         self.world.wake(self, self.world.frame + 1)
 
     def update(self, frame):
@@ -38,23 +45,32 @@ class Sortie(module.Module, interfaces.Update):
         if tied and not base.alive:
             self.world.kill(me, '母舰没了')
             return interfaces.SLEEP
+        if self.shot and frame >= self.shot[0]:
+            self.world.fire(me, WARHEAD, at=self.shot[1])
+            self.shot = None
+        if self.wait:
+            self.wait -= 1
+            return 1
         if self.home:
-            return 1 if tied else interfaces.SLEEP
-        to = t if t.alive and not self.fired else base
-        gap = math.hypot(to.x - me.x, to.y - me.y) - (RANGE + (to.radius or 0.0) if to is t else 0.0)
+            if base.alive and any(re.search(r'<IncludeThing>\s*%s\s*</IncludeThing>' % re.escape(me.template), inner)
+                   for _, inner in self.world.blocks_of(base.template, 'SlaughterHordeContain')):
+                self.world.remove(me, '收回航母')
+                return interfaces.SLEEP
+            return 1 if tied or self.shot else interfaces.SLEEP
+        out = t.alive and not self.fired
+        to = (t.x, t.y) if out else (base.x + DECK * math.cos(base.angle), base.y + DECK * math.sin(base.angle))
+        reach = RANGE if out else 0.0
+        gap = math.hypot(to[0] - me.x, to[1] - me.y) - reach
         step = (me.speed or 225.0) / FPS
-        if gap > step:
-            k = step / (gap + (RANGE + (to.radius or 0.0) if to is t else 0.0))
-            me.x, me.y = me.x + (to.x - me.x) * k, me.y + (to.y - me.y) * k
+        if gap > 0:                 # a full step, then a shot the same frame once in reach (bench: 105 off)
+            d = gap + reach
+            s = step if out else min(step, d)
+            me.x, me.y = me.x + (to[0] - me.x) / d * s, me.y + (to[1] - me.y) / d * s
+            gap = math.hypot(to[0] - me.x, to[1] - me.y) - reach
+        if out and gap <= 0:
+            self.fired, self.shot = True, (frame + FLIGHT, (t.x, t.y))
             return 1
-        if to is t:
-            self.fired = True
-            self.world.fire(me, WARHEAD, at=(t.x, t.y))
+        if out or gap > 0:
             return 1
-        me.x, me.y = base.x, base.y
-        if base.alive and any(re.search(r'<IncludeThing>\s*%s\s*</IncludeThing>' % re.escape(me.template), inner)
-               for _, inner in self.world.blocks_of(base.template, 'SlaughterHordeContain')):
-            self.world.remove(me, '收回航母')
-            return interfaces.SLEEP
-        self.home = True
-        return 1 if tied else interfaces.SLEEP
+        self.home, self.wait = True, LAND - 1
+        return 1
