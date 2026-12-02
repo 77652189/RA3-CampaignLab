@@ -183,3 +183,21 @@ def test_activate_special_power_on_create_presses_its_toggle_in_its_first_update
     a, p = s.bodies['a'], s.bodies['p']
     assert 'IN_SPIDER_HOLE' in a.status and a.toggle_at == {0: 1}
     assert 'IN_SPIDER_HOLE' not in p.status and p.toggle_at == {}
+
+
+def test_spider_hole_scans_only_while_burrowed_and_blocks_exit_until_clear():
+    # SpiderHoleUpdate: the scan and the toggle are linked by the ToggleState's ModuleId.
+    s = simsmall.small_world([('infantry', 'JapanAntiVehicleInfantry', 'Player_1', 100.0, 100.0),
+                              ('vehicle', 'AlliedAntiVehicleVehicleTech1', 'Player_1', 102.0, 100.0)], model=False)
+    infantry, vehicle = s.bodies['infantry'], s.bodies['vehicle']
+    (button,) = infantry.find(interfaces.Toggle)
+    frame = _made(s)
+    _run(s, [frame])
+    assert not s.has_model_condition(infantry, 'PARALYZED')
+    assert button.press(frame) and s.has_model_condition(infantry, 'PARALYZED')
+    assert 'IGNORE_AI_COMMAND' in infantry.engine_status and not button.press(frame + 1)
+    vehicle.x = 120.0
+    _run(s, range(frame + 1, frame + 16))
+    assert not s.has_model_condition(infantry, 'PARALYZED')
+    assert 'IGNORE_AI_COMMAND' not in infantry.engine_status and 'IN_SPIDER_HOLE' in infantry.status
+    assert button.press(frame + 16) and 'IN_SPIDER_HOLE' not in infantry.status

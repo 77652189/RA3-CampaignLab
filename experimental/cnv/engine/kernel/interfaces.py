@@ -282,6 +282,20 @@ class Toggle(Interface):
         raise NotImplementedError
 
 
+class ToggleEffect(Interface):
+    """A module referenced by a ToggleState's ModuleId."""
+    __slots__ = ()
+
+    def set_active(self, active, frame):
+        raise NotImplementedError
+
+    def blocks_toggle(self):
+        raise NotImplementedError
+
+    def shows(self, condition):
+        raise NotImplementedError
+
+
 class Suppression(Interface):
     """SuppressionUpdate, one a thing (step M6): its rules (rules: threshold, every, duration, modifier), the fields
     covering it at its last update (hits: [(end frame, value)]), whether it is suppressed (is_suppressed), the end a

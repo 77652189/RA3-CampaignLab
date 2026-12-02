@@ -13,6 +13,8 @@ special power), a POWERED thing short of power and the notes stay outside (simto
 Its state is shown in the frame record by the body's forwards `toggle_at` ({module index: state}, the modules a
 press ever moved) and `armor_up` (the miner's armour toggle in its second state): several of these on one thing
 record as one field, so RECORDED names none of them (its STATE: at / moved / due_at)."""
+import math
+
 from engine.kernel import factory, interfaces, module
 from engine.ports import templates
 
@@ -65,7 +67,10 @@ class Toggle(module.Module, interfaces.Update, interfaces.Toggle):
 
     def press(self, frame):
         states = self.data.states
-        if states[self.at % len(states)]['disabled'] or self.due_at is not None:
+        current = states[self.at % len(states)]
+        if current['disabled'] or self.due_at is not None or any(
+                m.blocks_toggle() for m in self.thing.find(interfaces.ToggleEffect)
+                if m.data.id in current['modules']):
             return False
         delay = int(round(self.data.unpack * FPS))
         if delay:
@@ -76,9 +81,14 @@ class Toggle(module.Module, interfaces.Update, interfaces.Toggle):
         return True
 
     def _enter(self):
+        previous = self.data.states[self.at]['modules']
         self.at = (self.at + 1) % len(self.data.states)
         self.moved = True
         self.world.toggled(self.thing, self)
+        current = self.data.states[self.at]['modules']
+        for m in self.thing.find(interfaces.ToggleEffect):
+            if m.data.id in previous ^ current:
+                m.set_active(m.data.id in current, self.world.frame)
 
     def update(self, frame):
         if self.due_at is None:
@@ -89,6 +99,58 @@ class Toggle(module.Module, interfaces.Update, interfaces.Toggle):
         if self.thing.alive:
             self._enter()
         return interfaces.SLEEP
+
+
+class SpiderHoleData(module.ModuleData):
+    def __init__(self, id_, radius, frequency, include, exclude):
+        self.id, self.radius, self.frequency = id_, radius, frequency
+        self.include, self.exclude = include, exclude
+
+    @classmethod
+    def parse(cls, head, inner):
+        filt = templates.child(inner, 'ObjectFilter')
+        return cls(templates.attr(head, 'id'), templates.num(templates.attr(head, 'Radius')),
+                   max(1, round(templates.secs(templates.attr(head, 'ScanFrequency')) * FPS)),
+                   templates.words(filt, 'Include'), templates.words(filt, 'Exclude'))
+
+
+@factory.module('SpiderHoleUpdate')
+class SpiderHole(module.Module, interfaces.Update, interfaces.ToggleEffect):
+    """E554: a nearby vehicle paralyzes a burrowed Tankbuster until the area clears.
+
+    INFERRED: the precise scan beat and center-to-center XY range. The retail
+    filter covers all player relationships. Custom filters and collision are gaps.
+    """
+    DATA = SpiderHoleData
+    PHASE = 'toggles'
+    STATE = ('active', 'paralyzed')
+    active = False
+    paralyzed = False
+
+    def set_active(self, active, frame):
+        self.active = active
+        if active:
+            self.update(frame)
+            self.world.wake(self, frame + self.data.frequency)
+
+    def blocks_toggle(self):
+        return self.paralyzed
+
+    def shows(self, condition):
+        return condition == 'PARALYZED' and self.paralyzed
+
+    def update(self, frame):
+        unit, d = self.thing, self.data
+        if not self.active or not unit.alive:
+            return interfaces.SLEEP
+        found = any(other is not unit and (not d.include or d.include & other.kinds)
+                    and not d.exclude & other.kinds
+                    and math.hypot(unit.x - other.x, unit.y - other.y) <= d.radius
+                    for other in self.world.living())
+        if found != self.paralyzed:
+            self.paralyzed = found
+            (unit.engine_status.add if found else unit.engine_status.discard)('IGNORE_AI_COMMAND')
+        return d.frequency
 
 
 class OnCreateData(module.ModuleData):

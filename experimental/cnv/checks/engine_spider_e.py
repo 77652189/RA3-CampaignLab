@@ -16,7 +16,7 @@ from pathlib import Path
 
 import labpaths
 from maps import probe_range
-from parts import Mission, Script, Test, Unit, square
+from parts import Mission, Script, Test, Unit, square, status
 
 
 def tankbuster(enabled):
@@ -155,3 +155,67 @@ def crush_check(m, aim_at_center=False):
 
 MISSION['spidercrush_e'] = crush_mission
 CHECKS['spidercrush_e'] = {'a': crush_check, 'b': lambda m: crush_check(m, aim_at_center=True)}
+
+
+def scan_mission():
+    on, off = tankbuster(True), tankbuster(False)
+    m = Mission(name='CampSpiderScan', map=probe_range, units=[on, off], ext=True)
+    for site, unit in zip(CRUSH_LANES, (on, off)):
+        m.put(unit.id, site, role=f'infantry {site}', name=f'Scan Infantry {site}')
+        m.put('AlliedAntiVehicleVehicleTech1', site, -150, 0, angle=0.,
+              role=f'car {site}', name=f'Scan Car {site}')
+    return m
+
+
+def scan_check(m):
+    """INFERRED from A419: a parked vehicle blocks the intact toggle until it leaves.
+
+    Each field is a two-bit mask (intact, removed). The near and far counters
+    pack the masks for position, PARALYZED, IGNORE_AI_COMMAND, then (far only)
+    IN_SPIDER_HOLE before and after retry. Each actor must be within the same
+    1.5 half-side square to count as near (at most 4.25 apart in XY).
+    """
+    t = Test()
+    t.counters = [('ScanEntry', '入洞'), ('ScanNear', '近车'),
+                  ('ScanExit', '首次后'), ('ScanFar', '远车')]
+    t.scripts = [
+        Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]),
+        Script('Test - clock', [('COUNTER', 'ScanFrame', 0, 330)],
+               [('INCREMENT_COUNTER', 1, 'ScanFrame')], once=False),
+    ]
+    for i, site in enumerate(CRUSH_LANES[:2]):
+        infantry, car = (m.role(f'{role} {site}').name for role in ('infantry', 'car'))
+        x, y = m.site(site)
+        near, far = f'Scan Near {i}', f'Scan Far {i}'
+        t.waypoints[near], t.waypoints[far] = (x, y), (x + 150, y)
+        t.areas[near], t.areas[far] = square(x, y, 1.5), square(x + 150, y, 20)
+        toggle = ('NAMED_USE_COMMANDBUTTON_ABILITY', infantry, 'Command_ToggleSpiderHole')
+        hole = ('UNIT_HAS_OBJECT_STATUS', infantry, 'IN_SPIDER_HOLE')
+        paralyzed = ('UNIT_HAS_MODELCONDITION', infantry, 'PARALYZED')
+        ignore = ('UNIT_HAS_OBJECT_STATUS', infantry, status('IGNORE_AI_COMMAND'))
+        near_both = [('NAMED_INSIDE_AREA', name, near) for name in (infantry, car)]
+        far_car = ('NAMED_INSIDE_AREA', car, far)
+        for frame, action, conditions in [
+            (45, [toggle], []), (90, [('UNIT_TELEPORT_TO_WAYPOINT', car, near)], []), (135, [toggle], [hole]),
+            (180, [('MOVE_NAMED_UNIT_TO', car, far)], []), (285, [toggle], [hole, far_car]),
+        ]:
+            t.scripts.append(Script(f'Test - scan command {i} {frame}',
+                                    [('COUNTER', 'ScanFrame', 2, frame), *conditions], action))
+        for frame, counter, field, conditions in [
+            (75, 'ScanEntry', 0, [hole]), (125, 'ScanNear', 0, near_both),
+            (130, 'ScanNear', 1, [paralyzed]), (128, 'ScanNear', 2, [ignore]),
+            (165, 'ScanExit', 0, [hole]), (280, 'ScanFar', 0, [far_car]),
+            (280, 'ScanFar', 1, [paralyzed]), (280, 'ScanFar', 2, [ignore]),
+            (280, 'ScanFar', 3, [hole]), (315, 'ScanFar', 4, [hole]),
+        ]:
+            weight = 1 << (2 * field + i)
+            t.scripts.append(Script(f'Test - scan sample {i} {counter} {field}',
+                                    [('COUNTER', 'ScanFrame', 2, frame), *conditions],
+                                    [('INCREMENT_COUNTER', weight, counter)]))
+    t.expect = [(label, 23, '==', value) for (_, label), value in zip(t.counters, (3, 23, 1, 67))]
+    t.bench = [('bench_watch', dict(seconds=32, every=1, sheet=False, lines=4))]
+    return t
+
+
+MISSION['spiderscan_e'] = scan_mission
+CHECKS['spiderscan_e'] = {'b': scan_check}

@@ -55,3 +55,11 @@ bench = "E553 CampSpiderCrB: center mask 5, alive mask 3 (work/re/e553_spidercru
 proves = "Only the standing and intact burrowed lanes reach the center box; the standing infantry dies"
 expect = "rows[-1]['穿心'] == 5 and rows[-1]['存活'] == 3"
 mismatch = "Sim crosses all centers and crushes all three (7/0). Bench kills the standing infantry only (5/3); the removal lane never enters the center box, and the native contact test is unobserved"
+
+[[reading]]
+id = "spider_scan_paralyzes_until_vehicle_leaves"
+scene = {build = "spiderscan_e", check = "b", until = 23}
+item = "物体模块 Behaviors/SpiderHoleUpdate"
+bench = "E554 CampSpiderScanB: s23.2-s35.27 reads 3/23/1/67 (work/re/e554_spiderscan.md)"
+proves = "SpiderHoleUpdate: both lanes burrow and park a friendly vehicle within the verified near square; only the intact lane reads PARALYZED and IGNORE_AI_COMMAND and stays in the hole after the first press. Both vehicles then reach the far square, the flags clear, and the intact lane's retry exits."
+expect = "list(rows[-1].values()) == [3, 23, 1, 67]"

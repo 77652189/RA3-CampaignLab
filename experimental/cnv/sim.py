@@ -262,7 +262,7 @@ ALIGN = {**kernel_factory.align(), **simheal.ALIGN,     # the kernel modules' ow
 from engine.script.common import RA3_ONLY  # noqa: E402,F401  (RA3's own actions and conditions, L6)
 
 from engine.world.handle import GAP_WEAPON, GAP_UPGRADE, GAP_ACTION, GAP_CONDITION, GAP_COMMAND, GAP_STATUS  # noqa: E402,F401
-from engine.objects.status import ACTED_STATUS, AI_ONLY_STATUS  # noqa: E402,F401  (status bits acted on, L2)
+from engine.objects.status import ACTED_STATUS, AI_ONLY_STATUS, has_model_condition  # noqa: E402,F401
 from engine.script.common import BUTTON_ACTIONS, refined  # noqa: E402,F401  (an action's refined name, L6)
 
 
@@ -2070,13 +2070,7 @@ class Sim:
                                          if seconds and seconds > 0 else None)
 
     def has_model_condition(self, b, condition):
-        if not self.present(b) or condition not in b.model_conditions:      # or a module's (the power monitor's)
-            return self.present(b) and any(m.shows(condition, self.frame_now()) for m in b.find(kernel_interfaces.ReadyMonitor))
-        until = b.model_conditions[condition]
-        if until is not None and self.frame_now() >= until:
-            b.model_conditions.pop(condition, None)
-            return False
-        return True
+        return self.present(b) and has_model_condition(b, condition, self.frame_now())
 
     def frame_now(self):
         return self.clock.frame
