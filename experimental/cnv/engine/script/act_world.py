@@ -113,6 +113,16 @@ def create_reinforcement_team_at_unit_position(sim, name, a, script):
         sim.reinforce(a[0], a[1], script, at=(b.x, b.y))
 
 
+def nearest_reference(living, crew, want, owner, unnamed):
+    candidates = [b for b in living if b.owner == owner and b.template.lower() in want
+                  and (b.name.startswith('#') or not unnamed)]
+    if not candidates:
+        return None
+    mx = sum(m.x for m in crew) / len(crew) if crew else 0.0
+    my = sum(m.y for m in crew) / len(crew) if crew else 0.0
+    return min(candidates, key=lambda b: math.hypot(b.x - mx, b.y - my))
+
+
 def set_ref_to_nerest_team_of_unnamed_type_owned_by_player(sim, name, a, script):
     sim.nearest_ref(*a[:4])
 

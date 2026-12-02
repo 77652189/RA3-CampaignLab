@@ -4016,6 +4016,34 @@ def engine_timer():
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
+def engine_unit_reference():
+    """SET_UNIT_REFERENCE binds a reference to a named object (predicted from the argument types and use).
+
+    Probe 0 -> first -> second, then kill through the reference. The predicted position flags are 0 -> 1 -> 2.
+    The distinct named units start alive (3); killing through the reference should leave only the first (1).
+    """
+    from benches.script.control.scenes import unit_reference_mission
+    from checks.engine_scripts8 import at, total, watch
+    from parts import Test
+
+    def check(m):
+        t = Test()
+        ref = 'REFERENCE - CNV Unit Ref'
+        first, second = m.role('first').name, m.role('second').name
+        at(t, 'bind', 3, [('SET_UNIT_REFERENCE', ref, first), ('SET_COUNTER', 'RefPhase', 1)])
+        at(t, 'rebind', 6, [('SET_UNIT_REFERENCE', ref, second), ('SET_COUNTER', 'RefPhase', 2)])
+        at(t, 'kill', 9, [('NAMED_KILL', ref), ('SET_COUNTER', 'RefPhase', 3)])
+        t.counters.append(('RefPhase', '阶段'))
+        total(t, 'RefWhere', '位置', [(1, ('NAMED_INSIDE_AREA', ref, 'CNV Unit Ref first')),
+                                       (2, ('NAMED_INSIDE_AREA', ref, 'CNV Unit Ref second'))])
+        total(t, 'RefAlive', '存活', [(1, ('NAMED_NOT_DESTROYED', first)), (2, ('NAMED_NOT_DESTROYED', second))])
+        watch(t, 14)
+        return t
+
+    return dict(MISSION={'engine_unit_reference': unit_reference_mission},
+                CHECKS={'engine_unit_reference': {'a': check}})
+
+
 BENCHES = (
     engine_acts2, engine_acts5, engine_acts6, engine_acts7,
     engine_acts8, engine_acts9, engine_aichange, engine_aifav,
@@ -4024,5 +4052,5 @@ BENCHES = (
     engine_razed, engine_script, engine_scripts1, engine_scripts2,
     engine_scripts3, engine_scripts4, engine_scripts6, engine_scripts7,
     engine_scripts8, engine_scripts8b, engine_scripts9, engine_seqstop,
-    engine_statusbits, engine_team, team, engine_timer,
+    engine_statusbits, engine_team, team, engine_timer, engine_unit_reference,
 )

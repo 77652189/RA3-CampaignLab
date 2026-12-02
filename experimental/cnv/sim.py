@@ -65,6 +65,7 @@ sys.path[:0] = [p for p in (HERE, os.path.join(os.path.dirname(HERE), 'campaign'
 
 import parts  # noqa: E402
 import engine.script.act as simact  # noqa: E402
+from engine.script.act_world import nearest_reference  # noqa: E402
 import engine.script.cond as simcond  # noqa: E402
 from engine.combat import attach as simattach, contained as simcontained, host as simdamage, grapple as simgrapple  # noqa: E402
 import engine.objects.garrison as simgarrison  # noqa: E402
@@ -1424,15 +1425,9 @@ class Sim:
         (ref_b); an empty team's middle reads (0, 0) (ref_c: the wall nearest the map's corner was picked -- a
         guess as to why). None of the type: `ref` left as it was (not read on the bench)."""
         self.used.add('nearest ref')
-        crew = self.members(team)
-        want = self.of_types(template)
-        cands = [b for b in self.living() if b.owner == owner and b.template.lower() in want
-                 and (b.name.startswith('#') or not unnamed)]
-        if not cands:
-            return
-        mx = sum(m.x for m in crew) / len(crew) if crew else 0.0
-        my = sum(m.y for m in crew) / len(crew) if crew else 0.0
-        self.refs[ref] = min(cands, key=lambda c: math.hypot(c.x - mx, c.y - my))
+        crew, want = self.members(team), self.of_types(template)
+        if (body := nearest_reference(self.living(), crew, want, owner, unnamed)) is not None:
+            self.refs[ref] = body
 
     def cond(self, name, a):
         return simcond.cond(self, name, a)             # the conditions as a lookup table (ADR 0029 step 3)
@@ -1578,6 +1573,11 @@ class Sim:
         return frames * num / den if den else None
 
     def act(self, name, a, script, unit=None):
+        if name == 'SET_UNIT_REFERENCE':
+            # INFERRED: missing or dead targets leave the old binding in place.
+            if (target := self.body(a[1])) is not None and target.alive:
+                self.refs[a[0]] = target
+            return
         if name in RA3_ONLY:
             self.ra3_only.add(name)
         if name in SOUND_PLAYS or name.startswith('MOVIE_PLAY_'):

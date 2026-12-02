@@ -701,6 +701,7 @@ def contract(mission):
     # ... and so is a name a script points at an unnamed unit of a kind (the retail campaign names a building so)
     created |= {args[3] for s in m.scripts for name, *args in s.do if name in (POINTS_AT_UNNAMED, POINTS_AT_ANY)}
     created |= {args[2] for s in m.scripts for name, *args in s.do if name == POINTS_AT_TEAMS}
+    created |= {args[0] for s in m.scripts for name, *args in s.do + s.orelse if name == 'SET_UNIT_REFERENCE'}
     out += [f'cast {k}: no object named {r.name!r}' for k, r in m.cast.items()
             if r.name and r.name not in named and r.name not in created]
     # a role's key is no other object's name, and no object is named as a numbered group of roles stands ('guard'

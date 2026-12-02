@@ -1,6 +1,6 @@
 r"""Close one item of a Codex engine line in one command: rebase on origin/main, run the closing tests, push.
 
-  python -I -X utf8 experimental/outsource/lane_close.py c|e [tests/test_x.py ...]
+  python -I -X utf8 experimental/outsource/lane_close.py c|e|x [tests/test_x.py ...]
 
 Run it from the line's own worktree after committing. The closing tests are the files named on the command line
 (the ones the item touched -- narrowed to the test functions the item changed in them, the whole file when it
@@ -137,7 +137,7 @@ def model_tests(base, log):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('c', 'e', 'a', 'b', 'd'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('c', 'e', 'a', 'b', 'd', 'x'):
         sys.exit(__doc__)
     lane, touched = sys.argv[1], [t.replace('\\', '/') for t in sys.argv[2:]]
     dirty = git('status', '--porcelain', '--untracked-files=no').stdout.strip()

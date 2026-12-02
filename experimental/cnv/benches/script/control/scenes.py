@@ -6,6 +6,18 @@ from parts import Mission
 TANK, PK = 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryInfantry'
 
 
+def unit_reference_mission():
+    from maps import probe_border
+    from parts import square
+
+    m = Mission(name='CampUnitRef', map=probe_border, units=[], facts={})
+    for key, dx in (('first', 0), ('second', 300)):
+        name = f'UNIT - CNV Unit Ref {key}'
+        m.put(TANK, 'stop row', dx, 0, name=name, role=key)
+        m.areas[f'CNV Unit Ref {key}'] = square(1300.0 + dx, 4300.0, 50)
+    return m
+
+
 def _n(part):
     return f'UNIT - CNV S1 {part}'
 

@@ -2261,6 +2261,15 @@
 ],
 "uses": 12
 },
+"SET_UNIT_REFERENCE": {
+"kind": "ScriptAction",
+"ctype": 278,
+"args": [
+54,
+14
+],
+"uses": 0
+},
 "SHOW_MILITARY_CAPTION": {
 "kind": "ScriptAction",
 "ctype": 116,
