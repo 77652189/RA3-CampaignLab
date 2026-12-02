@@ -36,7 +36,7 @@ class Specials:
         self.wfires = []               # a WeaponFireSpecialAbilityUpdate press waiting to go off (wfire_due)
         self.leaps_due = []            # (landing frame, body, point): a ProjectileSelf leap in the air
         self.leap_ground_hits = []     # (frame, body, weapon, centre): a landed leap's ground weapon to go off
-        self.movement_due = {}         # body serial -> (end frame, body, bits, old speed): a MovementSpecialPower on
+        self.movement_due = {}         # body serial -> (end frame, body, bits, old speed, exit busy frames)
         self.self_bits_due = []        # (frame, body, bits, shield id or None): a self power's bits to drop
 
     def blast_due(self, world, frame, blasts, first_death, destroy):
@@ -77,7 +77,7 @@ class Specials:
         now = world.frame_now()
         new = sp['bits'] - b.script_status
         old_speed = b.base['speed'] if b.base is not None else b.speed
-        jobs[b.serial] = (now + sp['duration'], b, new, old_speed)
+        jobs[b.serial] = (now + sp['duration'], b, new, old_speed, 0)
         b.script_status |= new
         speed = simunits.locomotor_of(b.template, world.own, sp['locomotor'])[0] if sp['locomotor'] else None
         if speed is not None and b.base is not None:
@@ -94,12 +94,13 @@ class Specials:
         return True
 
     def self_power_press(self, world, b, button, modify, emp_until):
-        """An ActivateModuleSpecialPower on self (simunits.self_module_power): its AttributeModifier hangs on b for its
+        """A self-targeted power (simunits.self_module_power): its AttributeModifier hangs on b for its
         Duration from the press (b.auras_on, so modify() takes its bits and SPEED and drops them when it runs out); the
         power's SpecialAbilityUpdate SetObjectStatusOnTrigger bits through its PackTime (engine_acts_mix SB / EA).
         That module stands b through its UnpackTime + PackTime, then b goes on with what it was doing when its Options
         have RECONSTITUTE_STORED_COMMAND, else stays put (engine_specialability_e b: a shinobi smoked mid-walk gets
-        there 8 script frames late, without the option never; INFERRED: stands as EMP'd, firing held too)."""
+        there 8 script frames late, without the option never; INFERRED: stands as EMP'd, firing held too).
+        X29 gaps: repeat presses, cooldown and the exit hold's effects beyond movement."""
         own = world.own
         sp = simunits.self_module_power(b.template, button, own)
         xml = world.xml_of(b.template)
@@ -113,6 +114,8 @@ class Specials:
             deadlines[b.serial] = max(deadlines.get(b.serial, 0), now + sp['hold'])
         if mod and mod['frames']:
             b.auras_on[sp['modifier']] = (now + mod['frames'], xml)
+        if sp.get('exit_busy'):
+            self.movement_due[b.serial] = (now + sp['duration'], b, set(), None, sp['exit_busy'])
         if sp['trigger'] and sp['pack']:
             new = sp['trigger'] - b.script_status
             b.script_status |= new
@@ -158,7 +161,7 @@ class Specials:
         world.note('技能', f'{world.label(b)} 按 {button} 跳到 ({p[0]:.0f}, {p[1]:.0f})')
         return True
 
-    def self_power_due(self, world, frame, modify, detonate, ground_z):
+    def self_power_due(self, world, frame, modify, detonate, ground_z, emp_until):
         for job in list(self.leap_ground_hits):
             due, b, weapon, centre = job
             if frame >= due:
@@ -167,12 +170,16 @@ class Specials:
                     detonate(weapon, b, centre, b)
                     world.used.add('leap ground hit')
         movement = self.movement_due
-        for key, (due, b, bits, old_speed) in list(movement.items()):
+        for key, (due, b, bits, old_speed, exit_busy) in list(movement.items()):
             if frame >= due:
                 del movement[key]
                 b.script_status.difference_update(bits)
-                if b.base is not None:
+                if old_speed is not None and b.base is not None:
                     b.base['speed'] = old_speed
+                if exit_busy and b.alive:
+                    # X29: progress stalls across the SDK exit phase. INFERRED: share the casting hold clock.
+                    deadlines = emp_until()
+                    deadlines[key] = max(deadlines.get(key, 0), due + exit_busy)
                 modify(b)                       # and on to the point (A292: 770 away, s4 past 500, there by s8)
         for job in list(self.leaps_due):
             if frame >= job[0]:

@@ -3760,11 +3760,61 @@ def engine_no_ai_attack():
     return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
 
 
+def engine_engsprint():
+    """X29: press the native Engineer sprint button on one of two walking engineers.
+
+    SDK: base speed 40, sprint 150% for 10 s. From the move at s2 and press at
+    s4, predict crossing the 280-unit marker near s7.3 vs s9, and the 740-unit
+    marker near s15.5 vs s20.5 if both walk uninterrupted. First-entry logic
+    frames are latched. MEASURED a: 112/308/137/309. The near lead disappears.
+    The exit check puts markers on either side of the estimated expiry
+    position: expect a lead at the first, then about BusyDurationOnExit
+    (5 s) added before reaching the second. MEASURED e: 187/293/249/294.
+    """
+    from checks import engine_scripts8 as s8
+    from maps import probe_border
+    from parts import Mission, Script, Test, square
+
+    button = 'Command_JapanEngineerSprint'
+    lanes = ('sprint', 'control')
+
+    def mission():
+        m = Mission(name='CampEngSprint', map=probe_border, units=[], facts={})
+        for lane, site in zip(lanes, ('stop row', 'guard row')):
+            m.put('JapanEngineer', site, -650, 0, name=f'X Engineer {lane}', role=lane)
+        return m
+
+    def check(m, distances=(300, 760)):
+        t = Test()
+        t.scripts.append(Script('Test - sprint clock', [], [('INCREMENT_COUNTER', 1, 'XSprintClock')], once=False))
+        moves = []
+        for lane, labels in zip(lanes, (('冲刺近', '冲刺远'), ('对照近', '对照远'))):
+            unit = m.role(lane).name
+            start = m.find(unit)
+            goal = f'X Sprint Goal {lane}'
+            t.waypoints[goal] = (start.x + 960, start.y)
+            moves.append(('MOVE_NAMED_UNIT_TO', unit, goal))
+            for distance, label in zip(distances, labels):
+                marker = f'XSprint{lane}{distance}'
+                t.areas[marker] = square(start.x + distance, start.y, 20)
+                t.counters.append((marker, label))
+                t.scripts.append(Script(f'Test - {marker}', [('NAMED_INSIDE_AREA', unit, marker)],
+                                        [('SET_COUNTER_TO_COUNTER', marker, 'XSprintClock')]))
+                t.expect.append((label, 0, 'ever>=', 1))
+        s8.at(t, 'sprint move', 2., moves)
+        s8.at(t, 'sprint press', 4., [('NAMED_USE_COMMANDBUTTON_ABILITY', m.role('sprint').name, button)])
+        s8.watch(t, 32.)
+        return t
+
+    build = 'engine_engsprint'
+    return dict(MISSION={build: mission}, CHECKS={build: {'a': check, 'e': lambda m: check(m, (600, 720))}})
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
     engine_attack, engine_attackarea, engine_cast, engine_eggcmd,
-    engine_enter, engine_exitbld, engine_jpndeploy, engine_modeldur,
+    engine_engsprint, engine_enter, engine_exitbld, engine_jpndeploy, engine_modeldur,
     engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
     engine_sighted, engine_sovdeploy, engine_teamexit, engine_teamgarr,
     engine_teamhp, engine_teamup, engine_unitban, engine_wayatk,

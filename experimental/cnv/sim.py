@@ -2117,7 +2117,7 @@ class Sim:
         return self._specials().movement_power_press(self, b, button, point, self.world.modify)
 
     def self_power_press(self, b, button):
-        """simspecial.Specials.self_power_press (L2): an ActivateModuleSpecialPower on self."""
+        """simspecial.Specials.self_power_press (L2): a self-targeted power."""
         return self._specials().self_power_press(self, b, button, self.world.modify, self.emp_book)
 
     def leap_press(self, b, button, p):
@@ -2126,7 +2126,7 @@ class Sim:
 
     def self_power_due(self, frame):
         """simspecial.Specials.self_power_due (L2): leaps landing, rushes and self powers' bits running out; simpower.charge_due."""
-        self._specials().self_power_due(self, frame, self.world.modify, self.projectile_detonate, lambda x, y: simdamage.impact_ground_z(self, x, y))
+        self._specials().self_power_due(self, frame, self.world.modify, self.projectile_detonate, lambda x, y: simdamage.impact_ground_z(self, x, y), self.emp_book)
         simpower.charge_due(self, frame, self.unpowered)
 
     def wfire_press(self, b, button, target=None):

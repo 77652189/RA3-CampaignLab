@@ -3189,13 +3189,14 @@ def movement_power(template, button, own=None):
 
 
 def self_module_power(template, button, own=None):
-    """The template's ActivateModuleSpecialPower the button fires with AttributeModifierAffectsSelf="true": dict(
+    """The template's self-targeted power the button fires with AttributeModifierAffectsSelf="true": dict(
     modifier (its AttributeModifier id), trigger (the SpecialAbilityUpdate of that power: SetObjectStatusOnTrigger
     bits), pack (its PackTime frames)), else None. The shinobi's smoke bomb (NON_AUTOACQUIRABLE 10 s, UNATTACKABLE
     through the 0.5 s pack), the Tsunami's energized armor (GENERIC_TOGGLE_STATE, SPEED 125 % 10 s): engine_acts_mix.
     E153 engine_activate also reads SELF_POSITION links to an initially inactive
     ShieldSphereUpdate: shields contains its ObjectStatus bits and Duration frames.
-    This covers status lifetime only; absorption, caps and early termination are gaps."""
+    This covers status lifetime only; absorption, caps and early termination are gaps.
+    MovementSpecialPower with MovementType NONE keeps the current move and supplies its exit timing (X29 sprint)."""
     power = command_power(button, own)
     if not power:
         return None
@@ -3227,6 +3228,13 @@ def self_module_power(template, button, own=None):
                     hold = pack + _frames(_secs(expand(_attr(h, 'UnpackTime', '0s'))))
                     keep = 'RECONSTITUTE_STORED_COMMAND' in (_attr(h, 'Options') or '').split()
             return dict(modifier=modifier, power=power, trigger=trig, pack=pack, shields=shields, hold=hold, keep=keep)
+        for head, _ in _blocks(xml, 'MovementSpecialPower'):
+            modifier = _attr(head, 'AttributeModifier')
+            if (_attr(head, 'SpecialPowerTemplate') == power and _attr(head, 'MovementType') == 'NONE'
+                    and _attr(head, 'AttributeModifierAffectsSelf') == 'true' and modifier):
+                return dict(modifier=modifier, power=power, trigger=set(), pack=0, shields=[], hold=0, keep=True,
+                            duration=_frames(_secs(expand(_attr(head, 'Duration', '0s')))),
+                            exit_busy=_frames(_secs(expand(_attr(head, 'BusyDurationOnExit', '0s')))))
         return None
     return _chain(template, own, read)
 

@@ -1424,3 +1424,17 @@ expect = [
     "[r for i, r in enumerate(hits) if i == 0 or r != hits[i - 1]] == [[2, 0], [2, 3]]",
     "any(o['kind'] == 'attack-move' and tuple(o['point']) == (3150, 3300) for o in orders() if o['point'])",
 ]
+
+[[reading]]
+bench_id = "engine_engsprint"
+id = "named_engineer_sprint_preserves_the_move_and_loses_its_lead_after_exit"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_JapanEngineerSprint"
+scenes = {a = {build = "engine_engsprint", check = "a", until = 32}, e = {build = "engine_engsprint", check = "e", until = 32}}
+bench = 'CampEngSprintA and E, first-entry logic frames 冲刺近/冲刺远/对照近/对照远: 112/308/137/309 and 187/293/249/294.'
+proves = 'A named sprint press during a move gives the Japanese Engineer a growing lead up to the exit phase. It continues past that phase to the far marker within one frame of the untreated engineer.'
+let = {near = "lambda r: vals(r)[-1][2] - vals(r)[-1][0]", far = "lambda r: vals(r)[-1][3] - vals(r)[-1][1]"}
+expect = [
+    "all(0 < r[0] < r[1] and 0 < r[2] < r[3] for r in (vals(a)[-1], vals(e)[-1]))",
+    "0 < near(a) < near(e)",
+    "abs(far(a)) <= 1 and abs(far(e)) <= 1",
+]
