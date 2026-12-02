@@ -94,6 +94,16 @@ engine_seqteam); what puts one a second ahead on the bench is not known (INFERRE
 
 [[reading]]
 bench_id = "engine_acts5"
+id = "named_guard_from_position_uses_its_waypoint"
+item = "脚本动作 UNIT_GUARD_AREA_FROM_POSITION"
+scene = {build = "engine_acts_v", check = "from", until = 16}
+bench = "X46, 2026-12-02 CampActsVFrom_mcp_1202_131325: 29 samples of (指定站位, 普通守区), 4/4 -> 5/4 -> 5/6."
+proves = "The named tank settles at the supplied waypoint inside the unopposed area, while ordinary area guard settles at the center."
+let = {samples = "vals(rows)"}
+expect = ["samples[0] == [4, 4]", "samples[-5:] == [[5, 6]] * 5", "all(v[0] in (4, 5) for v in samples)"]
+
+[[reading]]
+bench_id = "engine_acts5"
 id = "acts_near_goes_to_the_first_members_nearest"
 item = "脚本动作 ATTACK_MOVE_TEAM_TO_NEAREST_OBJECT_OF_TYPE_OF_PLAYER"
 scene = {build = "engine_acts_near", check = "all", until = 41}

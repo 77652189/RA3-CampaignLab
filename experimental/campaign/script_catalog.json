@@ -3463,6 +3463,16 @@
 ],
 "uses": 2
 },
+"UNIT_GUARD_AREA_FROM_POSITION": {
+"kind": "ScriptAction",
+"ctype": 367,
+"args": [
+14,
+9,
+7
+],
+"uses": 1
+},
 "UNIT_GUARD_OBJECT": {
 "kind": "ScriptAction",
 "ctype": 346,

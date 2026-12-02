@@ -111,6 +111,12 @@ def unit_guard_area(sim, name, a, script):
     _order(sim, 'guard', [a[0]], place=a[1])
 
 
+def unit_guard_area_from_position(sim, name, a, script):
+    # X46: the named tank settled at the supplied waypoint inside the area.
+    # INFERRED: ordinary movement snapping and idle combat; other waypoint/area relationships are a gap.
+    _order(sim, 'move', [a[0]], ('on_grid', True), place=a[2])
+
+
 def named_stop(sim, name, a, script):
     _order(sim, 'stop', [a[0]])
 
@@ -455,6 +461,7 @@ ACTIONS = {
     'NAMED_ATTACK_NAMED': named_attack_named,
     'NAMED_ATTACK_AREA': named_attack_area,
     'UNIT_GUARD_AREA': unit_guard_area,
+    'UNIT_GUARD_AREA_FROM_POSITION': unit_guard_area_from_position,
     'UNIT_GUARD_OBJECT': team_guard_object,
     'NAMED_STOP': named_stop,
     'UNIT_CONTEXT_SENSITIVE_ATTACK': unit_context_sensitive_attack,

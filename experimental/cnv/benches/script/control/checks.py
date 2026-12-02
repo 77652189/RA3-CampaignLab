@@ -345,6 +345,27 @@ def engine_acts5():
         return t
 
 
+    def guard_from(m):
+        """X46: compare named guard-from-position with ordinary area guard in the same unopposed area."""
+        t = Test()
+        named, control = _n('gd 0'), _n('gd 1')
+        t.areas[AREA] = square(*GAREA, 400.0)
+        t.areas['Test Act5 From'] = square(*GFROM, 120.0)
+        t.areas['Test Act5 Mid'] = square(*GAREA, 120.0)
+        s8.at(t, 'guard from', 1.0, [
+            ('UNIT_GUARD_AREA_FROM_POSITION', named, AREA, m.mark('gd from')),
+            ('UNIT_GUARD_AREA', control, AREA),
+        ])
+        for unit, counter, label in ((named, 'CNV_NamedGuard', '指定站位'), (control, 'CNV_AreaGuard', '普通守区')):
+            s8.total(t, counter, label, [
+                (1, ('NAMED_INSIDE_AREA', unit, 'Test Act5 From')),
+                (2, ('NAMED_INSIDE_AREA', unit, 'Test Act5 Mid')),
+                (4, ('NAMED_NOT_DESTROYED', unit)),
+            ])
+        s8.watch(t, 14., .5)
+        return t
+
+
     # Round 280: ATTACK_MOVE_TEAM_TO_NEAREST_OBJECT_OF_TYPE_OF_PLAYER (team, type, player; j04 / j05). s4's crew Am (tanks
     # m0 / m1, 1600 apart) to the player's plants: X is nearest their middle, Y m0's, Z m1's, D (s4's own) nearest of all.
     # s4's tank TA (crew Ae) to the player's engineer EN, teleported 1560 off a second after the order: followed?
@@ -470,7 +491,7 @@ def engine_acts5():
                'engine_typenear': lambda: kind_mission('s4', by_type=True),
                'engine_typeswap': lambda: kind_mission('p1', by_type=True),
                'engine_kindcount': kind_count_mission}
-    CHECKS = {'engine_acts_v': {'acts': acts}, 'engine_acts_near': {'all': near, 'tow': tow},
+    CHECKS = {'engine_acts_v': {'acts': acts, 'from': guard_from}, 'engine_acts_near': {'all': near, 'tow': tow},
               'engine_kindnear': {'go': kind_near}, 'engine_kindswap': {'go': kind_near},
               'engine_typenear': {'go': lambda m: kind_near(m, by_type=True)},
               'engine_typeswap': {'go': lambda m: kind_near(m, by_type=True)},
