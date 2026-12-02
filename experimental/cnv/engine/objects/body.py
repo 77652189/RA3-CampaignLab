@@ -37,6 +37,16 @@ def aim_pitch(ground_z, own, b, target):
     return dz / (math.hypot(target.x - b.x, target.y - b.y, dz) or 1.0)
 
 
+def dying(b, now, named_frame, script_memory):
+    """Whether a body is still dying, including the order-frame signal when queried by NAMED_DYING."""
+    if b is None or b.alive:
+        return False
+    if b.deleted:
+        marked_at, removed = script_memory.get('TEAM_DELETE_LIVING', (None, ()))
+        return named_frame is not None and marked_at == named_frame and b.serial in removed
+    return 'DESTROYED' not in b.engine_status and now - b.died_at <= b.linger + 1e-9
+
+
 class Life:
     def __init__(self):
         self.lose_of = {}              # template -> simunits.lose_health rule
@@ -159,12 +169,19 @@ class Life:
             death_blasts.append((now, x, y, 0.0, 'ATTACH', 0.0, frozenset(), b.owner, b, 1.0, False, None, 1.0,
                                  dict(attach=area)))
 
-    def delete(self, world, b, why):
+    def delete(self, world, b, why, named_observation=None):
         """The one deletion entry (World.remove, step B4b): b taken out, no death -- no lethal damage, no death weapon,
         no Die module told; its Destroy modules take its spawned children and passengers with it (_out)."""
         if b.alive:
             self._out(world, b, why, True)
             self._gone(world, b, why, True)
+            if named_observation is not None:
+                frame, script_memory = named_observation
+                marked_at, removed = script_memory.get('TEAM_DELETE_LIVING', (None, None))
+                if marked_at != frame:
+                    removed = set()
+                    script_memory['TEAM_DELETE_LIVING'] = (frame, removed)
+                removed.add(b.serial)
         elif not b.deleted and 'DESTROYED' not in b.engine_status:
             # a dead one still about (lying, or stayed): deleted -- no longer counted (review tt P2 #4: NAMED_KILL then
             # NAMED_DELETE) nor dying, even in that frame (tt closure P2; Sim.dying); its death kept (NAMED_DESTROYED);

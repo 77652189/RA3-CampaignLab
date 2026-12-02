@@ -30,7 +30,7 @@ def named_destroyed(sim, name, a):
 
 
 def named_dying(sim, name, a):
-    return sim.dying(sim.body(a[0]))
+    return sim.dying(sim.body(a[0]), named=True)
 
 
 def _present_named_body(sim, name):

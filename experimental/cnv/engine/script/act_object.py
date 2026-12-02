@@ -16,12 +16,14 @@ from engine.world.handle import GAP_ACTION, inside
 
 
 def team_delete(sim, name, a, script):
-    # (team) INFERRED (Generals doTeamDelete / doTeamKill): every living member removed / killed, as
-    # NAMED_DELETE / NAMED_KILL one by one; TEAM_DELETE_LIVING as TEAM_DELETE. engine_scripts8 team asks
+    # engine_scripts8 living: a surviving Guardian is NAMED_DYING for the order frame.
+    # INFERRED: reuse normal removal, including its effects on other templates.
     for b in sim.members(a[0]):
         if name == 'TEAM_KILL':
             b.set_last_damage(None)
-        (sim.world.kill if name == 'TEAM_KILL' else sim.world.remove)(b, '脚本' if name == 'TEAM_KILL' else '脚本删掉')
+            sim.world.kill(b, '脚本')
+        else:
+            sim.world.remove(b, '脚本删掉', named_dying=name == 'TEAM_DELETE_LIVING')
 
 
 def team_change_object_status(sim, name, a, script):

@@ -602,7 +602,8 @@ class Sim:
                                             self, b, ocl, air, self.death_blasts,
                                             lambda x, y: simdamage.impact_ground_z(self, x, y), fight),
                                         fire=lambda b, weapon, at, ups: self._life().fire(self, b, weapon, self.death_blasts, at, ups),
-                                        remove=lambda b, why: self._life().delete(self, b, why), modify=lambda b: simmodifier.modify(self, b),
+                                        remove=lambda b, why, named_dying=False: self._life().delete(
+                                            self, b, why, (self.frame_now(), self.cond_memory) if named_dying else None), modify=lambda b: simmodifier.modify(self, b),
                                         pay=lambda b, amount: self.wallet.deposit(b.owner, amount), upgrades=lambda b: {u.lower() for u in {*b.upgrades, *self.player_ups.get(b.owner, ())}},
                                         toggled=lambda b, m: simtoggle.entered(self, b, m, self.world.modify),
                                         suppression_at=lambda b, f: simdamage.suppression_at(
@@ -1387,10 +1388,9 @@ class Sim:
         self.used.add('death linger')
         return self.t - b.died_at <= b.linger + 1e-9
 
-    def dying(self, b):
-        """NAMED_DYING: killed, not deleted since, still lying (its SlowDeath's delay; the kill frame at least)."""
-        return (b is not None and not b.alive and not b.deleted and 'DESTROYED' not in b.engine_status
-                and self.t - b.died_at <= b.linger + 1e-9)
+    def dying(self, b, *, named=False):
+        frame = self.frame_now() if named else None
+        return simbody.dying(b, self.t, frame, self.cond_memory)
 
     def _life(self):
         """simbody.Life (L2): kill / delete / sell / lose_health; world.kill / world.remove are its death and deletion."""

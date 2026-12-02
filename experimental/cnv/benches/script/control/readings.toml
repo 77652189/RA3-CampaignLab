@@ -837,6 +837,17 @@ expect = "chg[-1][1]['活着'] == 48 and chg[-1][1]['甲死帧'] == 1 and at('�
 
 [[reading]]
 bench_id = "engine_scripts8"
+id = "team_delete_living_removes_only_the_target_teams_survivor"
+item = "脚本动作 TEAM_DELETE_LIVING"
+scene = {build = "engine_scripts8", check = "living", until = 9}
+bench = "X14: alive mask 14 at f42–58 (Del 1 pre-killed, Del 2 and both Liv members still alive); mask 12 at f65–120 (only Liv remained). Del 2 was NAMED_DYING for one frame. The repeat latched order and first NAMED_DYING both at f61."
+proves = "TEAM_DELETE_LIVING removes the surviving Guardian from a partially dead named team, exposes NAMED_DYING on the order frame, and leaves the uncommanded team alone."
+expect = ["any(42 <= r['frame'] <= 58 and r['alive'] == 14 for r in rows)",
+          "all(r['alive'] == 12 for r in rows if 65 <= r['frame'] <= 120)",
+          "[rows[-1][c] for c in ('frame', 'order', 'alive', 'seen')] == [120, 61, 12, 61]"]
+
+[[reading]]
+bench_id = "engine_scripts8"
 id = "scripts8_idle_drops_the_move_as_the_bench"
 scene = {build = "engine_scripts8", check = "idle", until = 31}
 bench = """\

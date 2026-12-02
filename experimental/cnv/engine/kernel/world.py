@@ -143,11 +143,14 @@ class World:
             raise RuntimeError(f'World.fire({thing.name!r}): this world has no host to fire with')
         self._fire(thing, weapon, at, self.upgrades(thing))
 
-    def remove(self, thing, why):
+    def remove(self, thing, why, *, named_dying=False):
         """A module takes its thing out, no death (a toppled prop gone: ToppleUpdate): the host's deletion -- today
-        simbody.Life.delete. A world with no host removes nothing."""
+        simbody.Life.delete. A script can request the order-frame NAMED_DYING observation."""
         if self._remove is None:
             raise RuntimeError(f'World.remove({thing.name!r}): this world has no host to remove with')
+        if named_dying:
+            self._remove(thing, why, named_dying=True)
+            return
         self._remove(thing, why)
 
     def pay(self, thing, amount):

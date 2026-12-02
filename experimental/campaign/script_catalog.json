@@ -2703,6 +2703,14 @@
 ],
 "uses": 88
 },
+"TEAM_DELETE_LIVING": {
+"kind": "ScriptAction",
+"ctype": 250,
+"args": [
+3
+],
+"uses": 7
+},
 "TEAM_DESTROYED": {
 "kind": "Condition",
 "ctype": 6,

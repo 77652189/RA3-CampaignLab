@@ -2812,7 +2812,7 @@ def engine_scripts8():
     What the simulator (sim.py) predicts is in brackets.
 
       team    the player's crews Del, Kil, Liv (two Guardians each, row y 1000); at 2 s TEAM_DELETE Del, TEAM_KILL Kil,
-              Liv the control (the DELETE_LIVING variant is not in script_catalog.json: not asked). 活着 = 1 / 2 Del's, 4 / 8
+              Liv the control. 活着 = 1 / 2 Del's, 4 / 8
               Kil's, 16 / 32 Liv's not destroyed; 甲死帧 / 乙死帧 = frames Kil 1 / Del 1 is NAMED_DYING [63 -> 51 at 2 s
               -> 48 a frame later (Del's gone a frame after Kil's); 甲死帧 1, 乙死帧 0]
       idle    crews Idl, Idf, Ctl (two Guardians each, y 2000 / 2200 / 2400) sent 1300 east (MOVE_TEAM_TO) at 1 s; at 3 s
@@ -2837,7 +2837,7 @@ def engine_scripts8():
       spawn   PASS. 生 3 from s1: UNIT_SPAWN_NAMED_OBJECT_ON_TEAM_AT_NAMED_OBJECT_LOCATION makes the named object at the
               object's place (within 150). The simulator agrees.
     """
-    from parts import Test, square
+    from parts import Script, Test, square
     from checks.engine_scripts8 import (
         ANCHOR, IDLE_ROW, RUN, SPAWNED, TANK, TEAM_ROW, at, frames, mission, total, watch,
     )
@@ -2875,6 +2875,24 @@ def engine_scripts8():
         return t
 
 
+    def team_delete_living(m):
+        """Pre-kill Del 1, then delete Del's living members. Predict the named alive mask 15 -> 14 -> 12."""
+        t = Test()
+        names = [m.role(f'{crew} {i}').name for crew in ('Del', 'Liv') for i in (1, 2)]
+        at(t, 'prekill', 1.0, [('NAMED_KILL', names[0])])
+        frames(t, 'CNV_S8_LFrame', 'frame', [('COUNTER', 'CNV_S8_LFrame', 0, 120)])
+        t.counters.append(('CNV_S8_LOrder', 'order'))
+        at(t, 'delete living', 4.0, [('SET_COUNTER_TO_COUNTER', 'CNV_S8_LOrder', 'CNV_S8_LFrame'),
+                                     ('TEAM_DELETE_LIVING', m.teams['Del'])])
+        total(t, 'CNV_S8_LAlive', 'alive', [(2 ** k, ('NAMED_NOT_DESTROYED', n)) for k, n in enumerate(names)])
+        t.counters.append(('CNV_S8_LSeen', 'seen'))
+        t.scripts.append(Script('Test - Del 2 dying', [('NAMED_DYING', names[1])],
+                                [('SET_COUNTER_TO_COUNTER', 'CNV_S8_LSeen', 'CNV_S8_LFrame')]))
+        t.expect = [('frame', 0, 'ever>=', 120)]
+        t.bench = [('bench_watch', dict(seconds=90, every=0.5, sheet=False, lines=len(t.counters), until='c1>=120'))]
+        return t
+
+
     def merge(m):
         t = Test()
         at(t, 'merge', 1.0, [('TEAM_MERGE_INTO_TEAM', m.teams['Src'], m.teams['Dst']),
@@ -2904,7 +2922,8 @@ def engine_scripts8():
 
 
     MISSION = {'engine_scripts8': mission}
-    CHECKS = {'engine_scripts8': {'team': team, 'idle': idle, 'merge': merge, 'spawn': spawn}}
+    CHECKS = {'engine_scripts8': {'team': team, 'living': team_delete_living, 'idle': idle,
+                                  'merge': merge, 'spawn': spawn}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
