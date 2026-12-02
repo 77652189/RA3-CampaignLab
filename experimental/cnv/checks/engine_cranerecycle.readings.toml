@@ -1987,6 +1987,26 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_leaves_friendly_loaded_ifvs_outside_hostile_cranes"
+scene = {build = "engine_cranerecycleapoc", check = "cs", until = 130.27, script = "36.6001 回收 Tank on 去 Crane on"}
+bench = "E606 CampRecycleApCs_mcp_1202_103015: State / Wallet / Ally Wallet f46–403 1570/0/0, f609–1954 1561/750/0. Only the Hammer receives a new unit order (f549) and refunds (f595). Captures f1167 and f1734 show each selected IFV and its clicked Crane."
+proves = "When the IFV owner is friendly and the Crane owner is hostile, both selected loaded IFVs stay outside the approach areas with live enclosed passengers after right-clicking. Only the same-owner Hammer refunds 750. Replay supplies the observed Hammer order; the native click dispatch decision remains a gap."
+expect = """
+(any(46 <= r['Frame'] <= 403 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and all((r['State'], r['Wallet']) == (1561, 750) for r in rows if r['Frame'] >= 738)
+and 1864 <= rows[-1]['Frame'] <= 1954
+and all(r['Wallet'] in (0, 750) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "hostile_crane_click_control_refund_visible_by_frame_609"
+scene = {build = "engine_cranerecycleapoc", check = "cs", until = 130.27, script = "36.6001 回收 Tank on 去 Crane on"}
+bench = "E606 CampRecycleApCs_mcp_1202_103015: money credits 750 at f595; f609 HUD reads 1561/750/0."
+proves = "By frame 609 the HUD shows the same-owner Hammer removed and the 750 refund credited."
+expect = "any(595 <= r['Frame'] <= 609 and (r['State'], r['Wallet'], r['Ally Wallet']) == (1561, 750, 0) for r in rows)"
+mismatch = "Replay reads 1571/0/0 at f601 and first reads 1561/750/0 at f616. Native entry timing and the script sampling phase remain gaps. See work/re/handoff-e-archive.md, E606."
+
+[[reading]]
 id = "right_click_recycles_a_loaded_ifv_that_sees_the_crane_as_an_enemy"
 scene = {build = "engine_cranerecycleapoc", check = "ck", until = 130.87, script = "36.7334 回收 Tank on 去 Crane on; 74.5334 回收 Tank apoc 去 Crane apoc; 112.0667 攻击 Tank off 打 Crane off"}
 bench = "E599 CampRecycleApCk_mcp_1202_093117: State / Wallet / Ally Wallet f44–403 1570/0/0, f612–972 1561/750/0, f1178–1963 1225/1425/0. The Hammer takes its order at f551 and refunds 750 at f597. The IFV takes the same order kind at f1118 and refunds 675 at f1144. The module-off IFV receives a different targeted order at f1681."
