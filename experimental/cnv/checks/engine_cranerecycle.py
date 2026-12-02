@@ -1622,4 +1622,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                           m, click=True, vehicle='AlliedAntiInfantryVehicle', cost=750),
                                       '8': lambda m: loaded_transports_from_water(
                                           m, vehicle='AlliedAntiInfantryVehicle', cost=750),
-                                      '9': loaded_riptide_moves_ashore}}
+                                      '9': loaded_riptide_moves_ashore,
+                                      '0': lambda m: loaded_transports_from_water(
+                                          m, click=True, crane_relation=NEUTRAL,
+                                          vehicle='AlliedAntiInfantryVehicle', cost=750)}}
