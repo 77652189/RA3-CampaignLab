@@ -7,7 +7,7 @@ import engine.objects.locomotion as simlocomotion
 import engine.objects.modifier as simmodifier
 import engine.objects.toggle as simtoggle
 from engine.kernel import interfaces
-from engine.objects.power import AI_POWERS, UNPACK_POWER, start_reload
+from engine.objects.power import AI_POWERS, PACK_FRAMES, PACK_POWER, UNPACK_POWER, start_reload
 
 PEERS = frozenset({'act', 'garrison', 'powers_off', 'production', 'short_of_power', 'toggles_of'})
 FLEE_GONE = 3
@@ -142,6 +142,25 @@ def order_unpack(world, peers, b, p, button=None, where=None, stand=None, here=F
               + (f'（{stand:g} 内原地）' if here else ''))
     if not peers.production.at_site(b, 0.0) and send:
         simlocomotion.go_to(world, b, p)
+    return True
+
+
+def order_pack(world, peers, b, button=None):
+    """A construction yard packs back into its MCV where it stands (the script's pack button: engine_pack a / s / j;
+    the AI's conyard-in-danger emergency, A504). button None = the first pack button of b's CommandSet. False when b
+    is dead or has none."""
+    own = world.own
+    if button is None:
+        button = next((c for c in simunits._commands(own)[0].get(simunits.command_set(b.template, b.upgrades, own), ())
+                       if simunits.command_power(c, own) == PACK_POWER), None)
+    got = b.alive and button is not None and simunits.replace_self(b.template, button, own)
+    if not got:
+        return False
+    world.used.add('unpack')
+    b.replace = True
+    peers.production.pack(b, got[1], PACK_FRAMES, simunits.replace_unpack_frames(b.template, button, own))
+    world.note('技能', f'{world.label(b)} 收起成 {got[1]}')
+    peers.production.put_down(world.frame_now())     # the press frame's later scripts already see the MCV
     return True
 
 

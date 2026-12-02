@@ -24,7 +24,7 @@ import engine.objects.locomotion as simlocomotion
 import engine.players.tech as simtech
 from engine.kernel import interfaces, module
 from engine.ports.command import Command
-from engine.objects.power import (CRASH, CRASH_AT, CRASHES, CURTAIN, PACK_FRAMES, PACK_POWER, PROTOCOL_HITS, RELOAD_LAG,
+from engine.objects.power import (CRASH, CRASH_AT, CRASHES, CURTAIN, PACK_POWER, PROTOCOL_HITS, RELOAD_LAG,
                                   SQUADRON, SUPERWEAPON_HITS, UNPACK_POWER, start_reload)
 from engine.script.common import hand_over, players_of, refined, stands, team_center, team_crew
 from engine.world.handle import GAP_ACTION, free_name
@@ -113,13 +113,7 @@ def named_buttons(sim, name, a, script, unit=None):
             cpower == PACK_POWER and \
             simunits.replace_self(body(a[0]).template, a[1], sim.own):
         # a construction yard packs back into its MCV where it stands (engine_pack a / s / j)
-        b = body(a[0])
-        _, into = simunits.replace_self(b.template, a[1], sim.own)
-        sim.used.add('unpack')
-        b.replace = True
-        sim.production.pack(b, into, PACK_FRAMES, simunits.replace_unpack_frames(b.template, a[1], sim.own))
-        sim.note('技能', f'{sim.label(b)} 收起成 {into}')
-        sim.production.put_down(sim.frame_now())     # the press frame's later scripts already see the MCV
+        _order(sim, 'pack', who, ('button', a[1]))
     elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED' and \
             body(a[0]) and body(a[0]).alive and \
             sim.assignments.press(body(a[0]), a[1], sim.body(a[2])):

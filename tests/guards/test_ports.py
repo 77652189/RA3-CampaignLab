@@ -492,7 +492,7 @@ def test_planted_orders_in_a_script_action_are_found():
                       "            sim.toggle_press(body(a[0]), a[1]):\n"),
                      ("        _order(sim, 'capture', who, target=a[2])\n",
                       "        sim.order_capture(body(a[0]), a[2])\n"),
-                     ("        b.replace = True\n", "        b.replace = True\n        b.mode = 'idle'\n")):
+                     ("        _order(sim, 'pack', who, ('button', a[1]))\n", "        body(a[0]).mode = 'idle'\n")):
         planted = src.replace(old, new)
         assert planted != src and giver_breaks(planted, SCRIPT_GIVERS[f]), new
 

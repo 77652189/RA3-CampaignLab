@@ -64,7 +64,7 @@ import types
 # the modules they go to). The line verbs below are the ones a script line, so `post`, carries today.
 KINDS = frozenset({
     'move', 'attack_move', 'attack', 'attack_ground', 'stop', 'idle', 'guard', 'follow_path', 'capture', 'enter',
-    'exit', 'power', 'toggle', 'stance', 'build', 'place', 'unpack', 'sell', 'buy_science', 'hunt', 'flee',
+    'exit', 'power', 'toggle', 'stance', 'build', 'place', 'unpack', 'pack', 'sell', 'buy_science', 'hunt', 'flee',
     'auto_acquire', 'face', 'set_lifetime', 'fill_body', 'collect_crate', 'recycle'})
 VERB = {'attack_move': '派', 'move': '走', 'attack': '攻击', 'power': '放', 'capture': '占领', 'build': '生产',
         'buy_science': '买', 'collect_crate': '拾取', 'recycle': '回收', 'sell': '卖', 'place': '放置'}
@@ -74,7 +74,7 @@ KIND = {v: k for k, v in VERB.items()}
 # INFERRED for RA3) joined with them.
 # The skirmish AI's (13f-1): enter (a garrison / its own base defense), place (a structure set down: INFERRED, below).
 ROUTED = frozenset(VERB) | {'guard', 'stop', 'idle', 'follow_path', 'attack_ground', 'face', 'hunt', 'flee', 'stance',
-                            'auto_acquire', 'unpack', 'toggle', 'enter', 'exit', 'place', 'set_lifetime',
+                            'auto_acquire', 'unpack', 'pack', 'toggle', 'enter', 'exit', 'place', 'set_lifetime',
                             'fill_body'}
 GIVERS = ('player', 'ai', 'script', 'proxy', 'test')     # `by`: 'player', 'ai:<player>', ...
 DATA = (str, int, float, bool, type(None))
@@ -780,6 +780,13 @@ class Commands:
         ok = all([r.ability.order_unpack(w, r.peers, b, p, cmd.arg('button'), where, stand=cmd.arg('stand'), here=cmd.arg('here', False),
                                  send=cmd.arg('send', True)) for b in units])
         return (True, '') if ok else (False, 'no unpack button of his')
+
+    def _pack(self, cmd):                    # a yard back into its MCV where it stands (a script's button, the AI)
+        units = self._units(cmd)
+        if units and None not in units and all([self._r.ability.order_pack(self._w, self._r.peers, b, cmd.arg('button'))
+                                                for b in units]):
+            return True, ''
+        return False, 'no pack button of his'
 
     def _toggle(self, cmd):                  # the toggle module (M5) steps to its next ToggleState
         r = self._r

@@ -316,7 +316,8 @@ MODEL_HOOKS = {
            ('near_factory', 'near_factory'), ('upgrade_offers', 'upgrade_offers'), ('upgrader', 'upgrade'),
            ('refinery_spot', lambda b: lambda ai, frame, template: b.refinery_spot(template)),
            ('no_conyard', 'no_conyard'), ('mcv', lambda b: b.host.pullback.army(b).get('MCVTemplate')),
-           ('economy', 'economy'), ('cancel_all', 'cancel_all'), ('sell_for', 'sell_for'),
+           ('economy', 'economy'), ('cancel_all', 'cancel_all'), ('sell_for', 'sell_for'), ('danger', 'danger'),
+           ('pack', lambda b: lambda ai, frame, yard: b.give('pack', yard)[0]),
            ('thing', lambda b: b.host.pullback.army(b).get('PrimaryResourceThingToBuild')),
            # BEST_UNIT_* scores with host.efficiency (SimAI.efficiency): the build states then take the idle
            # barracks every second and the unit builder (every 10 s) finds it busy -- the bench (engine_aiskirm z)
@@ -1519,6 +1520,15 @@ class Brain:
                for b in self.living()):
             return False
         return template not in self.unit_q and not any(template in self.systems.making(f) for f in self.factories())
+
+    def danger(self, ai, frame, distance):
+        """AIPlayer.danger (the conyard-in-danger emergency, A504): [(yard, engineer, hit, health)] for each of the
+        player's yards -- an enemy ENGINEER within `distance` of it, hurt within the under-attack window (the Things'
+        2 s; script damage counts: bench aicdh), its health ratio. Every yard taken as able to pack (INFERRED)."""
+        foes = [b for b in self.living() if 'ENGINEER' in b.kinds and b.owner in self.view.enemies]
+        return [(y, any(math.hypot(b.x - y.x, b.y - y.y) <= distance for b in foes),
+                 frame - self.hurt_at.get(self.tid(y), -10 ** 9) <= 2 * FPS, y.hp / y.max_hp if y.max_hp else 1.0)
+                for y in self.yards(teamed=True)]
 
     def economy(self, ai, frame):
         """AIPlayer.economy (the no-income emergency): a HARVESTER and a REFINERY of the player's."""

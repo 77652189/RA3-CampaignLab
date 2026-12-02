@@ -82,7 +82,7 @@ def test_unknown_and_unrouted_kinds_are_refused():
     assert ROUTED == port.kinds()
     ok, why = port.post(Command('hunt', units=('a',)), 5.0)          # routed, but no script line carries it
     assert not ok and 'not queued' in why and not s.events
-    assert len(port.kinds()) == 27
+    assert len(port.kinds()) == 28
     assert [r[2] for r in port.issued()] == [False, False]
 
 

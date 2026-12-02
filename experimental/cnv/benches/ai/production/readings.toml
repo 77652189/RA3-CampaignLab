@@ -538,6 +538,45 @@ expect = ["184 <= mcv <= 204", "144 <= miner <= 164", "max(r['采矿车'] for r 
 
 [[reading]]
 bench_id = "engine_aiopen"
+id = "an_enemy_engineer_by_the_yard_packs_it_before_the_wake_only_with_the_gate_on"
+item = "AI 人格/AIPersonalityDefinition.EmergencyManagerHandleConyardInDangerAtDifficulty"
+scenes = {e = {build = "aicde", check = "d", until = 9}, o = {build = "aicde0", check = "d", until = 30}}
+bench = """\
+A504 12-02 aicde / aicde0 (aiopen, 1AlliedBalanced with the gate all four / empty, 5 s / 70% / 175 written, a player \
+Engineer 150 east of the AI yard; CampAICDED_mcp_1202_080147, CampAICDE0D_mcp_1202_075259): gate on -- the yard packs \
+at f5, an MCV from s1, before the s10 wake; gate off -- the yard stands s1-s75, no MCV"""
+proves = "simai: the conyard-in-danger emergency packs a yard with an enemy engineer within EngineerDistance, ahead of the wake, behind its difficulty gate"
+expect = ["e[1]['基地车'] == 1 and e[1]['建造厂'] == 0", "all(r['建造厂'] == 1 and r['基地车'] == 0 for r in o[1:])"]
+
+[[reading]]
+bench_id = "engine_aiopen"
+id = "a_yard_hit_under_seventy_percent_packs_five_seconds_after_the_first_hit"
+item = "AI 人格/AIPersonalityDefinition.ConyardInDangerEmergencyUnderAttackTime"
+scene = {build = "aicdh", check = "d", until = 24}
+bench = """\
+A504 12-02 aicdh (gate on; the yard set to 60% at the wake + 3 s, then NAMED_DAMAGE 1 a frame; \
+CampAICDHD_mcp_1202_080433, units log): the hurt from f195, the yard packs at f273 (78 frames: UnderAttackTime 5 s), \
+the MCV s18; a run without the log s17 -- script damage counts as attacked"""
+proves = "simai: a yard hit and under HealthPercent packs UnderAttackTime after the first hit seen"
+let = {pack = "next(i for i, r in enumerate(rows) if r['基地车'] >= 1)"}
+expect = ["17 <= pack <= 19", "all(r['建造厂'] == 1 for r in rows[1:17])"]
+
+[[reading]]
+bench_id = "engine_aiopen"
+id = "the_packed_yard_redeploys_out_of_the_engineers_reach_the_second_time"
+scene = {build = "aicde", check = "d", until = 60}
+bench = """\
+A504 12-02 aicde (CampAICDED_mcp_1202_080147, units log): packed f5, redeployed f120 ~100 off (91 from the Engineer) \
+-> packed again f181; the MCV then drove to (3400, 1300), unpacked f775 at (3563, 1759), the yard stands from s50 on"""
+proves = "simai: the egg unpacker team takes the packed MCV and unpacks it where the Engineer no longer reaches"
+expect = ["all(r['建造厂'] == 1 for r in rows[52:60])", "all(r['基地车'] == 1 for r in rows[20:48])"]
+mismatch = """\
+sim: the egg unpacker team unpacks the MCV on its ring round where it stands -- (3881, 3496), (3844, 3394), then \
+(3761, 3334) 250 off the Engineer, the yard from s17; the bench's second spot is ~1700 off, the MCV driving s13-s50 \
+(not read: who picks it -- the emergency itself only ends the opening)"""
+
+[[reading]]
+bench_id = "engine_aiopen"
 id = "short_of_money_the_opening_stalls_on_the_refinery"
 scene = {build = "aiopenpoor", check = "m", until = 120, blocks = []}
 bench = "aiopenpoor (3000 at the wake), bench m: 兵营 s19, 电厂 s29, money 23 at s37 and 0 s38-s125, 精炼厂 0 all run"

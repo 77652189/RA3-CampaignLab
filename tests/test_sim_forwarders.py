@@ -94,7 +94,7 @@ SIM_SURFACE = {
                       'guessed*5 human*7 kills*2 label*23 living*12 looks m*2 note*20 own*42 player_ups players*3 point '
                       'reblock*2 relation*6 relations*4 shot_clock t*7 toggles_of topples used*18 weapon_upgrades world*21 '
                       'xml_of*6',   # objects.bridge (A315): the ManagerBody gap / own / blocks_of moved out of Sim.add
-    'engine.orders': '_field _fire_obstacles act acting*5 aim areas blocks body*3 can_hit*4 change*5 engineer_entry*2 fight_field fire_spot firing*3 frame_now*9 gap garrison*2 ground*2 hostile hunts*5 in_range label*10 living*6 members mid_aims mm*2 note*8 own*12 point*2 powers_off production reach*5 relation seen seq*7 short_of_power shot_blocked*4 side_sees team_targets*3 toggles_of used*14 wallet waypoints*8 who world*3 xml_of*2',
+    'engine.orders': '_field _fire_obstacles act acting*5 aim areas blocks body*3 can_hit*4 change*5 engineer_entry*2 fight_field fire_spot firing*3 frame_now*10 gap garrison*2 ground*2 hostile hunts*5 in_range label*11 living*6 members mid_aims mm*2 note*9 own*13 point*2 powers_off production*3 reach*5 relation seen seq*7 short_of_power shot_blocked*4 side_sees team_targets*3 toggles_of used*15 wallet waypoints*8 who world*3 xml_of*2',
     'engine.players': '_life add*3 banned blocks bodies*3 build_frames emp_book frame_now*3 label note own '
                       'produce_out reblock relations script_disabled t*3 unit_construction_disabled upgrade_done wallet*2 world',
     'engine.ports': 'act*2 add*2 add_team_lookup advance ai ai_paused ai_priorities ai_switches anchored*3 areas '
@@ -110,17 +110,17 @@ SIM_SURFACE = {
                      'asked*3 assignments attachment_known_status*2 attacked_by*2 audio_end banned*2 banned_ups*2 '
                      'base_construction_disabled*2 base_power blasts blocks*2 bodies*12 body*57 book_players books*2 '
                      'books_of*3 border*4 buildable camera*2 camera_been*2 can_hit casts*5 change*16 cloaked*3 clock*4 '
-                     'commands*3 cond_memory*2 countdowns*3 counters*15 dying*3 end*2 enemy engineer_entry flags*4 frame_now*19 '
+                     'commands*3 cond_memory*2 countdowns*3 counters*15 dying*3 end*2 enemy engineer_entry flags*4 frame_now*18 '
                      'gap*19 garrison*28 ground*2 handed*2 has_model_condition hidden_home*2 hidden_members hotspots*3 human*9 '
-                     'infiltrators*3 input*2 kills*4 label*11 level*3 library_ai*2 living*24 looks lost_orders m*6 made_frame '
-                     'markers members*31 mm*6 model_scripts*2 money*9 money_cap named_team nearest_ref*3 note*34 object_lists '
-                     'objectives*2 of_types*12 off_teams*2 on_the_move own*31 peeks personality_of*2 player_team_rel '
-                     'player_ups players*8 point*19 power power_at*2 powers_off present*16 production*3 ra3_only*3 reblock*2 '
+                     'infiltrators*3 input*2 kills*4 label*10 level*3 library_ai*2 living*24 looks lost_orders m*6 made_frame '
+                     'markers members*31 mm*6 model_scripts*2 money*9 money_cap named_team nearest_ref*3 note*33 object_lists '
+                     'objectives*2 of_types*12 off_teams*2 on_the_move own*29 peeks personality_of*2 player_team_rel '
+                     'player_ups players*8 point*19 power power_at*2 powers_off present*16 production ra3_only*3 reblock*2 '
                      'reinforce*2 relation relations reshroud*3 retail*5 reveal_all*2 reveal_all_until*2 reveal_areas*2 '
                      'revealed_to*2 reveals*3 scenes*4 script_disabled*2 sees*4 selected*2 seq*5 set_model_condition*3 '
                      'sharing*2 short_of_power show_caption show_subtitle spellbook_ready start_camera surfaces t*18 tactical '
                      'team_active*2 team_entered team_player_rel team_team_rel tech_read*2 text*4 timers*2 '
-                     'unit_construction_disabled*2 unknown*6 up used*31 video_end wallet*2 waypoints*2 who*5 world*9',
+                     'unit_construction_disabled*2 unknown*6 up used*30 video_end wallet*2 waypoints*2 who*5 world*9',
     'engine.state': 'act*5 active add bodies*11 books*4 change*3 flags*4 frame_now garrison*3 ground level m*6 '
                     'money*2 objectives*3 own*8 player_ups*2 players power production*2 reblock refs*2 relations*2 '
                     'script t used*3 world*9',
