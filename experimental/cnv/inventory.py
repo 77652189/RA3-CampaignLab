@@ -245,6 +245,9 @@ BENCHED_TESTS = {
 # (part, name) -> (state, why): where the name rule above is wrong (a module read under another name ...)
 _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_ActivateCryoLeapSpecialPower'): (
+        TODO, 'X34：打包器未发布原按钮。生成对照一局存活位始终为12，两名冷冻军团兵均未出现；'
+        '按键镰刀到点、未按键镰刀未到点。待能生成原宿主并发布原按钮再对拍，见 work/re/x34_cryoleap.md。'),
     (CONDITION, 'SKIRMISH_COMMAND_BUTTON_READY_PARTIAL'): (
         TODO, 'X26 两局：人类队伍正常装卸，备位全程 0；日本 Hunt 电脑队伍的具名单位存活，队伍计数位和载员位未成立。'
         '缺电脑玩家的有效队伍装载对照和条件返回观测，保留未做；见 work/re/x26_partial_ready.md。'),
