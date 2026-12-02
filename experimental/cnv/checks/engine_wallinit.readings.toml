@@ -69,6 +69,13 @@ proves = "With the preplaced Soviet hub and segment 45 units apart, a named kill
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 14, 18)] == [(10, 11, 1)] + [(0, 11, 1)] * 3"
 
 [[reading]]
+id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
+scene = {build = "wallspawnhubs", check = "a", until = 20}
+bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."
+proves = "Two retail AlliedWallPiece hubs spawned by script 135 units apart on the same axis leave the intervening area empty and add no WALL_SEGMENT status. Paid wall construction and other spacing remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'far hub', 'WallStatus', 'Middle')) for s in (4, 8, 14, 19)] == [(1, 0, 0, 0)] + [(1, 1, 0, 0)] * 3"
+
+[[reading]]
 id = "destroying_the_soviet_wall_plug_opens_the_middle_without_harming_the_flanks"
 scene = {build = "wallinitplug", check = "a", until = 18, shot_clock = true}
 bench = "CampWallPlugA_mcp_1130_034222: Middle / South / North / Walker = 100 / 1100 / 1100 / 0 at f44; Middle drops to 60 at f98, 20 at f126, 0 at f160. The flanks stay 1100. Walker reads 1 at f180 and 3 at f208. In the first run (CampWallPlugA_mcp_1130_033825), image 0033 shows the engineer past the middle with the collapse debris still visible."
