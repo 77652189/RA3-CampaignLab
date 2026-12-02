@@ -68,11 +68,10 @@ def spawned_hubs(m):
     return t
 
 
-def killed(m, kill_hub=False):
+def killed(m, kill_hub=False, roles=('hub', 'segment', 'none')):
     """Kill named preplaced wall controls and count the surviving segment status."""
     m.ext = True
-    roles = ('hub', 'segment') if kill_hub else ('hub', 'segment', 'none')
-    targets = ('hub',) if kill_hub else ('segment', 'none')
+    targets = ('hub',) if kill_hub else tuple(role for role in roles if role != 'hub')
     t = check(m, roles=roles)
     timer = 'Wall kill delay'
     t.scripts[:0] = [
@@ -262,7 +261,8 @@ MISSION = {'wallinitplug': plug_scene,
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallspawnhubs': {'a': spawned_hubs},
-          'wallhubadj': {'a': lambda m: killed(m, kill_hub=True)},
+          'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
+                         'b': lambda m: killed(m, roles=('hub', 'segment'))},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},

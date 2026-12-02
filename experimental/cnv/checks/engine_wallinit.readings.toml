@@ -69,6 +69,13 @@ proves = "With the preplaced Soviet hub and segment 45 units apart, a named kill
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 14, 18)] == [(10, 11, 1)] + [(0, 11, 1)] * 3"
 
 [[reading]]
+id = "killing_a_preplaced_soviet_wall_segment_leaves_its_adjacent_hub_alive"
+scene = {build = "wallhubadj", check = "b", until = 19}
+bench = "E632 CampWallHubAdjB_mcp_1202_145929: hub / segment / WallStatus = 10 / 11 / 1 at logic s2.87–5.8 and 10 / 0 / 0 at s6.8–20.93."
+proves = "With a preplaced Soviet hub and segment 45 units apart, a named kill of the segment clears its owner's WALL_SEGMENT count and leaves the hub alive. The lifecycle of segments built by connecting hubs remains a gap."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 14, 18)] == [(10, 11, 1)] + [(10, 0, 0)] * 3"
+
+[[reading]]
 id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
 scene = {build = "wallspawnhubs", check = "a", until = 20}
 bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."
