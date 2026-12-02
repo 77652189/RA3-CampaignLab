@@ -105,6 +105,23 @@ expect = "any(82 <= r['Frame'] <= 89 and (r['Alive'], r['Approach'], r['Wallet']
 mismatch = "Replay first samples 1/3/500 at f91. The native entry decision and the stage at which scripts sample the refund are unobserved. See work/re/handoff-e-archive.md, E624."
 
 [[reading]]
+id = "named_entry_recycles_a_damaged_loaded_sudden_transport_for_full_cash_back"
+scene = {build = "engine_cranerecycle", check = "dl", until = 15.5}
+bench = "E625 CampRecycleDl_mcp_1202_131200: Alive / latched Health / Wallet f45–67 303/50/0, f76–91 1/50/500, f98–225 0/50/1250. Refund events are f73 +500 and f91 +750."
+proves = "At 100% cash back the edited Crane refunds 500 for the Sudden Transport ordered in with a passenger and 50% health. Both stop counting before the stock Crane refunds 750 for the Hammer."
+expect = ["any(45 <= r['Frame'] <= 67 and (r['Alive'], r['Health'], r['Wallet']) == (303, 50, 0) for r in rows)",
+          "any((r['Alive'], r['Health'], r['Wallet']) == (1, 50, 500) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 0, 50, 1250)"]
+
+[[reading]]
+id = "damaged_sudden_transport_refund_is_visible_by_the_f82_sample"
+scene = {build = "engine_cranerecycle", check = "dl", until = 15.5}
+bench = "E625 CampRecycleDl_mcp_1202_131200: f76 and f82 both read Alive / Health / Wallet 1/50/500."
+proves = "By f82 the Transport and passenger have stopped counting and the full Transport refund is visible."
+expect = "any(76 <= r['Frame'] <= 82 and (r['Alive'], r['Health'], r['Wallet']) == (1, 50, 500) for r in rows)"
+mismatch = "Replay first samples 1/50/500 at f91. Native entry acceptance and the refund sampling stage are unobserved. See work/re/handoff-e-archive.md, E625."
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."

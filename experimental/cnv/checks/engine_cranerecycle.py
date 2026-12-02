@@ -940,7 +940,7 @@ def click_sudden_transport_refund(m, *, loaded=False):
     return t
 
 
-def loaded_sudden_transport_refund(m, *, percent=25):
+def loaded_sudden_transport_refund(m, *, percent=25, damaged=False):
     """Send a loaded Transport to an edited Crane on the dry named-entry layout."""
     m.ext_logs = ('units0to225',)
     t = edited_refund(m, percent=percent, vehicle='JapanLightTransportVehicle', cost=500)
@@ -948,6 +948,17 @@ def loaded_sudden_transport_refund(m, *, percent=25):
     t.expect.append(('Alive', 0, 'ever==', 303))
     if percent:
         t.expect.append(('Wallet', 0, 'ever==', (500 * percent + 50) // 100))
+    if damaged:
+        tank = m.role('tank off').name
+        t.counters[2] = ('Health', 'Health')
+        t.scripts.extend([
+            Script('Test - damage Transport', [('COUNTER', 'Frame', 2, 30)],
+                   [('NAMED_DAMAGE', tank, 200)]),
+            Script('Test - sample Transport health', [('COUNTER', 'Frame', 2, 44)],
+                   [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', tank, 'Health')]),
+        ])
+        t.expect.remove(('Approach', 15, '==', 3))
+        t.expect += [('Health', 15, '>', 0), ('Health', 15, '<', 100)]
     return t
 
 
@@ -1729,6 +1740,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'di': lambda m: excluded_loaded_transport(m, ifv=True),
                                  'dj': lambda m: loaded_sudden_transport_refund(m, percent=0),
                                  'dk': lambda m: loaded_sudden_transport_refund(m, percent=100),
+                                 'dl': lambda m: loaded_sudden_transport_refund(m, percent=100, damaged=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
