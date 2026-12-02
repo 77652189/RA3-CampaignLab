@@ -1822,6 +1822,30 @@ expect = "any(91 <= r['Frame'] <= 93 and (r['State'], r['Wallet'], r['Ally Walle
 mismatch = "Replay first reads 1565/750/0 at f106. Native entry decisions and the HUD sampling phase remain gaps. See work/re/handoff-e-archive.md, E613."
 
 [[reading]]
+id = "reissuing_named_entry_at_the_returned_crane_leaves_the_ifv_loaded"
+scene = {build = "engine_cranerecycleapoc", check = "da", until = 15.5}
+bench = "E614 CampRecycleApDa_mcp_1202_113921: State / Wallet / Ally Wallet f44–51 1570/0/0, f59 3570/0/0, f66 1574/0/0, f73–89 1575/0/0, f96–225 1565/750/0. IFV command logged again at f84. Hammer refund logged at f91."
+proves = "Reissuing the named entry order after the IFV reaches the returned Crane leaves both IFVs alive with their passengers enclosed. Only the control Hammer refunds."
+expect = """
+(any(73 <= r['Frame'] <= 89 and (r['State'], r['Wallet']) == (1575, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1565, 750)
+and all(r['Wallet'] in (0, 750) and r['Ally Wallet'] == 0 for r in rows))
+"""
+mismatch = "Replay refunds the IFV too, sampling 1235/675/0 at f91 and finishing at 1225/1425/0. The original target remains set on the bench and the IFV does not restart its approach. See work/re/handoff-e-archive.md, E614."
+
+[[reading]]
+id = "stopping_before_reissuing_named_entry_recycles_the_loaded_ifv"
+scene = {build = "engine_cranerecycleapoc", check = "db", until = 15.5}
+bench = "E614 CampRecycleApDb_mcp_1202_114602: State / Wallet / Ally Wallet f75–84 1575/0/0, f91 1235/675/0, f98–225 1225/1425/0. Stop clears the IFV goal at f83, reissue restores it at f84. IFV and passenger reach zero health at f89, with 675 credited. Hammer credits 750 at f91."
+proves = "A stop before the reissued order lets the IFV restart its approach and be recycled. Its passenger reaches zero health. Both refunds go to the vehicle owner."
+expect = """
+(any(75 <= r['Frame'] <= 84 and (r['State'], r['Wallet']) == (1575, 0) for r in rows)
+and any(89 <= r['Frame'] <= 91 and (r['State'], r['Wallet']) == (1235, 675) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1225, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "named_entry_recycles_a_loaded_ifv_that_sees_the_crane_as_an_enemy"
 scene = {build = "engine_cranerecycleapoc", check = "cl", until = 15.5}
 bench = "E599 CampRecycleApCl_mcp_1202_093429: State / Wallet / Ally Wallet f45–52 1570/0/0, f61–68 1574/0/0, f75–91 1235/675/0, f98–225 1225/1425/0. Both vehicles take their named orders at f45. The IFV refunds 675 at f71 and the Hammer refunds 750 at f91."
