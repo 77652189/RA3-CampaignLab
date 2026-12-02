@@ -981,7 +981,7 @@ def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passenge
             Script('Test - sample Transport health', [('COUNTER', 'Frame', 2, 44)],
                    [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', tank, 'Health')]),
         ])
-        t.expect.remove(('Approach', 15, '==', 3))
+        t.expect.remove(('Approach', 15, '==', 1 if exclude else 3))
         t.expect += [('Health', 15, '>', 0), ('Health', 15, '<', 100)]
     return t
 
@@ -1774,6 +1774,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                      m, percent=0, two_passengers=True, exclude=True),
                                  'ds': lambda m: loaded_sudden_transport_refund(m, damaged=True),
                                  'dt': lambda m: loaded_sudden_transport_refund(m, damaged=True, two_passengers=True),
+                                 'du': lambda m: loaded_sudden_transport_refund(
+                                     m, damaged=True, two_passengers=True, exclude=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
