@@ -1065,3 +1065,13 @@ scene = {build = "engine_team_distance", check = "a", until = 12}
 bench = 'CampTeamDistA, s1–15: 比较/分队/空队/分布 = 14/54/0/28.'
 proves = 'At 300, only <=, == and >= hold. Both operand orders in the split case fall between 200 and 700. The asymmetric team falls between 430 and 500, as its member centroid predicts. An empty map team returns false in either operand for <, > and !=.'
 expect = "vals(rows) and all(list(row) == [14, 54, 0, 28] for row in vals(rows))"
+
+[[reading]]
+bench_id = "engine_object_distance"
+id = "distance_compares_named_objects"
+item = "脚本条件 DISTANCE_BETWEEN_OBJ"
+scene = {build = "engine_object_distance", check = "a", until = 10}
+bench = 'CampObjDistA, s1–3 / s4–5 / s6–11: 比较/对照 = 14/3, 0/2, 0/14.'
+proves = 'At a 180/240 offset, only <=, == and >= hold at 300. Reversing the objects still gives 300, the anchor compared with itself gives zero, and both reference comparisons stay false until binding. Deleting the target clears its comparison bits.'
+let = {samples = "vals(rows)[1:]"}
+expect = "[r for i, r in enumerate(samples) if i == 0 or r != samples[i - 1]] == [[14, 3], [0, 2], [0, 14]]"

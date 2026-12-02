@@ -33,11 +33,26 @@ def named_dying(sim, name, a):
     return sim.dying(sim.body(a[0]))
 
 
+def _present_named_body(sim, name):
+    b = sim.body(name)
+    return b if sim.present(b) else None
+
+
 def named_inside_area(sim, name, a):
     # the game asks no question of life: a dying unit is where it fell; a removed one is outside every area
-    b = sim.body(a[0])
-    within = bool(sim.present(b) and inside(sim.areas[a[1]], b.x, b.y))
+    b = _present_named_body(sim, a[0])
+    within = b is not None and inside(sim.areas[a[1]], b.x, b.y)
     return within if name == 'NAMED_INSIDE_AREA' else not within
+
+
+def distance_between_obj(sim, name, a):
+    # engine_object_distance:a measures ground objects, an unbound reference and a deleted object.
+    # INFERRED: ignore height and use the usual name cache for a dying object until it leaves.
+    first = _present_named_body(sim, a[0])
+    second = _present_named_body(sim, a[1])
+    if first is None or second is None:
+        return False
+    return CMP[a[2]](math.hypot(first.x - second.x, first.y - second.y), a[3])
 
 
 def player_has_object_comparison(sim, name, a):
@@ -309,6 +324,7 @@ CONDITIONS = {
     'NAMED_DYING': named_dying,
     'NAMED_INSIDE_AREA': named_inside_area,
     'NAMED_OUTSIDE_AREA': named_inside_area,
+    'DISTANCE_BETWEEN_OBJ': distance_between_obj,
     'PLAYER_HAS_OBJECT_COMPARISON': player_has_object_comparison,
     'PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA': player_has_comparison_unit_type_in_trigger_area,
     'PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA': player_has_comparison_unit_kind_in_trigger_area,

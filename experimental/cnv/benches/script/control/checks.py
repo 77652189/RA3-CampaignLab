@@ -4044,6 +4044,40 @@ def engine_unit_reference():
                 CHECKS={'engine_unit_reference': {'a': check}})
 
 
+def engine_object_distance():
+    """DISTANCE_BETWEEN_OBJ: a 180/240 ground offset predicts a center distance of 300.
+
+    The comparison bits at 300 should sum to 14. Reversing the objects should
+    still give 300, and comparing the anchor with itself should give zero.
+    An unbound reference and the deleted target should give no positive
+    comparison. Once the reference binds to the anchor, both of its bits should hold.
+    """
+    from benches.script.control.scenes import object_distance_mission
+    from checks.engine_scripts8 import at, total, watch
+    from parts import Test
+
+    def check(m):
+        t = Test()
+        anchor, target = (m.role(key).name for key in ('anchor', 'target'))
+        ref = 'REFERENCE - CNV Object Distance'
+        at(t, 'remove target', 5, [('NAMED_DELETE', target)])
+        at(t, 'bind reference', 7, [('SET_UNIT_REFERENCE', ref, anchor)])
+        total(t, 'ObjDistOps', '比较', [
+            (1 << op, ('DISTANCE_BETWEEN_OBJ', anchor, target, op, 300.0)) for op in range(6)
+        ])
+        total(t, 'ObjDistCases', '对照', [
+            (1, ('DISTANCE_BETWEEN_OBJ', target, anchor, 2, 300.0)),
+            (2, ('DISTANCE_BETWEEN_OBJ', anchor, anchor, 2, 0.0)),
+            (4, ('DISTANCE_BETWEEN_OBJ', ref, anchor, 5, 300.0)),
+            (8, ('DISTANCE_BETWEEN_OBJ', anchor, ref, 0, 300.0)),
+        ])
+        watch(t, 10)
+        return t
+
+    return dict(MISSION={'engine_object_distance': object_distance_mission},
+                CHECKS={'engine_object_distance': {'a': check}})
+
+
 def engine_team_distance():
     """DISTANCE_BETWEEN_TEAM: compare singleton, split, empty and asymmetric teams.
 
@@ -4086,5 +4120,6 @@ BENCHES = (
     engine_razed, engine_script, engine_scripts1, engine_scripts2,
     engine_scripts3, engine_scripts4, engine_scripts6, engine_scripts7,
     engine_scripts8, engine_scripts8b, engine_scripts9, engine_seqstop,
-    engine_statusbits, engine_team, team, engine_timer, engine_unit_reference, engine_team_distance,
+    engine_statusbits, engine_team, team, engine_timer, engine_unit_reference,
+    engine_team_distance, engine_object_distance,
 )

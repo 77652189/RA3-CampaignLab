@@ -374,6 +374,17 @@
 ],
 "uses": 43
 },
+"DISTANCE_BETWEEN_OBJ": {
+"kind": "Condition",
+"ctype": 83,
+"args": [
+14,
+14,
+6,
+1
+],
+"uses": 0
+},
 "DISTANCE_BETWEEN_TEAM": {
 "kind": "Condition",
 "ctype": 84,

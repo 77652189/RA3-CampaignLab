@@ -18,6 +18,15 @@ def unit_reference_mission():
     return m
 
 
+def object_distance_mission():
+    from maps import probe_border
+
+    m = Mission(name='CampObjDist', map=probe_border, units=[], facts={})
+    for role, dx, dy in (('anchor', 0, 0), ('target', 180, 240)):
+        m.put(TANK, 'stop row', dx, dy, name=f'UNIT - CNV Object Distance {role}', role=role)
+    return m
+
+
 def team_distance_mission():
     from maps import probe_border
 
