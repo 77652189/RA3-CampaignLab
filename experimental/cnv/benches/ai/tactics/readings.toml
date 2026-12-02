@@ -343,6 +343,20 @@ proves = "simai static defense: a pushed-out team is pulled back ring by ring, o
 let = {gone = "first('圈900', lambda v: v == 0)", back = "[next(i for i in range(gone, len(rows)) if rows[i][k] == 4) for k in ('圈900', '圈650', '圈450', '圈300')]"}
 expect = ["rows[50] == dict.fromkeys(rows[50], 4)", "gone is not None and all(rows[gone][k] == 0 for k in rows[gone])", "back == sorted(back) and rows[-1] == dict.fromkeys(rows[-1], 4)"]
 
+# aidefsmp = aidefctl with Tactic="SimpleDefense" (CampAIDefSmpB_mcp_1202_095528, PASS): 4 4 4 4 s9-s53, 0 s54-s59,
+# back 圈900 s61, 650 s66, 450 s70, 300 s73 -- aidefctl's own seconds. Model: the team ends 3 frames after its go (ready),
+# the always-on state re-forms it every 15 frames and its start attack-moves the four to the yard again; the ring counts
+# do not tell that from a team that never ends (INFERRED).
+[[reading]]
+bench_id = "engine_aidefense"
+id = "simple_defense_ends_but_the_reformed_team_walks_back"
+scene = {build = "aidefsmp", check = "b", until = 125.0}
+bench = "aidefsmp b: 4 4 4 4 s9-s53, 0 s54-s59, back 圈900 s61 / 650 s66 / 450 s70 / 300 s73, 4 to s120 (as aidefctl)"
+proves = "simai defense SimpleDefense: attack-move to the target, end once ready; the state re-forms the team, so a pushed-out team walks back"
+item = "AI 战术/Tactic.Tactic=SimpleDefense"
+let = {gone = "first('圈900', lambda v: v == 0)", back = "[next(i for i in range(gone, len(rows)) if rows[i][k] == 4) for k in ('圈900', '圈650', '圈450', '圈300')]"}
+expect = ["rows[50] == dict.fromkeys(rows[50], 4)", "gone is not None and all(rows[gone][k] == 0 for k in rows[gone])", "back == sorted(back) and rows[-1] == dict.fromkeys(rows[-1], 4)"]
+
 [[reading]]
 bench_id = "engine_aidefense"
 id = "a_longer_update_time_pulls_back_a_little_later"

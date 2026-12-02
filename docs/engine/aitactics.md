@@ -40,7 +40,8 @@
 - 所以：**用脚本把 AI 的守兵调走基本不行**，会被叫回。要调走，得先把它们编进脚本小队（`UNIT_SET_TEAM`，`m.order` 就是这么做的）：**测**：这样派出 1200 后一个都没回来，改 `Distance` 250/450、`UpdateTime`、`CombatLeashSlack` 都一样（推断：编进脚本小队就脱离了 AI 的队伍）。
 - 守兵的战术里没有找敌人的逻辑，打不打靠微操（`aimicro.md`）。（读到）
 - 原版遭遇战人格里：`LandDefense` 守离敌人最近的 3 栋自家建筑、`Distance` 450；`BalancedDefense` 在敌人进到 750 内时才开。（读到，数据）
-- `ReactiveDefense`：每个 AI 同时只有一个，约每 2 秒看一次，追基地 `ReactiveDefenseRadius` 内的敌人，敌人跑出这个圈就放手回基地；原版只有一处演示用到。`SimpleDefense`：走到点、全员就绪就解散。`RoamingDefense`：程序里根本不建，写了也没用。（读到，没测）
+- `ReactiveDefense`：每个 AI 同时只有一个，约每 2 秒看一次，追基地 `ReactiveDefenseRadius` 内的敌人，敌人跑出这个圈就放手回基地；原版只有一处演示用到。`RoamingDefense`：程序里根本不建，写了也没用。（读到，未实测）
+- `SimpleDefense`：攻击移动到点、全员就绪就解散（读到）。**测**（`aidefsmp`，同 `aidefctl` 只换战术）：守兵被瞬移到 1200 外，照样 7～19 秒依次回到各圈，和 `StaticDefense` 同秒——状态一直开着，散了的队伍马上重组、再走回点。设计上当成"会叫回的守兵"用。
 
 **基地"挨打"旗标和防御塔**
 - 任一建筑最近约 1 秒（`BaseBuilderUpdateUnderAttackTime` 默认值换算）挨过打 → 基地记"被攻击"；敌人进到建筑 300 内（建筑本身更大就按建筑半径）→ 记"敌人在基地里"。原版的"救援"队伍（`EmergencyDefense`）是 `SimpleAttack` 去打 `UnderAttackBy` 目标。（读到，没测）

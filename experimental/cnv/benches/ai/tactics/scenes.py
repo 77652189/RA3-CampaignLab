@@ -467,6 +467,7 @@ def aidefense_bench():
       teleport to FAR at 1150 moved no one -- both builds 4 4 4 4 from s9 to the end; FAR sits on the river bank. 11-06's
       readings were teleports to FAR at 1200 west, the same distance.)
       aidefmv     D=250, U=1 s: MOVE_NAMED_UNIT_TO FAR, one by one (the AI's attack-move against a plain script move)
+      aidefsmp    aidefctl with Tactic="SimpleDefense" (go to the point, end once every team is ready)
     KNOWN PIT (engine line A round 136): s1 is one of the players the container hands to the skirmish AI at the start
     (model.handed_to_ai, Lib_Skirmish_Setup), which takes the four placed Peacekeepers off every team. aidef250 / 450 /
     upd4 / slack's 'CNV AI - Move' (m.order: UNIT_SET_TEAM, then MOVE_TEAM_TO) does reach them -- a join after the start
@@ -491,14 +492,14 @@ def aidefense_bench():
     HEURISTIC = 'FriendlyLandStructureHeuristic'
 
 
-    def _state(dist, upd, slack):
+    def _state(dist, upd, slack, tactic):
         return (
             f"""  <AIStrategicStateDefinition id="CNVStateGo" MaxTargets="1">\n"""
             f"""    <Heuristic>\n"""
             f"""      <ConstantHeuristic/>\n"""
             f"""    </Heuristic>\n"""
             f"""    <TargetHeuristic TargetHeuristic="{HEURISTIC}"/>\n"""
-            f"""    <Tactic id="Defend" Tactic="StaticDefense" EndBehavior="DISBAND" Distance="{dist}" UpdateTime="{upd}s"\n"""
+            f"""    <Tactic id="Defend" Tactic="{tactic}" EndBehavior="DISBAND" Distance="{dist}" UpdateTime="{upd}s"\n"""
             f"""            CombatLeashSlack="{slack}" UseAestheticsManager="false">\n"""
             f"""      <TeamTemplate MinUnits="2" MaxUnits="4" IncludeKindOf="CAN_ATTACK" ExcludeKindOf="IGNORES_SELECT_ALL HARVESTER"\n"""
             f"""                    AllowedLocomotorTypes="LAND AMPHIBIOUS" Priority="STANDARD" AlwaysRecruit="false"\n"""
@@ -512,7 +513,7 @@ def aidefense_bench():
         )
 
 
-    def personality_xml(dist, upd, slack):
+    def personality_xml(dist, upd, slack, tactic):
         removed = [f'    <StrategicState id="{k}" xai:joinAction="Remove"/>' for k in ab.INHERITED]
         return '\n'.join([
             '<?xml version="1.0" encoding="utf-8"?>',
@@ -522,7 +523,7 @@ def aidefense_bench():
             '  <Includes>',
             f'    <Include type="instance" source="DATA:SkirmishAI/Personalities/{ab.BASE}.xml" />',
             '  </Includes>',
-            _state(dist, upd, slack),
+            _state(dist, upd, slack, tactic),
             f'  <AIPersonalityDefinition id="{PID}" PersonalityType="{PID}" inheritFrom="{ab.BASE}">',
             *removed,
             '    <StrategicState id="CNVStateGo" State="CNVStateGo"/>',
@@ -530,11 +531,11 @@ def aidefense_bench():
             '</AssetDeclaration>', ''])
 
 
-    def mission(name, dist, upd, slack, far=False):
+    def mission(name, dist, upd, slack, far=False, tactic='StaticDefense'):
         m = Mission(name=name, map=resources.measured(niagara), facts={'wake at': WAKE_AT, 'move at': MOVE_AT, 'push at': PUSH_AT})
         m.cnv_dist = dist
         m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': f'AIPersonalityDefinition:{PID}'}
-        m.assets.append((f'{PID}.xml', personality_xml(dist, upd, slack), f'AIPersonalityDefinition:{PID}'))
+        m.assets.append((f'{PID}.xml', personality_xml(dist, upd, slack, tactic), f'AIPersonalityDefinition:{PID}'))
         m.cnv_units = (INF,)
         s1 = m.player('s1')
         m.put('AlliedConstructionYard', 'east base', 0, 0, side='s1', name='UNIT - CNV AI Yard', role='ai yard')
@@ -576,7 +577,8 @@ def aidefense_bench():
                'aidefslack': lambda: mission('CampAIDefSlack', 250, 1, 3.0),
                'aidefctl': lambda: mission('CampAIDefCtl', 250, 1, 1.5, far=True),
                'aidefctl4': lambda: mission('CampAIDefCtl4', 250, 4, 1.5, far=True),
-               'aidefmv': lambda: mission('CampAIDefMv', 250, 1, 1.5, far=True)}
+               'aidefmv': lambda: mission('CampAIDefMv', 250, 1, 1.5, far=True),
+               'aidefsmp': lambda: mission('CampAIDefSmp', 250, 1, 1.5, far=True, tactic='SimpleDefense')}
     return dict(MISSION=MISSION, shared=SimpleNamespace(mission=mission))
 
 

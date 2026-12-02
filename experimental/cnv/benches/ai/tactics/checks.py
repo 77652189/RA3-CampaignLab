@@ -508,9 +508,8 @@ def engine_aidefense():
 
 
     CHECKS = {k: {'a': a} for k in ('aidef250', 'aidef450', 'aidefupd4', 'aidefslack')}
-    CHECKS |= {'aidefctl': {'b': push('UNIT_TELEPORT_TO_WAYPOINT', to='CNV AI Out')},
-               'aidefctl4': {'b': push('UNIT_TELEPORT_TO_WAYPOINT', to='CNV AI Out')},
-               'aidefmv': {'b': push('MOVE_NAMED_UNIT_TO'), 'c': push('MOVE_NAMED_UNIT_TO', (100.0, 175.0, 225.0, 275.0))}}
+    CHECKS |= {k: {'b': push('UNIT_TELEPORT_TO_WAYPOINT', to='CNV AI Out')} for k in ('aidefctl', 'aidefctl4', 'aidefsmp')}
+    CHECKS |= {'aidefmv': {'b': push('MOVE_NAMED_UNIT_TO'), 'c': push('MOVE_NAMED_UNIT_TO', (100.0, 175.0, 225.0, 275.0))}}
     return dict(CHECKS=CHECKS)
 
 
