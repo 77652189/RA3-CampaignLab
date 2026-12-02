@@ -1431,7 +1431,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cf': scout_inclusion,
                                  'cg': lambda m: scout_inclusion(m, hammers=True),
                                  'ch': lambda m: scout_inclusion(m, click=True),
-                                 'ci': lambda m: excluded_hammer(m, click=True)},
+                                 'ci': lambda m: excluded_hammer(m, click=True),
+                                 'cj': lambda m: excluded_hammer(m, sickles=True, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
