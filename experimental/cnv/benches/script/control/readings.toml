@@ -1148,6 +1148,16 @@ expect = [
 ]
 
 [[reading]]
+bench_id = "engine_timer"
+id = "timer_add_to_msec_extends_running_timers"
+item = "脚本动作 ADD_TO_MSEC_TIMER"
+scene = {build = "engine_timer", check = "add", until = 20}
+bench = "CampTimerAdd 12-02: the unmodified, +10 s and +13 s timers latched expiry at logic frames 76, 226 and 271."
+proves = "Adding 10 or 13 seconds to a running timer delays expiry by exactly 150 or 195 frames against the unchanged timer. Fractional additions, stopped and expired timers remain gaps."
+let = {expiry = "[rows[-1][k] for k in ('加0到', '加10到', '加13到')]"}
+expect = ["expiry[0] > 0 and (expiry[1] - expiry[0], expiry[2] - expiry[0]) == (150, 195)"]
+
+[[reading]]
 bench_id = "engine_unit_reference"
 id = "unit_reference_binds_and_rebinds"
 item = "脚本动作 SET_UNIT_REFERENCE"

@@ -4053,7 +4053,7 @@ def team():
 
 
 def engine_timer():
-    """Engine unit test: pausing and shifting the script timers -- STOP_TIMER, RESTART_TIMER, SUB_FROM_MSEC_TIMER --
+    """Engine unit test: pausing and shifting the script timers --
     nothing on the map but scripts (as benches/script/control/checks.py#engine_script: festival, no facts).
 
     A timer shares the counters' table (engine_script out: a 2 s timer read as a counter shows 30, its frames left), so
@@ -4066,9 +4066,8 @@ def engine_timer():
              to 5 s, runs on, out ~3 s late (~13 s); a stopped timer is no countdown: TIMER_EXPIRED false even at 0 --
              过期停 1 from 2 s to 4 s, then 0; RESTART_TIMER only when frames are left]
       shift  S (10 s at 0) SUB_FROM_MSEC_TIMER 5 s at 2 s. Lines: 减帧 S's frames left; 减到 S expired (live).
-             [model: S 150 -> ~120 at 2 s -> ~45, out at ~5 s; frames = ceil(seconds x 15)]. The ADD_TO_ twin is not
-             in the catalog (mapscript.catalog: no retail map has it, so no ctype to write): not probed (named so here
-             that inventory.benched does not take it for measured).
+             [model: S 150 -> ~120 at 2 s -> ~45, out at ~5 s; frames = ceil(seconds x 15)].
+      add    X27: add the two retail durations to running timers and latch their expiry frames against an unchanged timer.
 
     读数 (bench 2026-11-10; the bench's seconds ~1 s ahead of the mission's)
       stop   CampTimerStop_mcp_1110_211657: 停表帧 120 s1-s3, 109 94 80 64 48 34 17 3 s4-s11, -1 from s12; 停表到 1 from
@@ -4126,10 +4125,29 @@ def engine_timer():
         t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=len(t.counters)))]
         return t
 
+    def add(m):
+        """X27: retail +10 s and +13 s on running timers. Predict expiry lags of 150 and 195 frames."""
+        t = Test()
+        frame = f'{STEP}Frame'
+        timers = [(f'{STEP}Add{seconds}', seconds) for seconds in (0, 10, 13)]
+        t.counters = [(frame, '逻辑帧')]
+        t.scripts = [
+            Script('Tmr - add start', [], [('SET_MILLISECOND_TIMER', timer, 5.0) for timer, _ in timers]),
+            Script('Tmr - frame', [], [('INCREMENT_COUNTER', 1, frame)], once=False),
+        ]
+        _at(t, 'add', 2.0, [('ADD_TO_MSEC_TIMER', float(seconds), timer) for timer, seconds in timers if seconds])
+        for timer, seconds in timers:
+            expired = f'{timer}Out'
+            t.counters.append((expired, f'加{seconds}到'))
+            t.scripts.append(Script(f'Tmr - expiry {seconds}', [('TIMER_EXPIRED', timer)],
+                                    [('SET_COUNTER_TO_COUNTER', expired, frame)]))
+        t.bench = [('bench_watch', dict(seconds=30, every=1, sheet=False, lines=4))]
+        return t
+
 
     # the builds this module makes and their checks (cnv/registry.py)
     MISSION = {'engine_timer': mission}
-    CHECKS = {'engine_timer': {'stop': stop, 'shift': shift}}
+    CHECKS = {'engine_timer': {'stop': stop, 'shift': shift, 'add': add}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

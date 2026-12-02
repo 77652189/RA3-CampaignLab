@@ -1,4 +1,13 @@
 {
+"ADD_TO_MSEC_TIMER": {
+"kind": "ScriptAction",
+"ctype": 125,
+"args": [
+1,
+4
+],
+"uses": 2
+},
 "ALLOW_DISALLOW_ONE_BUILDING": {
 "kind": "ScriptAction",
 "ctype": 283,
