@@ -2793,6 +2793,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_leaves_neutral_loaded_riptides_outside_cranes_that_regard_them_as_hostile"
+scene = {build = "engine_cranerecyclebay", check = "an", until = 15.5}
+bench = "E561 CampRecyclBayAn_mcp_1202_000254: State / Wallet / Ally Wallet f44–53 1870/0/0, f62–70 1871/0/0, f78–225 1861/750/0. The only ua: record is the land Hammer at zero health on f77."
+proves = "The Riptide owner sees the Crane owner as neutral, while the Crane owner sees the Riptide owner as hostile. After named entry, both wet-start Riptides survive outside the dry approach areas with their passengers alive and enclosed. Only the same-owner land Hammer refunds 750. Native order acceptance, the full route and exact refund timing remain gaps."
+expect = """
+(any(44 <= r['Frame'] <= 53 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Frame'] >= 44))
+    == [(1870, 0), (1871, 0), (1861, 750)]
+and rows[-1]['Frame'] == 225
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_wet_start_stingray_refund_is_still_absent_at_frame_111"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: f111 365/750/0, f120 325/1500/0."
