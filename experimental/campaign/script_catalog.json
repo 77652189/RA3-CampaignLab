@@ -509,6 +509,16 @@
 ],
 "uses": 2
 },
+"EVAL_TEAM_HEALTH": {
+"kind": "Condition",
+"ctype": 118,
+"args": [
+3,
+6,
+0
+],
+"uses": 1
+},
 "FLAG": {
 "kind": "Condition",
 "ctype": 2,

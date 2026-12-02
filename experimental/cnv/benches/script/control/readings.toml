@@ -493,6 +493,25 @@ bench = "pf, bench 11-23 run_queue engine_conds:pf (CampCondsPf_mcp_1123_135556,
 proves = "sim CURRENT_PLATFORM true for 'PC' only ('360' / 'PS3' false: the program, work/re a329), so s01's one PLAYER_TRIGGERED_SCRIPT_EVENT (every clause gated by '360') never holds; with no human order the event alone never either"
 expect = "all(v == [16] for v in vals(rows)[1:])"
 
+[[reading]]
+bench_id = "engine_conds"
+id = "team_health_reports_100_until_the_team_loses_its_members"
+item = "脚本条件 EVAL_TEAM_HEALTH"
+scenes = {death = {build = "engine_teamhealth", check = "a", until = 24}, transfer = {build = "engine_teamhealth", check = "b", until = 24}}
+bench = "2026-12-02 engine_teamhealth:a/b (X43, work/re/handoff-x-archive.md). A: 1080 at f44–188 (2 members), 568 at f196–233 (1), 56 at f241–317 and 99 from f324 (0). B: 1512 at f44–188 (2), 1000 at f196–279 (1, tank HP reads 1% from f241), then 483 from f286 (0 while both objects still have HP)."
+proves = "cond_world.eval_team_health: the explicitly assigned map team compares as exactly 100 at full or low HP, and as 0 after the last member transfers out. After the last death it still reads above 50 during cleanup before eventually reading below 50. Exact death cleanup timing, uninstantiated teams and AI or reinforcement instances are gaps. The named HP counter's 1% native / 0% simulated display at 1 HP is a separate gap."
+let = {samples = "lambda scene, start, end: [row['血量位'] for row in scene if start <= row['逻辑帧'] <= end]", holds = "lambda scene, start, end, expected: set(samples(scene, start, end)) == {expected}"}
+expect = [
+    "holds(death, 60, 188, 1080)",
+    "holds(death, 204, 233, 568)",
+    "holds(death, 249, 287, 56)",
+    "holds(death, 340, 362, 99)",
+    "holds(transfer, 60, 188, 1512)",
+    "holds(transfer, 204, 279, 1000)",
+    "holds(transfer, 295, 362, 483)",
+    "{(row['甲血'], row['乙血']) for row in transfer if 153 <= row['逻辑帧'] <= 188} == {(50, 20)}",
+]
+
 # Bench readings of benches/script/control/checks.py#engine_killcount (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]

@@ -1473,8 +1473,57 @@ def engine_conds():
         return t
 
 
-    MISSION = {'engine_conds': mission}
-    CHECKS = {'engine_conds': {'team': team, 'fight': fight, 'sight': sight, 'pf': pf}}
+    def health_mission():
+        m = Mission(name='CampTeamHealth', map=probe_border, units=[], facts={})
+        for role, template, y in (('tank', TANK, 1000.), ('man', 'SovietAntiInfantryInfantry', 1150.)):
+            _put(m, template, 1000., y, name=_n(role), role=role)
+        m.crew('Health')
+        return m
+
+
+    def health(m, isolate=False):
+        """Different max HP (480/100) separates weighted, mean and any/all-member checks.
+
+        At 100/20, weighted is 86% and mean 60%; at 60/20, they are 53% and 40%.
+        At 50/20, the weighted result is 44.8%; removing the man leaves exactly 50%.
+        The isolation variant transfers members out alive and brackets the returned value
+        independently of the death animation.
+        """
+        t, pair = Test(), m.teams['Health']
+        tank, man = (m.role(r).name for r in ('tank', 'man'))
+        s8.at(t, 'health assign', 1., [('UNIT_SET_TEAM', n, pair) for n in (tank, man)])
+        for second, actions in (
+            (4., [('NAMED_DAMAGE', man, 80)]),
+            (7., [('NAMED_DAMAGE', tank, 192)]),
+            (10., [('NAMED_DAMAGE', tank, 48)]),
+            (13., [('UNIT_SET_TEAM', man, m.crew('Outside'))] if isolate else [('NAMED_KILL', man)]),
+            (16., [('NAMED_DAMAGE', tank, 239)] if isolate else [('NAMED_KILL', tank)]),
+        ):
+            s8.at(t, f'health {int(second)}', second, actions)
+        if isolate:
+            s8.at(t, 'health empty', 19., [('UNIT_SET_TEAM', tank, m.crew('Outside'))])
+        comparisons = ([(EQ, 0), (LT, 99), (EQ, 99), (EQ, 100), (EQ, 101),
+                        (1, 200), (1, 250), (1, 320), (1, 500)] if isolate else
+                       [(op, 50) for op in range(6)] + [(1, 70), (EQ, 44), (EQ, 45)])
+        bits = [
+            (1 << k, ('EVAL_TEAM_HEALTH', pair, op, threshold))
+            for k, (op, threshold) in enumerate(comparisons)]
+        # Pack the member count above the nine condition bits to fit the HUD's four rows.
+        s8.total(t, 'CNV_HealthBits', '血量位', bits + [
+            (512 * n, ('TEAM_COMPARE_NUM_MEMBERS', pair, EQ, n)) for n in (1, 2)])
+        for name, key, label in ((tank, 'Tank', '甲血'), (man, 'Man', '乙血')):
+            counter = 'CNV_Health' + key
+            t.counters.append((counter, label))
+            t.scripts.append(Script(f'Test - {counter}', [], [
+                ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', name, counter)], once=False))
+        s8.frames(t, 'CNV_HealthFrame', '逻辑帧', [])
+        s8.watch(t, 21., .5)
+        return t
+
+
+    MISSION = {'engine_conds': mission, 'engine_teamhealth': health_mission}
+    CHECKS = {'engine_conds': {'team': team, 'fight': fight, 'sight': sight, 'pf': pf},
+              'engine_teamhealth': {'a': health, 'b': lambda m: health(m, isolate=True)}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

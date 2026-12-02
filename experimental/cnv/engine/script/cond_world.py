@@ -23,14 +23,23 @@ def counter(sim, name, a):
     return CMP[a[1]](sim.counters.get(a[0], 0), a[2])
 
 
+def _map_team_bodies(sim, team):
+    if sim.team_active(team):
+        return [b for b in sim.bodies.values() if same_team(b.team, team)]
+
+
+def _has_present_member(sim, bodies):
+    return any(sim.present(b) for b in bodies)
+
+
 def team_destroyed(sim, name, a):
     # INFERRED (Generals evaluateIsDestroyed: the team has no object left; not read in RA3): the dying count
     # as there, as PLAYER_HAS_OBJECT_COMPARISON's; a team nobody was ever in is not destroyed
     sim.used.add('team destroyed')
     crew = team_crew(sim, a[0])
-    if crew is None or not sim.team_active(a[0]):   # an AI's team (its pool too) never reads destroyed, as before
-        return False                                 # 7971301c (review 1122rr #1; INFERRED, not benched)
-    ever = [b for b in sim.bodies.values() if same_team(b.team, a[0])]
+    ever = None if crew is None else _map_team_bodies(sim, a[0])
+    if ever is None:    # an AI's team (its pool too) never reads destroyed (review 1122rr #1, INFERRED)
+        return False
     if not ever:
         return not crew
     if all(b.instance >= 1 for b in ever):
@@ -38,13 +47,24 @@ def team_destroyed(sim, name, a):
         # (队形&64), a map team TEAM_KILLed does (&128). INFERRED: an emptied instance made by a script is
         # gone, and the name finds no team (while one lives it is not destroyed either)
         return False
-    return not any(same_team(b.team, a[0]) and sim.present(b) for b in sim.bodies.values())
+    return not _has_present_member(sim, ever)
 
 
 def team_compare_num_members(sim, name, a):
     # (team, op, n) the living members (bench 11-08 engine_scripts1 xfer
     crew = team_crew(sim, a[0])       # 队里几个 2 -> 0 at the hand-over; engine_aixfer 队)
     return crew is not None and CMP[a[1]](len(crew) + sim.hidden_members(a[0]), a[2])
+
+
+def eval_team_health(sim, name, a):
+    team, op, threshold = a
+    crew = team_crew(sim, team)
+    if crew is None:
+        return False  # INFERRED for a missing or never-populated team.
+    # engine_teamhealth: 100 with members regardless of HP, 0 after transfer or cleanup.
+    # INFERRED: use name-cache linger as the team removal boundary; AI wrecks are a gap.
+    present = bool(crew) or _has_present_member(sim, _map_team_bodies(sim, team) or ())
+    return CMP[op](100 if present else 0, threshold)
 
 
 def distance_between_team(sim, name, a):
@@ -192,6 +212,7 @@ CONDITIONS = {
     'COUNTER': counter,
     'TEAM_DESTROYED': team_destroyed,
     'TEAM_COMPARE_NUM_MEMBERS': team_compare_num_members,
+    'EVAL_TEAM_HEALTH': eval_team_health,
     'DISTANCE_BETWEEN_TEAM': distance_between_team,
     'TEAM_HAS_FEWER_THAN_X_UNITS_WITH_KINDOF': team_has_fewer_than_x_units_with_kindof,
     'CURRENT_PLATFORM': current_platform,
