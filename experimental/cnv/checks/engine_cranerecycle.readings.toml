@@ -1815,6 +1815,20 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_recycles_a_loaded_sudden_transport_that_starts_in_water"
+scene = {build = "engine_cranerecyclebay", check = "az", until = 15.5}
+bench = "E580 CampRecyclBayAz_mcp_1202_041339: State / Wallet / Ally Wallet f45–60 1870/0/0, f67–74 1871/0/0, f83 1861/750/0, f95–102 1865/750/0, f115–225 1525/1125/0. The unit log shows both passengers enclosed at f20, and the normal transport at zero health with a 375 refund at f102."
+proves = "Both Sudden Transports start in their wet areas with live enclosed passengers. After the Hammer refunds 750, the transport ordered to the intact Crane reaches its dry approach area. The transport and its passenger stop counting as alive, and the owner receives 375. The module-off transport stays outside its dry approach area with a live enclosed passenger. Native entry and passenger death dispatch remain gaps."
+# The Hammer-only phase was visible at f83 on the HUD and can fall between the replay's one-second samples.
+expect = """
+(list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Frame'] >= 45
+                   and (r['State'], r['Wallet']) != (1861, 750)))
+    == [(1870, 0), (1871, 0), (1865, 750), (1525, 1125)]
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1525, 1125)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "named_entry_recycles_a_loaded_wet_start_bullfrog_that_sees_the_crane_as_an_enemy"
 scene = {build = "engine_cranerecyclebay", check = "u", until = 15.5}
 bench = "E408 CampRecycleBayU_mcp_1130_224814: State / Wallet / Ally Wallet f45–52 1870/0/0, f61–74 1871/0/0, f83–90 1861/750/0, f98–105 1865/750/0, f113–225 1525/1425/0."
