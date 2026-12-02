@@ -729,6 +729,9 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000):
         if percent:
             t.expect.append(('Wallet', 0, 'ever==', wallet))
         return t
+    if vehicle:
+        tank = m.role('tank off')
+        tank.template = m.find(tank.name).template = vehicle
     t = check(m)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
                 ('Approach', 15, '==', 3), ('Wallet', 15, '==', wallet)]
@@ -1451,6 +1454,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cp': lambda m: edited_refund(m, percent=25),
                                  'cq': lambda m: edited_refund(m, percent=25, click=True),
                                  'cr': lambda m: edited_refund(m, percent=25, click=True,
+                                                               vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
+                                 'cs': lambda m: edited_refund(m, percent=25,
                                                                vehicle='AlliedAntiVehicleVehicleTech1', cost=950)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
