@@ -1634,6 +1634,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_recycles_an_empty_sudden_transport_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "cd", until = 15.5}
+bench = "E578 CampRecycleApCd_mcp_1202_035632: State / Wallet / Ally Wallet f44–58 70/0/0, f67 74/0/0, f73 75/0/0, f82–89 35/375/0, f96–225 25/1125/0."
+proves = "An empty Sudden Transport on land approaches and disappears on a named order to a friendly Crane. It refunds 375 to its owner before the Hammer refunds 750. The module-off transport survives outside its approach square; the Crane owner's wallet stays empty. Exact approach, entry and credit frames remain gaps."
+expect = """
+(list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Wallet']))
+    == [(35, 375), (25, 1125)]
+and any((r['State'], r['Wallet']) == (70, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1125)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_ifv_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "af", until = 130.53, script = "38 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
 bench = "E416 CampRecycleApAf_mcp_1130_235902: State / Wallet / Ally Wallet f45–403 1570/0/0, f608–969 1561/750/0, f1175–1958 1225/1425/0. Box/click captures f403/608, f969/1175 and f1528/1733."
