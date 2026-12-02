@@ -316,6 +316,8 @@ MODEL_HOOKS = {
            ('near_factory', 'near_factory'), ('upgrade_offers', 'upgrade_offers'), ('upgrader', 'upgrade'),
            ('refinery_spot', lambda b: lambda ai, frame, template: b.refinery_spot(template)),
            ('no_conyard', 'no_conyard'), ('mcv', lambda b: b.host.pullback.army(b).get('MCVTemplate')),
+           ('economy', 'economy'), ('cancel_all', 'cancel_all'), ('sell_for', 'sell_for'),
+           ('thing', lambda b: b.host.pullback.army(b).get('PrimaryResourceThingToBuild')),
            # BEST_UNIT_* scores with host.efficiency (SimAI.efficiency): the build states then take the idle
            # barracks every second and the unit builder (every 10 s) finds it busy -- the bench (engine_aiskirm z)
            # builds only the counter (B handoff 131); off = the unit builder alone, as before round 129
@@ -1517,6 +1519,34 @@ class Brain:
                for b in self.world.living()):
             return False
         return template not in self.unit_q and not any(template in self.systems.making(f) for f in self.factories())
+
+    def economy(self, ai, frame):
+        """AIPlayer.economy (the no-income emergency): a HARVESTER and a REFINERY of the player's."""
+        mine = [b for b in self.world.living() if b.owner == self.player]
+        return any('HARVESTER' in b.kinds for b in mine) and any('REFINERY' in b.kinds for b in mine)
+
+    def cancel_all(self, ai, frame):
+        """AIPlayer.cancel_all: every yard and factory job the brain has queued taken off, what it paid given back."""
+        for q in self.yard_q.values():
+            for j in q:
+                self.systems.credit(self.player, j['paid'])
+        self.yard_q.clear()
+        self.unit_q.clear()
+        for f in self.factories():
+            self.systems.cancel(f)
+
+    def sell_for(self, ai, frame, amount):
+        """AIPlayer.sell_for: structures sold till their refunds make `amount` -- a power plant first while another
+        stands, then the rest but the yards and the last plant (INFERRED from aiopenpoort / aiopenpoortp)."""
+        mine = [b for b in self.world.living() if b.owner == self.player and 'STRUCTURE' in b.kinds
+                and 'SOLD' not in b.script_status and 'CONSTRUCTION_YARD' not in b.kinds]
+        plants = [b for b in mine if simunits.energy(b.template, self.world.own) > 0]
+        rest = [b for b in mine if b not in plants]
+        before = self.systems.held(self.player)
+        for b in plants[1:] + rest:
+            if self.systems.held(self.player) - before >= amount:
+                return
+            self.give('sell', b)
 
     def yards(self, teamed=False):
         """The player's yards handed to the AI: on no map team (bench aistart:a, no library, woken by SKIRMISH_AI_START

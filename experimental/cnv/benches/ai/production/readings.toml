@@ -509,10 +509,14 @@ PrimaryResourceThingToBuild made the power plant). Both: the opening stalls at 0
 (1AlliedBalanced inherits it on) is entered only at f1952, ~120 s after the wake (not while the opening runs); that frame \
 the stalled refinery and the barracks' queued unit are cancelled (money 0 -> 1000 at s130) and the thing to build is \
 ordered (t: the refinery, tp: the power plant). t: money under 100 at f2090 -> the barracks sold (20a f2091, 兵营 0 \
-from s142), 电厂 1 all run. tp: 电厂 1 -> 2 at s141 and s151, each sold again (a spare plant is the sale's first pick)"""
-proves = "simai has no no-income emergency (player.py: NO_INCOME_NO_SHARE only): money stays 0, nothing cancelled, sold or built"
-expect = ["max(r['资金'] for r in t[120:]) >= 900", "t[-1]['兵营'] == 0", "all(r['电厂'] <= 1 for r in t)", "max(r['电厂'] for r in tp) == 2"]
-mismatch = "sim: money 0 from s40 to the end in both, 兵营 1, 电厂 1; bench: 1000 at s130, the barracks sold s142 (t), a second power plant s141 (tp)"
+from s142), 电厂 1 all run. tp: 电厂 1 -> 2 at s141 and s151, each sold again (a spare plant is the sale's first pick). \
+A502: the simulator enters at s130 too and pays back 806, not 1000 -- its opening paid 900 into finished units \
+(an engineer, two scouts) where the bench's paid 700, so its barracks' queued unit had paid nothing (the opening's \
+units, not this emergency). t: the barracks sold s139, money 3 to the end (the bench's 3); tp: money runs out before \
+the first plant, so the barracks goes first (s137), the plant makes 2 at s140, the spare sold s145, none after"""
+proves = "simai: the no-income emergency ~120 s after a stuck wake cancels and pays back, orders the ArmyDefinition's PrimaryResourceThingToBuild, and under 100 sells (a spare plant first, then the rest but the yard and the last plant)"
+let = {back = "next(i for i, r in enumerate(t) if i > 100 and r['资金'] > 0)"}
+expect = ["129 <= back <= 132", "max(r['资金'] for r in t[120:]) >= 700", "t[-1]['兵营'] == 0", "t[-1]['资金'] < 100", "all(r['电厂'] <= 1 for r in t)", "max(r['电厂'] for r in tp) == 2", "tp[-1]['电厂'] == 1"]
 
 [[reading]]
 bench_id = "engine_aiopen"

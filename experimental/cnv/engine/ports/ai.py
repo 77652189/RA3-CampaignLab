@@ -135,6 +135,12 @@ class PlayerSystems:
         """The templates of the factory's queued production jobs."""
         return [j['template'] for j in self._production.jobs(factory.serial)]
 
+    def cancel(self, factory):
+        """The factory's queued jobs taken off, what they had paid given back to their owners."""
+        for j in self._production.jobs(factory.serial):
+            self.credit(j['owner'], j['paid'])
+        self._production.put(factory.serial, None)
+
     def bring(self, due, structure, player, x, y, team):
         """A structure the player's AI set down brings its free unit (a refinery's miner) out at `due`."""
         self._production.bring(due, structure, player, x, y, team)
@@ -162,6 +168,10 @@ class PlayerSystems:
     def charge(self, player, amount):
         """Take the amount off the player's wallet (a shortcut: the AI paying for what it places at once)."""
         return self._wallet.charge(player, amount)
+
+    def credit(self, player, amount):
+        """Give the amount back to the player's wallet (a refund: no income)."""
+        self._wallet.credit(player, amount)
 
     def instal(self, player, job, progress):
         """A yard job's instalment to `progress` taken if held; whether it was (simmoney.Money.instal)."""

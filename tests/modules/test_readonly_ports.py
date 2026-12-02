@@ -32,7 +32,8 @@ def world():
 # Every reader is called, each argument by its name (review 1120bb P2 #2: `state(thing)` and `ground_map()` were
 # outside the guard, which called only those of no argument or a player's). A reader with an argument named
 # otherwise fails the guard (KeyError) until it is added here; the doors (members that write) are left out.
-_DOORS = ('specimen', 'fresh_sight', 'take_personality', 'add_team_lookup', 'charge', 'multiply_income', 'proto')
+_DOORS = ('specimen', 'fresh_sight', 'take_personality', 'add_team_lookup', 'charge', 'credit', 'cancel',
+          'multiply_income', 'proto')
 
 
 def _arg(world, name):
