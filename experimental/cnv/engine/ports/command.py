@@ -744,7 +744,7 @@ class Commands:
     # script's press heeds no reload); the action picks the entry by what the unit's template has (`via`)
     def _script_press(self, cmd):
         """power by `button`, `via`: 'wfire' (WeaponFireSpecialAbilityUpdate, at `target` or none), 'leap' (a
-        ProjectileSelf leap to the place), 'movement' (MovementSpecialPower to the place), 'self'
+        ProjectileSelf leap to the place), 'movement' (MovementSpecialPower to a place or a named target), 'self'
         (ActivateModuleSpecialPower) -- a script's press, no refusal; or the player's own (simproxy, R3 13e), which
         answer the world's refusals: 'click' (`power` at `pos`: reload, ground, ForbiddenObjectRange, reach -- then
         the scripts' way at a waypoint), 'transform' (`power` untargeted)."""
@@ -763,7 +763,8 @@ class Commands:
             elif via == 'leap':
                 pressed.append(w.leap_press(b, button, w.point(cmd.place)))
             elif via == 'movement':
-                pressed.append(w.movement_power_press(b, button, w.point(cmd.place)))
+                point = cmd.pos if cmd.pos is not None else w.point(cmd.place)
+                pressed.append(w.movement_power_press(b, button, point))
             else:
                 pressed.append(w.self_power_press(b, button))
         return (True, '') if all(pressed) else (False, f'{button}: not pressed (a target gone, out of range)')

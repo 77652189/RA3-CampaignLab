@@ -53,7 +53,8 @@ def named_buttons(sim, name, a, script, unit=None):
     has its name: review 11-19 i #2)."""
     if name == 'NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT':
         a = [a[0], power_spelling(a[1]), *a[2:]]
-    body = (lambda _n: unit) if unit is not None else sim.body
+    find_body = sim.body
+    body = (lambda _n: unit) if unit is not None else find_body
     who = unit if unit is not None else a[0]
     cpower = simunits.command_power(a[1], sim.own)      # the button's power (None for a power name or no such button)
     things = sim.bodies.values()                        # the recall's and the bribe's
@@ -143,9 +144,15 @@ def named_buttons(sim, name, a, script, unit=None):
             and simunits.self_projectile_speed(
                 simunits.weapon_fire_ability(body(a[0]).template, a[1], sim.own)['weapon'], sim.own):
         _order(sim, 'power', who, ('via', 'leap'), ('button', a[1]), place=a[2])
-    elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT' and body(a[0]) and body(a[0]).alive and \
-            sim.point(a[2]) is not None and simunits.movement_power(body(a[0]).template, a[1], sim.own):
-        _order(sim, 'power', who, ('via', 'movement'), ('button', a[1]), place=a[2])
+    elif name in ('NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', 'NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED') and \
+            body(a[0]) and body(a[0]).alive and \
+            (name == 'NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED' or sim.point(a[2]) is not None) and \
+            simunits.movement_power(body(a[0]).template, a[1], sim.own):
+        if name == 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT':
+            _order(sim, 'power', who, ('via', 'movement'), ('button', a[1]), place=a[2])
+        elif (target := find_body(a[2])) and target.alive:
+            # X18 used a stationary named target. INFERRED: aim at its position at the press.
+            _order(sim, 'power', who, ('via', 'movement'), ('button', a[1]), target=a[2], pos=(target.x, target.y))
     elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY' and body(a[0]) and body(a[0]).alive and \
             simunits.self_module_power(body(a[0]).template, a[1], sim.own):
         _order(sim, 'power', who, ('via', 'self'), ('button', a[1]))

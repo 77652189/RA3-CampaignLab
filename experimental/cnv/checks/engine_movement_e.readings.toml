@@ -26,3 +26,14 @@ expect = ["all(r['激活'] == 11 for r in rows if 40 <= r['帧'] <= 76)",
           "all(r['激活'] == 0 for r in rows if r['帧'] >= 95)", "all(r['等'] == 0 for r in rows)",
           "at(90) == 56", "at(120) // 10 in (6, 7)", "at(150) == 86"]
 item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_TriggerRushAttackSpecialPower"
+
+[[reading]]
+id = "a_rush_at_a_named_enemy_activates_and_leaves_its_start"
+scene = {build = "engine_movement_e", check = "c", until = 18}
+bench = "X18 CampMovementEC_mcp_1202_040942 (帧 / 激活 / 位置 / 存活): 44/0/0/0, 59/0/1100/0, 74/11/1100/100, 90/11/1111/100, 210/11/1111/111"
+proves = "The retail Oni's NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED rush toward a stationary enemy at 250 activates and leaves its starting square while surviving, like the equal-distance waypoint control. The target's position at press time is INFERRED; tracking, contact damage and other target types remain gaps."
+expect = ["all(r['激活'] == r['存活'] == 0 for r in rows if r['帧'] < 60)",
+          "any(r['位置'] == 1100 for r in rows if r['帧'] <= 74)",
+          "all(r['激活'] == 11 and r['位置'] == 1111 for r in rows if r['帧'] >= 90)",
+          "[counter(c) for c in ('E171Frame', 'E171Act', 'E171Go', 'E171Alive')] == [210, 11, 1111, 111]"]
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED:Command_TriggerRushAttackSpecialPower"

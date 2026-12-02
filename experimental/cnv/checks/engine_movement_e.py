@@ -40,6 +40,7 @@ def mission():
     for tag, site, far in FAR:              # check b: retail j07's two reaches, on two pace lanes
         m.waypoint('start ' + tag, 'E171 Start ' + tag, site)
         m.waypoint('goal ' + tag, 'E171 Goal ' + tag, site, far, 0)
+        m.waypoint('near ' + tag, 'E171 Near ' + tag, site, 250, 0)
     return m
 
 
@@ -108,6 +109,52 @@ def far(m):
     return t
 
 
+def named(m):
+    """X18: at equal reach, a named enemy and a waypoint should both activate the Oni and send it off alive.
+
+    Each counter weighs the named order 1 and the waypoint order 10. The stationary target holds fire.
+    The position counter records the starting square (100 times those weights) at f59, so an
+    early outside reading during creation cannot count as displacement.
+    """
+    t = Test()
+    t.counters = [('E171Frame', '帧'), ('E171Act', '激活'), ('E171Go', '位置'), ('E171Alive', '存活')]
+    target = 'E171 Target'
+    t.scripts = [
+        Script('Test - clock', [('COUNTER', 'E171Frame', 0, 210)],
+               [('INCREMENT_COUNTER', 1, 'E171Frame')], once=False),
+        Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]),
+        Script('Test - target', [], [
+            ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', target, 'SovietAntiInfantryInfantry', m.team('s1'), m.mark('near F5')),
+            ('UNIT_CHANGE_OBJECT_STATUS', target, status('NO_ATTACK'), 1)]),
+    ]
+    for (tag, _, _), weight in zip(FAR, (1, 10)):
+        name, area = 'E171 ' + tag, 'E171 Start ' + tag
+        t.areas[area] = square(*m.point('start ' + tag), 80)
+        order = ('NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED', name, COMMAND, target) if weight == 1 else (
+            'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', name, COMMAND, m.mark('near ' + tag))
+        t.scripts += [
+            Script('Test - make ' + tag, [], [
+                ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', name, 'JapanAntiVehicleVehicleTech3', m.team('p1'),
+                 m.mark('start ' + tag)), ('UNIT_CHANGE_OBJECT_STATUS', name, status('NO_ATTACK'), 1)]),
+            Script('Test - rush ' + tag, [('COUNTER', 'E171Frame', 2, 60)], [order]),
+            Script('Test - active ' + tag, [('UNIT_HAS_OBJECT_STATUS', name, status('SPECIALABILITY_ACTIVE'))],
+                   [('INCREMENT_COUNTER', weight, 'E171Act')]),
+            Script('Test - inside ' + tag, [('COUNTER', 'E171Frame', 2, 59), ('NAMED_INSIDE_AREA', name, area)],
+                   [('INCREMENT_COUNTER', 100 * weight, 'E171Go')]),
+            Script('Test - outside ' + tag, [('COUNTER', 'E171Frame', 3, 60), ('NAMED_NOT_DESTROYED', name),
+                                             ('NAMED_INSIDE_AREA', name, area, 'NOT')],
+                   [('INCREMENT_COUNTER', weight, 'E171Go')]),
+            Script('Test - alive ' + tag, [('COUNTER', 'E171Frame', 2, 210), ('NAMED_NOT_DESTROYED', name)],
+                   [('INCREMENT_COUNTER', weight, 'E171Alive')]),
+        ]
+    t.scripts.append(Script('Test - target alive', [('COUNTER', 'E171Frame', 2, 60), ('NAMED_NOT_DESTROYED', target)],
+                            [('INCREMENT_COUNTER', 100, 'E171Alive')]))
+    t.expect = [('帧', 0, 'ever==', 210), ('激活', 0, 'ever==', 11),
+                ('位置', 0, 'ever==', 1111), ('存活', 0, 'ever==', 111)]
+    t.bench = [('bench_watch', dict(seconds=24, every=1, sheet=False, lines=4))]
+    return t
+
+
 MISSION = {'engine_movement_e': mission}
-CHECKS = {'engine_movement_e': {'a': check, 'b': far}}
+CHECKS = {'engine_movement_e': {'a': check, 'b': far, 'c': named}}
 CONTROL_ARMS = {'engine_movement_e': ('On', 'Off')}
