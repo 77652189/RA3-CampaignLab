@@ -1812,6 +1812,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                cost=900, crane_relation=ENEMY, tank_relation=NEUTRAL),
               'cu': transfer_crane_after_loaded_ifv_order,
               'cv': lambda m: transfer_crane_after_loaded_ifv_order(m, crane_relation=FRIEND),
+              'cw': lambda m: transfer_crane_after_loaded_ifv_order(m, crane_relation=NEUTRAL),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
