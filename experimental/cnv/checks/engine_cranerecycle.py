@@ -704,6 +704,19 @@ def loaded_riptide_at_enemy_crane(m, *, click=False):
     return loaded_riptide_with_crane_relations(m, click=click, crane_relation=FRIEND, tank_relation=ENEMY)
 
 
+def loaded_riptide_starts_ashore(m, *, x):
+    """Start on either side of the wet approach's last position, with the same heading."""
+    t = loaded_riptide_at_enemy_crane(m)
+    tank = m.find(m.role('tank apoc').name)
+    tank.x, tank.y = x, 2508
+    t.scripts.append(Script('Test - latch Riptide refund', [('COUNTER', 'Wallet', 2, 563)],
+                            [('SET_COUNTER_TO_COUNTER', 'Riptide refund', 'Frame')]))
+    # A dry start never latches the intact lane's 100-point wet-start marker.
+    t.expect = [('State', 15, '==', 1425), ('Wallet', 15, '==', 1313),
+                ('Ally Wallet', 15, '==', 0)]
+    return t
+
+
 def loaded_riptide_moves_ashore(m):
     """Replace only the module-off Riptide's entry order with a move into its dry area."""
     t = loaded_transports_from_water(m, vehicle='AlliedAntiInfantryVehicle', cost=750)
@@ -1747,4 +1760,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'av': lambda m: loaded_riptide_ashore(
                                           m, action='evacuate', evacuation_damage_frame=160),
                                       'aw': lambda m: loaded_riptide_ashore(
-                                          m, action='evacuate', evacuation_damage_frame=145)}}
+                                          m, action='evacuate', evacuation_damage_frame=145),
+                                      'ax': lambda m: loaded_riptide_starts_ashore(m, x=1200),
+                                      'ay': lambda m: loaded_riptide_starts_ashore(m, x=1160)}}

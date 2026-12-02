@@ -2644,6 +2644,28 @@ mismatch = "At f105 replay still reads 1865/750 and first samples 1525/1313 at f
 expect = "(counter('Alive'), counter('Wallet')) == (1525, 1313)"
 
 [[reading]]
+id = "named_entry_refunds_the_inside_dry_start_riptide_at_frame_46"
+scene = {build = "engine_cranerecyclebay", check = "ax", until = 15.5}
+bench = "E571 CampRecyclBayAx_mcp_1202_015218: target assigned at f45; at f46 the Riptide still sits at (1200, 2508), reaches zero health and credits 563. It and its passenger disappear at f47. HUD f225 State/Wallet/Ally Wallet is 1425/1313/0."
+proves = "A loaded Riptide can be recycled from this dry start without changing position. The refund frame holds in replay."
+expect = "counter('Riptide refund') == 46"
+
+[[reading]]
+id = "named_entry_refunds_the_outside_dry_start_riptide_at_frame_52"
+scene = {build = "engine_cranerecyclebay", check = "ay", until = 15.5}
+bench = "E571 CampRecyclBayAy_mcp_1202_015539: target assigned at f45 at (1160, 2508); first translation at f50; zero health and 563 credit at f52 at (1180.0, 2508.4). It and its passenger disappear at f53."
+proves = "At this dry start the loaded Riptide approaches before recycling."
+mismatch = "Replay latches the refund at f56. Native entry distance or predicate is still a gap. See work/re/e571_riptide_dry_entry.md."
+expect = "counter('Riptide refund') == 52"
+
+[[reading]]
+id = "named_entry_recycles_loaded_riptides_from_both_dry_starts"
+scenes = {inside = {build = "engine_cranerecyclebay", check = "ax", until = 15.5}, outside = {build = "engine_cranerecyclebay", check = "ay", until = 15.5}}
+bench = "E571 ax/ay: both HUD f225 State/Wallet/Ally Wallet read 1425/1313/0."
+proves = "Both starts recycle the intact-side Riptide and its passenger and pay 563 to the vehicle owner."
+expect = "all(tuple(counter(key, side) for key in ('Alive', 'Wallet', 'Ally Wallet')) == (1425, 1313, 0) for side in ('inside', 'outside'))"
+
+[[reading]]
 id = "right_click_leaves_a_loaded_wet_start_riptide_when_only_its_owner_is_friendly"
 scene = {build = "engine_cranerecyclebay", check = "ac", until = 92.8, script = "34 回收 Tank apoc 去 Crane apoc; 71 走 Tank off 去 Crane off"}
 bench = "E549 CampRecyclBayAc_mcp_1201_205038: State / Wallet / Ally Wallet f45–59 1870/0/0, f67–74 1871/0/0, f83–967 1861/750/0, f1171–1392 1863/750/0. Box and click captures f404/610 and f967/1171. The f819 HUD read is incomplete."
