@@ -303,7 +303,7 @@ class Garrisons:
             return 0
         cost, _ = simunits.production(u.template, self.templates)
         # E347: 75% of 950 pays 713. E534/E535: 50% pays 500 for a Hammer on named entry and right-click.
-        # E536: 100% pays 1000 for a Hammer on named entry. Right-click at 100% is INFERRED.
+        # E536/E537: 100% pays 1000 for a Hammer on named entry and right-click.
         # Rounding other fractional-credit payouts remains INFERRED.
         return (cost * int(rate[:-1]) + 50) // 100
 

@@ -1446,7 +1446,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ck': lambda m: edited_refund(m, click=True),
                                  'cl': lambda m: edited_refund(m, percent=50),
                                  'cm': lambda m: edited_refund(m, percent=50, click=True),
-                                 'cn': lambda m: edited_refund(m, percent=100)},
+                                 'cn': lambda m: edited_refund(m, percent=100),
+                                 'co': lambda m: edited_refund(m, percent=100, click=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
