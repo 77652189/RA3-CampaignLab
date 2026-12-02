@@ -54,6 +54,15 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "right_click_recycles_a_two_passenger_sudden_transport_for_quarter_cash_back"
+scene = {build = "engine_cranerecycle", check = "do", until = 94.07, script = "37.1333 回收 Tank on 去 Crane on; 74.6667 回收 Tank off 去 Crane off"}
+bench = "E628 CampRecycleDo_mcp_1202_133435: Frame / Alive / Approach / Wallet f45–407 1503/0/0, f617–842 1502/1/750, then 0/3/875 with Frame capped at 900. Both passengers are enclosed at f20. Right-click orders reach the Hammer at f557 and the Transport at f1120. Refunds are 750 at f603 and 125 at f1148. Both passengers are still enclosed at f1148 and disappear with the Transport at f1149."
+proves = "The stock Crane refunds the Hammer first, while the Transport and both independently counted passengers remain alive and enclosed. The separate right-click to the quarter-refund Crane adds 125 and clears the Transport and both passengers from the counts. Replay uses the logged order frames. Native entry timing and passenger death dispatch remain gaps."
+expect = ["any(45 <= r['Frame'] <= 407 and (r['Alive'], r['Approach'], r['Wallet']) == (1503, 0, 0) for r in rows)",
+          "any(617 <= r['Frame'] <= 842 and (r['Alive'], r['Approach'], r['Wallet']) == (1502, 1, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 875)"]
+
+[[reading]]
 id = "named_entry_recycles_an_empty_sudden_transport_for_quarter_cash_back"
 scene = {build = "engine_cranerecycle", check = "cx", until = 15.5}
 bench = "E585 CampRecycleCx_mcp_1202_050051: Alive / Approach / Wallet f45–53 3/0/0, f61–68 3/2/0, f75–90 1/3/125, f98–225 0/3/875."
