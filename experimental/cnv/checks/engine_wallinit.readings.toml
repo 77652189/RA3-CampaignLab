@@ -34,6 +34,13 @@ proves = "After NAMED_TRANSFER_OWNERSHIP_PLAYER, the preplaced secondary wall re
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 7, 12, 18)] == [(10, 11, 1, 0)] + [(10, 11, 0, 1)] * 3"
 
 [[reading]]
+id = "transferring_the_retail_soviet_wall_segment_moves_its_status_between_player_counts"
+scene = {build = "wallinitsov", check = "c", until = 19}
+bench = "E617 CampWallSovC_mcp_1202_121038: hub / segment / old owner WALL_SEGMENT / new owner WALL_SEGMENT = 10 / 11 / 1 / 0 at logic s2.93–5.93 and 10 / 11 / 0 / 1 at s6.87–21.07."
+proves = "The preplaced retail SovietWallSegmentPiece stays alive with WALL_SEGMENT after a named ownership transfer, and only its new owner counts the status. The SovietWallPiece control stays alive without the status."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 7, 12, 18)] == [(10, 11, 1, 0)] + [(10, 11, 0, 1)] * 3"
+
+[[reading]]
 id = "destroying_the_soviet_wall_plug_opens_the_middle_without_harming_the_flanks"
 scene = {build = "wallinitplug", check = "a", until = 18, shot_clock = true}
 bench = "CampWallPlugA_mcp_1130_034222: Middle / South / North / Walker = 100 / 1100 / 1100 / 0 at f44; Middle drops to 60 at f98, 20 at f126, 0 at f160. The flanks stay 1100. Walker reads 1 at f180 and 3 at f208. In the first run (CampWallPlugA_mcp_1130_033825), image 0033 shows the engineer past the middle with the collapse debris still visible."
