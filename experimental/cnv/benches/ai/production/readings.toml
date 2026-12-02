@@ -1251,6 +1251,16 @@ expect = "all(not r['人格位'] & 1 and r['人格位'] & 8 for r in rows)"
 
 [[reading]]
 bench_id = "engine_aiskirm"
+id = "the_personality_map_takes_the_first_mapped_personality_of_the_faction"
+scene = {build = "aisksd3", check = "sd", until = 40}
+bench = """\
+aisksd3 (PASS 12-02, CampAISkSd3Sd_mcp_1202_092028): CNVSideX (gate open, Side Soviet) maps Japan -> CNVSideZ (Side \
+Allies), then Soviet -> CNVSideY (Side Japan) on a Japanese s1 -> 人格位 264 (CNVSideY 256 + Human 8) every second s1-s41"""
+proves = "simai personality choice: PersonalityMap reads the mapped personality's own Side, not the entry's"
+expect = "{r['人格位'] for r in rows} == {264}"
+
+[[reading]]
+bench_id = "engine_aiskirm"
 id = "a_computer_player_without_a_personality_is_neither_hunt_nor_allied_balanced"
 scene = {build = "aisksd4", check = "sd", until = 40}
 bench = """\

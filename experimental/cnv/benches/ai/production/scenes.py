@@ -2009,6 +2009,7 @@ def aiskirm_bench():
         'aiskpti': lambda: mission('CampAISkPtI', ptype=False),   # check pt: PersonalityType not written
         'aisksd1': lambda: mission('CampAISkSd1', side=False),    # check sd: Side Soviet, Japan s1, gate closed
         'aisksd2': lambda: mission('CampAISkSd2', side=True),     # check sd: the same, SkirmishPersonality true
+        'aisksd3': lambda: mission('CampAISkSd3', side='map'),    # check sd: aisksd2 + two PersonalityMap lines
         'aisksd4': lambda: mission('CampAISkSd4', side='none'),   # check sd: s1 without an aiPersonality
         'aiskmt': lambda: mission('CampAISkMT', mintime=MT_TIMES['aiskmt']),      # check mt: MinTime 150 Force 151
         'aiskmto': lambda: mission('CampAISkMTO', mintime=MT_TIMES['aiskmto']),   # check mt: MinTime 250 Force 151

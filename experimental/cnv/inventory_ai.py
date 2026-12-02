@@ -506,12 +506,11 @@ NOTES = {
         'experimental/cnv/benches/ai/production/readings.toml#engine_aiskirm::a_personality_whose_skirmish_gate_is_closed_is_used_whatever_its_side 读数核对；'
         '门开着换人格 B207 进模拟器（模型 AIData.assigned_personality，随机抽签对不齐，只断言"不是 CNVSideX、是日本人格"）'
         '：experimental/cnv/benches/ai/production/readings.toml#engine_aiskirm::a_skirmish_personality_of_another_side_is_replaced'),
-    '人格/AIPersonalityDefinition.SkirmishPersonality': (BENCHED,
-        'B207：aisksd1 / aisksd2 只差这一项（engine_aiskirm sd，2026-11-14 两局 PASS，work/re/d123_side.md 1.2）：'
-        'false（27 关全是默认 false）人格位 9 = 照用地图写的 CNVSideX；true 且 Side 不含玩家阵营 → 136 = 换成随机的'
-        '本阵营遭遇战人格。模拟器 simai SimAI.assigned → 模型 AIData.assigned_personality（库 = SkirmishPersonality '
-        '的人格、Side 随继承，INFERRED）；读数 experimental/cnv/benches/ai/production/readings.toml#engine_aiskirm::'
-        'a_personality_whose_skirmish_gate_is_closed_is_used_whatever_its_side、experimental/cnv/benches/ai/production/readings.toml#engine_aiskirm::a_skirmish_personality_of_another_side_is_replaced'),
+    '人格/PersonalityMap.Side': (BENCHED,
+        'A506 engine_aiskirm sd aisksd3（2026-12-02 PASS，work/re/d123_side.md S3）：门开着、Side 不符时按 PersonalityMap '
+        '逐条看被指人格自己的 Side，条目的 Side 不读——条目 Japan→CNVSideZ（Side Allies）被跳过，条目 Soviet→CNVSideY'
+        '（Side Japan）选中，人格位 264；模型 AIData.assigned_personality；读数 experimental/cnv/benches/ai/production/'
+        'readings.toml#engine_aiskirm::the_personality_map_takes_the_first_mapped_personality_of_the_faction'),
     '组队招人/TeamTemplate.ReleaseType=NEVER_RELEASE': (BENCHED,
         'engine_airelease airelnever/airelprio仅ReleaseType不同；CNVTeams两组f166防御激活持3166/3167，'
         'priority在(526,541]同两ID转进攻，never保留至末样本；'

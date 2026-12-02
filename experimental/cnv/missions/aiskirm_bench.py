@@ -634,9 +634,15 @@ SIDE_FACTION = 'PlayerTemplate:Japan'   # s1's faction: neither CNVSideX's own S
 SIDE_JAPAN = ('1JapanBalanced', '2JapanAmbushDivision', '3JapanFleetCommand', '2JapanMechaWarfare')
 
 
-def side_xml(skirmish):
-    """1AlliedBalanced (a SkirmishPersonality) as CNVSideX with Side Soviet only and SkirmishPersonality written
-    false (S1: the gate closed, as all 27 retail missions) or true (S2: the Side is checked against s1's Japan)."""
+# aisksd3 (check sd, d123 S3): CNVSideX also maps Japan -> CNVSideZ (Side Allies), then Soviet -> CNVSideY (Side
+# Japan); neither mapped one is a SkirmishPersonality, so the random library cannot hand either out
+SIDE_MAP = (('Japan', 'CNVSideZ', 'Allies'), ('Soviet', 'CNVSideY', 'Japan'))
+
+
+def side_xml(skirmish, pid=SIDE_PID, side='Soviet', maps=()):
+    """1AlliedBalanced (a SkirmishPersonality) as `pid` with Side `side` only and SkirmishPersonality written
+    false (S1: the gate closed, as all 27 retail missions) or true (S2: the Side is checked against s1's Japan), and
+    a PersonalityMap line per (entry Side, Personality) of `maps` (S3)."""
     return '\n'.join([
         '<?xml version="1.0" encoding="utf-8"?>',
         '<AssetDeclaration xmlns="uri:ea.com:eala:asset" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">',
@@ -644,9 +650,10 @@ def side_xml(skirmish):
         '  <Includes>',
         '    <Include type="instance" source="DATA:SkirmishAI/Personalities/AlliedBalanced.xml" />',
         '  </Includes>',
-        f'  <AIPersonalityDefinition id="{SIDE_PID}" PersonalityType="{SIDE_PID}" inheritFrom="1AlliedBalanced"'
+        f'  <AIPersonalityDefinition id="{pid}" PersonalityType="{pid}" inheritFrom="1AlliedBalanced"'
         f' SkirmishPersonality="{str(bool(skirmish)).lower()}">',
-        '    <Side>Soviet</Side>',
+        f'    <Side>{side}</Side>'] +
+        [f'    <PersonalityMap Side="PlayerTemplate:{s}" Personality="{p}"/>' for s, p in maps] + [
         '  </AIPersonalityDefinition>',
         '</AssetDeclaration>', ''])
 
@@ -689,12 +696,13 @@ def mission(name='CampAISkirm', money=MONEY, jav=False, lib=True, expire=None, u
     m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': PERSONALITY}
     m.draw = 0.6    # the AI's protocol draw (simtech.Book): bench aiskirmc bought the cryo satellite (0.6 on it)
     if side == 'none':                   # aisksd4 (check sd, d123 S4): s1 with no aiPersonality at all
-        m.facts['side case'] = 4
         del m.sides['s1']['aiPersonality']
-    elif side is not None:               # aisksd1 / aisksd2 (check sd, d123 S1 / S2): CNVSideX on a Japanese s1
-        m.facts['side case'] = 2 if side else 1
+    elif side is not None:               # aisksd1 / 2 / 3 (check sd, d123 S1 - S3): CNVSideX on a Japanese s1
         m.sides['s1'] = {'playerFaction': SIDE_FACTION, 'aiPersonality': f'AIPersonalityDefinition:{SIDE_PID}'}
-        m.assets.append((f'{SIDE_PID}.xml', side_xml(side), f'AIPersonalityDefinition:{SIDE_PID}'))
+        maps = [(s, p) for s, p, _ in SIDE_MAP] if side == 'map' else ()
+        m.assets.append((f'{SIDE_PID}.xml', side_xml(side, maps=maps), f'AIPersonalityDefinition:{SIDE_PID}'))
+        for _, pid, own in SIDE_MAP if maps else ():
+            m.assets.append((f'{pid}.xml', side_xml(False, pid, own), f'AIPersonalityDefinition:{pid}'))
     if aidata is not None or armydef:    # aiskad / aiskfon / aiskga: the global AIData / ArmyDefinitions overridden
         m.facts['use formations'] = int((aidata or {}).get('UseFormations', 'true') == 'true')
         m.statics = [AIDataPack(aidata or {}, armydef)]

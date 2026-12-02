@@ -2635,13 +2635,17 @@ def engine_aiskirm():
         return t
 
     SD_BITS = (('CNVSideX', 1), ('HuntPersonality', 2), ('1AlliedBalanced', 4), ('1JapanBalanced', 16),
-               ('2JapanAmbushDivision', 32), ('3JapanFleetCommand', 64), ('2JapanMechaWarfare', 128))
+               ('2JapanAmbushDivision', 32), ('3JapanFleetCommand', 64), ('2JapanMechaWarfare', 128),
+               ('CNVSideY', 256), ('CNVSideZ', 512))
 
 
     def sd(m):
         """Which personality s1's AI ends up with (work/re/d123_side.md 3; PLAYER_IS_HUMAN_OR_AI_PERSONALITY matches the
         asset id, check pt). 人格位 = the sum of 1 CNVSideX, 2 HuntPersonality, 4 1AlliedBalanced, 8 (Player_1, Human),
-        16 / 32 / 64 / 128 the four Japanese skirmish personalities; to 30 s after the wake.
+        16 / 32 / 64 / 128 the four Japanese skirmish personalities, 256 CNVSideY, 512 CNVSideZ; to 30 s after the wake.
+        aisksd3 (aisksd2 + PersonalityMap Japan -> CNVSideZ (Side Allies), Soviet -> CNVSideY (Side Japan)): D123 reads
+        the mapped personality's own Side, not the entry's -> 256 + 8 = 264; entry Side read -> 512 + 8. Bench 12-02
+        PASS 264: each PersonalityMap line's Personality is taken by that personality's own Side; its own Side unread.
         Data's prediction (D123): aisksd1 (CNVSideX: Side Soviet, SkirmishPersonality false; s1 Japan) 1 + 8 = 9 -- a
         closed gate takes the personality whatever its Side; aisksd2 (the same, SkirmishPersonality true) no 1: a random
         library personality whose Side holds Japan (a Japanese bit, or Hunt); aisksd4 (no aiPersonality, a campaign
@@ -2970,6 +2974,7 @@ def engine_aiskirm():
               'aiskpti': {'pt': pt},
               'aisksd1': {'sd': sd},
               'aisksd2': {'sd': sd},
+              'aisksd3': {'sd': sd},
               'aisksd4': {'sd': sd},
               'aiskmt': {'mt': mt},
               'aiskmto': {'mt': mt},
