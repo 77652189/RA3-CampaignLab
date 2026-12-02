@@ -1941,6 +1941,26 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_attacks_mutually_hostile_cranes_with_loaded_ifvs"
+scene = {build = "engine_cranerecycleapoc", check = "cn", until = 130.27, script = "36.0667 回收 Tank on 去 Crane on; 74 攻击 Tank apoc 打 Crane apoc; 111.2001 攻击 Tank off 打 Crane off"}
+bench = "E601 CampRecycleApCn_mcp_1202_094907: State / Wallet / Ally Wallet f45–396 1570/0/0, f601–1954 1561/750/0. Hammer accepts its recycle order at f541 and refunds 750 at f587. The IFVs accept targeted orders at f1110/f1668 and first damage their Cranes at f1118/f1676."
+proves = "Both loaded IFVs attack mutually hostile Cranes from outside the approach areas, with their passengers alive and enclosed. Only the same-owner Hammer refunds 750. Replay checks the observed survival, approach and wallet counters using explicit attack orders. The native right-click decision rule and exact replay timing remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 396 and (r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and all((r['State'], r['Wallet']) == (1561, 750) for r in rows if r['Frame'] >= 730)
+and 1858 <= rows[-1]['Frame'] <= 1954
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "same_owner_hammer_refund_is_already_visible_at_frame_601"
+scene = {build = "engine_cranerecycleapoc", check = "cn", until = 130.27, script = "36.0667 回收 Tank on 去 Crane on; 74 攻击 Tank apoc 打 Crane apoc; 111.2001 攻击 Tank off 打 Crane off"}
+bench = "E601 CampRecycleApCn_mcp_1202_094907: f601 State / Wallet / Ally Wallet = 1561/750/0; money: credits 750 at f587."
+proves = "The native HUD already shows the same-owner Hammer removed and its refund credited at frame 601."
+expect = "any(r['Frame'] == 601 and (r['State'], r['Wallet'], r['Ally Wallet']) == (1561, 750, 0) for r in rows)"
+mismatch = "Replay samples 1571/0/0 at f601 and first samples 1561/750/0 at f616. The native entry predicate and exact refund timing remain gaps. See work/re/handoff-e-archive.md, E601."
+
+[[reading]]
 id = "right_click_recycles_a_loaded_riptide_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "l", until = 131, script = "34 回收 Tank on 去 Crane on; 72 回收 Tank apoc 去 Crane apoc; 110 回收 Tank off 去 Crane off"}
 bench = "E361 CampRecycleApL_mcp_1129_122735: State / Wallet / Ally Wallet f44–402 1570/0/0, f609–966 1561/750/0, f1172–1966 1225/1313/0. Box/click captures f402/609, f966/1172, f1533/1737. The last pair shows the control Riptide selected and its Crane highlighted."
