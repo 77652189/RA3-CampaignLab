@@ -195,9 +195,11 @@ def loaded_sudden_transport(m, *, click=False):
     return loaded_transports(m, click=click, vehicle='JapanLightTransportVehicle', cost=500)
 
 
-def transfer_crane_after_loaded_ifv_order(m):
+def transfer_crane_after_loaded_ifv_order(m, *, crane_relation=ENEMY):
     """Transfer the intact Crane after f45 entry and before the IFV baseline refunds at f71."""
-    t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900, crane_relation=ENEMY)
+    m.ext_logs = ('units0to225',)
+    t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900,
+                          crane_relation=crane_relation)
     crane = m.role('crane apoc')
     crane.side = m.find(crane.name).side = 'p1'
     other = m.player('s2')
@@ -207,8 +209,11 @@ def transfer_crane_after_loaded_ifv_order(m):
         Script('Test - IFV destination transferred', [('NAMED_OWNED_BY_PLAYER', other, crane.name)],
                [('INCREMENT_COUNTER', 2000, 'Alive')], once=False),
     ])
-    # Predict that the IFV reaches the outer area but stays loaded and cannot recycle.
-    t.expect[-2] = ('State', 15, '==', 3565)
+    # Predict the friendly baseline survives the transfer, with 2000 added for ownership.
+    if crane_relation == FRIEND:
+        t.expect += [('State', 15, '==', 3225), ('Wallet', 15, '==', 1425)]
+    else:
+        t.expect[-2] = ('State', 15, '==', 3565)
     return t
 
 
@@ -1806,6 +1811,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'ct': lambda m: loaded_transports(m, click=True, vehicle='AlliedAntiAirVehicleTech1',
                                                cost=900, crane_relation=ENEMY, tank_relation=NEUTRAL),
               'cu': transfer_crane_after_loaded_ifv_order,
+              'cv': lambda m: transfer_crane_after_loaded_ifv_order(m, crane_relation=FRIEND),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
