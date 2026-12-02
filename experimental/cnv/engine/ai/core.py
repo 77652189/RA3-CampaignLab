@@ -315,6 +315,7 @@ MODEL_HOOKS = {
            ('power', 'power_now'), ('energy_of', lambda b: lambda t: simunits.energy(t, b.world.own)),
            ('near_factory', 'near_factory'), ('upgrade_offers', 'upgrade_offers'), ('upgrader', 'upgrade'),
            ('refinery_spot', lambda b: lambda ai, frame, template: b.refinery_spot(template)),
+           ('no_conyard', 'no_conyard'), ('mcv', lambda b: b.host.pullback.army(b).get('MCVTemplate')),
            # BEST_UNIT_* scores with host.efficiency (SimAI.efficiency): the build states then take the idle
            # barracks every second and the unit builder (every 10 s) finds it busy -- the bench (engine_aiskirm z)
            # builds only the counter (B handoff 131); off = the unit builder alone, as before round 129
@@ -1508,6 +1509,14 @@ class Brain:
                 c, s = math.cos(b.angle), math.sin(b.angle)
                 out.append((b.x + rally[0] * c - rally[1] * s, b.y + rally[0] * s + rally[1] * c))
         return out
+
+    def no_conyard(self, ai, frame, template):
+        """AIPlayer.no_conyard (the no-conyard emergency, d126): no CONYARDS (KindOf CONSTRUCTION_YARD), no MCVS
+        (KindOf MCV) of the player's, and `template` neither waiting nor in a factory's queue."""
+        if any(b.owner == self.player and ('CONSTRUCTION_YARD' in b.kinds or 'MCV' in b.kinds)
+               for b in self.world.living()):
+            return False
+        return template not in self.unit_q and not any(template in self.systems.making(f) for f in self.factories())
 
     def yards(self, teamed=False):
         """The player's yards handed to the AI: on no map team (bench aistart:a, no library, woken by SKIRMISH_AI_START

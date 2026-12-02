@@ -105,14 +105,18 @@ class Pullbacks:
         shape = world.blocks(g)
         return (shape[2] if shape and len(shape) == 3 else 40.0) + simgarrison.ENTER_REACH
 
+    def army(self, brain):
+        """The brain's player's ArmyDefinition ({field: template}, {} for none), looked up by its faction."""
+        side = next((side for side, owner in self.world.players.items() if owner == brain.player), '')
+        faction = (brain.settings.sides.get(side) or {}).get('playerFaction')
+        return self._armies(brain.settings).get(faction) or {}
+
     def query(self, brain, member):
         """Tactics' pullback hook: health ratio and reachable, enterable repair places."""
         u, world = member.body, self.world
         if not u.alive or u.max_hp <= 0 or u.surface not in FACILITIES:
             return None
-        side = next((side for side, owner in world.players.items() if owner == brain.player), '')
-        faction = (brain.settings.sides.get(side) or {}).get('playerFaction')
-        army = self._armies(brain.settings).get(faction) or {}
+        army = self.army(brain)
         templates = {army.get(k) for k in FACILITIES[u.surface]} - {None}
         places, ground = [], world.ground
         for g in world.living():

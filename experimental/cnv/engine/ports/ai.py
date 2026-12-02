@@ -131,6 +131,10 @@ class PlayerSystems:
         """Whether the factory has a production job queued."""
         return self._production.busy(factory.serial)
 
+    def making(self, factory):
+        """The templates of the factory's queued production jobs."""
+        return [j['template'] for j in self._production.jobs(factory.serial)]
+
     def bring(self, due, structure, player, x, y, team):
         """A structure the player's AI set down brings its free unit (a refinery's miner) out at `due`."""
         self._production.bring(due, structure, player, x, y, team)

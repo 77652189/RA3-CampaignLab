@@ -524,10 +524,13 @@ B 11-26 aiopenmcv__v / aiopenmcvm__v (aiopen, 50000, the yard deleted at frame 0
 left; m: AlliedArmy's MCVTemplate made the miner). Nothing is built while the opening waits on its barracks; then \
 v: an MCV out at s200, unpacked to a yard at s206, no miner; m: a miner each 20 s (s159, s179, s200), never an MCV \
 -- the no-conyard emergency (1AlliedBalanced inherits it on) orders the ArmyDefinition's MCVTemplate, again while no \
-yard stands. Without the power plant (first try) nothing finished in 200 s: the factory crawls on low power"""
-proves = "simai has no no-conyard emergency: a yardless AI builds no MCV and no miner"
-expect = ["max(r['基地车'] + r['建造厂'] for r in v) >= 1", "max(r['采矿车'] for r in v) == 0", "max(r['基地车'] for r in m) == 0", "max(r['采矿车'] for r in m) >= 2"]
-mismatch = "sim: no emergency, nothing built in either; bench: an MCV s200 (v), three miners from s159 (m)"
+yard stands. Without the power plant (first try) nothing finished in 200 s: the factory crawls on low power. Money \
+47000 to s127, paid from s128.6 at the MCV's 83 a second (~120 s after the wake, as aiopenpoort's f1952 entry). A501: \
+the simulator orders at s131 -- MCV out s192, yard s194; miners s152 / s173 / s194 -- each 7-8 s before the bench (not \
+explained: the bench's first item takes ~10 s longer than its build time)"""
+proves = "simai: a yardless AI's emergency builds the ArmyDefinition's MCVTemplate ~120 s after the wake, again while no yard"
+let = {mcv = "next(i for i, r in enumerate(v) if r['基地车'] + r['建造厂'] >= 1)", miner = "next(i for i, r in enumerate(m) if r['采矿车'] >= 1)"}
+expect = ["184 <= mcv <= 204", "144 <= miner <= 164", "max(r['采矿车'] for r in v) == 0", "max(r['基地车'] for r in m) == 0", "max(r['采矿车'] for r in m) >= 2"]
 
 [[reading]]
 bench_id = "engine_aiopen"
