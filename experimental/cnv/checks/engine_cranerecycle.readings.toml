@@ -17,6 +17,13 @@ proves = "Both Hammers reach their own Crane's approach area and disappear. The 
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"]
 
 [[reading]]
+id = "a_named_enter_order_recycles_a_hammer_for_quarter_cash_back_at_an_edited_crane"
+scene = {build = "engine_cranerecycle", check = "cp", until = 15.5}
+bench = "E538 CampRecycleCp_mcp_1201_192800: Alive / Approach / Wallet f45–68 3/0/0, f75–91 3/3/0, f98–225 0/3/1000."
+proves = "Both Hammers reach their own Crane's approach area and disappear. The stock Crane credits 750 and the 25% copy credits 250. Exact entry and payout frames and right-click at 25% remain INFERRED."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1000)"]
+
+[[reading]]
 id = "a_named_enter_order_recycles_a_hammer_for_half_cash_back_at_an_edited_crane"
 scene = {build = "engine_cranerecycle", check = "cl", until = 15.5}
 bench = "E534 CampRecycleCl_mcp_1201_161801: Alive / Approach / Wallet f44–67 3/0/0, f74–89 3/3/0, f96–225 0/3/1250."
