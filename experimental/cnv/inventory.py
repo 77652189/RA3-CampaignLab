@@ -245,6 +245,9 @@ BENCHED_TESTS = {
 # (part, name) -> (state, why): where the name rule above is wrong (a module read under another name ...)
 _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleJapanFortressShipTransformMode'): (
+        TODO, 'X23 engine_fortress_button:go 一局：海豚存活并到点，按键组和未按键组的 JapanFortressShip 具名存活位全程为 0。'
+        '脚本发出按钮动作，台上缺原宿主和按钮接受读数。原宿主可生成后再对拍；见 work/re/x23_fortress_button.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackAlliedMiner'): (GUESSED,
         'X12 engine_unpack_min:go 两局：普通矿车下令后到目标区，展开为前哨站并保留原名；未下令对照存活。'
         '资料片原关模板 ep1_s03_alliedminer 的具名存活位始终为 0。保留推断，待原宿主可生成再对拍；见 work/re/x12_miner.md。'),

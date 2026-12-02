@@ -39,6 +39,7 @@ RETAIL_COMMANDS = {'Command_UnPackJapanEgg',          # serialized retail a04/j0
                    'Command_JAIV_Transform',            # the Tengu transforms (JapanAntiInfantryVehicle)
                    'Command_JAAVT1_Transform',          # the VX transforms (JapanAntiAirVehicleTech1)
                    'Command_JAAS_Transform',            # the Sea-Wing takes off (JapanAntiAirShip, engine_acts_wing)
+                   'Command_ToggleJapanFortressShipTransformMode',  # the Uprising fortress (engine_fortress_button)
                    'Command_ToggleSpiderHole',          # the Tankbuster digs in (engine_acts_btn SH)
                    'Command_SovietAntiGroundAircraftEvacuate',  # the Twinblade lands its passengers (EVACUATE)
                    'Command_Evacuate',                  # a06's Marine One (AlliedMarine1, engine_marine)
