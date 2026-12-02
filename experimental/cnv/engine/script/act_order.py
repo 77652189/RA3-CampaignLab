@@ -176,14 +176,23 @@ def team_enter_named(sim, name, a, script):
         _to_place(sim, 'move', _crew(sim, name, a[0]), f'@{b.x},{b.y}', ('group', True))
 
 
-def named_face_waypoint(sim, name, a, script):
-    # Native hull headings: engine_facewpai:b, west 180 / north-west 117,
-    # untouched 0. Reuse the measured locomotor turn rate. Exact order
-    # phase, moving hosts and missing/dead names remain gaps (INFERRED).
-    b, p = sim.body(a[0]), sim.point(a[1])
-    if b and b.alive and p is not None:
+def named_face(sim, name, a, script):
+    # Native hull headings: engine_facewpai:b and engine_facenamed:c.
+    # INFERRED: missing/dead names do nothing; exact phase and moving bodies remain gaps.
+    b = sim.body(a[0])
+    if not (b and b.alive):
+        return
+    if name == 'NAMED_FACE_NAMED':
+        targets = _crew(sim, name, a[1])
+        if not targets:
+            return
+        target = targets[0]
+        _order(sim, 'face', [a[0]], pos=(target.x, target.y))
+    elif sim.point(a[1]) is not None:
         _order(sim, 'face', [a[0]], place=a[1])
-        sim.change()
+    else:
+        return
+    sim.change()
 
 
 def _crew(sim, name, who):
@@ -416,7 +425,8 @@ ACTIONS = {
     'TEAM_GUARD_AREA_FROM_POSITION': team_guard_area_from_position,
     'TEAM_GUARD_OBJECT': team_guard_object,
     'TEAM_ENTER_NAMED': team_enter_named,
-    'NAMED_FACE_WAYPOINT': named_face_waypoint,
+    'NAMED_FACE_NAMED': named_face,
+    'NAMED_FACE_WAYPOINT': named_face,
     'TEAM_FACE_WAYPOINT': team_face_waypoint,
     'UNIT_TELEPORT_TO_WAYPOINT': unit_teleport_to_waypoint,
     'TEAM_TELEPORT_TO_WAYPOINT': team_teleport_to_waypoint,

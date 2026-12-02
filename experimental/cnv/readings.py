@@ -53,8 +53,9 @@ counter's value at until, by its name in the scripts: shown on the counter displ
 (the check's own expectations judged on the rows to until, build.judge: [(ok, text)]), teams(scene=None) (with
 teams = true: every AI frame's team rows to until, the model's Brain.snap rows: frame, state_key, state, foe_id,
 members, ...; [] without), orders(scene=None) (with teams = true: every order the AI's blocks gave, rec['orders']:
-frame, member, kind, target, point; [] without), the scene names, the
-each-entry keys, and the builtins. With scenes, counter / verdicts name the scene."""
+frame, member, kind, target, point; [] without), heading(role, scene=None) (a living cast member's hull angle in
+degrees at until), the scene names, the each-entry keys, and the builtins. With scenes, counter / verdicts name
+the scene."""
 import collections
 import os
 import tomllib
@@ -257,9 +258,10 @@ def snapshots(start, advance, rows_of, wanted):
             frames = int(u * FPS) - done
             advance(w, frames)
             done += frames
-            times, rows, counters, verdicts, *trail = rows_of(w)
+            times, rows, counters, verdicts, *extra = rows_of(w)
+            teams, orders, headings = extra + [[], [], {}][len(extra):]
             out[(b, c, u, opts)] = Run(list(times), [dict(r) for r in rows], dict(counters), list(verdicts),
-                                       *(list(x) for x in (trail + [[], []])[:2]))
+                                       list(teams), list(orders), dict(headings))
     return out
 
 
@@ -269,7 +271,7 @@ def label(key):
     return b + (f'.{c}' if c else '') + ''.join(_opt_text(k, v) for k, v in opts)
 
 
-Run = collections.namedtuple('Run', 'times rows counters verdicts teams orders')     # one snapshot (see snapshots)
+Run = collections.namedtuple('Run', 'times rows counters verdicts teams orders headings')
 
 
 FPS = 15     # simai.FPS (checked by tests/tools/test_readings_format.py against the simulator's)
@@ -289,6 +291,7 @@ def namespace(reading, runs):
     ns['verdicts'] = lambda scene=None: run_of(scene).verdicts
     ns['teams'] = lambda scene=None: run_of(scene).teams
     ns['orders'] = lambda scene=None: run_of(scene).orders
+    ns['heading'] = lambda role, scene=None: run_of(scene).headings[role]
     if reading['single']:
         times, rows = runs[reading['scenes']['rows']][:2]
         ns['times'] = times

@@ -711,3 +711,13 @@ scenes = {held = {build = "lock", check = "shut", until = 76}, freed = {build = 
 bench = "shut (IMMOBILE all run, MOVE_NAMED_UNIT_TO every 4 s from s5): 船到了 0 s15-s90; open (IMMOBILE 0 and the gate deleted at s30): 0 s15-s39, 1 at s42 (read every 3 s; bench 11-30 run_queue lock:shut / lock:open, round 473)"
 proves = "sim Sim.move: a unit with status IMMOBILE does not move on an order; cleared, the next order takes it (sim s43)"
 expect = ["all(r['船到了'] == 0 for r in held)", "40 <= (first('船到了', rows=freed) or 0) <= 44"]
+
+[[reading]]
+bench_id = "engine_facewp"
+id = "named_face_named_turns_direct_and_sequential_hosts"
+item = "脚本动作 NAMED_FACE_NAMED"
+scenes = {before = {build = "engine_facenamed", check = "c", until = 3}, after = {build = "engine_facenamed", check = "c", until = 5}, held = {build = "engine_facenamed", check = "c", until = 12}}
+bench = "2026-12-02 engine_facenamed:c, tstate hd (alpha/beta/control): f46 = 0/0/0, f76 and f181 = -120/-180/0; displayed alive mask 7 throughout. See work/re/x16_face_named.md."
+proves = "act_order.named_face: a parked Guardian faces a living named structure directly or a living named unit through a sequential <This Object> step. INFERRED for missing/dead names; moving hosts/targets and exact turn phase are gaps."
+let = {roles = "('alpha', 'beta', 'control')", matches = "lambda scene, values: all(abs((heading(role, scene) - native + 180) % 360 - 180) <= 1 for role, native in zip(roles, values))"}
+expect = ["matches('before', (0, 0, 0))", "matches('after', (-120, -180, 0))", "matches('held', (-120, -180, 0))", "held and all(row['存活位'] == 7 for row in held)"]

@@ -4,6 +4,7 @@ reading of it is checked in that run; a reading marked mismatch is checked too (
 engine model is not on this computer the runner runs on the plan simulator's own path: a group whose scene hands a
 player to the skirmish AI is skipped (simai.NoModel), a reading marked mismatch_nomodel is checked as a mismatch."""
 import importlib.util
+import math
 from pathlib import Path
 
 import pytest
@@ -36,9 +37,11 @@ def _rows_of(w):
     import build                                   # on the path once simai is loaded
     labels = [lab for _, lab in w.sim.test.counters]
     counters = {name: 0 for name, _ in w.sim.test.counters} | dict(w.sim.counters)   # never set reads 0, as in game
+    headings = {role: math.degrees(body.angle) for role, cast in w.sim.m.cast.items()
+                if cast.name and (body := w.sim.body(cast.name)) is not None and body.alive}
     return ([t for t, _ in w.sim.series], [dict(zip(labels, v)) for _, v in w.sim.series], counters,
             build.judge(w.sim.test, w.sim.series), [r for b in w.brains.values() for r in b.rec['frames']],
-            [o for b in w.brains.values() for o in b.rec['orders']])
+            [o for b in w.brains.values() for o in b.rec['orders']], headings)
 
 
 def _start(lib, build, check, script='', shot_clock=False, blocks=simai.BLOCKS, teams=False):

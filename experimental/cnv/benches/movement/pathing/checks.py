@@ -1373,6 +1373,9 @@ def engine_facewp():
     b f1..46: 0/0/0; f76..226: -180/117/0; 24 stable samples in the replay.
     Both runs have 25 displayed samples with alive mask 7. The b turn itself
     f61..68 is retained privately; exact order phase is not claimed by this replay.
+    Named objects (engine_facenamed:c): alpha faces the observer, beta faces
+    alpha through a sequential <This Object> step, and control stays east.
+    Predicted stable hull headings: -120 / 180 / 0. See work/re/x16_face_named.md.
     """
     import os
 
@@ -1386,7 +1389,7 @@ def engine_facewp():
     ROLES = ('alpha', 'beta', 'control')
 
 
-    def mission(side='p1'):
+    def mission(side='p1', named=False):
         source = os.path.join(labpaths.SDK3, 'SageXML', 'Allied', 'Structures', 'AlliedPowerPlant.xml')
         with open(source, encoding='utf-8') as f:
             xml = f.read()
@@ -1397,8 +1400,10 @@ def engine_facewp():
         unit = Unit(HOST, xml, names=dict(unit=HOST),
                     what='电厂复制体，只用 CNVTeams 记录所属玩家队伍的真实朝向',
                     params=dict(of='AlliedPowerPlant', every=15))
-        m = Mission(name='CampFaceWP', map=probe_border, units=[unit], facts={}, ext=True)
-        m.put(HOST, 'stop row', -500., -3000., side=side, role='observer')
+        m = Mission(name='CampFaceNamed' if named else 'CampFaceWP', map=probe_border,
+                    units=[unit], facts={}, ext=True)
+        m.put(HOST, 'stop row', -500., -3000., side=side, role='observer',
+              name='CNV Face Observer' if named else '')
         for k, role in enumerate(ROLES):
             crew = m.crew('Face'+role.title(), side=side)
             m.put(TANK, 'stop row', 200.+500.*k, -1800., angle=0.,
@@ -1412,10 +1417,18 @@ def engine_facewp():
         t = Test()
         t.scripts.append(Script('Test - face hold', [], [
             ('UNIT_ALLOW_AI_AUTOACQUIRE', m.role(r).name, 0) for r in ROLES]))
-        directions = ('north', 'west') if which == 'a' else ('west', 'north')
-        s8.at(t, 'face order', 4., [
-            ('NAMED_FACE_WAYPOINT', m.role(r).name, m.mark(d))
-            for r, d in zip(ROLES, directions)])
+        if which == 'c':
+            alpha, beta = (m.role(r).name for r in ROLES[:2])
+            seq = 'Test - Face Named Sequential'
+            t.scripts.append(Script(seq, [], [('NAMED_FACE_NAMED', '<This Object>', alpha)], sub=True))
+            s8.at(t, 'face order', 4., [
+                ('NAMED_FACE_NAMED', alpha, m.role('observer').name),
+                ('UNIT_EXECUTE_SEQUENTIAL_SCRIPT', beta, seq)])
+        else:
+            directions = ('north', 'west') if which == 'a' else ('west', 'north')
+            s8.at(t, 'face order', 4., [
+                ('NAMED_FACE_WAYPOINT', m.role(r).name, m.mark(d))
+                for r, d in zip(ROLES, directions)])
         s8.total(t, 'CNV_FW_Alive', '存活位', [
             (1 << k, ('NAMED_NOT_DESTROYED', m.role(r).name))
             for k, r in enumerate(ROLES)])
@@ -1425,9 +1438,11 @@ def engine_facewp():
         return t
 
 
-    MISSION = {'engine_facewp': mission, 'engine_facewpai': lambda: mission('s1')}
+    MISSION = {'engine_facewp': mission, 'engine_facewpai': lambda: mission('s1'),
+               'engine_facenamed': lambda: mission('s1', named=True)}
     CHECKS = {'engine_facewp': {'a': lambda m: check(m, 'a')},
-              'engine_facewpai': {'b': lambda m: check(m, 'b')}}
+              'engine_facewpai': {'b': lambda m: check(m, 'b')},
+              'engine_facenamed': {'c': lambda m: check(m, 'c')}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

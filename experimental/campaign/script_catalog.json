@@ -1011,6 +1011,15 @@
 ],
 "uses": 5
 },
+"NAMED_FACE_NAMED": {
+"kind": "ScriptAction",
+"ctype": 230,
+"args": [
+14,
+14
+],
+"uses": 7
+},
 "NAMED_FACE_WAYPOINT": {
 "kind": "ScriptAction",
 "ctype": 231,
