@@ -1660,6 +1660,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bz': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True),
               'ca': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True, move_first=True),
               'cb': lambda m: striker_vx_takes_off_during_recycling(m, reissue=True, stop_before_retry=True),
+              'cc': lambda m: loaded_transports(m, vehicle='SovietAntiAirShip', cost=900),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

@@ -1607,6 +1607,19 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_recycles_a_loaded_bullfrog_that_starts_on_land"
+scene = {build = "engine_cranerecycleapoc", check = "cc", until = 15.5}
+bench = "E575 CampRecycleApCc_mcp_1202_023032: State / Wallet / Ally Wallet f42–57 1570/0/0, f65 1574/0/0, f73 1575/0/0, f80–88 1235/675/0, f95–225 1225/1425/0."
+proves = "A named order sends the loaded Bullfrog from dry ground into the friendly Crane. The Bullfrog and its passenger stop counting as alive, and their owner receives 675 before the Hammer adds 750. The module-off Bullfrog and its enclosed passenger survive outside approach range. Exact entry, credit and passenger death frames remain gaps."
+expect = """
+(list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Wallet']))
+    == [(1235, 675), (1225, 1425)]
+and any((r['State'], r['Wallet']) == (1570, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1225, 1425)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_bullfrog_on_land_and_kills_its_passenger"
 scene = {build = "engine_cranerecycleapoc", check = "ac", until = 130.53, script = "38 回收 Tank on 去 Crane on; 75 回收 Tank apoc 去 Crane apoc; 112 回收 Tank off 去 Crane off"}
 bench = "E394 CampRecycleApAc_mcp_1130_144224: State / Wallet / Ally Wallet f44–401 1570/0/0, f606–967 1561/750/0, f1173–1958 1225/1425/0. Box/click captures f401/606, f967/1173 and f1526/1731."
