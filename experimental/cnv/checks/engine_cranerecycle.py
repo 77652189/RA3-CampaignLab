@@ -656,9 +656,11 @@ def wet_riptide_with_two_passengers(m, *, spare_passengers=False, kill_control=F
     return t
 
 
-def kill_loaded_riptide_ashore(m):
-    """Repeat the altered Riptide's scripted kill once both passengers reach dry land."""
+def kill_loaded_riptide_ashore(m, *, damage=False):
+    """Compare a scripted kill and lethal damage once both passengers reach dry land."""
     t = wet_riptide_with_two_passengers(m, spare_passengers=True)
+    if damage:
+        m.ext_logs = ('units0to225',)
     move_to_dry_approach(m, t)
     tank = m.role('tank apoc').name
     area = 'Dry kill area'
@@ -668,8 +670,9 @@ def kill_loaded_riptide_ashore(m):
         ('COUNTER', 'Frame', 3, 105),
         *(('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'))
           for crew in ('Passenger apoc', 'Passenger apoc second')),
-    ], [('NAMED_KILL', tank)]))
-    t.expect = [('State', 0, 'ever==', 4870), ('State', 15, '==', 2625),
+    ], [('NAMED_DAMAGE', tank, 5000) if damage else ('NAMED_KILL', tank)]))
+    end_state = 1525 if damage else 2625
+    t.expect = [('State', 0, 'ever==', 4870), ('State', 15, '==', end_state),
                 ('Wallet', 15, '==', 750), ('Ally Wallet', 15, '==', 0)]
     return t
 
@@ -1724,4 +1727,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'aq': lambda m: wet_riptide_with_two_passengers(m, spare_passengers=True),
                                       'ar': lambda m: wet_riptide_with_two_passengers(
                                           m, spare_passengers=True, kill_control=True),
-                                      'as': kill_loaded_riptide_ashore}}
+                                      'as': kill_loaded_riptide_ashore,
+                                      'at': lambda m: kill_loaded_riptide_ashore(m, damage=True)}}
