@@ -20,7 +20,7 @@ expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]
 id = "a_named_enter_order_recycles_a_hammer_for_quarter_cash_back_at_an_edited_crane"
 scene = {build = "engine_cranerecycle", check = "cp", until = 15.5}
 bench = "E538 CampRecycleCp_mcp_1201_192800: Alive / Approach / Wallet f45–68 3/0/0, f75–91 3/3/0, f98–225 0/3/1000."
-proves = "Both Hammers reach their own Crane's approach area and disappear. The stock Crane credits 750 and the 25% copy credits 250. Exact entry and payout frames and right-click at 25% remain INFERRED."
+proves = "Both Hammers reach their own Crane's approach area and disappear. The stock Crane credits 750 and the 25% copy credits 250. Exact entry and payout frames remain INFERRED."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1000)"]
 
 [[reading]]
@@ -68,6 +68,17 @@ expect = """
 (any(44 <= r['Frame'] <= 391 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
 and any(595 <= r['Frame'] <= 818 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1750))
+"""
+
+[[reading]]
+id = "crane_right_click_recycles_a_hammer_for_quarter_cash_back"
+scene = {build = "engine_cranerecycle", check = "cq", until = 93.0, script = "38.3 回收 Tank on 去 Crane on; 75.5 回收 Tank off 去 Crane off"}
+bench = "E539 CampRecycleCq_mcp_1201_193445: Frame / Alive / Approach / Wallet 403/3/0/0 before either click, 608/2/1/750 after the stock click, and 900/0/3/1000 after the edited click (Frame caps at 900)."
+proves = "Right-click recycles both Hammers. The stock Crane credits 750 and the 25% Crane adds 250. The exact dispatch, entry and refund frames remain INFERRED."
+expect = """
+(any(44 <= r['Frame'] <= 403 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(608 <= r['Frame'] <= 833 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1000))
 """
 
 [[reading]]
