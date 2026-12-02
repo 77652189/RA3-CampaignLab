@@ -104,6 +104,16 @@ expect = ["samples[0] == [4, 4]", "samples[-5:] == [[5, 6]] * 5", "all(v[0] in (
 
 [[reading]]
 bench_id = "engine_acts5"
+id = "named_under_frozen_bit_allows_guard_movement"
+item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:UNDER_FROZEN"
+scene = {build = "engine_acts_v", check = "freeze", until = 26}
+bench = "X47 CampActsVFreeze_mcp_1202_132300: frozen/target/control at s1–3 = 1/5/5, s10–12 = 1/6/6, s13–27 = 0/6/6."
+proves = "Setting the named status sets only the target's bit. Both tanks reach the goal before the script clears the bit. This measures a bare script bit, with no CryoBeam modifier. Combat, the retail building template and exact travel frames remain gaps."
+let = {samples = "vals(rows)", frozen = "[v[1:] for v in samples if v[0] == 1]"}
+expect = ["all(v[0] in (0, 1) for v in samples)", "frozen[0] == [5, 5]", "frozen[-2:] == [[6, 6]] * 2", "samples[-5:] == [[0, 6, 6]] * 5"]
+
+[[reading]]
+bench_id = "engine_acts5"
 id = "acts_near_goes_to_the_first_members_nearest"
 item = "脚本动作 ATTACK_MOVE_TEAM_TO_NEAREST_OBJECT_OF_TYPE_OF_PLAYER"
 scene = {build = "engine_acts_near", check = "all", until = 41}

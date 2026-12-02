@@ -257,7 +257,7 @@ def engine_acts5():
         (handoff hypothesis: Soviet_5 / 6 have no team on this map, TEAMS has p1 / s1 / s4 only).
     """
     from maps import probe_border
-    from parts import Mission, Script, Test, kindof, square
+    from parts import Mission, Script, Test, kindof, square, status
     import checks.engine_scripts8 as s8
 
     TANK, PLANT, MAN, BARRACKS = 'AlliedAntiVehicleVehicleTech1', 'SovietPowerPlant', 'SovietAntiInfantryInfantry', \
@@ -363,6 +363,28 @@ def engine_acts5():
                 (4, ('NAMED_NOT_DESTROYED', unit)),
             ])
         s8.watch(t, 14., .5)
+        return t
+
+
+    def frozen(m):
+        """X47: the tank reached the goal while its script-set freeze bit was still on, against the stop prediction."""
+        t = Test()
+        target, control = _n('gd 0'), _n('gd 1')
+        freeze = status('UNDER_FROZEN')
+        t.areas['Test Act5 Freeze Start'] = square(*GD, 110.)
+        t.areas['Test Act5 Freeze End'] = square(*GFROM, 130.)
+        move = ('UNIT_GUARD_AREA_FROM_POSITION', target, 'Test Act5 Freeze End', m.mark('gd from'))
+        s8.at(t, 'freeze', 2., [('UNIT_CHANGE_OBJECT_STATUS', target, freeze, 1)])
+        s8.at(t, 'move frozen', 4., [move, ('UNIT_GUARD_AREA', control, 'Test Act5 Freeze End')])
+        s8.at(t, 'thaw', 14., [('UNIT_CHANGE_OBJECT_STATUS', target, freeze, 0)])
+        s8.at(t, 'move thawed', 16., [move])
+        s8.total(t, 'CNV_FreezeBits', '冻结', [(1, ('UNIT_HAS_OBJECT_STATUS', target, freeze)),
+                                              (2, ('UNIT_HAS_OBJECT_STATUS', control, freeze))])
+        for unit, counter, label in ((target, 'CNV_FreezeTank', '指定'), (control, 'CNV_FreezeControl', '对照')):
+            s8.total(t, counter, label, [(1, ('NAMED_INSIDE_AREA', unit, 'Test Act5 Freeze Start')),
+                                          (2, ('NAMED_INSIDE_AREA', unit, 'Test Act5 Freeze End')),
+                                          (4, ('NAMED_NOT_DESTROYED', unit))])
+        s8.watch(t, 26.)
         return t
 
 
@@ -491,7 +513,8 @@ def engine_acts5():
                'engine_typenear': lambda: kind_mission('s4', by_type=True),
                'engine_typeswap': lambda: kind_mission('p1', by_type=True),
                'engine_kindcount': kind_count_mission}
-    CHECKS = {'engine_acts_v': {'acts': acts, 'from': guard_from}, 'engine_acts_near': {'all': near, 'tow': tow},
+    CHECKS = {'engine_acts_v': {'acts': acts, 'from': guard_from, 'freeze': frozen},
+              'engine_acts_near': {'all': near, 'tow': tow},
               'engine_kindnear': {'go': kind_near}, 'engine_kindswap': {'go': kind_near},
               'engine_typenear': {'go': lambda m: kind_near(m, by_type=True)},
               'engine_typeswap': {'go': lambda m: kind_near(m, by_type=True)},
