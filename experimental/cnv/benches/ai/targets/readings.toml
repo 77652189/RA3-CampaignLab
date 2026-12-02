@@ -415,6 +415,20 @@ proves = "simai teams: a Targetless state makes a copy a pass while fewer than M
 item = "AI 战略状态/AIStrategicStateDefinition.MaxInactiveCopies"
 expect = "max(r['copies'] for r in teams()) == most"
 
+[[reading]]
+bench_id = "engine_aistate"
+id = "a_targetless_hunt_takes_every_copy_out_up_to_max_running"
+scene = {build = "aihunt", check = "hunt", until = 55}
+each = [{build = "aihunt", left = 0}, {build = "aihunt2", left = 2}]
+bench = """\
+2026-11-06 aihunt hunt (CampAIHuntHunt, no MaxRunningCopies) PASS: 步兵在家 4 -> 0 @ s13; aihunt2 hunt \
+(CampAIHunt2Hunt, MaxRunningCopies 2) PASS: 4 -> 2 @ s13 and 2 to s55; 在家4帧 stops at 59 in both (the first out \
+59 frames after the wake: no enemy searched before 'make base', as aistateconstw). Simulator before A508: out s5, \
+before the wake"""
+proves = "simai tactics Hunt: a Targetless Hunt team (one Peacekeeper each) rampages out of the base at once, as many copies as MaxRunningCopies lets"
+item = ["AI 战术/Tactic.Tactic=Hunt", "AI 战略状态/AIStrategicStateDefinition.MaxRunningCopies"]
+expect = ["win(1, 11, '步兵在家') == [4] * 11", "win(15, 54, '步兵在家') == [left] * 40", "abs(rows[-1]['在家4帧'] - 59) <= 15"]
+
 # Bench readings of benches/ai/targets/checks.py#engine_aitarget (format: experimental/cnv/readings.py; runner: tests/conformance).
 # Which structure an attack team goes for first, and how idle times change it (bench 2026-11-06).
 
