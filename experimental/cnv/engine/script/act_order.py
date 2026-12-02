@@ -387,6 +387,14 @@ def attack_move_team_to_nearest_object_of_type_of_player(sim, name, a, script):
         _to_nearest(sim, 'attack_move', crew, (crew[0].x, crew[0].y), _nearest_type_filter(sim, a[1:]))
 
 
+def unit_attack_move_towards_nearest_object_type(sim, name, a, script):
+    # X21: each named tank went to its own nearer matching engineer. INFERRED: other owners, object lists,
+    # ties, no match, and a moving target's position sampled at order time.
+    crew = _crew(sim, name, a[0])
+    if crew:
+        _to_nearest(sim, 'attack_move', crew, (crew[0].x, crew[0].y), _nearest_type_filter(sim, a[1:]))
+
+
 def player_set_all_units_to_flee(sim, name, a, script):
     # (player) engine_runoffmap: every one with RunOffMapBehavior runs
     _order_bodies(sim, 'flee', [b for b in sim.living() if b.owner == a[0]])
@@ -460,6 +468,7 @@ ACTIONS = {
     'ATTACK_MOVE_TEAM_TO_NAMED_OBJECT': attack_move_team_to_named_object,
     'ATTACK_MOVE_TEAM_TO_NEAREST_OBJECT_OF_TYPE_OF_PLAYER': attack_move_team_to_nearest_object_of_type_of_player,
     'TEAM_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE': attack_move_team_to_nearest_object_of_type_of_player,
+    'UNIT_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE': unit_attack_move_towards_nearest_object_type,
     'PLAYER_SET_ALL_UNITS_TO_FLEE': player_set_all_units_to_flee,
     'UNIT_SET_STANCE': unit_set_stance,
 }

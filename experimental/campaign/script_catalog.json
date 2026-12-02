@@ -3295,6 +3295,15 @@
 ],
 "uses": 25
 },
+"UNIT_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE": {
+"kind": "ScriptAction",
+"ctype": 417,
+"args": [
+14,
+15
+],
+"uses": 4
+},
 "UNIT_CHANGE_OBJECT_STATUS": {
 "kind": "ScriptAction",
 "ctype": 411,

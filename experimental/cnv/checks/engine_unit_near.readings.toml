@@ -1,0 +1,11 @@
+[[reading]]
+id = "unit_attack_move_chooses_each_units_nearest_matching_type"
+item = "脚本动作 UNIT_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE"
+scene = {build = "engine_unit_near", check = "go", until = 25}
+bench = "X21 CampUnitNearGo_mcp_1202_045607. Start / arrival / alive masks: s1-s4 7/0/7; s5-s6 4/0/7; s7-s25 4/21/7."
+proves = "The two named Guardians leave their starts and each reaches its nearer friendly engineer, ignoring a closer wrong-type candidate. The idle Guardian stays put. Combat en route, other owners, and target motion remain unmeasured."
+expect = [
+    "all((r['起'], r['到']) == (7, 0) for t, r in zip(times, rows) if 1 <= t < 5)",
+    "all(r['起'] in (4, 5, 6, 7) and r['到'] in (0, 1, 20, 21) and r['活'] == 7 for r in rows)",
+    "all((r['起'], r['到']) == (4, 21) for t, r in zip(times, rows) if t >= 12)",
+]
