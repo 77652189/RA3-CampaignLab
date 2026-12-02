@@ -19,3 +19,13 @@ expect = ["{r['闲置'] for r in rows if 45 <= r['帧数'] <= 499} == {110}",
           "{r['施放'] for r in rows if 45 <= r['帧数'] <= 68} == {110}",
           "{r['施放'] for r in rows if 76 <= r['帧数'] <= 371} == {101}",
           "{r['施放'] for r in rows if 378 <= r['帧数'] <= 499} == {110}"]
+
+[[reading]]
+id = "named_athena_shield_button_activates_only_the_named_unit"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleShieldSphere"
+scene = {build = "engine_unitready", check = "r", until = 30}
+bench = "X17 (CampAvlR_mcp_1202_035259): cast/idle HUD f45–68: 110/110, f76–371: 101/110, f378–499: 110/110. The hundreds digit is alive and the units digit is shield active."
+proves = "Pressing Command_ToggleShieldSphere by name turns on only that Athena's shield. Both Athenas stay alive and the caster's shield later turns off."
+expect = ["{(r['施放'] // 100, r['闲置'] // 100, r['施放'] % 10, r['闲置'] % 10) for r in rows if 45 <= r['帧数'] <= 68} == {(1, 1, 0, 0)}",
+          "{(r['施放'] // 100, r['闲置'] // 100, r['施放'] % 10, r['闲置'] % 10) for r in rows if 76 <= r['帧数'] <= 371} == {(1, 1, 1, 0)}",
+          "{(r['施放'] // 100, r['闲置'] // 100, r['施放'] % 10, r['闲置'] % 10) for r in rows if 378 <= r['帧数'] <= 499} == {(1, 1, 0, 0)}"]
