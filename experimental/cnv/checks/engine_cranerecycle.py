@@ -180,19 +180,20 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
     return t
 
 
-def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun')):
-    for (tag, weight), site in zip((('apoc', 100), ('off', 400)), sites):
+def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun'), *,
+                   lanes=(('apoc', 100), ('off', 400)), suffix=''):
+    for (tag, weight), site in zip(lanes, sites):
         tank = m.role(f'tank {tag}').name
-        crew = f'Passenger {tag}'
+        crew = f'Passenger {tag}{suffix}'
         px, py = m.point(tag)
         sx, sy = m.site(site)
         m.put('AlliedAntiInfantryInfantry', site, px - sx + dx, py - sy + dy, name=crew)
         t.scripts.extend([
-            Script(f'Test - load {tag}', [('COUNTER', 'Frame', 2, 20)],
+            Script(f'Test - load {tag}{suffix}', [('COUNTER', 'Frame', 2, 20)],
                    [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', crew, tank)]),
-            Script(f'Test - passenger alive {tag}', [('NAMED_NOT_DESTROYED', crew)],
+            Script(f'Test - passenger alive {tag}{suffix}', [('NAMED_NOT_DESTROYED', crew)],
                    [('INCREMENT_COUNTER', weight, 'Alive')], once=False),
-            Script(f'Test - passenger enclosed {tag}', [('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'))],
+            Script(f'Test - passenger enclosed {tag}{suffix}', [('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'))],
                    [('INCREMENT_COUNTER', weight * 2, 'Alive')], once=False),
         ])
 
@@ -619,6 +620,16 @@ def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_
         t.expect = [entry for entry in t.expect if entry != ('Wallet', 87, '==', 750)]
         return t
     t.expect.append(('State', 0, 'ever==', 1527) if click else ('State', 15, '==', 1525))
+    return t
+
+
+def wet_riptide_with_two_passengers(m):
+    """Repeat named entry from shallow water with a second passenger on the recycle side."""
+    m.name = 'CampRecyclBay'
+    t = loaded_transports_from_water(m, vehicle='AlliedAntiInfantryVehicle', cost=750)
+    add_passengers(m, t, 194, 90, sites=('start',), lanes=(('apoc', 1000),), suffix=' second')
+    t.expect = [('State', 0, 'ever==', 4870), ('State', 15, '==', 1525),
+                ('Wallet', 15, '==', 1313), ('Ally Wallet', 15, '==', 0)]
     return t
 
 
@@ -1667,4 +1678,5 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'an': lambda m: loaded_riptide_with_crane_relations(
                                           m, crane_relation=ENEMY),
                                       'ao': lambda m: loaded_riptide_with_crane_relations(
-                                          m, click=True, crane_relation=ENEMY)}}
+                                          m, click=True, crane_relation=ENEMY),
+                                      'ap': wet_riptide_with_two_passengers}}
