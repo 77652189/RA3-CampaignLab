@@ -121,6 +121,14 @@ and (hammers[-1]['Frame'], hammers[-1]['Alive'], hammers[-1]['Approach'], hammer
 """
 
 [[reading]]
+id = "crane_named_enter_accepts_a_terror_drone_listed_in_both_filters"
+scene = {build = "engine_cranerecycle", check = "ct", until = 15.5}
+bench = "E542 CampRecycleCt_mcp_1201_195534: Frame / Alive / Approach / Wallet 44–51/3/0/0, 59/3/3/0, 66–225/0/3/900."
+proves = "Adding the stock Terror Drone to ExcludeThing while retaining its IncludeThing still lets the edited Crane recycle it on named entry. Both Terror Drones disappear and credit 450 each. Precedence for other templates and player right-click in this overlap remain gaps; exact entry and refund frames remain INFERRED."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (3, 3, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 900)"]
+
+[[reading]]
 id = "crane_right_click_requires_explicit_terror_drone_inclusion"
 scene = {build = "engine_cranerecycle", check = "ch", until = 92.6, script = "38.4 回收 Tank on 去 Crane on; 75.5 回收 Tank off 去 Crane off"}
 bench = "E530 CampRecycleCh_mcp_1201_154820: Frame / Alive / Approach / Wallet 399/3/0/0 before either click, 603/2/1/450 after the stock click, and 900/2/1/450 after the edited click (frame counter capped at 900)."
