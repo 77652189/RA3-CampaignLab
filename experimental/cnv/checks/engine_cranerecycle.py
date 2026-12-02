@@ -880,8 +880,8 @@ def loaded_sudden_transport_refund(m):
     return t
 
 
-def excluded_loaded_transport(m):
-    """A named entry order tests whether excluding the carrier also leaves its passenger aboard."""
+def excluded_loaded_transport(m, *, click=False):
+    """Test whether an excluded carrier keeps its passenger after an entry attempt."""
     transport = 'JapanLightTransportVehicle'
     close = '</CanAlwaysEnterObjectFilter>'
     edit_crane_control(m, 'CNVCraneExcludeTransport', close,
@@ -889,9 +889,18 @@ def excluded_loaded_transport(m):
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = transport
     m.ext = True
-    m.ext_logs = ('units0to225',)
-    t = check(m)
+    m.ext_logs = ('units0to2000' if click else 'units0to225',)
+    t = clicked(m) if click else check(m)
     add_passengers(m, t, 70, 200, lanes=(('off', 100),))
+    if click:
+        t.scripts.append(Script('Test - selected at edited Crane',
+                                [('NAMED_SELECTED', tank.name)],
+                                [('INCREMENT_COUNTER', 4, 'Approach')]))
+        t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 0, 'ever==', 302),
+                    ('Alive', 0, '>=', 302), ('Approach', 0, 'ever==', 5),
+                    ('Approach', 0, '<=', 5),
+                    ('Wallet', 0, 'ever==', 750), ('Wallet', 0, '<=', 750)]
+        return t
     t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 15, '==', 302),
                 ('Approach', 15, '==', 1), ('Wallet', 15, '==', 750)]
     return t
@@ -1635,6 +1644,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cz': loaded_sudden_transport_refund,
                                  'da': lambda m: click_sudden_transport_refund(m, loaded=True),
                                  'db': excluded_loaded_transport,
+                                 'dc': lambda m: excluded_loaded_transport(m, click=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
