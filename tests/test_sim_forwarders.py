@@ -111,7 +111,7 @@ SIM_SURFACE = {
                      'base_construction_disabled*2 base_power blasts blocks*2 bodies*12 body*57 book_players books*2 '
                      'books_of*3 border*4 buildable camera*2 camera_been*2 can_hit casts*5 change*16 cloaked*3 clock*4 '
                      'commands*3 cond_memory*2 countdowns*3 counters*15 dying*3 end*2 enemy engineer_entry flags*4 frame_now*19 '
-                     'gap*19 garrison*29 ground*2 handed*2 has_model_condition hidden_home*2 hidden_members hotspots*3 human*9 '
+                     'gap*19 garrison*28 ground*2 handed*2 has_model_condition hidden_home*2 hidden_members hotspots*3 human*9 '
                      'infiltrators*3 input*2 kills*4 label*11 level*3 library_ai*2 living*24 looks lost_orders m*6 made_frame '
                      'markers members*31 mm*6 model_scripts*2 money*9 money_cap named_team nearest_ref*3 note*34 object_lists '
                      'objectives*2 of_types*12 off_teams*2 on_the_move own*31 peeks personality_of*2 player_team_rel '

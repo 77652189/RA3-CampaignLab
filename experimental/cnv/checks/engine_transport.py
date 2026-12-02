@@ -102,5 +102,47 @@ def load(m):
     return t
 
 
-MISSION = {'engine_transport': mission}
-CHECKS = {'engine_transport': {'load': load}}
+def team_load_mission(name='CampTrCrew'):
+    m = Mission(name=name, map=probe_border, units=[], facts={})
+    m.spawns |= {FROG, MAN}
+    for row, dy in (('order', 0.0), ('control', 400.0), ('named', -400.0)):
+        crew = m.crew(f'Transport{row}', side='p1')
+        for part, template, dx, offset in (('box', FROG, -600.0, 0.0), ('1', MAN, -420.0, -35.0),
+                                           ('2', MAN, -420.0, 35.0)):
+            name = _n(f'{row} {part}')
+            m.put(template, 'stop row', dx, dy + offset, angle=0.0, name=name, role=name,
+                  props={'originalOwner': crew})
+    return m
+
+
+def team_load(m):
+    """Three empty five-seat Bullfrogs, each teamed with two nearby conscripts.
+
+    Prediction: ordered infantry approach and board, with no casualties.
+    Hundreds = live transport, tens = enclosed infantry, ones = live infantry.
+    The idle control stays 102; the named load should finish at 122.
+    The phase counter adds ten at issue time and counts infantry at the order row's start.
+    """
+    t = Test()
+    order = m.teams['Transportorder']
+    named = m.teams['Transportnamed']
+    s8.at(t, 'load transports', 4.0, [('SET_COUNTER', 'CNV_TR_Issued', 1),
+                                      ('TEAM_LOAD_TRANSPORTS', order),
+                                      ('TEAM_GARRISON_SPECIFIC_BUILDING', named, _n('named box'))])
+    for row, caption in (('order', '装载'), ('control', '对照'), ('named', '具名')):
+        men = [_n(f'{row} {i}') for i in (1, 2)]
+        signals = [(100, ('NAMED_NOT_DESTROYED', _n(f'{row} box')))]
+        signals += [(1, ('NAMED_NOT_DESTROYED', man)) for man in men]
+        signals += [(10, ('UNIT_HAS_OBJECT_STATUS', man, status('ENCLOSED'))) for man in men]
+        s8.total(t, f'CNV_TR_{row}', caption, signals)
+    t.areas['Test TR Start'] = square(O[0] - 420.0, O[1], 70.0)
+    s8.total(t, 'CNV_TR_Phase', '阶段', [(10, ('COUNTER', 'CNV_TR_Issued', 2, 1))]
+             + [(1, ('NAMED_INSIDE_AREA', _n(f'order {i}'), 'Test TR Start')) for i in (1, 2)])
+    s8.watch(t, 18.0)
+    t.expect = [('装载', 19, '==', 122), ('对照', 19, '==', 102),
+                ('具名', 19, '==', 122), ('阶段', 19, '==', 10)]
+    return t
+
+
+MISSION = {'engine_transport': mission, 'engine_transport_crew': team_load_mission}
+CHECKS = {'engine_transport': {'load': load}, 'engine_transport_crew': {'load': team_load}}

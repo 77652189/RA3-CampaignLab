@@ -23,3 +23,16 @@ expect = [
     "[by[s][2] for s in range(4, 9)] == [3, 1, 0, 20, 30]",
     "by[3][3] == 33 and all(v[3] == 0 for s, v in by.items() if s >= 5)",
 ]
+
+[[reading]]
+id = "team_load_transports_walks_the_team_into_its_transport"
+scene = {build = "engine_transport_crew", check = "load", until = 19}
+bench = "X19 CampTrCrewLoad_mcp_1202_042845, counters ordered, idle, named, phase: s1-s2 102/102/102/2, s3 102/102/102/12, s4-s5 102/102/102/10, s6-s19 122/102/122/10."
+proves = "Two conscripts in a team with an empty Bullfrog leave their start square and become enclosed after TEAM_LOAD_TRANSPORTS, like the named load control; the idle pair stays out and all three vehicles live. Other templates, transport selection and seat contention remain gaps."
+expect = [
+    "all(r['对照'] == 102 for r in rows if r['阶段'] >= 10)",
+    "any(r['阶段'] == 2 and r['装载'] == r['对照'] == r['具名'] == 102 for r in rows)",
+    "any(r['阶段'] == 10 and r['装载'] == 102 for r in rows)",
+    "[rows[-1][k] for k in ('装载', '对照', '具名', '阶段')] == [122, 102, 122, 10]",
+]
+item = "脚本动作 TEAM_LOAD_TRANSPORTS"

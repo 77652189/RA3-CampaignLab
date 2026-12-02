@@ -2985,6 +2985,14 @@
 ],
 "uses": 28
 },
+"TEAM_LOAD_TRANSPORTS": {
+"kind": "ScriptAction",
+"ctype": 44,
+"args": [
+3
+],
+"uses": 6
+},
 "TEAM_MERGE_INTO_TEAM": {
 "kind": "ScriptAction",
 "ctype": 82,

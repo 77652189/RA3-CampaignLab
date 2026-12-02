@@ -299,13 +299,31 @@ def team_garrison_nearest_building(sim, name, a, script):
         _garrison_nearest_building(sim, b)
 
 
-def team_garrison_specific_building(sim, name, a, script):
-    # (team, building or transport) each member walks there and goes in, the room asked (bench 11-13
-    # engine_acts_tel: five of six into the five-place Bullfrog, one a second; unlike _INSTANTLY)
-    g = sim.body(a[1])
-    for b in sim.members(a[0]):
-        if g and sim.garrison.box(g) is not None:
-            sim.garrison.send(b, g)
+def team_garrison_order(sim, name, a, script):
+    members = sim.members(a[0])
+    garrisons = sim.garrison
+    if name == 'TEAM_LOAD_TRANSPORTS':
+        _load_transports(members, garrisons)
+        return
+
+    # (team, building or transport) each member walks there; room is checked at entry
+    # (engine_acts_tel: five of six into the five-place Bullfrog, unlike _INSTANTLY).
+    target = sim.body(a[1])
+    if target and garrisons.box(target) is not None:
+        for passenger in members:
+            garrisons.send(passenger, target)
+
+
+def _load_transports(members, garrisons):
+    # engine_transport_crew: two conscripts walk to their team's empty Bullfrog and enter.
+    # INFERRED: choose the nearest eligible transport within the team. Multiple vehicles,
+    # competing passengers, existing orders and full transports were not measured.
+    for passenger in members:
+        candidates = (vehicle for vehicle in members if vehicle is not passenger
+                      and garrisons.room(vehicle, passenger) > 0 and garrisons.may(passenger, vehicle))
+        vehicle = min(candidates, key=lambda v: math.hypot(v.x - passenger.x, v.y - passenger.y), default=None)
+        if vehicle is not None:
+            garrisons.send(passenger, vehicle)
 
 
 def named_garrison_specific_building_instantly(sim, name, a, script):
@@ -408,7 +426,8 @@ ACTIONS = {
     'NAMED_GARRISON_SPECIFIC_BUILDING': named_garrison_specific_building,
     'NAMED_GARRISON_NEAREST_BUILDING': named_garrison_specific_building,
     'TEAM_GARRISON_NEAREST_BUILDING': team_garrison_nearest_building,
-    'TEAM_GARRISON_SPECIFIC_BUILDING': team_garrison_specific_building,
+    'TEAM_GARRISON_SPECIFIC_BUILDING': team_garrison_order,
+    'TEAM_LOAD_TRANSPORTS': team_garrison_order,
     'NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY': named_garrison_specific_building_instantly,
     'TEAM_GARRISON_SPECIFIC_BUILDING_INSTANTLY': team_garrison_specific_building_instantly,
     'NAMED_EXIT_BUILDING': named_exit_building,
