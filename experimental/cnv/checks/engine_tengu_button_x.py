@@ -62,6 +62,47 @@ def a(m, preplaced=False):
     return t
 
 
-MISSION = {'engine_tengu_button_x': mission, 'engine_tengu_preplaced_x': preplaced_mission}
+TSUNAMI = 'JapanAntiVehicleVehicleTech1'
+TSUNAMI_BUTTON = 'Command_ConstructJapanAntiVehicleVehicleTech1'
+FACTORY_TECH2 = 'Upgrade_JapanWarFactoryTech2'
+
+
+def tsunami_mission():
+    m = preplaced_mission()
+    m.name = 'CampTsunamiX'
+    m.spawns.add(TSUNAMI)
+    return m
+
+
+def tsunami(m, press_again=True):
+    """X50: the SDK Tsunami costs 1000 and needs the factory's Tech 2 upgrade.
+
+    Press the same button on the same preplaced stock factory before and after
+    granting Tech 2. The no-second-press control tests whether the first
+    press leaves an order waiting for Tech 2.
+    """
+    t, player = Test(), m.player('p1')
+    factory = FACTORIES[0][0]
+    press = ('NAMED_USE_COMMANDBUTTON_ABILITY', factory, TSUNAMI_BUTTON)
+    t.scripts += [
+        Script('Test - setup', [], [('MAP_REVEAL_ALL_PERM', player), ('PLAYER_SET_MONEY', player, 3000)]),
+        Script('Test - money', [], [('SET_PLAYER_MONEY_TO_COUNTER', player, 'CNV_TenguMoney')], once=False),
+    ]
+    s8.at(t, 'press at tech one', 4, [press])
+    s8.at(t, 'grant tech two', 21, [('NAMED_RECEIVE_UPGRADE', FACTORY_TECH2, factory)])
+    if press_again:
+        s8.at(t, 'press at tech two', 25, [press])
+    t.counters.append(('CNV_TenguMoney', '资金'))
+    counted('CNV_Tsunami', '海啸', t, template=TSUNAMI, player=player, most=2)
+    t.expect += [('资金', 17, '==', 3000, 19), ('海啸', 17, '==', 0, 19),
+                 ('资金', 38, '==', 2000 if press_again else 3000, 40),
+                 ('海啸', 38, '==', 1 if press_again else 0, 40)]
+    s8.watch(t, 42)
+    return t
+
+
+MISSION = {'engine_tengu_button_x': mission, 'engine_tengu_preplaced_x': preplaced_mission,
+           'engine_tsunami_button_x': tsunami_mission}
 CHECKS = {'engine_tengu_button_x': {'a': a},
-          'engine_tengu_preplaced_x': {'a': lambda m: a(m, preplaced=True)}}
+          'engine_tengu_preplaced_x': {'a': lambda m: a(m, preplaced=True)},
+          'engine_tsunami_button_x': {'a': tsunami, 'b': lambda m: tsunami(m, press_again=False)}}
