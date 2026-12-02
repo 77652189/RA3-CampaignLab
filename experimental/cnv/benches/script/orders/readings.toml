@@ -1109,7 +1109,7 @@ expect = [
 # Bench readings of benches/script/orders/checks.py#engine_sovdeploy (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_sputnik"
+bench_id = "engine_sovdeploy"
 id = "sputnik_a_named_surveyors_unpack_at_the_waypoint"
 item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackSovietSurveyor"
 scene = {build = "engine_sputnik", check = "a", until = 32}
@@ -1133,6 +1133,26 @@ expect = [
   "all(v[:3] == want(v[3]) for v in vals(rows) if want(v[3]) is not None)",
   "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 7, 7), (3, 7, 4)}",
 ]
+
+[[reading]]
+bench_id = "engine_guardianpainter"
+id = "guardianpainter_pressed_guardian_changes_mode_and_withholds_cannon_damage"
+scene = {build = "engine_guardianpainter", check = "a", until = 7.4, shot_clock = true}
+bench = "X38, CampGuardianA_mcp_1202_111501: pressed/control HP and toggle mask 100/100/1 at f45..63, 100/93/1 at f68..97, 100/86/1 at f102..317."
+proves = "The named button sets the pressed Guardian's toggle bit. Before the striker orders, only the unpressed Guardian deals cannon damage. Independent paint and damage amplification remain gaps."
+expect = [
+  "win(3, 4, '对照靶') == [100, 100] and win(5, 7, '对照靶') == [93, 93, 86]",
+  "win(3, 7, '按键靶') == [100] * 5 and win(3, 7, '模式') == [1] * 5",
+]
+
+[[reading]]
+bench_id = "engine_guardianpainter"
+id = "guardianpainter_strikers_leave_both_targets_unchanged_on_the_bench"
+scene = {build = "engine_guardianpainter", check = "a", until = 14, shot_clock = true}
+bench = "X38, CampGuardianA_mcp_1202_111501: at f131..196 the targets still read 100/86 HP."
+proves = "The striker control yielded no damage, so this run does not distinguish a painted hit from an ordinary one."
+mismatch = "1.12 bench stays at 100/86; simulator strikers hit and leave 89/75. No native launch confirmation; see work/re/x38_guardianpainter.md."
+expect = ["win(9, 13, '按键靶') == [100] * 5 and win(9, 13, '对照靶') == [86] * 5"]
 
 # Bench readings of benches/script/orders/checks.py#engine_teamexit (format: experimental/cnv/readings.py; runner: tests/conformance).
 

@@ -245,6 +245,9 @@ BENCHED_TESTS = {
 # (part, name) -> (state, why): where the name rule above is wrong (a module read under another name ...)
 _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleTargetPainter'): (
+        GUESSED, 'X38 两局：具名按键组模式位为 1，停用主炮；未按键组主炮使靶血降至 80% / 86%。'
+        '只对拍模式和停炮。两路第三方射手都未命中，缺独立标记／增伤读数，见 work/re/x38_guardianpainter.md。'),
     (ACTION, 'SKIRMISH_AI_CONSIDER_ENEMY_WHEN_BUILDING'): (
         TODO, 'X35：1.12 台两局交换资料片动作指定的敌人，均先造一枚电厂核心，再只在南区展开一座厂；'
         '缺动作接受和选址实际采用的敌方玩家读数，保留未做，见 work/re/x35_build_enemy.md。'),

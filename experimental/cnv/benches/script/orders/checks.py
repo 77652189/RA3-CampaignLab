@@ -3991,11 +3991,72 @@ def engine_evacbutton():
     return dict(MISSION={build: mission}, CHECKS={build: {'a': check, 'b': lambda m: check(m, selected=True)}})
 
 
+def engine_guardianpainter():
+    """Romania's named button then named attack, with an unpressed Guardian as control.
+
+    SDK prediction: only the pressed Guardian enters GENERIC_TOGGLE_STATE.
+    The pressed tank should stop dealing cannon damage. A third-party shot
+    at a painted target should do 1.5 times the control shot's damage.
+    The bench read the mode and cannon difference. Neither striker hit in
+    either run, so the damage multiplier remains unmeasured (work/re/x38_guardianpainter.md).
+    """
+    from benches.weapon.firing.checks import engine_missile
+    from benches.weapon.target_effects.checks import engine_weaponfx
+    from checks import engine_scripts8 as s8
+    from maps import probe_range
+    from parts import Mission, Script, Test, status
+
+    lanes = ('base', 'high')
+    guardian = 'AlliedAntiVehicleVehicleTech1'
+    button = 'Command_ToggleTargetPainter'
+
+    def mission():
+        target = engine_missile()['shared'].target('CNV_GuardianTarget', health=1000)
+        striker = engine_weaponfx()['shared'].gun('CNV_GuardianStriker', 100)
+        m = Mission(name='CampGuardian', map=probe_range, units=[target, striker], facts={})
+        for lane in lanes:
+            site = lane + ' gun'
+            for role, template, x, y, side in (('guardian', guardian, 0, 0, 'p1'),
+                    ('target', target.id, 0, 200, 's1'), ('striker', striker.id, 100, 0, 'p1')):
+                name = f'X Painter {lane} {role}'
+                angle = 2.03444 if role == 'striker' else 1.5708
+                m.put(template, site, x, y, side=side, angle=angle, name=name)
+        return m
+
+    def check(m):
+        t = Test()
+        hold = status('NO_ATTACK')
+        stop = [('UNIT_CHANGE_OBJECT_STATUS', p.name, hold, 1) for p in m.objects]
+        s8.at(t, 'painter setup', .1, [('MAP_REVEAL_ALL_PERM', m.player('p1')), *stop])
+        s8.at(t, 'painter press', 2., [('NAMED_USE_COMMANDBUTTON_ABILITY', 'X Painter base guardian', button)])
+        for lane, label in zip(lanes, ('按键靶', '对照靶')):
+            tank, target, striker = (f'X Painter {lane} {role}' for role in ('guardian', 'target', 'striker'))
+            for phase, at, shooter, duration in (('tank', 4., tank, 5. if lane == 'base' else 3.2),
+                                                  ('strike', 7.5, striker, .75)):
+                s8.at(t, f'painter {lane} {phase}', at, [('UNIT_CHANGE_OBJECT_STATUS', shooter, hold, 0),
+                      ('NAMED_ATTACK_NAMED', shooter, target)])
+                s8.at(t, f'painter {lane} {phase} stop', at + duration,
+                      [('UNIT_CHANGE_OBJECT_STATUS', shooter, hold, 1)])
+            counter = 'XPainterHP' + lane
+            t.counters.append((counter, label))
+            t.scripts.append(Script(f'Test - Painter HP {lane}', [],
+                             [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', target, counter)], once=False))
+        s8.total(t, 'XPainterMode', '模式', [(1 << k, ('UNIT_HAS_OBJECT_STATUS', f'X Painter {lane} guardian',
+                 status('GENERIC_TOGGLE_STATE'))) for k, lane in enumerate(lanes)])
+        s8.frames(t, 'XPainterFrame', '逻辑帧', [])
+        s8.watch(t, 14., .25)
+        return t
+
+    MISSION = {'engine_guardianpainter': mission}
+    CHECKS = {'engine_guardianpainter': {'a': check}}
+    return dict(MISSION=MISSION, CHECKS=CHECKS)
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
     engine_attack, engine_attackarea, engine_cast, engine_eggcmd,
-    engine_engsprint, engine_enter, engine_evacbutton, engine_exitbld, engine_jpndeploy, engine_modeldur,
+    engine_engsprint, engine_enter, engine_evacbutton, engine_exitbld, engine_guardianpainter, engine_jpndeploy, engine_modeldur,
     engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
     engine_sighted, engine_sovdeploy, engine_spybutton, engine_teamexit, engine_teamgarr,
     engine_teamhp, engine_teamup, engine_unitban, engine_wayatk, engine_yurikodynamics,
