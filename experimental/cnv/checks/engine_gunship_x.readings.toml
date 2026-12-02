@@ -1,0 +1,14 @@
+[[reading]]
+id = "named_gunship_weapon_toggle"
+scene = {build = "engine_gunship_x", check = "a", until = 15}
+bench = "X48 CampGunshipXA_mcp_1202_133602: live 3, airborne 3 (both aircraft), s1-s16."
+proves = "Both named SDK SampleMod aircraft are alive and airborne during the press and control windows."
+expect = ["win(2, 13, '活') == [3] * 12", "win(2, 13, '空') == [3] * 12"]
+
+[[reading]]
+id = "named_gunship_weapon_toggle_mode"
+scene = {build = "engine_gunship_x", check = "a", until = 15}
+bench = "X48 CampGunshipXA_mcp_1202_133602: mode 0 (neither aircraft), s1-s16."
+proves = "Neither aircraft reports the second weapon mode in the 1.12 SampleMod bench observation."
+expect = "win(6, 8, '模式') == [0] * 3"
+mismatch = "X48: the simulator reports mode 1 for Pressed, the bench reports 0 for both aircraft (s6-s8); missing command acceptance and active weapon readings, see work/re/x48_gunship.md."

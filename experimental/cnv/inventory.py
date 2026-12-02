@@ -245,6 +245,9 @@ BENCHED_TESTS = {
 # (part, name) -> (state, why): where the name rule above is wrong (a module read under another name ...)
 _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleAlliedGunshipAircraft'): (
+        TODO, 'X48：1.12 台用 SDK SampleMod 炮艇，两局均两架存活、模式位为 0；第二局两架均离地。'
+        '模拟器按键后模式位为 1，缺台上按钮接受及当前武器读数；见 work/re/x48_gunship.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleTargetPainter'): (
         GUESSED, 'X38 两局：具名按键组模式位为 1，停用主炮；未按键组主炮使靶血降至 80% / 86%。'
         '只对拍模式和停炮。两路第三方射手都未命中，缺独立标记／增伤读数，见 work/re/x38_guardianpainter.md。'),
