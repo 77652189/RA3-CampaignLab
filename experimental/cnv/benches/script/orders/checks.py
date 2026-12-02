@@ -3810,12 +3810,55 @@ def engine_engsprint():
     return dict(MISSION={build: mission}, CHECKS={build: {'a': check, 'e': lambda m: check(m, (600, 720))}})
 
 
+def engine_spybutton():
+    """X30: a named disguise press, an idle control and an explicit attack.
+
+    The native spy power starts an attack and its weapon delivers the disguise.
+    Predict all six alive and no disguise before the press. Afterwards the
+    button and attack lanes should disguise while the hold-fire control stays bare.
+    """
+    from checks import engine_scripts8 as s8
+    from maps import probe_border
+    from parts import Mission, Test, status
+
+    lanes = ('button', 'control', 'attack')
+
+    def mission():
+        m = Mission(name='CampSpyButton', map=probe_border, units=[], facts={})
+        for lane, x in zip(lanes, (-550, 50, 650)):
+            m.put('AlliedInfiltrationInfantry', 'stop row', x, 0, name=f'X Spy {lane}', angle=0.)
+            m.put('SovietAntiInfantryInfantry', 'stop row', x + 130, 0, side='s4',
+                  name=f'X Spy Target {lane}', angle=3.1416)
+        return m
+
+    def check(m):
+        t = Test()
+        spies = [f'X Spy {lane}' for lane in lanes]
+        targets = [f'X Spy Target {lane}' for lane in lanes]
+        s8.at(t, 'spy hold', 0.1, [('MAP_REVEAL_ALL_PERM', m.player('p1'))] +
+              [('UNIT_SET_STANCE', spy, 3) for spy in spies] +
+              [('UNIT_CHANGE_OBJECT_STATUS', target, status('NO_ATTACK'), 1) for target in targets])
+        s8.at(t, 'spy order', 4., [
+            ('NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED', spies[0], 'Command_ActivateDisguiseSpecialPower', targets[0]),
+            ('NAMED_ATTACK_NAMED', spies[2], targets[2]),
+        ])
+        s8.total(t, 'XSpyAlive', '存活', [(1 << k, ('NAMED_NOT_DESTROYED', unit))
+                                          for k, unit in enumerate(spies + targets)])
+        s8.total(t, 'XSpyDisguise', '伪装', [(1 << k, ('UNIT_HAS_MODELCONDITION', spy, 'DISGUISED'))
+                                            for k, spy in enumerate(spies)])
+        s8.watch(t, 14., every=.5)
+        return t
+
+    build = 'engine_spybutton'
+    return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
     engine_attack, engine_attackarea, engine_cast, engine_eggcmd,
     engine_engsprint, engine_enter, engine_exitbld, engine_jpndeploy, engine_modeldur,
     engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
-    engine_sighted, engine_sovdeploy, engine_teamexit, engine_teamgarr,
+    engine_sighted, engine_sovdeploy, engine_spybutton, engine_teamexit, engine_teamgarr,
     engine_teamhp, engine_teamup, engine_unitban, engine_wayatk,
 )

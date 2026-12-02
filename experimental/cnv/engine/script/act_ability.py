@@ -61,6 +61,12 @@ def named_buttons(sim, name, a, script, unit=None):
     evacuate = lambda: (simunits._commands(sim.own)[1].get(a[1]) or ('',))[0] == 'EVACUATE'    # noqa: E731
     if name == 'NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED' and a[1] == 'Command_CaptureBuilding':
         _order(sim, 'capture', who, target=a[2])
+    elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED' and cpower == 'SpecialPower_InfantryDisguise' and \
+            (spy := body(a[0])) and spy.template.lower() == 'alliedinfiltrationinfantry' and \
+            (target := find_body(a[2])) and 'INFANTRY' in target.kinds:
+        # X30: both the named press and a named attack set DISGUISED on the retail Spy.
+        # INFERRED: reuse the attack order; exact timing and other relations remain gaps.
+        return _order(sim, 'attack', who, target=a[2])[0]
     elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY' and body(a[0]) and body(a[0]).alive and \
             simunits.built(body(a[0]).template, a[1], sim.own, body(a[0]).upgrades):
         # a factory's build button: queued there as the player's click (bench engine_production e); a banned unit

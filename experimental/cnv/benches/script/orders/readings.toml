@@ -1438,3 +1438,16 @@ expect = [
     "0 < near(a) < near(e)",
     "abs(far(a)) <= 1 and abs(far(e)) <= 1",
 ]
+
+[[reading]]
+bench_id = "engine_spybutton"
+id = "named_spy_button_disguises_against_a_named_enemy_infantry_target"
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED:Command_ActivateDisguiseSpecialPower"
+scene = {build = "engine_spybutton", check = "a", until = 14}
+bench = "CampSpyButtonA_mcp_1202_092151, watch rows s1-s2: 存活 63, 伪装 0; s3-s15: 63, 5 (button and attack bits)."
+proves = "The native Spy gains DISGUISED after the named press on a live enemy Conscript, as it does after an explicit attack. The idle hold-fire Spy stays undisguised. Exact timing, disguise identity and other target relations are gaps for this button."
+expect = [
+    "all(r['存活'] == 63 and not r['伪装'] & 2 for r in rows[1:])",
+    "all(r['伪装'] == 0 for t, r in zip(times, rows) if t < 4)",
+    "rows[-1]['伪装'] == 5",
+]
