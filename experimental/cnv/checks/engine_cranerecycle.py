@@ -620,19 +620,17 @@ def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_
     return t
 
 
-def loaded_riptide_at_neutral_crane(m, *, click=False, tank_relation=NEUTRAL):
-    """Keep the Crane neutral and vary the wet-start Riptide owner's relation."""
+def loaded_riptide_with_crane_relations(m, *, click=False, crane_relation=NEUTRAL, tank_relation=NEUTRAL):
+    """Vary both owners' relations in the loaded wet-start Riptide test."""
     m.name = 'CampRecyclBay'  # Leave room for the two-character check suffix.
-    return loaded_transports_from_water(m, click=click, crane_relation=NEUTRAL,
+    return loaded_transports_from_water(m, click=click, crane_relation=crane_relation,
                                         tank_relation=tank_relation,
                                         vehicle='AlliedAntiInfantryVehicle', cost=750)
 
 
 def loaded_riptide_at_enemy_crane(m, *, click=False):
     """The wet-start Riptide sees an enemy Crane that sees it as friendly."""
-    m.name = 'CampRecyclBay'  # Leave room for the two-character check suffix.
-    return loaded_transports_from_water(m, click=click, tank_relation=ENEMY,
-                                        vehicle='AlliedAntiInfantryVehicle', cost=750)
+    return loaded_riptide_with_crane_relations(m, click=click, crane_relation=FRIEND, tank_relation=ENEMY)
 
 
 def loaded_riptide_moves_ashore(m):
@@ -1641,10 +1639,12 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       '0': lambda m: loaded_transports_from_water(
                                           m, click=True, crane_relation=NEUTRAL,
                                           vehicle='AlliedAntiInfantryVehicle', cost=750),
-                                      'aa': loaded_riptide_at_neutral_crane,
-                                      'ab': lambda m: loaded_riptide_at_neutral_crane(
+                                      'aa': loaded_riptide_with_crane_relations,
+                                      'ab': lambda m: loaded_riptide_with_crane_relations(
                                           m, tank_relation=FRIEND),
-                                      'ac': lambda m: loaded_riptide_at_neutral_crane(
+                                      'ac': lambda m: loaded_riptide_with_crane_relations(
                                           m, click=True, tank_relation=FRIEND),
                                       'ad': lambda m: loaded_riptide_at_enemy_crane(m, click=True),
-                                      'ae': loaded_riptide_at_enemy_crane}}
+                                      'ae': loaded_riptide_at_enemy_crane,
+                                      'af': lambda m: loaded_riptide_with_crane_relations(
+                                          m, click=True, crane_relation=ENEMY, tank_relation=FRIEND)}}

@@ -2582,6 +2582,21 @@ and all(r['State'] % 10 in (0, 1, 3) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_leaves_a_loaded_wet_start_riptide_that_the_crane_sees_as_hostile"
+scene = {build = "engine_cranerecyclebay", check = "af", until = 92.67, script = "33 回收 Tank apoc 去 Crane apoc; 71 走 Tank off 去 Crane off"}
+bench = "E551 CampRecyclBayAf_mcp_1201_211030: State / Wallet / Ally Wallet f44–58 1870/0/0, f67–74 1871/0/0, f153–963 1861/750/0, f1168–1390 1863/750/0. Box and click captures f397/604 and f962/1168. The only ua: record is the land control at f77."
+proves = "The intact Crane's owner sees the Riptide's owner as Enemy, while the Riptide's owner sees the Crane's owner as Friend. Only the module-off Riptide enters its dry approach area. Both Riptides and their enclosed passengers survive and only the land Hammer refunds 750. Replay approximates the right-clicks with a recycle attempt and a move. Exact dispatch and crossing frames are INFERRED; native order and entry rejection fields remain gaps."
+expect = """
+(any(44 <= r['Frame'] <= 58 and (r['State'], r['Wallet']) == (1870, 0) for r in rows)
+and any(58 < r['Frame'] < 153 and (r['State'], r['Wallet']) == (1871, 0) for r in rows)
+and any(604 <= r['Frame'] <= 963 for r in rows)
+and all((r['State'], r['Wallet']) == (1861, 750) for r in rows if 153 <= r['Frame'] <= 963)
+and 1168 <= rows[-1]['Frame'] <= 1390
+and all((r['State'], r['Wallet']) == (1863, 750) for r in rows if r['Frame'] >= 1168)
+and all(r['State'] % 10 in (0, 1, 3) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "right_click_recycles_a_loaded_wet_start_riptide_that_sees_an_enemy_crane"
 scene = {build = "engine_cranerecyclebay", check = "ad", until = 92.6, script = "33 回收 Tank apoc 去 Crane apoc; 71 攻击 Tank off 打 Crane off"}
 bench = "E550 CampRecyclBayAd_mcp_1201_205837: State / Wallet / Ally Wallet f45–59 1870/0/0, f68–75 1871/0/0, f154–399 1861/750/0, f602–1390 1525/1313/0. Box/click captures f399/602 and f961/1168. The second Riptide fires at the module-off Crane from outside the dry approach area (ua: f1154)."
