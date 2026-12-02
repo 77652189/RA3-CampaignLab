@@ -1,0 +1,36 @@
+[[reading]]
+id = "tengu_runtime_factory_is_available_as_a_named_object"
+scene = {build = "engine_tengu_button_x", check = "a", until = 38}
+bench = "X49 CampTenguXA_mcp_1202_143801: factory mask 1 and money 3000 throughout s1-s39."
+proves = "The stock factory's survival bit is set and the initial bankroll is present before the press."
+expect = ["all(mask % 2 == 1 for mask in win(2, 35, '厂'))", "win(2, 3, '资金') == [3000, 3000]"]
+
+[[reading]]
+id = "tengu_runtime_factory_stays_idle"
+scene = {build = "engine_tengu_button_x", check = "a", until = 38}
+bench = "X49 CampTenguXA_mcp_1202_143801: factory mask 1, money 3000, Tengu 0 throughout s1-s39."
+proves = "The runtime-spawned stock factory remains alive, but the named press produces no debit or Tengu in the observed run."
+expect = ["win(17, 18, '资金') == [3000, 3000]", "win(17, 18, '天狗') == [0, 0]"]
+mismatch = "X49: after the stock press the simulator has 2200 and one Tengu, while the bench keeps 3000 and zero; see work/re/x49_tengu_button.md."
+
+[[reading]]
+id = "tengu_uprising_factory_does_not_spawn"
+scene = {build = "engine_tengu_button_x", check = "a", until = 38}
+bench = "X49 CampTenguXA_mcp_1202_143801: factory mask 1 throughout s1-s39."
+proves = "The Uprising factory's named survival bit stays clear while the stock factory's bit is set."
+expect = "win(2, 35, '厂') == [1] * 34"
+mismatch = "X49: the simulator reports both names alive (mask 3) while 1.12 reports only the stock name (mask 1); see work/re/x49_tengu_button.md."
+
+[[reading]]
+id = "tengu_preplaced_factory_accepts_the_named_press"
+scene = {build = "engine_tengu_preplaced_x", check = "a", until = 38}
+bench = "X49 CampTenguPA_mcp_1202_144102: factory mask 1; s13-s22 money 2200, Tengu 1, transport 0; s29-s39 money 1700, Tengu 1, transport 1."
+proves = "A preplaced stock factory produces one Tengu for 800 from the named press, then one transport for 500 from the control press."
+expect = [
+    "win(17, 19, '资金') == [2200] * 3",
+    "win(17, 19, '天狗') == [1] * 3",
+    "win(17, 19, '运输') == [0] * 3",
+    "win(34, 36, '资金') == [1700] * 3",
+    "win(34, 36, '天狗') == [1] * 3",
+    "win(34, 36, '运输') == [1] * 3",
+]

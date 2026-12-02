@@ -245,6 +245,9 @@ BENCHED_TESTS = {
 # (part, name) -> (state, why): where the name rule above is wrong (a module read under another name ...)
 _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiInfantryVehicle'): (
+        GUESSED, 'X49：预摆基础版工厂实测扣 800 产一辆天狗，随后运输车对照扣 500 产一辆，稳定读数与模型相符。'
+        '脚本生成的基础版工厂存活但不扣款、不出车，模型会出车。两局资料片原工厂存活位均为 0；见 work/re/x49_tengu_button.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleAlliedGunshipAircraft'): (
         TODO, 'X48：1.12 台用 SDK SampleMod 炮艇，两局均两架存活、模式位为 0；第二局两架均离地。'
         '模拟器按键后模式位为 1，缺台上按钮接受及当前武器读数；见 work/re/x48_gunship.md。'),
