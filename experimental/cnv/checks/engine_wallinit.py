@@ -72,7 +72,7 @@ def killed(m):
     return t
 
 
-def transferred(m, return_to_owner=False):
+def transferred(m, return_to_owner=False, kill_after_transfer=False):
     """Transfer only the secondary wall and count its status for both owners."""
     m.ext = True
     t = check(m, roles=('hub', 'segment'))
@@ -93,6 +93,14 @@ def transferred(m, return_to_owner=False):
             ('NAMED_TRANSFER_OWNERSHIP_PLAYER', m.role('segment').name, m.player('p1'))]))
         t.expect[-2:] = [('WallStatus', 8, '==', 0, 11), ('NewWallStatus', 8, '==', 1, 11),
                          ('WallStatus', 14, '==', 1), ('NewWallStatus', 14, '==', 0)]
+    if kill_after_transfer:
+        death = 'Wall death delay'
+        t.scripts[0].do.append(('SET_TIMER', death, 180))
+        t.scripts.insert(2, Script('Test - kill transferred wall segment', [('TIMER_EXPIRED', death)], [
+            ('NAMED_KILL', m.role('segment').name)]))
+        t.expect = [('hub', 2, '==', 10), ('segment', 2, '==', 11, 10)] + t.expect[2:4] + [
+            ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1, 10),
+            ('segment', 14, '==', 0), ('NewWallStatus', 14, '==', 0)]
     t.bench[0][1].update(seconds=18, lines=len(t.counters))
     return t
 
@@ -244,7 +252,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'c': transferred},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
-                          'c': lambda m: transferred(m, return_to_owner=True)},
+                          'c': lambda m: transferred(m, return_to_owner=True),
+                          'd': lambda m: transferred(m, kill_after_transfer=True)},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True)},

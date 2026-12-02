@@ -55,6 +55,13 @@ proves = "Both named ownership transfers preserve the retail JapanWallSegmentPie
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 8, 10, 14, 18)] == [(10, 11, 1, 0)] + [(10, 11, 0, 1)] * 2 + [(10, 11, 1, 0)] * 2"
 
 [[reading]]
+id = "killing_the_transferred_japanese_wall_segment_clears_its_new_owners_status_count"
+scene = {build = "wallinitjpn", check = "d", until = 19}
+bench = "E621 CampWallJpnD_mcp_1202_124259: hub / segment / original owner WALL_SEGMENT / recipient WALL_SEGMENT = 10 / 11 / 1 / 0 at logic s2.93–5.93, 10 / 11 / 0 / 1 at s7.0–11.13, and 10 / 0 / 0 / 0 at s12.27–21.13."
+proves = "After the preplaced JapanWallSegmentPiece changes owner, killing it removes the recipient's WALL_SEGMENT count and leaves the separate JapanWallPiece control alive. The exact removal frame and effects on connected walls remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 8, 10, 14, 18)] == [(10, 11, 1, 0)] + [(10, 11, 0, 1)] * 2 + [(10, 0, 0, 0)] * 2"
+
+[[reading]]
 id = "destroying_the_soviet_wall_plug_opens_the_middle_without_harming_the_flanks"
 scene = {build = "wallinitplug", check = "a", until = 18, shot_clock = true}
 bench = "CampWallPlugA_mcp_1130_034222: Middle / South / North / Walker = 100 / 1100 / 1100 / 0 at f44; Middle drops to 60 at f98, 20 at f126, 0 at f160. The flanks stay 1100. Walker reads 1 at f180 and 3 at f208. In the first run (CampWallPlugA_mcp_1130_033825), image 0033 shows the engineer past the middle with the collapse debris still visible."
