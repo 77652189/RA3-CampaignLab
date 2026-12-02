@@ -27,6 +27,11 @@ def takes_by_itself(a, t, q):
     RA3 drops that exception. An order naming the target (`a.goal`) is not filtered here."""
     if t.template in q.unshot:
         return False
+    # engine_no_ai_attack: an idle computer Guardian skips the marked target;
+    # a named order still hits it. The computer's other autonomous modes and
+    # the human side's idle acquisition are INFERRED.
+    if 'NO_ATTACK_FROM_AI' in t.status and a.owner != getattr(q, 'human', None):
+        return False
     for d in (t.find(interfaces.Disguise) if getattr(t, 'modules', None) else ()):   # it passes for that player
         seen = d.seen_as()                                                           # (modules/disguise.py)
         if seen is not None and q.relation(a.owner, seen) != 'ENEMIES':

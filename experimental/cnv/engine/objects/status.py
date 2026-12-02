@@ -4,7 +4,7 @@ from engine.kernel import interfaces
 
 # the object statuses the simulator acts on (tested with `in b.status` in sim.py and the simact_* files; IN_STASIS =
 # IMMOBILE NO_ATTACK UNATTACKABLE in simmodifier.modify); tests/test_sim.py checks the list against the source
-ACTED_STATUS = frozenset({'SOLD', 'GENERIC_TOGGLE_STATE', 'IMMOBILE', 'NO_ATTACK', 'UNATTACKABLE', 'NON_AUTOACQUIRABLE', 'NO_AUTO_ACQUIRE', 'IN_STASIS', 'UNDER_FROZEN', 'ATTACHED', 'SHROUD_REVEAL_TO_ALL',
+ACTED_STATUS = frozenset({'SOLD', 'GENERIC_TOGGLE_STATE', 'IMMOBILE', 'NO_ATTACK', 'NO_ATTACK_FROM_AI', 'UNATTACKABLE', 'NON_AUTOACQUIRABLE', 'NO_AUTO_ACQUIRE', 'IN_STASIS', 'UNDER_FROZEN', 'ATTACHED', 'SHROUD_REVEAL_TO_ALL',
                           'NO_COLLISIONS', 'UNDER_IRON_CURTAIN',   # MetaImpact: XML collision exclusion / magnetic status gate (line C)
                           'POINT_DEFENSE_DRONE_ATTACHED',   # a script's drones protocol (act_ability._book_cast)
                           'MAGNETIZED',   # one black hole pulls it at a time (engine/modules/magnet.py, E225)

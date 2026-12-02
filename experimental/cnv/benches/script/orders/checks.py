@@ -3664,12 +3664,87 @@ def engine_wayatk():
     return dict(CHECKS=CHECKS)
 
 
+def engine_no_ai_attack():
+    """Compare the status on strategic targets, idle acquisition and explicit orders.
+
+    The model currently predicts both idle hunters and both ordered hunters hit.
+    The labeled damage bits are flagged = 1 and control = 2 in each pair.
+    The two human right clicks are bench inputs and are observed separately.
+    """
+    from benches.ai.targets.scenes import aitargetpick_bench
+    from checks.engine_scripts8 import at, total
+    from parts import Script, Test, status
+
+    base = aitargetpick_bench()['shared']
+    tank = base.TANK
+    bit = status('NO_ATTACK_FROM_AI')
+
+    def mission():
+        m = base.mission('CampNoAIAttack', [('XPowerTarget', None)], (4, 0, 0, 0))
+        m.ext, m.ext_logs = True, ('target',)
+        asset, xml, ref = m.assets[0]
+        heuristic = ('<AITargetingHeuristic id="XPowerTarget" HeuristicType="EnemyStructure" '
+                     'SortType="Distance" VitalKindOf="FS_POWER"/>')
+        m.assets[0] = asset, xml.replace('<AIStrategicStateDefinition ', heuristic + '\n  <AIStrategicStateDefinition ', 1), ref
+        m.put('AlliedPowerPlant', 'east gate', -450, 0, name='X AI Control Plant', role='control plant')
+        for lane, (dx, dy) in {'idle': (-650, 0), 'order': (-650, 750), 'human': (0, -650)}.items():
+            for i, suffix in enumerate(('flag', 'control')):
+                player, enemy = ('p1', 's4') if lane == 'human' else ('s4', 'p1')
+                x, y = dx + 500 * i, dy
+                m.put(tank, 'base yard', x, y, side=player, name=f'X {lane} gun {suffix}', role=f'{lane} gun {suffix}')
+                m.put(tank, 'base yard', x + 170, y, side=enemy, name=f'X {lane} mark {suffix}', role=f'{lane} mark {suffix}')
+        return m
+
+    def check(m):
+        t = Test()
+
+        def name(role):
+            return m.role(role).name
+
+        lanes = ('idle', 'order', 'human')
+        marked = ['plant', *(f'{lane} mark flag' for lane in lanes)]
+        t.scripts.append(Script('Test - X no AI setup', [], [
+            *(('UNIT_CHANGE_OBJECT_STATUS', name(role), bit, 1) for role in marked),
+            *(('UNIT_SET_STANCE', name(f'{lane} mark {suffix}'), 3)
+              for lane in lanes for suffix in ('flag', 'control')),
+            *(('UNIT_SET_STANCE', name(f'{lane} gun {suffix}'), 3)
+              for lane in ('order', 'human') for suffix in ('flag', 'control'))]))
+        at(t, 'X explicit attacks', 4, [('NAMED_ATTACK_NAMED', name(f'order gun {suffix}'), name(f'order mark {suffix}'))
+                                       for suffix in ('flag', 'control')])
+        total(t, 'XStatus', '状态', [
+            *((2 ** i, ('UNIT_HAS_OBJECT_STATUS', name(role), bit)) for i, role in enumerate(marked)),
+            (16, ('UNIT_HEALTH', name('plant'), 0, 100)),
+            (32, ('UNIT_HEALTH', name('control plant'), 0, 100))])
+        for label, lane in zip(('自动', '指令', '点击'), lanes):
+            total(t, 'XHits' + lane, label, [(2 ** i, ('UNIT_HEALTH', name(f'{lane} mark {suffix}'), 0, 100))
+                                             for i, suffix in enumerate(('flag', 'control'))])
+        watch = dict(every=1, sheet=False, lines=len(t.counters))
+        gun = m.find(name('human gun flag'))
+        x, y = gun.x + 335, gun.y
+        t.waypoints['X Human Camera'] = (x, y)
+        t.scripts.append(Script('Test - X human camera', [], [('MOVE_CAMERA_TO', 'X Human Camera', 0.1, 0.0, 0.0, 0.0)]))
+        t.bench = [('bench_watch', dict(seconds=5, **watch)), ('bench_view', dict(x=x, y=y, look=True))]
+        # The sloped lane puts ground-projected clicks outside the tanks' hulls.
+        # Use the hull centers in the scripted view at the bench's 1280x720 resolution.
+        for gun_x, target_x in ((166, 405), (875, 1118)):
+            t.bench.extend([('bench_click', dict(x=gun_x, y=352, world=False, look=True)),
+                            ('bench_click', dict(x=target_x, y=352, world=False, right=True, look=True))])
+        t.bench.append(('bench_watch', dict(seconds=35, **watch)))
+        t.expect = [('状态', 1, '==', 15, 5), ('自动', 2, '==', 2, 10),
+                    ('指令', 5, 'ever==', 3, 12),
+                    ('点击', 0, 'ever==', 1), ('点击', 0, 'ever==', 2)]
+        return t
+
+    build = 'engine_no_ai_attack'
+    return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
     engine_attack, engine_attackarea, engine_cast, engine_eggcmd,
     engine_enter, engine_exitbld, engine_jpndeploy, engine_modeldur,
-    engine_namedcount, engine_ref, engine_reinf, engine_reinfat,
+    engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
     engine_sighted, engine_sovdeploy, engine_teamexit, engine_teamgarr,
     engine_teamhp, engine_teamup, engine_unitban, engine_wayatk,
 )
