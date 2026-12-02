@@ -6,7 +6,8 @@
 [[reading]]
 id = "a_bribe_takes_the_enemy_infantry_and_vehicles_within_its_radius_at_once"
 scene = {build = "engine_dominate_e", check = "a", until = 13}
-item = "物体模块 Behaviors/DominateEnemySpecialPower"
+item = ["物体模块 Behaviors/DominateEnemySpecialPower",
+        "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ActivateBribeSpecialPower"]
 bench = "CampDominEA_mcp_1124_054131 at 4a997d63 + E216, PASS: 150 0 0 11 (s15-s50 the same)"
 proves = """DominateEnemySpecialPower: a cast takes for its holder's owner the ENEMIES of the Include kinds (VEHICLE \
 INFANTRY) within DominateRadius 65 -- the infantry 40 and the vehicle 50 away, not the infantry 90 away nor the \
