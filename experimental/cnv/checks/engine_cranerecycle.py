@@ -623,13 +623,35 @@ def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_
     return t
 
 
-def wet_riptide_with_two_passengers(m):
-    """Repeat named entry from shallow water with a second passenger on the recycle side."""
+def wet_riptide_with_two_passengers(m, *, spare_passengers=False, kill_control=False):
+    """Compare the stock two-passenger recycle, a transport flag edit, and a scripted kill."""
     m.name = 'CampRecyclBay'
     t = loaded_transports_from_water(m, vehicle='AlliedAntiInfantryVehicle', cost=750)
     add_passengers(m, t, 194, 90, sites=('start',), lanes=(('apoc', 1000),), suffix=' second')
-    t.expect = [('State', 0, 'ever==', 4870), ('State', 15, '==', 1525),
-                ('Wallet', 15, '==', 1313), ('Ally Wallet', 15, '==', 0)]
+    if spare_passengers:
+        import re
+
+        from engine.data.units import retail_xml
+
+        stock, variant = 'AlliedAntiInfantryVehicle', 'CNVRiptideSparePassengers'
+        xml, removed = re.subn(r'<GameObject\b[^>]*\bid="AlliedAntiInfantryVehicle_Ground".*?</GameObject>',
+                               '', retail_xml(stock), flags=re.S)
+        assert removed == 1
+        assert xml.count('KillPassengersOnDeath="true"') == 1
+        xml = xml.replace(f'id="{stock}"', f'id="{variant}"', 1)
+        m.units.append(Unit(variant, xml.replace('KillPassengersOnDeath="true"',
+                                                 'KillPassengersOnDeath="false"')))
+        tank = m.role('tank apoc')
+        tank.template = m.find(tank.name).template = variant
+    end_state = 1525
+    refund = 1313
+    if kill_control:
+        entry = next(script for script in t.scripts if script.name == 'Test - enter')
+        name = m.role('tank apoc').name
+        entry.do = [('NAMED_KILL', name) if action[1] == name else action for action in entry.do]
+        end_state, refund = 1521, 750
+    t.expect = [('State', 0, 'ever==', 4870), ('State', 15, '==', end_state),
+                ('Wallet', 15, '==', refund), ('Ally Wallet', 15, '==', 0)]
     return t
 
 
@@ -1679,4 +1701,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                           m, crane_relation=ENEMY),
                                       'ao': lambda m: loaded_riptide_with_crane_relations(
                                           m, click=True, crane_relation=ENEMY),
-                                      'ap': wet_riptide_with_two_passengers}}
+                                      'ap': wet_riptide_with_two_passengers,
+                                      'aq': lambda m: wet_riptide_with_two_passengers(m, spare_passengers=True),
+                                      'ar': lambda m: wet_riptide_with_two_passengers(
+                                          m, spare_passengers=True, kill_control=True)}}

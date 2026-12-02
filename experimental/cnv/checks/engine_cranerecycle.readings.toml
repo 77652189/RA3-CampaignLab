@@ -2711,6 +2711,45 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "the_crane_accepts_and_refunds_the_wet_riptide_with_the_death_flag_off"
+scene = {build = "engine_cranerecyclebay", check = "aq", until = 15.5}
+bench = "E564 CampRecyclBayAq_mcp_1202_003514: State / Wallet / Ally Wallet f45–60 4870/0/0, f98–105 4865/750/0, f113–225 1525/1313/0."
+proves = "The edited Riptide approaches the intact Crane and disappears. Its owner gets one 563 refund in addition to the land Hammer's 750; the Crane owner gets nothing. Exact entry and refund frames are INFERRED."
+expect = """
+(any(45 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (4870, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (4865, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'] % 100, rows[-1]['Wallet']) == (225, 25, 1313)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "recycling_a_wet_riptide_removes_both_passengers_with_the_death_flag_off"
+scene = {build = "engine_cranerecyclebay", check = "aq", until = 15.5}
+bench = "E564 CampRecyclBayAq_mcp_1202_003514: State / Wallet / Ally Wallet f45–60 4870/0/0, f67–75 4871/0/0, f83–90 4861/750/0, f98–105 4865/750/0, f113–225 1525/1313/0. The original prediction (2625) failed."
+proves = "With KillPassengersOnDeath false on the wet-start Riptide, both passengers are enclosed before named entry and gone after its recycling. Its owner still receives a single 563 refund in addition to the Hammer's 750. Cargo removal and refund are observed as outcomes; their internal dispatch and exact frames remain gaps."
+mismatch = "E564: replay ends at State 2625 with both passengers alive outside the transport; game ends at 1525. See work/re/e564_riptide_recycle_cargo.md."
+expect = """
+(any(45 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (4870, 0) for r in rows)
+and list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Frame'] >= 45))
+    == [(4870, 0), (4871, 0), (4861, 750), (4865, 750), (1525, 1313)]
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1525, 1313)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "scripted_kill_of_the_wet_riptide_also_removes_both_passengers_with_the_death_flag_off"
+scene = {build = "engine_cranerecyclebay", check = "ar", until = 15.5}
+bench = "E564 CampRecyclBayAr_mcp_1202_004005: State / Wallet / Ally Wallet f41 4870/0/0, f47–55 1530/0/0, f64–77 1531/0/0, f86–225 1521/750/0. The original prediction (2621) failed."
+proves = "Replacing only the edited Riptide's recycle order with NAMED_KILL leaves both passengers gone from its wet start. Only the land Hammer refunds 750. Passenger ejection, any water-related loss and death dispatch remain gaps."
+mismatch = "E564: replay ends at State 2621 with both passengers alive outside the transport; game ends at 1521. See work/re/e564_riptide_recycle_cargo.md."
+expect = """
+(any(r['Frame'] <= 45 and (r['State'], r['Wallet']) == (4870, 0) for r in rows)
+and any((r['State'], r['Wallet']) == (1530, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 1521, 750)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_loaded_wet_start_riptide_moves_ashore_without_recycling_at_a_module_off_crane"
 scene = {build = "engine_cranerecyclebay", check = "9", until = 15.5}
 bench = "E510 CampRecycleBay9_mcp_1201_130543: State / Wallet / Ally Wallet f45–59 1870/0/0, f68–75 1871/0/0, f83–90 1861/750/0, f97 1867/750/0, f106–225 1527/1313/0."

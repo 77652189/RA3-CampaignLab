@@ -259,7 +259,7 @@ class Garrisons:
         # Other terrain and right-click for the Stingray are INFERRED.
         # E511 verified named entry and a 900 refund for the grounded Striker-VX.
         # E512 excludes it in flight on named entry. Right-click remains a gap.
-        if (u.template not in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
+        stock_vehicle = u.template in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
                                'SovietMiner', 'AlliedMiner', 'JapanMiner', 'AlliedAntiVehicleVehicleTech3',
@@ -267,6 +267,12 @@ class Garrisons:
                                'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle',
                                'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1', 'JapanAntiAirVehicleTech1',
                                'SovietMCV', 'AlliedMCV', 'JapanMCV')
+        # E564: the stock Crane accepts the edited Riptide. Other authored transports matching
+        # this part of the stock filter are INFERRED.
+        authored_transport = (u.template in self.templates and g.template == 'SovietCrane'
+                              and not {'VEHICLE', 'HUGE_VEHICLE'}.isdisjoint(u.kinds)
+                              and 'AIRCRAFT' not in u.kinds and contain(u, TRANSPORT) is not None)
+        if (not (stock_vehicle or authored_transport)
                 or (g.template != 'SovietCrane' and g.template not in self.templates)
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
             return None
