@@ -1,6 +1,6 @@
 {
   "level": "A1",
-  "version": "2026-12-02 r39",
+  "version": "2026-12-02 r42",
   "plan": "docs/story/plans/a1.md @ 937bb354",
   "units": "游戏距离单位（和计划偏移、地图坐标同一单位）；步兵模拟器里约每秒 47",
   "note": "now 是新路网（work/mapgen_probe/a1comp/a1_graph.json，GPT 底图 gpt_v2）上的落位，用户 12-02 定：要塞 F1b、P3a，潟湖和高地不放；核对见 a1-contract-check.md（61/62 成立，R24 无高程判不了）。a1old 是旧图坐标，只留作对照。zone_poly 是分区外轮廓（世界坐标，墙沿外圈路走）。soft=true 的条是愿望，违反报警告不报错。",
@@ -70,7 +70,7 @@
     {"name": "fort_support", "what": "开场机位 3（要塞里）", "now": [1255, 2572], "a1old": [795, 2190], "src": "plan 105"},
     {"name": "postern", "what": "主基地旁小门；开场机位 2；兵少时送步兵车", "now": [485, 2606], "a1old": [330, 2560], "src": "plan 103, 235"},
     {"name": "gate_north", "what": "要塞北门：车队出去的门", "now": [985, 2845], "a1old": [900, 2765], "src": "地图点；handoff 桥头条"},
-    {"name": "jam","what": "收费站前的民用车流；开场机位 1", "now": [574, 2994], "a1old": [640, 2700], "src": "plan 99"},
+    {"name": "jam","what": "收费站前的民用车流；开场机位 1", "now": [589, 2994], "a1old": [640, 2700], "src": "plan 99"},
     {"name": "toll", "what": "收费站：护卫铁锤 + 磁暴步兵，车队在这停", "now": [481, 3192], "a1old": [480, 2845], "src": "plan 90-91, 237-242"},
     {"name": "bridgehead", "what": "桥头（揭开）", "now": [392, 3278], "a1old": [396, 2915], "src": "plan 139"},
     {"name": "convoy_escape", "what": "桥面终点：车到这算过了桥", "now": [392, 3396], "a1old": [396, 3110], "src": "plan 270; missions/a1.py"}
