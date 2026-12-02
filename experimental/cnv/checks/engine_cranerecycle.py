@@ -860,10 +860,15 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000):
     return t
 
 
-def click_sudden_transport_refund(m):
-    """Right-click the stock and quarter-refund Cranes with an empty Transport on the edited side."""
+def click_sudden_transport_refund(m, *, loaded=False):
+    """Right-click each Crane with its own vehicle, optionally loading the Transport."""
     m.ext_logs = ('units0to2000',)
-    return edited_refund(m, percent=25, click=True, vehicle='JapanLightTransportVehicle', cost=500)
+    t = edited_refund(m, percent=25, click=True, vehicle='JapanLightTransportVehicle', cost=500)
+    if loaded:
+        add_passengers(m, t, 70, 200, lanes=(('off', 100),))
+        t.expect.remove(('Alive', 0, 'ever==', 2))
+        t.expect += [('Alive', 0, 'ever==', 303), ('Alive', 0, 'ever==', 302)]
+    return t
 
 
 def loaded_sudden_transport_refund(m):
@@ -1611,6 +1616,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                vehicle='JapanLightTransportVehicle', cost=500),
                                  'cy': click_sudden_transport_refund,
                                  'cz': loaded_sudden_transport_refund,
+                                 'da': lambda m: click_sudden_transport_refund(m, loaded=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
