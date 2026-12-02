@@ -1661,4 +1661,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'ak': lambda m: loaded_riptide_with_crane_relations(
                                           m, click=True, crane_relation=ENEMY, tank_relation=ENEMY),
                                       'al': lambda m: loaded_riptide_with_crane_relations(
-                                          m, click=True, tank_relation=ENEMY)}}
+                                          m, click=True, tank_relation=ENEMY),
+                                      'am': lambda m: loaded_riptide_with_crane_relations(
+                                          m, tank_relation=ENEMY)}}
