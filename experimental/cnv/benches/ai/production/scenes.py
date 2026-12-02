@@ -1079,7 +1079,34 @@ def aiopen_bench():
                'AlliedAntiInfantryVehicle_Ground', 'AlliedNavalYard', 'AlliedMiner')
 
 
-    def mission(name='CampAIOpen', money=MONEY, armydef=None, observe=False, noyard=False):
+    def danger(m, gate, how):
+        """aicd* (A504): 1AlliedBalanced with EmergencyManagerHandleConyardInDangerAtDifficulty = gate and its three
+        values written at retail's 5 s / 70% / 175; how = 'eng' (a player Engineer 150 east of the AI yard) or 'hurt'
+        (the yard set to 60% at the wake + 3 s, then NAMED_DAMAGE 1 a frame: does script damage count as attacked?)."""
+        pid = 'CNVConyardDanger'
+        xml = ('<?xml version="1.0" encoding="utf-8"?>\n<AssetDeclaration xmlns="uri:ea.com:eala:asset" '
+               'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n  <Tags></Tags>\n  <Includes>\n    <Include '
+               'type="instance" source="DATA:SkirmishAI/Personalities/AlliedBalanced.xml" />\n  </Includes>\n'
+               f'  <AIPersonalityDefinition id="{pid}" PersonalityType="{pid}" inheritFrom="1AlliedBalanced"'
+               f' EmergencyManagerHandleConyardInDangerAtDifficulty="{gate}" ConyardInDangerEmergencyUnderAttackTime="5s"'
+               ' ConyardInDangerEmergencyHealthPercent="70%" ConyardInDangerEmergencyEngineerDistance="175"/>\n'
+               '</AssetDeclaration>\n')
+        m.sides['s1']['aiPersonality'] = f'AIPersonalityDefinition:{pid}'
+        m.assets.append((f'{pid}.xml', xml, f'AIPersonalityDefinition:{pid}'))
+        m.facts['danger gate'] = int(bool(gate))
+        m.spawns |= {'AlliedMCV'}
+        m.ext, m.ext_logs = True, ('units0to1200',)
+        yard = 'UNIT - CNV AI Yard'
+        if how == 'eng':
+            m.put('AlliedEngineer', 'east base', 150.0, 0, name='UNIT - CNV AI Engineer', role='player engineer')
+            return []
+        m.scripts.append(Script('CNV AI - Hurt', [('TIMER_EXPIRED', 'CNV AI Hurt')], [('UNIT_SET_HEALTH', yard, 60.0)]))
+        m.scripts.append(Script('CNV AI - Hurt more', [('TIMER_EXPIRED', 'CNV AI Hurt')],
+                                [('NAMED_DAMAGE', yard, 1)], once=False))
+        return [('SET_MILLISECOND_TIMER', 'CNV AI Hurt', WAKE_AT + 3.0)]
+
+
+    def mission(name='CampAIOpen', money=MONEY, armydef=None, observe=False, noyard=False, cid=None):
         m = Mission(name=name, map=resources.measured(niagara), facts={'wake at': WAKE_AT, 'money': money})
         if armydef:                      # aiopenpoortp: an ArmyDefinition rewritten (missions/aiskirm_bench.AIDataPack)
             from missions.aiskirm_bench import AIDataPack
@@ -1099,6 +1126,7 @@ def aiopen_bench():
             m.put('AlliedPowerPlant', 'east base', 0, 250.0, side='s1', name='UNIT - CNV AI Plant', role='ai plant')
             gone = [('NAMED_DELETE', 'UNIT - CNV AI Yard')]
             m.spawns |= {'AlliedMCV'}
+        gone += danger(m, *cid) if cid else []
         base = 'CNV AI Base'
         m.waypoint('ai base', base, 'east base')
         m.scripts += [
@@ -1122,7 +1150,12 @@ def aiopen_bench():
                # ArmyDefinition's MCVTemplate (stock AlliedMCV; m: the miner)
                'aiopenmcv': lambda: mission('CampAIMCV', noyard=True),
                'aiopenmcvm': lambda: mission('CampAIMCVM', noyard=True, armydef={
-                   'AlliedArmy': {'MCVTemplate': 'AlliedMiner'}})}
+                   'AlliedArmy': {'MCVTemplate': 'AlliedMiner'}}),
+               # aicde / aicde0 / aicdh (A504): the conyard-in-danger emergency -- gate on / off with an Engineer by
+               # the yard; gate on with the yard script-damaged under 70%
+               'aicde': lambda: mission('CampAICDE', cid=('EASY MEDIUM HARD BRUTAL', 'eng')),
+               'aicde0': lambda: mission('CampAICDE0', cid=('', 'eng')),
+               'aicdh': lambda: mission('CampAICDH', cid=('EASY MEDIUM HARD BRUTAL', 'hurt'))}
     return dict(MISSION=MISSION, shared=SimpleNamespace(mission=mission))
 
 

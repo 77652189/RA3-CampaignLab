@@ -934,7 +934,19 @@ def engine_aiopen():
         return t
 
 
+    def cid(m):
+        """aicd* (A504): the AI's yard and MCV once a second -- the conyard-in-danger emergency packs the yard."""
+        t, s1 = _base(m)
+        for c, lab, tpl in (('CNV_AO_Yard', '建造厂', 'AlliedConstructionYard'), ('CNV_AO_MCV', '基地车', 'AlliedMCV')):
+            counted(c, lab, t, template=tpl, player=s1)
+        w = m.facts['wake at']
+        t.expect += [('建造厂', 1, 'ever>=', 1, w)]
+        t.bench = [('bench_watch', dict(seconds=w + 60.0 + LAG, every=1, sheet=False, lines=len(t.counters)))]
+        return t
+
+
     CHECKS = {'aiopen': {'a': a, 'b': b, 'c': c, **{k: (lambda m, k=k: frames(m, k)) for k in FRAMES}},
+              'aicde': {'d': cid}, 'aicde0': {'d': cid}, 'aicdh': {'d': cid},
               'aiopenpoor': {'m': poor}, 'aiopenpoort': {'m': poor}, 'aiopenpoortp': {'m': poor},
               'aiopenmcv': {'v': mcv}, 'aiopenmcvm': {'v': mcv}}
     return dict(CHECKS=CHECKS)
