@@ -115,16 +115,24 @@ def unit_context_sensitive_attack(sim, name, a, script):
             sim.note('无效命令', f'{name} {b.name} -> {a[1]}：只认工兵占楼（台上坦克对敌楼不开火）')
 
 
-def team_move_to_nearest_object_of_type(sim, name, a, script):
+def team_move_to_nearest_object(sim, name, a, script):
     # (team, type): a move to the living object of that type nearest the team's middle. Bench 11-13
     # engine_acts_v near: the crew walked to the nearer of two of the player's barracks, and after it was
     # deleted (and the order given again) to the other. Its owner not asked (the bench's were the player's own;
     # any owner INFERRED); no such object: nothing done (INFERRED)
     crew = sim.members(a[0])
-    if crew:
+    if not crew:
+        return
+    mid = (sum(b.x for b in crew) / len(crew), sum(b.y for b in crew) / len(crew))
+    if name == 'TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE':
         want = str(a[1]).split(':')[-1].lower()
-        mid = (sum(b.x for b in crew) / len(crew), sum(b.y for b in crew) / len(crew))
         _to_nearest(sim, 'move', crew, mid, lambda o: o.template.lower() == want)
+    else:
+        # X7: both tanks went to the nearer Infantry of the requested player. The reference point for a spread crew,
+        # equal distances, a missing match and a moving target are INFERRED (midpoint and a move to the sampled point).
+        _, kind, player = a
+        kind = kind[2] if isinstance(kind, tuple) else kind
+        _to_nearest(sim, 'move', crew, mid, lambda o: o.owner == player and kind in o.kinds)
 
 
 def _to_nearest(sim, kind, crew, at, which):
@@ -393,7 +401,8 @@ ACTIONS = {
     'NAMED_STOP': named_stop,
     'UNIT_CONTEXT_SENSITIVE_ATTACK': unit_context_sensitive_attack,
     'TEAM_CONTEXT_SENSITIVE_ATTACK': unit_context_sensitive_attack,
-    'TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE': team_move_to_nearest_object_of_type,
+    'TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER': team_move_to_nearest_object,
+    'TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE': team_move_to_nearest_object,
     'TEAM_GUARD_AREA_FROM_POSITION': team_guard_area_from_position,
     'TEAM_GUARD_OBJECT': team_guard_object,
     'TEAM_ENTER_NAMED': team_enter_named,

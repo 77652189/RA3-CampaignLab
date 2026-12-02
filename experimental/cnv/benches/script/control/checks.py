@@ -257,7 +257,7 @@ def engine_acts5():
         (handoff hypothesis: Soviet_5 / 6 have no team on this map, TEAMS has p1 / s1 / s4 only).
     """
     from maps import probe_border
-    from parts import Mission, Script, Test, square
+    from parts import Mission, Script, Test, kindof, square
     import checks.engine_scripts8 as s8
 
     TANK, PLANT, MAN, BARRACKS = 'AlliedAntiVehicleVehicleTech1', 'SovietPowerPlant', 'SovietAntiInfantryInfantry', \
@@ -399,8 +399,40 @@ def engine_acts5():
         return t
 
 
-    MISSION = {'engine_acts_v': mission, 'engine_acts_near': near_mission}
-    CHECKS = {'engine_acts_v': {'acts': acts}, 'engine_acts_near': {'all': near, 'tow': tow}}
+    SITES = {'west': (2100, 1950), 'east': (3350, 1950), 'north': (2650, 1580), 'south': (2650, 3000)}
+    MOVERS = ('chase a', 'chase b')
+
+    def kind_mission(west_owner):
+        m = Mission(name='CampKindNear' if west_owner == 's4' else 'CampKindSwap', map=probe_border, units=[], facts={})
+        m.spawns |= {TANK, PLANT, ENGINEER}
+        for role, y in zip(MOVERS, (1920, 1980)):
+            _unit(m, role, 'p1', TANK, 2650, y, crew='Chase')
+        for role, (x, y) in SITES.items():
+            side = {'west': west_owner, 'east': 'p1' if west_owner == 's4' else 's4'}.get(role, 's4')
+            _unit(m, role, side, PLANT if role == 'north' else ENGINEER, x, y)
+        return m
+
+    def kind_near(m):
+        """The north power plant is closest but has the wrong KindOf; the south engineer is always eligible and farther.
+        West and east engineers swap owners. At 5 s, Chase moves to the nearest Soviet_4 infantry.
+        到 counts Chase tanks in west/east/north/south, with weights 1/10/100/1000.
+        """
+        t = Test()
+        s8.at(t, 'hold', 1.0, [('UNIT_SET_STANCE', _n(u), 3) for u in MOVERS])
+        s8.at(t, 'chase', 5.0, [('TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER',
+                                m.teams['Chase'], kindof('INFANTRY'), m.player('s4'))])
+        for role, at in SITES.items():
+            t.areas[f'Test Kind {role}'] = square(*at, 175)
+        s8.total(t, 'CNV_KindNear', '到', [
+            (10 ** i, ('NAMED_INSIDE_AREA', _n(u), f'Test Kind {role}'))
+            for i, role in enumerate(SITES) for u in MOVERS])
+        s8.watch(t, 25.0)
+        return t
+
+    MISSION = {'engine_acts_v': mission, 'engine_acts_near': near_mission,
+               'engine_kindnear': lambda: kind_mission('s4'), 'engine_kindswap': lambda: kind_mission('p1')}
+    CHECKS = {'engine_acts_v': {'acts': acts}, 'engine_acts_near': {'all': near, 'tow': tow},
+              'engine_kindnear': {'go': kind_near}, 'engine_kindswap': {'go': kind_near}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

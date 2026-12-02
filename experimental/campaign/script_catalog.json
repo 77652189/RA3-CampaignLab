@@ -2965,6 +2965,16 @@
 ],
 "uses": 63
 },
+"TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER": {
+"kind": "ScriptAction",
+"ctype": 288,
+"args": [
+3,
+27,
+11
+],
+"uses": 12
+},
 "TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE": {
 "kind": "ScriptAction",
 "ctype": 289,
