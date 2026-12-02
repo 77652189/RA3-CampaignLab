@@ -24,6 +24,13 @@ proves = "Both Hammers reach their own Crane's approach area and disappear. With
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1250)"]
 
 [[reading]]
+id = "a_named_enter_order_recycles_a_hammer_for_full_cash_back_at_an_edited_crane"
+scene = {build = "engine_cranerecycle", check = "cn", until = 15.5}
+bench = "E536 CampRecycleCn_mcp_1201_191255: Alive / Approach / Wallet f43–66 3/0/0, f72–87 3/3/0, f96–225 0/3/1750."
+proves = "Both Hammers reach their own Crane's approach area and disappear. With the stock Crane's 750 payout, the 1750 total gives 1000 from the 100% copy. Exact entry and payout frames remain INFERRED."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1750)"]
+
+[[reading]]
 id = "crane_right_click_recycles_a_hammer_with_zero_cash_back"
 scene = {build = "engine_cranerecycle", check = "ck", until = 92.2, script = "40.0 回收 Tank on 去 Crane on; 77.2 回收 Tank off 去 Crane off"}
 bench = "E533 CampRecycleCk_mcp_1201_161048: Frame / Alive / Approach / Wallet 395/3/0/0 before either click, 600/2/1/750 after the stock click, and 900/0/3/750 after the edited click (Frame caps at 900)."
