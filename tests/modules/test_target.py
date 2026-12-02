@@ -9,13 +9,13 @@ from engine.orders import target  # noqa: E402
 Q = types.SimpleNamespace(hostile=lambda a, t: a.owner != t.owner, can_hit=lambda w, t: True,
                           in_range=lambda a, t, w, d=None: np.hypot(t.x - a.x, t.y - a.y) - a.radius - t.radius <= 20,
                           side_sees=lambda s, t: True, shot_blocked=lambda a, t, w: False, reach_of=lambda w: 20,
-                          unshot={'Ice'}, ai=(), garrison=types.SimpleNamespace(track=lambda a, out, blocked: None,
+                          unshot={'Ice'}, ai=(), frame_now=lambda: 0, garrison=types.SimpleNamespace(track=lambda a, out, blocked: None,
                                                                          settling=lambda a: False, where={}))
 SERIAL = itertools.count()
 
 
 def body(x, owner='them', template='Tank', status=(), kinds=(), radius=0.0, **kw):
-    kw = dict(mode='attack', acquire=(), ai_acquire=False, goal=None, weapons=[{}]) | kw
+    kw = dict(mode='attack', acquire=(), ai_acquire=False, goal=None, weapons=[{}], aiupdate=types.SimpleNamespace()) | kw
     return types.SimpleNamespace(x=x, y=0.0, owner=owner, template=template, status=set(status), kinds=set(kinds),
                                  radius=radius, alive=True, serial=next(SERIAL), **kw)
 

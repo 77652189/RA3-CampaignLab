@@ -88,8 +88,8 @@ def picks(a, targets, aimable, tx, ty, q):
             continue
         out.append(None)
         if a.mode != 'attack' and ('YES' not in a.acquire or 'NO_AUTO_ACQUIRE' in a.status) \
-                or q.garrison.settling(a):          # A310 statusbits n; a passenger just in (A472b)
-            continue
+                or q.garrison.settling(a) or q.frame_now() - getattr(a.aiupdate, 'parked', -9) <= 1:
+            continue    # A310 statusbits n; a passenger just in (A472b); area-ordered this frame (A494)
         if isinstance(g, type(a)) and g.alive and g.serial in aimable and any(q.can_hit(v, g) for v in lines) \
                 and getattr(a.aiupdate, 'ordered', False):
             continue    # an attack order on a target it can hit: no other (bench aicrush1t ext 11-22, f230-346)

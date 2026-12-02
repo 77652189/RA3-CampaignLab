@@ -758,9 +758,27 @@ id = "atkarea2_d_revealed_no_autoacquire_past_750"
 scene = {build = "engine_atkarea2", check = "d", until = 32}
 bench = "A493 CampAtkArea2D_mcp_1201_*: as c with the map revealed: 命中码 船离位码 f44..392 0 0, f399 10000, f430..529 20000"
 proves = "with the map revealed the area orders still hit nothing, and no ship autoacquires its target 800 off"
-mismatch = "sim 命中码 11010 from f16, 22020 from f91 (bench 0 to f392): revealed, the simulator's ships 2, 4, 5 autoacquire their tanks 800 off (not ship 1's plant, not ship 3's tank 1250 off)"
+mismatch = "sim 命中码 11000 from f16, 22000 from f106 (bench 0 to f392): revealed, the simulator's ships 4 (ordered once) and 5 autoacquire their tanks 800 off (not ship 1's plant, not ship 3's tank 1250 off; ship 2's every-frame order holds it, A494)"
 let = {w = "[v[:2] for v in vals(rows) if 44 <= v[2] <= 392]"}
 expect = "len(w) >= 20 and all(x == [0, 0] for x in w)"
+
+[[reading]]
+bench_id = "engine_attackarea"
+id = "atkarea3_f_the_order_every_frame_stops_autoacquire"
+item = "脚本动作 NAMED_ATTACK_AREA"
+scene = {build = "engine_atkarea3", check = "f", until = 36}
+bench = """\
+A494 (12-01) CampAtkArea3F_mcp_1201_192627: the computer's ships, the player's tanks jumping to 500 off (in range \
+and sight, ~935 from the next ship) at 8 s; ship 2 ordered every frame, 3 once at 4 s, 4 every frame once its tank is \
+in the area (a02's way), 5 none. 命中码 船离位码: f44..182 0 0, f189 10000, f196 10100, f218 20100, f226..530 20200 \
+(ships 3 and 5 hurt and kill theirs, 2 and 4 never fire). The first layout (straight out, 781 from the next ship, \
+_191623) the same: 10100 from f189. ra3ext: ships 2 and 4 re-enter state 31 every frame they are ordered (the \
+team's dispatch of 0x22 every 15 frames); 3 enters it once, f61"""
+proves = """\
+state 31 does not stop autoacquire (ship 3 fires as the unordered 5 does); the order re-issued every frame does: \
+a02's bombarding Dreadnoughts never fire while an enemy is in their area"""
+let = {w = "[v[:2] for v in vals(rows) if 45 <= v[2] <= 530]"}
+expect = "len(w) >= 25 and all(x[0] // 10 % 10 == x[0] // 1000 % 10 == x[1] == 0 for x in w) and w[-1] == [20200, 0]"
 
 # Bench readings of benches/script/orders/checks.py#engine_cast (format: experimental/cnv/readings.py; runner: tests/conformance).
 

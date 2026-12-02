@@ -364,6 +364,7 @@ class Commands:
 
     def do(self, cmd):
         """Now: the kind's order call (a script line's order, run by `Sim.happen`, comes here). (ok, why)."""
+        now = self._w.frame_now()
         ok, why = self.check(cmd)
         if ok:
             ok, why = self._pinned(cmd)
@@ -371,7 +372,10 @@ class Commands:
             ok, why = self._pointed(cmd)
         if ok:
             ok, why = getattr(self, '_' + cmd.kind)(cmd)
-        self._issued.append((self._w.frame_now(), cmd, ok, why or 'done'))
+        for b in (self._units(cmd) if ok and cmd.arg('park') else ()):
+            if b:                       # NAMED_ATTACK_AREA's stop: takes nothing by itself this frame (target.picks)
+                b.aiupdate.parked = now
+        self._issued.append((now, cmd, ok, why or 'done'))
         return ok, why
 
     def _pointed(self, cmd):

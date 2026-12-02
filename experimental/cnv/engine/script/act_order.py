@@ -85,11 +85,13 @@ def named_attack_named(sim, name, a, script):
 
 
 def named_attack_area(sim, name, a, script):
-    # (unit, area): nothing. Bench A493 engine_atkarea2 c / d, engine_atkarea3 e (and C's engine_attackarea a / b):
-    # Dreadnoughts, the player's or the computer's, autoacquire on or off, hidden or revealed, a plant or a tank 800 /
-    # 1250 off, the order every frame (a02's way) or once: never a shot, never a move. The command goes in with no
-    # target and no point (ra3ext) and the unit sits in its new state till the next order
-    return None
+    # (unit, area): a stop that takes nothing by itself that frame. Bench A493 engine_atkarea2 c / d, engine_atkarea3 e
+    # (and C's engine_attackarea a / b): Dreadnoughts, the player's or the computer's, autoacquire on or off, hidden or
+    # revealed, a plant or a tank 800 / 1250 off, the order every frame (a02's way) or once: never a shot, never a move.
+    # The command goes in with no target and no point (ra3ext) and the unit enters a new state. A494 engine_atkarea3 f:
+    # a tank 500 off -- the ship ordered once fires as the unordered one, those ordered every frame never (each order
+    # enters the state again). INFERRED: a moving unit stops; the one-frame window
+    _order(sim, 'stop', [a[0]], ('park', True))
 
 
 def unit_guard_area(sim, name, a, script):

@@ -1889,6 +1889,8 @@ def engine_attackarea():
             m.put(template, 'start', x+d-1250., y-2500., side=aim, role='aim'+k, name='CNV AA2 aim'+k)
             m.waypoint('gun'+k, 'CNV AA2 gun spot'+k, 'start', x-1250., y-2500.)
             m.waypoint('aim'+k, 'CNV AA2 aim spot'+k, 'start', x+d-1250., y-2500.)
+            m.waypoint('near'+k, 'CNV AA2 near spot'+k, 'start', x+(450. if d > 0 else -450.)-1250.,
+                       y+(-220. if y < 2500. else 220.)-2500.)
         m.put(host.HOST, 'start', 1750., 100., side=gun, role='teams host')
         m.ext = True
         return m
@@ -1899,9 +1901,19 @@ def engine_attackarea():
             t.scripts.append(Script('Test AA2 reveal', [], [('MAP_REVEAL_ALL_PERM', m.player())]))
         mask, hits = 'CNV_AA2_Moved', 'CNV_AA2_Hits'
         t.counters += [(hits, '命中码'), (mask, '船离位码')]
+        # f: does the parked state (31) stop autoacquire? The tanks jump to 500 off (in range and sight; ~935 from the next ship) at 8 s:
+        # 2 order every frame, 3 once at 4 s, 4 every frame while the tank is in the area (a02's way), 5 none
+        how_f = {'1': 'none', '2': 'repeat', '3': 'once', '4': 'inside', '5': 'none'}
         for k, *_, how in GROUPS:
             gun, aim, area = m.role('gun'+k).name, m.role('aim'+k).name, 'CNV AA2 area'+k
-            t.areas[area] = square(*m.point('aim'+k), 60.)
+            t.areas[area] = square(*m.point('near'+k if which == 'f' else 'aim'+k), 60.)
+            if which == 'f':
+                how = how_f[k]
+                if k != '1':
+                    s8.at(t, 'AA2 jump '+k, 8., [('UNIT_TELEPORT_TO_WAYPOINT', aim, 'CNV AA2 near spot'+k)])
+            if how == 'inside':
+                t.scripts.append(Script('Test AA2 order '+k, [('NAMED_INSIDE_AREA', aim, area)],
+                                        [('NAMED_ATTACK_AREA', gun, area)], once=False))
             t.areas['CNV AA2 pad'+k] = square(*m.point('gun'+k), 60.)
             t.scripts.append(Script('Test AA2 hold '+k, [], [('UNIT_CHANGE_OBJECT_STATUS', aim, 'NO_ATTACK', 1)]))
             if how == 'repeat':
@@ -1924,7 +1936,7 @@ def engine_attackarea():
                'engine_atkarea3': lambda: mission2('CampAtkArea3', 's5', 'p1')}
     CHECKS = {'engine_attackarea': {w: (lambda m, w=w: check(m, w)) for w in 'ab'},
               'engine_atkarea2': {w: (lambda m, w=w: check2(m, w)) for w in 'cd'},
-              'engine_atkarea3': {'e': lambda m: check2(m, 'e')}}
+              'engine_atkarea3': {w: (lambda m, w=w: check2(m, w)) for w in 'ef'}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
