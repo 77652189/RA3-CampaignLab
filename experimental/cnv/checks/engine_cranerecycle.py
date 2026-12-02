@@ -656,7 +656,7 @@ def wet_riptide_with_two_passengers(m, *, spare_passengers=False, kill_control=F
     return t
 
 
-def loaded_riptide_ashore(m, *, action='kill', damage_after_evacuation=False):
+def loaded_riptide_ashore(m, *, action='kill', evacuation_damage_frame=None):
     """Compare lethal actions and ordinary evacuation at the same dry-land gate."""
     t = wet_riptide_with_two_passengers(m, spare_passengers=True)
     if action != 'kill':
@@ -676,10 +676,10 @@ def loaded_riptide_ashore(m, *, action='kill', damage_after_evacuation=False):
           for crew in passengers),
     ], [orders[action]]))
     end_state = {'kill': 2625, 'damage': 1525, 'evacuate': 2665}[action]
-    if damage_after_evacuation:
-        # E567: both passengers finish walking to their unload destinations by f153.
-        t.scripts.append(Script('Test - damage Riptide after evacuation', [
-            ('COUNTER', 'Frame', 3, 160), ('NAMED_INSIDE_AREA', tank, area),
+    if evacuation_damage_frame is not None:
+        # The control reaches the unload destinations by f153.
+        t.scripts.append(Script('Test - damage Riptide with passengers outside', [
+            ('COUNTER', 'Frame', 3, evacuation_damage_frame), ('NAMED_INSIDE_AREA', tank, area),
             *(condition for crew in passengers for condition in (
                 ('NAMED_NOT_DESTROYED', crew), ('UNIT_HAS_OBJECT_STATUS', crew, status('ENCLOSED'), 'NOT'))),
         ], [orders['damage']]))
@@ -1743,4 +1743,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'at': lambda m: loaded_riptide_ashore(m, action='damage'),
                                       'au': lambda m: loaded_riptide_ashore(m, action='evacuate'),
                                       'av': lambda m: loaded_riptide_ashore(
-                                          m, action='evacuate', damage_after_evacuation=True)}}
+                                          m, action='evacuate', evacuation_damage_frame=160),
+                                      'aw': lambda m: loaded_riptide_ashore(
+                                          m, action='evacuate', evacuation_damage_frame=145)}}
