@@ -3684,7 +3684,7 @@ def engine_wayatk():
 def engine_no_ai_attack():
     """Compare the status on strategic targets, idle acquisition and explicit orders.
 
-    The model currently predicts both idle hunters and both ordered hunters hit.
+    The model predicts only the idle control hunter hits, and both ordered hunters hit.
     The labeled damage bits are flagged = 1 and control = 2 in each pair.
     The two human right clicks are bench inputs and are observed separately.
     """
@@ -3704,7 +3704,7 @@ def engine_no_ai_attack():
                      'SortType="Distance" VitalKindOf="FS_POWER"/>')
         m.assets[0] = asset, xml.replace('<AIStrategicStateDefinition ', heuristic + '\n  <AIStrategicStateDefinition ', 1), ref
         m.put('AlliedPowerPlant', 'east gate', -450, 0, name='X AI Control Plant', role='control plant')
-        for lane, (dx, dy) in {'idle': (-650, 0), 'order': (-650, 750), 'human': (0, -650)}.items():
+        for lane, (dx, dy) in {'idle': (-650, 0), 'order': (-650, 750), 'human': (0, -625)}.items():
             for i, suffix in enumerate(('flag', 'control')):
                 player, enemy = ('p1', 's4') if lane == 'human' else ('s4', 'p1')
                 x, y = dx + 500 * i, dy

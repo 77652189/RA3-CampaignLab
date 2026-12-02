@@ -1407,7 +1407,7 @@ bench_id = "engine_no_ai_attack"
 id = "no_ai_attack_blocks_idle_computer_acquisition"
 item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:NO_ATTACK_FROM_AI"
 scene = {build = "engine_no_ai_attack", check = "a", until = 12, teams = true}
-bench = 'CampNoAIAttackA, counters 状态/自动/指令 at logic s2.73–3.73: 15/2/0, s4.8–15.47: 15/2/3. At f151 both plants qualified (ok=1); CNVStateTP chose the marked plant at (3150, 3300). The second game reproduced the early bits and read 点击=1 at f452 and 2 at f730 after the two player orders. The player inputs were observed in the game only.'
+bench = 'CampNoAIAttackA, counters 状态/自动/指令 at logic s2.73–3.73: 15/2/0, s4.8–15.47: 15/2/3. At f151 both plants qualified (ok=1); CNVStateTP chose the marked plant at (3150, 3300). The second game reproduced the early bits and read 点击=1 at f452 and 2 at f730 after the two player orders. After moving the human lane and camera to y=1875, the rerun read 15/2/0 at s2.8–3.73, 15/2/3 at s4.73–15.07 and the same plant pick at f151. 点击 was 1 at s40.53 and 2 at s65.0–75.47. The player inputs were observed in the game only.'
 proves = 'A computer Guardian idling in range hits only the unmarked tank. NAMED_ATTACK_NAMED hits both. The strategic target heuristic can still pick the marked plant.'
 let = {hits = "[r[1:3] for r in vals(rows) if r[0] == 15 and r[1] != 0]"}
 expect = [
