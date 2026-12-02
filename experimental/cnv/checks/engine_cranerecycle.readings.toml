@@ -1857,6 +1857,25 @@ and all(r['Wallet'] in (0, 750) and r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "a_named_move_redirects_a_loaded_ifv_before_crane_recycling"
+scene = {build = "engine_cranerecycleapoc", check = "dd", until = 15.5}
+bench = "E616 CampRecycleApDd_mcp_1202_120306: State / Wallet / Ally Wallet f45–67 1570/0/0, f74 1571/0/0, f82–90 1579/0/0, f97–225 1569/750/0. The IFV takes the enter order at f45 and the move order at f56. Only the Hammer refunds, at f91."
+proves = "The move replaces the IFV's targeted order. It reaches the retreat area (bit 8) with its passenger still alive and enclosed, and only the Hammer credits 750. Both accepted states include the retreat latch and differ by the original approach bit 4."
+expect = """
+(rows[-1]['Frame'] == 225 and rows[-1]['State'] in (1569, 1573)
+and rows[-1]['Wallet'] == 750
+and all(r['Wallet'] in (0, 750) and r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
+id = "a_redirected_loaded_ifv_stays_outside_the_crane_approach_area"
+scene = {build = "engine_cranerecycleapoc", check = "dd", until = 15.5}
+bench = "E616 CampRecycleApDd_mcp_1202_120306: the f56 move clears the Crane goal while the IFV is still outside the approach square, and bit 4 stays clear."
+proves = "The IFV never latches the original Crane approach bit."
+expect = "rows[-1]['State'] == 1569"
+mismatch = "Replay latches the original approach bit and ends at State 1573. See work/re/handoff-e-archive.md, E616."
+
+[[reading]]
 id = "named_entry_recycles_a_loaded_ifv_that_sees_the_crane_as_an_enemy"
 scene = {build = "engine_cranerecycleapoc", check = "cl", until = 15.5}
 bench = "E599 CampRecycleApCl_mcp_1202_093429: State / Wallet / Ally Wallet f45–52 1570/0/0, f61–68 1574/0/0, f75–91 1235/675/0, f98–225 1225/1425/0. Both vehicles take their named orders at f45. The IFV refunds 675 at f71 and the Hammer refunds 750 at f91."

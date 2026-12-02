@@ -236,6 +236,25 @@ def transfer_crane_around_loaded_ifv_order(m, *, crane_relation=ENEMY, transfer_
     return t
 
 
+def redirect_loaded_ifv(m):
+    """Replace the loaded IFV's entry order with a move away from the friendly Crane."""
+    t = loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900)
+    m.ext_logs = ('units0to225',)
+    tank = m.role('tank apoc').name
+    x, y = m.point('apoc')
+    retreat = 'IFV retreat'
+    t.waypoints[retreat] = (x, y + 300)
+    t.areas[retreat] = square(*t.waypoints[retreat], 40)
+    t.scripts.extend([
+        Script('Test - redirect loaded IFV', [('COUNTER', 'Frame', 2, 56)],
+               [('MOVE_NAMED_UNIT_TO', tank, retreat)]),
+        Script('Test - IFV retreat reached', [('NAMED_INSIDE_AREA', tank, retreat)],
+               [('INCREMENT_COUNTER', 8, 'Approach')]),
+    ])
+    t.expect += [('State', 15, '==', 1569), ('Wallet', 15, '==', 750)]
+    return t
+
+
 def add_passengers(m, t, dx, dy, sites=('order gun', 'high gun'), *,
                    lanes=(('apoc', 100), ('off', 400)), suffix=''):
     for (tag, weight), site in zip(lanes, sites):
@@ -1842,8 +1861,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                  restore_frame=63, reissue=True),
               'db': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
                                                                    restore_frame=63, reissue=True, stop=True),
-                'dc': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
+              'dc': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
                                                                    restore_frame=63, stop=True),
+              'dd': redirect_loaded_ifv,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
