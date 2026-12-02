@@ -1877,7 +1877,7 @@ def engine_attackarea():
     GROUPS = (('1', 450., 2500., 'AlliedPowerPlant', 800., 'repeat'),
               ('2', 450., 1900., 'AlliedAntiVehicleVehicleTech1', 800., 'repeat'),
               ('3', 450., 3100., 'AlliedAntiVehicleVehicleTech1', 1250., 'repeat'),
-              ('4', 4550., 1900., 'AlliedAntiVehicleVehicleTech1', -800., 'once'),
+              ('4', 4550., 1850., 'AlliedAntiVehicleVehicleTech1', -800., 'once'),
               ('5', 4550., 2500., 'AlliedAntiVehicleVehicleTech1', -800., 'none'))
 
     def mission2(name='CampAtkArea2', gun='p1', aim='s4'):     # engine_atkarea3: the ships the computer's (a02's)
@@ -1901,7 +1901,7 @@ def engine_attackarea():
             t.scripts.append(Script('Test AA2 reveal', [], [('MAP_REVEAL_ALL_PERM', m.player())]))
         mask, hits = 'CNV_AA2_Moved', 'CNV_AA2_Hits'
         t.counters += [(hits, '命中码'), (mask, '船离位码')]
-        # f: does the parked state (31) stop autoacquire? The tanks jump to 500 off (in range and sight; ~935 from the next ship) at 8 s:
+        # f: does the parked state (31) stop autoacquire? The tanks jump to 500 off (in range and sight; >= 935 from the next ship) at 8 s:
         # 2 order every frame, 3 once at 4 s, 4 every frame while the tank is in the area (a02's way), 5 none
         how_f = {'1': 'none', '2': 'repeat', '3': 'once', '4': 'inside', '5': 'none'}
         for k, *_, how in GROUPS:

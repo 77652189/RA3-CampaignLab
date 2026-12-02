@@ -720,8 +720,9 @@ id = "atkarea2_c_area_orders_fire_at_nothing"
 item = "脚本动作 NAMED_ATTACK_AREA"
 scene = {build = "engine_atkarea2", check = "c", until = 32}
 bench = """\
-A493 (12-01) CampAtkArea2C_mcp_1201_154514: the player's five Dreadnoughts, autoacquire on, the map not revealed; \
-命中码 (digit k: 1 hurt, 2 gone) 船离位码 逻辑帧: f45..394 0 0, f401 10000, f431..531 20000. Groups 1-3 ordered every \
+A493 (12-01), rerun A495 after ship 4's group moved y 1900 -> 1850 off a rock: CampAtkArea2C_mcp_1201_195945: the \
+player's five Dreadnoughts, autoacquire on, the map not revealed; 命中码 (digit k: 1 hurt, 2 gone) 船离位码 逻辑帧: \
+f45..394 0 0, f402 10000, f432..531 20000 (A493's first layout the same a frame earlier). Groups 1-3 ordered every \
 evaluation (a02's way), 4 once at 4 s, 5 none"""
 proves = """\
 NAMED_ATTACK_AREA on the player's ship hits nothing in the area and does not move it: a plant or a tank 800 off \
@@ -735,8 +736,8 @@ id = "atkarea3_e_the_computers_ships_fire_at_nothing_either"
 item = "脚本动作 NAMED_ATTACK_AREA"
 scene = {build = "engine_atkarea3", check = "e", until = 32}
 bench = """\
-A493 CampAtkArea3E_mcp_1201_155254: c with the sides swapped (the ships Soviet_5's, a02's way; the targets the \
-player's): 命中码 船离位码 f45..394 0 0, f401 10000, f424..529 20000. ra3ext: the area order goes in every frame to \
+A493 CampAtkArea3E_mcp_1201_155254 (A495 rerun _200229, the same frames): c with the sides swapped (the ships \
+Soviet_5's, a02's way; the targets the player's): 命中码 船离位码 f45..394 0 0, f401 10000, f424..529 20000. ra3ext (A493): the area order goes in every frame to \
 ships 1-3 (once, f61, to 4) with no target object and no point, each going into one new state and staying there"""
 proves = "NAMED_ATTACK_AREA on the computer's ships does nothing either: no shot, no move"
 let = {w = "[v[:2] for v in vals(rows) if 45 <= v[2] <= 394]"}
@@ -746,7 +747,7 @@ expect = "len(w) >= 20 and all(x == [0, 0] for x in w)"
 bench_id = "engine_attackarea"
 id = "atkarea2_c_named_attack_on_an_unseen_tank_800_off"
 scene = {build = "engine_atkarea2", check = "c", until = 32}
-bench = "c: 命中码 f394 0, f401 10000, f431..531 20000 (ship 5's NAMED_ATTACK_NAMED at 22 s, its tank 800 off, unseen)"
+bench = "c (A495 _195945): 命中码 f394 0, f402 10000, f432..531 20000 (ship 5's NAMED_ATTACK_NAMED at 22 s, its tank 800 off, unseen)"
 proves = "the positive control: a named attack reaches a tank 800 off (range and vision 750) out of sight, ~4 s to hurt it, ~2 s more to kill it, the ship staying on its pad"
 mismatch = "sim 命中码 0 at every row to f466 (bench 20000 from f431): the simulator's named attack never fires at the unseen tank 800 off"
 let = {p = "[v[:2] for v in vals(rows) if 440 <= v[2] <= 525]"}
@@ -756,7 +757,7 @@ expect = "len(p) >= 4 and all(x == [20000, 0] for x in p)"
 bench_id = "engine_attackarea"
 id = "atkarea2_d_revealed_no_autoacquire_past_750"
 scene = {build = "engine_atkarea2", check = "d", until = 32}
-bench = "A493 CampAtkArea2D_mcp_1201_*: as c with the map revealed: 命中码 船离位码 f44..392 0 0, f399 10000, f430..529 20000"
+bench = "A495 CampAtkArea2D_mcp_1201_200108: as c with the map revealed: 命中码 船离位码 f45..393 0 0, f400 10000, f431..529 20000 (A493: f399 / f430)"
 proves = "with the map revealed the area orders still hit nothing, and no ship autoacquires its target 800 off"
 mismatch = "sim 命中码 11000 from f16, 22000 from f106 (bench 0 to f392): revealed, the simulator's ships 4 (ordered once) and 5 autoacquire their tanks 800 off (not ship 1's plant, not ship 3's tank 1250 off; ship 2's every-frame order holds it, A494)"
 let = {w = "[v[:2] for v in vals(rows) if 44 <= v[2] <= 392]"}
@@ -768,10 +769,11 @@ id = "atkarea3_f_the_order_every_frame_stops_autoacquire"
 item = "脚本动作 NAMED_ATTACK_AREA"
 scene = {build = "engine_atkarea3", check = "f", until = 36}
 bench = """\
-A494 (12-01) CampAtkArea3F_mcp_1201_192627: the computer's ships, the player's tanks jumping to 500 off (in range \
-and sight, ~935 from the next ship) at 8 s; ship 2 ordered every frame, 3 once at 4 s, 4 every frame once its tank is \
-in the area (a02's way), 5 none. 命中码 船离位码: f44..182 0 0, f189 10000, f196 10100, f218 20100, f226..530 20200 \
-(ships 3 and 5 hurt and kill theirs, 2 and 4 never fire). The first layout (straight out, 781 from the next ship, \
+A494 (12-01), rerun A495 (ship 4's group y 1900 -> 1850) CampAtkArea3F_mcp_1201_200349: the computer's ships, the \
+player's tanks jumping to 500 off (in range and sight, >= 935 from the next ship) at 8 s; ship 2 ordered every frame, \
+3 once at 4 s, 4 every frame once its tank is in the area (a02's way), 5 none. 命中码 船离位码: f45..181 0 0, f190 \
+10100, f219 20100, f227..530 20200 (ships 3 and 5 hurt and kill theirs, 2 and 4 never fire; A494 _192627 the same \
+within a frame or seven). The first layout (straight out, 781 from the next ship, \
 _191623) the same: 10100 from f189. ra3ext: ships 2 and 4 re-enter state 31 every frame they are ordered (the \
 team's dispatch of 0x22 every 15 frames); 3 enters it once, f61"""
 proves = """\
