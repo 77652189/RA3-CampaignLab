@@ -716,14 +716,14 @@ def edit_crane_control(m, template, old, new):
     crane.template = m.find(crane.name).template = template
 
 
-def edited_refund(m, *, percent=0, click=False):
+def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000):
     """Compare the stock Crane with one whose only behavior edit is CashBackPercent."""
     template = f'CNVCraneRefund{percent}' if percent else 'CNVCraneZeroRefund'
     edit_crane_control(m, template, 'CashBackPercent="75%"', f'CashBackPercent="{percent}%"')
-    wallet = 750 + 10 * percent  # Stock refund plus the edited share of a 1000-credit Hammer.
+    wallet = 750 + (cost * percent + 50) // 100
     if click:
         m.ext = True
-        t = clicked(m)
+        t = clicked(m, cross_vehicle=vehicle)
         t.expect += [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', 0),
                      ('Approach', 0, 'ever==', 3), ('Wallet', 0, '<=', wallet)]
         if percent:
@@ -1449,7 +1449,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cn': lambda m: edited_refund(m, percent=100),
                                  'co': lambda m: edited_refund(m, percent=100, click=True),
                                  'cp': lambda m: edited_refund(m, percent=25),
-                                 'cq': lambda m: edited_refund(m, percent=25, click=True)},
+                                 'cq': lambda m: edited_refund(m, percent=25, click=True),
+                                 'cr': lambda m: edited_refund(m, percent=25, click=True,
+                                                               vehicle='AlliedAntiVehicleVehicleTech1', cost=950)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
