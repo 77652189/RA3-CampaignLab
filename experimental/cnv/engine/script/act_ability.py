@@ -26,7 +26,7 @@ from engine.kernel import interfaces, module
 from engine.ports.command import Command
 from engine.objects.power import (CRASH, CRASH_AT, CRASHES, CURTAIN, PACK_FRAMES, PACK_POWER, PROTOCOL_HITS, RELOAD_LAG,
                                   SQUADRON, SUPERWEAPON_HITS, UNPACK_POWER, start_reload)
-from engine.script.common import hand_over, players_of, refined, stands, team_crew
+from engine.script.common import hand_over, players_of, refined, stands, team_center, team_crew
 from engine.world.handle import GAP_ACTION, free_name
 
 
@@ -400,7 +400,7 @@ def fire_special_power_on_team(sim, name, a, script):
     # nothing (work/re a283)
     crew = sim.members(a[2])
     if crew:
-        x, y = _middle(crew)
+        x, y = team_center(crew)
         player_fire_special_power_at_waypoint(sim, name, [a[0], a[1], f'@{x},{y}'], script)
 
 
@@ -412,7 +412,7 @@ def fire_special_power_on_nearest_objecttype_by_player(sim, name, a, script):
     crew = team_crew(sim, a[3])
     if crew is None:
         return
-    x, y, want = *_middle(crew), sim.of_types(a[2])
+    x, y, want = *team_center(crew), sim.of_types(a[2])
     goal = next((g for g in (min((o for o in _owned(sim, p) if o.template.lower() in want),
                                  key=lambda o: math.hypot(o.x - x, o.y - y), default=None)
                              for p in players_of(sim, a[4])) if g), None)
@@ -461,10 +461,6 @@ def _worth(own, foe, p, r):
 
 def _owned(sim, player):
     return [o for o in sim.bodies.values() if o.alive and o.owner == player]
-
-
-def _middle(crew):
-    return (sum(b.x for b in crew) / len(crew), sum(b.y for b in crew) / len(crew)) if crew else (0.0, 0.0)
 
 
 def team_use_commandbutton_ability(sim, name, a, script):

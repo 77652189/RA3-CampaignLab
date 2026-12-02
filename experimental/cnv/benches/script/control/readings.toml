@@ -1056,3 +1056,12 @@ proves = 'An unset reference finds neither tank. Binding and rebinding let a con
 expect = [
     "[(p, r['位置'], r['存活']) for p, r in sorted({r['阶段']: r for r in rows[1:]}.items())] == [(0, 0, 3), (1, 1, 3), (2, 2, 3), (3, 0, 1)]",
 ]
+
+[[reading]]
+bench_id = "engine_team_distance"
+id = "distance_compares_team_centroids"
+item = "脚本条件 DISTANCE_BETWEEN_TEAM"
+scene = {build = "engine_team_distance", check = "a", until = 12}
+bench = 'CampTeamDistA, s1–15: 比较/分队/空队/分布 = 14/54/0/28.'
+proves = 'At 300, only <=, == and >= hold. Both operand orders in the split case fall between 200 and 700. The asymmetric team falls between 430 and 500, as its member centroid predicts. An empty map team returns false in either operand for <, > and !=.'
+expect = "vals(rows) and all(list(row) == [14, 54, 0, 28] for row in vals(rows))"

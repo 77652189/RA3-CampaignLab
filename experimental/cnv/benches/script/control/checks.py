@@ -4044,6 +4044,40 @@ def engine_unit_reference():
                 CHECKS={'engine_unit_reference': {'a': check}})
 
 
+def engine_team_distance():
+    """DISTANCE_BETWEEN_TEAM: compare singleton, split, empty and asymmetric teams.
+
+    The singleton delta (180, 240) is 300. The split team's distances 100 and 900
+    separate closest, center and farthest at thresholds 200 and 700, in both orders.
+    The first run read 14/54/0 (closest predicted 63). The asymmetric three-member
+    team separates its bounding-box center (~404), member centroid (~471) and mean
+    member distance (~541). The centroid predicts 28 in the new counter.
+    """
+    from benches.script.control.scenes import team_distance_mission
+    from checks.engine_scripts8 import total, watch
+    from parts import Test
+
+    def check(m):
+        t = Test()
+        anchor, single, spread, empty, skew = (m.teams[k] for k in ('Anchor', 'Single', 'Spread', 'Empty', 'Skew'))
+
+        def measures(counter, label, cases):
+            total(t, counter, label, [(1 << i, ('DISTANCE_BETWEEN_TEAM', a, b, op, limit))
+                                      for i, (a, b, op, limit) in enumerate(cases)])
+
+        measures('DistOps', '比较', [(anchor, single, op, 300.0) for op in range(6)])
+        measures('DistSplit', '分队', [(a, b, 0, d) for a, b in ((anchor, spread), (spread, anchor))
+                                       for d in (200.0, 700.0, 1100.0)])
+        measures('DistEmpty', '空队', [(a, b, op, 1100.0) for a, b in ((anchor, empty), (empty, anchor))
+                                      for op in (0, 4, 5)])
+        measures('DistSkew', '分布', [(anchor, skew, 0, d) for d in (200.0, 430.0, 500.0, 700.0, 1100.0)])
+        watch(t, 12)
+        return t
+
+    return dict(MISSION={'engine_team_distance': team_distance_mission},
+                CHECKS={'engine_team_distance': {'a': check}})
+
+
 BENCHES = (
     engine_acts2, engine_acts5, engine_acts6, engine_acts7,
     engine_acts8, engine_acts9, engine_aichange, engine_aifav,
@@ -4052,5 +4086,5 @@ BENCHES = (
     engine_razed, engine_script, engine_scripts1, engine_scripts2,
     engine_scripts3, engine_scripts4, engine_scripts6, engine_scripts7,
     engine_scripts8, engine_scripts8b, engine_scripts9, engine_seqstop,
-    engine_statusbits, engine_team, team, engine_timer, engine_unit_reference,
+    engine_statusbits, engine_team, team, engine_timer, engine_unit_reference, engine_team_distance,
 )

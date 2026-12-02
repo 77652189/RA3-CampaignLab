@@ -18,6 +18,21 @@ def unit_reference_mission():
     return m
 
 
+def team_distance_mission():
+    from maps import probe_border
+
+    m = Mission(name='CampTeamDist', map=probe_border, units=[], facts={})
+    for key, positions in (
+        ('Anchor', ((0, 0),)), ('Single', ((180, 240),)),
+        ('Spread', ((100, 0), (900, 0))), ('Skew', ((-900, -60), (-600, -60), (100, -60))), ('Empty', ()),
+    ):
+        crew = m.crew(key)
+        for i, (dx, dy) in enumerate(positions):
+            m.put(TANK, 'stop row', dx, dy, name=f'UNIT - CNV Distance {key} {i}',
+                  props={'originalOwner': crew})
+    return m
+
+
 def _n(part):
     return f'UNIT - CNV S1 {part}'
 

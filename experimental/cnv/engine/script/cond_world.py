@@ -4,12 +4,14 @@ is the script executor's own (engine/script/executor.py: the timers are its tabl
 
 Each condition is `fn(sim, name, a)`, moved verbatim out of Sim.cond's chain; simcond.cond looks them up in
 CONDITIONS. None back: not taken (a gap)."""
+import math
+
 import engine.combat.range as simrange
 import engine.orders.seq as simseq
 from engine.data.units import LIFE_FPS
 from engine.kernel import interfaces
 from engine.script.cond_object import attacker
-from engine.script.common import CMP, SURFACES, team_crew
+from engine.script.common import CMP, SURFACES, team_center, team_crew
 from engine.world.handle import inside, same_team
 
 
@@ -43,6 +45,17 @@ def team_compare_num_members(sim, name, a):
     # (team, op, n) the living members (bench 11-08 engine_scripts1 xfer
     crew = team_crew(sim, a[0])       # 队里几个 2 -> 0 at the hand-over; engine_aixfer 队)
     return crew is not None and CMP[a[1]](len(crew) + sim.hidden_members(a[0]), a[2])
+
+
+def distance_between_team(sim, name, a):
+    # engine_team_distance:a measured ground teams and a never-filled team. INFERRED: ignore height,
+    # use the usual living members and instance lookup, and treat other missing or emptied teams alike.
+    first, second = team_crew(sim, a[0]), team_crew(sim, a[1])
+    if not first or not second:
+        return False
+    x, y = team_center(first)
+    tx, ty = team_center(second)
+    return CMP[a[2]](math.hypot(x - tx, y - ty), a[3])
 
 
 def team_has_fewer_than_x_units_with_kindof(sim, name, a):
@@ -179,6 +192,7 @@ CONDITIONS = {
     'COUNTER': counter,
     'TEAM_DESTROYED': team_destroyed,
     'TEAM_COMPARE_NUM_MEMBERS': team_compare_num_members,
+    'DISTANCE_BETWEEN_TEAM': distance_between_team,
     'TEAM_HAS_FEWER_THAN_X_UNITS_WITH_KINDOF': team_has_fewer_than_x_units_with_kindof,
     'CURRENT_PLATFORM': current_platform,
     'PLAYER_TRIGGERED_SCRIPT_EVENT': player_triggered_script_event,

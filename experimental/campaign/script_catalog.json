@@ -374,6 +374,17 @@
 ],
 "uses": 43
 },
+"DISTANCE_BETWEEN_TEAM": {
+"kind": "Condition",
+"ctype": 84,
+"args": [
+3,
+3,
+6,
+1
+],
+"uses": 0
+},
 "ENABLE_COUNTDOWN_TIMER_DISPLAY": {
 "kind": "ScriptAction",
 "ctype": 132,

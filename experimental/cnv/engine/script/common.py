@@ -97,3 +97,7 @@ def team_crew(sim, team, every=False):
     if named is not None and not named[0]:
         sim.used.add('ai team absent')
     return named[1] if named is not None and named[0] else None
+
+
+def team_center(crew):
+    return (sum(b.x for b in crew) / len(crew), sum(b.y for b in crew) / len(crew)) if crew else (0.0, 0.0)
