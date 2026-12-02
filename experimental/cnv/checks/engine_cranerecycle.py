@@ -895,22 +895,26 @@ def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
     return x, y
 
 
-def edit_crane_control(m, template, old, new):
+def edit_crane_control(m, template, old, new, *extra_edits):
     from engine.data.units import retail_xml
 
     parallel_lanes(m)
     xml = retail_xml('SovietCrane')
     xml = xml.replace('id="SovietCrane"', f'id="{template}"', 1)
-    assert xml.count(old) == 1
-    m.units.append(Unit(template, xml.replace(old, new)))
+    for source, replacement in ((old, new), *extra_edits):
+        assert xml.count(source) == 1
+        xml = xml.replace(source, replacement)
+    m.units.append(Unit(template, xml))
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = template
 
 
-def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000):
-    """Compare the stock Crane with one whose only behavior edit is CashBackPercent."""
+def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude=False):
+    """Compare the stock Crane with an edited refund rate and optional entry exclusion."""
     template = f'CNVCraneRefund{percent}' if percent else 'CNVCraneZeroRefund'
-    edit_crane_control(m, template, 'CashBackPercent="75%"', f'CashBackPercent="{percent}%"')
+    close = '</CanAlwaysEnterObjectFilter>'
+    filter_edits = ((close, f'<ExcludeThing>{vehicle}</ExcludeThing>' + close),) if exclude else ()
+    edit_crane_control(m, template, 'CashBackPercent="75%"', f'CashBackPercent="{percent}%"', *filter_edits)
     wallet = 750 + (cost * percent + 50) // 100
     if click:
         m.ext = True
@@ -929,10 +933,12 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000):
     return t
 
 
-def click_sudden_transport_refund(m, *, passengers=0, percent=25):
+def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False):
     """Right-click each Crane with its own vehicle, optionally loading the Transport."""
     m.ext_logs = ('units0to2000',)
-    t = edited_refund(m, percent=percent, click=True, vehicle='JapanLightTransportVehicle', cost=500)
+    t = edited_refund(m, percent=percent, click=True, vehicle='JapanLightTransportVehicle', cost=500,
+                      exclude=exclude)
+    loaded_alive = 3
     if passengers:
         add_passengers(m, t, 70, 200, lanes=(('off', 100),))
         t.expect.remove(('Alive', 0, 'ever==', 2))
@@ -940,6 +946,13 @@ def click_sudden_transport_refund(m, *, passengers=0, percent=25):
             add_passengers(m, t, 90, 200, lanes=(('off', 400),), suffix=' second')
         loaded_alive = 1503 if passengers == 2 else 303
         t.expect += [('Alive', 0, 'ever==', loaded_alive), ('Alive', 0, 'ever==', loaded_alive - 1)]
+    if exclude:
+        t.scripts.append(Script('Test - selected at edited Crane', [('NAMED_SELECTED', m.role('tank off').name)],
+                                [('INCREMENT_COUNTER', 4, 'Approach')]))
+        t.expect = [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', loaded_alive),
+                    ('Alive', 0, 'ever==', loaded_alive - 1), ('Alive', 0, '>=', loaded_alive - 1),
+                    ('Approach', 0, 'ever==', 5), ('Approach', 0, '<=', 5),
+                    ('Wallet', 0, 'ever==', 750), ('Wallet', 0, '<=', 750)]
     return t
 
 
@@ -1750,6 +1763,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'dn': lambda m: loaded_sudden_transport_refund(m, percent=0, two_passengers=True),
                                  'do': lambda m: click_sudden_transport_refund(m, passengers=2),
                                  'dp': lambda m: click_sudden_transport_refund(m, passengers=2, percent=0),
+                                 'dq': lambda m: click_sudden_transport_refund(m, passengers=2, percent=0, exclude=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
