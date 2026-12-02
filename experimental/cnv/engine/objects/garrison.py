@@ -288,7 +288,14 @@ class Garrisons:
                 return None
             _, filter_body = next(simunits._blocks(entry, 'CanAlwaysEnterObjectFilter'), ('', ''))
             exclude = r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>'
-            base_entry = entry.replace(filter_body, re.sub(exclude, '', filter_body), 1)
+            excluded = {name.lower() for name in re.findall(exclude, filter_body)}
+            hammer = 'SovietAntiVehicleVehicleTech1'
+            hammer_include = f'<IncludeThing>{hammer}</IncludeThing>'
+            hammer_overlap = hammer.lower() in excluded and hammer_include in filter_body
+            base_filter = re.sub(exclude, '', filter_body)
+            if hammer_overlap:
+                base_filter = base_filter.replace(hammer_include, '', 1)
+            base_entry = entry.replace(filter_body, base_filter, 1)
             scout = 'SovietScoutVehicle'
             inclusion = f'<IncludeThing>{scout}</IncludeThing>'
             if base_entry.split() not in (stock[1].split(), stock[1].replace(inclusion, '', 1).split()):
@@ -298,8 +305,9 @@ class Garrisons:
             if u.template == scout:
                 if inclusion not in filter_body:
                     return None
-            # E528 named entry: Hammer excluded, Sickle accepted. Other combinations are INFERRED.
-            elif u.template.lower() in {name.lower() for name in re.findall(exclude, filter_body)}:
+            # E528: Hammer exclusion blocks named entry. E544: simultaneous inclusion wins.
+            # Right-click with the Hammer overlap and precedence for other templates are INFERRED.
+            elif u.template.lower() in excluded and not (u.template == hammer and hammer_overlap):
                 return None
         if rate == '0%':
             return 0

@@ -738,11 +738,13 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000):
     return t
 
 
-def excluded_hammer(m, *, sickles=False, click=False):
-    """An explicit ExcludeThing should reject Hammers while still accepting Sickles."""
+def excluded_hammer(m, *, sickles=False, click=False, include=False):
+    """Compare Hammer exclusion alone with both lists, or test unaffected Sickles."""
     close = '</CanAlwaysEnterObjectFilter>'
+    hammer = 'SovietAntiVehicleVehicleTech1'
+    inclusion = f'<IncludeThing>{hammer}</IncludeThing>' if include else ''
     edit_crane_control(m, 'CNVCraneExcludeHammer', close,
-                       '<ExcludeThing>SovietAntiVehicleVehicleTech1</ExcludeThing>' + close)
+                       inclusion + f'<ExcludeThing>{hammer}</ExcludeThing>' + close)
     if sickles:
         for tag in ('on', 'off'):
             tank = m.role(f'tank {tag}')
@@ -761,6 +763,8 @@ def excluded_hammer(m, *, sickles=False, click=False):
         return t
     t = check(m)
     alive, approach, wallet = (0, 3, 1350) if sickles else (2, 1, 750)
+    if include:
+        alive, approach, wallet = 0, 3, 1500
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
                 ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     return t
@@ -1465,7 +1469,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cs': lambda m: edited_refund(m, percent=25,
                                                                vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
-                                 'cu': lambda m: scout_inclusion(m, click=True, exclude=True)},
+                                 'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
+                                 'cv': lambda m: excluded_hammer(m, include=True)},
           'engine_cranerecycleapoc': {
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),

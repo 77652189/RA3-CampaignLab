@@ -111,6 +111,14 @@ and (sickles[-1]['Frame'], sickles[-1]['Alive'], sickles[-1]['Approach'], sickle
 """
 
 [[reading]]
+id = "crane_named_enter_accepts_a_hammer_listed_in_both_filters"
+scene = {build = "engine_cranerecycle", check = "cv", until = 15.5}
+bench = "E544 CampRecycleCv_mcp_1201_201216: Frame / Alive / Approach / Wallet 45–67/3/0/0, 76–89/3/3/0, 98–225/0/3/1500."
+proves = "Adding the Hammer to IncludeThing while retaining its ExcludeThing lets the edited Crane take it on named entry. Both Hammers disappear and credit 750 each. Exact entry and refund frames and right-click with this overlap remain INFERRED."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (3, 3, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1500)"]
+
+[[reading]]
 id = "crane_explicit_inclusion_is_required_for_the_terror_drone"
 scenes = {scouts = {build = "engine_cranerecycle", check = "cf", until = 15.5}, hammers = {build = "engine_cranerecycle", check = "cg", until = 15.5}}
 bench = "E529 CampRecycleCf_mcp_1201_153903: Alive / Approach / Wallet f59 3/1/0, f66–225 2/1/450. CampRecycleCg_mcp_1201_154139: f75–90 3/3/0, f97–225 0/3/1500."
