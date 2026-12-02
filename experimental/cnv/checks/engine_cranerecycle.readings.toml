@@ -2766,6 +2766,20 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "right_click_leaves_loaded_riptides_attacking_cranes_that_regard_them_as_neutral"
+scene = {build = "engine_cranerecyclebay", check = "al", until = 92.6, script = "39 攻击 Tank apoc 打 Crane apoc; 76 攻击 Tank off 打 Crane off"}
+bench = "E559 CampRecyclBayAl_mcp_1201_234253: State / Wallet / Ally Wallet f43–58 1870/0/0, f66–74 1871/0/0, f154–1389 1861/750/0. Click captures f609/f1167; ua: first hits to the intact and module-off Cranes f596/f1154."
+proves = "The Riptides see the Cranes as enemies, while the Crane owner sees the vehicle owner as neutral. Each Crane takes damage after its right-click. Both Riptides and enclosed passengers survive outside the dry approach areas. Only the same-owner land Hammer refunds 750. The replay uses attack orders at approximate click times (INFERRED); it compares approach, survival and refunds. Native dispatch and exact input frames remain gaps."
+expect = """
+(any(43 <= r['Frame'] <= 58 and r['State'] == 1870 and r['Wallet'] == 0 for r in rows)
+and any(58 < r['Frame'] < 154 and r['State'] == 1871 and r['Wallet'] == 0 for r in rows)
+and any(609 <= r['Frame'] < 1167 for r in rows)
+and 1167 <= rows[-1]['Frame'] <= 1389
+and all((r['State'], r['Wallet']) == (1861, 750) for r in rows if r['Frame'] >= 154)
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "the_wet_start_stingray_refund_is_still_absent_at_frame_111"
 scene = {build = "engine_cranerecyclebay", check = "5", until = 15.5}
 bench = "E505 CampRecycleBay5_mcp_1201_121756: f111 365/750/0, f120 325/1500/0."

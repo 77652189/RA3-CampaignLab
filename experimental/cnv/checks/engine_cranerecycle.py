@@ -607,8 +607,8 @@ def loaded_transports_from_water(m, *, click=False, crane_relation=FRIEND, tank_
     add_passengers(m, t, 170, 90, sites=('start', 'start'))
     if crane_relation in (NEUTRAL, ENEMY):
         end, state = (87, 1863) if click else (15, 1861)
-        if crane_relation == tank_relation == ENEMY:
-            state = 1861  # Both hostile clicks are followed by attacks outside the dry areas.
+        if click and tank_relation == ENEMY:
+            state = 1861  # The Riptides should fire without entering the dry areas.
         t.expect = [('State', 0, 'ever==', 1870), ('State', end, '==', state),
                     ('Wallet', end, '==', 750), ('Ally Wallet', end, '==', 0)]
         return t
@@ -1659,4 +1659,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       'aj': lambda m: loaded_riptide_with_crane_relations(
                                           m, crane_relation=ENEMY, tank_relation=ENEMY),
                                       'ak': lambda m: loaded_riptide_with_crane_relations(
-                                          m, click=True, crane_relation=ENEMY, tank_relation=ENEMY)}}
+                                          m, click=True, crane_relation=ENEMY, tank_relation=ENEMY),
+                                      'al': lambda m: loaded_riptide_with_crane_relations(
+                                          m, click=True, tank_relation=ENEMY)}}
