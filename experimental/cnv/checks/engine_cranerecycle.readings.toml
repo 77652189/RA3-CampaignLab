@@ -32,6 +32,17 @@ expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 238) for r in 
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 988)"]
 
 [[reading]]
+id = "right_click_recycles_an_empty_sudden_transport_for_quarter_cash_back"
+scene = {build = "engine_cranerecycle", check = "cy", until = 92.87, script = "36.2667 回收 Tank on 去 Crane on; 74.2667 回收 Tank off 去 Crane off"}
+bench = "E586 CampRecycleCy_mcp_1202_051015: Frame / Alive / Approach / Wallet 396/3/0/0, 605/2/1/750, 900/0/3/875 (Frame caps at 900). The two Crane-target orders arrive at f544 and f1114; refunds are at f590 and f1142."
+proves = "A right-click order to the stock Crane recycles the Hammer for 750. The empty Sudden Transport enters the edited Crane and adds 125. Replay uses the observed order frames and checks the sampled approach, survival and cash, with exact native entry timing still a gap."
+expect = """
+(any(45 <= r['Frame'] <= 396 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(605 <= r['Frame'] <= 829 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 875))
+"""
+
+[[reading]]
 id = "named_entry_recycles_an_empty_sudden_transport_for_quarter_cash_back"
 scene = {build = "engine_cranerecycle", check = "cx", until = 15.5}
 bench = "E585 CampRecycleCx_mcp_1202_050051: Alive / Approach / Wallet f45–53 3/0/0, f61–68 3/2/0, f75–90 1/3/125, f98–225 0/3/875."
