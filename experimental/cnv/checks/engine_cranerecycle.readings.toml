@@ -210,6 +210,23 @@ expect = "any(76 <= r['Frame'] <= 87 and (r['Alive'], r['Health'], r['Wallet']) 
 mismatch = "Replay first samples 1/50/125 at f91. Native entry, passenger removal dispatch and HUD sampling stages remain gaps. See work/re/handoff-e-archive.md, E633."
 
 [[reading]]
+id = "named_entry_refunds_a_damaged_sudden_transport_with_two_passengers_at_quarter_cost"
+scene = {build = "engine_cranerecycle", check = "dt", until = 15.5}
+bench = "E637 CampRecycleDt_mcp_1202_153742: Alive / latched Health / Wallet f45–69 1503/50/0, f76 and f84 1/50/125, f94–225 0/50/875. Refunds are f73 +125 and f91 +750. The Transport and both passengers disappear at f74."
+proves = "Named entry clears the half-health Sudden Transport and both passengers. The 25% setting refunds 125 credits, followed by 750 for the Hammer."
+expect = ["any(45 <= r['Frame'] <= 69 and (r['Alive'], r['Health'], r['Wallet']) == (1503, 50, 0) for r in rows)",
+          "any((r['Alive'], r['Health'], r['Wallet']) == (1, 50, 125) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 0, 50, 875)"]
+
+[[reading]]
+id = "damaged_sudden_transport_with_two_passengers_quarter_refund_is_visible_by_f84"
+scene = {build = "engine_cranerecycle", check = "dt", until = 15.5}
+bench = "E637 CampRecycleDt_mcp_1202_153742: Alive / Health / Wallet f76 and f84 both read 1/50/125."
+proves = "The refund and the disappearance of the Transport and both passengers are visible by f84."
+expect = "any(76 <= r['Frame'] <= 84 and (r['Alive'], r['Health'], r['Wallet']) == (1, 50, 125) for r in rows)"
+mismatch = "Replay first samples 1/50/125 at f91. Native entry, passenger removal dispatch and HUD sampling stages remain gaps. See work/re/handoff-e-archive.md, E637."
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."
