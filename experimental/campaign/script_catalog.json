@@ -349,6 +349,16 @@
 ],
 "uses": 13
 },
+"DISABLE_UI_UNIT_ABILITY_BUTTON": {
+"kind": "ScriptAction",
+"ctype": 484,
+"args": [
+14,
+34,
+8
+],
+"uses": 2
+},
 "DISABLE_SCRIPT": {
 "kind": "ScriptAction",
 "ctype": 9,

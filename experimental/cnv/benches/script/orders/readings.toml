@@ -1472,3 +1472,28 @@ bench = "CampDynamicsA_mcp_1202_093648, s1-s27: alive mask 3, both base units on
 proves = "The native base bench provides no live expansion host for the original action."
 mismatch = "The simulator reports alive mask 15, the 1.12 bench reports 3. See work/re/x31_yurikodynamics.md."
 expect = ["all(r['存活'] == 3 for r in rows[1:])"]
+
+[[reading]]
+bench_id = "engine_evacbutton"
+id = "evacbutton_calls_before_selection_leave_the_hud_clicks_active"
+scene = {build = "engine_evacbutton", check = "a", until = 24, script = "12 撤出 disabled; 16 撤出 control; 20 撤出 restored"}
+bench = "CampEvacUIA_mcp_1202_094744: stage/alive/cargo at s1–s2 1/7/7; s3–s36 2/7/7; after the three HUD clicks 2/7/6, 2/7/4, 2/7/0."
+proves = "Calling disable and restore before selection leaves all three Sudden Transports' HUD clicks active. Replay times preserve the order and allow each click to settle."
+expect = [
+    "win(5, 10, '阶段') == [2] * 6 and win(5, 10, '装载') == [7] * 6",
+    "win(14, 15, '装载') == [6, 6] and win(18, 19, '装载') == [4, 4]",
+    "rows[-1]['装载'] == 0 and all(r['存活'] == 7 for r in rows)",
+]
+
+[[reading]]
+bench_id = "engine_evacbutton"
+id = "evacbutton_on_selection_blocks_the_hud_across_transports_until_restored"
+scene = {build = "engine_evacbutton", check = "b", until = 27, script = "6 旗标 X Evac Select disabled 1; 9 撤出 disabled; 12 旗标 X Evac Select control 1; 15 撤出 control; 18 旗标 X Evac Select restored 1; 23 撤出 restored"}
+item = "脚本动作 DISABLE_UI_UNIT_ABILITY_BUTTON"
+bench = "CampEvacUIB_mcp_1202_095118: stage/alive/cargo at s1–s17 0/7/7, s36–s117 1/7/7 (first two HUD clicks), s128–s142 3/7/7, s150–s164 3/7/3 (third click). The control's button is grey in frame 38 and the restored button lit in frame 52."
+proves = "On 1.12 the selected Sudden Transport's Evacuate click is blocked, as is the next same-template selection's click. Restoring it on a selected transport allows that click. Other commands, hosts and mixed selections remain open."
+expect = [
+    "win(10, 17, '阶段') == [1] * 8 and win(10, 17, '装载') == [7] * 8",
+    "win(21, 22, '阶段') == [3, 3] and win(21, 22, '装载') == [7, 7]",
+    "rows[-1]['装载'] == 3 and all(r['存活'] == 7 for r in rows)",
+]

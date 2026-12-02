@@ -3911,11 +3911,85 @@ def engine_yurikodynamics():
     return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
 
 
+def engine_evacbutton():
+    """X32: press the Sudden Transport HUD's Evacuate button after the retail UI action.
+
+    The initial prediction was that only the named disabled vehicle would keep
+    its crew inside. All three unloaded when the action ran before selection.
+    When fired after selection, the grey HUD button persisted on the untreated
+    vehicle. Only the restored vehicle unloaded. See work/re/x32_evacbutton.md.
+    """
+    from checks import engine_scripts8 as s8
+    from parts import Mission, Script, Test, status
+
+    lanes = ('disabled', 'control', 'restored')
+    button = 'Command_DisguisedEvacuate'
+    action = 'DISABLE_UI_UNIT_ABILITY_BUTTON'
+
+    def mission():
+        from maps import probe_border
+
+        m = Mission(name='CampEvacUI', map=probe_border, units=[], facts={})
+        for lane, dx in zip(lanes, (-330, 0, 330)):
+            m.put('JapanLightTransportVehicle', 'stop row', dx, 0,
+                  name=f'X {lane} transport', role=lane)
+            m.put('SovietAntiInfantryInfantry', 'stop row', dx, -100,
+                  name=f'X {lane} passenger', role=f'{lane} crew', props={'originalOwner': m.crew(lane)})
+        return m
+
+    def check(m, selected=False):
+        t = Test()
+        transports = [m.role(lane) for lane in lanes]
+        center = m.find(transports[1].name)
+        t.waypoints['X Evac Camera'] = (center.x, center.y)
+        t.counters.append(('XEvacPhase', '阶段'))
+        s8.at(t, 'evac setup', 0.1, [('MAP_REVEAL_ALL_PERM', m.player('p1')),
+                                    ('MOVE_CAMERA_TO', 'X Evac Camera', 0.1, 0., 0., 0.)])
+        s8.at(t, 'evac load', 1., [('TEAM_GARRISON_SPECIFIC_BUILDING_INSTANTLY', m.teams[lane], unit.name)
+                                   for lane, unit in zip(lanes, transports)])
+        if selected:
+            # Replay the bench's box selections via flags. The physical bench
+            # selects directly and never sets these flags.
+            for lane, unit in zip(lanes, transports):
+                t.scripts.append(Script(f'Test - replay evac select {lane}', [('FLAG', f'X Evac Select {lane}', 1)],
+                                        [('SELECT_OBJECT', m.player('p1'), unit.name)]))
+            for i, phase in ((0, 1), (2, 2)):
+                unit = transports[i].name
+                actions = [(action, unit, button, 1), ('SET_COUNTER', 'XEvacPhase', phase)]
+                if i == 2:
+                    actions.append(('SET_MILLISECOND_TIMER', 'X Evac Restore', 1.))
+                t.scripts.append(Script(f'Test - evac selected {lanes[i]}', [('NAMED_SELECTED', unit)], actions))
+            t.scripts.append(Script('Test - evac restore when selected', [('TIMER_EXPIRED', 'X Evac Restore')], [
+                (action, transports[2].name, button, 0), ('SET_COUNTER', 'XEvacPhase', 3)]))
+        else:
+            s8.at(t, 'evac disable', 2., [(action, transports[i].name, button, 1) for i in (0, 2)] +
+                  [('SET_COUNTER', 'XEvacPhase', 1)])
+            s8.at(t, 'evac restore', 4., [(action, transports[2].name, button, 0), ('SET_COUNTER', 'XEvacPhase', 2)])
+        s8.total(t, 'XEvacAlive', '存活', [(1 << i, ('NAMED_NOT_DESTROYED', u.name))
+                                        for i, u in enumerate(transports)])
+        s8.total(t, 'XEvacLoaded', '装载', [(1 << i, ('UNIT_HAS_OBJECT_STATUS', m.role(f'{lane} crew').name,
+                                                  status('ENCLOSED'))) for i, lane in enumerate(lanes)])
+        watch = dict(every=1, sheet=False, lines=len(t.counters))
+        t.bench = [('bench_watch', dict(seconds=16, **watch)),
+                   ('bench_view', dict(x=center.x, y=center.y, look=False))]
+        for transport in transports:
+            unit = m.find(transport.name)
+            t.bench.append(('bench_box', dict(x0=unit.x - 60, y0=unit.y - 60, x1=unit.x + 60, y1=unit.y + 60)))
+            if selected:
+                t.bench.append(('bench_watch', dict(seconds=5, **watch)))
+            t.bench.extend([('bench_click', dict(x=1135, y=628, world=False)),
+                            ('bench_watch', dict(seconds=5, **watch))])
+        return t
+
+    build = 'engine_evacbutton'
+    return dict(MISSION={build: mission}, CHECKS={build: {'a': check, 'b': lambda m: check(m, selected=True)}})
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
     engine_attack, engine_attackarea, engine_cast, engine_eggcmd,
-    engine_engsprint, engine_enter, engine_exitbld, engine_jpndeploy, engine_modeldur,
+    engine_engsprint, engine_enter, engine_evacbutton, engine_exitbld, engine_jpndeploy, engine_modeldur,
     engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
     engine_sighted, engine_sovdeploy, engine_spybutton, engine_teamexit, engine_teamgarr,
     engine_teamhp, engine_teamup, engine_unitban, engine_wayatk, engine_yurikodynamics,

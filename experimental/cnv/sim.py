@@ -2427,8 +2427,8 @@ def parse_script(text):
             out.append((when(t), '造', what.strip(), where.strip(), angle))
         else:
             verb, _, who = rest.partition(' ')
-            if verb not in ('摧毁', '删除', '打', '占领', '买', '卖'):
-                raise ValueError(f'剧本 {line!r}: 动作是 派 / 攻击 / 放 / 摧毁 / 删除 / 血量 / 打 / 占领 / 拾取 / 回收 / 旗标 / 生产 / 造 / 买 / 卖 之一')
+            if verb not in ('摧毁', '删除', '打', '占领', '买', '卖', '撤出'):
+                raise ValueError(f'剧本 {line!r}: 动作是 派 / 攻击 / 放 / 摧毁 / 删除 / 血量 / 打 / 占领 / 拾取 / 回收 / 旗标 / 生产 / 造 / 买 / 卖 / 撤出 之一')
             out.append((when(t), verb, who.strip()))
     return out
 

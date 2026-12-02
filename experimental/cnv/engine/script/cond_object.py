@@ -231,8 +231,13 @@ def player_has_killed_named_unit(sim, name, a):
 def named_selected(sim, name, a):
     # retail batch 2 (round 210, benches/script/control/checks.py#engine_conds sight; d115_script_semantics.md 4-6)
     # bench 11-14 engine_share all: the object SELECT_OBJECT picked, while
-    b = sim.body(a[0])                 # it lives (the bench: ~3 s more after NAMED_KILL, not modelled)
-    return bool(b and b.alive and sim.selected == a[0])
+    return selected_body(sim, a[0]) is not None
+
+
+def selected_body(sim, unit):
+    """The live body currently selected by this script name."""
+    b = sim.body(unit)
+    return b if b and b.alive and sim.selected == unit else None
 
 
 def type_selected(sim, name, a):

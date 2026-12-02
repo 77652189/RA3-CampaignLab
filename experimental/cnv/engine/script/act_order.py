@@ -15,8 +15,9 @@ import math
 
 import engine.orders.order as simorder
 import engine.orders.seq as simseq
-from engine.ports.command import Command
+from engine.ports.command import Command, DISGUISED_EVACUATE, SUDDEN_TRANSPORT
 from engine.script.common import TEAM_COMMANDS, TEAM_FOLLOWS, team_crew
+from engine.script.cond_object import selected_body
 from engine.world.handle import CIV, GAP_ACTION
 
 
@@ -35,8 +36,20 @@ def _order_bodies(sim, kind, bodies, *args, **fields):
 def disable_mouse_hud_fixed_element(sim, name, a, script):
     # A437 engine_mousehud: an element held off refuses the human's click on it -- SellButton his sale (the command
     # port's sell); a script's SELL_OBJECT sells anyway. The other elements' clicks are not simulated.
+    _set_hud_button_disabled(sim, a[0], a[1])
+
+
+def _set_hud_button_disabled(sim, button, disabled):
     off = sim.commands.hud_off
-    (off.add if a[1] else off.discard)(a[0])
+    (off.add if disabled else off.discard)(button)
+
+
+def disable_ui_unit_ability_button(sim, name, a, script):
+    # X32: a call on the selected transport changes the Evacuate HUD button.
+    # A call before selection leaves it active. Other hosts and buttons are a gap.
+    unit, button, disabled = a
+    if button == DISGUISED_EVACUATE and (body := selected_body(sim, unit)) and body.template == SUDDEN_TRANSPORT:
+        _set_hud_button_disabled(sim, button, disabled)
 
 
 def team_commands(sim, name, a, script):
@@ -415,6 +428,7 @@ def unit_set_stance(sim, name, a, script, unit=None):
 
 ACTIONS = {
     'DISABLE_MOUSE_HUD_FIXED_ELEMENT': disable_mouse_hud_fixed_element,
+    'DISABLE_UI_UNIT_ABILITY_BUTTON': disable_ui_unit_ability_button,
     'ATTACK_MOVE_TEAM_TO': team_commands,
     'MOVE_TEAM_TO': team_commands,
     'TEAM_ATTACK_MOVE_FOLLOW_WAYPOINTS': team_commands,

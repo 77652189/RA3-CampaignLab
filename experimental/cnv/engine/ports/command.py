@@ -67,8 +67,10 @@ KINDS = frozenset({
     'exit', 'power', 'toggle', 'stance', 'build', 'place', 'unpack', 'pack', 'sell', 'buy_science', 'hunt', 'flee',
     'auto_acquire', 'face', 'set_lifetime', 'fill_body', 'collect_crate', 'recycle'})
 VERB = {'attack_move': '派', 'move': '走', 'attack': '攻击', 'power': '放', 'capture': '占领', 'build': '生产',
-        'buy_science': '买', 'collect_crate': '拾取', 'recycle': '回收', 'sell': '卖', 'place': '放置'}
+        'buy_science': '买', 'collect_crate': '拾取', 'recycle': '回收', 'sell': '卖', 'place': '放置', 'exit': '撤出'}
 KIND = {v: k for k, v in VERB.items()}
+SUDDEN_TRANSPORT = 'JapanLightTransportVehicle'
+DISGUISED_EVACUATE = 'Command_DisguisedEvacuate'
 # the kinds `do` has a route for (the rest: R3 13e-13f, with their givers): the line verbs', and the script actions'
 # (13d-1 the orders; 13d-2 the buttons: unpack, toggle); face (Generals' AI command list has AICMD_FACE_POSITION;
 # INFERRED for RA3) joined with them.
@@ -191,7 +193,7 @@ def text(cmd):
             'attack': f'攻击 {who} 打 {cmd.target}' + (f' {FORCE}' if cmd.force else ''),
             'power': f'放 {who} {cmd.power} 在 {cmd.place}',
             'capture': f'占领 {who} 进 {cmd.target}', 'collect_crate': f'拾取 {who} 去 {cmd.target}',
-            'recycle': f'回收 {who} 去 {cmd.target}', 'sell': f'卖 {who}'}[cmd.kind]
+            'recycle': f'回收 {who} 去 {cmd.target}', 'sell': f'卖 {who}', 'exit': f'撤出 {who}'}[cmd.kind]
 
 
 def event(cmd, at):
@@ -207,7 +209,7 @@ def event(cmd, at):
     tail = {'attack_move': (cmd.place,), 'move': (cmd.place,),
             'attack': (cmd.target + (f' {FORCE}' if cmd.force else ''),),
             'power': (cmd.power, cmd.place), 'capture': (cmd.target,), 'collect_crate': (cmd.target,),
-            'recycle': (cmd.target,)}[cmd.kind]
+            'recycle': (cmd.target,), 'exit': ()}[cmd.kind]
     return (at, verb, who) + tail
 
 
@@ -251,7 +253,7 @@ def command(e, by='script', named=None):
     if kind == 'attack':
         target, force = split(verb, rest[1], named)
         return Command(kind, by, units=(rest[0],), target=target, force=force)
-    return Command(kind, by, units=(rest[0],), target=rest[1] if kind != 'sell' else '')
+    return Command(kind, by, units=(rest[0],), target=rest[1] if kind not in ('sell', 'exit') else '')
 
 
 def _where(cmd):
@@ -812,7 +814,14 @@ class Commands:
 
     def _exit(self, cmd):                    # every passenger out of the transport / garrison (the AI's UseTransports):
         units = self._held(cmd, [b for b in self._units(cmd) if b])     # the giver's own, one at least (review ww #1)
-        if units and all([self._garrisons().evacuate(b) for b in units]):
+        blocked = DISGUISED_EVACUATE in self.hud_off and cmd.by in ('player', 'proxy')
+        # X32: changing selection to another Sudden Transport leaves the button disabled.
+        # Mixed selections are INFERRED: each uncovered transport can still unload.
+        eligible = [b for b in units if not (blocked and b.template == SUDDEN_TRANSPORT)]
+        evacuated = [self._garrisons().evacuate(b) for b in eligible]
+        if len(eligible) < len(units):
+            return False, '撤离按钮已禁用'
+        if evacuated and all(evacuated):
             return True, ''
         return False, 'nobody inside'
 
