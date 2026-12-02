@@ -257,7 +257,14 @@ def unit_affect_object_panel_flags(sim, name, a, script):
 
 
 def named_garrison_specific_building(sim, name, a, script):
-    b, g = sim.body(a[0]), sim.body(a[1])
+    b = sim.body(a[0])
+    if name == 'NAMED_GARRISON_NEAREST_BUILDING':
+        # engine_teamgarr:c/d covers one named conscript, an empty apartment and
+        # a closer non-garrison building. Other eligibility rules and ties are INFERRED.
+        if b is not None and b.alive:
+            _garrison_nearest_building(sim, b)
+        return
+    g = sim.body(a[1])
     if b and g and 'INFILTRATOR' in b.kinds and sim.infiltrators.spec(g) is not None:
         sim.infiltrators.send(b, g)
     elif b and g and sim.garrison.handle_named_recycle(b, g):
@@ -274,16 +281,20 @@ def named_garrison_specific_building(sim, name, a, script):
         simlocomotion.go_to(sim, b, (g.x, g.y))
 
 
+def _garrison_nearest_building(sim, b):
+    places = sim.garrison.places(b, False)
+    if places:
+        g = min(places, key=lambda g: math.hypot(g.x-b.x, g.y-b.y))
+        sim.garrison.send(b, g)
+
+
 def team_garrison_nearest_building(sim, name, a, script):
     # engine_teamgarr:a/b: only this crew, nearest of two empty apartments.
     # Per-member distance, candidate eligibility beyond this contrast,
     # capacity and exact walk/entry timing are INFERRED, not benched.
     # See work/re/c_teamgarr_report.md; use the existing walk-in consumer.
     for b in sim.members(a[0]):
-        places = sim.garrison.places(b, False)
-        if places:
-            g = min(places, key=lambda g: math.hypot(g.x-b.x, g.y-b.y))
-            sim.garrison.send(b, g)
+        _garrison_nearest_building(sim, b)
 
 
 def team_garrison_specific_building(sim, name, a, script):
@@ -393,6 +404,7 @@ ACTIONS = {
     'UNIT_AFFECT_OBJECT_PANEL_FLAGS': unit_affect_object_panel_flags,
     'TEAM_AFFECT_OBJECT_PANEL_FLAGS': unit_affect_object_panel_flags,
     'NAMED_GARRISON_SPECIFIC_BUILDING': named_garrison_specific_building,
+    'NAMED_GARRISON_NEAREST_BUILDING': named_garrison_specific_building,
     'TEAM_GARRISON_NEAREST_BUILDING': team_garrison_nearest_building,
     'TEAM_GARRISON_SPECIFIC_BUILDING': team_garrison_specific_building,
     'NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY': named_garrison_specific_building_instantly,

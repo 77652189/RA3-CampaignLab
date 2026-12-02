@@ -3202,6 +3202,9 @@ def engine_teamgarr():
     alive mask (three men and two apartments 1/2/4/8/16), logical frame.
     Walk/entry transition timing, capacity, contested/full buildings and other
     templates are gaps; this probes ordinary infantry and two empty apartments.
+    X6 c/d prediction: only the named conscript enters; west wins in c, east
+    in d after west is replaced at the same position by a non-garrison building.
+    Read p1 conscript occupancy separately for each building. See work/re/x6_namedgarr.md.
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
@@ -3229,29 +3232,43 @@ def engine_teamgarr():
             for obj in m.objects:
                 if obj.name in {m.role(role).name for role in MEN}:
                     obj.x += 1100.
+        named = which in 'cd'
+        if which == 'd':
+            west = m.role('west')
+            west.template = 'AlliedPowerPlant'
+            next(obj for obj in m.objects if obj.name == west.name).template = west.template
         t = Test()
         t.scripts.append(Script('Test - TeamGarr hold', [], [
             ('UNIT_CHANGE_OBJECT_STATUS', m.role(r).name, status('NO_ATTACK'), 1)
             for r in (*MEN, *HOUSES)]))
-        for label, secs, crew in (('empty', 2., 'Empty'), ('enter', 5., 'Target'),
-                                  ('repeat', 12., 'Target')):
-            s8.at(t, label, secs, [('TEAM_GARRISON_NEAREST_BUILDING', m.teams[crew])])
+        if named:
+            s8.at(t, 'enter', 5., [('NAMED_GARRISON_NEAREST_BUILDING', m.role(MEN[0]).name)])
+        else:
+            for label, secs, crew in (('empty', 2., 'Empty'), ('enter', 5., 'Target'),
+                                      ('repeat', 12., 'Target')):
+                s8.at(t, label, secs, [('TEAM_GARRISON_NEAREST_BUILDING', m.teams[crew])])
         s8.total(t, 'CNV_TG_In', '进驻位', [
             (2**k, ('UNIT_HAS_OBJECT_STATUS', m.role(r).name, status('ENCLOSED')))
             for k, r in enumerate(MEN)])
-        s8.total(t, 'CNV_TG_Own', '楼归属', [
-            (2**k, ('NAMED_OWNED_BY_PLAYER', m.player('p1'), m.role(r).name))
-            for k, r in enumerate(HOUSES)])
+        if named:
+            s8.total(t, 'CNV_TG_Occ', '楼驻位', [
+                (2**k, ('BUILDING_GARRISONNED_BY_OBJECT_TYPE', m.role(r).name,
+                        'SovietAntiInfantryInfantry', m.player('p1')))
+                for k, r in enumerate(HOUSES)])
+        else:
+            s8.total(t, 'CNV_TG_Own', '楼归属', [
+                (2**k, ('NAMED_OWNED_BY_PLAYER', m.player('p1'), m.role(r).name))
+                for k, r in enumerate(HOUSES)])
         s8.total(t, 'CNV_TG_Alive', '存活位', [
             (2**k, ('NAMED_NOT_DESTROYED', m.role(r).name))
             for k, r in enumerate((*MEN, *HOUSES))])
         s8.frames(t, 'CNV_TG_Frame', '逻辑帧', [])
-        s8.watch(t, 22., .5)
+        s8.watch(t, 42. if named else 22., .5)
         return t
 
 
     MISSION = {'engine_teamgarr': mission}
-    CHECKS = {'engine_teamgarr': {w: (lambda m, w=w: check(m, w)) for w in 'ab'}}
+    CHECKS = {'engine_teamgarr': {w: (lambda m, w=w: check(m, w)) for w in 'abcd'}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

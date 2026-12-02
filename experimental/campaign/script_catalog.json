@@ -1094,6 +1094,14 @@
 ],
 "uses": 52
 },
+"NAMED_GARRISON_NEAREST_BUILDING": {
+"kind": "ScriptAction",
+"ctype": 95,
+"args": [
+14
+],
+"uses": 12
+},
 "NAMED_GARRISON_SPECIFIC_BUILDING": {
 "kind": "ScriptAction",
 "ctype": 94,

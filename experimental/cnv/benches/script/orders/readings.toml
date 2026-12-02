@@ -1182,6 +1182,30 @@ expect = [
   "{tuple(want(v[3])) for v in vals(rows) if want(v[3]) is not None} == {(0, 0, 31), (3, 2, 31)}",
 ]
 
+[[reading]]
+bench_id = "engine_teamgarr"
+id = "namedgarr_c_only_the_named_unit_enters_the_nearer_apartment"
+item = "脚本动作 NAMED_GARRISON_NEAREST_BUILDING"
+scene = {build = "engine_teamgarr", check = "c", until = 47, script = "不打"}
+bench = "X6 (work/re/x6_namedgarr.md), 进驻位 楼驻位 存活位: f40..150 0 0 31 | f161..782 1 1 31 (85 readings)"
+proves = "With both apartments eligible, only the named conscript takes the nearer west apartment. Uses the stable f245+ window of the team contrast."
+expect = [
+  "{tuple(v[:3]) for v in vals(rows) if 40 <= v[3] <= 67} == {(0, 0, 31)}",
+  "{tuple(v[:3]) for v in vals(rows) if v[3] >= 245} == {(1, 1, 31)}",
+]
+
+[[reading]]
+bench_id = "engine_teamgarr"
+id = "namedgarr_d_skips_a_nearer_non_garrison_building"
+item = "脚本动作 NAMED_GARRISON_NEAREST_BUILDING"
+scene = {build = "engine_teamgarr", check = "d", until = 47, script = "不打"}
+bench = "X6 (work/re/x6_namedgarr.md), 进驻位 楼驻位 存活位: f43..394 0 0 31 | f403..747 1 2 31 (85 readings)"
+proves = "With west replaced by a non-garrison power plant, only the named conscript takes the east apartment. Stable occupancy only; the exact entry frame is untested."
+expect = [
+  "{tuple(v[:3]) for v in vals(rows) if 43 <= v[3] <= 65} == {(0, 0, 31)}",
+  "{tuple(v[:3]) for v in vals(rows) if v[3] >= 403} == {(1, 2, 31)}",
+]
+
 # Bench readings of benches/script/orders/checks.py#engine_teamhp (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
