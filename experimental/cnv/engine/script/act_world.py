@@ -239,16 +239,28 @@ def set_unit_health_percentage_to_counter(sim, name, a, script):
 
 
 def set_player_ownership_of_type_counter(sim, name, a, script):
-    # a template's EquivalentTo counts under that name too (simunits.equivalent_to; bench engine_aiopen b); an object
-    # list's types each. _INCLUDE_DEAD: the same handler without its "not destroyed" test, so the dead still in the
-    # world (lying a SlowDeath's DestructionDelay out, as set_unit_health_percentage_to_counter) count too. Only
-    # status.counted ones, as PLAYER_HAS_OBJECT_COMPARISON (_INCLUDE_DEAD the same, INFERRED)
-    want = sim.of_types(a[0])
+    kind = None
+    if name == 'SET_COUNTER_TO_NUMBER_OBJECTS_PLAYER_OWNS_WITH_KINDOF':
+        player, kind, counter, arg4, arg5 = a
+        if (arg4, arg5) != (0, 1):
+            return False  # gap: only the retail pair (0, 1) has bench evidence
+        kind = kind[2] if isinstance(kind, tuple) else kind
+    else:
+        template, player, counter = a
+        want = sim.of_types(template)
+
+    # _INCLUDE_DEAD counts objects still in the world during SlowDeath. The selectable/non-cloned filter
+    # is shared with PLAYER_HAS_OBJECT_COMPARISON (INFERRED for _INCLUDE_DEAD and KindOf).
     pool = sim.bodies.values() if name.endswith('INCLUDE_DEAD') else sim.living()
-    sim.counters[a[2]] = sum(1 for b in pool if b.owner == a[1] and (b.alive or not b.deleted and sim.t - b.died_at
-                                                                        <= b.linger + 1e-9) and
-                              (b.template.lower() in want or simunits.equivalent_to(b.template, sim.own) in want)
-                              and counted(b))
+    eligible = (b for b in pool if b.owner == player and
+                (b.alive or not b.deleted and sim.t - b.died_at <= b.linger + 1e-9) and counted(b))
+    if kind is not None:
+        # X10: the three Cryocopters counted as both VEHICLE and AIRCRAFT. The living pool beyond this scene is INFERRED.
+        total = sum(kind in b.kinds for b in eligible)
+    else:
+        # A template's EquivalentTo counts too (engine_aiopen b); each type in an object list is eligible.
+        total = sum(b.template.lower() in want or simunits.equivalent_to(b.template, sim.own) in want for b in eligible)
+    sim.counters[counter] = total
 
 
 def set_player_money_to_counter(sim, name, a, script):
@@ -334,6 +346,7 @@ ACTIONS = {
     'TEAM_STOP_SEQUENTIAL_SCRIPT': unit_stop_sequential_script,
     'TEAM_EXECUTE_SEQUENTIAL_SCRIPT': unit_execute_sequential_script,
     'SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER': set_unit_health_percentage_to_counter,
+    'SET_COUNTER_TO_NUMBER_OBJECTS_PLAYER_OWNS_WITH_KINDOF': set_player_ownership_of_type_counter,
     'SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER': set_player_ownership_of_type_counter,
     'SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER_INCLUDE_DEAD': set_player_ownership_of_type_counter,
     'SET_PLAYER_MONEY_TO_COUNTER': set_player_money_to_counter,

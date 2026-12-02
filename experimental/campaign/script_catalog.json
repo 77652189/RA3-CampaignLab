@@ -2137,6 +2137,18 @@
 ],
 "uses": 6
 },
+"SET_COUNTER_TO_NUMBER_OBJECTS_PLAYER_OWNS_WITH_KINDOF": {
+"kind": "ScriptAction",
+"ctype": 493,
+"args": [
+11,
+27,
+4,
+8,
+8
+],
+"uses": 9
+},
 "SET_FLAG": {
 "kind": "ScriptAction",
 "ctype": 1,

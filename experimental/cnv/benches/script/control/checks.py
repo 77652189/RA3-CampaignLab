@@ -429,10 +429,40 @@ def engine_acts5():
         s8.watch(t, 25.0)
         return t
 
+    def kind_count_mission():
+        m = Mission(name='CampKind', map=probe_border, units=[], facts={})
+        aircraft = 'AlliedSupportAircraft'
+        for row, (template, own) in enumerate(((TANK, 2), (ENGINEER, 1), (aircraft, 3), (BARRACKS, 1))):
+            m.spawns.add(template)
+            for col in range(own + 1):
+                side = 's4' if col == own else 'p1'
+                _unit(m, f'count {row} {col}', side, template, 2100 + 300 * col, 1950 + 275 * row)
+        return m
+
+    def kind_count(m):
+        """Player 1 owns two tanks, one engineer and three aircraft, plus a barracks.
+        Soviet_4 owns another of each. At 3 s the three retail KindOf calls replace a sentinel value.
+        The established template counter runs alongside them and should read two tanks.
+        """
+        t = Test()
+        player = m.player('p1')
+        kinds = ('VEHICLE', 'INFANTRY', 'AIRCRAFT')
+        counters = ['Test Kind ' + kind for kind in (*kinds, 'TANK')]
+        t.counters.extend(zip(counters, ('车', '兵', '机', '对照')))
+        t.scripts.append(Script('Test - KindOf sentinels', [], [('SET_COUNTER', c, 77) for c in counters]))
+        s8.at(t, 'count KindOf', 3.0, [
+            ('SET_COUNTER_TO_NUMBER_OBJECTS_PLAYER_OWNS_WITH_KINDOF', player, kindof(kind), counter, 0, 1)
+            for kind, counter in zip(kinds, counters)
+        ] + [('SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER', TANK, player, counters[-1])])
+        s8.watch(t, 12.0)
+        return t
+
     MISSION = {'engine_acts_v': mission, 'engine_acts_near': near_mission,
-               'engine_kindnear': lambda: kind_mission('s4'), 'engine_kindswap': lambda: kind_mission('p1')}
+               'engine_kindnear': lambda: kind_mission('s4'), 'engine_kindswap': lambda: kind_mission('p1'),
+               'engine_kindcount': kind_count_mission}
     CHECKS = {'engine_acts_v': {'acts': acts}, 'engine_acts_near': {'all': near, 'tow': tow},
-              'engine_kindnear': {'go': kind_near}, 'engine_kindswap': {'go': kind_near}}
+              'engine_kindnear': {'go': kind_near}, 'engine_kindswap': {'go': kind_near},
+              'engine_kindcount': {'count': kind_count}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
