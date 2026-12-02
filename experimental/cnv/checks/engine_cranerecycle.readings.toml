@@ -193,6 +193,23 @@ expect = ["any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet'
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1502, 1, 750)"]
 
 [[reading]]
+id = "named_entry_refunds_a_damaged_loaded_sudden_transport_at_quarter_cost"
+scene = {build = "engine_cranerecycle", check = "ds", until = 15.5}
+bench = "E633 CampRecycleDs_mcp_1202_150627: Alive / latched Health / Wallet f46–68 303/50/0, f76 and f87 1/50/125, f97–225 0/50/875. Refund events are f73 +125 and f91 +750."
+proves = "With 25% cash back, named entry clears the half-health Sudden Transport and its passenger and refunds 125 of the 500-credit cost. The stock Crane adds 750 for the Hammer."
+expect = ["any(46 <= r['Frame'] <= 68 and (r['Alive'], r['Health'], r['Wallet']) == (303, 50, 0) for r in rows)",
+          "any((r['Alive'], r['Health'], r['Wallet']) == (1, 50, 125) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 0, 50, 875)"]
+
+[[reading]]
+id = "damaged_sudden_transport_quarter_refund_is_visible_by_the_f87_sample"
+scene = {build = "engine_cranerecycle", check = "ds", until = 15.5}
+bench = "E633 CampRecycleDs_mcp_1202_150627: Alive / Health / Wallet f76 and f87 both read 1/50/125."
+proves = "The 125-credit refund and the disappearance of the Transport and its passenger are visible by f87."
+expect = "any(76 <= r['Frame'] <= 87 and (r['Alive'], r['Health'], r['Wallet']) == (1, 50, 125) for r in rows)"
+mismatch = "Replay first samples 1/50/125 at f91. Native entry, passenger removal dispatch and HUD sampling stages remain gaps. See work/re/handoff-e-archive.md, E633."
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."
