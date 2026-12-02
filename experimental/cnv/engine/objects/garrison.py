@@ -297,12 +297,13 @@ class Garrisons:
             _, filter_body = next(simunits._blocks(entry, 'CanAlwaysEnterObjectFilter'), ('', ''))
             exclude = r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>'
             excluded = {name.lower() for name in re.findall(exclude, filter_body)}
-            hammer = 'SovietAntiVehicleVehicleTech1'
-            hammer_include = f'<IncludeThing>{hammer}</IncludeThing>'
-            hammer_overlap = hammer.lower() in excluded and hammer_include in filter_body
             base_filter = re.sub(exclude, '', filter_body)
-            if hammer_overlap:
-                base_filter = base_filter.replace(hammer_include, '', 1)
+            overrides = set()
+            for template in ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle'):
+                explicit = f'<IncludeThing>{template}</IncludeThing>'
+                if template.lower() in excluded and explicit in filter_body:
+                    base_filter = base_filter.replace(explicit, '', 1)
+                    overrides.add(template)
             base_entry = entry.replace(filter_body, base_filter, 1)
             scout = 'SovietScoutVehicle'
             inclusion = f'<IncludeThing>{scout}</IncludeThing>'
@@ -313,9 +314,10 @@ class Garrisons:
             if u.template == scout:
                 if inclusion not in filter_body:
                     return None
-            # E528: Hammer exclusion blocks named entry. E544: simultaneous inclusion wins.
-            # Right-click with the Hammer overlap and precedence for other templates are INFERRED.
-            elif u.template.lower() in excluded and not (u.template == hammer and hammer_overlap):
+            # E528/E589: exclusion blocks named entry. E544/E545/E591: inclusion overrides
+            # exclusion for the Hammer and loaded Sudden Transport in the observed inputs.
+            # Named entry with the Transport overlap and precedence for other templates are INFERRED.
+            elif u.template.lower() in excluded and u.template not in overrides:
                 return None
         if rate == '0%':
             return 0

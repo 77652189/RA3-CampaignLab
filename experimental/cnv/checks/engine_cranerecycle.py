@@ -880,12 +880,13 @@ def loaded_sudden_transport_refund(m):
     return t
 
 
-def excluded_loaded_transport(m, *, click=False):
-    """Test whether an excluded carrier keeps its passenger after an entry attempt."""
+def excluded_loaded_transport(m, *, click=False, include=False):
+    """Test an excluded carrier, optionally with a matching explicit inclusion."""
     transport = 'JapanLightTransportVehicle'
     close = '</CanAlwaysEnterObjectFilter>'
+    inclusion = f'<IncludeThing>{transport}</IncludeThing>' if include else ''
     edit_crane_control(m, 'CNVCraneExcludeTransport', close,
-                       f'<ExcludeThing>{transport}</ExcludeThing>' + close)
+                       inclusion + f'<ExcludeThing>{transport}</ExcludeThing>' + close)
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = transport
     m.ext = True
@@ -896,10 +897,13 @@ def excluded_loaded_transport(m, *, click=False):
         t.scripts.append(Script('Test - selected at edited Crane',
                                 [('NAMED_SELECTED', tank.name)],
                                 [('INCREMENT_COUNTER', 4, 'Approach')]))
+        alive, approach, wallet = (0, 7, 1125) if include else (302, 5, 750)
         t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 0, 'ever==', 302),
-                    ('Alive', 0, '>=', 302), ('Approach', 0, 'ever==', 5),
-                    ('Approach', 0, '<=', 5),
-                    ('Wallet', 0, 'ever==', 750), ('Wallet', 0, '<=', 750)]
+                    ('Alive', 0, '>=', alive), ('Approach', 0, 'ever==', 5),
+                    ('Approach', 0, '<=', approach),
+                    ('Wallet', 0, 'ever==', wallet), ('Wallet', 0, '<=', wallet)]
+        if include:
+            t.expect += [('Alive', 0, 'ever==', alive), ('Approach', 0, 'ever==', approach)]
         return t
     t.expect = [('Alive', 0, 'ever==', 303), ('Alive', 15, '==', 302),
                 ('Approach', 15, '==', 1), ('Wallet', 15, '==', 750)]
@@ -1645,6 +1649,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'da': lambda m: click_sudden_transport_refund(m, loaded=True),
                                  'db': excluded_loaded_transport,
                                  'dc': lambda m: excluded_loaded_transport(m, click=True),
+                                 'dd': lambda m: excluded_loaded_transport(m, click=True, include=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
