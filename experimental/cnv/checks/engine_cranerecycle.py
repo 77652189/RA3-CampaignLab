@@ -152,13 +152,13 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
 
 
 def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', cost=750,
-                      reverse_friendship=False, tank_relation=NEUTRAL):
+                      reverse_friendship=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Compare loaded transports at a friendly Crane and at the module-off control.
 
     State adds 100/200 for the test passenger alive/enclosed, and 400/800
     for the control passenger. KillPassengersOnDeath predicts 1570 before
     the orders and 1225 after recycling, with both refunds going to the vehicle owner.
-    Reversed friendship predicts 1561 and only the same-owner Hammer refund.
+    A neutral or hostile Crane owner predicts 1561 and only the same-owner Hammer refund.
     """
     control = m.role('tank off')
     control.template = m.find(control.name).template = vehicle
@@ -167,18 +167,19 @@ def loaded_transports(m, *, click=False, vehicle='AlliedAntiInfantryVehicle', co
         x, y = parallel_lanes(m, zip(tags, (-320, 0, 320)))
         control_crane = m.role('crane off')
         control_crane.side = m.find(control_crane.name).side = 's2'
-    if reverse_friendship or tank_relation == ENEMY:
+    if reverse_friendship:
+        crane_relation, tank_relation = NEUTRAL, FRIEND
+    if crane_relation != FRIEND or tank_relation == ENEMY:
         m.ext_logs = ('units0to2000' if click else 'units0to225',)
     t = check(m, allied=True, one_way=True, apocalypse=True, click=click, cross_unit=vehicle,
-              cross_cost=cost, crane_relation=NEUTRAL if reverse_friendship else FRIEND,
-              tank_relation=FRIEND if reverse_friendship else tank_relation)
+              cross_cost=cost, crane_relation=crane_relation, tank_relation=tank_relation)
     if click:
         t.scripts[0].do.extend(('UNIT_SET_STANCE', m.role(f'tank {tag}').name, 3) for tag in tags)
         click_lanes(m, t, x, y, tags)
     add_passengers(m, t, 70, 200)
     t.expect = [('Frame', 0, 'ever>=' if click else 'ever==', 225), ('State', 0, 'ever==', 1570),
                 ('Wallet', 0, 'ever>=', 750), ('Ally Wallet', 15, '==', 0)]
-    if reverse_friendship:
+    if crane_relation != FRIEND:
         settled = 120 if click else 15
         t.expect += [('State', settled, '==', 1561), ('Wallet', settled, '==', 750)]
     elif click:
@@ -1771,6 +1772,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                cost=900, tank_relation=ENEMY),
               'cl': lambda m: loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900,
                                                tank_relation=ENEMY),
+              'cm': lambda m: loaded_transports(m, vehicle='AlliedAntiAirVehicleTech1', cost=900,
+                                               crane_relation=ENEMY, tank_relation=ENEMY),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

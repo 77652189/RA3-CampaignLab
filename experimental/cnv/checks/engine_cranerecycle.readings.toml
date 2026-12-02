@@ -1703,6 +1703,18 @@ and all(r['Ally Wallet'] == 0 for r in rows))
 """
 
 [[reading]]
+id = "named_entry_rejects_a_loaded_ifv_at_a_mutually_hostile_crane"
+scene = {build = "engine_cranerecycleapoc", check = "cm", until = 15.5}
+bench = "E600 CampRecycleApCm_mcp_1202_094137: State / Wallet / Ally Wallet sampled at f45–68 1570/0/0, f75–90 1571/0/0, f99–225 1561/750/0. The Hammer takes its named order at f45 and refunds 750 at f91."
+proves = "Changing the intact Crane owner's relationship from friendly to hostile leaves both loaded IFVs outside their approach areas with their passengers alive and enclosed. Only the same-owner Hammer recycles. The native reason for rejecting the IFV order and exact replay timing remain gaps."
+expect = """
+(list(dict.fromkeys((r['State'], r['Wallet']) for r in rows if r['Frame'] >= 45))
+    == [(1570, 0), (1571, 0), (1561, 750)]
+and rows[-1]['Frame'] == 225
+and all(r['Ally Wallet'] == 0 for r in rows))
+"""
+
+[[reading]]
 id = "a_named_enter_order_recycles_an_imperial_ore_collector_on_land"
 scene = {build = "engine_cranerecycleapoc", check = "x", until = 15.5}
 bench = "E379 CampRecycleApX_mcp_1130_005830: State / Wallet / Ally Wallet f44–66 70/0/0, f75–89 71/0/0, f97–112 61/750/0, f119–135 65/750/0, f143–225 25/1800/0."
