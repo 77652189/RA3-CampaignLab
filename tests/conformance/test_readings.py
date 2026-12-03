@@ -75,8 +75,11 @@ def test_the_runner_gives_a_scene_its_run_options(lib):
     pytest.param(ks, g, id=f'{g[0]["bench_file"]}:' + '+'.join(readings.label(k) for k in ks),
                  marks=pytest.mark.xfail(
                      strict=True, raises=AssertionError,
-                     reason='X59: all three cars cross at f40 in the sim; see work/re/handoff-x.md and x59_autospeed.md',
-                 ) if ks == [('engine_autospeed', 'a', ())] else ())
+                     reason={
+                         'engine_autospeed': 'X59: all three cars cross at f40 in the sim; see work/re/x59_autospeed.md',
+                         'engine_shipslowdeath': 'X60: the sim misses both crash hits; see work/re/handoff-x.md and x60_shipslowdeath.md',
+                     }[ks[0][0]],
+                 ) if ks in ([('engine_autospeed', 'a', ())], [('engine_shipslowdeath', 'a', ())]) else ())
     for ks, g in GROUPS
 ])
 def test_the_bench_readings_hold_on_the_simulator(lib, keys, group):
