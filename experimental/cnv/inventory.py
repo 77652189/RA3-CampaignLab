@@ -389,6 +389,9 @@ NOTES = {
     (MODULE, 'Behaviors/ParabolicCurveUpdate'): (
         TODO, 'X57：一级毁灭空袭原版局有伤害，飞机所有权及近区计数均为 0；删模块局只采到施放前。'
         '采样中断原因、飞机实际生成及轨迹仍有缺口，见 work/re/x57_parabolic.md。'),
+    (MODULE, 'Behaviors/SelectiveVisibilityBehavior'): (
+        TODO, 'X58：两局同屏并左右换位，四个信标存活位和发现位均为 15。画面可见位为 11，仅敌方原版隐去。'
+        '具名回放核对脚本计数，画面和其他宿主仍是模拟器缺口，见 work/re/x58_selectivevisibility.md。'),
     (MODULE, 'Behaviors/SlavedUpdate'): (GUESSED, '模拟器记录生成归属并通知生成模块子体死亡；E294 原版吸取无人机在 LeashRange 300/3000 两组都到达终点，回放均留在起点（checks/engine_leechdrone.readings.toml），跟随派发及牵引边界仍 gap，见 work/re/e294_slaved_follow.md'),
     (MODULE, 'Behaviors/AttachUpdate'): (GUESSED, '部分：engine_attach a验证瞬移/跟随/父子状态；engine_attach_parent a验证简单模块脚本杀父后子活/清理链接，engine_attach_nocoll n验证AttachedObjectStatus不给NO_COLLISIONS；子死、单端删除已量（engine_attach_child/_delete、parent_delete）；原版模块死亡前无稳定链接，不推广死亡规则；恐怖机器人、谭雅C4按整块拆为单独项（A422）；剩忍者（JapanScoutInfantry）等，吸血/解除/自主扫描仍gap'),
     (NUGGET, 'ActivateLaserNugget'): (NA, '纯表现：Lifetime/LaserId/HitGroundFX/OverShootDistance驱动LaserState/LaserDraw；engine_laser pair实测2/90/2/90，无附加伤害或首发延迟，test_simbench_c重放'),

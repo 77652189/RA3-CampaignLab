@@ -1,0 +1,13 @@
+[[reading]]
+id = "the_hidden_hostile_beacon_stays_alive_and_discovered"
+scene = {build = "engine_selectivevisibility", check = "a", until = 23}
+bench = "X58 CampBeaconViewA_mcp_1202_185635, s14.9–22.9. Alive and discovered masks are both 15. Frame 0004 shows mask 11 on screen: both human beacons and the hostile module-off beacon."
+proves = "The hostile stock beacon can be discovered while its drawable is hidden. Replay checks the two script counters."
+expect = "all(win(15, 22, k) == [15] * 8 for k in ('存活位', '发现位'))"
+
+[[reading]]
+id = "swapping_positions_keeps_the_hostile_stock_beacon_hidden"
+scene = {build = "engine_selectivevisibility_swap", check = "a", until = 23}
+bench = "X58 CampBeaconViewA_mcp_1202_190049, s15–23 rounded. Alive and discovered masks are both 15. Frame 0004 shows the same drawable mask 11 after both pairs switch left and right."
+proves = "The visible hostile beacon moves with the module-off control. Replay checks the two script counters."
+expect = "all(win(15, 22, k) == [15] * 8 for k in ('存活位', '发现位'))"
