@@ -4084,3 +4084,14 @@ expect = """
 and any(614 <= r['Frame'] <= 839 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 2000))
 """
+
+[[reading]]
+id = "crane_right_click_rounds_half_credit_up_at_above_full_cash_back"
+scene = {build = "engine_cranerecycle", check = "ed", until = 92.2, script = "38.2 回收 Tank on 去 Crane on; 74.7 回收 Tank off 去 Crane off"}
+bench = "E673 CampRecycleEd_mcp_1202_204109: Frame / Alive / Approach / Wallet 397/3/0/0 before the clicks, 602/2/1/750 after the stock click, and 900/0/3/1938 from s77.53 (Frame caps at 900)."
+proves = "The stock Crane credits 750 for the Hammer. The 125% Crane credits 1188 for the 950-credit Guardian, rounding 1187.5 up. Exact dispatch, entry and credit frames remain gaps."
+expect = """
+(any(44 <= r['Frame'] <= 397 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(602 <= r['Frame'] <= 822 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1938))
+"""

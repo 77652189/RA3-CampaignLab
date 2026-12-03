@@ -1867,6 +1867,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ea': stopped_sudden_transport_refund,
                                  'eb': lambda m: edited_refund(m, percent=125),
                                  'ec': lambda m: edited_refund(m, percent=125, click=True),
+                                 'ed': lambda m: edited_refund(m, percent=125, click=True,
+                                                               vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
