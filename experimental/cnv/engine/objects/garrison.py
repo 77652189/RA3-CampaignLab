@@ -289,7 +289,7 @@ class Garrisons:
             return (rate, entry) if rate is not None else None
 
         rate, entry = simunits._chain(g.template, self.templates, read) or (None, '')
-        if rate not in ('0%', '25%', '50%', '62.5%', '63%', '75%', '100%', '125%'):
+        if rate not in ('0%', '25%', '50%', '62.5%', '62.58%', '63%', '75%', '100%', '125%'):
             return None
         if g.template != 'SovietCrane':
             # E527–E529: stock Crane rules, with changes to the rate or explicit template lists.
@@ -328,7 +328,7 @@ class Garrisons:
         # E536/E537: 100% pays 1000 for a Hammer on named entry and right-click.
         # E538/E539: 25% pays 250 for a Hammer on named entry and right-click.
         # E671: 125% pays 1250 for a Hammer. E676: 63% of 950 pays 599 on named entry.
-        # E677: 62.5% of 950 pays 594 on named entry.
+        # E677/E679: 62.5% and 62.58% of 950 pay 594 and 595 on named entry.
         # Rounding other fractional-credit payouts remains INFERRED.
         return (cost * Fraction(rate[:-1]) + 50) // 100
 

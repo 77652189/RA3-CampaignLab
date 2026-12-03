@@ -4146,3 +4146,11 @@ expect = """
 and any(604 <= r['Frame'] <= 828 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1344))
 """
+
+[[reading]]
+id = "crane_named_entry_keeps_the_second_decimal_in_62_58_percent_cash_back"
+scene = {build = "engine_cranerecycle", check = "ej", until = 15.5}
+bench = "E679 CampRecycleEj_mcp_1202_212704: Frame / Alive / Approach / Wallet 76/3/3/0, 82/1/3/595, 91/1/3/595, 98–225/0/3/1345."
+proves = "Named entry at the edited 62.58% Crane pays 595 for the 950-credit Guardian. The stock Crane adds 750 for the Hammer. Native entry and exact credit frames remain gaps."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 595) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1345)"]
