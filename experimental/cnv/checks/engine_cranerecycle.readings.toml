@@ -3881,6 +3881,20 @@ expect = [
 ]
 
 [[reading]]
+id = "right_click_recycles_an_undeployed_soviet_surveyor_at_a_mutually_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "dh", until = 94.34, script = "37.67 回收 Tank apoc 去 Crane apoc; 79.73 回收 Tank off 去 Crane off"}
+bench = "E653 CampRecycleApDh_mcp_1202_175619: State / Wallet / Ally Wallet f44–67 70/0/0, f97–419 61/750/0, f625 65/750/0, f755–1415 25/1650/0. The stock Surveyor takes a player order targeting its Crane at f565, credits 900 at f625, and leaves the object table at f626."
+proves = "With mutual friendship, the undeployed Surveyor approaches the intact Crane on right-click and refunds 900 to the Surveyor owner. The module-off Surveyor stays alive outside its approach area. Replay uses named entry attempts and matches survival, approach and wallet outcomes. Exact entry timing is INFERRED and the native denial reason is a gap. See work/re/e653_surveyor_mutual_friendship.md."
+expect = [
+    "any(44 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(97 <= r['Frame'] <= 419 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "any(625 <= r['Frame'] <= 755 and (r['State'], r['Wallet']) == (25, 1650) for r in rows)",
+    "rows[-1]['Frame'] >= 1325",
+    "all((r['State'], r['Wallet']) == (25, 1650) for r in rows if r['Frame'] >= 1196)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

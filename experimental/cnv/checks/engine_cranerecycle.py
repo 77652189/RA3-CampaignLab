@@ -347,11 +347,11 @@ def recycle_surveyor(m):
     return matched_vehicles(m, 'SovietSurveyor', 1200)
 
 
-def click_surveyor(m, *, reverse_friendship=False):
+def click_surveyor(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Select each undeployed Surveyor and right-click its Crane after the Hammer refund."""
     m.ext_logs = ('units0to2000',)
-    relations = dict(crane_relation=NEUTRAL, tank_relation=FRIEND) if reverse_friendship else {}
-    return click_matched_vehicles(m, 'SovietSurveyor', 1200, **relations)
+    return click_matched_vehicles(m, 'SovietSurveyor', 1200,
+                                  crane_relation=crane_relation, tank_relation=tank_relation)
 
 
 def damaged_assault_destroyer(m):
@@ -1985,7 +1985,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'dd': redirect_loaded_ifv,
               'de': recycle_surveyor,
               'df': click_surveyor,
-              'dg': lambda m: click_surveyor(m, reverse_friendship=True),
+              'dg': lambda m: click_surveyor(m, crane_relation=NEUTRAL, tank_relation=FRIEND),
+              'dh': lambda m: click_surveyor(m, tank_relation=FRIEND),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
