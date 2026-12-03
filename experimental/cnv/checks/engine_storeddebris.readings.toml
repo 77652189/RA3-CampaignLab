@@ -1,0 +1,22 @@
+[[reading]]
+id = "storeddebris_lift_then_cast_and_damage"
+scene = {build = "engine_storeddebris", check = "a", until = 25}
+bench = "CampDebrisFullA_mcp_1203_073202: f247 2/0/100, f260 6/0/100, f320 6/0/56, f332–593 6/0/13 (evidence/debris/health). The lift bit was set and the tank was gone before Orbital Refuse. The debris counters did not identify the visible falling objects."
+proves = "a tank was lifted and lost before the rank-one drop, and the drop damaged the target"
+expect = ["any(row['状态'] == 2 for row in rows if 240 <= row['帧数'] < 250)", "vals(rows)[-1][1:] == [6, 0, 13]"]
+mismatch = {xfail = "X76: pre-drop evidence 2 vs sim 1, final 6/0/13 vs sim 5/0/20; see work/re/handoff-x.md and work/re/x76_storeddebris.md"}
+
+[[reading]]
+id = "storeddebris_empty_control_keeps_its_tank"
+scene = {build = "engine_emptydebris", check = "a", until = 25}
+bench = "CampDebrisDryA_mcp_1203_073446: f242 1/0/100, f256 5/0/100, f323 5/0/57, f335–590 5/0/21 (evidence/debris/health). The tank stayed alive without being lifted."
+proves = "without the lift, the tank survives and the rank-one drop is accepted"
+expect = ["any(row['状态'] == 1 for row in rows if 240 <= row['帧数'] < 250)", "rows[-1]['状态'] == 5"]
+
+[[reading]]
+id = "storeddebris_empty_control_target_health"
+scene = {build = "engine_emptydebris", check = "a", until = 25}
+bench = "CampDebrisDryA_mcp_1203_073446: target health stays at 21% from f335 through f590."
+proves = "the rank-one drop still damages the target without the prior lift"
+expect = "rows[-1]['靶血'] == 21"
+mismatch = {xfail = "X76: control target health 21 vs sim 20; see work/re/handoff-x.md and work/re/x76_storeddebris.md"}
