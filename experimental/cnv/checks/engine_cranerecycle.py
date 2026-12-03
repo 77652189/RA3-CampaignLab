@@ -1702,13 +1702,13 @@ def redirected(m, *, click=False, recycle=False):
 
 def clicked(m, *, allied=False, one_way=False,
             crane_relation=FRIEND, tank_relation=NEUTRAL, cross_vehicle=None, cross_cost=1000,
-            tags=('on', 'off')):
+            tags=('on', 'off'), crane_template='SovietCrane'):
     """Right-click each requested Crane with its lane's vehicle selected."""
     x, y = parallel_lanes(m)
     if allied:
         role = m.role('crane off')
         crane = m.find(role.name)
-        role.template = crane.template = 'SovietCrane'
+        role.template = crane.template = crane_template
         role.side = crane.side = 's2'
     if cross_vehicle:
         role = m.role('tank off')
@@ -1728,11 +1728,15 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
+def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=False):
     m.ext_logs = ('units',)
-    return clicked(m, allied=True, one_way=True,
-                   crane_relation=crane_relation, tank_relation=tank_relation,
-                   cross_vehicle='SovietAntiStructureVehicle', cross_cost=1200)
+    t = clicked(m, allied=True, one_way=True,
+                crane_relation=crane_relation, tank_relation=tank_relation,
+                cross_vehicle='SovietAntiStructureVehicle', cross_cost=1200,
+                crane_template='CNVCraneNoRecycle' if module_off else 'SovietCrane')
+    if module_off:
+        t.expect[-1] = ('Wallet', 87, '==', 750)
+    return t
 
 
 def allied_power_recycle(m, *, cut_sides=(), protected_roles=()):
@@ -1965,6 +1969,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'er': clicked_v4,
                                   'es': lambda m: clicked_v4(m, crane_relation=NEUTRAL, tank_relation=FRIEND),
                                   'et': lambda m: clicked_v4(m, tank_relation=ENEMY),
+                                  'eu': lambda m: clicked_v4(m, tank_relation=ENEMY, module_off=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

@@ -4248,3 +4248,14 @@ expect = ["any(44 <= r['Frame'] <= 404 and (r['State'], r['Wallet']) == (30, 0) 
           "any(574 <= r['Frame'] <= 934 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
           "any(1139 <= r['Frame'] <= 1361 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_attacks_a_hostile_crane_without_the_recycling_module"
+scene = {build = "engine_cranerecycle", check = "eu", until = 92.4, script = "36.1334 回收 Tank on 去 Crane on; 73.4 攻击 Tank off 打 Crane off"}
+bench = "E693 CampRecycleEu_mcp_1202_232034: State / Wallet / Ally Wallet f45–397 30/0/0, f602–958 and f1161–1386 21/750/0. The Hammer takes its order at f542 and credits 750 at f588. The V4 receives a command targeting the Crane at f1101 and damages it at f1210 and f1309."
+proves = "Removing SlaughterHordeContain from et's foreign Crane changes the V4 right-click outcome to an attack. The V4 survives outside the approach area and adds no refund. The replay seeds the observed orders and checks the HUD stages; hit timing and the native dispatch rule remain gaps."
+expect = ["any(45 <= r['Frame'] <= 397 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(602 <= r['Frame'] <= 958 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1161 <= rows[-1]['Frame'] <= 1386",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1161)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
