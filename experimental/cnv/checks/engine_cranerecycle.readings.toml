@@ -4390,3 +4390,14 @@ expect = ["any(606 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 75
           "rows[-1]['Frame'] == 1800",
           "all((r['State'], r['Wallet']) == (27, 750) for r in rows if r['Frame'] >= 1660)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_after_restoration_recycles_the_stopped_neutral_v4"
+scene = {build = "engine_cranerecycle", check = "fg", until = 126.9334, script = "36.1334 回收 Tank on 去 Crane on; 106.1334 回收 Tank off 去 Crane off"}
+bench = "E705 CampRecycleFg_mcp_1203_011157: State / Wallet / Ally Wallet f602–1244 21/750/0, f1251 27/750/0, f1258–1447 35/750/0, f1651–1800 15/1650/0. The Hammer refunds 750 at f588. The V4 stops at f1295, receives a player recycle order targeting the Crane at f1592, refunds 900 at f1598 and disappears at f1599. Capture ends at f1904."
+proves = "Restoring the Crane owner's friendship suffices for a fresh right-click to recycle the stopped V4 while its owner remains neutral. Replay seeds both observed player orders and checks the HUD stages and wallets. Native right-click dispatch, entry eligibility and exact settlement timing remain gaps."
+expect = ["any(602 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1258 <= r['Frame'] <= 1447 and (r['State'], r['Wallet']) == (35, 750) for r in rows)",
+          "rows[-1]['Frame'] == 1800",
+          "all((r['State'], r['Wallet']) == (15, 1650) for r in rows if r['Frame'] >= 1651)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]

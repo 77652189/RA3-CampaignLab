@@ -2044,6 +2044,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                    'fe': lambda m: v4_crane_right_click_after_withdrawal(m, restore_friendship=False),
                                    'ff': lambda m: v4_crane_right_click_after_withdrawal(
                                        m, restore_friendship=False, tank_relation=NEUTRAL),
+                                   'fg': lambda m: v4_crane_right_click_after_withdrawal(
+                                       m, restore_friendship=True, tank_relation=NEUTRAL),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
