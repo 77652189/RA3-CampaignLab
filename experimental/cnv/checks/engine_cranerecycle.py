@@ -2019,6 +2019,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'dq': lambda m: reject_twinblade(m, click=True, tank_relation=FRIEND),
               'dr': lambda m: reject_twinblade(m, click=True, crane_relation=NEUTRAL,
                                                tank_relation=FRIEND),
+              'ds': lambda m: reject_twinblade(m, click=True, crane_relation=NEUTRAL),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

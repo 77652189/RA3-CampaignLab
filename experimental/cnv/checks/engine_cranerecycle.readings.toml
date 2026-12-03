@@ -4032,6 +4032,20 @@ expect = [
 ]
 
 [[reading]]
+id = "mutual_neutrality_keeps_twinblade_crane_clicks_as_coordinate_moves"
+scene = {build = "engine_cranerecycleapoc", check = "ds", until = 95, script = "38 走 Tank apoc 去 @2293.7,3287.0; 75.3333 走 Tank off 去 @2638.5,3313.9"}
+bench = "E664 CampRecycleApDs_mcp_1202_193248: State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 71/0/0, f98–424 61/750/0, f630–984 65/750/0, f1190–1415 67/750/0. Captures 0011 and 0025 show each selected Twinblade and highlighted Crane. Both orders have obj=0, at f570 and f1130."
+proves = "Under mutual neutrality both Twinblades receive coordinate moves, approach their Cranes and survive. The same-owner Hammer alone refunds 750. Replay injects the recorded coordinates. Native click dispatch remains a gap; see work/re/e664_twinblade_crane_neutral.md."
+expect = [
+    "any(45 <= r['Frame'] <= 68 and (r['State'], r['Wallet'], r['Ally Wallet']) == (70, 0, 0) for r in rows)",
+    "any(76 <= r['Frame'] <= 90 and (r['State'], r['Wallet'], r['Ally Wallet']) == (71, 0, 0) for r in rows)",
+    "any(98 <= r['Frame'] <= 424 and r['State'] == 61 for r in rows)",
+    "any(630 <= r['Frame'] <= 984 and r['State'] == 65 for r in rows)",
+    "any(1190 <= r['Frame'] <= 1415 and r['State'] == 67 for r in rows) and rows[-1]['State'] == 67",
+    "all((r['Wallet'], r['Ally Wallet']) == (750, 0) for r in rows if r['Frame'] >= 98)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
