@@ -974,23 +974,40 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
-def heroic_hammer_refund(m):
-    """Reclaim two stock Hammers in sequence, with only the second promoted."""
-    m.ext_logs = ('units0to225',)
-    crane = m.role('crane off')
-    crane.template = m.find(crane.name).template = 'SovietCrane'
+def promote_second_hammer(m, t):
     tank = m.role('tank off').name
-    t = check(m)
-    second_order = t.scripts[-1].do.pop()
     t.counters[2] = ('Heroic', 'Heroic')
     t.scripts.extend([
         Script('Test - promote Hammer', [('COUNTER', 'Frame', 2, 30)],
                [('UNIT_GIVE_EXPERIENCE_POINTS', tank, 9000)]),
         Script('Test - confirm Heroic', [('UNIT_HAS_UPGRADE', tank, 'Upgrade_Veterancy_HEROIC')],
                [('SET_COUNTER', 'Heroic', 1)]),
-        Script('Test - enter Heroic Hammer', [('COUNTER', 'Frame', 2, 120)], [second_order]),
     ])
+
+
+def heroic_hammer_refund(m):
+    """Reclaim two stock Hammers in sequence, with only the second promoted."""
+    m.ext_logs = ('units0to225',)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    t = check(m)
+    second_order = t.scripts[-1].do.pop()
+    promote_second_hammer(m, t)
+    t.scripts.append(Script('Test - enter Heroic Hammer', [('COUNTER', 'Frame', 2, 120)], [second_order]))
     t.expect += [('Heroic', 15, '==', 1), ('Alive', 15, '==', 0), ('Wallet', 15, '==', 1500)]
+    return t
+
+
+def clicked_heroic_hammer_refund(m):
+    """Right-click two stock Cranes in sequence, with only the second Hammer promoted."""
+    m.ext_logs = ('units',)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    t = clicked(m)
+    promote_second_hammer(m, t)
+    t.bench[0][1].update(seconds=4)
+    t.expect += [('Heroic', 0, 'ever==', 1), ('Alive', 0, 'ever==', 0),
+                 ('Wallet', 0, 'ever==', 1500), ('Wallet', 0, '<=', 1500)]
     return t
 
 
@@ -1914,6 +1931,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ej': lambda m: edited_refund(m, percent=62.58,
                                                                 vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                   'ek': heroic_hammer_refund,
+                                  'el': clicked_heroic_hammer_refund,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

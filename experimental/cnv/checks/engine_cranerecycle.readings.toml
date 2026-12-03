@@ -4163,3 +4163,12 @@ proves = "After the second Hammer gains the heroic upgrade from experience, each
 expect = ["any(45 <= r['Frame'] < 91 and (r['Alive'], r['Heroic'], r['Wallet']) == (3, 1, 0) for r in rows)",
           "any(98 <= r['Frame'] <= 120 and (r['Alive'], r['Heroic'], r['Wallet']) == (2, 1, 750) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Heroic'], rows[-1]['Wallet']) == (225, 0, 1, 1500)"]
+
+[[reading]]
+id = "crane_right_click_pays_the_same_for_a_heroic_hammer"
+scene = {build = "engine_cranerecycle", check = "el", until = 95.0, script = "38.5333 回收 Tank on 去 Crane on; 76 回收 Tank off 去 Crane off"}
+bench = "E681 CampRecycleEl_mcp_1202_214231: Frame / Alive / Heroic / Wallet 45–432/3/1/0, 638–861/2/1/750, and 900/0/1/1500 from s80 (Frame caps at 900). The orders reach the Hammers at f578/f1140, the credits at f624/f1186, and the removals at f625/f1187."
+proves = "After right-clicking two stock Cranes separately, a regular and a confirmed heroic Hammer each disappear and credit 750. Replay uses the observed order frames. Exact native entry and credit timing remain gaps."
+expect = ["any(45 <= r['Frame'] <= 432 and (r['Alive'], r['Heroic'], r['Wallet']) == (3, 1, 0) for r in rows)",
+          "any(638 <= r['Frame'] <= 861 and (r['Alive'], r['Heroic'], r['Wallet']) == (2, 1, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Heroic'], rows[-1]['Wallet']) == (900, 0, 1, 1500)"]
