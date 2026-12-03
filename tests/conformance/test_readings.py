@@ -27,6 +27,8 @@ GROUPS = readings.groups(readings.load_all())
 
 MODEL = simai.available()
 READING_XFAILS = {
+    'both_liberty_lanes_clear_with_parking_and_different_containment_lists':
+        'E728: changed-list lane counts 300 late frames in the sim, 0 on the bench; see work/re/handoff-e.md and e728_liberty_contain_filter.md',
     'immediate_move_after_wall_deletion_reaches_the_far_side_without_entering_the_gap':
         'E687: the sim crosses the centre after deletion, the bench walks around; see work/re/e687_wall_plug_delete.md',
     'short_wall_budget_consumes_the_later_top_up':

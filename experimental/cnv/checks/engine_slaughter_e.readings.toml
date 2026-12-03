@@ -35,6 +35,14 @@ expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
           "all(r['原版晚段帧'] == 0 for r in rows)", "rows[-1]['删模块晚段帧'] == 300"]
 
 [[reading]]
+id = "both_liberty_lanes_clear_with_parking_and_different_containment_lists"
+scene = {build = "engine_slaughter_liberty_filter", check = "l", until = 41}
+bench = "E728 CampLibertyFL_mcp_1203_043230: both held ships first take 150 damage at f195. At script f600 the counters are 600 / 0 / 0 / 63 (frame, original late frames, changed-list late frames, gate)."
+proves = "Both AIRFIELD hosts keep the drone parking filter and the containment module. Replacing AlliedAttackDrone with AlliedFighterAircraft in the containment list still clears the changed lane of extra AIRCRAFT throughout f300-f599. The drone log records arrivals and disappearance on both sides, with no native parking or containment branch field. See work/re/e728_liberty_contain_filter.md."
+expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
+          "all(r['原版晚段帧'] == 0 and r['换名单晚段帧'] == 0 for r in rows)"]
+
+[[reading]]
 id = "every_carrier_lane_sends_and_hits_ship_or_plant"
 scene = {build = "engine_slaughter_q", check = "q", until = 41}
 bench = "A460 CampSlaughterQQ (0b5f2744, after the A454 fix): f600, 出机位 7 from s20, 命中位 7 from s23 (order at f300). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."

@@ -108,10 +108,17 @@ def check_p(m):
     return held_ship_check(m, 1)
 
 
-def mission_liberty():
-    m = Mission(name='CampLiberty', map=infiltrator_batch, units=[], ext=True)
+def mission_liberty(filter_only=False):
+    name = 'CampLibertyF' if filter_only else 'CampLiberty'
+    m = Mission(name=name, map=infiltrator_batch, units=[], ext=True)
+    if filter_only:
+        m.ext_logs = ('units60to600',)
     for tag, dx in [('On', -1800), ('Off', 0)]:
-        u = liberty.liberty(id='CNV_Liberty' + tag, tag=tag, drones_home=tag == 'On')
+        u = liberty.liberty(id='CNV_Liberty' + tag, tag=tag, drones_home=tag == 'On' or filter_only)
+        if filter_only and tag == 'Off':
+            u.xml, count = re.subn(r'(<CanAlwaysEnterObjectFilter Rule="NONE">\s*<IncludeThing>)AlliedAttackDrone',
+                                  r'\g<1>AlliedFighterAircraft', u.xml)
+            assert count == 1
         m.units.append(u)
         m.put(u.id, 'ship', dx, 0, role=tag + ' host', name='E170 ' + tag + ' host')
         m.put('SovietAntiAirShip', 'ship', dx, 500, side='s1', role=tag + ' target', name='E170 ' + tag + ' target')
@@ -120,19 +127,20 @@ def mission_liberty():
     return m
 
 
-def check_liberty(m):
+def check_liberty(m, filter_only=False):
+    """INFERRED: excluding the returning drone from containment keeps it in the late AIRCRAFT count."""
     # OCL drones do not register on the type meter. Each lane has one Liberty of its own (AIRCRAFT).
-    t = held_ship_check(m, 2)
+    t = held_ship_check(m, 2, '换名单晚段帧' if filter_only else '删模块晚段帧')
     s8.watch(t, 65., .5)
     x, y = m.point('On mid')
     t.bench.insert(0, ('bench_camera', dict(x=x, y=y, look=False)))
     return t
 
 
-def held_ship_check(m, air_minimum):
+def held_ship_check(m, air_minimum, off_label='删模块晚段帧'):
     t = Test()
     t.counters = [('E170Frame', '完成帧'), ('E170OnLate', '原版晚段帧'),
-                  ('E170OffLate', '删模块晚段帧'), ('E170Gate', '前置位')]
+                  ('E170OffLate', off_label), ('E170Gate', '前置位')]
     t.scripts = [Script('Test - frame', [('COUNTER', 'E170Frame', 0, 600)],
                         [('INCREMENT_COUNTER', 1, 'E170Frame')], once=False),
                  Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))])]
@@ -809,11 +817,13 @@ def check_producer(m):
 
 MISSION = {'engine_slaughter_e': mission, 'engine_slaughter_p': lambda: mission('CampSlaughterP', ('p1', 'p1')),
            'engine_slaughter_liberty': mission_liberty,
+           'engine_slaughter_liberty_filter': lambda: mission_liberty(filter_only=True),
            'engine_slaughter_q': mission_q, 'engine_slaughter_r': mission_r, 'engine_slaughter_s': mission_s,
            'engine_slaughter_u': mission_u, 'engine_slaughter_v': mission_v, 'engine_slaughter_y': mission_y,
            'engine_droneproducer_on': mission_producer, 'engine_droneproducer_off': lambda: mission_producer(True)}
 CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=True)},
           'engine_slaughter_liberty': {'l': check_liberty},
+          'engine_slaughter_liberty_filter': {'l': lambda m: check_liberty(m, filter_only=True)},
           'engine_slaughter_p': {'p': check_p}, 'engine_slaughter_q': {'q': check_q},
           'engine_slaughter_r': {'r': check_r}, 'engine_slaughter_s': {'s': check_s, 't': lambda m: check_s(m, True)},
           'engine_slaughter_u': {'u': check_u},
