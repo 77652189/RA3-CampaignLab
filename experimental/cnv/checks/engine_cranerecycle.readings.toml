@@ -4111,3 +4111,11 @@ bench = "E674 CampRecycleEe_mcp_1202_204811: the wallet reads 1188 at f82 and 19
 proves = "The live HUD has sampled the Guardian refund by f82 and the combined refund by f97."
 mismatch = "Replay HUD counters first update to 1188 at f86 and to 1938 at f101 in a per-frame trace. See work/re/handoff-e.md and E674 in its archive."
 expect = ["(counter('Wallet', 'first'), counter('Wallet', 'full')) == (1188, 1938)"]
+
+[[reading]]
+id = "crane_named_enter_above_full_cash_back_refund_latches"
+scene = {build = "engine_cranerecycle", check = "ef", until = 15.5}
+bench = "E675 CampRecycleEf_mcp_1202_205710: both vehicles receive orders at f45. Guardian and Hammer reach zero health and credit 1188 and 750 at f80 and f91. Wallet thresholds latch at f81 and f92."
+proves = "Both wallet reads follow the respective credit by one frame. The simulator also uses one frame, but settles recycling later. Native entry eligibility and its exact frame remain gaps."
+mismatch = "Replay credits at f85 and f100 and latches at f86 and f101. See work/re/e675_crane_refund_stages.md."
+expect = "(counter('First refund'), counter('Full refund')) == (81, 92)"

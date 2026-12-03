@@ -974,6 +974,19 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
+def time_named_above_full_refund(m):
+    """Latch both wallet thresholds in the E674 named-entry layout and log each vehicle."""
+    m.ext_logs = ('units0to225',)
+    t = edited_refund(m, percent=125, vehicle='AlliedAntiVehicleVehicleTech1', cost=950)
+    t.counters = [(key, key) for key in ('Frame', 'Alive', 'First refund', 'Full refund')]
+    t.expect = t.expect[:2]
+    for label, amount in (('First refund', 1188), ('Full refund', 1938)):
+        t.scripts.append(Script(f'Test - latch {label}', [('COUNTER', 'Wallet', 2, amount)],
+                                [('SET_COUNTER_TO_COUNTER', label, 'Frame')]))
+        t.expect.append((label, 15, '>', 45))
+    return t
+
+
 def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False):
     """Right-click each Crane with its own vehicle, optionally loading the Transport."""
     m.ext_logs = ('units0to2000',)
@@ -1871,6 +1884,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                   'ee': lambda m: edited_refund(m, percent=125,
                                                                 vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
+                                  'ef': time_named_above_full_refund,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
