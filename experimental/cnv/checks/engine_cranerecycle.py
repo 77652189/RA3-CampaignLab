@@ -976,7 +976,7 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
 
 
 def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False):
-    """Check authored cost, or compare identical V4 derivatives at a stock and cloned Crane."""
+    """Check authored cost and exact V4 exclusion at a cloned Crane."""
     m.ext_logs = ('units' if click else 'units0to225',)
     parent, template, cost, refund = (
         ('SovietAntiStructureVehicle', 'CNVRefundV4', 1400, 1950) if v4 else
@@ -994,15 +994,24 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     crane.template = m.find(crane.name).template = 'SovietCrane'
     if exclude:
         close = '</CanAlwaysEnterObjectFilter>'
-        edit_crane_control(m, 'CNVCraneExcludeV4', (close, f'<ExcludeThing>{template}</ExcludeThing>' + close),
+        crane_template = 'CNVCraneCloneV4' if clone else 'CNVCraneExcludeV4'
+        edit_crane_control(m, crane_template, (close, f'<ExcludeThing>{template}</ExcludeThing>' + close),
                            reposition=False)
     elif clone:
         edit_crane_control(m, 'CNVCraneCloneV4', reposition=False)
     tank = m.role('tank on')
-    tank.template = m.find(tank.name).template = template if exclude or (clone and not click) else parent
+    tank.template = m.find(tank.name).template = template if not click and (exclude or clone) else parent
     if click:
         t = clicked(m, cross_vehicle=template)
         t.expect[1] = ('Wallet', 0, 'ever==', 900 if v4 else 750)
+        if exclude:
+            t.scripts.append(Script('Test - selected at edited Crane',
+                                    [('NAMED_SELECTED', m.role('tank off').name)],
+                                    [('INCREMENT_COUNTER', 4, 'Approach')]))
+            t.expect += [('Frame', 0, 'ever==', 900), ('Alive', 0, '>=', 2),
+                         ('Approach', 0, 'ever==', 5), ('Approach', 0, '<=', 5),
+                         ('Wallet', 0, '<=', 900)]
+            return t
         t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 3),
                      ('Wallet', 0, 'ever==', refund), ('Wallet', 0, '<=', refund)]
         return t
@@ -2095,6 +2104,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fl': lambda m: authored_vehicle_refund(m, v4=True, exclude=True),
                                  'fm': lambda m: authored_vehicle_refund(m, v4=True, clone=True),
                                  'fn': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True),
+                                 'fo': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
+                                                                         exclude=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
