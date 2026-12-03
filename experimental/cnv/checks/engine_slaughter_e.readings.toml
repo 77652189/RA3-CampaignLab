@@ -156,9 +156,18 @@ id = "the_retail_drone_lands_before_it_disappears_beside_the_carrier"
 scene = {build = "engine_slaughter_y", check = "y3", until = 49, shot_clock = true}
 bench = "CampSortieY3_mcp_1130_123247: pages f650/665/680/695 give the packed f617-645 samples and deletion/clear f618/639. Live and inside 30 at f618-638, inside 10 at f618-626 and f628-630. AIRBORNE_TARGET f620-634; both LANDING and LANDING_IN_PROGRESS f630-638. No DOCKING (model or status), PARKED_AT_AIRFIELD or ENCLOSED read while the reference is live. The reference and the lane count clear at f639. A497 rerun with the ra3ext unit log (CampSortieY3_mcp_1202_032356, units600to700, same pages): retail drone id14 appears f618 at (carrier x, carrier y - 25, z 200); the targets leave the object map at f619; f619-626 the same eight-frame climb to z ~279.4 as in w3, x/y still; f627-631 state 54 flies home at 15 per frame to (carrier x, carrier y + 28.7), the carrier's far end; f633-638 it descends (z -20 -20 -20 -4 -1.9 -1, toward ~211.5); bit 0x80 clears f635; it leaves the map at f639 (the log's container field stays 0: it is removed, not held). The stripped copy id15 follows it to f638, then (state 999999) climbs back toward z ~280 and hovers there to f700."
 proves = "The 12 frames before landing are the eight-frame takeoff climb plus five frames of flight to a deck point 28.7 past the carrier's centre; the 9 landing frames are a six-frame descent and the removal the next frame. Without SlaughterHordeContain the drone climbs back and hovers over that point."
-mismatch = "A500 sim: the lane clears at f639 as on the bench, but its deck words differ: no LANDING / LANDING_IN_PROGRESS bits, AIRBORNE_TARGET from birth to removal, and the climbing drone 25 behind the centre is outside the 10 square (the bench counts it inside f618-626 and again at f630, unexplained)."
+mismatch = "E666 sim: both landing flags and the f639 clear match. The full deck words still differ: AIRBORNE_TARGET from birth to removal, and the climbing drone 25 behind the centre is outside the 10 square (the bench counts it inside f618-626 and again at f630, unexplained)."
 let = {deck = "[counter(f'E254Word{i}') for i in range(10)]"}
 expect = ["deck == [527875, 544742919, 544742919, 544741895, 544882318, 686439054, 682240650, 681574400, 0, 0]",
+          "rows[-1]['舰旁乙'] == 618639 and rows[-1]['舰旁丙'] == 0"]
+
+[[reading]]
+id = "the_returning_drone_shows_both_landing_flags_until_it_is_taken_in"
+scene = {build = "engine_slaughter_y", check = "y3", until = 49, shot_clock = true}
+bench = "Same y3 deck pages above: LANDING_IN_PROGRESS (bit 3) and LANDING (bit 7) both read f630-638. Both are clear outside that interval. The lane count clears at f639."
+proves = "The returning drone shows the landing status and model condition during the carrier deck wait."
+let = {landing = "[(counter(f'E254Word{i}') >> shift) & ((1 << 3) | (1 << 7)) for i in range(10) for shift in (20, 10, 0)]"}
+expect = ["landing[:29] == [0] * (630 - 617) + [136] * (639 - 630) + [0] * (646 - 639)",
           "rows[-1]['舰旁乙'] == 618639 and rows[-1]['舰旁丙'] == 0"]
 
 [[reading]]
