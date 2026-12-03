@@ -265,6 +265,16 @@ expect = ["any(20 <= r['Frame'] < 45 and r['Alive'] == 1503 for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 500, 50, 1250)"]
 
 [[reading]]
+id = "same_update_named_entry_before_evacuation_leaves_transport_alive"
+scene = {build = "engine_cranerecycle", check = "dy", until = 15.5}
+bench = "E642 CampRecycleDy_mcp_1202_162709: f45 named entry, then evacuation and stop; both passengers had in=0. The Transport stayed at its starting point. Alive / latched Health / Wallet f45–90 503/50/0, f97–225 502/50/750. Only the Hammer refunded 750 at f91."
+proves = "Reversing the same-update orders leaves the Transport and both passengers alive with no Transport refund. Native entry-task cancellation is a gap."
+expect = ["any(45 <= r['Frame'] <= 90 and (r['Alive'], r['Health'], r['Wallet']) == (503, 50, 0) for r in rows)",
+          "all(r['Wallet'] in (0, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 502, 50, 750)"]
+mismatch = "E642: replay refunds the Transport by the f91 sample, then both refunds total 1250 from f106; the f225 bench/replay tuple is 502/50/750 versus 500/50/1250. See work/re/handoff-e.md."
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."
