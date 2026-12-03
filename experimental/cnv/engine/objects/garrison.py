@@ -272,12 +272,13 @@ class Garrisons:
                                'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1', 'JapanAntiAirVehicleTech1',
                                'SovietMCV', 'AlliedMCV', 'JapanMCV', 'JapanLightTransportVehicle', 'SovietSurveyor')
         # E564: stock Crane accepts the edited Riptide. Other matching transports are INFERRED.
-        # E714: named entry accepts a direct Hammer derivative at its own cost. Right-click is INFERRED.
+        # E714/E716: named entry accepts direct Hammer and V4 derivatives at their own costs.
+        # Hammer right-click is verified by E715; V4 derivative right-click is INFERRED.
         authored_vehicle = (u.template in self.templates and g.template == 'SovietCrane'
                             and not {'VEHICLE', 'HUGE_VEHICLE'}.isdisjoint(u.kinds) and 'AIRCRAFT' not in u.kinds
                             and (contain(u, TRANSPORT) is not None
                                  or simunits.parent(self.templates[u.template], u.template)
-                                 == 'SovietAntiVehicleVehicleTech1'))
+                                 in ('SovietAntiVehicleVehicleTech1', 'SovietAntiStructureVehicle')))
         if (not (stock_vehicle or authored_vehicle)
                 or (g.template != 'SovietCrane' and g.template not in self.templates)
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):

@@ -4417,3 +4417,10 @@ bench = "E715 CampRecycleFi_mcp_1203_024702: player orders target the Cranes at 
 proves = "Separate right-clicks at stock Cranes recycle both Hammers and refund 75% of each vehicle's cost. Replay seeds the observed orders. Mouse dispatch and exact entry and settlement timing remain gaps. See work/re/e715_authored_hammer_click.md."
 expect = ["any(605 <= r['Frame'] <= 825 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1650)"]
+
+[[reading]]
+id = "stock_cranes_refund_the_authored_v4_own_cost"
+scene = {build = "engine_cranerecycle", check = "fj", until = 16}
+bench = "E716 CampRecycleFj_mcp_1203_025517: both V4s receive named orders at f45. The stock V4 refunds 900 and the 1400-credit derivative refunds 1050 at f96. Both vehicles are gone at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/1950."
+proves = "Stock Cranes accept this grounded V4 derivative on named entry and use its authored cost. Exact approach and settlement timing remain INFERRED. See work/re/e716_authored_v4_refund.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1950)"]

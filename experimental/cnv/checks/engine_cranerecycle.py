@@ -974,16 +974,18 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
-def authored_hammer_refund(m, *, click=False):
-    """Compare a stock Hammer and a 1200-credit derivative at stock Cranes."""
+def authored_vehicle_refund(m, *, click=False, v4=False):
+    """Compare a stock vehicle and its derivative with a different cost at stock Cranes."""
     m.ext_logs = ('units' if click else 'units0to225',)
-    template = 'CNVRefundHammer'
+    parent, template, cost, refund = (
+        ('SovietAntiStructureVehicle', 'CNVRefundV4', 1400, 1950) if v4 else
+        ('SovietAntiVehicleVehicleTech1', 'CNVRefundHammer', 1200, 1650))
     m.units.append(Unit(template, f'''<AssetDeclaration xmlns="uri:ea.com:eala:asset"
                       xmlns:xai="uri:ea.com:eala:asset:instance">
-        <Includes><Include type="instance" source="DATA:Soviet/Units/SovietAntiVehicleVehicleTech1.xml"/></Includes>
-        <GameObject id="{template}" inheritFrom="SovietAntiVehicleVehicleTech1" EditorName="{template}">
+        <Includes><Include type="instance" source="DATA:Soviet/Units/{parent}.xml"/></Includes>
+        <GameObject id="{template}" inheritFrom="{parent}" EditorName="{template}">
             <ObjectResourceInfo xai:joinAction="Replace">
-                <BuildCost Account="0" Amount="1200"/>
+                <BuildCost Account="0" Amount="{cost}"/>
             </ObjectResourceInfo>
         </GameObject>
     </AssetDeclaration>'''))
@@ -992,12 +994,14 @@ def authored_hammer_refund(m, *, click=False):
     if click:
         t = clicked(m, cross_vehicle=template)
         t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 3),
-                     ('Wallet', 0, 'ever==', 1650), ('Wallet', 0, '<=', 1650)]
+                     ('Wallet', 0, 'ever==', refund), ('Wallet', 0, '<=', refund)]
         return t
+    tank = m.role('tank on')
+    tank.template = m.find(tank.name).template = parent
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = template
     t = check(m)
-    t.expect[1:] = [('Alive', 15, '==', 0), ('Approach', 15, '==', 3), ('Wallet', 15, '==', 1650)]
+    t.expect[1:] = [('Alive', 15, '==', 0), ('Approach', 15, '==', 3), ('Wallet', 15, '==', refund)]
     return t
 
 
@@ -2073,8 +2077,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                        m, restore_friendship=False, tank_relation=NEUTRAL),
                                    'fg': lambda m: v4_crane_right_click_after_withdrawal(
                                        m, restore_friendship=True, tank_relation=NEUTRAL),
-                                 'fh': authored_hammer_refund,
-                                  'fi': lambda m: authored_hammer_refund(m, click=True),
+                                 'fh': authored_vehicle_refund,
+                                 'fi': lambda m: authored_vehicle_refund(m, click=True),
+                                 'fj': lambda m: authored_vehicle_refund(m, v4=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
