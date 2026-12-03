@@ -4890,3 +4890,13 @@ proves = "With the same power and Iron Curtain settings as hf, named entry also 
 expect = ["any(142 <= r['Frame'] <= 650 and (r['State'], r['Wallet']) == (58, 0) for r in rows)",
           "any(657 <= r['Frame'] <= 779 and (r['State'], r['Wallet']) == (38, 750) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "a_protected_allied_crane_keeps_recycling_a_hammer_after_losing_power"
+scene = {build = "engine_cranerecycle", check = "hh", until = 52}
+bench = "E768 CampRecycleHh_mcp_1203_120336: State / Wallet / Ally Wallet f143–611 58/0/0, f620–649 90/0/0 and f657–779 70/750/0. Hammer 14 receives the order for Crane 13 at f606, the allied plant disappears at f616, and the Hammer credits 750 at f652 and disappears at f653."
+proves = "An already ordered Hammer is still recycled after the protected allied Crane loses power. Separate power latches confirm the ally had power before the order and lost it before the tank disappeared. Native entry eligibility and exact replay settlement timing remain gaps. See work/re/e768_named_crane_loses_power.md."
+expect = ["any(143 <= r['Frame'] <= 611 and (r['State'], r['Wallet']) == (58, 0) for r in rows)",
+          "any(620 <= r['Frame'] <= 649 and (r['State'], r['Wallet']) == (90, 0) for r in rows)",
+          "any(657 <= r['Frame'] <= 779 and (r['State'], r['Wallet']) == (70, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
