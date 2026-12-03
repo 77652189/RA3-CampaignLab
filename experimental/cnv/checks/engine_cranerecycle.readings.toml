@@ -4386,6 +4386,17 @@ expect = ["any(44 <= r['Frame'] <= 399 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "named_stock_v4_entry_recycles_at_a_foreign_crane_with_zero_cash_back"
+scene = {build = "engine_cranerecycle", check = "hb", until = 94.4667, script = "35.8 回收 Tank on 去 Crane on"}
+bench = "E762 CampRecycleHb_mcp_1203_110913: State / Wallet / Ally Wallet f43–396 30/0/0, f597–1243 21/750/0, f1250–1266 23/750/0, f1273–1417 3/750/0. The Hammer accepts the click at f537 and credits 750 at f583. The stock V4 accepts named entry at f1220, moves from f1229 and disappears at f1272. There is no V4 payout in money:."
+proves = "A one-way friendly Crane with a 0% rate still recycles the stock V4 after a named entry order. Neither wallet gains money from the V4. Replay seeds only the observed Hammer right-click. The native entry decision and exact replay removal frame remain gaps. See work/re/e762_zero_v4_named_rate.md."
+expect = ["any(43 <= r['Frame'] <= 396 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(597 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1250 <= r['Frame'] <= 1266 and (r['State'], r['Wallet']) == (23, 750) for r in rows)",
+          "any(1273 <= r['Frame'] <= 1417 and (r['State'], r['Wallet']) == (3, 750) for r in rows)",
+          "all(r['Wallet'] <= 750 and r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "excluding_v4_blocks_named_entry_at_a_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "ge", until = 95, script = "36.3334 回收 Tank on 去 Crane on"}
 bench = "E739 CampRecycleGe_mcp_1203_073612: State / Wallet / Ally Wallet f44–400 30/0/0 and f604–1425 21/750/0. The Hammer takes its order at f545, credits 750 at f591 and disappears at f592. The V4 has no new logged order after its f45 staging move."

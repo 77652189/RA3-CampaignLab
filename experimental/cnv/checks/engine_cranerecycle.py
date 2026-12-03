@@ -1836,12 +1836,15 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
     return t
 
 
-def v4_at_edited_crane(m, *, named_at=None, tags=('on', 'off')):
+def v4_at_edited_crane(m, *, percent=80, named_at=None, tags=('on', 'off')):
     """Change only the foreign Crane's refund rate in a stock V4 check."""
     t = clicked_v4(m, named_at=named_at, tags=tags)
-    edit_crane_control(m, 'CNVCraneRefund80', ('CashBackPercent="75%"', 'CashBackPercent="80%"'),
+    edit_crane_control(m, f'CNVCraneRefund{percent}', ('CashBackPercent="75%"', f'CashBackPercent="{percent}%"'),
                        reposition=False)
-    t.expect[-1] = ('Wallet', 0, 'ever==', 750 + 1200 * 80 // 100)
+    if percent:
+        t.expect[-1] = ('Wallet', 0, 'ever==', 750 + 1200 * percent // 100)
+    else:
+        t.expect[-1:] = [('State', 0, 'ever==', 3), ('Wallet', 0, '<=', 750)]
     return t
 
 
@@ -2144,6 +2147,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                              exclude_v4=True, include_v4=True, named_at=1220),
                                   'ex': lambda m: clicked_v4(m, named_at=1220, tags=('on',)),
                                   'ha': lambda m: v4_at_edited_crane(m, named_at=1220, tags=('on',)),
+                                  'hb': lambda m: v4_at_edited_crane(m, percent=0, named_at=1220, tags=('on',)),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
