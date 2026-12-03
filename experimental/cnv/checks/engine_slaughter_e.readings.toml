@@ -195,7 +195,7 @@ expect = ["airborne[:29] == [0] * (620 - 617) + [4] * (635 - 620) + [0] * (646 -
 [[reading]]
 id = "late_target_removal_clears_the_retail_carrier_lane_only"
 scene = {build = "engine_slaughter_y", check = "y6", until = 49, shot_clock = true}
-bench = "E706 CampSortieY6_mcp_1203_012311: HUD latches deletion at f640, and reads 0/3 aircraft at f682–755. Both lead drones are 185 units ahead of their carriers at f640. The targets leave the object map at f641. The retail lead drone returns to the deck and disappears at f670. The stripped lead returns, climbs again and is still above the deck at f719."
+bench = "E706 CampSortieY6_mcp_1203_012311: HUD latches deletion at f640, and reads 0/3 aircraft at f682–755. Both lead drones are 185 units ahead of their carriers at f640. The targets leave the object map and both drones start turning at f641. Retail/stripped reach the deck at f661/f664 and start descending at f663/f666. The retail lead disappears at f670. The stripped lead climbs again at f673 and is still above the deck at f719. E707: matching HUD counts leave a gap in return and descent timing; see work/re/e707_carrier_recall_trace.md."
 proves = "After both sorties leave their decks, deleting the live targets leads to removal at the retail carrier and retention over the carrier without SlaughterHordeContain. The HUD checks the two lane counts; the bench unit log supplies the identities and trajectories."
 expect = ["counter('E254Delete') == 640", "counter('E291AirOn') == 0", "counter('E291AirOff') == 3"]
 
