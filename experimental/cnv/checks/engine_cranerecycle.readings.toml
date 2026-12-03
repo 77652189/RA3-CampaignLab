@@ -460,6 +460,13 @@ expect = ["any(98 <= r['Frame'] < 120 and (r['Alive'], r['Approach'], r['Wallet'
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"]
 
 [[reading]]
+id = "crane_without_cash_back_percent_recycles_without_payment"
+scene = {build = "engine_cranerecycle", check = "hs", until = 16}
+bench = "E779 CampRecycleHs_mcp_1203_140355: both Hammers accept named entry at f45 and disappear at f92. The only credit is 750 at f91. HUD Alive/Approach/Wallet is 3/3/0 at f75–90 and 0/3/750 at f98–225."
+proves = "Omitting CashBackPercent on a Crane with the stock entry filter still recycles a Hammer on named entry without crediting or debiting its owner. Exact native entry and cleanup phases and right-click with the omitted rate remain gaps. See work/re/e779_crane_default_refund.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"]
+
+[[reading]]
 id = "crane_right_click_recycles_a_hammer_for_quarter_cash_back"
 scene = {build = "engine_cranerecycle", check = "cq", until = 93.0, script = "38.3 回收 Tank on 去 Crane on; 75.5 回收 Tank off 去 Crane off"}
 bench = "E539 CampRecycleCq_mcp_1201_193445: Frame / Alive / Approach / Wallet 403/3/0/0 before either click, 608/2/1/750 after the stock click, and 900/0/3/1000 after the edited click (Frame caps at 900)."

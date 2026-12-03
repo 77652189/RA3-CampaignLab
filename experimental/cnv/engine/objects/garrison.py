@@ -291,9 +291,13 @@ class Garrisons:
             return None
 
         def read(xml):
-            head, entry = next(simunits._blocks(xml, 'SlaughterHordeContain'), ('', ''))
-            rate = simunits._attr(head, 'CashBackPercent')
-            return (rate, entry) if rate is not None else None
+            block = next(simunits._blocks(xml, 'SlaughterHordeContain'), None)
+            if block is None:
+                return None
+            head, entry = block
+            # E779: omitting the rate still recycles a named Hammer with zero refund.
+            # Right-click and other omitted-rate inputs are INFERRED.
+            return simunits._attr(head, 'CashBackPercent', '0%'), entry
 
         rate, entry = simunits._chain(g.template, self.templates, read) or (None, '')
         # E757 verifies an edited 80% rate. Other untested nonnegative decimal rates are INFERRED.

@@ -951,11 +951,16 @@ def edit_crane_control(m, template, *edits, reposition=True):
 
 def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude=False):
     """Compare the stock Crane with an edited refund rate and optional entry exclusion."""
-    template = f'CNVCraneRefund{percent}'.replace('.', 'p') if percent else 'CNVCraneZeroRefund'
+    if percent is None:
+        template, rate = 'CNVCraneDefaultRefund', ''
+        m.ext_logs = ('units0to225',)
+    else:
+        template = f'CNVCraneRefund{percent}'.replace('.', 'p') if percent else 'CNVCraneZeroRefund'
+        rate = f'CashBackPercent="{percent}%"'
     close = '</CanAlwaysEnterObjectFilter>'
     filter_edits = ((close, f'<ExcludeThing>{vehicle}</ExcludeThing>' + close),) if exclude else ()
-    edit_crane_control(m, template, ('CashBackPercent="75%"', f'CashBackPercent="{percent}%"'), *filter_edits)
-    wallet = 750 + int((cost * percent + 50) // 100)
+    edit_crane_control(m, template, ('CashBackPercent="75%"', rate), *filter_edits)
+    wallet = 750 + int((cost * (percent or 0) + 50) // 100)
     if click:
         m.ext = True
         t = clicked(m, cross_vehicle=vehicle)
@@ -2211,6 +2216,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'hp': negative_refund_rate,
                                   'hq': lambda m: negative_refund_rate(m, click=True),
                                   'hr': lambda m: negative_refund_rate(m, empty_wallet=True),
+                                  'hs': lambda m: edited_refund(m, percent=None),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
