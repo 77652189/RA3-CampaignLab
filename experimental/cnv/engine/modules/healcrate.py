@@ -1,6 +1,6 @@
 """Crate effects on a human player's pickup: heal (engine_healcrate_r b), attribute modifier
-(engine_secretfile_e b, hung by the order layer), cash (engine_moneycrate_e a and engine_salvagecrate_e a) and
-veterancy (engine_vetcrate_e a).
+(engine_secretfile_e b, hung by the order layer), cash (engine_moneycrate_e a and engine_salvagecrate_e a),
+veterancy (engine_vetcrate_e a) and a unit reward (engine_unitcrate_fill a).
 
 ObjectFilter selects recipients. The bench backs fully healing nearby units of the collector's owner and
 excluding a nearby enemy. INFERRED: centre-to-centre healing range, the exact collision shape/timing and
@@ -114,6 +114,31 @@ class SalvageCrate(MoneyCrate):
             self.world.gap('物体模块', 'SalvageCrateCollide/variant', '仅原版固定资金配置已对拍')
             return False
         return super().collect(collector, allied)
+
+
+class UnitCrateData(module.ModuleData):
+    def __init__(self, unit_type, count):
+        self.unit_type, self.count = unit_type, count
+
+    @classmethod
+    def parse(cls, head, inner):
+        return cls(templates.attr(head, 'UnitType'), templates.num(templates.attr(head, 'UnitCount')))
+
+
+@factory.module('UnitCrateCollide')
+class UnitCrate(module.Module, interfaces.CrateCollect):
+    DATA = UnitCrateData
+
+    def collect(self, collector, allied):
+        if not _collecting(self, collector):
+            return False
+        if self.data.count != 1:
+            self.world.gap('物体模块', 'UnitCrateCollide/variant', '只对拍了 UnitCount=1 的单位箱')
+            return False
+        if self.data.unit_type:
+            # INFERRED: exact placement at the crate centre and use of other reward templates.
+            self.world.make(collector, self.data.unit_type, self.thing.x, self.thing.y)
+        return True
 
 
 class VeterancyCrateData(module.ModuleData):
