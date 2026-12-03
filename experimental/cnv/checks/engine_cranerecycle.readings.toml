@@ -4963,3 +4963,18 @@ bench = "E774 CampRecycleHn_mcp_1203_130330: Alive/Approach/Wallet was 1/3/0 at 
 proves = "Both Hammers have approached, only the stock Hammer remains alive, and there is still no credit."
 mismatch = {xfail = "E774: replay lacks the intermediate state with only the stock Hammer alive before its refund; see work/re/handoff-e.md."}
 expect = "any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 0) for r in rows)"
+
+[[reading]]
+id = "stock_crane_rounds_the_two_credit_authored_hammer_refund_up"
+scene = {build = "engine_cranerecycle", check = "ho", until = 16}
+bench = "E775 CampRecycleHo_mcp_1203_131520: both Hammers accept named entry at f45. The two-credit derivative pays 2 at f83 and disappears at f84. The stock Hammer pays 750 at f91 and disappears at f92. HUD Alive/Approach/Wallet reads 0/3/752 from f99 through f225."
+proves = "The stock Crane uses the derivative's own two-credit cost and rounds 75% of it up to 2. The stock Hammer adds 750. Exact entry and settlement timing remain gaps. See work/re/e775_two_credit_hammer.md."
+expect = "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 3, 752)"
+
+[[reading]]
+id = "the_two_credit_hammer_refunds_before_the_stock_hammer"
+scene = {build = "engine_cranerecycle", check = "ho", until = 16}
+bench = "E775 CampRecycleHo_mcp_1203_131520: HUD Alive/Approach/Wallet reads 1/3/2 at f91."
+proves = "Only the stock Hammer remains and the owner's wallet contains the derivative's refund."
+mismatch = {xfail = "E775: replay lacks the intermediate state with only the stock Hammer alive and the derivative's 2 credits paid; see work/re/handoff-e.md."}
+expect = "any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 2) for r in rows)"
