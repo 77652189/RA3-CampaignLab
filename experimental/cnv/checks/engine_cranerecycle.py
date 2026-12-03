@@ -1132,10 +1132,10 @@ def time_named_above_full_refund(m):
     return t
 
 
-def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False):
+def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False, include=False):
     """Right-click each Crane with its own vehicle, optionally loading the Transport."""
     t = edited_refund(m, percent=percent, click=True, vehicle='JapanLightTransportVehicle', cost=500,
-                      exclude=exclude)
+                      exclude=exclude, include=include)
     m.ext_logs = ('units0to2000',)
     loaded_alive = 3
     if passengers:
@@ -1148,10 +1148,15 @@ def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False)
     if exclude:
         t.scripts.append(Script('Test - selected at edited Crane', [('NAMED_SELECTED', m.role('tank off').name)],
                                 [('INCREMENT_COUNTER', 4, 'Approach')]))
+    if exclude and not include:
         t.expect = [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', loaded_alive),
                     ('Alive', 0, 'ever==', loaded_alive - 1), ('Alive', 0, '>=', loaded_alive - 1),
                     ('Approach', 0, 'ever==', 5), ('Approach', 0, '<=', 5),
                     ('Wallet', 0, 'ever==', 750), ('Wallet', 0, '<=', 750)]
+    elif exclude:
+        # Both lanes approach (3), with the transport selection latched (4).
+        t.expect.remove(('Approach', 0, 'ever==', 3))
+        t.expect.append(('Approach', 0, 'ever==', 3 | 4))
     return t
 
 
@@ -2235,6 +2240,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                                 exclude=True),
                                   'ia': lambda m: click_sudden_transport_refund(m, passengers=2, percent=None,
                                                                                exclude=True),
+                                  'ib': lambda m: click_sudden_transport_refund(m, passengers=2, percent=None,
+                                                                               exclude=True, include=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

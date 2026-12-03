@@ -103,6 +103,16 @@ expect = ["list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 1502, 1, 750)"]
 
 [[reading]]
+id = "right_click_clears_both_passengers_with_overlapping_filters_and_omitted_cash_back"
+scene = {build = "engine_cranerecycle", check = "ib", until = 92.73, script = "36.6 回收 Tank on 去 Crane on; 74.0667 回收 Tank off 去 Crane off"}
+bench = "E788 CampRecycleIb_mcp_1203_151654: Alive/Approach/Wallet is 1503/0/0 at f44–403, 1502/1/750 at f609–832, and 0/7/750 from s78.07 with Frame capped at 900. The passengers enter at f20 and f21. The Hammer takes its order at f549, refunds 750 at f595, and disappears at f596. The Transport takes its order at f1111 and disappears with its passengers at f1140."
+proves = "Adding the same-template inclusion to ia restores right-click recycling. Both passengers clear with the Transport and only the stock Crane pays. Replay seeds the two logged orders and masks the latched selection bit. Native filter evaluation, entry timing, and the passenger removal cause remain gaps. See work/re/e788_crane_click_default_overlap.md."
+expect = ["list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]",
+          "any(44 <= r['Frame'] <= 403 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (1503, 0, 0) for r in rows)",
+          "any(609 <= r['Frame'] <= 832 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (1502, 1, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 0, 3, 750)"]
+
+[[reading]]
 id = "named_entry_recycles_an_empty_sudden_transport_for_quarter_cash_back"
 scene = {build = "engine_cranerecycle", check = "cx", until = 15.5}
 bench = "E585 CampRecycleCx_mcp_1202_050051: Alive / Approach / Wallet f45–53 3/0/0, f61–68 3/2/0, f75–90 1/3/125, f98–225 0/3/875."
