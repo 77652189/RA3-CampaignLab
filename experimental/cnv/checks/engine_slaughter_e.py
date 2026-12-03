@@ -108,15 +108,20 @@ def check_p(m):
     return held_ship_check(m, 1)
 
 
-def mission_liberty(filter_only=False):
-    name = 'CampLibertyF' if filter_only else 'CampLiberty'
+def mission_liberty(variant=''):
+    name = 'CampLiberty' + variant
     m = Mission(name=name, map=infiltrator_batch, units=[], ext=True)
-    if filter_only:
+    if variant:
         m.ext_logs = ('units60to600',)
     for tag, dx in [('On', -1800), ('Off', 0)]:
-        u = liberty.liberty(id='CNV_Liberty' + tag, tag=tag, drones_home=tag == 'On' or filter_only)
-        if filter_only and tag == 'Off':
-            u.xml, count = re.subn(r'(<CanAlwaysEnterObjectFilter Rule="NONE">\s*<IncludeThing>)AlliedAttackDrone',
+        u = liberty.liberty(id='CNV_Liberty' + tag, tag=tag, drones_home=tag == 'On' or bool(variant))
+        filters = []
+        if variant == 'P' or (variant == 'F' and tag == 'Off'):
+            filters.append('CanAlwaysEnterObjectFilter')
+        if variant == 'P' and tag == 'Off':
+            filters.append('CanParkHereFilter')
+        for filter_name in filters:
+            u.xml, count = re.subn(rf'(<{filter_name}\b[^>]*>\s*<IncludeThing>)AlliedAttackDrone',
                                   r'\g<1>AlliedFighterAircraft', u.xml)
             assert count == 1
         m.units.append(u)
@@ -127,10 +132,13 @@ def mission_liberty(filter_only=False):
     return m
 
 
-def check_liberty(m, filter_only=False):
-    """INFERRED: excluding the returning drone from containment keeps it in the late AIRCRAFT count."""
+def check_liberty(m, variant=''):
+    """INFERRED for P: with containment lists held equal, changing parking leaves extra late AIRCRAFT."""
     # OCL drones do not register on the type meter. Each lane has one Liberty of its own (AIRCRAFT).
-    t = held_ship_check(m, 2, '换名单晚段帧' if filter_only else '删模块晚段帧')
+    off_label = {'': '删模块晚段帧', 'F': '换名单晚段帧', 'P': '换停车名单晚段帧'}[variant]
+    t = held_ship_check(m, 2, off_label)
+    if variant == 'P':
+        t.counters[1] = ('E170OnLate', '原停车名单晚段帧')
     s8.watch(t, 65., .5)
     x, y = m.point('On mid')
     t.bench.insert(0, ('bench_camera', dict(x=x, y=y, look=False)))
@@ -817,13 +825,15 @@ def check_producer(m):
 
 MISSION = {'engine_slaughter_e': mission, 'engine_slaughter_p': lambda: mission('CampSlaughterP', ('p1', 'p1')),
            'engine_slaughter_liberty': mission_liberty,
-           'engine_slaughter_liberty_filter': lambda: mission_liberty(filter_only=True),
+           'engine_slaughter_liberty_filter': lambda: mission_liberty('F'),
+           'engine_slaughter_liberty_parking': lambda: mission_liberty('P'),
            'engine_slaughter_q': mission_q, 'engine_slaughter_r': mission_r, 'engine_slaughter_s': mission_s,
            'engine_slaughter_u': mission_u, 'engine_slaughter_v': mission_v, 'engine_slaughter_y': mission_y,
            'engine_droneproducer_on': mission_producer, 'engine_droneproducer_off': lambda: mission_producer(True)}
 CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=True)},
           'engine_slaughter_liberty': {'l': check_liberty},
-          'engine_slaughter_liberty_filter': {'l': lambda m: check_liberty(m, filter_only=True)},
+          'engine_slaughter_liberty_filter': {'l': lambda m: check_liberty(m, 'F')},
+          'engine_slaughter_liberty_parking': {'l': lambda m: check_liberty(m, 'P')},
           'engine_slaughter_p': {'p': check_p}, 'engine_slaughter_q': {'q': check_q},
           'engine_slaughter_r': {'r': check_r}, 'engine_slaughter_s': {'s': check_s, 't': lambda m: check_s(m, True)},
           'engine_slaughter_u': {'u': check_u},

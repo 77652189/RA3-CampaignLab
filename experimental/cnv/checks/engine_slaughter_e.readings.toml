@@ -44,6 +44,21 @@ expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
 mismatch = {xfail = "E728: changed-list lane counts 300 late frames in the sim, 0 on the bench; see work/re/handoff-e.md and e728_liberty_contain_filter.md"}
 
 [[reading]]
+id = "liberty_parking_filter_comparison_reaches_the_sortie_gate"
+scene = {build = "engine_slaughter_liberty_parking", check = "l", until = 41}
+bench = "E729 CampLibertyPL_mcp_1203_061355: both targets first take damage at f195; the script reaches f600 with gate 63."
+proves = "Both lanes sent aircraft and hit their targets before deletion, and both hosts survived."
+expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63"]
+
+[[reading]]
+id = "both_liberty_lanes_clear_with_equal_containment_and_different_parking_lists"
+scene = {build = "engine_slaughter_liberty_parking", check = "l", until = 41}
+bench = "E729: at script f600 both lanes have 0 extra-AIRCRAFT frames during f300-f599."
+proves = "With AlliedFighterAircraft in both containment lists and both modules present, changing only the parking list leaves the late counts equal. The log has no parking slot, containment decision or removal reason; see work/re/e729_liberty_parking.md."
+expect = ["counter('E170OnLate') == 0", "counter('E170OffLate') == 0"]
+mismatch = {xfail = "E729: both lanes count 300 late frames in the sim, 0 on the bench; see work/re/handoff-e.md and e729_liberty_parking.md"}
+
+[[reading]]
 id = "every_carrier_lane_sends_and_hits_ship_or_plant"
 scene = {build = "engine_slaughter_q", check = "q", until = 41}
 bench = "A460 CampSlaughterQQ (0b5f2744, after the A454 fix): f600, 出机位 7 from s20, 命中位 7 from s23 (order at f300). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
