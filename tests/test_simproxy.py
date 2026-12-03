@@ -86,10 +86,11 @@ def test_the_score_screen_is_the_simulators_deaths(a4_run):
 
 def test_the_matchup_reads_a_fresh_units_guns_against_the_victims_armour():
     """proxy/matchup on the simulator's data: an empty IFV counts no rider gun (its upgrade lines), so it is made for
-    the air alone; the Javelin trooper's rocket is for vehicles and aircraft, not infantry."""
+    the air alone; the Javelin's rockets score well against aircraft, vehicles and ships at campaign costs."""
     m = simproxy.matchup.Matchup()
     assert m.good_against('AlliedAntiAirVehicleTech1') == {'air'}
-    assert m.good_against('AlliedAntiVehicleInfantry') == {'air', 'vehicle'}
+    # E498, engine_cranerecycleapoc:bo: the Destroyer's 1350 refund at 75% confirms its 1800 campaign cost.
+    assert m.good_against('AlliedAntiVehicleInfantry') == {'air', 'vehicle', 'ship'}
     assert m.dps('AlliedAntiAirVehicleTech1', 'AlliedAntiInfantryInfantry') > 0 and m.cost('AlliedPowerPlant') > 0
 
 

@@ -391,10 +391,13 @@ def bridge(m, late=0.0, over=0):
               ('CNV_A1_Halted', 1, 'BridgeHalt'), ('CNV_A1_Resumed', 10, 'BridgeHalt'),
               (done['截住大桥车队'], 1, 'BridgeGoal'), (done['一车都不放走'], 10, 'BridgeGoal')))],
     ]
-    t.expect = [('桥', 0, 'ever==', 11), ('标', 0, 'ever==', 1 if over else 11)] + (   # (until: the win ends the readings)
-        [('到', 0, 'ever==', over), ('到', 0, '<', over + 1, 280), ('停', 0, 'ever>=', 10), ('标', 0, '<', 10, 240)]
+    # On the late runs, allow through s245 (all three can arrive in escape) plus 5 s, before the win hides the counters.
+    late_arrivals_until = 250
+    t.expect = [('桥', 0, 'ever==', 11), ('标', 0, 'ever==', 1 if over else 11)] + (
+        [('到', 0, 'ever==', over), ('到', 0, '<', over + 1, late_arrivals_until),
+         ('停', 0, 'ever>=', 10), ('标', 0, '<', 10, 240)]
         if over else
-        [('到', 0, '<', 1, 270), ('停', 0, 'ever==', 11)] if late else
+        [('到', 0, '<', 1, late_arrivals_until), ('停', 0, 'ever==', 11)] if late else
         [('到', 0, '<', 1, 220), ('停', 0, 'ever==', 1), ('停', 0, '<', 10, 220)])
     return t
 
