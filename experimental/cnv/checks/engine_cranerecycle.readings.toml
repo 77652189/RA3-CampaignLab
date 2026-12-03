@@ -4371,6 +4371,17 @@ expect = ["any(45 <= r['Frame'] <= 405 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "v4_inclusion_alone_allows_named_entry_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "gg", until = 95.6, script = "36.5334 回收 Tank on 去 Crane on"}
+bench = "E741 CampRecycleGg_mcp_1203_075304: State / Wallet / Ally Wallet f45–400 30/0/0, f608–1239 21/750/0, f1246–1268 23/750/0, f1277–1434 3/1650/0. The Hammer takes its order at f548, credits 750 at f594 and disappears at f595. The V4 takes the named order at f1220, starts moving at f1229, credits 900 at f1271 and disappears at f1272."
+proves = "Removing the exact V4 ExcludeThing from gd preserves named recycling at the friendly Crane. Replay seeds the observed Hammer order and runs the named V4 attempt from the check. Native filter evaluation, entry and exact replay settlement timing remain gaps. See work/re/e741_friendly_v4_named_inclusion.md."
+expect = ["any(45 <= r['Frame'] <= 400 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(608 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1246 <= r['Frame'] <= 1268 and (r['State'], r['Wallet']) == (23, 750) for r in rows)",
+          "any(1277 <= r['Frame'] <= 1434 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_recycles_a_hostile_v4_at_a_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "ey", until = 95.2, script = "36.8 回收 Tank on 去 Crane on"}
 bench = "E697 CampRecycleEy_mcp_1202_235657: State / Wallet / Ally Wallet f44–407 30/0/0, f607–1239 21/750/0, f1246–1268 23/750/0, f1277–1428 3/1650/0. The Hammer takes its order at f552 and credits 750 at f598. The V4 takes the named order at f1220, starts moving at f1229, credits 900 at f1271 and disappears at f1272."

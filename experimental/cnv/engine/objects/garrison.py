@@ -312,7 +312,9 @@ class Garrisons:
                                'AlliedAntiAirVehicleTech1', 'SovietAntiStructureVehicle')
             included = set(re.findall(r'<IncludeThing>([^<>]+)</IncludeThing>', filter_body))
             for template in sorted(included):
-                if template.lower() not in excluded:
+                # E741: adding only the stock V4 IncludeThing preserves named entry at a friendly Crane.
+                # Other vehicles and right-click on this filter are INFERRED.
+                if template.lower() not in excluded and template != 'SovietAntiStructureVehicle':
                     continue
                 # E722/E723 and E730/E731 verify named entry and right-click for the tested V4
                 # derivative and stock V4, respectively. Other derivatives are INFERRED.
