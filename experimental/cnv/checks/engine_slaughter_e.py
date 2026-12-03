@@ -493,7 +493,7 @@ def mission_y():
     return m
 
 
-def check_y(m):
+def check_y(m, *, delete_after=600):
     """W's water lanes without the yard. Predict both launch after f600 (INFERRED).
 
     Gate records each first aircraft (1/2) and paired deletion of live targets (4).
@@ -524,7 +524,7 @@ def check_y(m):
         Script('Test - frame', [('COUNTER', frame, 0, 1050)], [('INCREMENT_COUNTER', 1, frame)], once=False),
         Script('Test - quiet', [], [('MAP_REVEAL_ALL_PERM', p1), *quiet]),
         Script('Test - attack', [('COUNTER', frame, 2, 600)], orders),
-        Script('Test - remove both targets', [('COUNTER', frame, 3, 600), *both_out],
+        Script('Test - remove both targets', [('COUNTER', frame, 3, delete_after), *both_out],
                [*delete, ('INCREMENT_COUNTER', 4, gate)]),
     ]
     t.expect = [('完成帧', 0, 'ever==', 1050), ('出机位', 0, 'ever==', 7)]
@@ -707,6 +707,24 @@ def check_y3(m):
     return _sortie_watch(m, t, x, y + 100)
 
 
+def check_y6(m):
+    """After both drones have had time to leave the deck, remove both live targets.
+
+    Predict the retail drone clears on return and the stripped drone stays (INFERRED).
+    Read identity and flight in the unit log, and lane counts in the counters.
+    """
+    t = check_y(m, delete_after=640)
+    m.ext_logs = ('units600to720',)
+    frame, deleted = 'E291Frame', 'E254Delete'
+    delete = next(s for s in t.scripts if s.name == 'Test - remove both targets')
+    delete.do.append(('SET_COUNTER_TO_COUNTER', deleted, frame))
+    t.counters[:2] = [(frame, '帧'), (deleted, '删除帧')]
+    x, y = _sortie_point(m, 'On host')
+    t = _sortie_watch(m, t, x, y + 100)
+    t.expect.append(('删除帧', 0, 'ever>=', 640))
+    return t
+
+
 def check_y4(m, *, exact_type=False):
     """Compare named membership, AIRCRAFT and optionally exact template presence."""
     t = check_y(m)
@@ -801,7 +819,7 @@ CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=T
           'engine_slaughter_u': {'u': check_u},
           'engine_slaughter_v': {'v': check_v, 'w': lambda m: check_v(m, controlled=True), 'w2': check_w2, 'w3': check_w3},
           'engine_slaughter_y': {'y': check_y, 'y2': check_y2, 'y3': check_y3, 'y4': check_y4,
-                                 'y5': lambda m: check_y4(m, exact_type=True)},
+                                 'y5': lambda m: check_y4(m, exact_type=True), 'y6': check_y6},
           'engine_droneproducer_on': {'a': check_producer}, 'engine_droneproducer_off': {'a': check_producer}}
 # Each arm's drones are counted by its own player, so the hosts (and targets) swap sides: a confound, held here
 # as the one freedom; both arms read 0 (a negative baseline). Put both on p1 and count by area when E170 reopens.
