@@ -1,0 +1,30 @@
+"""Player supply and demand from completed, living objects."""
+from engine.data import units
+
+
+def balance(owner, bodies, now, relations, energies, template_overrides, emp_disabled):
+    """Supply and demand from objects; base power and infiltration are added by the caller.
+
+    Disabled producers supply none (engine_infilpow g: script EMP; weapon EMP INFERRED).
+
+    X66: one captured neutral plant also powers a mutually friendly player's
+    coil. Requiring friendship in both directions, giving full
+    EnergyProduction per ally and recalculating on changes are INFERRED.
+    """
+    supply, demand = 0, 0
+    for body in bodies:
+        if body.unpack_end is not None and now < body.unpack_end:
+            continue
+        own = body.owner == owner
+        if not own and (relations.get((body.owner, owner)) != 'Friend'
+                        or relations.get((owner, body.owner)) != 'Friend'):
+            continue
+        energy = energies.get(body.template)
+        if energy is None:
+            energy = energies[body.template] = units.energy(body.template, template_overrides)
+        if energy > 0 and not emp_disabled(body):
+            if own or units.module_blocks(body.template, 'DistributeEnergyToAlliesBehavior', template_overrides):
+                supply += energy
+        elif energy < 0 and own:
+            demand -= energy
+    return supply, demand

@@ -383,6 +383,9 @@ NOTES = {
     (MODULE, 'Behaviors/SubStructureBehavior'): (TODO, 'E189 engine_substructure_e:a一局PASS，独立摆放的原版维修台/仅删模块对照，f59血量100/100、f120脚本伤害后80/80、f240删除无绑定建造场后80/80且场存活位0；experimental/cnv/checks/engine_substructure_e.readings.toml按名字回放最终四行240/80/80/0通过，无模型改动。只测独立摆放基线，不推断父子联动或模块无效；SDK有效XML无SubStructureBuild，现四行缺parentId/bindAccepted/forwardedDamage。父体绑定、伤害传递、清理及其他模板仍gap，同输入暂停，需合法绑定入口及新预算；见work/re/e189_substructure.md'),
     (MODULE, 'Behaviors/WallBuilderBehavior'): (GUESSED, '部分：engine_wallinit:a/b预摆与脚本具名生成均为10/11/10，仅StartInSecondaryModel初始化默认WALL_SEGMENT；wallinitplug:a/b对拍A1式墙塞中段死亡时侧墙状态及步兵穿过缺口；其他生成入口INFERRED，建墙/连接/段数上限/生死联动及自定义配置仍gap；见 checks/engine_wallinit.readings.toml、work/re/e_wallbuilder_e58.md'),
     (MODULE, 'Behaviors/GateOpenAndCloseBehavior'): (TODO, 'E190原版门/删模块初始化台被SDK Behaviors拒绝该模块且缺模型资源；原生地图摆放同样强制编译失败。改用engine_gate_e:a运行时同动作创建两门与电厂哨兵，一局PASS，f180=180/0/0/1（完成/Romania门/Sanitarium门/哨兵存活）。读数在benches/map/fixtures/readings.toml#engine_gate_e：帧数与哨兵相符，模拟器两门均1对台0记mismatch（两门模板不在SageXML物体索引里）；不登记模块效果覆盖。缺templateResolved/createAccepted/rejectReason，倾向模板在当前运行环境不可用（INFERRED）；开闭/通行/复位均gap，同输入暂停，重开需可创建宿主及合法开关入口，见work/re/e190_gate.md'),
+    (MODULE, 'Behaviors/DistributeEnergyToAlliesBehavior'): (
+        GUESSED, 'X66：双向友好的两名玩家均缺电；占领原版中立电厂后双方供电，炮塔各击毁靶车，'
+        '删模块只给占领者供电。稳定窗具名回放；分电量、单向关系、多盟友及撤销时机仍 gap，见 work/re/x66_alliedpower.md。'),
     (MODULE, 'Behaviors/InvalidTargetsDeathUpdate'): (
         TODO, 'X56：原版轰炸信标本体设失效位后仍与删模块对照一同活到寿命结束；移植模块的坦克也在攻击目标设位后存活。'
         '两局稳定窗已回放，缺原生监视器绑定或释放读数，见 work/re/x56_invalidtargets.md。'),

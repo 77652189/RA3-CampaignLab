@@ -79,6 +79,7 @@ import engine.objects.path as simpath  # noqa: E402
 from engine.objects.path import Ground  # noqa: E402,F401  (the routing world, M1; tests and simstatic read sim.Ground)
 import engine.objects.modifier as simmodifier  # noqa: E402
 import engine.players.money as simmoney  # noqa: E402
+import engine.players.power as simplayerpower  # noqa: E402
 import engine.objects.infiltrator as siminfiltrator  # noqa: E402
 from engine.orders import order as simorder, ability as simability, target as simtarget, hunt as simhunt, seq as simseq, micro as simmicro  # noqa: E402
 import engine.objects.power as simpower  # noqa: E402
@@ -1220,17 +1221,9 @@ class Sim:
         return 'ALLIES'
 
     def power(self, owner):
-        """(supply, demand) of the owner: its living objects' EnergyProduction, > 0 summed into the supply, < 0 into
-        the demand (RA3 1.13 (work/re/l2_construction.md) leaves out an object under construction or powered down: the simulator has
-        neither); a disabled producer supplies none (engine_infilpow g: script EMP; other types, weapon EMP INFERRED)."""
-        sup, dem = self.base_power.get(owner, 0), 0
-        now = self.frame_now()
-        for b in self.living():
-            if b.owner == owner and not (b.unpack_end is not None and now < b.unpack_end):
-                e = self.energies.get(b.template)
-                if e is None:
-                    e = self.energies[b.template] = simunits.energy(b.template, self.own)
-                sup, dem = (sup + e * (not self.emp_disabled(b)), dem) if e > 0 else (sup, dem - e)
+        sup, dem = simplayerpower.balance(owner, self.living(), self.frame_now(), self.relations,
+                                          self.energies, self.own, self.emp_disabled)
+        sup += self.base_power.get(owner, 0)
         return (0 if self.infiltrators.disabled(owner) else sup), dem
 
     def short_of_power(self, owner):

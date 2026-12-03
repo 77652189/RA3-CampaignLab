@@ -1,0 +1,17 @@
+[[reading]]
+id = "a_captured_neutral_plant_powers_a_mutual_ally"
+scenes = {stock = {build = "engine_alliedpower_on", check = "a", until = 80}, removed = {build = "engine_alliedpower_off", check = "a", until = 80}}
+bench = """CampAllyPwOnA_mcp_1202_214832 / CampAllyPwOffA_mcp_1202_215210:
+capture / power / targets / controls were 2/0/3/6 before capture. At s18–39 stock
+was 1/3/0/6 and the module-removed control was 1/1/2/6. After the ordinary plant
+came online and the allied coil killed its target, both were 1/3/0/7 (s62–83)."""
+proves = """One captured neutral plant supplies its owner and a mutually friendly
+player enough to operate one Tesla Coil each. Removing the module leaves the
+ally short of power until its ordinary plant comes online. Exact supply and
+eligibility of other relation configurations remain unmeasured."""
+expect = [
+    "vals(stock)[2:5] == vals(removed)[2:5] == [[2, 0, 3, 6]] * 3",
+    "vals(stock)[29:35] == [[1, 3, 0, 6]] * 6",
+    "vals(removed)[29:35] == [[1, 1, 2, 6]] * 6",
+    "vals(stock)[73:79] == vals(removed)[73:79] == [[1, 3, 0, 7]] * 6",
+]
