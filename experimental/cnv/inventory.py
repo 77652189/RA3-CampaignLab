@@ -400,8 +400,8 @@ NOTES = {
         TODO, 'X57：一级毁灭空袭原版局有伤害，飞机所有权及近区计数均为 0；删模块局只采到施放前。'
         '采样中断原因、飞机实际生成及轨迹仍有缺口，见 work/re/x57_parabolic.md。'),
     (MODULE, 'Behaviors/SelectiveVisibilityBehavior'): (
-        TODO, 'X58：两局同屏并左右换位，四个信标存活位和发现位均为 15。画面可见位为 11，仅敌方原版隐去。'
-        '具名回放核对脚本计数，画面和其他宿主仍是模拟器缺口，见 work/re/x58_selectivevisibility.md。'),
+        TODO, 'X58 左右换位均只有敌方原版信标隐去；X79 固定观察者与摆位，双向盟友／敌对的画面可见位为 15／11，'
+        '两局存活位和发现位均为 15。具名回放核对脚本计数；模拟器绘制、单向关系和其他宿主仍有缺口，见 work/re/x79_selectivevisibility_allies.md。'),
     (MODULE, 'Behaviors/SetLocomotorSpeedUpdate'): (
         TODO, 'X59：三辆车和两名步兵存活，近距原版组未过线，删模块与空场组均第 53 帧过线；'
         '模拟器三组均第 40 帧过线，具名回放 strict xfail，见 work/re/x59_autospeed.md。'),

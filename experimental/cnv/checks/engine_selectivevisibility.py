@@ -1,4 +1,4 @@
-"""Compare stock and module-off beacons for the human and hostile owners.
+"""Compare stock and module-off beacons for the human and another player.
 
 Predict four live objects, with only the hostile stock beacon hidden from
 the human after the map is revealed. Discovery is sampled separately
@@ -22,13 +22,13 @@ ARMS = (
 )
 
 
-def mission(swapped=False):
+def mission(swapped=False, name=None):
     source = Path(labpaths.SDK3) / 'SageXML/Neutral/Props/MultiplayerBeacon.xml'
     beacon, end, _ = source.read_text(encoding='ascii').partition('</GameObject>')
     xml = (beacon + end + '\n</AssetDeclaration>').replace(f'id="{STOCK}"', f'id="{CONTROL}"', 1)
     xml, removed = re.subn(r'\s*<SelectiveVisibilityBehavior\b[^>]*/>', '', xml)
     assert removed == 1
-    name = 'CampBeaconSwap' if swapped else 'CampBeaconView'
+    name = name or ('CampBeaconSwap' if swapped else 'CampBeaconView')
     m = Mission(name=name, map=probe_range, units=[Unit(CONTROL, xml)])
     for role, template, side, dx, dy, _ in ARMS:
         m.put(template, 'pace goal', -dx if swapped else dx, dy,
@@ -38,6 +38,14 @@ def mission(swapped=False):
 
 def swapped_mission():
     return mission(swapped=True)
+
+
+def allied_mission():
+    return mission(name='CampBcnFriend')
+
+
+def hostile_mission():
+    return mission(name='CampBcnFoe')
 
 
 def check(m):
@@ -63,5 +71,19 @@ def check(m):
     return t
 
 
-MISSION = {'engine_selectivevisibility': mission, 'engine_selectivevisibility_swap': swapped_mission}
+def relation_check(m, relation):
+    """Keep the observer and framing fixed while explicitly setting both directions."""
+    t = check(m)
+    player, other = m.player('p1'), m.player('s1')
+    t.scripts[0].do[:0] = [
+        ('PLAYER_RELATES_PLAYER', player, other, relation),
+        ('PLAYER_RELATES_PLAYER', other, player, relation),
+    ]
+    return t
+
+
+MISSION = {'engine_selectivevisibility': mission, 'engine_selectivevisibility_swap': swapped_mission,
+           'engine_selectivevisibility_ally': allied_mission, 'engine_selectivevisibility_foe': hostile_mission}
 CHECKS = {name: {'a': check} for name in MISSION}
+CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, (2, 0.0, 'Friend'))
+CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, (0, 0.0, 'Enemy'))
