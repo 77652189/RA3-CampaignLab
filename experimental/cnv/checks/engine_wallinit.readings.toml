@@ -104,6 +104,20 @@ proves = "With A1's NAMED_DELETE on middle death, each flank loses its health re
 expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 9, 11, 13, 15, 17)] == [(100, 1100, 1100, 0), (60, 1100, 1100, 0), (20, 1100, 1100, 0), (0, 0, 0, 0), (0, 0, 0, 1), (0, 0, 0, 3), (0, 0, 0, 3)]"
 
 [[reading]]
+id = "deleting_the_preplaced_soviet_wall_middle_leaves_both_flanks_alive"
+scene = {build = "wallinitplug", check = "c", until = 19}
+bench = "E687 CampWallPlugC_mcp_1202_223021 and CampWallPlugC_mcp_1202_223329: Middle / South / North were 100 / 1100 / 1100 at s4 and 0 / 1100 / 1100 at s7, s12 and s18."
+proves = "Script deletion of the preplaced Soviet middle wall leaves the two adjacent walls at full health with WALL_SEGMENT."
+expect = "[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 12, 18)] == [(100, 1100, 1100)] + [(0, 1100, 1100)] * 3"
+
+[[reading]]
+id = "immediate_move_after_wall_deletion_reaches_the_far_side_without_entering_the_gap"
+scene = {build = "wallinitplug", check = "c", until = 19, shot_clock = true}
+bench = "E687: both runs read Walker 0 at s4 and s7, and 2 at s12 and s18. The second run records a move at f91 and the walker passing the wall axis outside the central zone at f131."
+proves = "The engineer goes around the preplaced wall line when ordered immediately after deletion of the middle wall. Native passability at the order frame is a gap."
+expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 12, 18)] == [0, 0, 2, 2]"
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."

@@ -245,7 +245,8 @@ def retail_spawn_scene(name, faction, separation=300, far_role='segment', far_su
     return m
 
 
-def plug(m, delete_flanks=False):
+def plug(m, delete_flanks=False, delete_middle=False):
+    """Compare combat destruction with direct removal of the preplaced middle wall."""
     t = Test()
     gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
     death = [('NAMED_DELETE', wall) for wall in (south, north)] if delete_flanks else []
@@ -257,6 +258,10 @@ def plug(m, delete_flanks=False):
         Script('Test - gate destroyed', [('NAMED_DESTROYED', gate)],
                death + [('MOVE_NAMED_UNIT_TO', walker, m.mark('far side'))]),
     ]
+    if delete_middle:
+        m.ext_logs = ('units75to190',)
+        t.scripts[1] = Script('Test - delete gate', [('TIMER_EXPIRED', 'Gate fire')],
+                              [('NAMED_DELETE', gate)])
     for label, wall in [('Middle', gate), ('South', south), ('North', north)]:
         t.scripts.append(Script('Test - reset ' + label, [], [('SET_COUNTER', label, 0)], once=False))
         counted(label, label, t, health=wall)
@@ -271,7 +276,7 @@ def plug(m, delete_flanks=False):
                                 [('INCREMENT_COUNTER', bit, 'Walker')]))
     flank = 0 if delete_flanks else 1100
     t.expect = [(label, 15, '==', value) for label, value in
-                [('Middle', 0), ('South', flank), ('North', flank), ('Walker', 3)]]
+                [('Middle', 0), ('South', flank), ('North', flank), ('Walker', 2 if delete_middle else 3)]]
     t.bench = [('bench_watch', dict(seconds=16, every=0.25, sheet=False, lines=4))]
     return t
 
@@ -299,7 +304,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'd': lambda m: transferred(m, kill_after_transfer=True)},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
-          'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True)},
+          'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True),
+                           'c': lambda m: plug(m, delete_middle=True)},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,
