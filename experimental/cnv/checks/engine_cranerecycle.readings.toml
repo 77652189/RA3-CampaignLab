@@ -4919,3 +4919,12 @@ proves = "Moving the allied power cut before named entry still allows the unprot
 expect = ["any(142 <= r['Frame'] <= 604 and (r['State'], r['Wallet']) == (42, 0) for r in rows)",
           "any(658 <= r['Frame'] <= 779 and (r['State'], r['Wallet']) == (22, 750) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "named_allied_crane_recycling_pays_the_hammer_owner_when_both_lack_power"
+scene = {build = "engine_cranerecycle", check = "hk", until = 52}
+bench = "E771 CampRecycleHk_mcp_1203_123053: State / Wallet / Ally Wallet f141–648 42/0/0 and f657–778 22/750/0. Both plants disappear at f111. Hammer 14 accepts the named order for Crane 13 at f606, its owner receives 750 at f652, and it disappears at f653."
+proves = "With both players confirmed out of power before the named order, the unprotected allied Crane still recycles the Hammer and pays the Hammer owner. Native entry eligibility, removal reason and exact replay settlement timing remain gaps. See work/re/e771_named_both_low_power_crane.md."
+expect = ["any(141 <= r['Frame'] <= 603 and (r['State'], r['Wallet']) == (42, 0) for r in rows)",
+          "any(657 <= r['Frame'] <= 778 and (r['State'], r['Wallet']) == (22, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]

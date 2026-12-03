@@ -2173,6 +2173,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                        cut_at=615),
                                   'hi': lambda m: allied_power_recycle(m, cut_sides=('s2',), named_at=606, cut_at=615),
                                   'hj': lambda m: allied_power_recycle(m, cut_sides=('s2',), named_at=606),
+                                  'hk': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2'), named_at=606),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
