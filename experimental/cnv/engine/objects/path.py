@@ -150,6 +150,7 @@ class Sight:
 
 
 SAMPLED_BOX = 'sampled box'
+WALL_CIRCLE = 'wall circle'
 
 
 def box_cells(shape):
@@ -172,9 +173,10 @@ def routing_shape(body, shape, place):
     # Applying the routing exemption to all crate templates and ground movers is INFERRED.
     if not place and 'CRATE' in body.kinds:
         return None
-    # The preplaced Soviet segment inherits a cylinder from SovietWallPiece. Sampling its circle on the grid is INFERRED.
-    if not place and body.template == 'SovietWallSegmentPiece' and body.radius:
-        return body.x, body.y, body.radius
+    # Retail hubs and segments inherit WALL_PIECE and a cylinder. A518: a closed ring blocks the whole route.
+    # Rasterizing every cell the circle touches is INFERRED from CLASSIFY_ENTIRE_FOOTPRINT and the bench.
+    if not place and 'WALL_PIECE' in body.kinds and body.radius:
+        return body.x, body.y, body.radius, WALL_CIRCLE
     if place or body.template.upper() not in ('CC_WOODFENCE01', 'CC_WOODFENCE02') or shape is None:
         return shape
     # Both Cape Cod templates use the same SDK box, offset in the object's local axes.
@@ -186,6 +188,7 @@ def routing_shape(body, shape, place):
 def covered(shapes, x, y, side=0.0):
     """Cells whose point (x, y: world coordinates, x along axis 1 and y along axis 0, both rising) is inside any of
     `shapes`: (x, y, angle, length, thick[, centres]) a bar, (x, y, r) a round building, or a sampled routing box.
+    For (x, y, r, WALL_CIRCLE), close the cell if its square around the routing point touches the circle.
     Each shape is tested on the cells of its own bounding box only. A bar marked `centres` (a measured prop of BARS)
     thinner than the game's 10 cell (CELL) is tested on the centres of the CELL cells in each cell's `side` square
     north-east of its point instead (any one inside shuts it): bench 11-22 engine_block gn / gr, GV_Ring02 bars 5.3
@@ -203,15 +206,20 @@ def covered(shapes, x, y, side=0.0):
                 i0, i1 = np.searchsorted(xs, (col * GRID, (col + 1) * GRID))
                 m[j0:j1, i0:i1] = True
             continue
-        r = s[2] if len(s) == 3 else math.hypot(s[3], s[4]) / 2
+        wall = s[-1] == WALL_CIRCLE
+        circle = wall or len(s) == 3
+        r = s[2] if circle else math.hypot(s[3], s[4]) / 2
+        half = side / 2 if wall else 0.0
         offs = (0.0,) if len(s) < 6 or not s[5] or s[4] >= platmap.CELL or not side else \
             np.arange(platmap.CELL / 2, side, platmap.CELL)
-        j0, j1 = np.searchsorted(ys, s[1] - r - side), np.searchsorted(ys, s[1] + r, 'right')
-        i0, i1 = np.searchsorted(xs, s[0] - r - side), np.searchsorted(xs, s[0] + r, 'right')
+        j0, j1 = np.searchsorted(ys, s[1] - r - side), np.searchsorted(ys, s[1] + r + half, 'right')
+        i0, i1 = np.searchsorted(xs, s[0] - r - side), np.searchsorted(xs, s[0] + r + half, 'right')
         for ox in offs:
             for oy in offs:
                 bx, by = x[j0:j1, i0:i1] + ox - s[0], y[j0:j1, i0:i1] + oy - s[1]
-                if len(s) == 3:
+                if circle:
+                    if wall:
+                        bx, by = np.maximum(abs(bx) - half, 0), np.maximum(abs(by) - half, 0)
                     m[j0:j1, i0:i1] |= bx ** 2 + by ** 2 <= r ** 2
                 else:
                     u, v = bx * math.cos(s[2]) + by * math.sin(s[2]), -bx * math.sin(s[2]) + by * math.cos(s[2])
