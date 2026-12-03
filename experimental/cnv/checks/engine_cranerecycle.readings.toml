@@ -4462,3 +4462,10 @@ bench = "E721 CampRecycleFo_mcp_1203_033535: the stock V4 targets Crane 11 at f5
 proves = "Adding the exact ExcludeThing to the clone from fn leaves the authored V4 alive and the wallet at the stock control refund. Replay seeds the sole accepted command and compares the two approach bits. The selection bit is bench evidence. Native mouse dispatch, the reason for rejection and exact settlement timing remain gaps. See work/re/e721_authored_v4_crane_click_exclude.md."
 expect = ["any(603 <= r['Frame'] <= 826 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 2, 1, 900)"]
+
+[[reading]]
+id = "an_exact_v4_inclusion_restores_named_recycling"
+scene = {build = "engine_cranerecycle", check = "fp", until = 16}
+bench = "E722 CampRecycleFp_mcp_1203_034258: both V4s receive named orders at f45, credit 1050 each at f96, and disappear at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/2100."
+proves = "Adding an IncludeThing for the same derived V4 to fl restores named entry and the 75% refund on the edited side. Native filter dispatch and exact settlement timing remain gaps. Right-click with both lists is INFERRED. See work/re/e722_authored_v4_filter_priority.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2100)"]

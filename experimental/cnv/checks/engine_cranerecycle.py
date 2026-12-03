@@ -975,8 +975,8 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
-def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False):
-    """Check authored cost and exact V4 exclusion at a cloned Crane."""
+def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False, include=False):
+    """Check authored cost and exact V4 filter lists at a cloned Crane."""
     m.ext_logs = ('units' if click else 'units0to225',)
     parent, template, cost, refund = (
         ('SovietAntiStructureVehicle', 'CNVRefundV4', 1400, 1950) if v4 else
@@ -995,8 +995,10 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     if exclude:
         close = '</CanAlwaysEnterObjectFilter>'
         crane_template = 'CNVCraneCloneV4' if clone else 'CNVCraneExcludeV4'
-        edit_crane_control(m, crane_template, (close, f'<ExcludeThing>{template}</ExcludeThing>' + close),
-                           reposition=False)
+        entries = f'<ExcludeThing>{template}</ExcludeThing>'
+        if include:
+            entries += f'<IncludeThing>{template}</IncludeThing>'
+        edit_crane_control(m, crane_template, (close, entries + close), reposition=False)
     elif clone:
         edit_crane_control(m, 'CNVCraneCloneV4', reposition=False)
     tank = m.role('tank on')
@@ -1018,9 +1020,9 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = template
     t = check(m)
-    if clone:
+    if clone or include:
         refund = 2 * (cost * 3 // 4)
-    alive, approach, wallet = (2, 1, cost * 3 // 4) if exclude else (0, 3, refund)
+    alive, approach, wallet = (2, 1, cost * 3 // 4) if exclude and not include else (0, 3, refund)
     t.expect[1:] = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     return t
 
@@ -2106,6 +2108,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fn': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True),
                                  'fo': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True),
+                                 'fp': lambda m: authored_vehicle_refund(m, v4=True, exclude=True, include=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
