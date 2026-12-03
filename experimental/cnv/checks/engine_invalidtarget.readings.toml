@@ -1,0 +1,19 @@
+[[reading]]
+id = "a_scripted_release_bit_does_not_remove_a_preplaced_bombing_beacon_early"
+scene = {build = "engine_invalidtarget", check = "a", until = 13}
+bench = "X56 CampInvTargetA_mcp_1202_181106: f45–59 all three 1; f67–218 idle/stock/module-off 1/3/3. All three disappear between f218 and f226."
+proves = "A named script can set the release bit on the intact and module-off beacons. Both remain alive before their shared 15-second expiry, as does the unmarked beacon."
+expect = [
+    "all(win(2, 3, k) == [1, 1] for k in ('未标记', '原版', '删模块'))",
+    "[win(5, 12, k) for k in ('未标记', '原版', '删模块')] == [[1] * 8, [3] * 8, [3] * 8]",
+]
+
+[[reading]]
+id = "the_marked_attack_target_does_not_remove_the_tank_with_the_transplanted_module"
+scene = {build = "engine_invalidattack", check = "a", until = 12}
+bench = "X56 CampInvAttackA_mcp_1202_181540: f44–81 all three 5; f90–227 unmarked/module-on/module-off 5/7/7."
+proves = "Each tank hit its target before the script marked two targets. The tank with the transplanted module and a marked target remained alive alongside both controls."
+expect = [
+    "all(win(3, 5, k) == [5] * 3 for k in ('未标记', '原版', '删模块'))",
+    "[win(6, 11, k) for k in ('未标记', '原版', '删模块')] == [[5] * 6, [7] * 6, [7] * 6]",
+]
