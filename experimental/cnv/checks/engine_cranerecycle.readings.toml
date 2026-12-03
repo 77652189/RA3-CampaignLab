@@ -275,6 +275,16 @@ expect = ["any(45 <= r['Frame'] <= 90 and (r['Alive'], r['Health'], r['Wallet'])
 mismatch = "E642: replay refunds the Transport by the f91 sample, then both refunds total 1250 from f106; the f225 bench/replay tuple is 502/50/750 versus 500/50/1250. See work/re/handoff-e.md."
 
 [[reading]]
+id = "next_update_evacuation_clears_transport_recycling_target"
+scene = {build = "engine_cranerecycle", check = "dz", until = 15.5}
+bench = "E643 CampRecycleDz_mcp_1202_163453: the Transport had the Crane goal at f45 and goal=0 at f46 after evacuation and stop. Both passengers were out at f46. Alive / latched Health / Wallet f52–90 503/50/0, f97–225 502/50/750. Only the Hammer refunded 750 at f91."
+proves = "The occupied Transport acquired the Crane goal, lost it after next-update evacuation, and survived with both passengers. Which native operation clears the recycling task remains a gap."
+expect = ["any(52 <= r['Frame'] <= 90 and (r['Alive'], r['Health'], r['Wallet']) == (503, 50, 0) for r in rows)",
+          "all(r['Wallet'] in (0, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 502, 50, 750)"]
+mismatch = "E643: replay samples a 500 Transport refund at f91, then 1250 total from f106; f225 is 500/50/1250 instead of 502/50/750. See work/re/e643_transport_delayed_unload.md."
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."

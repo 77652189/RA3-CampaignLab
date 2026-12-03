@@ -986,17 +986,18 @@ def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passenge
     return t
 
 
-def unloaded_sudden_transport_refund(m, *, same_update=None):
-    """Compare both same-update orderings with entry gated on both passenger exits."""
+def unloaded_sudden_transport_refund(m, *, order=None):
+    """Vary when the named entry and evacuation orders are issued."""
     t = loaded_sudden_transport_refund(m, percent=100, damaged=True, two_passengers=True)
     tank = m.role('tank off').name
     entry = ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane off').name)
     orders = next(script.do for script in t.scripts if entry in script.do)
     unload = ('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_DisguisedEvacuate')
-    entry_first = same_update == 'entry_first'
-    if same_update:
-        entry_index = orders.index(entry)
-        orders.insert(entry_index + entry_first, unload)
+    if order == 'delayed_unload':
+        t.scripts.append(Script('Test - evacuate Transport after entry order',
+                                [('COUNTER', 'Frame', 2, 46)], [unload]))
+    elif order:
+        orders.insert(orders.index(entry) + (order == 'entry_first'), unload)
     else:
         orders.remove(entry)
         orders.append(unload)
@@ -1007,7 +1008,7 @@ def unloaded_sudden_transport_refund(m, *, same_update=None):
     # The live HUD watch can start after evacuation; unit logs witness boarding.
     t.expect.remove(('Alive', 0, 'ever==', 1503))
     t.expect.remove(('Wallet', 0, 'ever==', 500))
-    if entry_first:
+    if order in ('entry_first', 'delayed_unload'):
         t.expect.remove(('Wallet', 15, '==', 1250))
         t.expect += [('Alive', 0, 'ever==', 503), ('Alive', 15, '==', 502), ('Wallet', 15, '==', 750)]
     else:
@@ -1808,8 +1809,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'dv': lambda m: loaded_sudden_transport_refund(
                                      m, percent=100, damaged=True, two_passengers=True),
                                  'dw': unloaded_sudden_transport_refund,
-                                 'dx': lambda m: unloaded_sudden_transport_refund(m, same_update='unload_first'),
-                                 'dy': lambda m: unloaded_sudden_transport_refund(m, same_update='entry_first'),
+                                 'dx': lambda m: unloaded_sudden_transport_refund(m, order='unload_first'),
+                                 'dy': lambda m: unloaded_sudden_transport_refund(m, order='entry_first'),
+                                 'dz': lambda m: unloaded_sudden_transport_refund(m, order='delayed_unload'),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
