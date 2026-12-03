@@ -3937,6 +3937,20 @@ expect = [
 ]
 
 [[reading]]
+id = "right_click_leaves_hostile_surveyors_outside_neutral_cranes"
+scene = {build = "engine_cranerecycleapoc", check = "dl", until = 94.2, script = "42.2 回收 Tank apoc 去 Crane apoc; 78.67 回收 Tank off 去 Crane off"}
+bench = "E657 CampRecycleApDl_mcp_1202_183042: State / Wallet / Ally Wallet f45–67 70/0/0, f74–89 71/0/0, f98–1404 61/750/0. The Hammer is credited at f91. Frames 633 and 1180 show the selected Surveyor and highlighted Crane. The two Surveyors have no logged order or goal change through f1414."
+proves = "The Surveyor owner views the Cranes as enemies, while the Crane owners view the undeployed Surveyors as neutral. Both Surveyors survive outside the approach areas, and only the same-owner Hammer refunds 750 to its owner. Replay uses named entry attempts. Native right-click dispatch and refusal stages remain gaps. See work/re/e657_surveyor_hostile_at_neutral_cranes.md."
+expect = [
+    "any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(74 <= r['Frame'] <= 89 and (r['State'], r['Wallet']) == (71, 0) for r in rows)",
+    "any(98 <= r['Frame'] <= 182 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "rows[-1]['Frame'] >= 1397",
+    "all((r['State'], r['Wallet']) == (61, 750) for r in rows if r['Frame'] >= 633)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
