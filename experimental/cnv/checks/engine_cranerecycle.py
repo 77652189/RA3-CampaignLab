@@ -991,13 +991,14 @@ def authored_vehicle_refund(m, *, click=False, v4=False):
     </AssetDeclaration>'''))
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
+    tank = m.role('tank on')
+    tank.template = m.find(tank.name).template = parent
     if click:
         t = clicked(m, cross_vehicle=template)
+        t.expect[1] = ('Wallet', 0, 'ever==', 900 if v4 else 750)
         t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 3),
                      ('Wallet', 0, 'ever==', refund), ('Wallet', 0, '<=', refund)]
         return t
-    tank = m.role('tank on')
-    tank.template = m.find(tank.name).template = parent
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = template
     t = check(m)
@@ -2080,6 +2081,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fh': authored_vehicle_refund,
                                  'fi': lambda m: authored_vehicle_refund(m, click=True),
                                  'fj': lambda m: authored_vehicle_refund(m, v4=True),
+                                 'fk': lambda m: authored_vehicle_refund(m, click=True, v4=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

@@ -4424,3 +4424,11 @@ scene = {build = "engine_cranerecycle", check = "fj", until = 16}
 bench = "E716 CampRecycleFj_mcp_1203_025517: both V4s receive named orders at f45. The stock V4 refunds 900 and the 1400-credit derivative refunds 1050 at f96. Both vehicles are gone at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/1950."
 proves = "Stock Cranes accept this grounded V4 derivative on named entry and use its authored cost. Exact approach and settlement timing remain INFERRED. See work/re/e716_authored_v4_refund.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1950)"]
+
+[[reading]]
+id = "stock_cranes_refund_the_authored_v4_own_cost_after_right_click"
+scene = {build = "engine_cranerecycle", check = "fk", until = 92.8, script = "36.6001 回收 Tank on 去 Crane on; 73.8001 回收 Tank off 去 Crane off"}
+bench = "E717 CampRecycleFk_mcp_1203_030239: player orders target the Cranes at f549/f1107. The stock V4 credits 900 at f600 and is gone at f601. The 1400-credit derivative credits 1050 at f1158 and is gone at f1159. HUD Frame/Alive/Approach/Wallet: 608–831/2/1/900 and 900/0/3/1950 from s77.8."
+proves = "Separate right-clicks at stock Cranes recycle both V4s and refund 75% of each vehicle's authored cost. Replay seeds the observed player orders. Mouse dispatch and exact entry and settlement timing remain gaps. See work/re/e717_authored_v4_click.md."
+expect = ["any(608 <= r['Frame'] <= 831 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 900) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1950)"]
