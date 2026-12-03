@@ -3855,6 +3855,19 @@ expect = [
 ]
 
 [[reading]]
+id = "right_click_recycles_an_undeployed_soviet_surveyor"
+scene = {build = "engine_cranerecycleapoc", check = "df", until = 82.2, script = "26.53 回收 Tank apoc 去 Crane apoc; 63 回收 Tank off 去 Crane off"}
+bench = "E651 CampRecycleApDf_mcp_1202_173538: State / Wallet / Ally Wallet f41–63 70/0/0, f96–271 61/750/0, f459–1233 25/1650/0. The stock lane takes a player order targeting its Crane at f398 and credits 900 at f458. The ground-click follow-up CampRecycleApDg_mcp_1202_173851 logs the control's first order at f1437 on the ground click, after the Crane click."
+proves = "The selected undeployed Surveyor approaches the friendly stock Crane on right-click and refunds 900 to its owner. The matched module-off Surveyor survives outside its approach area with no logged order from the Crane click. A subsequent ground click issues a move and gives no refund. Replay represents the Crane clicks with named entry attempts. Exact entry reach and replay timing remain INFERRED. See work/re/e651_surveyor_right_click.md."
+expect = [
+    "any(41 <= r['Frame'] <= 63 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(96 <= r['Frame'] <= 271 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "any(459 <= r['Frame'] <= 802 and (r['State'], r['Wallet']) == (25, 1650) for r in rows)",
+    "(rows[-1]['State'], rows[-1]['Wallet']) == (25, 1650)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

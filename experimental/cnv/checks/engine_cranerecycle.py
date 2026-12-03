@@ -347,6 +347,12 @@ def recycle_surveyor(m):
     return matched_vehicles(m, 'SovietSurveyor', 1200)
 
 
+def click_surveyor(m):
+    """Select each undeployed Surveyor and right-click its Crane after the Hammer refund."""
+    m.ext_logs = ('units0to2000',)
+    return click_matched_vehicles(m, 'SovietSurveyor', 1200)
+
+
 def damaged_assault_destroyer(m):
     """Sample hull health just before the named order and compare with the full-health refund."""
     t = matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800)
@@ -1972,6 +1978,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                    restore_frame=63, stop=True),
               'dd': redirect_loaded_ifv,
               'de': recycle_surveyor,
+              'df': click_surveyor,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
