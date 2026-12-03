@@ -4199,3 +4199,12 @@ proves = "State includes the latched protection bit 16. A right-click on the pro
 expect = ["any(144 <= r['Frame'] <= 467 and (r['State'], r['Wallet']) == (58, 0) for r in rows)",
           "(rows[-1]['State'], rows[-1]['Wallet']) == (38, 750)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "a_protected_hammer_recycles_at_an_allied_crane_and_credits_its_owner"
+scene = {build = "engine_cranerecycle", check = "ep", until = 65.47, script = "40.4667 回收 Tank off 去 Crane off"}
+bench = "E685 CampRecycleEp_mcp_1202_221334: State / Wallet / Ally Wallet f136–460 58/0/0 and f667–982 38/750/0. The protected Hammer takes the order for its ally's Crane at f607, credits 750 at f653 and disappears at f654."
+proves = "State bit 16 latches protection before the click. The unit log confirms that the Hammer retains it when accepting the order. Replay uses the observed order frame and checks the HUD stages and both wallets. Native entry eligibility and exact credit timing remain gaps."
+expect = ["any(136 <= r['Frame'] <= 460 and (r['State'], r['Wallet']) == (58, 0) for r in rows)",
+          "any(667 <= r['Frame'] <= 982 and (r['State'], r['Wallet']) == (38, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]

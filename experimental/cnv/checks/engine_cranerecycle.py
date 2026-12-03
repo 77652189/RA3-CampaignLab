@@ -1728,8 +1728,8 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def allied_power_recycle(m, *, cut_sides=(), protect_crane=False):
-    """Click the same allied Crane after checking each player's expected power state."""
+def allied_power_recycle(m, *, cut_sides=(), protected_role=None):
+    """Click the allied Crane after checking power and any staged Iron Curtain status."""
     m.put('SovietPowerPlant', 'power 1', name='Player supply')
     m.put('SovietPowerPlant', 'power 2', side='s2', name='Ally supply')
     t = clicked(m, allied=True, tags=('off',))
@@ -1746,14 +1746,14 @@ def allied_power_recycle(m, *, cut_sides=(), protect_crane=False):
         if script.name.startswith('Test - approach '):
             script.when[0] = sample  # check for drift into either approach area after staging, before the click
     # State adds 10 times the survival mask to the pre-click power and approach bits.
-    protection = 16 if protect_crane else 0
-    if protect_crane:
+    protection = 16 if protected_role else 0
+    if protected_role:
         m.ext_logs = ('units',)
-        crane = m.role('crane off').name
+        protected = m.role(protected_role).name
         status = 'UNDER_IRON_CURTAIN'
-        t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', crane, status, 1))
-        t.scripts.append(Script('Test - observe allied Crane protection',
-                                [sample, ('UNIT_HAS_OBJECT_STATUS', crane, status)],
+        t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', protected, status, 1))
+        t.scripts.append(Script('Test - observe Iron Curtain protection',
+                                [sample, ('UNIT_HAS_OBJECT_STATUS', protected, status)],
                                 [('INCREMENT_COUNTER', protection, 'Approach')]))
     t.bench[0][1].update(seconds=16, until=f'c2=={42 + protection}')
     t.bench[-1][1].update(seconds=12)
@@ -1949,7 +1949,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'el': clicked_heroic_hammer_refund,
                                   'em': lambda m: iron_curtain_recycle(m, click=True),
                                   'en': lambda m: iron_curtain_recycle(m, protect_crane=True, click=True),
-                                  'eo': lambda m: allied_power_recycle(m, protect_crane=True),
+                                  'eo': lambda m: allied_power_recycle(m, protected_role='crane off'),
+                                  'ep': lambda m: allied_power_recycle(m, protected_role='tank off'),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
