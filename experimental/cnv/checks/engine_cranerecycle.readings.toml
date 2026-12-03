@@ -4326,3 +4326,23 @@ expect = ["any(45 <= r['Frame'] <= 401 and (r['State'], r['Wallet']) == (30, 0) 
           "1300 <= rows[-1]['Frame'] <= 1428",
           "all((r['State'], r['Wallet']) == (27, 750) for r in rows if r['Frame'] >= 1300)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "restoring_friendship_on_approach_does_not_resume_v4_recycling"
+scene = {build = "engine_cranerecycle", check = "fb", until = 95.7334, script = "36.7334 回收 Tank on 去 Crane on"}
+bench = "E700 CampRecycleFb_mcp_1203_002351: State / Wallet / Ally Wallet f45–405 30/0/0, f610–1238 21/750/0, f1246–1253 27/750/0, f1260–1436 35/750/0. The Hammer takes its order at f551 and credits 750 at f597. The V4 takes its named order at f1220."
+proves = "Bits 4 and 8 latch withdrawal then restoration of the Crane owner's friendship while the V4 approaches. Restoration precedes ey's f1271 refund, but the V4 survives and only the Hammer refunds 750. Replay seeds the observed Hammer right-click. The native entry decision and recycle task state remain gaps."
+expect = ["any(45 <= r['Frame'] <= 405 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(610 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1260 <= r['Frame'] <= 1270 and (r['State'], r['Wallet']) == (35, 750) for r in rows)",
+          "1300 <= rows[-1]['Frame'] <= 1436",
+          "all((r['State'], r['Wallet']) == (35, 750) for r in rows if r['Frame'] >= 1300)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "v4_friendship_withdrawal_has_a_separate_hud_sample_before_restoration"
+scene = {build = "engine_cranerecycle", check = "fb", until = 95.7334, script = "36.7334 回收 Tank on 去 Crane on"}
+bench = "E700 CampRecycleFb_mcp_1203_002351: State / Wallet / Ally Wallet f1246–1253 27/750/0."
+proves = "The game HUD samples withdrawal before it samples restoration."
+mismatch = "The replay samples 21/750/0 at f1246 and 35/750/0 at f1261, with no separate 27 sample. The exact native switch and sampling frames are unobserved. See work/re/e700_v4_crane_friendship_restored.md."
+expect = "any(1246 <= r['Frame'] <= 1253 and (r['State'], r['Wallet']) == (27, 750) for r in rows)"

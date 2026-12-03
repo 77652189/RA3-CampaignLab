@@ -1746,7 +1746,7 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
     return t
 
 
-def v4_crane_turns_neutral(m):
+def v4_crane_turns_neutral(m, *, restore_friendship=False):
     """Withdraw the foreign Crane's friendship as the named V4 reaches its approach area."""
     t = clicked_v4(m, tank_relation=ENEMY, named_at=1220, tags=('on',))
     tank = m.role('tank off').name
@@ -1756,8 +1756,17 @@ def v4_crane_turns_neutral(m):
         ('PLAYER_RELATES_PLAYER', m.player('s2'), m.player('p1'), NEUTRAL),
         ('INCREMENT_COUNTER', 4, 'Approach'),
     ]))
-    # State 27 combines the live V4, both approach bits, and the switch bit.
-    t.expect[-1:] = [('State', 87, '==', 27), ('Wallet', 87, '==', 750)]
+    if restore_friendship:
+        t.scripts.append(Script('Test - restore friendship', [
+            ('COUNTER', 'Frame', 2, 1254), ('COUNTER', 'Approach', 3, 3),
+        ], [
+            ('PLAYER_RELATES_PLAYER', m.player('s2'), m.player('p1'), FRIEND),
+            ('INCREMENT_COUNTER', 8, 'Approach'),
+        ]))
+        t.expect[-1:] = [('State', 0, 'ever==', 35)]
+    else:
+        # State 27 combines the live V4, both approach bits, and the switch bit.
+        t.expect[-1:] = [('State', 87, '==', 27), ('Wallet', 87, '==', 750)]
     return t
 
 
@@ -2000,6 +2009,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ez': lambda m: clicked_v4(m, tank_relation=ENEMY, module_off=True,
                                                              named_at=1220, tags=('on',)),
                                    'fa': v4_crane_turns_neutral,
+                                   'fb': lambda m: v4_crane_turns_neutral(m, restore_friendship=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
