@@ -1033,20 +1033,20 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     return t
 
 
-def named_stock_v4_exclusion(m, *, include=False):
-    """Compare named stock V4 recycling with an exclusion and optional exact inclusion."""
+def named_stock_v4_exclusion(m, *, included=None):
+    """Compare named stock V4 recycling with an exclusion and optional inclusion."""
     m.ext_logs = ('units0to225',)
     template = 'SovietAntiStructureVehicle'
     close = '</CanAlwaysEnterObjectFilter>'
     entries = f'<ExcludeThing>{template}</ExcludeThing>'
-    if include:
-        entries += f'<IncludeThing>{template}</IncludeThing>'
+    if included:
+        entries += f'<IncludeThing>{included}</IncludeThing>'
     edit_crane_control(m, 'CNVCraneExcludeV4', (close, entries + close), reposition=False)
     for lane in ('on', 'off'):
         tank = m.role(f'tank {lane}')
         tank.template = m.find(tank.name).template = template
     t = check(m)
-    alive, approach, wallet = (0, 3, 1800) if include else (2, 1, 900)
+    alive, approach, wallet = (0, 3, 1800) if included == template else (2, 1, 900)
     t.expect[1:] = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     return t
 
@@ -2139,7 +2139,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                          exclude=True, exclude_parent=True),
                                  'fs': lambda m: authored_vehicle_refund(m, v4=True, exclude=True, exclude_parent=True),
                                  'ft': named_stock_v4_exclusion,
-                                 'fv': lambda m: named_stock_v4_exclusion(m, include=True),
+                                 'fv': lambda m: named_stock_v4_exclusion(m, included='SovietAntiStructureVehicle'),
+                                 'fx': lambda m: named_stock_v4_exclusion(m, included='SovietAntiVehicleVehicleTech1'),
                                  'fu': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True, exclude_parent=True,
                                                                          stock_click_vehicle=True),

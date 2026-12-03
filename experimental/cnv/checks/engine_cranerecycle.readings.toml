@@ -4522,3 +4522,10 @@ bench = "E731 CampRecycleFw_mcp_1203_063045: the two stock V4s target Cranes 11 
 proves = "Adding the exact stock V4 IncludeThing to fu restores the right-click order and refund on the edited side. Replay seeds the two observed target orders and checks approach, survival and refunds. Selection is bench evidence. Native mouse dispatch, the filter branch and exact replay settlement frames remain gaps. See work/re/e731_click_stock_v4_inclusion.md."
 expect = ["any(611 <= r['Frame'] <= 834 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 0, 3, 1800)"]
+
+[[reading]]
+id = "including_hammer_does_not_restore_named_stock_v4_recycling"
+scene = {build = "engine_cranerecycle", check = "fx", until = 16}
+bench = "E732 CampRecycleFx_mcp_1203_063925: the control V4 targets Crane 11 at f45, credits 900 at f96 and disappears at f97. The test V4 only has its f1 startup command. Final Frame/Alive/Approach/Wallet: 225/2/1/900."
+proves = "Replacing fv's exact V4 IncludeThing with Hammer leaves the excluded V4 alive outside the approach area. Native filter evaluation and exact replay settlement timing remain gaps. See work/re/e732_named_v4_other_inclusion.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 1, 900)"]
