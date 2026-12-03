@@ -1,0 +1,9 @@
+[[reading]]
+id = "crate_spawner_campaign_probe_keeps_its_controls_without_a_detected_spawn"
+scene = {build = "engine_spawncrate", check = "b", until = 35}
+bench = """CampXCrateOwnB_mcp_1202_210912: s1–s36 counters (旁证, 空地, 堵位, 删件) were 255/0/0/0.
+The four hosts and blocker were alive, and all three preplaced neutral crates were counted.
+No listed crate was counted for neutral or p1 in either open lane, the blocked lane or the module-removed lane."""
+proves = """The campaign probe reproduces the observed controls and absence of a counted crate.
+Spawn eligibility, execution and blocking behavior remain unmeasured."""
+expect = "all(v == [255, 0, 0, 0] for v in vals(rows)[1:]) and vals(rows)[-1] == [255, 0, 0, 0]"
