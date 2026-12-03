@@ -75,4 +75,31 @@ def check(m, trace=False):
 
 
 MISSION = {'engine_kickback': mission}
-CHECKS = {'engine_kickback': {'native': check, 'trace': lambda m: check(m, trace=True)}}
+
+
+def manager(m, retry=True):
+    """Compare Cash Bounty before grant, after casting, and after SDK reload."""
+    t = Test()
+    p1 = m.player('p1')
+    t.scripts.append(Script('Test - setup', [], [('MAP_REVEAL_ALL_PERM', p1)] + [
+        ('UNIT_CHANGE_OBJECT_STATUS', name, status('NO_ATTACK'), 1) for name, _ in LANES
+    ]))
+    s8.frames(t, 'Frame', '帧数', [])
+    grant, first, last = (30, 75, 1965) if retry else (90, 150, 2040)
+    cast = [('PLAYER_FIRE_SPECIAL_POWER_AT_WAYPOINT', p1, POWER, m.mark('cast'))]
+    schedule = [(grant, [('PLAYER_GRANT_SPECIAL_POWER', POWER, p1)]), (first, cast), (last, cast)]
+    if retry:
+        schedule.append((200, cast))
+    for frame, actions in sorted(schedule):
+        t.scripts.append(Script(f'Test - power action {frame}', [('COUNTER', 'Frame', 2, frame)], actions))
+    s8.total(t, 'Ready', '就绪', [(1, ('SKIRMISH_SPECIAL_POWER_READY', p1, POWER))])
+    s8.frames(t, 'Cast', '施放数', [('PLAYER_TRIGGERED_SPECIAL_POWER', p1, POWER)])
+    s8.watch(t, 24, every=1)
+    t.bench.append(('bench_watch', dict(seconds=115, every=3, sheet=False, lines=len(t.counters))))
+    return t
+
+
+CHECKS = {'engine_kickback': {
+    'native': check, 'trace': lambda m: check(m, trace=True),
+    'manager': manager, 'charge': lambda m: manager(m, retry=False),
+}}

@@ -18,3 +18,21 @@ expect = [
     "any(v[2] == 1250 for v in vals(rows) if 275 <= v[0] <= 325)",
 ]
 mismatch = {xfail = "X72: the simulator casts Cash Bounty but leaves the caster at 1000 credits after the ordinary death; see work/re/handoff-x.md and work/re/x72_kickback.md"}
+
+[[reading]]
+id = "cash_bounty_manager_grant_cast_and_reload"
+scenes.rested = {build = "engine_kickback", check = "charge", until = 138}
+scenes.forced = {build = "engine_kickback", check = "manager", until = 135}
+bench = "CampBntyCharge_mcp_1203_064449: (ready, casts) was (0,0) at f45–74, (1,0) at f90–136, (0,1) at f150–1905, (1,1) at f1950–1996 and (0,2) from f2041. CampBntyManager_mcp_1203_064136: (0,1) at f89–195, (0,2) at f210–1949 and (0,3) from f1994."
+proves = "Cash Bounty is immediately ready after grant with a construction yard present. A cast clears readiness until reload. A scripted cast can execute during reload and restart the cooldown."
+item = "物体模块 Behaviors/PlayerPowerManager"
+let.seen = "lambda rs, start, end, ready, casts: any(start <= f <= end and (r, c) == (ready, casts) for f, r, c in vals(rs))"
+expect = [
+    "seen(rested, 45, 74, 0, 0)",
+    "seen(rested, 90, 136, 1, 0)",
+    "seen(rested, 180, 300, 0, 1) and seen(rested, 1860, 1905, 0, 1)",
+    "seen(rested, 1950, 1996, 1, 1)",
+    "seen(rested, 2041, 2223, 0, 2)",
+    "seen(forced, 89, 195, 0, 1) and seen(forced, 210, 300, 0, 2)",
+    "seen(forced, 1900, 1949, 0, 2) and seen(forced, 1994, 2222, 0, 3)",
+]
