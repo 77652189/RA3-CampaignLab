@@ -200,6 +200,9 @@ proves = "After both sorties leave their decks, deleting the live targets leads 
 # E708 compares first-drone unit logs: early y3 both arrive f631 and first drop in height f633.
 # The retail drone disappears and the stripped drone first rises at f639. In late y6, arrival-to-drop
 # is also 2 frames in both lanes, but drop-to-removal/rise is 7 frames, 1 longer than early y3.
+# E709: swapping lane positions preserved retail/stripped deck arrival at f661/f664.
+# Reversing placement order with the swapped positions changed retail/stripped arrival to f664/f661.
+# Both controls kept the f640 deletion and 0/3 HUD result. The native turn rule is a gap; see work/re/e709_carrier_turn_order.md.
 expect = ["counter('E254Delete') == 640", "counter('E291AirOn') == 0", "counter('E291AirOff') == 3"]
 
 [[reading]]
