@@ -166,6 +166,17 @@ expect = ["list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"]
 
 [[reading]]
+id = "named_entry_leaves_two_passengers_aboard_with_exclusion_and_omitted_cash_back"
+scene = {build = "engine_cranerecycle", check = "hz", until = 15.5}
+bench = "E786 CampRecycleHz_mcp_1203_150129: HUD Alive/Approach/Wallet is 1503/0/0 at f45–68, 1503/1/0 at f75–90 and 1502/1/750 at f98–225. Both passengers are enclosed at f20. Only the Hammer receives the enter order at f45. The stock Crane credits 750 at f91 and the Hammer disappears at f92."
+proves = "Removing the explicit inclusion while omitting CashBackPercent leaves the excluded Transport at its start with both passengers aboard. The stock Crane pays the sole refund. The native rejection stage remains a gap. See work/re/e786_crane_two_passengers_default_exclusion.md."
+expect = ["list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]",
+          "all(r['Approach'] & 2 == 0 for r in rows)",
+          "any((r['Alive'], r['Approach'], r['Wallet']) == (1503, 0, 0) for r in rows)",
+          "any((r['Alive'], r['Approach'], r['Wallet']) == (1503, 1, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1502, 1, 750)"]
+
+[[reading]]
 id = "named_entry_recycles_a_loaded_sudden_transport_for_full_cash_back"
 scene = {build = "engine_cranerecycle", check = "dk", until = 15.5}
 bench = "E624 CampRecycleDk_mcp_1202_130434: Alive / Approach / Wallet at f44–58 303/0/0, f66 303/2/0, f82–89 1/3/500, f97–225 0/3/1250. Refund events are f73 +500 and f91 +750."
