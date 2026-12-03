@@ -346,8 +346,11 @@ class Infiltrators:
                     world.gap('InfiltratorContain', target.template, 'VISION_UNITS重复进入未对拍')
                     continue
                 self.mark(target, 'units')
-                self.unit_vision(spy, target, rule, kinds)
-                world.world.remove(spy, '进楼渗透')
+                kernel = world.world
+                # X77: removing the observer module suppresses discovery without blocking entry.
+                if kernel.blocks_of(rule['ObjectRef'], 'UnitVisionBehavior'):
+                    self.unit_vision(spy, target, rule, kinds)
+                kernel.remove(spy, '进楼渗透')
                 world.change()
                 continue
             if self.reset_rule(target, rule):

@@ -1,4 +1,8 @@
 """Existing-unit controls for retail vehicle-factory infiltration."""
+import re
+from pathlib import Path
+
+import labpaths
 from maps import probe_range
 from parts import Mission
 
@@ -18,4 +22,17 @@ def mission():
     return m
 
 
-MISSION = {'engine_infveh': mission}
+def observer_without_vision():
+    m = mission()
+    m.name = 'CampInfVehOff'
+    source = Path(labpaths.SDK3) / 'SageXML/Neutral/Props/UnitVisionObserver.xml'
+    xml, count = re.subn(r'<UnitVisionBehavior\b[^>]*/>', '',
+                         source.read_text(encoding='utf-8-sig'))
+    assert count == 1
+    link = 'GameObject:UnitVisionObserver'
+    m.assets.append((source.name, xml, link))
+    m.replaces.append(link)
+    return m
+
+
+MISSION = {'engine_infveh': mission, 'engine_infvehoff': observer_without_vision}

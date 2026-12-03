@@ -105,4 +105,17 @@ def stationary_readback(m):
     return t
 
 
-CHECKS = {'engine_infveh': {'a': check, 'b': direct_readback, 'c': stationary_readback}}
+def observer_without_vision(m):
+    """Removing the observer module should leave spy entry and position intact.
+
+    Predict no discovery of any marker, including during the stock vehicle's
+    intermittent reveal window.
+    """
+    t = stationary_readback(m)
+    t.expect = [e for e in t.expect if e[0] != 'direct']
+    t.expect.append(('direct', 0, '==', 0))
+    return t
+
+
+CHECKS = {'engine_infveh': {'a': check, 'b': direct_readback, 'c': stationary_readback},
+          'engine_infvehoff': {'c': observer_without_vision}}

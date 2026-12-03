@@ -48,3 +48,11 @@ expect = [
     "matches(sample(46, 46), [1100, 11100, 1, 111])",
 ]
 mismatch = "E194 c: with position=111, the bench direct bit flickers 1/0; at a sampled bench 0 the simulator still reads 1. Observer scheduling and lifetime remain unresolved."
+
+[[reading]]
+id = "spy_vehicle_requires_the_unit_vision_module"
+scenes = {stock = {build = "engine_infveh", check = "c", until = 41}, removed = {build = "engine_infvehoff", check = "c", until = 41}}
+bench = "X77: both runs s1-s10=11100/11100/0/111, enemy=1100 from s11, with ally=11100 and position=111 throughout. Stock first showed direct=1 at s11 and returned to 0 at s15 and later samples. With only UnitVisionBehavior removed, direct=0 in every sample through s41."
+proves = "Removing UnitVisionBehavior suppresses discovery of the stationary enemy vehicle while preserving spy entry."
+let = {entered = "lambda run: any(r['enemy'] == 1100 for r in run) and all(r['ally'] == 11100 and r['position'] == 111 for r in run)"}
+expect = ["entered(stock) and entered(removed)", "any(r['enemy'] == 1100 and r['direct'] == 1 for r in stock)", "all(r['direct'] == 0 for r in removed)"]
