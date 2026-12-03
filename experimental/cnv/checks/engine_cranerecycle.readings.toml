@@ -4119,3 +4119,11 @@ bench = "E675 CampRecycleEf_mcp_1202_205710: both vehicles receive orders at f45
 proves = "Both wallet reads follow the respective credit by one frame. The simulator also uses one frame, but settles recycling later. Native entry eligibility and its exact frame remain gaps."
 mismatch = "Replay credits at f85 and f100 and latches at f86 and f101. See work/re/e675_crane_refund_stages.md."
 expect = "(counter('First refund'), counter('Full refund')) == (81, 92)"
+
+[[reading]]
+id = "crane_named_entry_rounds_half_credit_up_at_63_percent_cash_back"
+scene = {build = "engine_cranerecycle", check = "eg", until = 15.5}
+bench = "E676 CampRecycleEg_mcp_1202_210502: Frame / Alive / Approach / Wallet 76/3/3/0, 83/1/3/599, 91/1/3/599, 98–225/0/3/1349."
+proves = "Named entry at the edited 63% Crane pays 599 for the 950-credit Guardian, rounding 598.5 up. The stock Crane adds 750 for the Hammer. Native entry and exact credit frames remain gaps."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 599) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1349)"]
