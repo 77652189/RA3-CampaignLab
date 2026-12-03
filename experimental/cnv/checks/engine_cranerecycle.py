@@ -347,6 +347,12 @@ def recycle_surveyor(m):
     return matched_vehicles(m, 'SovietSurveyor', 1200)
 
 
+def reject_twinblade(m):
+    """Compare VEHICLE + AIRCRAFT Twinblades at stock and module-off Cranes."""
+    m.ext_logs = ('units0to225',)
+    return matched_vehicles(m, 'SovietAntiGroundAircraft', None)
+
+
 def click_surveyor(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Select each undeployed Surveyor and right-click its Crane after the Hammer refund."""
     m.ext_logs = ('units0to2000',)
@@ -1993,6 +1999,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'dl': lambda m: click_surveyor(m, crane_relation=NEUTRAL, tank_relation=ENEMY),
               'dm': lambda m: click_surveyor(m, tank_relation=ENEMY),
               'dn': lambda m: click_surveyor(m, crane_relation=ENEMY, tank_relation=FRIEND),
+              'do': reject_twinblade,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

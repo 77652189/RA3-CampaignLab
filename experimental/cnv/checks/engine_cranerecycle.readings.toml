@@ -3978,6 +3978,18 @@ expect = [
 ]
 
 [[reading]]
+id = "a_named_enter_order_leaves_twinblades_outside_friendly_cranes"
+scene = {build = "engine_cranerecycleapoc", check = "do", until = 15.5}
+bench = "E660 CampRecycleApDo_mcp_1202_185756: State / Wallet / Ally Wallet f45–68 70/0/0, f75–90 71/0/0, f98–225 61/750/0. The Hammer takes the order at f45, credits 750 at f91 and disappears at f92. Neither Twinblade logs an accepted order or a goal change."
+proves = "Airborne Twinblades (VEHICLE and AIRCRAFT) survive outside the approach areas of both the stock and the module-off Soviet Cranes on named entry. Both Crane owners see the Twinblades as friendly. Only the same-owner Hammer is recycled; the native rejection reason is not observed. See work/re/e660_twinblade_crane_filter.md."
+expect = [
+    "any(45 <= r['Frame'] <= 68 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(75 <= r['Frame'] <= 90 and (r['State'], r['Wallet']) == (71, 0) for r in rows)",
+    "all((r['State'], r['Wallet']) == (61, 750) for r in rows if r['Frame'] >= 98)",
+    "rows[-1]['Frame'] == 225 and all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
