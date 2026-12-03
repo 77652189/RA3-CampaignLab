@@ -169,8 +169,9 @@ class Production:
     def _academy_upgrade(self, factory, owner, living):
         """X65: one captured academy upgrades the owning player's new barracks recruit.
 
-        INFERRED: use the living academy owner at unit exit. Allied sharing,
-        initial ownership, loss, multiple academies and exact grant timing are gaps.
+        X78: losing the sole academy before ordering stops the recruit's grant.
+        INFERRED: check the living academy owner at exit. Allied sharing, initial ownership,
+        multiple academies, transfer and timing for jobs already queued are gaps.
         """
         grants = [inner for body in living
                   if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds

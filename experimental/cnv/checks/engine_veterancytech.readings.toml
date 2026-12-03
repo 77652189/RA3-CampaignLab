@@ -12,3 +12,19 @@ expect = [
     "vals(stock)[21:30] == [[1, 1, 1, 0]] * 9",
     "vals(removed)[21:30] == [[1, 1, 0, 0]] * 9",
 ]
+
+[[reading]]
+id = "destroying_the_academy_stops_veteran_recruits"
+scenes = {kept = {build = "engine_veterancytech_loss", check = "a", until = 52}, destroyed = {build = "engine_veterancytech_loss", check = "b", until = 52}}
+bench = """CampVetLossA_mcp_1203_082703 / CampVetLossB_mcp_1203_082947.
+Academy state, recruits in the exit yard, and veteran-unit presence at s21–22 were
+1/1/1 in both. After clearing the first recruit, s34–36 read 1/0/0 and 2/0/0.
+The second recruit at s47–51 read 1/1/1 with the academy kept and 2/1/0 with it destroyed."""
+proves = """Destroying the sole captured academy before ordering from the same barracks
+removes the veteran grant for the next Peacekeeper. The empty yard and zero rank counter
+between orders isolate the two recruits. Orders already in progress and exact timing are gaps."""
+expect = [
+    "vals(kept)[21:23] == vals(destroyed)[21:23] == [[1, 1, 1]] * 2",
+    "vals(kept)[34:37] == [[1, 0, 0]] * 3 and vals(destroyed)[34:37] == [[2, 0, 0]] * 3",
+    "vals(kept)[47:52] == [[1, 1, 1]] * 5 and vals(destroyed)[47:52] == [[2, 1, 0]] * 5",
+]

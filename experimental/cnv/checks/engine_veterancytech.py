@@ -3,7 +3,13 @@
 The SDK maps one academy to Upgrade_ProductionVeterancy_VETERAN. Predict that
 both the retail academy and the module-removed clone change owner and consume
 the engineer, but only the retail academy gives the recruit veteran rank.
+
+The loss checks then order a second recruit from the same barracks. Predict
+that the living academy is required again at production, so only the control
+gives the second recruit veteran rank. Clear the first recruit from the exit
+yard in both checks so the player's rank counter identifies each recruit alone.
 """
+from math import pi
 from types import SimpleNamespace
 
 from checks import engine_scripts8 as s8
@@ -19,7 +25,7 @@ RANK = 'Upgrade_Veterancy_VETERAN'
 GRANT = 'Upgrade_ProductionVeterancy_VETERAN'
 
 
-def mission(enabled):
+def mission(enabled, name=None, barracks_angle=None):
     units = []
     if not enabled:
         academy = clone(f'Neutral/Structures/{HOST}.xml', HOST, OFF)
@@ -27,10 +33,10 @@ def mission(enabled):
         units.append(academy)
     probe_map = SimpleNamespace(**vars(probe_range))
     probe_map.PLAYERS = {**probe_range.PLAYERS, **island.NEUTRAL}
-    m = Mission(name='CampVetTechOn' if enabled else 'CampVetTechOff', map=probe_map, units=units)
+    m = Mission(name=name or ('CampVetTechOn' if enabled else 'CampVetTechOff'), map=probe_map, units=units)
     m.put(HOST if enabled else OFF, 'switch gun', side='neutral', name='Academy')
     m.put('AlliedEngineer', 'switch gun', 0, -180, name='Academy engineer')
-    m.put('AlliedBarracks', 'base gun', name='Academy barracks')
+    m.put('AlliedBarracks', 'base gun', name='Academy barracks', angle=barracks_angle)
     m.put('AlliedPowerPlant', 'power 1', name='Academy power')
     m.spawns.add(RECRUIT)
     return m
@@ -56,7 +62,46 @@ def check(m, enabled):
     return t
 
 
+def loss_check(m, destroy):
+    p = m.player()
+    t = Test()
+    x, y = m.site('base gun')
+    # The west-facing barracks' exit and rally point are inside, its centre outside.
+    t.areas['Exit yard'] = [(x - 260, y - 120), (x - 10, y - 120),
+                           (x - 10, y + 120), (x - 260, y + 120)]
+    owned = ('NAMED_OWNED_BY_PLAYER', p, 'Academy')
+    destroyed = ('NAMED_DESTROYED', 'Academy')
+
+    def count(comparison, n):
+        return ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p, comparison, n, RECRUIT, 'Exit yard')
+
+    order = ('NAMED_USE_COMMANDBUTTON_ABILITY', 'Academy barracks', 'Command_Construct' + RECRUIT)
+    clear = [('UNIT_KILL_ALL_IN_AREA', p, 'Exit yard')]
+    if destroy:
+        clear.append(('NAMED_KILL', 'Academy'))
+    t.scripts = [Script('Test - reveal and fund', [], [
+        ('MAP_REVEAL_ALL_PERM', p), ('PLAYER_SET_MONEY', p, 2000)]),
+        Script('Test - order first', [owned], [order]),
+        Script('Test - clear first', [('TIMER_EXPIRED', 'Clear first'), count(2, 1)], clear),
+        Script('Test - order second', [('TIMER_EXPIRED', 'Order second'), count(2, 0),
+                                       destroyed if destroy else owned], [order])]
+    s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
+    t.scripts.append(Script('Test - loss timers', [], [('SET_MILLISECOND_TIMER', 'Clear first', 25.0),
+                                                      ('SET_MILLISECOND_TIMER', 'Order second', 39.0)]))
+    s8.total(t, 'AcademyState', '学院', [(1, owned), (2, destroyed)])
+    s8.total(t, 'AcademyRecruit', '出兵', [(1, count(3, 1)), (1, count(3, 2))])
+    s8.total(t, 'AcademyRank', '军衔', [(1, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, RANK))])
+    t.expect = [('学院', 21, '==', 1, 23), ('出兵', 21, '==', 1, 23), ('军衔', 21, '==', 1, 23),
+                ('出兵', 34, '==', 0, 37), ('军衔', 34, '==', 0, 37),
+                ('学院', 47, '==', 2 if destroy else 1, 52), ('出兵', 47, '==', 1, 52)]
+    s8.watch(t, 53)
+    return t
+
+
 MISSION = {'engine_veterancytech_on': lambda: mission(True),
-           'engine_veterancytech_off': lambda: mission(False)}
+           'engine_veterancytech_off': lambda: mission(False),
+           'engine_veterancytech_loss': lambda: mission(True, name='CampVetLoss', barracks_angle=pi)}
 CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
-          'engine_veterancytech_off': {'a': lambda m: check(m, False)}}
+          'engine_veterancytech_off': {'a': lambda m: check(m, False)},
+          'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
+                                       'b': lambda m: loss_check(m, True)}}
