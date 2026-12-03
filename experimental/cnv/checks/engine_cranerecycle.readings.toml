@@ -4427,7 +4427,7 @@ expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]
 
 [[reading]]
 id = "stock_cranes_refund_the_authored_v4_own_cost_after_right_click"
-scene = {build = "engine_cranerecycle", check = "fk", until = 92.8, script = "36.6001 回收 Tank on 去 Crane on; 73.8001 回收 Tank off 去 Crane off"}
+scene = {build = "engine_cranerecycle", check = "fk", until = 92.8, script = "36.6 回收 Tank on 去 Crane on; 73.8 回收 Tank off 去 Crane off"}
 bench = "E717 CampRecycleFk_mcp_1203_030239: player orders target the Cranes at f549/f1107. The stock V4 credits 900 at f600 and is gone at f601. The 1400-credit derivative credits 1050 at f1158 and is gone at f1159. HUD Frame/Alive/Approach/Wallet: 608–831/2/1/900 and 900/0/3/1950 from s77.8."
 proves = "Separate right-clicks at stock Cranes recycle both V4s and refund 75% of each vehicle's authored cost. Replay seeds the observed player orders. Mouse dispatch and exact entry and settlement timing remain gaps. See work/re/e717_authored_v4_click.md."
 expect = ["any(608 <= r['Frame'] <= 831 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 900) for r in rows)",
