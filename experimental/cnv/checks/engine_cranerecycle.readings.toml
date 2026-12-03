@@ -4391,6 +4391,17 @@ expect = ["any(43 <= r['Frame'] <= 406 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "v4_inclusion_alone_allows_hostile_named_entry_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "gn", until = 95.8, script = "36.2667 回收 Tank on 去 Crane on"}
+bench = "E748 CampRecycleGn_mcp_1203_090023: State / Wallet / Ally Wallet f43–402 30/0/0, f605–1239 21/750/0, f1246–1270 23/750/0, f1277–1437 3/1650/0. The Hammer takes its order at f544 and credits 750 at f590. The V4 takes its named order at f1220, starts moving at f1229, credits 900 at f1271 and disappears at f1272."
+proves = "Removing the exact V4 ExcludeThing from gm preserves named recycling when the V4 sees the friendly Crane as an enemy. Replay seeds the logged Hammer order and checks the HUD stages. Native filter evaluation, entry eligibility and exact replay settlement timing remain gaps. See work/re/e748_hostile_v4_named_inclusion.md."
+expect = ["any(43 <= r['Frame'] <= 402 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(605 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1246 <= r['Frame'] <= 1270 and (r['State'], r['Wallet']) == (23, 750) for r in rows)",
+          "any(1277 <= r['Frame'] <= 1437 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "including_v4_leaves_entry_blocked_at_a_neutral_crane"
 scene = {build = "engine_cranerecycle", check = "gf", until = 92.6667, script = "36.0667 回收 Tank on 去 Crane on"}
 bench = "E740 CampRecycleGf_mcp_1203_074445: State / Wallet / Ally Wallet f44–396 30/0/0, f601–964, f1170 and f1298–1390 21/750/0. The Hammer targets its Crane at f541, credits 750 at f587 and disappears at f588. The V4 has no logged order after its f45 staging move."
