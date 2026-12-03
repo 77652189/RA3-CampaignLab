@@ -999,7 +999,8 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
         excluded = parent if exclude_parent else template
         entries = f'<ExcludeThing>{excluded}</ExcludeThing>'
         if include:
-            entries += f'<IncludeThing>{template}</IncludeThing>'
+            included = parent if stock_click_vehicle else template
+            entries += f'<IncludeThing>{included}</IncludeThing>'
         edit_crane_control(m, crane_template, (close, entries + close), reposition=False)
     elif clone:
         edit_crane_control(m, 'CNVCraneCloneV4', reposition=False)
@@ -1016,6 +1017,8 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
             if not include and (not exclude_parent or stock_click_vehicle):
                 t.expect += [('Alive', 0, '>=', 2), ('Approach', 0, '<=', 5), ('Wallet', 0, '<=', 900)]
                 return t
+        if stock_click_vehicle:
+            refund = 1800
         t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 7 if exclude else 3),
                      ('Wallet', 0, 'ever==', refund), ('Wallet', 0, '<=', refund)]
         return t
@@ -2139,6 +2142,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fv': lambda m: named_stock_v4_exclusion(m, include=True),
                                  'fu': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True, exclude_parent=True,
+                                                                         stock_click_vehicle=True),
+                                 'fw': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
+                                                                         exclude=True, include=True, exclude_parent=True,
                                                                          stock_click_vehicle=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),

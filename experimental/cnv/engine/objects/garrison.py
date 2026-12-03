@@ -314,8 +314,8 @@ class Garrisons:
             for template in sorted(included):
                 if template.lower() not in excluded:
                     continue
-                # E722/E730: a same-template pair restores named entry for the tested V4 derivative
-                # and the stock V4. Other derivatives and right-click for the stock V4 pair are INFERRED.
+                # E722/E723 and E730/E731 verify named entry and right-click for the tested V4
+                # derivative and stock V4, respectively. Other derivatives are INFERRED.
                 if (template not in stock_overrides
                         and simunits.parent(self.templates.get(template), template) != 'SovietAntiStructureVehicle'):
                     continue

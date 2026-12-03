@@ -4514,3 +4514,11 @@ scene = {build = "engine_cranerecycle", check = "fv", until = 16}
 bench = "E730 CampRecycleFv_mcp_1203_062246: both stock V4s receive named target orders at f45, credit 900 each at f96, and disappear at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/1800."
 proves = "Adding the exact IncludeThing for the stock V4 to ft restores named recycling on the edited side. Native filter evaluation and exact replay settlement timing remain gaps. See work/re/e730_named_stock_v4_inclusion.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1800)"]
+
+[[reading]]
+id = "an_exact_stock_v4_inclusion_restores_right_click_recycling"
+scene = {build = "engine_cranerecycle", check = "fw", until = 93.07, script = "36.7334 回收 Tank on 去 Crane on; 74.0667 回收 Tank off 去 Crane off"}
+bench = "E731 CampRecycleFw_mcp_1203_063045: the two stock V4s target Cranes 11 and 13 at f551/f1111, credit 900 each at f602/f1162 and disappear at f603/f1163. HUD Frame/Alive/Approach/Wallet: 611–834/2/1/900, then 900/2/5/900 with the test V4 selected, and 900/0/7/1800 from s78.07 through s93.07."
+proves = "Adding the exact stock V4 IncludeThing to fu restores the right-click order and refund on the edited side. Replay seeds the two observed target orders and checks approach, survival and refunds. Selection is bench evidence. Native mouse dispatch, the filter branch and exact replay settlement frames remain gaps. See work/re/e731_click_stock_v4_inclusion.md."
+expect = ["any(611 <= r['Frame'] <= 834 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 0, 3, 1800)"]
