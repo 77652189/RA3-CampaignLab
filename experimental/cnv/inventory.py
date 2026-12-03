@@ -272,6 +272,9 @@ NOTES = {
     (ACTION, 'SKIRMISH_AI_CONSIDER_ENEMY_WHEN_BUILDING'): (
         TODO, 'X35：1.12 台两局交换资料片动作指定的敌人，均先造一枚电厂核心，再只在南区展开一座厂；'
         '缺动作接受和选址实际采用的敌方玩家读数，保留未做，见 work/re/x35_build_enemy.md。'),
+    (ACTION, 'SKIRMISH_AI_DONT_CONSIDER_ENEMY_WHEN_BUILDING'): (
+        TODO, 'X55：1.12 台对照与排除南侧敌人两局均先造一枚电厂核心，再只在南区展开一座厂；'
+        '已核对打包地图中的指令差异，缺实机动作接受和选址采用的敌方玩家读数，见 work/re/x55_exclude_enemy.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_ActivateCryoLeapSpecialPower'): (
         TODO, 'X34：打包器未发布原按钮。生成对照一局存活位始终为12，两名冷冻军团兵均未出现；'
         '按键镰刀到点、未按键镰刀未到点。待能生成原宿主并发布原按钮再对拍，见 work/re/x34_cryoleap.md。'),
