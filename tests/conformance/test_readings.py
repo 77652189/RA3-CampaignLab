@@ -71,8 +71,14 @@ def test_the_runner_gives_a_scene_its_run_options(lib):
     assert (opted.sim.combat, opted.sim.shot_clock, opted.sim.t, opted.blocks) == (False, True, 0.0, ())
 
 
-@pytest.mark.parametrize('keys, group', GROUPS,
-                         ids=[f'{g[0]["bench_file"]}:' + '+'.join(readings.label(k) for k in ks) for ks, g in GROUPS])
+@pytest.mark.parametrize('keys, group', [
+    pytest.param(ks, g, id=f'{g[0]["bench_file"]}:' + '+'.join(readings.label(k) for k in ks),
+                 marks=pytest.mark.xfail(
+                     strict=True, raises=AssertionError,
+                     reason='X59: all three cars cross at f40 in the sim; see work/re/handoff-x.md and x59_autospeed.md',
+                 ) if ks == [('engine_autospeed', 'a', ())] else ())
+    for ks, g in GROUPS
+])
 def test_the_bench_readings_hold_on_the_simulator(lib, keys, group):
     problems = readings.run_group(keys, group, lambda b, c, **opts: _start(lib, b, c, **opts),
                                   _advance, _rows_of, MODEL)

@@ -1,0 +1,6 @@
+[[reading]]
+id = "forward_infantry_keeps_the_stock_car_from_crossing"
+scene = {build = "engine_autospeed", check = "a", until = 29}
+bench = "X59 CampAutoSpeedA_mcp_1202_191737, capture s14.8–28.8. All five named objects were alive (31). The near stock car had no gate entry (0); both the module-off and empty-lane cars entered at frame 53."
+proves = "Under the tested placement, stock forward infantry delays the car beyond the capture window. The two controls cross on the same frame."
+expect = "all(win(15, 28, label) == [value] * 14 for label, value in (('存活位', 31), ('近组', 0), ('删组', 53), ('空组', 53)))"
