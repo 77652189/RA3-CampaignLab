@@ -430,8 +430,8 @@ NOTES = {
         'X78：只在一组摧毁学院，清走首兵后两组均从同一兵营出第二兵，仅保留学院组有老兵军衔。'
         'X85：学院转手或保留后双方各出一兵，仅当前所有者的新兵有老兵军衔。'
         'X86：扣款后仍在建的订单照常出兵，转手组为普通兵，保留组为老兵。'
-        'X87/X88：同主占领一座学院出老兵，两座出精英，三座出英雄；均按名回放。'
-        '盟友共享、初始归属、混合学院配置、四座及以上和精确发放时机仍 gap；见 work/re/x88_veterancytech_triple.md。'),
+        'X87–X89：同主占领一座学院出老兵，两座出精英，三座及四座出英雄；均按名回放。'
+        '盟友共享、初始归属、混合学院配置、五座及以上和精确发放时机仍 gap；见 work/re/x89_veterancytech_quad.md。'),
     (MODULE, 'Behaviors/AttachUpdate'): (GUESSED, '部分：engine_attach a验证瞬移/跟随/父子状态；engine_attach_parent a验证简单模块脚本杀父后子活/清理链接，engine_attach_nocoll n验证AttachedObjectStatus不给NO_COLLISIONS；子死、单端删除已量（engine_attach_child/_delete、parent_delete）；原版模块死亡前无稳定链接，不推广死亡规则；恐怖机器人、谭雅C4按整块拆为单独项（A422）；剩忍者（JapanScoutInfantry）等，吸血/解除/自主扫描仍gap'),
     (NUGGET, 'ActivateLaserNugget'): (NA, '纯表现：Lifetime/LaserId/HitGroundFX/OverShootDistance驱动LaserState/LaserDraw；engine_laser pair实测2/90/2/90，无附加伤害或首发延迟，test_simbench_c重放'),
     (MODULE, 'Behaviors/LaserState'): (NA, '纯表现：LaserId关联光束，起止粒子/骨骼/EndOffset与ObjectStatusValidation只控制光束表现；LaserStateModule.xsd无伤害字段；engine_laser pair匹配LaserDraw/State 201，伤害由独立DamageNugget给出，test_simbench_c重放2/90/2/90'),

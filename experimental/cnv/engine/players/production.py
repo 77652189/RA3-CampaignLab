@@ -174,15 +174,16 @@ class Production:
         X86: transferring it during payment also leaves the previous owner's recruit regular.
         X87: two captured stock academies owned by the same player make the recruit elite.
         X88: three captured stock academies owned by the same player make the recruit heroic.
+        X89: four captured stock academies still make the recruit heroic.
         INFERRED: check the living academy owner at exit and translate each reached tier once
         (each creation upgrade adds one rank). Allied sharing, initial ownership, mixed academy
-        upgrade tables, four or more academies and the exact rank decision frame are gaps.
+        upgrade tables, five or more academies and the exact rank decision frame are gaps.
         """
         grants = [inner for body in living
                   if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds
                   for _, inner in simunits.module_blocks(body.template, 'CaptureAndGiveUpgradeBehavior', self.own)]
         ownership = len(grants)
-        if not 1 <= ownership <= 3:
+        if not 1 <= ownership <= 4:
             return
         tiers = {}
         for head, _ in templates.blocks(grants[0], 'UpgradeMap'):
