@@ -72,3 +72,22 @@ expect = [
     "win(43, 45, '资金') == [1200] * 3",
     "win(43, 45, '波能') == [1] * 3",
 ]
+
+[[reading]]
+id = "king_oni_named_presses_with_factory_tech_three_grant"
+scene = {build = "engine_king_oni_x", check = "a", until = 53}
+bench = "X52 CampKingOniXA_mcp_1202_165942: s1-s22 money 3000 and King Oni 0; s44-s54 money 1000 and King Oni 1."
+proves = "With Tech 3 granted between the two presses, the preplaced stock factory produces one King Oni for 2000."
+expect = [
+    "win(17, 19, '资金') == [3000] * 3",
+    "win(17, 19, '鬼王') == [0] * 3",
+    "win(49, 51, '资金') == [1000] * 3",
+    "win(49, 51, '鬼王') == [1] * 3",
+]
+
+[[reading]]
+id = "king_oni_named_presses_at_factory_tech_two"
+scene = {build = "engine_king_oni_x", check = "b", until = 53}
+bench = "X52 CampKingOniXB_mcp_1202_170103: s1-s54 money 3000 and King Oni 0."
+proves = "Two named presses on the preplaced Tech 2 factory leave money unchanged and produce no King Oni."
+expect = ["win(2, 51, '资金') == [3000] * 50", "win(2, 51, '鬼王') == [0] * 50"]

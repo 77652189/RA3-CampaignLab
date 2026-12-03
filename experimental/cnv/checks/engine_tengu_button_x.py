@@ -102,6 +102,7 @@ def tsunami(m, press_again=True):
 
 
 WAVE_FORCE = 'JapanAntiStructureVehicle'
+KING_ONI = 'JapanAntiVehicleVehicleTech3'
 FACTORY_TECH3 = 'Upgrade_JapanWarFactoryTech3'
 
 
@@ -112,15 +113,31 @@ def wave_force_mission():
     return m
 
 
+def king_oni_mission():
+    m = preplaced_mission()
+    m.name = 'CampKingOniX'
+    m.spawns.add(KING_ONI)
+    return m
+
+
 def wave_force(m, tech_three=True):
     """X51: SDK Wave-Force Artillery costs 1800, takes 15s and needs Tech 3.
 
     Both runs press twice on a preplaced Tech 2 factory. Grant Tech 3 only
     in the treatment before the second press. Expect one unit only there.
     """
+    return _tech_three_production(m, WAVE_FORCE, '波能', 1800, 43, tech_three)
+
+
+def king_oni(m, tech_three=True):
+    """X52: the SDK King Oni requires Tech 3, costs 2000, and takes 20s."""
+    return _tech_three_production(m, KING_ONI, '鬼王', 2000, 49, tech_three)
+
+
+def _tech_three_production(m, template, label, cost, settled, tech_three):
     t, player = Test(), m.player('p1')
     factory = FACTORIES[0][0]
-    press = ('NAMED_USE_COMMANDBUTTON_ABILITY', factory, 'Command_ConstructJapanAntiStructureVehicle')
+    press = ('NAMED_USE_COMMANDBUTTON_ABILITY', factory, 'Command_Construct' + template)
     t.scripts += [
         Script('Test - setup', [], [('MAP_REVEAL_ALL_PERM', player), ('PLAYER_SET_MONEY', player, 3000),
                                     ('NAMED_RECEIVE_UPGRADE', FACTORY_TECH2, factory)]),
@@ -131,17 +148,20 @@ def wave_force(m, tech_three=True):
         s8.at(t, 'grant tech three', 21, [('NAMED_RECEIVE_UPGRADE', FACTORY_TECH3, factory)])
     s8.at(t, 'press again', 25, [press])
     t.counters.append(('CNV_TenguMoney', '资金'))
-    counted('CNV_WaveForce', '波能', t, template=WAVE_FORCE, player=player, most=2)
-    t.expect += [('资金', 17, '==', 3000, 19), ('波能', 17, '==', 0, 19),
-                 ('资金', 43, '==', 1200 if tech_three else 3000, 45),
-                 ('波能', 43, '==', 1 if tech_three else 0, 45)]
-    s8.watch(t, 47)
+    counter = 'CNV_WaveForce' if template == WAVE_FORCE else 'CNV_KingOni'
+    counted(counter, label, t, template=template, player=player, most=2)
+    t.expect += [('资金', 17, '==', 3000, 19), (label, 17, '==', 0, 19),
+                 ('资金', settled, '==', 3000 - cost if tech_three else 3000, settled + 2),
+                 (label, settled, '==', int(tech_three), settled + 2)]
+    s8.watch(t, settled + 4)
     return t
 
 
 MISSION = {'engine_tengu_button_x': mission, 'engine_tengu_preplaced_x': preplaced_mission,
-           'engine_tsunami_button_x': tsunami_mission, 'engine_wave_force_x': wave_force_mission}
+           'engine_tsunami_button_x': tsunami_mission, 'engine_wave_force_x': wave_force_mission,
+           'engine_king_oni_x': king_oni_mission}
 CHECKS = {'engine_tengu_button_x': {'a': a},
           'engine_tengu_preplaced_x': {'a': lambda m: a(m, preplaced=True)},
           'engine_tsunami_button_x': {'a': tsunami, 'b': lambda m: tsunami(m, press_again=False)},
-          'engine_wave_force_x': {'a': wave_force, 'b': lambda m: wave_force(m, tech_three=False)}}
+          'engine_wave_force_x': {'a': wave_force, 'b': lambda m: wave_force(m, tech_three=False)},
+          'engine_king_oni_x': {'a': king_oni, 'b': lambda m: king_oni(m, tech_three=False)}}

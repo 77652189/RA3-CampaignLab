@@ -251,6 +251,9 @@ NOTES = {
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiStructureVehicle'): (
         GUESSED, 'X51：预摆基础版工厂两次按键，期间授予三级科技的一局扣 1800 产一辆波能炮，二级对照全窗未扣款出车。'
         '两局稳定窗与模型相符。资料片原宿主及精确生产时序仍待核对；见 work/re/x51_wave_force.md。'),
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiVehicleVehicleTech3'): (
+        GUESSED, 'X52：预摆基础版工厂两次按键，期间授予三级科技的一局扣 2000 产一辆鬼王，二级对照全窗未扣款出车。'
+        '两局稳定窗与模型相符。资料片原宿主及精确生产时序仍待核对；见 work/re/x52_king_oni.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiInfantryVehicle'): (
         GUESSED, 'X49：预摆基础版工厂实测扣 800 产一辆天狗，随后运输车对照扣 500 产一辆，稳定读数与模型相符。'
         '脚本生成的基础版工厂存活但不扣款、不出车，模型会出车。两局资料片原工厂存活位均为 0；见 work/re/x49_tengu_button.md。'),
