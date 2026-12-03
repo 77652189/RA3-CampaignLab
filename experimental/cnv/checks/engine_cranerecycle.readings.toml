@@ -4512,6 +4512,17 @@ expect = ["any(44 <= r['Frame'] <= 399 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "a_neutral_v4_gets_no_right_click_order_at_a_hostile_crane"
+scene = {build = "engine_cranerecycle", check = "gu", until = 93.7334, script = "36.8667 回收 Tank on 去 Crane on"}
+bench = "E755 CampRecycleGu_mcp_1203_100702: State / Wallet / Ally Wallet f45–406 30/0/0 and f612–1406 21/750/0. The Hammer takes its order at f553, credits 750 at f599 and disappears at f600. The selected V4 receives no logged order after its f45 staging move."
+proves = "Changing only the Crane's relation toward the V4 from neutral in gr to hostile leaves the selected V4 alive and outside the approach area after the click. Replay seeds the logged Hammer order and checks the HUD stages. Native mouse dispatch and refusal reason remain gaps. See work/re/e755_hostile_crane_neutral_v4_click.md."
+expect = ["any(45 <= r['Frame'] <= 406 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(612 <= r['Frame'] <= 974 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1181 <= rows[-1]['Frame'] <= 1406",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1181)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "v4_inclusion_allows_a_hostile_v4_to_recycle_by_right_click"
 scene = {build = "engine_cranerecycle", check = "gi", until = 94.6667, script = "37.8 回收 Tank on 去 Crane on; 75.6 回收 Tank off 去 Crane off"}
 bench = "E743 CampRecycleGi_mcp_1203_081304: State / Wallet / Ally Wallet f45–416 30/0/0, f627–986 21/750/0, f1194–1420 3/1650/0. Hammer and V4 take right-click orders at f567 and f1134, credit 750 and 900 at f613 and f1185, and disappear at f614 and f1186."
