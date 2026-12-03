@@ -4271,6 +4271,16 @@ expect = ["any(44 <= r['Frame'] <= 408 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "including_an_excluded_hostile_v4_restores_right_click_recycling"
+scene = {build = "engine_cranerecycle", check = "gk", until = 94.2667, script = "36.6 回收 Tank on 去 Crane on; 75.2667 回收 Tank off 去 Crane off"}
+bench = "E745 CampRecycleGk_mcp_1203_083208: State / Wallet / Ally Wallet f43–399 30/0/0, f610–978 21/750/0, f1189–1414 3/1650/0. Hammer and V4 take orders at f549 and f1129, credit 750 and 900 at f595 and f1180, and disappear one frame after credit."
+proves = "Adding the exact V4 inclusion to gj's exclusion restores right-click recycling when the V4 sees the Crane as hostile and the Crane sees the V4 as friendly. Replay seeds both observed orders and checks the HUD stages. Native mouse dispatch, filter evaluation and exact settlement timing remain gaps. See work/re/e745_hostile_v4_click_overlap.md."
+expect = ["any(43 <= r['Frame'] <= 399 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(610 <= r['Frame'] <= 978 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1189 <= r['Frame'] <= 1414 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "right_click_leaves_the_v4_outside_a_neutral_crane"
 scene = {build = "engine_cranerecycle", check = "es", until = 92.6667, script = "36.2 回收 Tank on 去 Crane on"}
 bench = "E691 CampRecycleEs_mcp_1202_230323: State / Wallet / Ally Wallet f44–398 30/0/0, f602–957 21/750/0, f1162–1390 21/750/0. The Hammer gets its order at f543, refunds at f589 and disappears at f590. The V4 is selected at f957 and the neutral Crane is highlighted after the right-click at f1162."
