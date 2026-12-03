@@ -91,3 +91,19 @@ scene = {build = "engine_king_oni_x", check = "b", until = 53}
 bench = "X52 CampKingOniXB_mcp_1202_170103: s1-s54 money 3000 and King Oni 0."
 proves = "Two named presses on the preplaced Tech 2 factory leave money unchanged and produce no King Oni."
 expect = ["win(2, 51, '资金') == [3000] * 50", "win(2, 51, '鬼王') == [0] * 50"]
+
+[[reading]]
+id = "sentinel_production_probe_stock_transport_control"
+scene = {build = "engine_sentinel_prod_x", check = "a", until = 20}
+bench = "X54 CampSentinelXA_mcp_1202_173402: s1 1/3000/0, s8-s20 1/2500/1 (alive mask, money, transports)."
+proves = "The preplaced stock factory survives and produces one transport for 500 in the settled window."
+expect = ["all(mask % 2 == 1 for mask in win(13, 15, '存活'))",
+          "win(13, 15, '资金') == [2500] * 3", "win(13, 15, '运输') == [1] * 3"]
+
+[[reading]]
+id = "sentinel_production_probe_uprising_templates_absent"
+scene = {build = "engine_sentinel_prod_x", check = "a", until = 20}
+bench = "X54 CampSentinelXA_mcp_1202_173402: the alive mask stays 1 throughout s1-s20."
+proves = "The Uprising factory and Sentinel named survival bits are both clear during the live stock control."
+expect = "win(2, 19, '存活') == [1] * 18"
+mismatch = "X54: the simulator reports mask 7 for both Uprising names and the stock factory, while 1.12 reports mask 1; see work/re/x54_sentinel_prod.md."

@@ -157,11 +157,51 @@ def _tech_three_production(m, template, label, cost, settled, tech_three):
     return t
 
 
+SENTINEL = 'JapanSentinelVehicle'
+
+
+def sentinel_mission():
+    m = preplaced_mission()
+    m.name = 'CampSentinelX'
+    m.waypoint('sentinel', 'Sentinel Spawn', 'base factory', 0, 520)
+    return m
+
+
+def sentinel(m):
+    """X54: probe the original factory and product with a working factory control.
+
+    The 1.12 SDK does not define the Sentinel production command. Check
+    whether the original factory and product can spawn. The preplaced
+    stock factory should spend 500 and produce one transport.
+    """
+    t, player = Test(), m.player('p1')
+    stock, (factory, template) = FACTORIES[0][0], FACTORIES[1]
+    t.scripts += [
+        Script('Test - setup', [], [('MAP_REVEAL_ALL_PERM', player), ('PLAYER_SET_MONEY', player, 3000),
+                                    ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', factory, template,
+                                     m.team('p1'), m.mark(factory)),
+                                    ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', 'Sentinel Spawn', SENTINEL,
+                                     m.team('p1'), m.mark('sentinel'))]),
+        Script('Test - money', [], [('SET_PLAYER_MONEY_TO_COUNTER', player, 'CNV_TenguMoney')], once=False),
+    ]
+    s8.at(t, 'press stock transport', 4, [
+        ('NAMED_USE_COMMANDBUTTON_ABILITY', stock, 'Command_ConstructJapanLightTransportVehicle')
+    ])
+    s8.total(t, 'CNV_SentinelAlive', '存活', [(1 << i, ('NAMED_NOT_DESTROYED', name))
+                                           for i, name in enumerate((stock, factory, 'Sentinel Spawn'))])
+    t.counters.append(('CNV_TenguMoney', '资金'))
+    counted('CNV_TenguTransport', '运输', t, template=TRANSPORT, player=player, most=3)
+    t.expect += [('资金', 2, '==', 3000, 3), ('资金', 13, '==', 2500, 15), ('运输', 13, '==', 1, 15)]
+    s8.watch(t, 19)
+    return t
+
+
 MISSION = {'engine_tengu_button_x': mission, 'engine_tengu_preplaced_x': preplaced_mission,
            'engine_tsunami_button_x': tsunami_mission, 'engine_wave_force_x': wave_force_mission,
-           'engine_king_oni_x': king_oni_mission}
+           'engine_king_oni_x': king_oni_mission, 'engine_sentinel_prod_x': sentinel_mission}
 CHECKS = {'engine_tengu_button_x': {'a': a},
           'engine_tengu_preplaced_x': {'a': lambda m: a(m, preplaced=True)},
           'engine_tsunami_button_x': {'a': tsunami, 'b': lambda m: tsunami(m, press_again=False)},
           'engine_wave_force_x': {'a': wave_force, 'b': lambda m: wave_force(m, tech_three=False)},
-          'engine_king_oni_x': {'a': king_oni, 'b': lambda m: king_oni(m, tech_three=False)}}
+          'engine_king_oni_x': {'a': king_oni, 'b': lambda m: king_oni(m, tech_three=False)},
+          'engine_sentinel_prod_x': {'a': sentinel}}

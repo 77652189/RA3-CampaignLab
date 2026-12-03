@@ -245,6 +245,9 @@ BENCHED_TESTS = {
 # (part, name) -> (state, why): where the name rule above is wrong (a module read under another name ...)
 _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
+    (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanSentinelVehicle'): (
+        TODO, 'X54：1.12 台上基础版工厂扣 500 出一辆运输车，资料片原工厂和哨兵具名存活位全程为 0。'
+        '1.12 SDK 无原按钮定义，原按钮未施测；见 work/re/x54_sentinel_prod.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiVehicleVehicleTech1'): (
         GUESSED, 'X50：预摆基础版工厂在授予二级科技后重按，扣 1000 产一辆海啸；只升级、不重按的一局全窗未扣款出车。'
         '两局稳定窗与模型相符。资料片原宿主及生产时序仍待核对；见 work/re/x50_tsunami_button.md。'),
