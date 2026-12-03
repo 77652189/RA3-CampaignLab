@@ -3844,6 +3844,17 @@ mismatch = "Replay has already reached State 325 and Wallet 1500 by its f106 sam
 expect = "all(r['Wallet'] <= 750 for r in rows if r['Frame'] <= 111)"
 
 [[reading]]
+id = "named_entry_recycles_an_undeployed_soviet_surveyor"
+scene = {build = "engine_cranerecycleapoc", check = "de", until = 15.5}
+bench = "E650 CampRecycleApDe_mcp_1202_172859: State / Wallet / Ally Wallet f45–68 70/0/0, f74 71/0/0, f83–91 75/0/0, f98–105 65/750/0, f113–225 25/1650/0. money: Hammer f91 +750, Surveyor f105 +900; unitgone: f92 and f106."
+proves = "The undeployed Surveyor recycles on named entry at the retail Crane whose owner sees it as friendly. The refund goes to the Surveyor owner. The matching Surveyor at the module-off Crane survives outside the approach area. Entry reach and precise timing remain INFERRED."
+expect = [
+    "any((r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 1650)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"

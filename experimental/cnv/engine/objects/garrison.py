@@ -261,6 +261,7 @@ class Garrisons:
         # E512 excludes it in flight on named entry. Right-click remains a gap.
         # E578 verified named entry and a 375 refund for the empty Sudden Transport on land.
         # Loaded, wet-start and right-click cases are INFERRED.
+        # E650 verified named entry for the undeployed SovietSurveyor.
         stock_vehicle = u.template in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
@@ -268,7 +269,7 @@ class Garrisons:
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
                                'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle',
                                'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1', 'JapanAntiAirVehicleTech1',
-                               'SovietMCV', 'AlliedMCV', 'JapanMCV', 'JapanLightTransportVehicle')
+                               'SovietMCV', 'AlliedMCV', 'JapanMCV', 'JapanLightTransportVehicle', 'SovietSurveyor')
         # E564: the stock Crane accepts the edited Riptide. Other authored transports matching
         # this part of the stock filter are INFERRED.
         authored_transport = (u.template in self.templates and g.template == 'SovietCrane'

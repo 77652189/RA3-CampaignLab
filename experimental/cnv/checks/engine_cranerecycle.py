@@ -341,6 +341,12 @@ def click_mcv(m, vehicle):
     return matched_vehicles(m, vehicle, 5000, click=True)
 
 
+def recycle_surveyor(m):
+    """Stock filter admits the undeployed VEHICLE; 75% of its 1200 cost is 900."""
+    m.ext_logs = ('units0to225',)
+    return matched_vehicles(m, 'SovietSurveyor', 1200)
+
+
 def damaged_assault_destroyer(m):
     """Sample hull health just before the named order and compare with the full-health refund."""
     t = matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800)
@@ -1965,6 +1971,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'dc': lambda m: transfer_crane_around_loaded_ifv_order(m, crane_relation=NEUTRAL,
                                                                    restore_frame=63, stop=True),
               'dd': redirect_loaded_ifv,
+              'de': recycle_surveyor,
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
