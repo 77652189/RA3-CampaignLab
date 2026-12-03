@@ -1,0 +1,14 @@
+[[reading]]
+id = "an_academy_gives_its_captor_a_veteran_recruit"
+scenes = {stock = {build = "engine_veterancytech_on", check = "a", until = 30}, removed = {build = "engine_veterancytech_off", check = "a", until = 30}}
+bench = """CampVetTechOnA_mcp_1202_212316 / CampVetTechOffA_mcp_1202_212536:
+both academies changed hands, consumed their engineer and were followed by one Peacekeeper
+from the player's preplaced barracks. From s16 to s33 the stock counters were 1/1/1/0
+and the module-removed counters were 1/1/0/0 (capture, recruit, rank, production upgrade)."""
+proves = """A single captured academy gives the owning player's newly produced Peacekeeper veteran rank.
+Capture and production timing, allied players and other ownership counts are outside this reading."""
+expect = [
+    "vals(stock)[2:8] == vals(removed)[2:8] == [[2, 0, 0, 0]] * 6",
+    "vals(stock)[21:30] == [[1, 1, 1, 0]] * 9",
+    "vals(removed)[21:30] == [[1, 1, 0, 0]] * 9",
+]

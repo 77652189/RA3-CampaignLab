@@ -11,6 +11,7 @@ import numpy as np
 import engine.world.handle as simworld
 from engine.data import units as simunits
 from engine.kernel import interfaces
+from engine.objects import modifier as simmodifier
 from engine.ports import templates
 from engine.ports.readonly import view
 
@@ -159,6 +160,34 @@ class Production:
     def busy(self, serial):
         """Whether the factory has a job queued."""
         return bool(self.queues.get(serial))
+
+    def initialize_recruit(self, factory, recruit, living):
+        recruit.team, recruit.angle = factory.team, factory.angle
+        if upgrade := self._academy_upgrade(factory, recruit.owner, living):
+            simmodifier.upgrade(self.world, recruit, upgrade, True)
+
+    def _academy_upgrade(self, factory, owner, living):
+        """X65: one captured academy upgrades the owning player's new barracks recruit.
+
+        INFERRED: use the living academy owner at unit exit. Allied sharing,
+        initial ownership, loss, multiple academies and exact grant timing are gaps.
+        """
+        grants = [inner for body in living
+                  if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds
+                  for _, inner in simunits.module_blocks(body.template, 'CaptureAndGiveUpgradeBehavior', self.own)]
+        if len(grants) != 1:
+            return None
+        grant = next((templates.attr(head, 'ProvidedUpgrade')
+                      for head, _ in templates.blocks(grants[0], 'UpgradeMap')
+                      if templates.num(templates.attr(head, 'OwnershipAmount')) == 1), None)
+        if not grant:
+            return None
+        for _, production in simunits.module_blocks(factory.template, 'ProductionUpdate', self.own):
+            for _, upgrades in templates.blocks(production, 'GiveUpgradeToProduced'):
+                for rule, _ in templates.blocks(upgrades, 'UpgradeTranslate'):
+                    if templates.attr(rule, 'RequiredUpgrade') == grant:
+                        return templates.attr(rule, 'ProvidedUpgrade')
+        return None
 
     def owed(self, player):
         """What the player's queued jobs will still take (due pays frame by frame)."""
