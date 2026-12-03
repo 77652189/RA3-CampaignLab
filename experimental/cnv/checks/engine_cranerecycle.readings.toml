@@ -4259,3 +4259,14 @@ expect = ["any(45 <= r['Frame'] <= 397 and (r['State'], r['Wallet']) == (30, 0) 
           "1161 <= rows[-1]['Frame'] <= 1386",
           "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1161)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_leaves_a_neutral_v4_outside_a_crane_without_recycling"
+scene = {build = "engine_cranerecycle", check = "ev", until = 93.2667, script = "37 回收 Tank on 去 Crane on"}
+bench = "E694 CampRecycleEv_mcp_1202_232850: State / Wallet / Ally Wallet f44–411 30/0/0, f615–970 and f1176–1399 21/750/0. The Hammer takes its order at f555 and credits 750 at f601. The V4 has no logged command after its f45 staging move, and the Crane takes no logged damage."
+proves = "With the V4 neutral toward the Crane and the Crane friendly toward the V4, removing SlaughterHordeContain leaves the V4 alive outside the approach area with no refund. Replay seeds the observed Hammer order and checks the HUD stages. The native right-click dispatch and entry decision remain gaps."
+expect = ["any(44 <= r['Frame'] <= 411 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(615 <= r['Frame'] <= 970 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1176 <= rows[-1]['Frame'] <= 1399",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1176)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
