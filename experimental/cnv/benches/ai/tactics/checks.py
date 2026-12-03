@@ -1614,13 +1614,17 @@ def engine_aimicro():
     def probe_cold(m):
         """A519 (aisdf13 / aisdf99): 冻k = frames conscript k is UNDER_FROZEN (the beam took it past its health);
         Predicted (b1128_secdmg.md): 1.3 both freeze by s60, 99 the first only. Bench 12-02 (CampAISdf*C_mcp_1202_15*):
-        the first only in both (1.3: from s14, 99: s12), the second 0 to s73 -- conscripts are no scored pick."""
+        the first only in both (1.3: from s14, 99: s12), the second 0 to s73 -- conscripts are no scored pick.
+        近k = frames the copter is within 300 of conscript k: bench 12-02 both from s11 (the second in reach)."""
         t = Test()
         t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
+        copter = m.role('cryo').name
         for k, n in enumerate((r.name for r in m.roles('conscript')), 1):
-            t.counters.append((f'CNV_AM_Cold{k}', f'冻{k}'))
-            t.scripts.append(Script(f'Test - cold {k}', [('UNIT_HAS_OBJECT_STATUS', n, status('UNDER_FROZEN'))],
-                                    [('INCREMENT_COUNTER', 1, f'CNV_AM_Cold{k}')], once=False))
+            t.counters += [(f'CNV_AM_Cold{k}', f'冻{k}'), (f'CNV_AM_Near{k}', f'近{k}')]
+            t.scripts += [Script(f'Test - cold {k}', [('UNIT_HAS_OBJECT_STATUS', n, status('UNDER_FROZEN'))],
+                                 [('INCREMENT_COUNTER', 1, f'CNV_AM_Cold{k}')], once=False),
+                          Script(f'Test - near {k}', [('DISTANCE_BETWEEN_OBJ', copter, n, 0, 300.0)],
+                                 [('INCREMENT_COUNTER', 1, f'CNV_AM_Near{k}')], once=False)]
         t.expect += [('冻1', 20, 'ever>=', 1, 70), ('冻2', 20, '==', 0, 70)]
         t.bench = [('bench_watch', dict(seconds=72, every=2, sheet=False, lines=len(t.counters)))]
         return t
