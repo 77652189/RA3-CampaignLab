@@ -171,8 +171,9 @@ class Production:
 
         X78: losing the sole academy before ordering stops the recruit's grant.
         X85: transferring the sole captured academy before ordering moves the grant to its new owner.
+        X86: transferring it during payment also leaves the previous owner's recruit regular.
         INFERRED: check the living academy owner at exit. Allied sharing, initial ownership,
-        multiple academies and timing for jobs already queued are gaps.
+        multiple academies and the exact rank decision frame are gaps.
         """
         grants = [inner for body in living
                   if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds

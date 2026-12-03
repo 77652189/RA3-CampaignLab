@@ -39,9 +39,29 @@ Both read 1/1/1 at s21–22. At s34–36 the counters were 1/0/0 and 2/0/0.
 At s47–51 both barracks had produced and only the academy owner had a veteran."""
 proves = """After clearing the first recruit and transferring the sole captured academy,
 the recipient's next Peacekeeper is a veteran and the previous owner's is regular.
-Already queued orders and exact grant timing are gaps."""
+This reading covers fresh orders after ownership is settled."""
 expect = [
     "vals(kept)[21:23] == vals(transferred)[21:23] == [[1, 1, 1]] * 2",
     "vals(kept)[34:37] == [[1, 0, 0]] * 3 and vals(transferred)[34:37] == [[2, 0, 0]] * 3",
     "vals(kept)[47:52] == [[1, 3, 1]] * 5 and vals(transferred)[47:52] == [[2, 3, 2]] * 5",
+]
+
+[[reading]]
+id = "an_in_progress_recruit_loses_veterancy_when_the_academy_is_transferred"
+scenes = {kept = {build = "engine_veterancytech_queued", check = "a", until = 34}, transferred = {build = "engine_veterancytech_queued", check = "b", until = 34}}
+bench = """CampVetQueuedA_mcp_1203_111635 / CampVetQueuedB_mcp_1203_112008.
+At s19 the academy belonged to the original player and the yard was empty, while
+balances had dropped from 2000 to 1960 and 1957. At s21 the guarded ownership codes
+were 5 and 6, the yards were still empty and balances were 1882 and 1877.
+Both produced one recruit at a final cost of 200; only the control produced a veteran."""
+proves = """An order already in progress in the original owner's barracks completes
+as a regular Peacekeeper if the sole academy transfers while the order is being paid for.
+The precise rank decision frame remains unknown."""
+expect = [
+    "vals(kept)[16:19] == vals(transferred)[16:19] == [[1, 0, 0, 2000]] * 3",
+    "any(v[:3] == [1, 0, 0] and 1800 < v[3] < 2000 for v in vals(kept))",
+    "any(v[:3] == [1, 0, 0] and 1800 < v[3] < 2000 for v in vals(transferred))",
+    "any(v[:3] == [5, 0, 0] and 1800 < v[3] < 2000 for v in vals(kept))",
+    "any(v[:3] == [6, 0, 0] and 1800 < v[3] < 2000 for v in vals(transferred))",
+    "vals(kept)[29:34] == [[5, 1, 1, 1800]] * 5 and vals(transferred)[29:34] == [[6, 1, 0, 1800]] * 5",
 ]

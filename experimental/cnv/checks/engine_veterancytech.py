@@ -151,13 +151,49 @@ def transfer_check(m, transfer):
     return t
 
 
+def queued_transfer_check(m, transfer):
+    """The exit-time model predicts a veteran only when the academy stays."""
+    p, receiver = m.player(), m.player('s1')
+    t = Test()
+    x, y = m.site('base gun')
+    t.areas['Exit yard'] = [(x - 260, y - 120), (x - 10, y - 120),
+                           (x - 10, y + 120), (x - 260, y + 120)]
+    owned = ('NAMED_OWNED_BY_PLAYER', p, 'Academy')
+    received = ('NAMED_OWNED_BY_PLAYER', receiver, 'Academy')
+    recruit = ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p, 2, 1, RECRUIT, 'Exit yard')
+    empty = ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p, 2, 0, RECRUIT, 'Exit yard')
+    wallet = 'AcademyWallet'
+    t.scripts = [Script('Test - fund barracks', [], [('PLAYER_SET_MONEY', p, 2000)]),
+                 Script('Test - read balance', [], [('SET_PLAYER_MONEY_TO_COUNTER', p, wallet)], once=False),
+                 Script('Test - order recruit', [owned, ('TIMER_EXPIRED', 'Order recruit')], [
+                     ('NAMED_USE_COMMANDBUTTON_ABILITY', 'Academy barracks', 'Command_Construct' + RECRUIT)]),
+                 Script('Test - order timer', [], [('SET_MILLISECOND_TIMER', 'Order recruit', 20.0),
+                                                   ('SET_MILLISECOND_TIMER', 'Check order', 22.0)])]
+    s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
+    actions = [('SET_FLAG', 'Order in progress', 1)]
+    if transfer:
+        actions.append(('NAMED_TRANSFER_OWNERSHIP_PLAYER', 'Academy', receiver))
+    t.scripts.append(Script('Test - observe accepted order', [
+        ('TIMER_EXPIRED', 'Check order'), owned, empty, ('COUNTER', wallet, 0, 2000)], actions))
+    s8.total(t, 'AcademyOwner', '学院', [(1, owned), (2, received), (4, ('FLAG', 'Order in progress', 1))])
+    s8.total(t, 'AcademyRecruit', '出兵', [(1, recruit)])
+    s8.total(t, 'AcademyRank', '军衔', [(1, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, RANK))])
+    t.counters.append((wallet, '资金'))
+    t.expect = [('学院', 29, '==', 6 if transfer else 5, 34), ('出兵', 29, '==', 1, 34)]
+    s8.watch(t, 35)
+    return t
+
+
 MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_off': lambda: mission(False),
            'engine_veterancytech_transfer': transfer_mission,
+           'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
            'engine_veterancytech_loss': lambda: mission(True, name='CampVetLoss', barracks_angle=pi)}
 CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_off': {'a': lambda m: check(m, False)},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
+          'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),
+                                         'b': lambda m: queued_transfer_check(m, True)},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}
