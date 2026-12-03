@@ -4281,3 +4281,14 @@ expect = ["any(602 <= r['Frame'] <= 963 and (r['State'], r['Wallet']) == (21, 75
           "1301 <= rows[-1]['Frame'] <= 1393",
           "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1301)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "named_entry_recycles_a_neutral_v4_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "ex", until = 95.5334, script = "36.7333 回收 Tank on 去 Crane on"}
+bench = "E696 CampRecycleEx_mcp_1202_234746: State / Wallet / Ally Wallet f44–405 30/0/0, f611–1244 21/750/0, f1251–1266 23/750/0, f1273–1433 3/1650/0. The Hammer takes its order at f551 and credits 750 at f597. The V4 takes the named order at f1220, starts moving at f1229, credits 900 at f1271 and disappears at f1272."
+proves = "The V4 owner is neutral toward the Crane owner, which is friendly toward the V4 owner. The scripted order sends the V4 into the approach area and recycles it. Both refunds go to the vehicle owner; replay seeds only the observed Hammer right-click. The native entry decision remains a gap."
+expect = ["any(44 <= r['Frame'] <= 405 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(611 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1251 <= r['Frame'] <= 1266 and (r['State'], r['Wallet']) == (23, 750) for r in rows)",
+          "any(1273 <= r['Frame'] <= 1433 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
