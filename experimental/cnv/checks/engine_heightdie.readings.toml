@@ -1,0 +1,18 @@
+[[reading]]
+id = "stock_balloon_disappears_earlier_over_a_roof_and_damages_both_targets"
+scenes = {roof = {build = "engine_heightdie_roof", check = "a", until = 24}, flat = {build = "engine_heightdie", check = "a", until = 24}}
+bench = """CampHeightRoofA_mcp_1202_221509 and CampHeightFlatA_mcp_1202_221635.
+Stock count / stock HP / removed count / removed HP were 1/100/1/100 at
+s4.27–13.93 (roof) and s4.2–15.47 (flat). With the stock balloon gone and
+before damage, the roof read 0/100/1/100 at s14.27–14.6 while the flat
+lane still read 1/100/1/100. After impact they read 0/81/1/100 from
+s14.87 (roof) and 0/56/1/100 from s16.13 (flat)."""
+proves = """The stock balloon disappears earlier over the power plant than
+over the flat lane. It damages the target in each lane. The balloon with only
+HeightDieUpdate removed stays in the drop area and leaves the target intact."""
+expect = [
+    "vals(roof)[4:13] == vals(flat)[4:13] == [[1, 100, 1, 100]] * 9",
+    "vals(roof)[14] == [0, 81, 1, 100] and vals(flat)[14] == [1, 100, 1, 100]",
+    "vals(roof)[16:24] == [[0, 81, 1, 100]] * 8",
+    "vals(flat)[16:24] == [[0, 56, 1, 100]] * 8",
+]

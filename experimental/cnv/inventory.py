@@ -386,6 +386,10 @@ NOTES = {
     (MODULE, 'Behaviors/DistributeEnergyToAlliesBehavior'): (
         GUESSED, 'X66：双向友好的两名玩家均缺电；占领原版中立电厂后双方供电，炮塔各击毁靶车，'
         '删模块只给占领者供电。稳定窗具名回放；分电量、单向关系、多盟友及撤销时机仍 gap，见 work/re/x66_alliedpower.md。'),
+    (MODULE, 'Behaviors/HeightDieUpdate'): (
+        TODO, 'X67：屋顶与平地两局均生成原版及仅删模块气球。原版先在屋顶消失并伤到电厂，'
+        '平地稍晚消失并伤到靶车；删模块两局都留在落区且靶标满血。模拟器缺固定投放和高度死亡触发，'
+        '具名回放 strict xfail；精确阈值和原生死亡派发仍 gap，见 work/re/x67_heightdie.md。'),
     (MODULE, 'Behaviors/InvalidTargetsDeathUpdate'): (
         TODO, 'X56：原版轰炸信标本体设失效位后仍与删模块对照一同活到寿命结束；移植模块的坦克也在攻击目标设位后存活。'
         '两局稳定窗已回放，缺原生监视器绑定或释放读数，见 work/re/x56_invalidtargets.md。'),
