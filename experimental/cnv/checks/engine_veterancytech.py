@@ -184,34 +184,39 @@ def queued_transfer_check(m, transfer):
     return t
 
 
-def multiple_mission():
-    m = mission(True, name='CampVetMulti', barracks_angle=pi)
+def multiple_mission(third=False):
+    m = mission(True, name='CampVetTriple' if third else 'CampVetMulti', barracks_angle=pi)
     m.put(HOST, 'low gun', side='neutral', name='Second academy')
     m.put('AlliedEngineer', 'low gun', 0, -180, name='Second engineer')
+    if third:
+        m.put(HOST, 'removed gun', side='neutral', name='Third academy')
+        m.put('AlliedEngineer', 'removed gun', 0, -180, name='Third engineer')
     return m
 
 
-def multiple_check(m, capture_second):
-    """The SDK maps two academies to elite production; the original model predicted regular."""
+def multiple_check(m, captures, third=False):
+    """The SDK predicts elite with two academies and heroic with three."""
     p = m.player()
     t = Test()
     t.areas['Recruit yard'] = square(*m.site('base gun'), 300)
-    owned = [('NAMED_OWNED_BY_PLAYER', p, academy) for academy in ('Academy', 'Second academy')]
+    academies = ('Academy', 'Second academy', 'Third academy') if third else ('Academy', 'Second academy')
+    owned = [('NAMED_OWNED_BY_PLAYER', p, academy) for academy in academies]
     t.scripts = [Script('Test - fund barracks', [], [('PLAYER_SET_MONEY', p, 2000)]),
                  Script('Test - order recruit', [('TIMER_EXPIRED', 'Order recruit'),
-                                                 *owned[:1 + capture_second]], [
+                                                 *owned[:captures]], [
                      ('NAMED_USE_COMMANDBUTTON_ABILITY', 'Academy barracks', 'Command_Construct' + RECRUIT)]),
                  Script('Test - order timer', [], [('SET_MILLISECOND_TIMER', 'Order recruit', 20.0)])]
-    s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
-    if capture_second:
-        s8.at(t, 'capture second', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Second engineer', 'Second academy')])
-    s8.total(t, 'AcademyOwner', '学院', [(1, owned[0]), (2, owned[1])])
+    engineers = ('Academy engineer', 'Second engineer', 'Third engineer')
+    stages = ('capture', 'capture second', 'capture third')
+    for stage, academy, engineer in zip(stages, academies[:captures], engineers):
+        s8.at(t, stage, 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', engineer, academy)])
+    s8.total(t, 'AcademyOwner', '学院', [(1 << i, cond) for i, cond in enumerate(owned)])
     s8.total(t, 'AcademyRecruit', '出兵', [
         (1, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p, 2, 1, RECRUIT, 'Recruit yard'))])
     s8.total(t, 'AcademyRank', '军衔', [
         (1 << i, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, 'Upgrade_Veterancy_' + rank))
         for i, rank in enumerate(('VETERAN', 'ELITE', 'HEROIC'))])
-    t.expect = [('学院', 16, '==', 3 if capture_second else 1, 34), ('出兵', 29, '==', 1, 34)]
+    t.expect = [('学院', 16, '==', (1 << captures) - 1, 34), ('出兵', 29, '==', 1, 34)]
     s8.watch(t, 35)
     return t
 
@@ -221,6 +226,7 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_transfer': transfer_mission,
            'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
            'engine_veterancytech_multiple': multiple_mission,
+           'engine_veterancytech_triple': lambda: multiple_mission(third=True),
            'engine_veterancytech_loss': lambda: mission(True, name='CampVetLoss', barracks_angle=pi)}
 CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_off': {'a': lambda m: check(m, False)},
@@ -228,7 +234,9 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),
                                          'b': lambda m: queued_transfer_check(m, True)},
-          'engine_veterancytech_multiple': {'a': lambda m: multiple_check(m, False),
-                                           'b': lambda m: multiple_check(m, True)},
+          'engine_veterancytech_multiple': {'a': lambda m: multiple_check(m, 1),
+                                           'b': lambda m: multiple_check(m, 2)},
+          'engine_veterancytech_triple': {'a': lambda m: multiple_check(m, 2, third=True),
+                                         'b': lambda m: multiple_check(m, 3, third=True)},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}
