@@ -245,6 +245,16 @@ expect = ["any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Health'], r['Wallet'])
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 0, 50, 1250)"]
 
 [[reading]]
+id = "named_entry_refunds_the_unloaded_transport_and_spares_both_passengers"
+scene = {build = "engine_cranerecycle", check = "dw", until = 15.5}
+bench = "E640 CampRecycleDw_mcp_1202_161138: both passengers boarded f20 and had in=0 at f45; the Transport took the entry order at f46. Alive / latched Health / Wallet f45–68 503/50/0, f75 and f83 501/50/500, f93–225 500/50/1250. Refunds are f74 +500 and f91 +750."
+proves = "Once both passengers have left, named entry recycles the half-health Transport for its full 500-credit cost and leaves both passengers alive. The Hammer refunds a separate 750. Exact evacuation and HUD sampling stages remain gaps."
+expect = ["any(20 <= r['Frame'] < 45 and r['Alive'] == 1503 for r in rows)",
+          "any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Health'], r['Wallet']) == (503, 50, 0) for r in rows)",
+          "any((r['Alive'], r['Health'], r['Wallet']) == (501, 50, 500) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 500, 50, 1250)"]
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."
