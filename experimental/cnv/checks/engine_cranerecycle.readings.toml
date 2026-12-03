@@ -4409,3 +4409,11 @@ bench = "E714 CampRecycleFh_mcp_1203_023959: both Hammers receive the named orde
 proves = "A stock Crane accepts this grounded Hammer derivative on named entry and bases the refund on its authored cost. Approach and settlement timing remain INFERRED. See work/re/e714_authored_hammer_refund.md."
 expect = ["counter('Frame') == 225",
           "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 3, 1650)"]
+
+[[reading]]
+id = "stock_cranes_refund_the_authored_hammers_own_cost_after_right_click"
+scene = {build = "engine_cranerecycle", check = "fi", until = 90, script = "36.3334 回收 Tank on 去 Crane on; 73.6667 回收 Tank off 去 Crane off"}
+bench = "E715 CampRecycleFi_mcp_1203_024702: player orders target the Cranes at f545/f1105. The stock Hammer credits 750 at f591 and is gone at f592. The 1200-credit derivative credits 900 at f1143 and is gone at f1144. HUD Frame/Alive/Approach/Wallet: 605–825/2/1/750 and 900/0/3/1650 from s77.67."
+proves = "Separate right-clicks at stock Cranes recycle both Hammers and refund 75% of each vehicle's cost. Replay seeds the observed orders. Mouse dispatch and exact entry and settlement timing remain gaps. See work/re/e715_authored_hammer_click.md."
+expect = ["any(605 <= r['Frame'] <= 825 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1650)"]

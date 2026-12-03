@@ -974,9 +974,9 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
-def authored_hammer_refund(m):
+def authored_hammer_refund(m, *, click=False):
     """Compare a stock Hammer and a 1200-credit derivative at stock Cranes."""
-    m.ext_logs = ('units0to225',)
+    m.ext_logs = ('units' if click else 'units0to225',)
     template = 'CNVRefundHammer'
     m.units.append(Unit(template, f'''<AssetDeclaration xmlns="uri:ea.com:eala:asset"
                       xmlns:xai="uri:ea.com:eala:asset:instance">
@@ -989,6 +989,11 @@ def authored_hammer_refund(m):
     </AssetDeclaration>'''))
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
+    if click:
+        t = clicked(m, cross_vehicle=template)
+        t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 3),
+                     ('Wallet', 0, 'ever==', 1650), ('Wallet', 0, '<=', 1650)]
+        return t
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = template
     t = check(m)
@@ -2069,6 +2074,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                    'fg': lambda m: v4_crane_right_click_after_withdrawal(
                                        m, restore_friendship=True, tank_relation=NEUTRAL),
                                  'fh': authored_hammer_refund,
+                                  'fi': lambda m: authored_hammer_refund(m, click=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
