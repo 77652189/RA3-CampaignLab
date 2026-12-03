@@ -1918,7 +1918,7 @@ def allied_power_recycle(m, *, cut_sides=(), protected_roles=(), named_at=None, 
         if script.name.startswith('Test - approach '):
             script.when[0] = sample  # check for drift into either approach area after staging, before the click
     # State adds 10 times the survival mask to the pre-click power and approach bits.
-    if protected_roles or cut_at > 135:
+    if protected_roles or named_at is not None or cut_at > 135:
         m.ext_logs = ('units',)
     protection = 0
     for index, protected_role in enumerate(protected_roles):
@@ -2172,6 +2172,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                        protected_roles=('crane off',), named_at=606,
                                                                        cut_at=615),
                                   'hi': lambda m: allied_power_recycle(m, cut_sides=('s2',), named_at=606, cut_at=615),
+                                  'hj': lambda m: allied_power_recycle(m, cut_sides=('s2',), named_at=606),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

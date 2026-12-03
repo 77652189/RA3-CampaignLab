@@ -4910,3 +4910,12 @@ expect = ["any(141 <= r['Frame'] <= 610 and (r['State'], r['Wallet']) == (42, 0)
           "any(618 <= r['Frame'] <= 648 and (r['State'], r['Wallet']) == (74, 0) for r in rows)",
           "any(656 <= r['Frame'] <= 784 and (r['State'], r['Wallet']) == (54, 750) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "an_unprotected_low_power_allied_crane_recycles_a_hammer_ordered_to_enter"
+scene = {build = "engine_cranerecycle", check = "hj", until = 52}
+bench = "E770 CampRecycleHj_mcp_1203_122147: State / Wallet / Ally Wallet f142–650 42/0/0 and f658–779 22/750/0. The allied plant disappears at f111, Hammer 14 accepts the named order for Crane 13 at f606, credits 750 at f652 and disappears at f653."
+proves = "Moving the allied power cut before named entry still allows the unprotected allied Crane to recycle the Hammer and pay its owner. The expected player and ally power states latch before the order. Native entry eligibility, removal reason and exact replay settlement timing remain gaps. See work/re/e770_named_low_power_crane.md."
+expect = ["any(142 <= r['Frame'] <= 604 and (r['State'], r['Wallet']) == (42, 0) for r in rows)",
+          "any(658 <= r['Frame'] <= 779 and (r['State'], r['Wallet']) == (22, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
