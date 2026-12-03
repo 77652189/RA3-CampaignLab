@@ -4075,6 +4075,13 @@ proves = "Both Hammers approach their respective Crane and are recycled. With 75
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2000)"]
 
 [[reading]]
+id = "a_named_enter_order_uses_the_edited_80_percent_cash_back"
+scene = {build = "engine_cranerecycle", check = "gw", until = 15.5}
+bench = "E757 CampRecycleGw_mcp_1203_102422: Alive / Approach / Wallet f44–67 3/0/0, f74–90 3/3/0, f97–225 0/3/1550."
+proves = "Both Hammers are recycled on named entry. The stock Crane pays 750 and the 80% Crane pays 800. Exact entry and credit frames remain gaps. See work/re/e757_crane_refund_rate.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1550)"]
+
+[[reading]]
 id = "crane_right_click_recycles_a_hammer_for_above_full_cash_back"
 scene = {build = "engine_cranerecycle", check = "ec", until = 93.4, script = "38.7 回收 Tank on 去 Crane on; 75.5 回收 Tank off 去 Crane off"}
 bench = "E672 CampRecycleEc_mcp_1202_203338: Frame / Alive / Approach / Wallet 408/3/0/0 before the clicks, 614/2/1/750 after the stock click, and 900/0/3/2000 after the edited click (Frame caps at 900)."

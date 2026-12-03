@@ -296,7 +296,8 @@ class Garrisons:
             return (rate, entry) if rate is not None else None
 
         rate, entry = simunits._chain(g.template, self.templates, read) or (None, '')
-        if rate not in ('0%', '25%', '50%', '62.5%', '62.58%', '63%', '75%', '100%', '125%'):
+        # E757 verifies an edited 80% rate. Other untested nonnegative decimal rates are INFERRED.
+        if rate is None or not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?%', rate):
             return None
         if g.template != 'SovietCrane':
             # E527–E529: stock Crane rules, with changes to the rate or explicit template lists.
@@ -343,7 +344,8 @@ class Garrisons:
             # E593/E594 confirm both routes for the loaded IFV. Other templates are INFERRED.
             elif u.template.lower() in excluded and u.template not in overrides:
                 return None
-        if rate == '0%':
+        percent = Fraction(rate[:-1])
+        if not percent:
             return 0
         cost, _ = simunits.production(u.template, self.templates)
         # E347: 75% of 950 pays 713. E534/E535: 50% pays 500 for a Hammer on named entry and right-click.
@@ -352,7 +354,7 @@ class Garrisons:
         # E671: 125% pays 1250 for a Hammer. E676: 63% of 950 pays 599 on named entry.
         # E677/E679: 62.5% and 62.58% of 950 pay 594 and 595 on named entry.
         # Rounding other fractional-credit payouts remains INFERRED.
-        return (cost * Fraction(rate[:-1]) + 50) // 100
+        return (cost * percent + 50) // 100
 
     def handle_named_recycle(self, u, g):
         """Handle a named entry when it targets an otherwise eligible recycler."""
