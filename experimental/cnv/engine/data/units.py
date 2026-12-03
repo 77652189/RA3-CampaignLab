@@ -3040,8 +3040,12 @@ def production(template, own=None):
             if campaign_cost and xml == stock:
                 cost = campaign_cost
             secs = re.search(r'\bBuildTime="([\d.]+)"', xml)
-            return int(float(cost.group(1))) if cost else 0, float(secs.group(1)) if secs else 0.0
-        _reads[key] = _inherited(template, own, read, (0, 0.0))
+            seconds = float(secs.group(1)) if secs else 0.0
+            # An authored zero cost still overrides the parent (E774 Crane refund).
+            if cost or seconds:
+                return int(float(cost.group(1))) if cost else 0, seconds
+            return None
+        _reads[key] = _inherited(template, own, read, None) or (0, 0.0)
     return _reads[key]
 
 

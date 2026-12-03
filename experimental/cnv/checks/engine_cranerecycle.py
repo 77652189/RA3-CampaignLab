@@ -976,12 +976,13 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
 
 
 def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False, include=False,
-                            exclude_parent=False, stock_click_vehicle=False, percent=75):
+                            exclude_parent=False, stock_click_vehicle=False, percent=75,
+                            hammer_cost=1200):
     """Check authored cost and V4 filter lists at a cloned Crane."""
     m.ext_logs = ('units' if click else 'units0to225',)
     parent, template, cost, refund = (
         ('SovietAntiStructureVehicle', 'CNVRefundV4', 1400, 1950) if v4 else
-        ('SovietAntiVehicleVehicleTech1', 'CNVRefundHammer', 1200, 1650))
+        ('SovietAntiVehicleVehicleTech1', 'CNVRefundHammer', hammer_cost, 750 + hammer_cost * 3 // 4))
     m.units.append(Unit(template, f'''<AssetDeclaration xmlns="uri:ea.com:eala:asset"
                       xmlns:xai="uri:ea.com:eala:asset:instance">
         <Includes><Include type="instance" source="DATA:Soviet/Units/{parent}.xml"/></Includes>
@@ -2186,6 +2187,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                        crane_template='CNVCraneNoRecycle'),
                                   'hm': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2'), named_at=606,
                                                                        cut_at=615),
+                                  'hn': lambda m: authored_vehicle_refund(m, hammer_cost=0),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

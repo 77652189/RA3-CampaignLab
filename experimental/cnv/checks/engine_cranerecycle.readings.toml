@@ -4948,3 +4948,18 @@ expect = ["any(137 <= r['Frame'] <= 599 and (r['State'], r['Wallet']) == (42, 0)
           "any(621 <= r['Frame'] <= 647 and (r['State'], r['Wallet']) == (138, 0) for r in rows)",
           "any(658 <= r['Frame'] <= 781 and (r['State'], r['Wallet']) == (118, 750) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "stock_crane_recycles_a_zero_cost_authored_hammer_without_paying"
+scene = {build = "engine_cranerecycle", check = "hn", until = 16}
+bench = "E774 CampRecycleHn_mcp_1203_130330: both Hammers accept named entry at f45. The zero-cost derivative is gone at f84; HUD Alive/Approach/Wallet reads 1/3/0 at f90. The stock Hammer pays 750 at f91 and is gone at f92. HUD reads 0/3/750 from f98 through f225."
+proves = "A stock Crane accepts and consumes the zero-cost Hammer derivative on named entry while the owner's balance stays at zero. The stock Hammer accounts for the full payout. Exact entry and settlement timing remain INFERRED. See work/re/e774_zero_cost_hammer.md."
+expect = "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"
+
+[[reading]]
+id = "zero_cost_hammer_disappears_before_the_stock_hammer_pays"
+scene = {build = "engine_cranerecycle", check = "hn", until = 16}
+bench = "E774 CampRecycleHn_mcp_1203_130330: Alive/Approach/Wallet was 1/3/0 at f90."
+proves = "Both Hammers have approached, only the stock Hammer remains alive, and there is still no credit."
+mismatch = {xfail = "E774: replay lacks the intermediate state with only the stock Hammer alive before its refund; see work/re/handoff-e.md."}
+expect = "any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 0) for r in rows)"
