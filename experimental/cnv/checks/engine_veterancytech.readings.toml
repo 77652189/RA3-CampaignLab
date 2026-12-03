@@ -123,6 +123,21 @@ expect = [
 ]
 
 [[reading]]
+id = "scripted_transfer_of_a_neutral_academy_grants_veterancy"
+scenes = {captured = {build = "engine_veterancytech_stock", check = "a", until = 34}, transferred = {build = "engine_veterancytech_stock", check = "b", until = 34}}
+bench = """CampVetStockA_mcp_1203_155503 / CampVetStockB_mcp_1203_155339.
+Both began with a neutral academy and an empty recruit yard. The scripted
+transfer kept the engineer alive, and both yards held one veteran from s24."""
+proves = """A named script transfer from the stock neutral academy to the player
+enables the same veteran rank for a fresh Peacekeeper as engineer capture.
+Both groups ordered at s20. The engineer survived the transfer."""
+expect = [
+    "vals(captured)[3:8] == [[0, 0, 0]] * 5 and vals(transferred)[3:8] == [[0, 0, 0, 1]] * 5",
+    "vals(captured)[16:20] == [[1, 0, 0]] * 4 and vals(transferred)[16:20] == [[1, 0, 0, 1]] * 4",
+    "vals(captured)[29:34] == [[1, 1, 1]] * 5 and vals(transferred)[29:34] == [[1, 1, 1, 1]] * 5",
+]
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.

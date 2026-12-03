@@ -177,10 +177,11 @@ class Production:
         X89: four captured stock academies still make the recruit heroic.
         X90: a preowned stock academy without a capture gives no rank.
         X91: one captured stock academy also promotes a mutually friendly player's recruit.
-        INFERRED: activate on engineer capture, check the living academy owner at exit and
+        X92: script-transferring a neutral stock academy grants rank without engineer capture.
+        INFERRED: check the living academy owner at exit and
         translate each reached tier once (each creation upgrade adds one rank). For shared
         grants, check explicit friendship in both directions at exit. One-way friendship,
-        shared counts across multiple academies, scripted transfers before first capture, mixed
+        shared counts across multiple academies, other transfers of inactive academies, mixed
         upgrade tables, five or more academies and the exact rank decision frame are gaps.
         """
         academies = [(body.owner, tiers) for body in living if 'GRANTS_VETERANCY' in body.kinds

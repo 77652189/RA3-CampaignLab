@@ -241,8 +241,8 @@ def multiple_mission(count=2):
     return m
 
 
-def multiple_check(m, owned_count, count=2, preowned=False):
-    """Predict rank from the number of owned academies, including preplaced ownership."""
+def multiple_check(m, owned_count, count=2, preowned=False, transfer=False):
+    """Compare captures with initial ownership or script transfer."""
     p = m.player()
     t = Test()
     t.areas['Recruit yard'] = square(*m.site('base gun'), 300)
@@ -256,7 +256,9 @@ def multiple_check(m, owned_count, count=2, preowned=False):
                  Script('Test - order timer', [], [('SET_MILLISECOND_TIMER', 'Order recruit', 20.0)])]
     engineers = ['Academy engineer', *(f'{label} engineer' for label in labels)]
     stages = ['capture', *(f'capture {label.lower()}' for label in labels)]
-    if not preowned:
+    if transfer:
+        s8.at(t, 'transfer', 10.0, [('NAMED_TRANSFER_OWNERSHIP_PLAYER', 'Academy', p)])
+    elif not preowned:
         for stage, academy, engineer in zip(stages, academies[:owned_count], engineers):
             s8.at(t, stage, 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', engineer, academy)])
     s8.total(t, 'AcademyOwner', '学院', [(1 << i, cond) for i, cond in enumerate(owned)])
@@ -265,6 +267,8 @@ def multiple_check(m, owned_count, count=2, preowned=False):
     s8.total(t, 'AcademyRank', '军衔', [
         (1 << i, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, 'Upgrade_Veterancy_' + rank))
         for i, rank in enumerate(('VETERAN', 'ELITE', 'HEROIC'))])
+    if transfer:
+        s8.total(t, 'AcademyEngineer', '工程师', [(1, ('NAMED_NOT_DESTROYED', 'Academy engineer'))])
     t.expect = [('学院', 16, '==', (1 << owned_count) - 1, 34), ('出兵', 29, '==', 1, 34)]
     if count == 1:
         t.expect.append(('学院', 3, '==', int(preowned), 8))
@@ -298,7 +302,8 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                          'b': lambda m: multiple_check(m, 3, count=3)},
           'engine_veterancytech_quad': {'a': lambda m: multiple_check(m, 3, count=4),
                                        'b': lambda m: multiple_check(m, 4, count=4)},
-          'engine_veterancytech_stock': {'a': lambda m: multiple_check(m, 1, count=1)},
+          'engine_veterancytech_stock': {'a': lambda m: multiple_check(m, 1, count=1),
+                                          'b': lambda m: multiple_check(m, 1, count=1, transfer=True)},
           'engine_veterancytech_owned': {'a': lambda m: multiple_check(m, 1, count=1, preowned=True)},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}
