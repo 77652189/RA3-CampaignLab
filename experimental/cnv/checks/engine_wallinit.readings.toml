@@ -300,6 +300,14 @@ expect = "tuple(rows[-1][k] for k in ('Hubs', 'WallStatus', 'Funds')) == (2, 1, 
 mismatch = "The simulator places only the second hub and ends at 2 / 0 / 10. See work/re/e710_wall_funds.md."
 
 [[reading]]
+id = "short_wall_budget_consumes_the_later_top_up"
+scenes = {short = {build = "wallmax2", check = "f", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}, exact = {build = "wallmax2", check = "g", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}}
+bench = "E711 CampWallMax2F_mcp_1203_020336 / CampWallMax2G_mcp_1203_020602: both runs read 2 hubs, 1 WALL_SEGMENT and 0 funds before the single +10 at f1051. The short budget reads 9 at s70.33, then 0 from s74.87 to s80.93. The exact budget keeps 10 at s70.33–78.93."
+proves = "A one-cell connection placed with a short balance consumes 10 after funds become available. The debit event and any internal unpaid amount are gaps. Replay placement coordinates and order frames are INFERRED."
+expect = ["all((rows[-1]['Hubs'], rows[-1]['TopUp']) == (2, 1) for rows in (short, exact))",
+          "(short[-1]['Funds'], exact[-1]['Funds']) == (0, 10)"]
+
+[[reading]]
 id = "excluding_the_hub_template_preserves_placement_without_the_one_cell_connection"
 scene = {build = "wallhubfilter", check = "b", until = 79, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
 bench = "E647 CampWallFilterB_mcp_1202_170547: hubs / WallStatus / funds are 1 / 0 / 9990 at s34.8–59.27 and 2 / 0 / 9980 at s66.8–79.2. E646 at the same clicks and MaxNumSegments=2 ends at 2 / 1 / 9970 with the retail filter."

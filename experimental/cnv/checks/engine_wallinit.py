@@ -135,7 +135,7 @@ def transferred(m, return_to_owner=False, kill_after_transfer=False):
 
 
 def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_area=None,
-                 drag_preview=True, endpoint=(741, 284), count_segment_template=False, funds=10000):
+                 drag_preview=True, endpoint=(741, 284), count_segment_template=False, funds=10000, top_up=False):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
@@ -155,6 +155,12 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
     t.counters.append(('Wall funds', 'Funds'))
     t.scripts.append(Script('Test - read wall funds', [], [
         ('SET_PLAYER_MONEY_TO_COUNTER', p1, 'Wall funds')], once=False))
+    if top_up:
+        timer = 'Wall top-up delay'
+        t.scripts[0].do.append(('SET_TIMER', timer, 1050))
+        t.counters.append(('Wall top-up', 'TopUp'))
+        t.scripts.append(Script('Test - give wall top-up', [('TIMER_EXPIRED', timer)], [
+            ('PLAYER_GIVE_MONEY', p1, 10), ('SET_COUNTER', 'Wall top-up', 1)]))
     if middle_cells:
         counter = 'Wall cells'
         t.counters.append((counter, 'Cells'))
@@ -210,12 +216,14 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-def one_cell_connection(m, count_segment_template=False, funds=10000):
+def one_cell_connection(m, count_segment_template=False, funds=10000, top_up=False):
     """Reuse the same clicks for single-cell cap and connection-filter controls."""
     if count_segment_template:
         m.ext_logs = ('units880to1200',)
+    if top_up:
+        m.ext_logs = ('units930to1200',)
     return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306),
-                        count_segment_template=count_segment_template, funds=funds)
+                        count_segment_template=count_segment_template, funds=funds, top_up=top_up)
 
 
 def plug_scene():
@@ -324,6 +332,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallmax2': {'a': connection_status, 'b': one_cell_connection,
                        'c': lambda m: one_cell_connection(m, count_segment_template=True),
                        'd': lambda m: one_cell_connection(m, funds=20),
-                       'e': lambda m: one_cell_connection(m, funds=30)},
+                       'e': lambda m: one_cell_connection(m, funds=30),
+                       'f': lambda m: one_cell_connection(m, funds=20, top_up=True),
+                       'g': lambda m: one_cell_connection(m, funds=30, top_up=True)},
           'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}

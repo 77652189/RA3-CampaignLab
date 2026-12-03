@@ -26,6 +26,12 @@ simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
 GROUPS = readings.groups(readings.load_all())
 
 MODEL = simai.available()
+READING_XFAILS = {
+    'immediate_move_after_wall_deletion_reaches_the_far_side_without_entering_the_gap':
+        'E687: the sim crosses the centre after deletion, the bench walks around; see work/re/e687_wall_plug_delete.md',
+    'short_wall_budget_consumes_the_later_top_up':
+        'E711: simulator omits the wall connection and later spending; see work/re/handoff-e.md and work/re/e711_wall_topup.md',
+}
 
 
 @pytest.fixture(scope='module')
@@ -75,8 +81,8 @@ def test_the_runner_gives_a_scene_its_run_options(lib):
     pytest.param(ks, g, id=f'{g[0]["bench_file"]}:' + '+'.join(readings.label(k) for k in ks),
                  marks=pytest.mark.xfail(
                      strict=True, raises=AssertionError,
-                     reason='E687: the sim crosses the centre after deletion, the bench walks around; see work/re/e687_wall_plug_delete.md',
-                 ) if g[0]['id'] == 'immediate_move_after_wall_deletion_reaches_the_far_side_without_entering_the_gap' else
+                     reason=READING_XFAILS[g[0]['id']],
+                 ) if g[0]['id'] in READING_XFAILS else
                  pytest.mark.xfail(
                      strict=True, raises=AssertionError,
                      reason={
