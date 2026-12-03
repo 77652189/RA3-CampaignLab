@@ -135,7 +135,7 @@ def transferred(m, return_to_owner=False, kill_after_transfer=False):
 
 
 def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_area=None,
-                 drag_preview=True, endpoint=(741, 284)):
+                 drag_preview=True, endpoint=(741, 284), count_segment_template=False):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
@@ -147,7 +147,8 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
     for label, template in [('Hubs', 'AlliedWallPiece'), ('Segments', 'AlliedWallSegmentPiece')]:
         if segment_status and label == 'Segments':
             counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=p1, most=4)
-            continue
+            if not count_segment_template:
+                continue
         t.counters.append(('Wall ' + label, label))
         t.scripts.append(Script('Test - count wall ' + label, [], [
             ('SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER', template, p1, 'Wall ' + label)], once=False))
@@ -209,9 +210,12 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-def one_cell_connection(m):
+def one_cell_connection(m, count_segment_template=False):
     """Reuse the same clicks for single-cell cap and connection-filter controls."""
-    return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306))
+    if count_segment_template:
+        m.ext_logs = ('units880to1200',)
+    return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306),
+                        count_segment_template=count_segment_template)
 
 
 def plug_scene():
@@ -306,5 +310,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                                                       kill_area='Wall middle 1')},
           'wallbuildoff': {'e': connection_cells},
           'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status, 'b': one_cell_connection},
-          'wallmax2': {'a': connection_status, 'b': one_cell_connection}, 'wallmax3': {'a': connection_status},
+          'wallmax2': {'a': connection_status, 'b': one_cell_connection,
+                       'c': lambda m: one_cell_connection(m, count_segment_template=True)},
+          'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}

@@ -264,6 +264,15 @@ expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 1
 mismatch = "Scripted placements replay both hubs without the connecting object or its charge. See work/re/e648_wall_segment_filter.md."
 
 [[reading]]
+id = "one_cell_paid_connection_has_wall_status_without_the_segment_template_count"
+scene = {build = "wallmax2", check = "c", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
+bench = "E649 CampWallMax2C_mcp_1202_172045: AlliedWallPiece count / WallStatus / AlliedWallSegmentPiece count / funds settle at 1 / 0 / 0 / 9990 (s36.4–61.13), then 2 / 1 / 0 / 9970 (s68.53–80.53)."
+proves = "On the one-cell layout the extra charge and status count appear while the segment template count stays zero. The actual runtime template is a gap. Replay coordinates and order frames are INFERRED."
+expect = ["any((r['Hubs'], r['WallStatus'], r['Segments'], r['Funds']) == (1, 0, 0, 9990) for r in rows)",
+          "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Segments'], rows[-1]['Funds']) == (2, 1, 0, 9970)"]
+mismatch = "The replay ends at 2 / 0 / 0 / 9980. Adding the ordinary segment template would increase its ownership count, which the bench does not show. See work/re/e649_wall_one_cell_identity.md."
+
+[[reading]]
 id = "killing_the_first_wall_hub_leaves_the_connection_in_place"
 scene = {build = "wallbuildon", check = "g", until = 107}
 bench = "E339 CampWallOnG_mcp_1128_184051: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s60.8–62.93, then 3 / 2 / 9960 / 1 at s63.87–107.8. The first hub reaches 0 HP at f952; frame image 0059 shows the other hub and the wall still standing after the wreck has cleared."
