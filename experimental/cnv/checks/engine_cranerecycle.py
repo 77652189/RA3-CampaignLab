@@ -1946,11 +1946,15 @@ def allied_power_recycle(m, *, cut_sides=(), protected_roles=(), named_at=None, 
         t.expect = [('Frame', 0, 'ever>=', 700), ('State', 0, 'ever==', 42),
                     ('State', 47, '==', 42), ('Wallet', 0, '==', 0), ('Ally Wallet', 0, '==', 0)]
     if cut_at > 135:
-        t.scripts.append(Script('Test - observe ally power after cut',
-                                [('COUNTER', 'Frame', 3, cut_at), ('PLAYER_HAS_NO_POWER', m.player('s2'))],
-                                [('INCREMENT_COUNTER', 32, 'Approach')]))
-        t.expect[1:2] = [('State', 0, 'ever==', 74 + protection),
-                         ('State', 0, 'ever==', 54 + protection),
+        power_loss = 0
+        for tag, side, bit in (('ally', 's2', 32), ('player', 'p1', 64)):
+            if side in cut_sides:
+                t.scripts.append(Script(f'Test - observe {tag} power after cut',
+                                        [('COUNTER', 'Frame', 3, cut_at), ('PLAYER_HAS_NO_POWER', m.player(side))],
+                                        [('INCREMENT_COUNTER', bit, 'Approach')]))
+                power_loss += bit
+        t.expect[1:2] = [('State', 0, 'ever==', 42 + power_loss + protection),
+                         ('State', 0, 'ever==', 22 + power_loss + protection),
                          ('Frame', 0, 'ever>=', 740)]
     return t
 
@@ -2180,6 +2184,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'hk': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2'), named_at=606),
                                   'hl': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2'), named_at=606,
                                                                        crane_template='CNVCraneNoRecycle'),
+                                  'hm': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2'), named_at=606,
+                                                                       cut_at=615),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

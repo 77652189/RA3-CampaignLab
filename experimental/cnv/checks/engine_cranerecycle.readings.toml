@@ -4938,3 +4938,13 @@ expect = ["any(139 <= r['Frame'] <= 603 and r['State'] == 42 for r in rows)",
           "any(711 <= r['Frame'] <= 783 and r['State'] == 42 for r in rows)",
           "all(r['State'] == 42 for r in rows if 139 <= r['Frame'] <= 783)",
           "all(r['Wallet'] == r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "named_allied_crane_recycling_continues_after_both_players_lose_power"
+scene = {build = "engine_cranerecycle", check = "hm", until = 52.1}
+bench = "E773 CampRecycleHm_mcp_1203_125050: State / Wallet / Ally Wallet f137–614 42/0/0, f621–647 138/0/0 and f658–781 118/750/0. Hammer 14 accepts the named order for Crane 13 at f606. Both plants disappear at f616, the owner receives 750 at f652, and the Hammer disappears at f653."
+proves = "Cutting both players' power during an accepted named order preserves recycling and payment to the Hammer owner. The live Hammer is observed after both power-loss flags latch. Native entry eligibility, removal reason and exact replay settlement timing remain gaps. See work/re/e773_named_both_lose_power.md."
+expect = ["any(137 <= r['Frame'] <= 599 and (r['State'], r['Wallet']) == (42, 0) for r in rows)",
+          "any(621 <= r['Frame'] <= 647 and (r['State'], r['Wallet']) == (138, 0) for r in rows)",
+          "any(658 <= r['Frame'] <= 781 and (r['State'], r['Wallet']) == (118, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
