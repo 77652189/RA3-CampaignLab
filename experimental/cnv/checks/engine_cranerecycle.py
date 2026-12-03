@@ -1805,7 +1805,7 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=False, named_at=None,
+def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=False, exclude_v4=False, named_at=None,
                tags=('on', 'off')):
     m.ext_logs = ('units',)
     t = clicked(m, allied=True, one_way=True,
@@ -1814,6 +1814,11 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
                 crane_template='CNVCraneNoRecycle' if module_off else 'SovietCrane')
     if module_off:
         t.expect[-1] = ('Wallet', 87, '==', 750)
+    if exclude_v4:
+        close = '</CanAlwaysEnterObjectFilter>'
+        edit_crane_control(m, 'CNVCraneExcludeV4',
+                           (close, '<ExcludeThing>SovietAntiStructureVehicle</ExcludeThing>' + close), reposition=False)
+        t.expect[-1:] = [('State', 87, '==', 21), ('Wallet', 87, '==', 750)]
     if named_at is not None:
         t.scripts.append(Script('Test - named V4 entry', [('COUNTER', 'Frame', 2, named_at)],
                                 [('NAMED_GARRISON_SPECIFIC_BUILDING',
@@ -2104,6 +2109,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ep': lambda m: allied_power_recycle(m, protected_roles=('tank off',)),
                                   'eq': lambda m: allied_power_recycle(m, protected_roles=('tank off', 'crane off')),
                                   'er': clicked_v4,
+                                  'fz': lambda m: clicked_v4(m, exclude_v4=True),
                                   'es': lambda m: clicked_v4(m, crane_relation=NEUTRAL, tank_relation=FRIEND),
                                   'et': lambda m: clicked_v4(m, tank_relation=ENEMY),
                                   'eu': lambda m: clicked_v4(m, tank_relation=ENEMY, module_off=True),

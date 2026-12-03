@@ -4229,6 +4229,16 @@ expect = ["any(46 <= r['Frame'] <= 402 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "excluding_stock_v4_blocks_right_click_at_a_one_way_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "fz", until = 92.53, script = "36.3334 回收 Tank on 去 Crane on"}
+bench = "E734 CampRecycleFz_mcp_1203_065454: State / Wallet / Ally Wallet f44–400 30/0/0, f604–960 and f1165–1388 21/750/0. The Hammer targets its Crane at f545, credits 750 at f591 and disappears at f592. The V4 has no new logged command after its f45 staging move."
+proves = "Adding only the stock V4 exclusion to er's foreign Crane leaves the V4 alive outside the approach area after right-click. Replay seeds the observed Hammer order and checks the HUD stages. Native mouse dispatch, the rejection stage and exact settlement timing remain gaps. See work/re/e734_oneway_v4_exclusion.md."
+expect = ["any(44 <= r['Frame'] <= 400 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(604 <= r['Frame'] <= 960 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1165 <= r['Frame'] <= 1388 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "right_click_leaves_the_v4_outside_a_neutral_crane"
 scene = {build = "engine_cranerecycle", check = "es", until = 92.6667, script = "36.2 回收 Tank on 去 Crane on"}
 bench = "E691 CampRecycleEs_mcp_1202_230323: State / Wallet / Ally Wallet f44–398 30/0/0, f602–957 21/750/0, f1162–1390 21/750/0. The Hammer gets its order at f543, refunds at f589 and disappears at f590. The V4 is selected at f957 and the neutral Crane is highlighted after the right-click at f1162."
