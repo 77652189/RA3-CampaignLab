@@ -168,6 +168,18 @@ proves = "simai micro: an idle campaign team never goes for a crate, CanCollectC
 item = "AI 微操/AIMicroManagerData.CanCollectCratesWhenIdle"
 expect = ["win(3, 55, '箱子') == [4] * 53", "min(win(3, 55, '箱旁')) >= 1"]
 
+[[reading]]
+bench_id = "engine_aimicro"
+id = "a_cryocopter_keeps_its_beam_on_one_frozen_conscript_whatever_the_fraction"
+scene = {build = "aisdf13", check = "c", until = 72.0}
+each = [{build = "aisdf13"}, {build = "aisdf99"}]
+bench = """\
+aisdf13 / aisdf99 (one AI Cryocopter Hunt team, MaxSecondaryDamageFraction 1.3 / 99; two player conscripts 200 apart, \
+no anti-air): 冻1 from s14 / s12 to s73, 冻2 0 throughout (bench 12-02). Not the predicted spread at 1.3 \
+(work/re/handoff.md A519): what cannot shoot air is no pick of the scored step"""
+proves = "simai micro: a Cryocopter on ground targets that cannot hit it holds the first one frozen and never turns"
+expect = ["max(win(20, 70, '冻1')) >= 1", "set(win(20, 70, '冻2')) == {0}"]
+
 # CannotAttackTargetReaction (C 11-13 aicantig / aicantdi / aicantsu: one CNVCannot team of two Guardians given an
 # air target it cannot hit; only the reaction switched). The bench's clock is the team carrier's, not the map's, so
 # the readings check the team's lifecycle order from the first frame it holds the air target, not its frames.

@@ -1603,7 +1603,44 @@ def aimicro_bench():
         return m
 
 
+    CRYO = 'AlliedSupportAircraft'      # retail's one DoesSecondaryDamage unit (work/re b1128_secdmg.md)
+
+    def cryo(name, fraction):
+        """A519 MaxSecondaryDamageFraction: one Cryocopter s1's from the start (the wake recruits it), the Hunt team of
+        one (AIR) on this probe's flattened micro with only that fraction set; two player conscripts (no anti-air)
+        750 west of the yard, the first nearer. Read (state 2's scored pick): a target frozen past the fraction of its
+        health scores x the ratio (pushed back) -- 1.3 (retail) the beam leaves a conscript at 130 % for the other,
+        99 it keeps on the first."""
+        m = Mission(name=name, map=resources.measured(niagara),
+                    facts={'wake at': WAKE_AT, 'hunt': 1.0, 'fraction': fraction})
+        m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': f'AIPersonalityDefinition:{PID}'}
+        xml = personality_xml(SPOW_ID, CRYO, 'Hunt', spow=True).replace('LAND AMPHIBIOUS', 'AIR').replace(
+            'MinUnits="2" MaxUnits="2"', 'MinUnits="1" MaxUnits="1"').replace(
+            'MaxSecondaryDamageFraction="1.3"', f'MaxSecondaryDamageFraction="{fraction}"')
+        m.assets.append((f'{PID}.xml', xml, f'AIPersonalityDefinition:{PID}'))
+        m.cnv_units = (CRYO,)
+        m.spawns |= {CRYO}
+        s1 = m.player('s1')
+        m.put('AlliedConstructionYard', 'east base', 0, 0, side='s1', name='UNIT - CNV AI Yard', role='ai yard')
+        m.put('AlliedConstructionYard', 'base yard', name='UNIT - CNV AI Player Yard', role='player yard')
+        m.put(CRYO, 'east base', -WEST, 0, side='s1', angle=3.1416, name='UNIT - CNV AM Cryo', role='cryo')
+        for k, dy in enumerate((0.0, 200.0)):
+            m.put(CONSCRIPT, 'east base', -WEST - 550.0, dy, name=f'UNIT - CNV AM Conscript {k + 1}',
+                  role=f'conscript {k + 1}')
+        base = 'CNV AI Base'
+        m.waypoint('ai base', base, 'east base')
+        m.scripts += [
+            Script('CNV AI - Start', [], [('PLAYER_SET_MONEY', s1, 0), ('SET_MILLISECOND_TIMER', 'CNV AI Wake', WAKE_AT)]),
+            Script('CNV AI - Wake', [('TIMER_EXPIRED', 'CNV AI Wake')],
+                   [('UNIT_AI_TRANSFER_ALL', s1, 1), ('SKIRMISH_AI_MAKE_BASE', s1, base),
+                    ('SKIRMISH_AI_SET_ALL_ENEMY_PLAYERS_PRIORITIES', s1, 20), ('SKIRMISH_AI_USE_REPAIRS', s1, 0),
+                    ('SKIRMISH_AI_USE_REBUILD_SYSTEM', s1, 0)])]
+        return m
+
+
     MISSION = {'aikeeptwo': lambda: keep_target('CampAIKeepTwo'),
+               'aisdf13': lambda: cryo('CampAISdf13', 1.3),
+               'aisdf99': lambda: cryo('CampAISdf99', 99),
                'aikeeprng': lambda: keep_target('CampAIKeepRng', 1, 4),
                'airands0': lambda: random_score('CampAIRandS0', 0),
                'airandsx': lambda: random_score('CampAIRandSX', 1000),
