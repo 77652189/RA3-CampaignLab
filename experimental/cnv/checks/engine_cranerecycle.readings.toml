@@ -4227,3 +4227,14 @@ expect = ["any(46 <= r['Frame'] <= 402 and (r['State'], r['Wallet']) == (30, 0) 
           "any(607 <= r['Frame'] <= 963 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
           "any(1169 <= r['Frame'] <= 1392 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_leaves_the_v4_outside_a_neutral_crane"
+scene = {build = "engine_cranerecycle", check = "es", until = 92.6667, script = "36.2 回收 Tank on 去 Crane on"}
+bench = "E691 CampRecycleEs_mcp_1202_230323: State / Wallet / Ally Wallet f44–398 30/0/0, f602–957 21/750/0, f1162–1390 21/750/0. The Hammer gets its order at f543, refunds at f589 and disappears at f590. The V4 is selected at f957 and the neutral Crane is highlighted after the right-click at f1162."
+proves = "Reversing er's one-way friendship leaves the V4 alive outside the Crane's approach area. The V4 has no new logged command after the click. Replay seeds only the observed Hammer order and checks the HUD stages; the native right-click dispatch and rejection reason remain gaps."
+expect = ["any(44 <= r['Frame'] <= 398 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(602 <= r['Frame'] <= 957 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1162 <= rows[-1]['Frame'] <= 1390",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1162)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]

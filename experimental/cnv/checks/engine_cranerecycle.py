@@ -1728,9 +1728,10 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def clicked_neutral_v4(m):
+def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
     m.ext_logs = ('units',)
     return clicked(m, allied=True, one_way=True,
+                   crane_relation=crane_relation, tank_relation=tank_relation,
                    cross_vehicle='SovietAntiStructureVehicle', cross_cost=1200)
 
 
@@ -1961,7 +1962,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'eo': lambda m: allied_power_recycle(m, protected_roles=('crane off',)),
                                   'ep': lambda m: allied_power_recycle(m, protected_roles=('tank off',)),
                                   'eq': lambda m: allied_power_recycle(m, protected_roles=('tank off', 'crane off')),
-                                  'er': clicked_neutral_v4,
+                                  'er': clicked_v4,
+                                  'es': lambda m: clicked_v4(m, crane_relation=NEUTRAL, tank_relation=FRIEND),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
