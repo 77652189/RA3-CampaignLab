@@ -949,7 +949,7 @@ def edit_crane_control(m, template, *edits, reposition=True):
     crane.template = m.find(crane.name).template = template
 
 
-def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude=False):
+def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude=False, include=False):
     """Compare the stock Crane with an edited refund rate and optional entry exclusion."""
     if percent is None:
         template, rate = 'CNVCraneDefaultRefund', ''
@@ -958,7 +958,9 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
         template = f'CNVCraneRefund{percent}'.replace('.', 'p') if percent else 'CNVCraneZeroRefund'
         rate = f'CashBackPercent="{percent}%"'
     close = '</CanAlwaysEnterObjectFilter>'
-    filter_edits = ((close, f'<ExcludeThing>{vehicle}</ExcludeThing>' + close),) if exclude else ()
+    inclusion = f'<IncludeThing>{vehicle}</IncludeThing>' if include else ''
+    exclusion = f'<ExcludeThing>{vehicle}</ExcludeThing>' if exclude else ''
+    filter_edits = ((close, inclusion + exclusion + close),) if inclusion or exclusion else ()
     edit_crane_control(m, template, ('CashBackPercent="75%"', rate), *filter_edits)
     wallet = 750 + int((cost * (percent or 0) + 50) // 100)
     if click:
@@ -972,11 +974,12 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     if vehicle:
         tank = m.role('tank off')
         tank.template = m.find(tank.name).template = vehicle
-    if exclude:
+    rejected = exclude and not include
+    if rejected:
         wallet = 750
     t = check(m)
-    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', int(exclude)),
-                ('Approach', 15, '==', 1 if exclude else 3), ('Wallet', 15, '==', wallet)]
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', int(rejected)),
+                ('Approach', 15, '==', 1 if rejected else 3), ('Wallet', 15, '==', wallet)]
     return t
 
 
@@ -1152,16 +1155,19 @@ def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False)
     return t
 
 
-def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passengers=False, exclude=False):
+def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passengers=False,
+                                   exclude=False, include=False):
     """Send a loaded Transport to an edited Crane on the dry named-entry layout."""
     m.ext_logs = ('units0to225',)
-    t = edited_refund(m, percent=percent, vehicle='JapanLightTransportVehicle', cost=500, exclude=exclude)
+    t = edited_refund(m, percent=percent, vehicle='JapanLightTransportVehicle', cost=500,
+                      exclude=exclude, include=include)
     add_passengers(m, t, 70, 200, lanes=(('off', 100),))
     if two_passengers:
         add_passengers(m, t, 90, 200, lanes=(('off', 400),), suffix=' second')
     loaded_alive = 1503 if two_passengers else 303
     t.expect.append(('Alive', 0, 'ever==', loaded_alive))
-    if exclude:
+    rejected = exclude and not include
+    if rejected:
         t.expect.remove(('Alive', 15, '==', 1))
         t.expect.append(('Alive', 15, '==', loaded_alive - 1))
     elif percent:
@@ -1175,7 +1181,7 @@ def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passenge
             Script('Test - sample Transport health', [('COUNTER', 'Frame', 2, 44)],
                    [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', tank, 'Health')]),
         ])
-        t.expect.remove(('Approach', 15, '==', 1 if exclude else 3))
+        t.expect.remove(('Approach', 15, '==', 1 if rejected else 3))
         t.expect += [('Health', 15, '>', 0), ('Health', 15, '<', 100)]
     return t
 
@@ -2221,6 +2227,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'hu': lambda m: click_sudden_transport_refund(m, passengers=1, percent=None),
                                   'hv': lambda m: loaded_sudden_transport_refund(m, percent=None),
                                   'hw': lambda m: loaded_sudden_transport_refund(m, percent=None, exclude=True),
+                                  'hx': lambda m: loaded_sudden_transport_refund(m, percent=None,
+                                                                                exclude=True, include=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

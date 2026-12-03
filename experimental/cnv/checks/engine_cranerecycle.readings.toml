@@ -146,6 +146,16 @@ expect = ["list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 302, 1, 750)"]
 
 [[reading]]
+id = "named_entry_accepts_a_loaded_transport_in_both_filters_when_cash_back_is_omitted"
+scene = {build = "engine_cranerecycle", check = "hx", until = 15.5}
+bench = "E784 CampRecycleHx_mcp_1203_144721: HUD Alive/Approach/Wallet is 303/0/0 at f46–53, 303/2/0 at f62, 303/3/0 at f69, 1/3/0 at f75–91 and 0/3/750 at f99–225. Both vehicles receive their enter commands at f45. The passenger is still enclosed at f73 and disappears with the Transport at f74. The stock Crane credits 750 at f91 and the Hammer disappears at f92."
+proves = "With CashBackPercent omitted, explicit inclusion overrides the matching exclusion on named entry. The Transport and passenger clear before the stock Crane pays the sole refund. The native entry decision, passenger removal cause and exact replay timing remain gaps. See work/re/e784_crane_named_default_overlap.md."
+expect = ["list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]",
+          "any((r['Alive'], r['Approach'], r['Wallet']) == (303, 0, 0) for r in rows)",
+          "any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"]
+
+[[reading]]
 id = "named_entry_recycles_a_loaded_sudden_transport_for_full_cash_back"
 scene = {build = "engine_cranerecycle", check = "dk", until = 15.5}
 bench = "E624 CampRecycleDk_mcp_1202_130434: Alive / Approach / Wallet at f44–58 303/0/0, f66 303/2/0, f82–89 1/3/500, f97–225 0/3/1250. Refund events are f73 +500 and f91 +750."
