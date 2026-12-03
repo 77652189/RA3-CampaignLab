@@ -949,7 +949,8 @@ def edit_crane_control(m, template, *edits, reposition=True):
     crane.template = m.find(crane.name).template = template
 
 
-def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude=False, include=False):
+def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
+                  exclude=False, include=False, extra_exclusion=None):
     """Compare the stock Crane with an edited refund rate and optional entry exclusion."""
     if percent is None:
         template, rate = 'CNVCraneDefaultRefund', ''
@@ -960,6 +961,8 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     close = '</CanAlwaysEnterObjectFilter>'
     inclusion = f'<IncludeThing>{vehicle}</IncludeThing>' if include else ''
     exclusion = f'<ExcludeThing>{vehicle}</ExcludeThing>' if exclude else ''
+    if extra_exclusion:
+        exclusion += f'<ExcludeThing>{extra_exclusion}</ExcludeThing>'
     filter_edits = ((close, inclusion + exclusion + close),) if inclusion or exclusion else ()
     edit_crane_control(m, template, ('CashBackPercent="75%"', rate), *filter_edits)
     wallet = 750 + int((cost * (percent or 0) + 50) // 100)
@@ -1161,11 +1164,12 @@ def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False,
 
 
 def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passengers=False,
-                                   exclude=False, include=False):
+                                   exclude=False, include=False, exclude_passengers=False):
     """Send a loaded Transport to an edited Crane on the dry named-entry layout."""
     m.ext_logs = ('units0to225',)
     t = edited_refund(m, percent=percent, vehicle='JapanLightTransportVehicle', cost=500,
-                      exclude=exclude, include=include)
+                      exclude=exclude, include=include,
+                      extra_exclusion='AlliedAntiInfantryInfantry' if exclude_passengers else None)
     add_passengers(m, t, 70, 200, lanes=(('off', 100),))
     if two_passengers:
         add_passengers(m, t, 90, 200, lanes=(('off', 400),), suffix=' second')
@@ -2250,6 +2254,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       m, percent=25, damaged=True, two_passengers=True, exclude=True, include=True),
                                   'if': lambda m: loaded_sudden_transport_refund(
                                       m, percent=0, damaged=True, two_passengers=True, exclude=True, include=True),
+                                  'ig': lambda m: loaded_sudden_transport_refund(
+                                      m, damaged=True, two_passengers=True, exclude_passengers=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

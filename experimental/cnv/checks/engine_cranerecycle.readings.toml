@@ -374,6 +374,23 @@ expect = "any(74 <= r['Frame'] <= 90 and (r['Alive'], r['Health'], r['Wallet']) 
 mismatch = {xfail = "E792: replay first samples 1/50/0 at f91, after the native f74–90 samples. Native entry, passenger removal dispatch and HUD sampling remain gaps. See work/re/e792_crane_named_zero_overlap.md."}
 
 [[reading]]
+id = "a_crane_filter_excluding_the_passenger_template_still_clears_both_passengers"
+scene = {build = "engine_cranerecycle", check = "ig", until = 15.5}
+bench = "E793 CampRecycleIg_mcp_1203_155627: Alive / latched Health / Wallet f46–68 1503/50/0, f75–90 1/50/125, f99–225 0/50/875. Both vehicles accept named entry at f45. The Transport refunds 125 at f73 and disappears with both passengers at f74. The Hammer refunds 750 at f91."
+proves = "Adding the enclosed infantry template to the Crane's exclusion list leaves the Transport eligible for named entry. Both excluded passengers disappear with the Transport."
+expect = ["any(46 <= r['Frame'] <= 68 and (r['Alive'], r['Health'], r['Wallet']) == (1503, 50, 0) for r in rows)",
+          "any((r['Alive'], r['Health'], r['Wallet']) == (1, 50, 125) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 0, 50, 875)"]
+
+[[reading]]
+id = "the_transport_and_excluded_passengers_stop_counting_by_f90"
+scene = {build = "engine_cranerecycle", check = "ig", until = 15.5}
+bench = "E793 CampRecycleIg_mcp_1203_155627: f75, f83 and f90 all read Alive / Health / Wallet 1/50/125."
+proves = "The Transport and both passengers have stopped counting and 125 credits are visible by f90."
+expect = "any(75 <= r['Frame'] <= 90 and (r['Alive'], r['Health'], r['Wallet']) == (1, 50, 125) for r in rows)"
+mismatch = {xfail = "E793: replay first samples 1/50/125 at f91. Native entry, passenger removal dispatch and HUD sampling remain gaps. See work/re/e793_crane_passenger_exclusion.md."}
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
