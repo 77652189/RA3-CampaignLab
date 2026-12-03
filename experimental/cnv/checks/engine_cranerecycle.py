@@ -347,12 +347,12 @@ def recycle_surveyor(m):
     return matched_vehicles(m, 'SovietSurveyor', 1200)
 
 
-def reject_twinblade(m, *, click=False, tank_relation=NEUTRAL):
+def reject_twinblade(m, *, click=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Compare named entry or right-clicks by Twinblades at stock and module-off Cranes."""
     if click:
         m.ext_logs = ('units0to2000',)
         t = click_matched_vehicles(m, 'SovietAntiGroundAircraft', None,
-                                   tank_relation=tank_relation)
+                                   crane_relation=crane_relation, tank_relation=tank_relation)
         x, y = t.waypoints['Crane view']
         t.waypoints['Crane view'] = (x + 160, y)
         for action, args in t.bench:
@@ -2017,6 +2017,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'do': reject_twinblade,
               'dp': lambda m: reject_twinblade(m, click=True),
               'dq': lambda m: reject_twinblade(m, click=True, tank_relation=FRIEND),
+              'dr': lambda m: reject_twinblade(m, click=True, crane_relation=NEUTRAL,
+                                               tank_relation=FRIEND),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
