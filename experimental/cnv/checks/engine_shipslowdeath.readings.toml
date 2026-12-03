@@ -4,3 +4,4 @@ scene = {build = "engine_shipslowdeath", check = "a", until = 17}
 bench = "X60 CampShipDeathA_mcp_1202_193728. Both wreck probes begin at f76. Last update stock f156, stripped f155. Both crash weapons hit on f156 (2343.75/3000 HP after impact), and the scripts latch both HP drops at f157. First captured row s16.2: 78/157/78/157."
 proves = "Both matched crashes deal the same damage on the same frame. The last probe update alone does not establish each object's removal frame."
 expect = "all(counter('X60' + lane + 'Hit') == 157 and win(16, 16, lane + ' 血量') == [78] for lane in ('stock', 'off'))"
+mismatch = {xfail = "X60: the sim misses both crash hits; see work/re/handoff-x.md and x60_shipslowdeath.md"}

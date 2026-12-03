@@ -16,3 +16,4 @@ expect = [
     "[v[:3] for v in vals(rows)[31:35]] == [[1189, 1123, 27]] * 4",
     "any(v[:3] == [20, 99, 27] for v in vals(rows) if 575 <= v[3] <= 620)",
 ]
+mismatch = {xfail = "X69: both simulator lanes take splash damage in place; see work/re/handoff-x.md and x69_gathereject.md"}

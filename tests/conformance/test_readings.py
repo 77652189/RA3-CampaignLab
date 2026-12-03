@@ -26,18 +26,6 @@ simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
 GROUPS = readings.groups(readings.load_all())
 
 MODEL = simai.available()
-READING_XFAILS = {
-    'both_liberty_lanes_clear_with_parking_and_different_containment_lists':
-        'E728: changed-list lane counts 300 late frames in the sim, 0 on the bench; see work/re/handoff-e.md and e728_liberty_contain_filter.md',
-    'immediate_move_after_wall_deletion_reaches_the_far_side_without_entering_the_gap':
-        'E687: the sim crosses the centre after deletion, the bench walks around; see work/re/e687_wall_plug_delete.md',
-    'short_wall_budget_consumes_the_later_top_up':
-        'E711: simulator omits the wall connection and later spending; see work/re/handoff-e.md and work/re/e711_wall_topup.md',
-    'one_cell_wall_collects_only_the_remaining_cost_after_the_second_grant':
-        'E712: simulator omits the wall connection and both later debits; see work/re/handoff-e.md and work/re/e712_wall_split_topup.md',
-    'only_the_stock_singularity_kills_infantry_and_moves_the_living_tank':
-        'X70: simulator omits the singularity kill, gather and expiration; see work/re/handoff-x.md and work/re/x70_squeezefling.md',
-}
 
 
 @pytest.fixture(scope='module')
@@ -83,28 +71,21 @@ def test_the_runner_gives_a_scene_its_run_options(lib):
     assert (opted.sim.combat, opted.sim.shot_clock, opted.sim.t, opted.blocks) == (False, True, 0.0, ())
 
 
-@pytest.mark.parametrize('keys, group', [
-    pytest.param(ks, g, id=f'{g[0]["bench_file"]}:' + '+'.join(readings.label(k) for k in ks),
-                 marks=pytest.mark.xfail(
-                     strict=True, raises=AssertionError,
-                     reason=READING_XFAILS[g[0]['id']],
-                 ) if g[0]['id'] in READING_XFAILS else
-                 pytest.mark.xfail(
-                     strict=True, raises=AssertionError,
-                     reason={
-                         'engine_autospeed': 'X59: all three cars cross at f40 in the sim; see work/re/x59_autospeed.md',
-                         'engine_shipslowdeath': 'X60: the sim misses both crash hits; see work/re/handoff-x.md and x60_shipslowdeath.md',
-                         'engine_suckup': 'X61: both beams spawn in the sim, but the stock tank stays grounded and alive; see work/re/handoff-x.md and x61_suckup.md',
-                         'engine_heightdie': 'X67: balloon drops and height-triggered damage are absent in the sim; see work/re/handoff-x.md and x67_heightdie.md',
-                         'engine_gathereject': 'X69: both simulator lanes take splash damage in place; see work/re/handoff-x.md and x69_gathereject.md',
-                     }[ks[0][0]],
-                 ) if ks in ([('engine_autospeed', 'a', ())], [('engine_shipslowdeath', 'a', ())],
-                             [('engine_suckup', 'a', ())],
-                             [('engine_gathereject', 'late', ())],
-                             [('engine_heightdie', 'a', ()), ('engine_heightdie_roof', 'a', ())]) else ())
-    for ks, g in GROUPS
-])
-def test_the_bench_readings_hold_on_the_simulator(lib, keys, group):
+class KnownMismatch(AssertionError):
+    pass
+
+
+def _case(keys, group):
+    reason = '\n'.join(r['mismatch']['xfail'] for r in group if isinstance(r['mismatch'], dict))
+    marks = pytest.mark.xfail(strict=True, raises=KnownMismatch, reason=reason) if reason else ()
+    return pytest.param(keys, group, reason, marks=marks,
+                        id=f'{group[0]["bench_file"]}:' + '+'.join(readings.label(k) for k in keys))
+
+
+@pytest.mark.parametrize('keys, group, reason', [_case(ks, g) for ks, g in GROUPS])
+def test_the_bench_readings_hold_on_the_simulator(lib, keys, group, reason):
     problems = readings.run_group(keys, group, lambda b, c, **opts: _start(lib, b, c, **opts),
                                   _advance, _rows_of, MODEL)
     assert not problems, '\n'.join(problems)
+    if reason:
+        raise KnownMismatch(reason)

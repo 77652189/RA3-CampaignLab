@@ -17,3 +17,4 @@ expect = [
     "any(v[:3] == [1202, 1123, 27] for v in vals(rows) if 510 <= v[3] <= 570)",
     "any(v[:3] == [160, 99, 63] for v in vals(rows) if 615 <= v[3] <= 660)",
 ]
+mismatch = {xfail = "X70: simulator omits the singularity kill, gather and expiration; see work/re/handoff-x.md and work/re/x70_squeezefling.md"}

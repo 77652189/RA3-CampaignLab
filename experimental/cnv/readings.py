@@ -42,6 +42,7 @@ matching its logical bench in checks.py. A legacy checks/<bench>.readings.toml t
 - mismatch: the reading is checked in the same run, expected not to hold (expect evaluates false); if it holds the
   runner says so (drop the mark). Write both numbers. A reading that raises (in let or expect: an index past the end,
   a second missing) is a problem, mismatch mark or not: a run that breaks is never "still off".
+  Use {xfail = "reason and note path"} to report the verified mismatch as a strict pytest xfail.
 - mismatch_nomodel = "why, both numbers": the same mark only where the engine model is not on this computer (the plan
   simulator's own path: run_group(..., model=False)); with the model the reading must hold as written. A non-empty
   string. Not for a scene that hands a player to the AI: that one is skipped without the model (simai.NoModel).
@@ -158,6 +159,11 @@ def load(path):
             raise ReadingError(f'{where}: invalid bench ID {bench_id!r}')
         if ('scene' in r) == ('scenes' in r):
             raise ReadingError(f'{where}: one of scene / scenes')
+        mismatch = r.get('mismatch')
+        if isinstance(mismatch, dict) and not (
+            set(mismatch) == {'xfail'} and isinstance(mismatch['xfail'], str) and mismatch['xfail'].strip()
+        ):
+            raise ReadingError(f'{where}: mismatch table must contain only xfail, a non-empty reason string')
         if 'mismatch_nomodel' in r and not (isinstance(r['mismatch_nomodel'], str) and r['mismatch_nomodel'].strip()):
             raise ReadingError(f'{where}: mismatch_nomodel is the reason, a non-empty string')
         expect = r['expect'] if isinstance(r['expect'], list) else [r['expect']]
@@ -167,7 +173,7 @@ def load(path):
         for entry in r.get('each', [None]):
             one = {'bench_file': bench_id, 'expect': expect, 'let': dict(r.get('let', {})), 'vars': {},
                    'items': list(items),
-                   'mismatch': r.get('mismatch'), 'mismatch_nomodel': r.get('mismatch_nomodel'),
+                   'mismatch': mismatch, 'mismatch_nomodel': r.get('mismatch_nomodel'),
                    'bench': r['bench'], 'proves': r['proves'], 'id': r['id']}
             if 'scene' in r:
                 sc = dict(r['scene'])

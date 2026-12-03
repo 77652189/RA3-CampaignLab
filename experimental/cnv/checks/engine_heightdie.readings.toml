@@ -16,3 +16,4 @@ expect = [
     "vals(roof)[16:24] == [[0, 81, 1, 100]] * 8",
     "vals(flat)[16:24] == [[0, 56, 1, 100]] * 8",
 ]
+mismatch = {xfail = "X67: balloon drops and height-triggered damage are absent in the sim; see work/re/handoff-x.md and x67_heightdie.md"}

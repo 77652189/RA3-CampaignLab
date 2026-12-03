@@ -22,6 +22,7 @@
 2. 读数写进这个台子的读数数据 `benches/<domain>/<group>/readings.toml#engine_X`（格式写在 `experimental/cnv/readings.py` 开头，样板 `benches/ai/tactics/readings.toml#engine_aicrush`），写明证明哪个模块的哪条规则，以及模拟器对不对得上（预期始终不符用 `mismatch`，仅无私模时预期不符用 `mismatch_nomodel`，都写两边的数）。无私模时需要遭遇战 AI 的组会跳过。
 3. 规则写进模块，`tests/modules/` 里加最小世界测试。
 4. 一致性跑器自动核对。点跑一组用 `tests/conformance/test_readings.py` 的 pytest 参数 ID，跨场景及运行选项写法见 `experimental/cnv/readings.py` 文件头。
+   `mismatch = {xfail = "原因和笔记路径"}` 在组内所有读数验证完毕且已标记的差异仍存在时，将该组报告为严格 xfail。
 
 验收要求是读数入库、跑器核对相符、规则有模块测试。晋级门槛见 `work/re/handoff-coord.md` 的「已对拍」口径，自动取证见 `experimental/cnv/inventory.py` 的 `conformance_probes`（按台子源码归项）和 `declared_items`（`item` 可写单个字符串或列表）。两者以无全局 `mismatch` 的读数取证，清单计分时无须先跑测试。
 

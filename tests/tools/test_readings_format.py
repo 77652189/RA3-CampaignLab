@@ -97,6 +97,8 @@ def test_each_scene_runs_once_and_every_reading_sees_its_own_until(tmp_path):
     rs = rd.load(write(tmp_path, DATA))
     assert [r['id'] for r in rs] == ['short', 'long', 'each[b1]', 'each[b2]', 'pair', 'b3_alone', 'still_off']
     assert run(rs) == []
+    assert run(rd.load(write(tmp_path, DATA.replace('mismatch = "sim 9, bench 99"',
+                                                   'mismatch = {xfail = "sim 9, bench 99"}')))) == []
     assert sorted(Fake.started) == [('b1', 'a'), ('b2', 'a'), ('b3', 'a')]      # b1: four readings, one run
     assert [k for k, _ in rd.groups(rs)] == [[('b1', 'a', ()), ('b3', 'a', ())], [('b2', 'a', ())]]   # the pair joins
     # b1 and b3

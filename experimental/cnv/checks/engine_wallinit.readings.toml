@@ -116,6 +116,7 @@ scene = {build = "wallinitplug", check = "c", until = 19, shot_clock = true}
 bench = "E687: both runs read Walker 0 at s4 and s7, and 2 at s12 and s18. The second run records a move at f91 and the walker passing the wall axis outside the central zone at f131."
 proves = "The engineer goes around the preplaced wall line when ordered immediately after deletion of the middle wall. Native passability at the order frame is a gap."
 expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 12, 18)] == [0, 0, 2, 2]"
+mismatch = {xfail = "E687: the sim crosses the centre after deletion, the bench walks around; see work/re/e687_wall_plug_delete.md"}
 
 [[reading]]
 id = "the_engineer_crosses_the_center_after_a_delayed_move_order"
@@ -306,6 +307,7 @@ bench = "E711 CampWallMax2F_mcp_1203_020336 / CampWallMax2G_mcp_1203_020602: bot
 proves = "A one-cell connection placed with a short balance consumes 10 after funds become available. The debit event and any internal unpaid amount are gaps. Replay placement coordinates and order frames are INFERRED."
 expect = ["all((rows[-1]['Hubs'], rows[-1]['TopUp']) == (2, 1) for rows in (short, exact))",
           "(short[-1]['Funds'], exact[-1]['Funds']) == (0, 10)"]
+mismatch = {xfail = "E711: simulator omits the wall connection and later spending; see work/re/handoff-e.md and work/re/e711_wall_topup.md"}
 
 [[reading]]
 id = "one_cell_wall_collects_only_the_remaining_cost_after_the_second_grant"
@@ -314,6 +316,7 @@ bench = "E712 CampWallMax2H_mcp_1203_022333 / CampWallMax2I_mcp_1203_021637: bot
 proves = "After the first grant is exhausted, the short-budget connection collects only the remaining 5 from the second grant. The stored balance and individual debit events are gaps. Replay placement coordinates and order frames are INFERRED."
 expect = ["all(any((r['TopUp'], r['Funds']) == (1, funds) for r in rows) for rows, funds in ((short, 0), (exact, 5)))",
           "all(tuple(rows[-1][k] for k in ('Hubs', 'WallStatus', 'TopUp', 'Funds')) == (2, 1, 2, funds) for rows, funds in ((short, 5), (exact, 15)))"]
+mismatch = {xfail = "E712: simulator omits the wall connection and both later debits; see work/re/handoff-e.md and work/re/e712_wall_split_topup.md"}
 
 [[reading]]
 id = "excluding_the_hub_template_preserves_placement_without_the_one_cell_connection"
