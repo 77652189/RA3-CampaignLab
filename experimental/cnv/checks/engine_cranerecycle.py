@@ -347,10 +347,11 @@ def recycle_surveyor(m):
     return matched_vehicles(m, 'SovietSurveyor', 1200)
 
 
-def click_surveyor(m):
+def click_surveyor(m, *, reverse_friendship=False):
     """Select each undeployed Surveyor and right-click its Crane after the Hammer refund."""
     m.ext_logs = ('units0to2000',)
-    return click_matched_vehicles(m, 'SovietSurveyor', 1200)
+    relations = dict(crane_relation=NEUTRAL, tank_relation=FRIEND) if reverse_friendship else {}
+    return click_matched_vehicles(m, 'SovietSurveyor', 1200, **relations)
 
 
 def damaged_assault_destroyer(m):
@@ -400,13 +401,18 @@ def armored_assault_destroyer(m, *, click=False):
     return t
 
 
-def click_matched_vehicles(m, vehicle, cost):
+def click_matched_vehicles(m, vehicle, cost, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Right-click both matched lanes, keeping the Hammer's named control."""
     m.ext = True
-    t = matched_vehicles(m, vehicle, cost, click=True, scripted_lane='on')
+    t = matched_vehicles(m, vehicle, cost, click=True, scripted_lane='on',
+                         crane_relation=crane_relation, tank_relation=tank_relation)
     t.bench[0][1].update(seconds=12, until='c3==750')
     t.expect[0] = ('Frame', 0, 'ever>=', 225)
-    t.expect[-1] = ('State', 0, 'ever==', 25)
+    if crane_relation == FRIEND:
+        t.expect[-1] = ('State', 0, 'ever==', 25)
+    else:
+        t.expect = t.expect[:3] + [('State', 0, 'ever==', 70),
+                                  ('State', 87, '==', 61), ('Wallet', 87, '==', 750)]
     return t
 
 
@@ -1979,6 +1985,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'dd': redirect_loaded_ifv,
               'de': recycle_surveyor,
               'df': click_surveyor,
+              'dg': lambda m: click_surveyor(m, reverse_friendship=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
