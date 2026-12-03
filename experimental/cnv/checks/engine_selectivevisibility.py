@@ -58,6 +58,14 @@ def owner_friend_mission():
     return mission(name='CampBcnOwnFr')
 
 
+def observer_switch_mission():
+    return mission(name='CampBcnObsSw')
+
+
+def owner_switch_mission():
+    return mission(name='CampBcnOwnSw')
+
+
 def check(m):
     t, player = Test(), m.player('p1')
     t.counters = [('X58Alive', '存活位'), ('X58Seen', '发现位')]
@@ -92,12 +100,34 @@ def relation_check(m, observer_to_owner, owner_to_observer):
     return t
 
 
+def switch_check(m, observer_changes):
+    """Hold both directions hostile until one direction changes twice in view."""
+    t = relation_check(m, ENEMY, ENEMY)
+    player, other = m.player('p1'), m.player('s1')
+    source, target = (player, other) if observer_changes else (other, player)
+    t.counters += [('X81Frame', '逻辑帧'), ('X81Phase', '关系阶段')]
+    t.scripts.append(Script('Test - tick', [], [('INCREMENT_COUNTER', 1, 'X81Frame')], once=False))
+    for frame, relation, phase in ((330, FRIEND, 1), (390, ENEMY, 2)):
+        t.scripts.append(Script(f'Test - relation phase {phase}', [('COUNTER', 'X81Frame', 3, frame)], [
+            ('PLAYER_RELATES_PLAYER', source, target, relation),
+            ('SET_COUNTER', 'X81Phase', phase),
+        ]))
+    t.bench[-1][1].update(seconds=90, every=0.5, lines=4, until='c3>=420')
+    t.expect += [('发现位', 0, '==', 15)]
+    t.expect += [('关系阶段', 0, 'ever==', phase) for phase in (0, 1, 2)]
+    return t
+
+
 MISSION = {'engine_selectivevisibility': mission, 'engine_selectivevisibility_swap': swapped_mission,
            'engine_selectivevisibility_ally': allied_mission, 'engine_selectivevisibility_foe': hostile_mission,
            'engine_selectivevisibility_observer_friend': observer_friend_mission,
-           'engine_selectivevisibility_owner_friend': owner_friend_mission}
+           'engine_selectivevisibility_owner_friend': owner_friend_mission,
+           'engine_selectivevisibility_observer_switch': observer_switch_mission,
+           'engine_selectivevisibility_owner_switch': owner_switch_mission}
 CHECKS = {name: {'a': check} for name in MISSION}
 CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, FRIEND, FRIEND)
 CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, ENEMY, ENEMY)
 CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_check(m, FRIEND, ENEMY)
 CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
+CHECKS['engine_selectivevisibility_observer_switch']['a'] = lambda m: switch_check(m, observer_changes=True)
+CHECKS['engine_selectivevisibility_owner_switch']['a'] = lambda m: switch_check(m, observer_changes=False)

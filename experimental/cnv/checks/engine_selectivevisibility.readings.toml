@@ -31,3 +31,18 @@ is 15 when the observer sets the owner to Friend and 11 when only the owner sets
 proves = """For this stock beacon, stable drawable visibility follows the observer-to-owner relation.
 Replay checks the two script counters. The drawable masks come from the archived frames."""
 expect = "vals(observer)[15:23] == vals(owner)[15:23] == [[15, 15]] * 8"
+
+[[reading]]
+id = "the_observers_relation_switch_refreshes_the_stock_beacon_in_game"
+scenes = {observer = {build = "engine_selectivevisibility_observer_switch", check = "a", until = 28}, owner = {build = "engine_selectivevisibility_owner_switch", check = "a", until = 28}}
+bench = """X81 CampBcnObsSwA_mcp_1203_092804 / CampBcnOwnSwA_mcp_1203_093139.
+Alive/discovered stayed at 15/15 through stages 0, 1 and 2 in both runs. The observer run showed
+drawable masks 11 at HUD frame 328, 15 at 337 and 389, and 11 at 397. The owner run stayed at mask 11
+through all 24 samples, including HUD frames 336 and 396 just after each stage change."""
+proves = """In this setup, changing the observer-to-owner relation during play changes the stock
+beacon's drawable visibility in both directions. Replay checks the script counters and stages.
+Drawable visibility is recorded from the corresponding archived frames."""
+expect = [
+    "all(row['存活位'] == row['发现位'] == 15 for series in (observer, owner) for row in series[18:28])",
+    "all([series[t]['关系阶段'] for t in (20, 24, 27)] == [0, 1, 2] for series in (observer, owner))",
+]
