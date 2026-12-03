@@ -4900,3 +4900,13 @@ expect = ["any(143 <= r['Frame'] <= 611 and (r['State'], r['Wallet']) == (58, 0)
           "any(620 <= r['Frame'] <= 649 and (r['State'], r['Wallet']) == (90, 0) for r in rows)",
           "any(657 <= r['Frame'] <= 779 and (r['State'], r['Wallet']) == (70, 750) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "an_unprotected_allied_crane_keeps_recycling_a_hammer_after_losing_power"
+scene = {build = "engine_cranerecycle", check = "hi", until = 52.3}
+bench = "E769 CampRecycleHi_mcp_1203_121320: State / Wallet / Ally Wallet f141–610 42/0/0, f618–648 74/0/0 and f656–784 54/750/0. Hammer 14 accepts the named order for Crane 13 at f606, the allied plant disappears at f616, and the Hammer credits 750 at f652 and disappears at f653."
+proves = "Removing the Iron Curtain from hh preserves the accepted order, recycling after power loss, and payment to the Hammer owner. The native entry decision, removal reason and exact replay settlement frame remain gaps. See work/re/e769_unprotected_crane_loses_power.md."
+expect = ["any(141 <= r['Frame'] <= 610 and (r['State'], r['Wallet']) == (42, 0) for r in rows)",
+          "any(618 <= r['Frame'] <= 648 and (r['State'], r['Wallet']) == (74, 0) for r in rows)",
+          "any(656 <= r['Frame'] <= 784 and (r['State'], r['Wallet']) == (54, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
