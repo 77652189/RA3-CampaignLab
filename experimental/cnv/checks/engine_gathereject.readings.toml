@@ -1,0 +1,18 @@
+[[reading]]
+id = "only_the_stock_vacuum_effect_gathers_both_named_targets"
+scene = {build = "engine_gathereject", check = "late", until = 42}
+bench = """CampVacuumLate_mcp_1203_041805: Stock / Removed / Outer were
+1123 / 1123 / 27 at f453–458 and 1189 / 1123 / 27 at f463–521.
+At f531 stock read 1037, which includes the infantry AIRBORNE_TARGET bit.
+The native damage log recorded stock tank death at f523 and infantry death
+at f538. After both effects were deleted, f575 read 20 / 99 / 27."""
+proves = """Both effects and all targets start present. Only the stock effect
+gathers the living infantry and tank inside the centre square, then the
+infantry briefly reports airborne and both targets die. The outer tanks stay
+at their starts with no loss of health reported. Ejection of a surviving unit
+and the damage source for the pulled infantry remain gaps."""
+expect = [
+    "any(v[:3] == [1123, 1123, 27] for v in vals(rows) if 450 <= v[3] < 463)",
+    "[v[:3] for v in vals(rows)[31:35]] == [[1189, 1123, 27]] * 4",
+    "any(v[:3] == [20, 99, 27] for v in vals(rows) if 575 <= v[3] <= 620)",
+]

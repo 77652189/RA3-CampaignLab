@@ -92,9 +92,11 @@ def test_the_runner_gives_a_scene_its_run_options(lib):
                          'engine_shipslowdeath': 'X60: the sim misses both crash hits; see work/re/handoff-x.md and x60_shipslowdeath.md',
                          'engine_suckup': 'X61: both beams spawn in the sim, but the stock tank stays grounded and alive; see work/re/handoff-x.md and x61_suckup.md',
                          'engine_heightdie': 'X67: balloon drops and height-triggered damage are absent in the sim; see work/re/handoff-x.md and x67_heightdie.md',
+                         'engine_gathereject': 'X69: both simulator lanes take splash damage in place; see work/re/handoff-x.md and x69_gathereject.md',
                      }[ks[0][0]],
                  ) if ks in ([('engine_autospeed', 'a', ())], [('engine_shipslowdeath', 'a', ())],
                              [('engine_suckup', 'a', ())],
+                             [('engine_gathereject', 'late', ())],
                              [('engine_heightdie', 'a', ()), ('engine_heightdie_roof', 'a', ())]) else ())
     for ks, g in GROUPS
 ])
