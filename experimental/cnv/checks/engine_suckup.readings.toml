@@ -1,0 +1,6 @@
+[[reading]]
+id = "only_the_module_on_beam_lifts_and_removes_its_tank"
+scene = {build = "engine_suckup", check = "a", until = 15}
+bench = """CampSuckUpA_mcp_1202_200228: beams 2; retained module shows SUCKED_UP_HIGH at script frame 83 and +NAMED_DESTROYED at 107. Control bits 4 from s11 to s16: survived at frame 180, never lifted or destroyed. +The native m3 cast independently shows the same sequence (engine_protofx.readings.toml)."""
+proves = "for two same-owner tanks at the beam centres, only the rank-three beam with SuckUpObjectsUpdate produces high lift and loss"
+expect = "vals(rows)[-1] == [2, 83, 107, 4]"

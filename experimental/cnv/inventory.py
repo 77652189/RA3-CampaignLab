@@ -398,6 +398,9 @@ NOTES = {
     (MODULE, 'Behaviors/ShipSlowDeath'): (
         TODO, 'X60：两组坠落体均在 f76 创建，保留/删模块最后更新为 f156/f155，两组均在 f156 使靶标掉血。'
         '实际移除帧未观测，模拟器两组均未掉血，具名回放 strict xfail，见 work/re/x60_shipslowdeath.md。'),
+    (MODULE, 'Behaviors/SuckUpObjectsUpdate'): (
+        TODO, 'X61：两束均出现；保留模块的具名靶车 f83 升空、f107 报销毁，去模块组 f180 仍存活且无升空或销毁。'
+        '模拟器升空和销毁均未发生，具名回放 strict xfail，见 work/re/x61_suckup.md。'),
     (MODULE, 'Behaviors/SlavedUpdate'): (GUESSED, '模拟器记录生成归属并通知生成模块子体死亡；E294 原版吸取无人机在 LeashRange 300/3000 两组都到达终点，回放均留在起点（checks/engine_leechdrone.readings.toml），跟随派发及牵引边界仍 gap，见 work/re/e294_slaved_follow.md'),
     (MODULE, 'Behaviors/AttachUpdate'): (GUESSED, '部分：engine_attach a验证瞬移/跟随/父子状态；engine_attach_parent a验证简单模块脚本杀父后子活/清理链接，engine_attach_nocoll n验证AttachedObjectStatus不给NO_COLLISIONS；子死、单端删除已量（engine_attach_child/_delete、parent_delete）；原版模块死亡前无稳定链接，不推广死亡规则；恐怖机器人、谭雅C4按整块拆为单独项（A422）；剩忍者（JapanScoutInfantry）等，吸血/解除/自主扫描仍gap'),
     (NUGGET, 'ActivateLaserNugget'): (NA, '纯表现：Lifetime/LaserId/HitGroundFX/OverShootDistance驱动LaserState/LaserDraw；engine_laser pair实测2/90/2/90，无附加伤害或首发延迟，test_simbench_c重放'),
