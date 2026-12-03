@@ -3909,6 +3909,20 @@ expect = [
 ]
 
 [[reading]]
+id = "right_click_leaves_undeployed_soviet_surveyors_outside_mutually_hostile_cranes"
+scene = {build = "engine_cranerecycleapoc", check = "dj", until = 94.14, script = "41.87 回收 Tank apoc 去 Crane apoc; 79.2 回收 Tank off 去 Crane off"}
+bench = "E655 CampRecycleApDj_mcp_1202_181230: State / Wallet / Ally Wallet f44–67 70/0/0, f74–90 71/0/0, f98–1411 61/750/0. The Hammer is credited at f91. Click captures show each Surveyor selected and its Crane highlighted. The unit log has no new order or goal for either Surveyor through f1420."
+proves = "With mutual hostility both undeployed Surveyors survive outside the stock and module-off Crane approach areas. Only the same-owner Hammer refunds 750 to its owner. Named entry attempts reproduce the observed outcome; native right-click dispatch and refusal stages remain gaps. See work/re/e655_surveyor_mutual_hostility.md."
+expect = [
+    "any(44 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(74 <= r['Frame'] <= 90 and (r['State'], r['Wallet']) == (71, 0) for r in rows)",
+    "any(98 <= r['Frame'] <= 177 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "rows[-1]['Frame'] >= 1404",
+    "all((r['State'], r['Wallet']) == (61, 750) for r in rows if r['Frame'] >= 629)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
