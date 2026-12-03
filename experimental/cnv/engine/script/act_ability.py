@@ -26,6 +26,7 @@ from engine.kernel import interfaces, module
 from engine.ports.command import Command, DISGUISED_EVACUATE, SUDDEN_TRANSPORT
 from engine.objects.power import (CRASH, CRASH_AT, CRASHES, CURTAIN, PACK_POWER, PROTOCOL_HITS, RELOAD_LAG,
                                   SQUADRON, SUPERWEAPON_HITS, UNPACK_POWER, start_reload)
+from engine.script.act_player import grant_spellbook_upgrade
 from engine.script.common import hand_over, players_of, refined, stands, team_center, team_crew
 from engine.world.handle import GAP_ACTION, free_name
 
@@ -375,14 +376,17 @@ def _book_cast(sim, a, power, own, living):
     engine_acts_ui n / g, a328: both tanks got their drones, g's READY 3 -> 0); seen cast (no caster object); its
     ReloadTime starts (SKIRMISH_SPECIAL_POWER_READY reads it). The point defense drones: each of the player's own
     vehicles / ships within 100 (its bounding circle) is given POINT_DEFENSE_DRONE_ATTACHED (INFERRED: an allied
-    player's left out; the drone itself, its leech and death, not simulated) -- True; every other protocol's effect is
-    not simulated -- False. Orbital refuse rank 1 and the desolator bombs land as superweapon hits (PROTOCOL_HITS, bench
+    player's left out; the drone itself, its leech and death, not simulated). High Technology grants its player
+    upgrade (X75). Orbital refuse rank 1 and the desolator bombs land as superweapon hits (PROTOCOL_HITS, bench
     engine_protofx: the player's, no caster object); the final squadron's crashes too (power.SQUADRON): CRASHES on
-    each enemy non-infantry in the radius, drawn in a random order, the aircraft left over at random points in it."""
+    each enemy non-infantry in the radius, drawn in a random order, the aircraft left over at random points in it.
+    Unmodelled effects return False."""
     p, q, key = a[0], sim.point(a[2]), power.lower()
     now, rules = _seen(sim, p, power, None, q), simunits.power_rules('PlayerSpellBook', power, own)
     sim.power_at[(p, key)] = now + (rules['reload'] if rules else 0)
     sim.used.add('special power')
+    if grant_spellbook_upgrade(sim, p, key):
+        return True
     if key in PROTOCOL_HITS and q is not None:
         _land(sim, now, q, PROTOCOL_HITS[key], p, None)
         return True

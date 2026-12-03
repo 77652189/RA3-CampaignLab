@@ -1,0 +1,24 @@
+[[reading]]
+id = "high_technology_grant_upgrades_only_its_owner"
+scene = {build = "engine_hightech_x", check = "native", until = 27}
+bench = "CampHTechNative_mcp_1203_071811: f89 7/0/0, f104 7/4/0, f179 7/4/0, f195 7/5/5, f287 7/5/5, f316 7/5/7 (living/upgrade/protocol masks)."
+proves = "With an Allied yard present, granting High Technology gives the caster the player upgrade before any cast. Its ally stays unchanged. A direct grant to another player confirms the status witness; the subsequent cast leaves the upgrade mask unchanged. Other entry points and conditions: work/re/x75_hightech.md."
+item = "物体模块 Behaviors/PlayerUpgradeSpecialPower"
+let.seen = "lambda first, last, upgrade, protocol: any(first <= f <= last and (live, up, pr) == (7, upgrade, protocol) for f, live, up, pr in vals(rows))"
+expect = [
+    "seen(44, 89, 0, 0) and seen(104, 179, 4, 0)",
+    "seen(195, 287, 5, 5)",
+    "seen(316, 392, 5, 7)",
+]
+
+[[reading]]
+id = "high_technology_scripted_cast_upgrades_its_owner_before_grant"
+scene = {build = "engine_hightech_x", check = "early", until = 27}
+bench = "CampHTechEarly_mcp_1203_072059: f88 7/0/0, f103 7/4/0, f179 7/4/0, f194 7/5/2, f285 7/5/2, f301 7/5/7 (living/upgrade/protocol masks)."
+proves = "With an Allied yard present, the scripted cast grants the caster the High Technology upgrade even before protocol ownership. The following grant makes the protocol held and ready without changing the upgrade mask."
+let.seen = "lambda first, last, upgrade, protocol: any(first <= f <= last and (live, up, pr) == (7, upgrade, protocol) for f, live, up, pr in vals(rows))"
+expect = [
+    "seen(44, 88, 0, 0) and seen(103, 179, 4, 0)",
+    "seen(194, 285, 5, 2)",
+    "seen(301, 391, 5, 7)",
+]

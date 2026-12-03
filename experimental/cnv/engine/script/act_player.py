@@ -51,15 +51,17 @@ def player_grant_special_power(sim, name, a, script):
     if not ((simtech.power_needs(str(a[0] if name == 'PLAYER_GRANT_SPECIAL_POWER' else a[1])) or (None,))[0]):
         return False
     power, who = (a[0], a[1]) if name == 'PLAYER_GRANT_SPECIAL_POWER' else (a[1], a[0])
-    tech = simtech.power_needs(str(power))[0]
+    key = str(power).lower()
+    tech = simtech.power_needs(key)[0]
     grant = name == 'PLAYER_GRANT_SPECIAL_POWER'
     for p in players_of(sim, who, books=True):
         book = sim.books[p]
         if grant:
             book.owned.add(tech)
+            grant_spellbook_upgrade(sim, p, key)
         elif not book.has(tech):
             continue
-        sim.power_at[(p, str(power).lower())] = sim.frame_now() + (0 if grant else int(a[2]) * simunits.LIFE_FPS)
+        sim.power_at[(p, key)] = sim.frame_now() + (0 if grant else int(a[2]) * simunits.LIFE_FPS)
     sim.used.add('protocols')
 
 
@@ -121,10 +123,23 @@ def allow_disallow_one_building(sim, name, a, script):
 def give_player_upgrade(sim, name, a, script):
     # (player, upgrade): a PLAYER upgrade; an OBJECT one (the tiers)
     # it gives unlocks nothing (bench 11-07 engine_tech b)
-    sim.player_ups.setdefault(a[0], set()).add(a[1])
+    grant_player_upgrade(sim, a[0], a[1])
+
+
+def grant_player_upgrade(sim, player, upgrade):
+    sim.player_ups.setdefault(player, set()).add(upgrade)
     for b in sim.living():
-        if b.owner == a[0]:
+        if b.owner == player:
             simmodifier.modify(sim, b)
+
+
+def grant_spellbook_upgrade(sim, player, power):
+    # X75: granting or script-casting High Technology supplies the owner's upgrade.
+    # INFERRED when the caster has no Allied yard; both benches placed one.
+    if power != 'specialpowerhightechnology':
+        return False
+    grant_player_upgrade(sim, player, 'Upgrade_AlliedHighTechnology')
+    return True
 
 
 def player_set_max_player_power_points(sim, name, a, script):
