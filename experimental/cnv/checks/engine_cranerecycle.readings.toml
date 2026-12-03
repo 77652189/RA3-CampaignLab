@@ -92,6 +92,17 @@ expect = ["any(45 <= r['Frame'] <= 400 and (r['Alive'], r['Approach'] & 3, r['Wa
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 1502, 1, 750)"]
 
 [[reading]]
+id = "right_click_leaves_two_passengers_aboard_with_exclusion_and_omitted_cash_back"
+scene = {build = "engine_cranerecycle", check = "ia", until = 92.53, script = "36.2 回收 Tank on 去 Crane on; 77.6667 回收 Tank off 去 Crane off"}
+bench = "E787 CampRecycleIa_mcp_1203_150922: Alive/Approach/Wallet is 1503/0/0 at f45–399, 1502/1/750 at f603–828, and 1502/5/750 once Frame caps at 900. The two passengers enter at f20 and f21. The Hammer receives its order at f543, refunds 750 at f589, and disappears at f590. The Transport logs no new command, goal or position at or after the f1165 right-click capture."
+proves = "With CashBackPercent omitted, the edited Crane's exclusion leaves the selected Transport and both passengers at their start. Only the stock Crane pays a refund. Replay uses the Hammer order and Transport click capture frames and masks the selection bit. Native rejection remains a gap. See work/re/e787_crane_click_default_exclusion.md."
+expect = ["list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]",
+          "any(45 <= r['Frame'] <= 399 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (1503, 0, 0) for r in rows)",
+          "any(603 <= r['Frame'] <= 828 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (1502, 1, 750) for r in rows)",
+          "all(r['Approach'] & 2 == 0 for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 1502, 1, 750)"]
+
+[[reading]]
 id = "named_entry_recycles_an_empty_sudden_transport_for_quarter_cash_back"
 scene = {build = "engine_cranerecycle", check = "cx", until = 15.5}
 bench = "E585 CampRecycleCx_mcp_1202_050051: Alive / Approach / Wallet f45–53 3/0/0, f61–68 3/2/0, f75–90 1/3/125, f98–225 0/3/875."
