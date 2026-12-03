@@ -1213,12 +1213,12 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
     return t
 
 
-def iron_curtain_recycle(m, *, protect_crane=False):
-    """Compare identical named recycle orders with the status on one Hammer or Crane."""
-    parallel_lanes(m)
+def iron_curtain_recycle(m, *, protect_crane=False, click=False):
+    """Compare Crane recycling with the Iron Curtain status on one Hammer or Crane."""
+    x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
-    t = check(m)
+    t = check(m, click=click, scripted_lane='on')
     protected = crane.name if protect_crane else m.role('tank off').name
     bit = 'UNDER_IRON_CURTAIN'
     t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', protected, bit, 1))
@@ -1229,6 +1229,12 @@ def iron_curtain_recycle(m, *, protect_crane=False):
     # Approach bits 1 and 2 are the two arrivals, bit 4 is the pre-order status.
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
                 ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
+    if click:
+        m.ext_logs = ('units',)
+        click_lanes(m, t, x, y, ('off',))
+        t.bench[0][1].update(seconds=12, until='c4==750')
+        t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 7),
+                    ('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)]
     return t
 
 
@@ -1932,6 +1938,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                 vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                   'ek': heroic_hammer_refund,
                                   'el': clicked_heroic_hammer_refund,
+                                  'em': lambda m: iron_curtain_recycle(m, click=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
