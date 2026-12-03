@@ -4978,3 +4978,10 @@ bench = "E775 CampRecycleHo_mcp_1203_131520: HUD Alive/Approach/Wallet reads 1/3
 proves = "Only the stock Hammer remains and the owner's wallet contains the derivative's refund."
 mismatch = {xfail = "E775: replay lacks the intermediate state with only the stock Hammer alive and the derivative's 2 credits paid; see work/re/handoff-e.md."}
 expect = "any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 2) for r in rows)"
+
+[[reading]]
+id = "a_crane_with_negative_cash_back_recycles_a_hammer_without_charging"
+scene = {build = "engine_cranerecycle", check = "hp", until = 16}
+bench = "E776 CampRecycleHp_mcp_1203_132456: both Hammers receive named entry at f45 and disappear at f92. Only the stock Crane pays 750 at f91. HUD Alive/Approach/Wallet reads 3/3/1000 at f75 through f90 and 0/3/1750 from f98 through f225."
+proves = "With 1000 starting credits, the -25% Crane still accepts its Hammer on named entry. It removes the vehicle without paying or charging the owner. Other negative rates and exact entry timing remain INFERRED. See work/re/e776_negative_crane_refund.md."
+expect = "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1750)"

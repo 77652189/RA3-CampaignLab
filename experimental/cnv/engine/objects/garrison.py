@@ -297,7 +297,7 @@ class Garrisons:
 
         rate, entry = simunits._chain(g.template, self.templates, read) or (None, '')
         # E757 verifies an edited 80% rate. Other untested nonnegative decimal rates are INFERRED.
-        if rate is None or not re.fullmatch(r'[0-9]+(?:\.[0-9]+)?%', rate):
+        if rate is None or not re.fullmatch(r'-?[0-9]+(?:\.[0-9]+)?%', rate):
             return None
         if g.template != 'SovietCrane':
             # E527–E529: stock Crane rules, with changes to the rate or explicit template lists.
@@ -345,7 +345,9 @@ class Garrisons:
             elif u.template.lower() in excluded and u.template not in overrides:
                 return None
         percent = Fraction(rate[:-1])
-        if not percent:
+        # E776: at -25%, named entry still recycles the Hammer without a payment or debit.
+        # Other negative rates and right-click entry at a negative rate are INFERRED.
+        if percent <= 0:
             return 0
         cost, _ = simunits.production(u.template, self.templates)
         # E347: 75% of 950 pays 713. E534/E535: 50% pays 500 for a Hammer on named entry and right-click.

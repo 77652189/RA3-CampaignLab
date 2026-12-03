@@ -975,6 +975,17 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
+def negative_refund_rate(m):
+    """Compare the stock Crane with a -25% Crane while the owner can pay 250."""
+    m.ext_logs = ('units0to225',)
+    edit_crane_control(m, 'CNVCraneNegRefund', ('CashBackPercent="75%"', 'CashBackPercent="-25%"'))
+    t = check(m)
+    t.scripts[0].do[-1] = ('PLAYER_SET_MONEY', m.player('p1'), 1000)
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
+                ('Approach', 15, '==', 3), ('Wallet', 15, '==', 1750)]
+    return t
+
+
 def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False, include=False,
                             exclude_parent=False, stock_click_vehicle=False, percent=75,
                             hammer_cost=1200):
@@ -2189,6 +2200,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                        cut_at=615),
                                   'hn': lambda m: authored_vehicle_refund(m, hammer_cost=0),
                                   'ho': lambda m: authored_vehicle_refund(m, hammer_cost=2),
+                                  'hp': negative_refund_rate,
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
