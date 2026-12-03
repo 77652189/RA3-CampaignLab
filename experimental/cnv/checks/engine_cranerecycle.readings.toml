@@ -4066,3 +4066,10 @@ expect = """
 and any(75 <= r['Frame'] <= 90 and (r['State'], r['Wallet'], r['Ally Wallet']) == (1505, 0, 0) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 1005, 1500, 0))
 """
+
+[[reading]]
+id = "a_named_enter_order_pays_above_full_cash_back_at_an_edited_crane"
+scene = {build = "engine_cranerecycle", check = "eb", until = 15.5}
+bench = "E671 CampRecycleEb_mcp_1202_202613: Alive / Approach / Wallet f44–67 3/0/0, f75–90 3/3/0, f97–225 0/3/2000."
+proves = "Both Hammers approach their respective Crane and are recycled. With 750 from the stock Crane, the total of 2000 shows that 125% on the edited Crane credits 1250. Other above-full rates and the exact entry and credit frames remain gaps."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2000)"]
