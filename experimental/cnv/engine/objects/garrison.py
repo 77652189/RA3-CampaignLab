@@ -309,13 +309,13 @@ class Garrisons:
             base_filter = re.sub(exclude, '', filter_body)
             overrides = set()
             stock_overrides = ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle',
-                               'AlliedAntiAirVehicleTech1')
+                               'AlliedAntiAirVehicleTech1', 'SovietAntiStructureVehicle')
             included = set(re.findall(r'<IncludeThing>([^<>]+)</IncludeThing>', filter_body))
             for template in sorted(included):
                 if template.lower() not in excluded:
                     continue
-                # E722: a same-template pair restores named entry for a direct V4 derivative.
-                # Right-click and other derivative templates are INFERRED.
+                # E722/E730: a same-template pair restores named entry for the tested V4 derivative
+                # and the stock V4. Other derivatives and right-click for the stock V4 pair are INFERRED.
                 if (template not in stock_overrides
                         and simunits.parent(self.templates.get(template), template) != 'SovietAntiStructureVehicle'):
                     continue

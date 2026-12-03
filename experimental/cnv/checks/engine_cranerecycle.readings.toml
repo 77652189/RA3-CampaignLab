@@ -4507,3 +4507,10 @@ bench = "E727 CampRecycleFu_mcp_1203_042417: the control V4 targets Crane 11 at 
 proves = "Replacing the derived V4 in fr with its stock parent makes the same ExcludeThing block right-click recycling on the edited side. Replay seeds the sole observed target order and checks approach, survival and refund. Selection is bench evidence. Native mouse dispatch, the filter branch and exact settlement frames remain gaps. See work/re/e727_click_stock_v4_exclusion.md."
 expect = ["any(615 <= r['Frame'] <= 838 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 2, 1, 900)"]
+
+[[reading]]
+id = "an_exact_stock_v4_inclusion_restores_named_recycling"
+scene = {build = "engine_cranerecycle", check = "fv", until = 16}
+bench = "E730 CampRecycleFv_mcp_1203_062246: both stock V4s receive named target orders at f45, credit 900 each at f96, and disappear at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/1800."
+proves = "Adding the exact IncludeThing for the stock V4 to ft restores named recycling on the edited side. Native filter evaluation and exact replay settlement timing remain gaps. See work/re/e730_named_stock_v4_inclusion.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1800)"]
