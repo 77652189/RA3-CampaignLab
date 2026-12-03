@@ -1553,3 +1553,14 @@ expect = [
     "win(21, 22, '阶段') == [3, 3] and win(21, 22, '装载') == [7, 7]",
     "rows[-1]['装载'] == 3 and all(r['存活'] == 7 for r in rows)",
 ]
+
+[[reading]]
+bench_id = "engine_izumishield"
+id = "spawned_athena_leaves_the_ready_set_after_its_own_shield_press"
+scene = {build = "engine_izumishield", check = "spawn", until = 13}
+bench = "CampIzumiXSpawn_mcp_1202_171736, logic s3.0–4.93: alive 3, ready 3; s5.53–16.07: alive 3, ready 2."
+proves = "Both base-game control units spawn and stay alive. The pressed Athena leaves the ready set while the idle Athena remains ready. The 1.12 bench reports neither expansion host alive, so Izumi's shield has no live comparison."
+expect = [
+    "all(r['存活'] & 3 == 3 and r['就绪'] == 3 for t, r in zip(times, rows) if 3 <= t <= 4)",
+    "all(r['存活'] & 3 == 3 and r['就绪'] == 2 for t, r in zip(times, rows) if 6 <= t <= 13)",
+]

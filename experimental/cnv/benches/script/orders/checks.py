@@ -4087,11 +4087,47 @@ def engine_guardianpainter():
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 
+def engine_izumishield():
+    """X53: test Izumi's availability with a base-game shield as a positive control.
+
+    Spawn both pairs by the same action. Press one Athena's shield and compare
+    its readiness with the idle Athena's. The Izumi button and readiness power
+    are unpublished in this packager; see work/re/x53_izumi_shield.md.
+    """
+    from checks import engine_scripts8 as s8
+    from maps import probe_range
+    from parts import Mission, Test
+
+    units = ('X Athena press', 'X Athena idle', 'X Izumi press', 'X Izumi idle')
+    templates = ('AlliedAntiStructureVehicle',) * 2 + ('JapanIzumi',) * 2
+
+    def mission():
+        return Mission(name='CampIzumiX', map=probe_range, units=[], facts={}, ext=True)
+
+    def check(m):
+        t = Test()
+        start = [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
+        for name, template, site, dx in zip(units, templates, ('base gun', 'high gun') * 2, (-100, -100, 100, 100)):
+            t.waypoints[name] = m.site(site, dx, 0)
+            start.append(('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', name, template, m.team('p1'), name))
+        s8.at(t, 'shield spawn', .1, start)
+        s8.at(t, 'shield press', 5., [('NAMED_USE_COMMANDBUTTON_ABILITY', units[0], 'Command_ToggleShieldSphere')])
+        s8.total(t, 'XShieldAlive', '存活', [(1 << i, ('NAMED_NOT_DESTROYED', n)) for i, n in enumerate(units)])
+        s8.total(t, 'XShieldReady', '就绪', [(1 << i, ('UNIT_SPECIAL_POWER_READY', n, 'specialpower_toggleshieldsphere'))
+                                          for i, n in enumerate(units[:2])])
+        s8.watch(t, 13., .5)
+        return t
+
+    build = 'engine_izumishield'
+    return dict(MISSION={build: mission}, CHECKS={build: {'spawn': check}})
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
     engine_attack, engine_attackarea, engine_cast, engine_eggcmd,
-    engine_engsprint, engine_enter, engine_evacbutton, engine_exitbld, engine_guardianpainter, engine_jpndeploy, engine_modeldur,
+    engine_engsprint, engine_enter, engine_evacbutton, engine_exitbld, engine_guardianpainter,
+    engine_izumishield, engine_jpndeploy, engine_modeldur,
     engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
     engine_sighted, engine_sovdeploy, engine_spybutton, engine_teamexit, engine_teamgarr,
     engine_teamhp, engine_teamup, engine_unitban, engine_wayatk, engine_yurikodynamics,
