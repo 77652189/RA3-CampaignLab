@@ -339,6 +339,23 @@ expect = ["any(44 <= r['Frame'] <= 89 and (r['Alive'], r['Health'], r['Wallet'])
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 1502, 50, 750)"]
 
 [[reading]]
+id = "named_entry_refunds_a_half_health_transport_with_overlapping_quarter_refund_filters"
+scene = {build = "engine_cranerecycle", check = "ie", until = 15.5}
+bench = "E791 CampRecycleIe_mcp_1203_153958: Alive / latched Health / Wallet is 1503/50/0 at f44–67, 1/50/125 at f74, f82 and f89, and 0/50/875 at f98–225. Both vehicles accept named entry at f45. The Transport pays 125 at f73 and disappears with both passengers at f74. The Hammer pays 750 at f91."
+proves = "Adding the same-template inclusion to du admits the half-health Transport on named entry. Recycling clears both passengers and pays 125 before the stock Crane adds 750."
+expect = ["any(44 <= r['Frame'] <= 67 and (r['Alive'], r['Health'], r['Wallet']) == (1503, 50, 0) for r in rows)",
+          "any((r['Alive'], r['Health'], r['Wallet']) == (1, 50, 125) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 0, 50, 875)"]
+
+[[reading]]
+id = "overlapping_quarter_refund_filters_show_the_loaded_transport_gone_by_f89"
+scene = {build = "engine_cranerecycle", check = "ie", until = 15.5}
+bench = "E791 CampRecycleIe_mcp_1203_153958: f74, f82 and f89 all read Alive / Health / Wallet 1/50/125."
+proves = "The Transport and both passengers stop counting and 125 credits are visible by f89."
+expect = "any(74 <= r['Frame'] <= 89 and (r['Alive'], r['Health'], r['Wallet']) == (1, 50, 125) for r in rows)"
+mismatch = {xfail = "E791: replay first samples 1/50/125 at f91, after the native f74–89 samples. Native entry, passenger removal dispatch and HUD sampling remain gaps. See work/re/e791_crane_named_quarter_overlap.md."}
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
