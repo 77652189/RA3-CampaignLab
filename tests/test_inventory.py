@@ -413,6 +413,14 @@ def test_no_ai_item_with_a_short_word_is_left_guessed():
                 and len(inventory_ai.last_word(i['name'])) < inventory_ai.MIN_WORD]
 
 
+def test_the_campaign_gated_sorts_are_inferred_and_help_is_unused():
+    # A521: the campaign-mode gate leaves the enemy sort Flat (read, no reading); A522: no retail state uses Help
+    state = {i['name']: i['state'] for i in items() if i['part'] == inventory.AI}
+    gated = inventory_ai.SCRIPT_GATED['SKIRMISH_AI_SET_ALL_ENEMY_PLAYERS_PRIORITIES']
+    assert {state[n] for n in gated} == {inventory.GUESSED}
+    assert state['目标/AITargetingHeuristic.HeuristicType=Help'] == inventory.NA
+
+
 def test_the_ai_registers_point_at_real_items_and_sources():
     names = {i['name'] for i in items() if i['part'] == inventory.AI}
     problems = [f'NOTES: {name}' for name, (state, _) in inventory_ai.NOTES.items()
