@@ -4467,5 +4467,13 @@ expect = ["any(603 <= r['Frame'] <= 826 and (r['Alive'], r['Approach'] & 3, r['W
 id = "an_exact_v4_inclusion_restores_named_recycling"
 scene = {build = "engine_cranerecycle", check = "fp", until = 16}
 bench = "E722 CampRecycleFp_mcp_1203_034258: both V4s receive named orders at f45, credit 1050 each at f96, and disappear at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/2100."
-proves = "Adding an IncludeThing for the same derived V4 to fl restores named entry and the 75% refund on the edited side. Native filter dispatch and exact settlement timing remain gaps. Right-click with both lists is INFERRED. See work/re/e722_authored_v4_filter_priority.md."
+proves = "Adding an IncludeThing for the same derived V4 to fl restores named entry and the 75% refund on the edited side. Native filter dispatch and exact settlement timing remain gaps. See work/re/e722_authored_v4_filter_priority.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2100)"]
+
+[[reading]]
+id = "an_exact_v4_inclusion_restores_right_click_recycling"
+scene = {build = "engine_cranerecycle", check = "fq", until = 92.2, script = "36.4001 回收 Tank on 去 Crane on; 73.5334 回收 Tank off 去 Crane off"}
+bench = "E723 CampRecycleFq_mcp_1203_035039: the stock and derived V4s target Cranes 11 and 13 at f546/f1103, credit 900/1050 at f597/f1154 and disappear at f598/f1155. HUD Frame/Alive/Approach/Wallet: 606–829/2/1/900, then 900/2/5/900 with the derived V4 selected, and 900/0/7/1950 from s77.53."
+proves = "Compared with fo, adding the exact IncludeThing restores the right-click order and refund for this derived V4. Replay seeds the two observed target orders and checks the approach bits; the selection bit is bench evidence. Native mouse dispatch, filter evaluation and exact settlement timing remain gaps. See work/re/e723_authored_v4_click_filter_priority.md."
+expect = ["any(606 <= r['Frame'] <= 829 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 0, 3, 1950)"]

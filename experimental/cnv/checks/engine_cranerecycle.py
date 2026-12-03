@@ -1010,11 +1010,11 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
             t.scripts.append(Script('Test - selected at edited Crane',
                                     [('NAMED_SELECTED', m.role('tank off').name)],
                                     [('INCREMENT_COUNTER', 4, 'Approach')]))
-            t.expect += [('Frame', 0, 'ever==', 900), ('Alive', 0, '>=', 2),
-                         ('Approach', 0, 'ever==', 5), ('Approach', 0, '<=', 5),
-                         ('Wallet', 0, '<=', 900)]
-            return t
-        t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 3),
+            t.expect += [('Frame', 0, 'ever==', 900), ('Approach', 0, 'ever==', 5)]
+            if not include:
+                t.expect += [('Alive', 0, '>=', 2), ('Approach', 0, '<=', 5), ('Wallet', 0, '<=', 900)]
+                return t
+        t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 7 if exclude else 3),
                      ('Wallet', 0, 'ever==', refund), ('Wallet', 0, '<=', refund)]
         return t
     tank = m.role('tank off')
@@ -2109,6 +2109,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fo': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True),
                                  'fp': lambda m: authored_vehicle_refund(m, v4=True, exclude=True, include=True),
+                                 'fq': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
+                                                                         exclude=True, include=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
