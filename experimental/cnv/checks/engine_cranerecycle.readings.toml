@@ -356,6 +356,24 @@ expect = "any(74 <= r['Frame'] <= 89 and (r['Alive'], r['Health'], r['Wallet']) 
 mismatch = {xfail = "E791: replay first samples 1/50/125 at f91, after the native f74–89 samples. Native entry, passenger removal dispatch and HUD sampling remain gaps. See work/re/e791_crane_named_quarter_overlap.md."}
 
 [[reading]]
+id = "named_entry_clears_a_half_health_transport_with_overlapping_zero_refund_filters"
+scene = {build = "engine_cranerecycle", check = "if", until = 15.5}
+bench = "E792 CampRecycleIf_mcp_1203_154823: Alive / latched Health / Wallet is 1503/50/0 at f45–67, 1/50/0 at f74, f83 and f90, and 0/50/750 at f98–225. Both vehicles accept named entry at f45. The Transport and both passengers disappear at f74, and only the Hammer pays 750 at f91."
+proves = "With overlapping filters and explicit 0% cash back, named entry clears the half-health Transport and its two passengers. The stock Crane supplies the only refund."
+expect = ["any(45 <= r['Frame'] <= 67 and (r['Alive'], r['Health'], r['Wallet']) == (1503, 50, 0) for r in rows)",
+          "any((r['Alive'], r['Health'], r['Wallet']) == (1, 50, 0) for r in rows)",
+          "all(r['Wallet'] in (0, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 0, 50, 750)"]
+
+[[reading]]
+id = "overlapping_zero_refund_filters_show_the_loaded_transport_gone_by_f90"
+scene = {build = "engine_cranerecycle", check = "if", until = 15.5}
+bench = "E792 CampRecycleIf_mcp_1203_154823: f74, f83 and f90 all read Alive / Health / Wallet 1/50/0."
+proves = "The Transport and both passengers stop counting by f90, with the wallet still at zero."
+expect = "any(74 <= r['Frame'] <= 90 and (r['Alive'], r['Health'], r['Wallet']) == (1, 50, 0) for r in rows)"
+mismatch = {xfail = "E792: replay first samples 1/50/0 at f91, after the native f74–90 samples. Native entry, passenger removal dispatch and HUD sampling remain gaps. See work/re/e792_crane_named_zero_overlap.md."}
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
