@@ -2132,6 +2132,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
+                                  'gl': lambda m: clicked_v4(m, tank_relation=ENEMY, exclude_v4=True,
+                                                             named_at=1220, tags=('on',)),
                                   'gf': lambda m: clicked_v4(m, crane_relation=NEUTRAL, tank_relation=FRIEND,
                                                              include_v4=True, named_at=1220),
                                   'gg': lambda m: clicked_v4(m, include_v4=True, named_at=1220, tags=('on',)),
