@@ -997,9 +997,9 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
         close = '</CanAlwaysEnterObjectFilter>'
         crane_template = 'CNVCraneCloneV4' if clone else 'CNVCraneExcludeV4'
         excluded = parent if exclude_parent else template
+        included = (parent if stock_click_vehicle else template) if include is True else include
         entries = f'<ExcludeThing>{excluded}</ExcludeThing>'
-        if include:
-            included = parent if stock_click_vehicle else template
+        if included:
             entries += f'<IncludeThing>{included}</IncludeThing>'
         edit_crane_control(m, crane_template, (close, entries + close), reposition=False)
     elif clone:
@@ -1014,7 +1014,7 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
                                     [('NAMED_SELECTED', m.role('tank off').name)],
                                     [('INCREMENT_COUNTER', 4, 'Approach')]))
             t.expect += [('Frame', 0, 'ever==', 900), ('Approach', 0, 'ever==', 5)]
-            if not include and (not exclude_parent or stock_click_vehicle):
+            if (stock_click_vehicle and included != parent) or (not include and not exclude_parent):
                 t.expect += [('Alive', 0, '>=', 2), ('Approach', 0, '<=', 5), ('Wallet', 0, '<=', 900)]
                 return t
         if stock_click_vehicle:
@@ -2147,6 +2147,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fw': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True, include=True, exclude_parent=True,
                                                                          stock_click_vehicle=True),
+                                 'fy': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
+                                                                         exclude=True, exclude_parent=True, stock_click_vehicle=True,
+                                                                         include='SovietAntiVehicleVehicleTech1'),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

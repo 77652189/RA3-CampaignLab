@@ -4529,3 +4529,11 @@ scene = {build = "engine_cranerecycle", check = "fx", until = 16}
 bench = "E732 CampRecycleFx_mcp_1203_063925: the control V4 targets Crane 11 at f45, credits 900 at f96 and disappears at f97. The test V4 only has its f1 startup command. Final Frame/Alive/Approach/Wallet: 225/2/1/900."
 proves = "Replacing fv's exact V4 IncludeThing with Hammer leaves the excluded V4 alive outside the approach area. Native filter evaluation and exact replay settlement timing remain gaps. See work/re/e732_named_v4_other_inclusion.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 1, 900)"]
+
+[[reading]]
+id = "including_hammer_does_not_restore_right_click_stock_v4_recycling"
+scene = {build = "engine_cranerecycle", check = "fy", until = 93.2, script = "36.9334 回收 Tank on 去 Crane on"}
+bench = "E733 CampRecycleFy_mcp_1203_064724: the control V4 targets Crane 11 at f554, credits 900 at f605 and disappears at f606. The selected test V4 has only its f1 startup command. HUD Frame/Alive/Approach/Wallet: 614–836/2/1/900, then 900/2/5/900 from s64.67 through s93.2."
+proves = "Replacing fw's exact stock V4 IncludeThing with Hammer leaves the excluded V4 alive outside the approach area after the right click. Replay seeds the sole observed order and compares the approach bits, survival and refund. Selection is bench evidence. Native mouse dispatch, the filter branch and exact replay settlement frames remain gaps. See work/re/e733_click_v4_other_inclusion.md."
+expect = ["any(614 <= r['Frame'] <= 836 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 2, 1, 900)"]
