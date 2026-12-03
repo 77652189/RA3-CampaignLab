@@ -4401,3 +4401,11 @@ expect = ["any(602 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 75
           "rows[-1]['Frame'] == 1800",
           "all((r['State'], r['Wallet']) == (15, 1650) for r in rows if r['Frame'] >= 1651)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "stock_cranes_refund_the_authored_hammers_own_cost"
+scene = {build = "engine_cranerecycle", check = "fh", until = 16}
+bench = "E714 CampRecycleFh_mcp_1203_023959: both Hammers receive the named order at f45. The 1200-credit derivative refunds 900 at f83 and is gone at f84. The stock Hammer refunds 750 at f91 and is gone at f92. Final Frame/Alive/Approach/Wallet: 225/0/3/1650."
+proves = "A stock Crane accepts this grounded Hammer derivative on named entry and bases the refund on its authored cost. Approach and settlement timing remain INFERRED. See work/re/e714_authored_hammer_refund.md."
+expect = ["counter('Frame') == 225",
+          "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 3, 1650)"]
