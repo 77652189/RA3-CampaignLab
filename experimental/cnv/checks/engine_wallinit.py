@@ -135,14 +135,14 @@ def transferred(m, return_to_owner=False, kill_after_transfer=False):
 
 
 def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_area=None,
-                 drag_preview=True, endpoint=(741, 284), count_segment_template=False):
+                 drag_preview=True, endpoint=(741, 284), count_segment_template=False, funds=10000):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
     x, y = m.site('legs start')
     t.waypoints['Wall view'] = x, y
     t.scripts = [Script('Test - set up wall construction', [], [
-        ('MAP_REVEAL_ALL_PERM', p1), ('PLAYER_SET_MONEY', p1, 10000),
+        ('MAP_REVEAL_ALL_PERM', p1), ('PLAYER_SET_MONEY', p1, funds),
         ('MOVE_CAMERA_TO', 'Wall view', 0.5, 0.0, 1.0, 1.0)])]
     for label, template in [('Hubs', 'AlliedWallPiece'), ('Segments', 'AlliedWallSegmentPiece')]:
         if segment_status and label == 'Segments':
@@ -210,12 +210,12 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-def one_cell_connection(m, count_segment_template=False):
+def one_cell_connection(m, count_segment_template=False, funds=10000):
     """Reuse the same clicks for single-cell cap and connection-filter controls."""
     if count_segment_template:
         m.ext_logs = ('units880to1200',)
     return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306),
-                        count_segment_template=count_segment_template)
+                        count_segment_template=count_segment_template, funds=funds)
 
 
 def plug_scene():
@@ -322,6 +322,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallbuildoff': {'e': connection_cells},
           'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status, 'b': one_cell_connection},
           'wallmax2': {'a': connection_status, 'b': one_cell_connection,
-                       'c': lambda m: one_cell_connection(m, count_segment_template=True)},
+                       'c': lambda m: one_cell_connection(m, count_segment_template=True),
+                       'd': lambda m: one_cell_connection(m, funds=20),
+                       'e': lambda m: one_cell_connection(m, funds=30)},
           'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
