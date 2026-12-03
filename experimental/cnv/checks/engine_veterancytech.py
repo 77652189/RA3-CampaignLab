@@ -8,6 +8,9 @@ The loss checks then order a second recruit from the same barracks. Predict
 that the living academy is required again at production, so only the control
 gives the second recruit veteran rank. Clear the first recruit from the exit
 yard in both checks so the player's rank counter identifies each recruit alone.
+
+The transfer checks predict that the next recruits follow the living academy's
+current owner, with a funded barracks and a fresh order on each side.
 """
 from math import pi
 from types import SimpleNamespace
@@ -98,10 +101,63 @@ def loss_check(m, destroy):
     return t
 
 
+def transfer_mission():
+    m = mission(True, name='CampVetOwner', barracks_angle=pi)
+    m.put('AlliedBarracks', 'high gun', side='s1', name='Receiver barracks', angle=pi)
+    m.put('AlliedPowerPlant', 'power 2', side='s1', name='Receiver power')
+    return m
+
+
+def transfer_check(m, transfer):
+    p, receiver = m.player(), m.player('s1')
+    owner = receiver if transfer else p
+    t = Test()
+    sides = [(p, 'base gun', 'Academy barracks'), (receiver, 'high gun', 'Receiver barracks')]
+    for player, site, barracks in sides:
+        x, y = m.site(site)
+        t.areas[barracks] = [(x - 260, y - 120), (x - 10, y - 120),
+                            (x - 10, y + 120), (x - 260, y + 120)]
+
+    def count(player, area, comparison, n):
+        return ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', player, comparison, n, RECRUIT, area)
+
+    def owns(player):
+        return ('NAMED_OWNED_BY_PLAYER', player, 'Academy')
+
+    orders = [('NAMED_USE_COMMANDBUTTON_ABILITY', barracks, 'Command_Construct' + RECRUIT)
+              for _, _, barracks in sides]
+    t.scripts = [Script('Test - fund both barracks', [], [('PLAYER_SET_MONEY', player, 2000)
+                                                        for player, _, _ in sides]),
+                 Script('Test - order first', [owns(p)], [orders[0]]),
+                 Script('Test - clear first', [('TIMER_EXPIRED', 'Clear first'),
+                                               count(p, 'Academy barracks', 2, 1)],
+                        [('UNIT_KILL_ALL_IN_AREA', p, 'Academy barracks')]),
+                 Script('Test - order after clear', [('TIMER_EXPIRED', 'Order next'), owns(owner),
+                                                     count(p, 'Academy barracks', 2, 0)], orders),
+                 Script('Test - production timers', [], [('SET_MILLISECOND_TIMER', 'Clear first', 25.0),
+                                                          ('SET_MILLISECOND_TIMER', 'Order next', 39.0)])]
+    s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
+    if transfer:
+        s8.at(t, 'transfer', 30.0, [('NAMED_TRANSFER_OWNERSHIP_PLAYER', 'Academy', receiver)])
+    s8.total(t, 'AcademyOwner', '学院', [(1, owns(p)), (2, owns(receiver))])
+    s8.total(t, 'AcademyRecruit', '出兵', [(1, count(p, 'Academy barracks', 2, 1)),
+                                        (2, count(receiver, 'Receiver barracks', 2, 1))])
+    s8.total(t, 'AcademyRank', '军衔', [(1, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, RANK)),
+                                     (2, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', receiver, 1, RANK))])
+    t.expect = [('学院', 21, '==', 1, 23), ('出兵', 21, '==', 1, 23), ('军衔', 21, '==', 1, 23),
+                ('出兵', 34, '==', 0, 37), ('军衔', 34, '==', 0, 37),
+                ('学院', 47, '==', 2 if transfer else 1, 52), ('出兵', 47, '==', 3, 52)]
+    s8.watch(t, 53)
+    return t
+
+
 MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_off': lambda: mission(False),
+           'engine_veterancytech_transfer': transfer_mission,
            'engine_veterancytech_loss': lambda: mission(True, name='CampVetLoss', barracks_angle=pi)}
 CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_off': {'a': lambda m: check(m, False)},
+          'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
+                                            'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}

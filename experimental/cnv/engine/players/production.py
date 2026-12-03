@@ -170,8 +170,9 @@ class Production:
         """X65: one captured academy upgrades the owning player's new barracks recruit.
 
         X78: losing the sole academy before ordering stops the recruit's grant.
+        X85: transferring the sole captured academy before ordering moves the grant to its new owner.
         INFERRED: check the living academy owner at exit. Allied sharing, initial ownership,
-        multiple academies, transfer and timing for jobs already queued are gaps.
+        multiple academies and timing for jobs already queued are gaps.
         """
         grants = [inner for body in living
                   if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds
