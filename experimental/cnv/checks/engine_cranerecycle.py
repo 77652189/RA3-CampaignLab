@@ -1836,6 +1836,15 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
     return t
 
 
+def clicked_v4_at_edited_crane(m):
+    """Change only the foreign Crane's refund rate in the stock V4 click check."""
+    t = clicked_v4(m)
+    edit_crane_control(m, 'CNVCraneRefund80', ('CashBackPercent="75%"', 'CashBackPercent="80%"'),
+                       reposition=False)
+    t.expect[-1] = ('Wallet', 0, 'ever==', 750 + 1200 * 80 // 100)
+    return t
+
+
 def v4_crane_turns_neutral(m, *, restore_friendship=False, reissue=False, tank_relation=ENEMY):
     """Withdraw the foreign Crane's friendship as the named V4 reaches its approach area."""
     t = clicked_v4(m, tank_relation=tank_relation, named_at=1220, tags=('on',))
@@ -2118,6 +2127,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ep': lambda m: allied_power_recycle(m, protected_roles=('tank off',)),
                                   'eq': lambda m: allied_power_recycle(m, protected_roles=('tank off', 'crane off')),
                                   'er': clicked_v4,
+                                  'gz': clicked_v4_at_edited_crane,
                                   'fz': lambda m: clicked_v4(m, exclude_v4=True),
                                   'gj': lambda m: clicked_v4(m, tank_relation=ENEMY, exclude_v4=True),
                                   'gk': lambda m: clicked_v4(m, tank_relation=ENEMY, exclude_v4=True, include_v4=True),

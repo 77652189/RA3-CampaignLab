@@ -4236,6 +4236,16 @@ expect = ["any(46 <= r['Frame'] <= 402 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "right_clicked_stock_v4_uses_the_foreign_cranes_edited_rate"
+scene = {build = "engine_cranerecycle", check = "gz", until = 90.8, script = "35.5334 回收 Tank on 去 Crane on; 72.1334 回收 Tank off 去 Crane off"}
+bench = "E760 CampRecycleGz_mcp_1203_105021: HUD State / Wallet / Ally Wallet f43–392 30/0/0, f592–942 21/750/0, f1142–1362 3/1710/0. The Hammer and V4 take orders at f533 and f1082, credit 750 and 960 at f579 and f1133, and disappear one frame after credit."
+proves = "At a one-way friendly Crane, raising its rate from 75% to 80% raises the stock V4 right-click refund to 960, paid to the vehicle owner. Replay seeds the observed orders. Native mouse dispatch, entry and exact settlement timing remain gaps. See work/re/e760_foreign_v4_click_rate.md."
+expect = ["any(43 <= r['Frame'] <= 392 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(592 <= r['Frame'] <= 942 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1142 <= r['Frame'] <= 1362 and (r['State'], r['Wallet']) == (3, 1710) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "including_stock_v4_restores_right_click_at_a_one_way_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "ga", until = 92.93, script = "36.3334 回收 Tank on 去 Crane on; 74.2 回收 Tank off 去 Crane off"}
 bench = "E735 CampRecycleGa_mcp_1203_070301: State / Wallet / Ally Wallet f46–399 30/0/0, f605–967 21/750/0, f1173–1394 3/1650/0. The Hammer and V4 receive orders at f545 and f1113, credit 750 and 900 at f591 and f1164, and disappear at f592 and f1165."
