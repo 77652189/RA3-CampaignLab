@@ -986,6 +986,19 @@ def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passenge
     return t
 
 
+def stopped_sudden_transport_refund(m):
+    """Isolate a stop one update after named entry, without ordering passengers out."""
+    t = loaded_sudden_transport_refund(m, percent=100, damaged=True, two_passengers=True)
+    tank = m.role('tank off').name
+    t.scripts.append(Script('Test - stop Transport after entry order',
+                            [('COUNTER', 'Frame', 2, 46)], [('NAMED_STOP', tank)]))
+    t.expect.remove(('Alive', 15, '==', 0))
+    t.expect.remove(('Wallet', 15, '==', 1250))
+    t.expect.remove(('Wallet', 0, 'ever==', 500))
+    t.expect += [('Alive', 15, '==', 1502), ('Wallet', 15, '==', 750)]
+    return t
+
+
 def unloaded_sudden_transport_refund(m, *, order=None):
     """Vary when the named entry and evacuation orders are issued."""
     t = loaded_sudden_transport_refund(m, percent=100, damaged=True, two_passengers=True)
@@ -1812,6 +1825,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'dx': lambda m: unloaded_sudden_transport_refund(m, order='unload_first'),
                                  'dy': lambda m: unloaded_sudden_transport_refund(m, order='entry_first'),
                                  'dz': lambda m: unloaded_sudden_transport_refund(m, order='delayed_unload'),
+                                 'ea': stopped_sudden_transport_refund,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

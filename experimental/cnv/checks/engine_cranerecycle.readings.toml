@@ -285,6 +285,15 @@ expect = ["any(52 <= r['Frame'] <= 90 and (r['Alive'], r['Health'], r['Wallet'])
 mismatch = "E643: replay samples a 500 Transport refund at f91, then 1250 total from f106; f225 is 500/50/1250 instead of 502/50/750. See work/re/e643_transport_delayed_unload.md."
 
 [[reading]]
+id = "next_update_stop_clears_transport_recycling_target_with_passengers_still_inside"
+scene = {build = "engine_cranerecycle", check = "ea", until = 15.5}
+bench = "E644 CampRecycleEa_mcp_1202_164237: the Transport took the Crane goal at f45 and cleared it on the f46 stop. Both passengers remained aboard. Alive / latched Health / Wallet f44–89 1503/50/0, f96–225 1502/50/750. Only the Hammer refunded 750 at f91."
+proves = "A stop alone after named entry interrupts the loaded Transport's approach and prevents its refund. The native recycling task transition remains unobserved."
+expect = ["any(44 <= r['Frame'] <= 89 and (r['Alive'], r['Health'], r['Wallet']) == (1503, 50, 0) for r in rows)",
+          "all(r['Alive'] in (1503, 1502) and r['Wallet'] in (0, 750) for r in rows if r['Frame'] >= 44)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 1502, 50, 750)"]
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."
