@@ -4303,3 +4303,14 @@ expect = ["any(44 <= r['Frame'] <= 407 and (r['State'], r['Wallet']) == (30, 0) 
           "any(1246 <= r['Frame'] <= 1268 and (r['State'], r['Wallet']) == (23, 750) for r in rows)",
           "any(1277 <= r['Frame'] <= 1428 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "named_entry_leaves_the_hostile_v4_outside_a_crane_without_recycling"
+scene = {build = "engine_cranerecycle", check = "ez", until = 95.9334, script = "36.9334 回收 Tank on 去 Crane on"}
+bench = "E698 CampRecycleEz_mcp_1203_000642: State / Wallet / Ally Wallet f44–408 30/0/0, f614–1439 21/750/0. The Hammer takes its order at f554, credits 750 at f600 and disappears at f601. The V4 has no logged command after its f45 staging move, including after the f1220 named order."
+proves = "Removing SlaughterHordeContain from ey's foreign Crane leaves the V4 alive outside the approach area, with no V4 refund. Replay seeds the observed Hammer right-click and runs the V4 order from the check. The native dispatch and rejection reason remain gaps."
+expect = ["any(44 <= r['Frame'] <= 408 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(614 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1300 <= rows[-1]['Frame'] <= 1439",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1220)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
