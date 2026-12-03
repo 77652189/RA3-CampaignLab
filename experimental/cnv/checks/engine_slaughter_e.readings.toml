@@ -43,11 +43,10 @@ expect = ["counter('E170Frame') == 600", "rows[-1]['出机位'] == 7 and rows[-1
 
 [[reading]]
 id = "the_retail_carrier_ordered_by_hand_hits_and_takes_its_drones_in"
-scene = {build = "engine_slaughter_r", check = "r", until = 101}
-bench = "A460 CampSlaughterRR (0b5f2744, after the A454 fix; the bench boxes the carrier and right-clicks the plant): f1500, gate 1 at s40, 3 at s48, 7 from s50; since-hit to 400; late 0 throughout. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
-proves = "a player's attack order at a plant 350 off launches, hits, and 60-240 frames after the plant is deleted no drone is up (taken back in)"
-mismatch = "sim: gate 0, since-hit 0 -- the sim run has no bench click (the scripted order's sortie holds in q / p); bench 7 / 400"
-expect = ["counter('E170Frame') == 1500", "rows[-1]['前置位'] == 7", "all(r['删后有机帧'] == 0 for r in rows)"]
+scene = {build = "engine_slaughter_r", check = "r", until = 101, script = "38.0667 攻击 R host 打 R target"}
+bench = "A460 CampSlaughterRR (0b5f2744, after the A454 fix) and E665 CampSlaughterRR_mcp_1202_194300 both finish at 1500 / 7 / 400 / 0. E665 records the carrier accepting the targeted order at f571, the first hit at f629, and the five drones disappearing by f695 after returning to the carrier, before the plant disappears at f779."
+proves = "Replaying the accepted player attack at a plant 350 away launches the sortie, hits the plant and leaves the area clear of player aircraft 60–240 frames after the plant is deleted. Native right-click dispatch, individual return timing and the final containment transition remain gaps. See work/re/e665_carrier_player_return.md."
+expect = ["counter('E170Frame') == 1500", "rows[-1]['前置位'] == 7", "counter('E170Since') == 400", "counter('E170Late') == 0"]
 
 [[reading]]
 id = "no_carrier_lane_sends_a_drone_and_the_athena_control_is_dark_too"

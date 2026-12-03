@@ -228,6 +228,7 @@ def check_q(m):
 # pair. Prediction: 1500 / 7 / 400 / small (the last sortie's way home, then taken in). Gate 0: not even by hand.
 def mission_r():
     m = Mission(name='CampSlaughterR', map=infiltrator_batch, units=[])
+    m.ext, m.ext_logs = True, ('units0to1500',)
     m.put('AlliedAntiStructureShip', 'ship', 0, -100, side='p1', role='R host', name='E170 R host')
     m.put('SovietPowerPlant', 'ship', 0, -450, side='s1', role='R target', name='E170 R target')
     m.spawns.add('AlliedAttackDrone')
