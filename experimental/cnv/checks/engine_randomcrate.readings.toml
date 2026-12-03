@@ -1,0 +1,18 @@
+[[reading]]
+id = "stock_random_crate_disappears_on_click_without_credits"
+scene = {build = "engine_randomcrate", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandCrateA_mcp_1202_203540, counters (箱位, 过点, 玩家资金, 对手资金):
+s3.0–4.0 3/0/0/0; s4.47–27.0 3/1/0/0; s40.73–63.6 2/1/0/0.
+Frames 0007 and 0009 show a second blue infantry-shaped object after pickup; the HUD has no template or owner counter for it."""
+proves = "Script movement across the stock crate leaves it standing. Right-clicking the other crate consumes it without paying either player. The replay checks pickup and balances; the unit reward's identity and owner remain unmeasured."
+expect = """([3, 1, 0, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 0, 0] and
+all(r['玩家资金'] == r['对手资金'] == 0 for r in rows))"""
+
+[[reading]]
+id = "forced_money_random_crate_pays_the_clicking_player"
+scene = {build = "engine_randomcrate_money", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandMoneyA_mcp_1202_203811, counters (箱位, 过点, 玩家资金, 对手资金):
+s3.0–4.07 3/0/0/0; s4.53–26.87 3/1/0/0; s40.47–63.33 2/1/1000/0."""
+proves = "With MoneyCrateChance=100 and the other chances zero, crossing the control pays nothing. Right-clicking the other crate consumes it and pays 1000 to the collector's player once."
+expect = """([3, 1, 0, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 1000, 0] and
+all(r['玩家资金'] in (0, 1000) and r['对手资金'] == 0 for r in rows))"""

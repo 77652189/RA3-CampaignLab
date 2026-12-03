@@ -116,6 +116,35 @@ class SalvageCrate(MoneyCrate):
         return super().collect(collector, allied)
 
 
+class RandomCrateData(MoneyCrateData):
+    @classmethod
+    def parse(cls, head, inner):
+        other = ('Attribute', 'Unit', 'Bomb', 'Heal', 'Shroud', 'Veterancy')
+        money = templates.num(templates.attr(head, 'MoneyCrateChance', '0'), -1)
+        supported = (not inner.strip() and templates.attr(head, 'AllowAIPickup', 'false') in ('false', '0')
+                     and all(templates.num(templates.attr(head, kind + 'CrateChance', '0'), -1) == 0
+                             for kind in other))
+        return cls({0: 0, 100: 1000}.get(money) if supported else None)
+
+
+@factory.module('RandomCrateCollide')
+class RandomCrate(MoneyCrate):
+    DATA = RandomCrateData
+
+    def collect(self, collector, allied):
+        if not _collecting(self, collector):
+            return False
+        amount = self.data.amount
+        if amount is None:
+            self.world.gap('物体模块', 'RandomCrateCollide/variant', '混合概率、其他奖励和 AI 拾取未对拍')
+            return False
+        if amount == 0:
+            self.world.gap('物体模块', 'RandomCrateCollide/unit', '全零箱已对拍消耗，奖励模板与归属待测')
+        else:
+            self.world.pay(collector, amount)
+        return True
+
+
 class UnitCrateData(module.ModuleData):
     def __init__(self, unit_type, count):
         self.unit_type, self.count = unit_type, count

@@ -72,6 +72,24 @@ def test_unit_crate_collide_rewards_only_the_registered_collector():   # UnitCra
     assert [b.owner for b in s.living() if b.template == 'AlliedEngineer'] == [man.owner]
 
 
+@pytest.mark.parametrize('chance,payment', [(0, 0), (100, 1000)])
+def test_random_crate_collide_requires_a_pickup_order(chance, payment):   # RandomCrateCollide
+    s = simsmall.small_world([('crate', 'RandomCrate', 'PlyrCivilian', 1360.0, 1450.0),
+                              ('man', 'AlliedAntiInfantryInfantry', 'Player_1', 1365.0, 1450.0)], model=False)
+    crate, man = s.bodies['crate'], s.bodies['man']
+    stock, = crate.find(MoneyCrate)
+    data = stock.DATA.parse(f'MoneyCrateChance="{chance}"', '')
+    effect = type(stock)(crate, data, stock.world)
+    before = s.wallet.money.copy()
+
+    assert not effect.collect(man, None)
+    assert s.wallet.money == before
+    man.mode, man.goal = 'collect_crate', crate
+    assert effect.collect(man, None)
+    before[man.owner] += payment
+    assert s.wallet.money == before
+
+
 def test_veterancy_crate_collide_selects_pickup_and_nearby_recipients():   # VeterancyCrateCollide
     infantry = 'AlliedAntiInfantryInfantry'
     s = simsmall.small_world([('crate', 'VeterancyCrate', 'PlyrCivilian', 1360.0, 1450.0),
