@@ -1022,9 +1022,10 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = template
     t = check(m)
-    if clone or include:
+    if clone or include or exclude_parent:
         refund = 2 * (cost * 3 // 4)
-    alive, approach, wallet = (2, 1, cost * 3 // 4) if exclude and not include else (0, 3, refund)
+    exact_exclusion = exclude and not (include or exclude_parent)
+    alive, approach, wallet = (2, 1, cost * 3 // 4) if exact_exclusion else (0, 3, refund)
     t.expect[1:] = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     return t
 
@@ -2115,6 +2116,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                          exclude=True, include=True),
                                  'fr': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True, exclude_parent=True),
+                                 'fs': lambda m: authored_vehicle_refund(m, v4=True, exclude=True, exclude_parent=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
