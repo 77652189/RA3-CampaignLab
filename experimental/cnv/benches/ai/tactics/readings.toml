@@ -324,13 +324,21 @@ expect = ["win(1, 128, '墙数') == [46] * 128", "win(1, 128, '厂血') == [100]
 
 [[reading]]
 bench_id = "engine_aicrush"
+id = "a_team_held_by_walls_at_fraction_one_fifth_breaks_in_and_shoots_the_plant"
+scene = {build = "aifbw2", check = "b", until = 120}
+bench = "aifbw2: 墙数 46 to s13, 45 s14; 厂血 96 s25, 2 s34"
+proves = "simai micro state 9 (tactics._wall, core.blocker): blocked members over members x FractionBlockedToDestroyWalls -> the team shoots its first blocker, then goes on at its target"
+item = "AI 微操/AIMicroManagerData.FractionBlockedToDestroyWalls"
+expect = ["win(1, 12, '墙数') == [46] * 12", "win(14, 14, '墙数') == [45]", "win(34, 34, '厂血')[0] <= 2"]
+
+[[reading]]
+bench_id = "engine_aicrush"
 id = "a_team_held_by_walls_at_fraction_one_fifth_breaks_three"
 scene = {build = "aifbw2", check = "b", until = 120}
 bench = "aifbw2: 墙数 46 to s13, 45 s14, 44 s18, 43 s21-s128"
-proves = "simai micro: blocked members over members x FractionBlockedToDestroyWalls -> the team shoots its first blocker"
-item = "AI 微操/AIMicroManagerData.FractionBlockedToDestroyWalls"
+proves = "how many walls state 9 takes before the way counts as open"
 expect = "win(14, 20, '墙数')[0] == 45 and all(r['墙数'] == 43 for t, r in zip(times, rows) if t >= 21)"
-mismatch = "The simulator's AI has no wall-breaking state (work/re/a518_fbwalls.md). Its Hammers stay outside the ring; all 46 walls and the full-health plant survive."
+mismatch = "Simulator 45 s14, 44 s16, then the route through the two-piece gap is open and the team drives in (plant 0 by s26); the bench breaks a third at s21 (plant 96 s25, 2 s34). Which cells the gap opens, or which blocker the engine hands back, not read."
 
 # Bench rerun aicrush1t with ext (CampAICrush1TA_mcp_1122_201611): (1) the four tanks hold their attack on the plant
 # f230-346 under the guards' fire (no target taken by itself under an attack order); (2) an AI special-power aircraft

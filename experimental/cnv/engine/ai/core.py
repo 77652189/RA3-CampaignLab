@@ -326,7 +326,8 @@ MODEL_HOOKS = {
            ('expected', lambda b: b.expected if getattr(b.host, 'efficiency', False) else None)),
     # PathfindingCheckType's kick (D152); SimpleExpansion unpacks within Distance on the way (D157); AlphaStrike (a)
     'tactics': (('reach', 'reach'), ('approach', 'approach'), ('allied', 'allied'), ('carry', 'carry'),
-                ('board', 'board'), ('riding', 'riding'), ('unload', 'unload'), ('conyard_exits', 'conyard_exits')),
+                ('board', 'board'), ('riding', 'riding'), ('unload', 'unload'), ('conyard_exits', 'conyard_exits'),
+                ('blocker', 'blocker')),
     # a slot's team is made once the slot has a target (l4_states.md 1/7; the teams tick before the blocks: INFERRED
     # one-think lag); a gathering team whose slot's target is gone ends (TeamMaker._slots); PathfindingCheckType at
     # recruiting (D152): the slot's target as a point
@@ -660,19 +661,15 @@ class Brain:
         search). Both on a grid without its enemies' wall pieces: bench aifbw2 (A518) teamed a hammer squad walled
         out of its target and sent it at the wall (INFERRED: the quick check takes a destructible blocker as a way);
         its units' own moves still route round them."""
-        b, g = u.body, self.world.ground
+        b = u.body
         if b.surface == 'air' or not b.alive:
             return True
-        here, way = (b.x, b.y), g.walks(b)
-        if g.can_route(way, here, point):
-            return True
-        foes = self.foes()
-        drop = frozenset(s for w in self.living() if 'WALL_PIECE' in w.kinds and w.owner in foes
-                         for s in (simpath.routing_shape(w, None, False),) if s)
-        if drop and g.can_route(way, here, point, drop):
+        g, routes, walls = self._routes(b, point)
+        if routes != (False, False):
             return True
         if check != 'QuickDoesAttackPathExist':
             return False
+        here, way, drop = (b.x, b.y), g.walks(b), frozenset(s for _, s in walls)
         r = max((w['range'] for w in b.weapons if w.get('range')), default=0.0)
         for f in (0.5, 0.9):
             for k in range(16):
@@ -681,6 +678,37 @@ class Brain:
                 if g.open(way, *q) and g.can_route(way, here, q, drop):
                     return True
         return False
+
+    def _routes(self, b, point):
+        """(the ground, (b routes to the point, it does through its enemies' walls: None when the first does), the
+        enemies' living wall pieces with their routing shapes)."""
+        g, foes = self.world.ground, self.foes()
+        here, way = (b.x, b.y), g.walks(b)
+        if g.can_route(way, here, point):
+            return g, (True, None), []
+        walls = [(w, s) for w in self.living() if 'WALL_PIECE' in w.kinds and w.owner in foes
+                 for s in (simpath.routing_shape(w, None, False),) if s]
+        return g, (False, bool(walls) and g.can_route(way, here, point, frozenset(s for _, s in walls))), walls
+
+    def blocker(self, ai, u, point):
+        """TacticsBlock's state-9 hook (A518): None when u has a way to the point or the enemies' walls are not what
+        shuts it; else the wall piece nearest u within its radius + 20 of the line u -> point (INFERRED: which
+        blocker the engine hands back is not read)."""
+        b = u.body
+        if b.surface == 'air' or not b.alive:
+            return None
+        _, routes, walls = self._routes(b, point)
+        if routes != (False, True):
+            return None
+        here = (b.x, b.y)
+        dx, dy = point[0] - b.x, point[1] - b.y
+        n2 = dx * dx + dy * dy or 1.0
+
+        def off(w):                 # w's distance from the segment here -> point
+            k = min(max(((w.x - b.x) * dx + (w.y - b.y) * dy) / n2, 0.0), 1.0)
+            return math.dist((w.x, w.y), (b.x + k * dx, b.y + k * dy))
+        w = min((w for w, _ in walls if off(w) <= w.radius + 20), key=lambda w: math.dist((w.x, w.y), here), default=None)
+        return None if w is None else self.fighters([w])[0]
 
     def carry(self, ai, t, u):
         """TeamMaker's carry hook: t's free slots if its TransportContain's PassengerFilter takes u, else 0

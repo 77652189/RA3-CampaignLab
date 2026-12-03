@@ -85,6 +85,7 @@ def test_the_ai_reach_of_infantry_is_on_the_foot_grid_its_moves_use():
     assert ground.set_blocks([], foot=[(*ground.world((1, 1)), np.pi / 2, 60, 20)])
     (x, y), q = ground.world((1, 0)), ground.world((1, 2))
     me = SimpleNamespace(world=SimpleNamespace(ground=ground), living=list, foes=tuple)
+    me._routes = lambda b, p: Brain._routes(me, b, p)
     for kinds, expected in ((['INFANTRY'], False), (['VEHICLE'], True)):
         u = SimpleNamespace(body=SimpleNamespace(surface='ground', kinds=kinds, alive=True, x=x, y=y, weapons=[]))
         assert Brain.reach(me, None, u, q, 'QuickDoesPathExist') is expected
@@ -105,6 +106,7 @@ def test_the_ai_reach_goes_through_an_enemy_wall_ring_its_moves_go_round():
         u = SimpleNamespace(body=SimpleNamespace(surface='ground', kinds=['VEHICLE'], alive=True, x=here[0], y=here[1],
                                                  weapons=[], owner='Soviet_1'))
         me = SimpleNamespace(world=s, living=s.world.living, foes=lambda: ('Player_1',))
+        me._routes = lambda b, p: Brain._routes(me, b, p)
         assert Brain.reach(me, None, u, (cx, cy), 'QuickDoesPathExist') is expected, owner
 
 
