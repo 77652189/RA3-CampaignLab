@@ -1989,6 +1989,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'dh': lambda m: click_surveyor(m, tank_relation=FRIEND),
               'di': lambda m: click_surveyor(m, crane_relation=NEUTRAL),
               'dj': lambda m: click_surveyor(m, crane_relation=ENEMY, tank_relation=ENEMY),
+              'dk': lambda m: click_surveyor(m, crane_relation=ENEMY),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),
