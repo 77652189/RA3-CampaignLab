@@ -4095,3 +4095,19 @@ expect = """
 and any(602 <= r['Frame'] <= 822 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1938))
 """
+
+[[reading]]
+id = "crane_named_enter_rounds_half_credit_up_at_above_full_cash_back"
+scene = {build = "engine_cranerecycle", check = "ee", until = 15.5}
+bench = "E674 CampRecycleEe_mcp_1202_204811: Frame / Alive / Approach / Wallet 75/3/3/0, 82/1/3/1188, 89/1/3/1188, 97–225/0/3/1938."
+proves = "The 125% Crane credits 1188 for the 950-credit Guardian on named entry. The stock Crane then adds 750 for the Hammer. Exact entry and credit frames remain gaps."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 1188) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1938)"]
+
+[[reading]]
+id = "crane_named_enter_above_full_cash_back_refund_sample_timing"
+scenes = {first = {build = "engine_cranerecycle", check = "ee", until = 5.467}, full = {build = "engine_cranerecycle", check = "ee", until = 6.467}}
+bench = "E674 CampRecycleEe_mcp_1202_204811: the wallet reads 1188 at f82 and 1938 at f97."
+proves = "The live HUD has sampled the Guardian refund by f82 and the combined refund by f97."
+mismatch = "Replay HUD counters first update to 1188 at f86 and to 1938 at f101 in a per-frame trace. See work/re/handoff-e.md and E674 in its archive."
+expect = ["(counter('Wallet', 'first'), counter('Wallet', 'full')) == (1188, 1938)"]
