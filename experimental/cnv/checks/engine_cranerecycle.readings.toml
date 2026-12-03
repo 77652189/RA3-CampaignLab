@@ -4277,6 +4277,16 @@ expect = ["any(46 <= r['Frame'] <= 399 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "including_stock_v4_restores_right_click_at_zero_cash_back"
+scene = {build = "engine_cranerecycle", check = "he", until = 91.9334, script = "36.2667 回收 Tank on 去 Crane on; 73.3334 回收 Tank off 去 Crane off"}
+bench = "E765 CampRecycleHe_mcp_1203_113630: HUD State / Wallet / Ally Wallet f44–400 30/0/0, f604–961 21/750/0, f1160–1379 3/750/0. The Hammer and V4 take orders at f544 and f1100 and disappear at f591 and f1152. Only the Hammer credits 750, at f590."
+proves = "Adding the same-template inclusion to hd's foreign Crane restores right-click recycling of the V4 at 0% cash back. Replay seeds both logged orders. Native mouse dispatch and exact entry and removal timing remain gaps. See work/re/e765_zero_v4_overlap.md."
+expect = ["any(44 <= r['Frame'] <= 400 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(604 <= r['Frame'] <= 961 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1160 <= r['Frame'] <= 1379 and (r['State'], r['Wallet']) == (3, 750) for r in rows)",
+          "all(r['Wallet'] <= 750 and r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "overlapping_stock_v4_filters_do_not_restore_right_click_at_a_neutral_crane"
 scene = {build = "engine_cranerecycle", check = "gb", until = 92.4667, script = "36.2 回收 Tank on 去 Crane on"}
 bench = "E736 CampRecycleGb_mcp_1203_071005: State / Wallet / Ally Wallet f44–397 30/0/0, f603–959 and f1165–1387 21/750/0. The Hammer targets its Crane at f543, credits 750 at f589 and disappears at f590. The V4 has no new logged command after its f45 staging move."
