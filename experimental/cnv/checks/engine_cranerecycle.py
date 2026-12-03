@@ -975,8 +975,9 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
-def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False, include=False):
-    """Check authored cost and exact V4 filter lists at a cloned Crane."""
+def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False, include=False,
+                            exclude_parent=False):
+    """Check authored cost and V4 filter lists at a cloned Crane."""
     m.ext_logs = ('units' if click else 'units0to225',)
     parent, template, cost, refund = (
         ('SovietAntiStructureVehicle', 'CNVRefundV4', 1400, 1950) if v4 else
@@ -995,7 +996,8 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     if exclude:
         close = '</CanAlwaysEnterObjectFilter>'
         crane_template = 'CNVCraneCloneV4' if clone else 'CNVCraneExcludeV4'
-        entries = f'<ExcludeThing>{template}</ExcludeThing>'
+        excluded = parent if exclude_parent else template
+        entries = f'<ExcludeThing>{excluded}</ExcludeThing>'
         if include:
             entries += f'<IncludeThing>{template}</IncludeThing>'
         edit_crane_control(m, crane_template, (close, entries + close), reposition=False)
@@ -1011,7 +1013,7 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
                                     [('NAMED_SELECTED', m.role('tank off').name)],
                                     [('INCREMENT_COUNTER', 4, 'Approach')]))
             t.expect += [('Frame', 0, 'ever==', 900), ('Approach', 0, 'ever==', 5)]
-            if not include:
+            if not include and not exclude_parent:
                 t.expect += [('Alive', 0, '>=', 2), ('Approach', 0, '<=', 5), ('Wallet', 0, '<=', 900)]
                 return t
         t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 7 if exclude else 3),
@@ -2111,6 +2113,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fp': lambda m: authored_vehicle_refund(m, v4=True, exclude=True, include=True),
                                  'fq': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True, include=True),
+                                 'fr': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
+                                                                         exclude=True, exclude_parent=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

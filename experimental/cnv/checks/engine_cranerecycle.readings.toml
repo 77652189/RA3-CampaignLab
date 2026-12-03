@@ -4477,3 +4477,11 @@ bench = "E723 CampRecycleFq_mcp_1203_035039: the stock and derived V4s target Cr
 proves = "Compared with fo, adding the exact IncludeThing restores the right-click order and refund for this derived V4. Replay seeds the two observed target orders and checks the approach bits; the selection bit is bench evidence. Native mouse dispatch, filter evaluation and exact settlement timing remain gaps. See work/re/e723_authored_v4_click_filter_priority.md."
 expect = ["any(606 <= r['Frame'] <= 829 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 0, 3, 1950)"]
+
+[[reading]]
+id = "excluding_the_stock_parent_still_refunds_the_right_clicked_derived_v4"
+scene = {build = "engine_cranerecycle", check = "fr", until = 92.93, script = "36.6001 回收 Tank on 去 Crane on; 73.9334 回收 Tank off 去 Crane off"}
+bench = "E724 CampRecycleFr_mcp_1203_035936: the stock and derived V4s target Cranes 11 and 13 at f549/f1109, credit 900/1050 at f600/f1160 and disappear at f601/f1161. HUD Frame/Alive/Approach/Wallet: 609–831/2/1/900, then 900/2/5/900 with the derived V4 selected, and 900/0/7/1950 from s77.93."
+proves = "Compared with fo, excluding only the stock parent leaves this derived V4 eligible for right-click recycling. Replay seeds the accepted orders and checks the approach bits, survival and refunds. The selection bit is bench evidence. Native mouse dispatch, the filter branch and exact settlement frames remain gaps. See work/re/e724_authored_v4_parent_exclusion.md."
+expect = ["any(609 <= r['Frame'] <= 831 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 0, 3, 1950)"]
