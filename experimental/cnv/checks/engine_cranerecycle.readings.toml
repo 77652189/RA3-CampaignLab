@@ -4402,6 +4402,17 @@ expect = ["any(43 <= r['Frame'] <= 402 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "including_v4_leaves_named_entry_blocked_at_a_hostile_crane"
+scene = {build = "engine_cranerecycle", check = "go", until = 95.4, script = "36.8 回收 Tank on 去 Crane on"}
+bench = "E749 CampRecycleGo_mcp_1203_091103: State / Wallet / Ally Wallet f44–406 30/0/0 and f612–1431 21/750/0. The Hammer takes its order at f552, credits 750 at f598 and disappears at f599. The V4 has no logged order after its f45 staging move."
+proves = "Changing only the Crane's relation toward the V4 from friendly to hostile in gn leaves the included V4 alive and outside the approach area after the f1220 named entry attempt. Replay seeds the logged Hammer order and runs the named attempt from the check. Native filter evaluation and rejection stage remain gaps. See work/re/e749_mutual_hostile_v4_inclusion.md."
+expect = ["any(44 <= r['Frame'] <= 406 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(612 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1310 <= rows[-1]['Frame'] <= 1431",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1220)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "including_v4_leaves_entry_blocked_at_a_neutral_crane"
 scene = {build = "engine_cranerecycle", check = "gf", until = 92.6667, script = "36.0667 回收 Tank on 去 Crane on"}
 bench = "E740 CampRecycleGf_mcp_1203_074445: State / Wallet / Ally Wallet f44–396 30/0/0, f601–964, f1170 and f1298–1390 21/750/0. The Hammer targets its Crane at f541, credits 750 at f587 and disappears at f588. The V4 has no logged order after its f45 staging move."
