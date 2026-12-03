@@ -974,6 +974,26 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
+def heroic_hammer_refund(m):
+    """Reclaim two stock Hammers in sequence, with only the second promoted."""
+    m.ext_logs = ('units0to225',)
+    crane = m.role('crane off')
+    crane.template = m.find(crane.name).template = 'SovietCrane'
+    tank = m.role('tank off').name
+    t = check(m)
+    second_order = t.scripts[-1].do.pop()
+    t.counters[2] = ('Heroic', 'Heroic')
+    t.scripts.extend([
+        Script('Test - promote Hammer', [('COUNTER', 'Frame', 2, 30)],
+               [('UNIT_GIVE_EXPERIENCE_POINTS', tank, 9000)]),
+        Script('Test - confirm Heroic', [('UNIT_HAS_UPGRADE', tank, 'Upgrade_Veterancy_HEROIC')],
+               [('SET_COUNTER', 'Heroic', 1)]),
+        Script('Test - enter Heroic Hammer', [('COUNTER', 'Frame', 2, 120)], [second_order]),
+    ])
+    t.expect += [('Heroic', 15, '==', 1), ('Alive', 15, '==', 0), ('Wallet', 15, '==', 1500)]
+    return t
+
+
 def time_named_above_full_refund(m):
     """Latch both wallet thresholds in the E674 named-entry layout and log each vehicle."""
     m.ext_logs = ('units0to225',)
@@ -1893,6 +1913,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                 vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                   'ej': lambda m: edited_refund(m, percent=62.58,
                                                                 vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
+                                  'ek': heroic_hammer_refund,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

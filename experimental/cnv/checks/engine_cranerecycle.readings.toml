@@ -4154,3 +4154,12 @@ bench = "E679 CampRecycleEj_mcp_1202_212704: Frame / Alive / Approach / Wallet 7
 proves = "Named entry at the edited 62.58% Crane pays 595 for the 950-credit Guardian. The stock Crane adds 750 for the Hammer. Native entry and exact credit frames remain gaps."
 expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 595) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1345)"]
+
+[[reading]]
+id = "crane_named_entry_pays_the_same_for_a_heroic_hammer"
+scene = {build = "engine_cranerecycle", check = "ek", until = 15.5}
+bench = "E680 CampRecycleEk_mcp_1202_213453: Frame / Alive / Heroic / Wallet 45/3/1/0, 98/2/1/750, 165/2/1/750, 174–225/0/1/1500. Each credit is 750 (f91 and f166), followed by removal one frame later."
+proves = "After the second Hammer gains the heroic upgrade from experience, each named entry at a stock Crane still pays 750. Exact entry and credit timing are outside this replay assertion."
+expect = ["any(45 <= r['Frame'] < 91 and (r['Alive'], r['Heroic'], r['Wallet']) == (3, 1, 0) for r in rows)",
+          "any(98 <= r['Frame'] <= 120 and (r['Alive'], r['Heroic'], r['Wallet']) == (2, 1, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Heroic'], rows[-1]['Wallet']) == (225, 0, 1, 1500)"]
