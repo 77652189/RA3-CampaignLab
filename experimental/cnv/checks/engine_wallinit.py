@@ -245,19 +245,22 @@ def retail_spawn_scene(name, faction, separation=300, far_role='segment', far_su
     return m
 
 
-def plug(m, delete_flanks=False, delete_middle=False):
+def plug(m, delete_flanks=False, delete_middle=False, move_delay=0):
     """Compare combat destruction with direct removal of the preplaced middle wall."""
     t = Test()
     gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
     death = [('NAMED_DELETE', wall) for wall in (south, north)] if delete_flanks else []
+    move = ('MOVE_NAMED_UNIT_TO', walker, m.mark('far side'))
     t.scripts = [
         Script('Test - show gate', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_TIMER', 'Gate fire', 90),
                                        ('MOVE_CAMERA_TO', m.mark('gate view'), 0.5, 0.0, 1.0, 1.0)]),
         Script('Test - shoot gate', [('TIMER_EXPIRED', 'Gate fire')],
                [('NAMED_ATTACK_NAMED', m.role(r).name, gate) for r in ('gun south', 'gun north')]),
         Script('Test - gate destroyed', [('NAMED_DESTROYED', gate)],
-               death + [('MOVE_NAMED_UNIT_TO', walker, m.mark('far side'))]),
+               death + [('SET_TIMER', 'Walker delay', move_delay) if move_delay else move]),
     ]
+    if move_delay:
+        t.scripts.append(Script('Test - move walker after delay', [('TIMER_EXPIRED', 'Walker delay')], [move]))
     if delete_middle:
         m.ext_logs = ('units75to190',)
         t.scripts[1] = Script('Test - delete gate', [('TIMER_EXPIRED', 'Gate fire')],
@@ -276,7 +279,7 @@ def plug(m, delete_flanks=False, delete_middle=False):
                                 [('INCREMENT_COUNTER', bit, 'Walker')]))
     flank = 0 if delete_flanks else 1100
     t.expect = [(label, 15, '==', value) for label, value in
-                [('Middle', 0), ('South', flank), ('North', flank), ('Walker', 2 if delete_middle else 3)]]
+                [('Middle', 0), ('South', flank), ('North', flank), ('Walker', 2 if delete_middle and not move_delay else 3)]]
     t.bench = [('bench_watch', dict(seconds=16, every=0.25, sheet=False, lines=4))]
     return t
 
@@ -305,7 +308,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True),
-                           'c': lambda m: plug(m, delete_middle=True)},
+                           'c': lambda m: plug(m, delete_middle=True),
+                           'd': lambda m: plug(m, delete_middle=True, move_delay=15)},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,

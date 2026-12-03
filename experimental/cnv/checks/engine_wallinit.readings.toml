@@ -118,6 +118,13 @@ proves = "The engineer goes around the preplaced wall line when ordered immediat
 expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 12, 18)] == [0, 0, 2, 2]"
 
 [[reading]]
+id = "the_engineer_crosses_the_center_after_a_delayed_move_order"
+scene = {build = "wallinitplug", check = "d", until = 19, shot_clock = true}
+bench = "E688 CampWallPlugD_mcp_1202_224135: Middle / South / North / Walker were 100 / 1100 / 1100 / 0 at s2.93–6.07, then 0 / 1100 / 1100 with Walker 0 at s6.4–8.33, 1 at s8.67–9.93 and 3 at s10.27–18.93. The engineer took the same move order at f106 and crossed the wall axis between f134 and f135, within 3 units of the central line."
+proves = "In this setup, delaying the same move order by 15 logic frames after script deletion of the middle wall lets the engineer pass through the center while both flanks retain full health and WALL_SEGMENT. The native wall-cell release frame and path-planning inputs remain gaps."
+expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 9, 11, 18)] == [(100, 1100, 1100, 0), (0, 1100, 1100, 0), (0, 1100, 1100, 1), (0, 1100, 1100, 3), (0, 1100, 1100, 3)]"
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."
