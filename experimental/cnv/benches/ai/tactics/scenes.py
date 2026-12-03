@@ -1608,7 +1608,7 @@ def aimicro_bench():
     def cryo(name, fraction):
         """A519 MaxSecondaryDamageFraction: one Cryocopter s1's from the start (the wake recruits it), the Hunt team of
         one (AIR) on this probe's flattened micro with only that fraction set; two player conscripts (no anti-air)
-        750 west of the yard, the first nearer. Read (state 2's scored pick): a target frozen past the fraction of its
+        700 west of the yard, the first nearer. Read (state 2's scored pick): a target frozen past the fraction of its
         health scores x the ratio (pushed back) -- 1.3 (retail) the beam leaves a conscript at 130 % for the other,
         99 it keeps on the first."""
         m = Mission(name=name, map=resources.measured(niagara),
@@ -1625,7 +1625,7 @@ def aimicro_bench():
         m.put('AlliedConstructionYard', 'base yard', name='UNIT - CNV AI Player Yard', role='player yard')
         m.put(CRYO, 'east base', -WEST, 0, side='s1', angle=3.1416, name='UNIT - CNV AM Cryo', role='cryo')
         for k, dy in enumerate((0.0, 200.0)):
-            m.put(CONSCRIPT, 'east base', -WEST - 550.0, dy, name=f'UNIT - CNV AM Conscript {k + 1}',
+            m.put(CONSCRIPT, 'east base', -WEST - 500.0, dy, name=f'UNIT - CNV AM Conscript {k + 1}',   # off YP_Tree02
                   role=f'conscript {k + 1}')
         base = 'CNV AI Base'
         m.waypoint('ai base', base, 'east base')
