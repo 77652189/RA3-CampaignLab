@@ -272,13 +272,17 @@ class Garrisons:
                                'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1', 'JapanAntiAirVehicleTech1',
                                'SovietMCV', 'AlliedMCV', 'JapanMCV', 'JapanLightTransportVehicle', 'SovietSurveyor')
         # E564: stock Crane accepts the edited Riptide. Other matching transports are INFERRED.
-        # E714/E716: named entry accepts direct Hammer and V4 derivatives at their own costs.
-        # Hammer right-click is verified by E715; V4 derivative right-click is INFERRED.
-        authored_vehicle = (u.template in self.templates and g.template == 'SovietCrane'
-                            and not {'VEHICLE', 'HUGE_VEHICLE'}.isdisjoint(u.kinds) and 'AIRCRAFT' not in u.kinds
-                            and (contain(u, TRANSPORT) is not None
-                                 or simunits.parent(self.templates[u.template], u.template)
-                                 in ('SovietAntiVehicleVehicleTech1', 'SovietAntiStructureVehicle')))
+        # E714/E716: stock Cranes accept direct Hammer and V4 derivatives at their own costs.
+        # E715 verifies Hammer right-click at a stock Crane; V4 derivative right-click is INFERRED here.
+        # E719: the unchanged Crane clone accepts the V4 derivative on named entry.
+        # Right-click at a cloned Crane and other direct V4 derivatives there are INFERRED.
+        authored_vehicle = False
+        if (u.template in self.templates
+                and not {'VEHICLE', 'HUGE_VEHICLE'}.isdisjoint(u.kinds) and 'AIRCRAFT' not in u.kinds):
+            parent = simunits.parent(self.templates[u.template], u.template)
+            authored_vehicle = parent == 'SovietAntiStructureVehicle' or (
+                g.template == 'SovietCrane'
+                and (contain(u, TRANSPORT) is not None or parent == 'SovietAntiVehicleVehicleTech1'))
         if (not (stock_vehicle or authored_vehicle)
                 or (g.template != 'SovietCrane' and g.template not in self.templates)
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
@@ -312,7 +316,11 @@ class Garrisons:
             base_entry = entry.replace(filter_body, base_filter, 1)
             scout = 'SovietScoutVehicle'
             inclusion = f'<IncludeThing>{scout}</IncludeThing>'
-            if base_entry.split() not in (stock[1].split(), stock[1].replace(inclusion, '', 1).split()):
+            matching_entry = base_entry.split() == stock[1].split()
+            if authored_vehicle:
+                if rate != stock[0] or not matching_entry:
+                    return None
+            elif not matching_entry and base_entry.split() != stock[1].replace(inclusion, '', 1).split():
                 return None
             # E529/E530/E542/E543: the Terror Drone needs inclusion, which wins over
             # simultaneous exclusion for this template on named entry and right-click.

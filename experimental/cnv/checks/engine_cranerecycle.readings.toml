@@ -4437,5 +4437,12 @@ expect = ["any(608 <= r['Frame'] <= 831 and (r['Alive'], r['Approach'], r['Walle
 id = "crane_template_exclusion_leaves_the_authored_v4_alive"
 scene = {build = "engine_cranerecycle", check = "fl", until = 16}
 bench = "E718 CampRecycleFl_mcp_1203_031145: at f45 only the stock Crane's V4 receives a target order. It credits 1050 at f96 and disappears at f97. The excluded V4 stays at its starting position. Final Frame/Alive/Approach/Wallet: 225/2/1/1050."
-proves = "On named entry, the Crane cloned with an exact ExcludeThing leaves the derivative alive outside the approach area, while the stock Crane recycles the identical derivative. Replay matches the HUD outcome; the cloned Crane's admission rule and native filter dispatch remain gaps. See work/re/e718_authored_v4_exclude.md."
+proves = "On named entry, the Crane cloned with an exact ExcludeThing leaves the derivative alive outside the approach area, while the stock Crane recycles the identical derivative. Scene fm isolates the effect of ExcludeThing. Native filter dispatch remains a gap. See work/re/e718_authored_v4_exclude.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 1, 1050)"]
+
+[[reading]]
+id = "a_crane_cloned_by_id_refunds_the_authored_v4"
+scene = {build = "engine_cranerecycle", check = "fm", until = 16}
+bench = "E719 CampRecycleFm_mcp_1203_031953: both V4s receive named orders at f45, credit 1050 each at f96, and disappear at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/2100."
+proves = "Changing only the Crane template ID preserves named entry and the 75% refund for this V4 derivative. Comparison with fl isolates exact template exclusion. Exact approach and settlement timing remain INFERRED. See work/re/e719_authored_v4_crane_clone.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2100)"]

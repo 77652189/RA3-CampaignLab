@@ -934,14 +934,14 @@ def parallel_lanes(m, lanes=(('on', -160), ('off', 160))):
     return x, y
 
 
-def edit_crane_control(m, template, old, new, *extra_edits, reposition=True):
+def edit_crane_control(m, template, *edits, reposition=True):
     from engine.data.units import retail_xml
 
     if reposition:
         parallel_lanes(m)
     xml = retail_xml('SovietCrane')
     xml = xml.replace('id="SovietCrane"', f'id="{template}"', 1)
-    for source, replacement in ((old, new), *extra_edits):
+    for source, replacement in edits:
         assert xml.count(source) == 1
         xml = xml.replace(source, replacement)
     m.units.append(Unit(template, xml))
@@ -954,7 +954,7 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     template = f'CNVCraneRefund{percent}'.replace('.', 'p') if percent else 'CNVCraneZeroRefund'
     close = '</CanAlwaysEnterObjectFilter>'
     filter_edits = ((close, f'<ExcludeThing>{vehicle}</ExcludeThing>' + close),) if exclude else ()
-    edit_crane_control(m, template, 'CashBackPercent="75%"', f'CashBackPercent="{percent}%"', *filter_edits)
+    edit_crane_control(m, template, ('CashBackPercent="75%"', f'CashBackPercent="{percent}%"'), *filter_edits)
     wallet = 750 + int((cost * percent + 50) // 100)
     if click:
         m.ext = True
@@ -975,8 +975,8 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
-def authored_vehicle_refund(m, *, click=False, v4=False, exclude=False):
-    """Check authored cost or compare two identical derivatives against a template exclusion."""
+def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False):
+    """Check authored cost, or compare identical V4 derivatives at a stock and cloned Crane."""
     m.ext_logs = ('units' if click else 'units0to225',)
     parent, template, cost, refund = (
         ('SovietAntiStructureVehicle', 'CNVRefundV4', 1400, 1950) if v4 else
@@ -994,10 +994,12 @@ def authored_vehicle_refund(m, *, click=False, v4=False, exclude=False):
     crane.template = m.find(crane.name).template = 'SovietCrane'
     if exclude:
         close = '</CanAlwaysEnterObjectFilter>'
-        edit_crane_control(m, 'CNVCraneExcludeV4', close, f'<ExcludeThing>{template}</ExcludeThing>' + close,
+        edit_crane_control(m, 'CNVCraneExcludeV4', (close, f'<ExcludeThing>{template}</ExcludeThing>' + close),
                            reposition=False)
+    elif clone:
+        edit_crane_control(m, 'CNVCraneCloneV4', reposition=False)
     tank = m.role('tank on')
-    tank.template = m.find(tank.name).template = template if exclude else parent
+    tank.template = m.find(tank.name).template = template if clone or exclude else parent
     if click:
         t = clicked(m, cross_vehicle=template)
         t.expect[1] = ('Wallet', 0, 'ever==', 900 if v4 else 750)
@@ -1007,6 +1009,8 @@ def authored_vehicle_refund(m, *, click=False, v4=False, exclude=False):
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = template
     t = check(m)
+    if clone:
+        refund = 2 * (cost * 3 // 4)
     alive, approach, wallet = (2, 1, cost * 3 // 4) if exclude else (0, 3, refund)
     t.expect[1:] = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     return t
@@ -1161,8 +1165,8 @@ def excluded_loaded_transport(m, *, click=False, include=False, ifv=False):
     transport, refund = ('AlliedAntiAirVehicleTech1', 675) if ifv else ('JapanLightTransportVehicle', 375)
     close = '</CanAlwaysEnterObjectFilter>'
     inclusion = f'<IncludeThing>{transport}</IncludeThing>' if include else ''
-    edit_crane_control(m, 'CNVCraneExcludeTransport', close,
-                       inclusion + f'<ExcludeThing>{transport}</ExcludeThing>' + close)
+    edit_crane_control(m, 'CNVCraneExcludeTransport',
+                       (close, inclusion + f'<ExcludeThing>{transport}</ExcludeThing>' + close))
     tank = m.role('tank off')
     tank.template = m.find(tank.name).template = transport
     m.ext = True
@@ -1192,8 +1196,8 @@ def excluded_hammer(m, *, sickles=False, click=False, include=False):
     close = '</CanAlwaysEnterObjectFilter>'
     hammer = 'SovietAntiVehicleVehicleTech1'
     inclusion = f'<IncludeThing>{hammer}</IncludeThing>' if include else ''
-    edit_crane_control(m, 'CNVCraneExcludeHammer', close,
-                       inclusion + f'<ExcludeThing>{hammer}</ExcludeThing>' + close)
+    edit_crane_control(m, 'CNVCraneExcludeHammer',
+                       (close, inclusion + f'<ExcludeThing>{hammer}</ExcludeThing>' + close))
     if sickles:
         for tag in ('on', 'off'):
             tank = m.role(f'tank {tag}')
@@ -1226,9 +1230,9 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
     scout = 'SovietScoutVehicle'
     if exclude:
         close = '</CanAlwaysEnterObjectFilter>'
-        edit_crane_control(m, 'CNVCraneExcludeScout', close, f'<ExcludeThing>{scout}</ExcludeThing>' + close)
+        edit_crane_control(m, 'CNVCraneExcludeScout', (close, f'<ExcludeThing>{scout}</ExcludeThing>' + close))
     else:
-        edit_crane_control(m, 'CNVCraneNoScout', f'<IncludeThing>{scout}</IncludeThing>', '')
+        edit_crane_control(m, 'CNVCraneNoScout', (f'<IncludeThing>{scout}</IncludeThing>', ''))
     if not hammers:
         for tag in ('on', 'off'):
             tank = m.role(f'tank {tag}')
@@ -2089,6 +2093,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fj': lambda m: authored_vehicle_refund(m, v4=True),
                                  'fk': lambda m: authored_vehicle_refund(m, click=True, v4=True),
                                  'fl': lambda m: authored_vehicle_refund(m, v4=True, exclude=True),
+                                 'fm': lambda m: authored_vehicle_refund(m, v4=True, clone=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
