@@ -4348,6 +4348,18 @@ expect = ["any(44 <= r['Frame'] <= 400 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "including_v4_leaves_entry_blocked_at_a_neutral_crane"
+scene = {build = "engine_cranerecycle", check = "gf", until = 92.6667, script = "36.0667 回收 Tank on 去 Crane on"}
+bench = "E740 CampRecycleGf_mcp_1203_074445: State / Wallet / Ally Wallet f44–396 30/0/0, f601–964, f1170 and f1298–1390 21/750/0. The Hammer targets its Crane at f541, credits 750 at f587 and disappears at f588. The V4 has no logged order after its f45 staging move."
+proves = "Keeping only the exact V4 IncludeThing from gc leaves the V4 alive outside the neutral Crane through the right click and the f1220 named entry attempt. Replay seeds the observed Hammer order and runs the named attempt from the check. Native dispatch, filter evaluation and rejection reason remain gaps. See work/re/e740_neutral_v4_named_inclusion.md."
+expect = ["any(44 <= r['Frame'] <= 396 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(601 <= r['Frame'] <= 964 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1170 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1298 <= rows[-1]['Frame'] <= 1390",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1298)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "overlapping_v4_filters_allow_named_entry_at_a_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "gd", until = 95.8, script = "36.6667 回收 Tank on 去 Crane on"}
 bench = "E738 CampRecycleGd_mcp_1203_072821: State / Wallet / Ally Wallet f45–405 30/0/0, f610–1240 21/750/0, f1248–1271 23/750/0, f1278–1437 3/1650/0. The Hammer takes its order at f550, credits 750 at f596 and disappears at f597. The V4 takes the named order at f1220, starts moving at f1229, credits 900 at f1271 and disappears at f1272."

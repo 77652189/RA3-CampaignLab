@@ -1807,7 +1807,7 @@ def clicked(m, *, allied=False, one_way=False,
 
 def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=False, exclude_v4=False,
                include_v4=False, named_at=None, tags=('on', 'off')):
-    """Right-click the one-way friendly Crane with an optional V4 filter overlap."""
+    """Probe one-way Crane relations with optional exact V4 filter entries."""
     m.ext_logs = ('units',)
     t = clicked(m, allied=True, one_way=True,
                 crane_relation=crane_relation, tank_relation=tank_relation,
@@ -1815,14 +1815,15 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
                 crane_template='CNVCraneNoRecycle' if module_off else 'SovietCrane')
     if module_off:
         t.expect[-1] = ('Wallet', 87, '==', 750)
-    if exclude_v4:
+    if include_v4 or exclude_v4:
         close = '</CanAlwaysEnterObjectFilter>'
         v4 = 'SovietAntiStructureVehicle'
         inclusion = f'<IncludeThing>{v4}</IncludeThing>' if include_v4 else ''
-        edit_crane_control(m, 'CNVCraneExcludeV4',
-                           (close, inclusion + f'<ExcludeThing>{v4}</ExcludeThing>' + close), reposition=False)
-        if not include_v4:
-            t.expect[-1:] = [('State', 87, '==', 21), ('Wallet', 87, '==', 750)]
+        exclusion = f'<ExcludeThing>{v4}</ExcludeThing>' if exclude_v4 else ''
+        template = 'CNVCraneExcludeV4' if exclude_v4 else 'CNVCraneIncludeV4'
+        edit_crane_control(m, template, (close, inclusion + exclusion + close), reposition=False)
+    if exclude_v4 and not include_v4:
+        t.expect[-1:] = [('State', 87, '==', 21), ('Wallet', 87, '==', 750)]
     if named_at is not None:
         t.scripts.append(Script('Test - named V4 entry', [('COUNTER', 'Frame', 2, named_at)],
                                 [('NAMED_GARRISON_SPECIFIC_BUILDING',
@@ -2129,6 +2130,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
+                                  'gf': lambda m: clicked_v4(m, crane_relation=NEUTRAL, tank_relation=FRIEND,
+                                                             include_v4=True, named_at=1220),
                                   'ey': lambda m: clicked_v4(m, tank_relation=ENEMY, named_at=1220, tags=('on',)),
                                   'ez': lambda m: clicked_v4(m, tank_relation=ENEMY, module_off=True,
                                                              named_at=1220, tags=('on',)),
