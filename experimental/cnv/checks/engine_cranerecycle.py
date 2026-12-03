@@ -950,11 +950,11 @@ def edit_crane_control(m, template, old, new, *extra_edits):
 
 def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude=False):
     """Compare the stock Crane with an edited refund rate and optional entry exclusion."""
-    template = f'CNVCraneRefund{percent}' if percent else 'CNVCraneZeroRefund'
+    template = f'CNVCraneRefund{percent}'.replace('.', 'p') if percent else 'CNVCraneZeroRefund'
     close = '</CanAlwaysEnterObjectFilter>'
     filter_edits = ((close, f'<ExcludeThing>{vehicle}</ExcludeThing>' + close),) if exclude else ()
     edit_crane_control(m, template, 'CashBackPercent="75%"', f'CashBackPercent="{percent}%"', *filter_edits)
-    wallet = 750 + (cost * percent + 50) // 100
+    wallet = 750 + int((cost * percent + 50) // 100)
     if click:
         m.ext = True
         t = clicked(m, cross_vehicle=vehicle)
@@ -1886,6 +1886,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                 vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                   'ef': time_named_above_full_refund,
                                   'eg': lambda m: edited_refund(m, percent=63,
+                                                                vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
+                                  'eh': lambda m: edited_refund(m, percent=62.5,
                                                                 vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),

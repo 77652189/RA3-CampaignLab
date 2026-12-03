@@ -4127,3 +4127,11 @@ bench = "E676 CampRecycleEg_mcp_1202_210502: Frame / Alive / Approach / Wallet 7
 proves = "Named entry at the edited 63% Crane pays 599 for the 950-credit Guardian, rounding 598.5 up. The stock Crane adds 750 for the Hammer. Native entry and exact credit frames remain gaps."
 expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 599) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1349)"]
+
+[[reading]]
+id = "crane_named_entry_keeps_the_fraction_in_62_5_percent_cash_back"
+scene = {build = "engine_cranerecycle", check = "eh", until = 15.5}
+bench = "E677 CampRecycleEh_mcp_1202_211203: Frame / Alive / Approach / Wallet 75/3/3/0, 82/1/3/594, 90/1/3/594, 97–225/0/3/1344."
+proves = "Named entry at the edited 62.5% Crane pays 594 for the 950-credit Guardian. The stock Crane then adds 750 for the Hammer. Native entry and exact credit frames remain gaps."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (1, 3, 594) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1344)"]
