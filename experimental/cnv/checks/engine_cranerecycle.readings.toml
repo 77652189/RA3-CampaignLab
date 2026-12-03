@@ -4490,6 +4490,17 @@ expect = ["any(45 <= r['Frame'] <= 396 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "included_hostile_v4_attacks_a_neutral_crane_by_right_click"
+scene = {build = "engine_cranerecycle", check = "gs", until = 93.4, script = "36.6667 回收 Tank on 去 Crane on; 74.6 攻击 Tank off 打 Crane off"}
+bench = "E753 CampRecycleGs_mcp_1203_094957: State / Wallet / Ally Wallet f45–403 30/0/0 and f610–1401 21/750/0. The Hammer takes its order at f550, credits 750 at f596 and disappears at f597. The V4 takes an attack order at f1119; the Crane has 875/1500 health at f1228 and 250/1500 at f1324."
+proves = "Changing only the Crane's relation toward the hostile V4 from friendly in gi to neutral makes the right-click issue an attack. Replay seeds both logged orders and checks the HUD stages. Native dispatch criteria and exact hit timing remain gaps. See work/re/e753_neutral_crane_hostile_v4_click.md."
+expect = ["any(45 <= r['Frame'] <= 403 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(610 <= r['Frame'] <= 971 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1178 <= rows[-1]['Frame'] <= 1401",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1178)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "v4_inclusion_allows_a_hostile_v4_to_recycle_by_right_click"
 scene = {build = "engine_cranerecycle", check = "gi", until = 94.6667, script = "37.8 回收 Tank on 去 Crane on; 75.6 回收 Tank off 去 Crane off"}
 bench = "E743 CampRecycleGi_mcp_1203_081304: State / Wallet / Ally Wallet f45–416 30/0/0, f627–986 21/750/0, f1194–1420 3/1650/0. Hammer and V4 take right-click orders at f567 and f1134, credit 750 and 900 at f613 and f1185, and disappear at f614 and f1186."
