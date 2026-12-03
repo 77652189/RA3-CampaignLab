@@ -4375,6 +4375,17 @@ expect = ["any(44 <= r['Frame'] <= 405 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "named_stock_v4_entry_uses_the_foreign_cranes_edited_rate"
+scene = {build = "engine_cranerecycle", check = "ha", until = 94.1334, script = "36 回收 Tank on 去 Crane on"}
+bench = "E761 CampRecycleHa_mcp_1203_105937: State / Wallet / Ally Wallet f44–399 30/0/0, f599–1238 21/750/0, f1246–1269 23/750/0, f1277–1412 3/1710/0. The Hammer accepts the click at f540 and credits 750 at f586. The stock V4 accepts named entry at f1220, starts moving at f1229, credits 960 at f1271 and disappears at f1272."
+proves = "Raising only the one-way friendly Crane's rate from 75% to 80% raises the stock V4's named-entry refund from 900 to 960, paid to the vehicle owner. Replay seeds the logged Hammer order and uses the scene's V4 script. Native entry and exact replay settlement timing remain gaps. See work/re/e761_foreign_v4_named_rate.md."
+expect = ["any(44 <= r['Frame'] <= 399 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(599 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1246 <= r['Frame'] <= 1269 and (r['State'], r['Wallet']) == (23, 750) for r in rows)",
+          "any(1277 <= r['Frame'] <= 1412 and (r['State'], r['Wallet']) == (3, 1710) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "excluding_v4_blocks_named_entry_at_a_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "ge", until = 95, script = "36.3334 回收 Tank on 去 Crane on"}
 bench = "E739 CampRecycleGe_mcp_1203_073612: State / Wallet / Ally Wallet f44–400 30/0/0 and f604–1425 21/750/0. The Hammer takes its order at f545, credits 750 at f591 and disappears at f592. The V4 has no new logged order after its f45 staging move."
