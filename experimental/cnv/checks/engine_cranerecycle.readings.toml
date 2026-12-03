@@ -4260,6 +4260,17 @@ expect = ["any(44 <= r['Frame'] <= 400 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "excluded_stock_v4_attacks_a_hostile_crane_with_the_recycling_module"
+scene = {build = "engine_cranerecycle", check = "gj", until = 94.6667, script = "37 回收 Tank on 去 Crane on; 75.4667 攻击 Tank off 打 Crane off"}
+bench = "E744 CampRecycleGj_mcp_1203_082317: State / Wallet / Ally Wallet f44–408 30/0/0, f615–983 and f1191–1420 21/750/0. Hammer takes its order at f555, credits 750 at f601, and disappears at f602. V4 takes an attack order at f1132 and reduces the Crane to 875/1500 at f1239 and 250/1500 at f1345."
+proves = "Changing only the excluded V4's relation to the Crane from neutral to hostile produces an attack with SlaughterHordeContain present. Replay seeds both observed orders and checks the HUD stages. Native mouse dispatch and hit timing remain gaps. See work/re/e744_hostile_v4_click_exclusion.md."
+expect = ["any(44 <= r['Frame'] <= 408 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(615 <= r['Frame'] <= 983 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1191 <= rows[-1]['Frame'] <= 1420",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1191)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "right_click_leaves_the_v4_outside_a_neutral_crane"
 scene = {build = "engine_cranerecycle", check = "es", until = 92.6667, script = "36.2 回收 Tank on 去 Crane on"}
 bench = "E691 CampRecycleEs_mcp_1202_230323: State / Wallet / Ally Wallet f44–398 30/0/0, f602–957 21/750/0, f1162–1390 21/750/0. The Hammer gets its order at f543, refunds at f589 and disappears at f590. The V4 is selected at f957 and the neutral Crane is highlighted after the right-click at f1162."
