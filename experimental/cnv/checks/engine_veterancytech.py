@@ -184,10 +184,43 @@ def queued_transfer_check(m, transfer):
     return t
 
 
+def multiple_mission():
+    m = mission(True, name='CampVetMulti', barracks_angle=pi)
+    m.put(HOST, 'low gun', side='neutral', name='Second academy')
+    m.put('AlliedEngineer', 'low gun', 0, -180, name='Second engineer')
+    return m
+
+
+def multiple_check(m, capture_second):
+    """The SDK maps two academies to elite production; the original model predicted regular."""
+    p = m.player()
+    t = Test()
+    t.areas['Recruit yard'] = square(*m.site('base gun'), 300)
+    owned = [('NAMED_OWNED_BY_PLAYER', p, academy) for academy in ('Academy', 'Second academy')]
+    t.scripts = [Script('Test - fund barracks', [], [('PLAYER_SET_MONEY', p, 2000)]),
+                 Script('Test - order recruit', [('TIMER_EXPIRED', 'Order recruit'),
+                                                 *owned[:1 + capture_second]], [
+                     ('NAMED_USE_COMMANDBUTTON_ABILITY', 'Academy barracks', 'Command_Construct' + RECRUIT)]),
+                 Script('Test - order timer', [], [('SET_MILLISECOND_TIMER', 'Order recruit', 20.0)])]
+    s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
+    if capture_second:
+        s8.at(t, 'capture second', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Second engineer', 'Second academy')])
+    s8.total(t, 'AcademyOwner', '学院', [(1, owned[0]), (2, owned[1])])
+    s8.total(t, 'AcademyRecruit', '出兵', [
+        (1, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p, 2, 1, RECRUIT, 'Recruit yard'))])
+    s8.total(t, 'AcademyRank', '军衔', [
+        (1 << i, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, 'Upgrade_Veterancy_' + rank))
+        for i, rank in enumerate(('VETERAN', 'ELITE', 'HEROIC'))])
+    t.expect = [('学院', 16, '==', 3 if capture_second else 1, 34), ('出兵', 29, '==', 1, 34)]
+    s8.watch(t, 35)
+    return t
+
+
 MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_off': lambda: mission(False),
            'engine_veterancytech_transfer': transfer_mission,
            'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
+           'engine_veterancytech_multiple': multiple_mission,
            'engine_veterancytech_loss': lambda: mission(True, name='CampVetLoss', barracks_angle=pi)}
 CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_off': {'a': lambda m: check(m, False)},
@@ -195,5 +228,7 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),
                                          'b': lambda m: queued_transfer_check(m, True)},
+          'engine_veterancytech_multiple': {'a': lambda m: multiple_check(m, False),
+                                           'b': lambda m: multiple_check(m, True)},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}

@@ -163,34 +163,39 @@ class Production:
 
     def initialize_recruit(self, factory, recruit, living):
         recruit.team, recruit.angle = factory.team, factory.angle
-        if upgrade := self._academy_upgrade(factory, recruit.owner, living):
+        for upgrade in self._academy_upgrades(factory, recruit.owner, living):
             simmodifier.upgrade(self.world, recruit, upgrade, True)
 
-    def _academy_upgrade(self, factory, owner, living):
-        """X65: one captured academy upgrades the owning player's new barracks recruit.
+    def _academy_upgrades(self, factory, owner, living):
+        """X65: one captured academy makes the owning player's new barracks recruit a veteran.
 
         X78: losing the sole academy before ordering stops the recruit's grant.
         X85: transferring the sole captured academy before ordering moves the grant to its new owner.
         X86: transferring it during payment also leaves the previous owner's recruit regular.
-        INFERRED: check the living academy owner at exit. Allied sharing, initial ownership,
-        multiple academies and the exact rank decision frame are gaps.
+        X87: two captured stock academies owned by the same player make the recruit elite.
+        INFERRED: check the living academy owner at exit and translate each reached tier once
+        (each creation upgrade adds one rank). Allied sharing, initial ownership, mixed academy
+        upgrade tables, three or more academies and the exact rank decision frame are gaps.
         """
         grants = [inner for body in living
                   if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds
                   for _, inner in simunits.module_blocks(body.template, 'CaptureAndGiveUpgradeBehavior', self.own)]
-        if len(grants) != 1:
-            return None
-        grant = next((templates.attr(head, 'ProvidedUpgrade')
-                      for head, _ in templates.blocks(grants[0], 'UpgradeMap')
-                      if templates.num(templates.attr(head, 'OwnershipAmount')) == 1), None)
-        if not grant:
-            return None
+        ownership = len(grants)
+        if ownership not in (1, 2):
+            return
+        tiers = {}
+        for head, _ in templates.blocks(grants[0], 'UpgradeMap'):
+            amount = templates.num(templates.attr(head, 'OwnershipAmount'))
+            if amount in range(1, ownership + 1):
+                tiers.setdefault(amount, templates.attr(head, 'ProvidedUpgrade'))
+        reached = set(tiers.values())
         for _, production in simunits.module_blocks(factory.template, 'ProductionUpdate', self.own):
             for _, upgrades in templates.blocks(production, 'GiveUpgradeToProduced'):
                 for rule, _ in templates.blocks(upgrades, 'UpgradeTranslate'):
-                    if templates.attr(rule, 'RequiredUpgrade') == grant:
-                        return templates.attr(rule, 'ProvidedUpgrade')
-        return None
+                    grant = templates.attr(rule, 'RequiredUpgrade')
+                    if grant and grant in reached:
+                        reached.remove(grant)
+                        yield templates.attr(rule, 'ProvidedUpgrade')
 
     def owed(self, player):
         """What the player's queued jobs will still take (due pays frame by frame)."""

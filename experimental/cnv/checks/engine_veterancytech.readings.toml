@@ -65,3 +65,17 @@ expect = [
     "any(v[:3] == [6, 0, 0] and 1800 < v[3] < 2000 for v in vals(transferred))",
     "vals(kept)[29:34] == [[5, 1, 1, 1800]] * 5 and vals(transferred)[29:34] == [[6, 1, 0, 1800]] * 5",
 ]
+
+[[reading]]
+id = "two_captured_academies_give_their_owner_an_elite_recruit"
+scenes = {one = {build = "engine_veterancytech_multiple", check = "a", until = 34}, two = {build = "engine_veterancytech_multiple", check = "b", until = 34}}
+bench = """CampVetMultiA_mcp_1203_113810 / CampVetMultiB_mcp_1203_114049.
+From s10 to s23, academy ownership masks were 1 and 3 and both yards were empty.
+From s24, one Peacekeeper was in each yard, with rank masks 1 (veteran) and
+3 (veteran and elite upgrade bits). Heroic was zero throughout."""
+proves = """Two stock academies captured by the same owner give that owner's new
+Peacekeeper elite rank. The single-capture control on the same map gives veteran rank."""
+expect = [
+    "vals(one)[16:19] == [[1, 0, 0]] * 3 and vals(two)[16:19] == [[3, 0, 0]] * 3",
+    "vals(one)[29:34] == [[1, 1, 1]] * 5 and vals(two)[29:34] == [[3, 1, 3]] * 5",
+]
