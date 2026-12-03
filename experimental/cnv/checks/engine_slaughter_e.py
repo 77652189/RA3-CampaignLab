@@ -707,6 +707,32 @@ def check_y3(m):
     return _sortie_watch(m, t, x, y + 100)
 
 
+def check_y4(m):
+    """Compare named membership and AIRCRAFT counts at launch, crossing and descent."""
+    t = check_y(m)
+    m.ext_logs = ('units600to700',)
+    frame = 'E291Frame'
+    x, y = _sortie_point(m, 'On host')
+    near = 'E669 Reference'
+    t.areas[near] = square(x, y, 60)
+    drone = _sortie_ref(t, m, frame, near, 'deck', m.team('s1'))
+    bits = []
+    for i, offset in enumerate((-25, 0, 29)):
+        area = f'E669 Deck {i}'
+        t.areas[area] = square(x, y + offset, 10)
+        bits += [(1 << i, _sortie_air(area, m.player())),
+                 (8 << i, ('NAMED_INSIDE_AREA', drone, area))]
+    bits.append((64, ('NAMED_NOT_DESTROYED', drone)))
+    s8.total(t, 'E669Deck', '', bits)
+    t.counters = [(frame, '帧')]
+    for at, label in ((625, '起飞'), (628, '越舰'), (634, '下降')):
+        meter = f'E669At{at}'
+        t.scripts.append(Script(f'Test - sample {at}', [('COUNTER', frame, 2, at)],
+                                [('SET_COUNTER_TO_COUNTER', meter, 'E669Deck')]))
+        t.counters.append((meter, label))
+    return _sortie_watch(m, t, x, y + 100)
+
+
 def mission_producer(strip=False):
     """Keep E291's water positions and use retail carriers on both lanes."""
     m = Mission(name='CampDrone' + ('Off' if strip else 'On'), map=infiltrator_batch, ext=True)
@@ -771,7 +797,7 @@ CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=T
           'engine_slaughter_r': {'r': check_r}, 'engine_slaughter_s': {'s': check_s, 't': lambda m: check_s(m, True)},
           'engine_slaughter_u': {'u': check_u},
           'engine_slaughter_v': {'v': check_v, 'w': lambda m: check_v(m, controlled=True), 'w2': check_w2, 'w3': check_w3},
-          'engine_slaughter_y': {'y': check_y, 'y2': check_y2, 'y3': check_y3},
+          'engine_slaughter_y': {'y': check_y, 'y2': check_y2, 'y3': check_y3, 'y4': check_y4},
           'engine_droneproducer_on': {'a': check_producer}, 'engine_droneproducer_off': {'a': check_producer}}
 # Each arm's drones are counted by its own player, so the hosts (and targets) swap sides: a confound, held here
 # as the one freedom; both arms read 0 (a negative baseline). Put both on p1 and count by area when E170 reopens.

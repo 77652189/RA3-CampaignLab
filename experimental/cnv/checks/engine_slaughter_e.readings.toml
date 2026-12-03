@@ -193,6 +193,21 @@ let = {airborne = "[(counter(f'E254Word{i}') >> shift) & 4 for i in range(10) fo
 expect = ["airborne[:29] == [0] * (620 - 617) + [4] * (635 - 620) + [0] * (646 - 635)"]
 
 [[reading]]
+id = "the_named_drone_crosses_from_the_launch_square_to_the_deck"
+scene = {build = "engine_slaughter_y", check = "y4", until = 49, shot_clock = true}
+bench = "E669 CampSortieY4_mcp_1202_201027: f625/f628/f634 latch 75/82/100. Bits 0-2 count AIRCRAFT in aft/centre/forward squares, bits 3-5 check the named drone in those squares, bit 6 checks it is alive. unit: id14 y=3775.0/3805.0/3828.7, x=1290 throughout."
+proves = "The named drone reads in the aft square during climb, the centre during crossing and the forward square on descent. The kind count also sees those three presences."
+expect = ["counter('E669At625') & 125 == 73", "counter('E669At628') == 82", "counter('E669At634') == 100"]
+
+[[reading]]
+id = "the_aircraft_count_sees_the_carrier_centre_occupied_during_climb"
+scene = {build = "engine_slaughter_y", check = "y4", until = 49, shot_clock = true}
+bench = "Same y4 run: f625 latch 75 (64 + 8 + 2 + 1). The two 10-unit half-side squares are disjoint. The named drone is only in the aft square, while the AIRCRAFT condition also sees a presence in the centre square."
+proves = "The centre AIRCRAFT count can report a presence during climb while the named drone reads outside that square."
+mismatch = "The simulator counts using current x/y and latches 73 at f625. The actual count logs no matching object ID or queried position. See work/re/e669_drone_deck_count.md."
+expect = ["counter('E669At625') & 2 == 2"]
+
+[[reading]]
 id = "stock_drones_die_with_their_carrier"
 scene = {build = "engine_droneproducer_on", check = "a", until = 55}
 bench = "A460 CampDroneOnA (0b5f2744, after the A454 fix): gate 0 to f614, 2 from f622 (both lanes up, the kill host killed); kill lane 1 at f622 then 0 from f629 to f871; keep lane up to 5, cycling. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
