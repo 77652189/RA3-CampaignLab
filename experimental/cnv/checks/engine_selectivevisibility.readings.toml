@@ -33,6 +33,19 @@ Replay checks the two script counters. The drawable masks come from the archived
 expect = "vals(observer)[15:23] == vals(owner)[15:23] == [[15, 15]] * 8"
 
 [[reading]]
+id = "preplaced_attached_beacon_follows_the_observers_one_way_friendship"
+scenes = {observer = {build = "engine_selectivevisibility_attached_observer", check = "a", until = 23}, owner = {build = "engine_selectivevisibility_attached_owner", check = "a", until = 23}}
+bench = """X84 CampAtchObsA_mcp_1203_103004 / CampAtchOwnA_mcp_1203_103447.
+Alive and discovered masks are 15/15 across nine samples in each run (s14.9–22.9 / s15.3–23.5).
+Drawable masks are 15/10 in bit order stock attached beacon, module-off attached beacon, stock
+ordinary beacon, module-off ordinary beacon. The stock attached beacon box has 297–1096 red pixels
+in the observer-Friend run and zero in every owner-Friend sample."""
+proves = """The preplaced MultiplayerBeaconAttached follows the same directed friendship as the
+ordinary beacon. Replay checks the shared stable window of the script counters. The archived frames
+provide drawable visibility. Parent binding and the lifecycle of an actually attached beacon remain open."""
+expect = "vals(observer)[15:23] == vals(owner)[15:23] == [[15, 15]] * 8"
+
+[[reading]]
 id = "the_observers_relation_switch_refreshes_the_stock_beacon_in_game"
 scenes = {observer = {build = "engine_selectivevisibility_observer_switch", check = "a", until = 28}, owner = {build = "engine_selectivevisibility_owner_switch", check = "a", until = 28}}
 bench = """X81 CampBcnObsSwA_mcp_1203_092804 / CampBcnOwnSwA_mcp_1203_093139.

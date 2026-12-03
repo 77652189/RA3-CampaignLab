@@ -24,17 +24,27 @@ ARMS = (
 )
 MARKER = 'ChronoTargetMarker'
 MARKER_OFF = 'CNVX83MarkerOff'
+ATTACHED = 'MultiplayerBeaconAttached'
+ATTACHED_OFF = 'CNVX84AttachedOff'
 MARKER_ARMS = (
     ('marker stock', MARKER, 's1', -100, -90, 1),
     ('marker off', MARKER_OFF, 's1', 100, -90, 2),
+    *ARMS[2:],
+)
+ATTACHED_ARMS = (
+    ('attached stock', ATTACHED, 's1', -100, -90, 1),
+    ('attached off', ATTACHED_OFF, 's1', 100, -90, 2),
     *ARMS[2:],
 )
 
 
 def module_off(source, stock, control):
     source = Path(labpaths.SDK3) / 'SageXML' / source
-    declaration, end, _ = source.read_text(encoding='ascii').partition('</GameObject>')
-    xml = (declaration + end + '\n</AssetDeclaration>').replace(f'id="{stock}"', f'id="{control}"', 1)
+    xml = source.read_text(encoding='ascii')
+    declaration = xml.partition('<GameObject')[0]
+    host = re.search(rf'<GameObject\s+id="{re.escape(stock)}"[^>]*>.*?</GameObject>', xml, re.S)
+    assert host is not None, stock
+    xml = (declaration + host[0] + '\n</AssetDeclaration>').replace(f'id="{stock}"', f'id="{control}"', 1)
     xml, removed = re.subn(r'\s*<SelectiveVisibilityBehavior\b[^>]*/>', '', xml)
     assert removed == 1
     return Unit(control, xml)
@@ -78,12 +88,14 @@ def owner_switch_mission():
     return mission(name='CampBcnOwnSw')
 
 
-def marker_mission(name):
+def comparison_mission(name, arms, source, prefix):
+    _, stock, *_ = arms[0]
+    _, control, *_ = arms[1]
     units = [module_off('Neutral/Props/MultiplayerBeacon.xml', STOCK, CONTROL),
-             module_off('Allied/Props/ChronoTargetMarker.xml', MARKER, MARKER_OFF)]
+             module_off(source, stock, control)]
     m = Mission(name=name, map=probe_range, units=units)
-    for role, template, side, dx, dy, _ in MARKER_ARMS:
-        m.put(template, 'pace goal', dx, dy, side=side, role=role, name='X83 ' + role)
+    for role, template, side, dx, dy, _ in arms:
+        m.put(template, 'pace goal', dx, dy, side=side, role=role, name=prefix + role)
     return m
 
 
@@ -157,5 +169,10 @@ for direction, name, relations in (
     ('owner', 'CampMarkOwn', (ENEMY, FRIEND)),
 ):
     key = 'engine_selectivevisibility_marker_' + direction
-    MISSION[key] = lambda name=name: marker_mission(name)
+    MISSION[key] = lambda name=name: comparison_mission(name, MARKER_ARMS, 'Allied/Props/ChronoTargetMarker.xml', 'X83 ')
     CHECKS[key] = {'a': lambda m, relations=relations: relation_check(m, *relations, arms=MARKER_ARMS)}
+    attached_name = 'CampAtchObs' if direction == 'observer' else 'CampAtchOwn'
+    key = 'engine_selectivevisibility_attached_' + direction
+    MISSION[key] = lambda name=attached_name: comparison_mission(
+        name, ATTACHED_ARMS, 'Neutral/Props/MultiplayerBeacon.xml', 'X84 ')
+    CHECKS[key] = {'a': lambda m, relations=relations: relation_check(m, *relations, arms=ATTACHED_ARMS)}
