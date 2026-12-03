@@ -347,8 +347,22 @@ def recycle_surveyor(m):
     return matched_vehicles(m, 'SovietSurveyor', 1200)
 
 
-def reject_twinblade(m):
-    """Compare VEHICLE + AIRCRAFT Twinblades at stock and module-off Cranes."""
+def reject_twinblade(m, *, click=False):
+    """Compare named entry or right-clicks by Twinblades at stock and module-off Cranes."""
+    if click:
+        m.ext_logs = ('units0to2000',)
+        t = click_matched_vehicles(m, 'SovietAntiGroundAircraft', None)
+        x, y = t.waypoints['Crane view']
+        t.waypoints['Crane view'] = (x + 160, y)
+        for action, args in t.bench:
+            if action == 'bench_view':
+                args['x'] = x + 160  # keep the eastern Twinblade clear of the minimap
+            elif action == 'bench_box':
+                # Twinblades hover below the generic airborne selection box.
+                args.update(air=True, y0=args['y0'] - 65, y1=args['y1'] - 25)
+        t.expect = [('Frame', 0, 'ever>=', 1300), ('State', 87, '==', 67),
+                    ('Wallet', 87, '==', 750), ('Ally Wallet', 87, '==', 0)]
+        return t
     m.ext_logs = ('units0to225',)
     return matched_vehicles(m, 'SovietAntiGroundAircraft', None)
 
@@ -2000,6 +2014,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'dm': lambda m: click_surveyor(m, tank_relation=ENEMY),
               'dn': lambda m: click_surveyor(m, crane_relation=ENEMY, tank_relation=FRIEND),
               'do': reject_twinblade,
+              'dp': lambda m: reject_twinblade(m, click=True),
           },
           'engine_cranerecycleally': {
               'a': lambda m: check(m, allied=True),

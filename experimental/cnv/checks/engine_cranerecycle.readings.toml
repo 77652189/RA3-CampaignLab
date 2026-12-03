@@ -3990,6 +3990,20 @@ expect = [
 ]
 
 [[reading]]
+id = "twinblade_right_click_moves_to_both_cranes_without_recycling"
+scene = {build = "engine_cranerecycleapoc", check = "dp", until = 95, script = "37.8667 走 Tank apoc 去 @2293.7,3287.0; 75.4 走 Tank off 去 @2638.5,3313.9"}
+bench = "E661 CampRecycleApDp_mcp_1202_190836: State / Wallet / Ally Wallet f44–66 70/0/0, f73–89 71/0/0, f97–424 61/750/0, f628–985 65/750/0, f1191–1411 67/750/0. Captures f628 and f1191 show each selected Twinblade and highlighted Crane. The aircraft get coordinate orders with no object target at f568 and f1131."
+proves = "The stock and module-off Crane clicks send the Twinblades into both approach areas, where they survive. Only the Hammer refunds 750. Replaying moves to the recorded coordinates checks the observed outcome; the native click dispatch rule remains a gap. See work/re/e661_twinblade_crane_click.md."
+expect = [
+    "any(44 <= r['Frame'] <= 66 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(73 <= r['Frame'] <= 89 and (r['State'], r['Wallet']) == (71, 0) for r in rows)",
+    "any(97 <= r['Frame'] <= 424 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "any(628 <= r['Frame'] <= 985 and (r['State'], r['Wallet']) == (65, 750) for r in rows)",
+    "rows[-1]['Frame'] >= 1411 and rows[-1]['State'] == 67",
+    "all((r['Wallet'], r['Ally Wallet']) == (750, 0) for r in rows if r['Frame'] >= 97)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
