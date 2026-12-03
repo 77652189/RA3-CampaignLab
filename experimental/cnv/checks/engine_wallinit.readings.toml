@@ -232,6 +232,22 @@ expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (1, 0, 999
 mismatch = "The simulator does not replay the player's hub placements and remains at 0 / 0 / 10000 / 0. See work/re/e342_wallmax3.md."
 
 [[reading]]
+id = "max_num_segments_one_accepts_the_hubs_without_the_one_cell_connection"
+scenes = {one = {build = "wallmax1", check = "b", until = 79, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}, two = {build = "wallmax2", check = "b", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}}
+bench = "E646 CampWallMax1B_mcp_1202_165723 / CampWallMax2B_mcp_1202_165558: both runs show 1 / 0 / 9990 before the second order and end with two AlliedWallPiece objects. With 1, the final count / WallStatus / funds are 2 / 0 / 9980 at s66.8–79.07."
+proves = "Changing the limit leaves both hub placements accepted. The limit of 1 adds no WALL_SEGMENT object or connection charge. Replay placement coordinates and order frames are INFERRED."
+expect = ["all(any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, 9990) for r in rows) for rows in (one, two))",
+          "(one[-1]['Hubs'], one[-1]['WallStatus'], one[-1]['Funds']) == (2, 0, 9980) and two[-1]['Hubs'] == 2"]
+
+[[reading]]
+id = "max_num_segments_two_allows_a_one_cell_connection"
+scene = {build = "wallmax2", check = "b", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
+bench = "E646 CampWallMax2B_mcp_1202_165558: AlliedWallPiece count / WallStatus / funds are 1 / 0 / 9990 at s35.4–60.13, then 2 / 1 / 9970 at s67.8–80.07."
+proves = "With the endpoint one grid step closer than in wallmax2:a, MaxNumSegments=2 accepts the second hub and adds one WALL_SEGMENT object for an extra 10. Replay placement coordinates and order frames are INFERRED."
+expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 1, 9970)"
+mismatch = "Scripted placements replay both hubs, but the simulator lacks the connecting object and its charge. See work/re/e646_wall_one_cell.md."
+
+[[reading]]
 id = "killing_the_first_wall_hub_leaves_the_connection_in_place"
 scene = {build = "wallbuildon", check = "g", until = 107}
 bench = "E339 CampWallOnG_mcp_1128_184051: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s60.8–62.93, then 3 / 2 / 9960 / 1 at s63.87–107.8. The first hub reaches 0 HP at f952; frame image 0059 shows the other hub and the wall still standing after the wreck has cleared."

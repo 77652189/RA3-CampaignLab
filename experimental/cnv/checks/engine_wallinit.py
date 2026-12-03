@@ -135,7 +135,7 @@ def transferred(m, return_to_owner=False, kill_after_transfer=False):
 
 
 def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_area=None,
-                 drag_preview=True):
+                 drag_preview=True, endpoint=(741, 284)):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
@@ -190,9 +190,9 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
     if grid_axis:
         # Centers on the placement grid visible with this fixed camera.
         if drag_preview:
-            t.bench.append(('bench_box', dict(x0=651, y0=350, x1=741, y1=284, world=False)))
+            t.bench.append(('bench_box', dict(x0=651, y0=350, x1=endpoint[0], y1=endpoint[1], world=False)))
         t.bench += [('bench_watch', dict(watch, seconds=2)),
-                    ('bench_click', dict(x=741, y=284, world=False))]
+                    ('bench_click', dict(x=endpoint[0], y=endpoint[1], world=False))]
     else:
         t.bench.append(('bench_click', dict(x=x + 150, y=y)))
     t.bench.append(('bench_watch', dict(watch, seconds=12)))
@@ -207,6 +207,11 @@ def connection_cells(m):
 
 def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
+
+
+def one_cell_connection(m):
+    """Shorten the two-cell cap probe by one grid step along the same axis."""
+    return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306))
 
 
 def plug_scene():
@@ -300,5 +305,5 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'i': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True,
                                                       kill_area='Wall middle 1')},
           'wallbuildoff': {'e': connection_cells},
-          'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status},
-          'wallmax2': {'a': connection_status}, 'wallmax3': {'a': connection_status}}
+          'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status, 'b': one_cell_connection},
+          'wallmax2': {'a': connection_status, 'b': one_cell_connection}, 'wallmax3': {'a': connection_status}}
