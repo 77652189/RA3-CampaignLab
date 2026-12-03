@@ -4337,6 +4337,17 @@ expect = ["any(44 <= r['Frame'] <= 405 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "overlapping_v4_filters_allow_named_entry_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "gd", until = 95.8, script = "36.6667 回收 Tank on 去 Crane on"}
+bench = "E738 CampRecycleGd_mcp_1203_072821: State / Wallet / Ally Wallet f45–405 30/0/0, f610–1240 21/750/0, f1248–1271 23/750/0, f1278–1437 3/1650/0. The Hammer takes its order at f550, credits 750 at f596 and disappears at f597. The V4 takes the named order at f1220, starts moving at f1229, credits 900 at f1271 and disappears at f1272."
+proves = "Adding exact V4 inclusion and exclusion to ex preserves named recycling with the Crane friendly toward the V4 and the V4 neutral toward the Crane. Replay seeds only the observed Hammer right-click and checks the HUD stages. Native filter evaluation, entry and exact replay settlement timing remain gaps. See work/re/e738_friendly_v4_named_overlap.md."
+expect = ["any(45 <= r['Frame'] <= 405 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(610 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1248 <= r['Frame'] <= 1271 and (r['State'], r['Wallet']) == (23, 750) for r in rows)",
+          "any(1278 <= r['Frame'] <= 1437 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_recycles_a_hostile_v4_at_a_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "ey", until = 95.2, script = "36.8 回收 Tank on 去 Crane on"}
 bench = "E697 CampRecycleEy_mcp_1202_235657: State / Wallet / Ally Wallet f44–407 30/0/0, f607–1239 21/750/0, f1246–1268 23/750/0, f1277–1428 3/1650/0. The Hammer takes its order at f552 and credits 750 at f598. The V4 takes the named order at f1220, starts moving at f1229, credits 900 at f1271 and disappears at f1272."
