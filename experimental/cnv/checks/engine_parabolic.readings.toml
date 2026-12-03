@@ -15,3 +15,15 @@ scene = {build = "engine_parabolic", check = "b", until = 10}
 bench = "X57 CampParabolicB_mcp_1202_183922: owned/near/target HP stayed at 0/0/100 at f45–148. Capture stopped before any post-cast sample."
 proves = "The module-off scene reaches the pre-cast baseline."
 expect = "[win(3, 9, k) for k in ('飞机', '近区', '血量')] == [[0] * 7, [0] * 7, [100] * 7]"
+
+[[reading]]
+id = "the_stock_strike_keeps_damaging_the_target_after_both_aircraft_zones_read_zero"
+scene = {build = "engine_parabolic", check = "c", until = 42}
+bench = """X82 CampParabolicC_mcp_1203_095130: first damage at f222 in uahit.
+All 77 HUD samples at f247–637 read 0 in both aircraft zones. Target HP was 94% at f247,
+81% at f301, 70% at f352 and 4% at f637."""
+proves = "The two cross-owner zone counts stayed at zero in the sampled post-hit window while the target continued losing health."
+expect = [
+    "all(win(17, 41, k) == [0] * 25 for k in ('外区', '靶区'))",
+    "all(0 < hp < 100 for hp in win(17, 41, '血量')) and win(17, 41, '血量')[-1] < win(17, 41, '血量')[0]",
+]

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import labpaths
 from maps import probe_range
-from parts import Mission, Script, Test, counted, square
+from parts import Mission, Script, Test, counted, kindof, square
 
 
 BOMBER = 'SovietSupportBomber'
@@ -29,7 +29,7 @@ def mission():
     return m
 
 
-def check(m, remove=False):
+def check(m, remove=False, track=False):
     if remove:
         source = Path(labpaths.SDK3) / f'SageXML/Soviet/Units/{BOMBER}.xml'
         xml, removed = re.subn(r'\s*<ParabolicCurveUpdate\b[^>]*/>', '', source.read_text(encoding='utf-8-sig'))
@@ -49,6 +49,20 @@ def check(m, remove=False):
         Script('Test - cast', [('COUNTER', 'CurveFrame', 2, 150)],
                [('PLAYER_FIRE_SPECIAL_POWER_AT_WAYPOINT', player, POWER, m.mark('strike'))]),
     ]
+    if track:
+        # INFERRED: the approach is from the yard side of the target.
+        # No other aircraft are placed on this map.
+        x, y = m.point('strike')
+        for counter, label, offset in [('CurveApproach', '外区', 510), ('CurveTarget', '靶区', 0)]:
+            t.areas[counter] = square(x, y + offset, 220)
+            counted(counter, label, t, kind=kindof('AIRCRAFT'), area=counter, most=1)
+        counted('CurveHealth', '血量', t, health=tank)
+        # Stock: outside zone, then target zone and damage. Without the
+        # update: no traversal or damage if the cast returns.
+        t.bench = [('bench_camera', dict(x=x, y=y + 240, look=False)),
+                   ('bench_watch', dict(seconds=26, every=.3, sheet=False, lines=4))]
+        return t
+
     counted('CurveOwned', '飞机', t, template=BOMBER, player=player)
     counted('CurveNear', '近区', t, template=BOMBER, player=player, area='strike', most=1)
     counted('CurveHealth', '血量', t, health=tank)
@@ -64,4 +78,8 @@ def without_update(m):
 
 
 MISSION = {'engine_parabolic': mission}
-CHECKS = {'engine_parabolic': {'a': check, 'b': without_update}}
+CHECKS = {'engine_parabolic': {
+    'a': check, 'b': without_update,
+    'c': lambda m: check(m, track=True),
+    'd': lambda m: check(m, remove=True, track=True),
+}}
