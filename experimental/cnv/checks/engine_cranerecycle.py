@@ -1900,8 +1900,8 @@ def v4_crane_right_click_after_withdrawal(m, *, restore_friendship, tank_relatio
     return t
 
 
-def allied_power_recycle(m, *, cut_sides=(), protected_roles=()):
-    """Click the allied Crane after checking power and any staged Iron Curtain status."""
+def allied_power_recycle(m, *, cut_sides=(), protected_roles=(), named_at=None):
+    """Order recycling at an allied Crane after checking power and any Iron Curtain status."""
     m.put('SovietPowerPlant', 'power 1', name='Player supply')
     m.put('SovietPowerPlant', 'power 2', side='s2', name='Ally supply')
     t = clicked(m, allied=True, tags=('off',))
@@ -1930,8 +1930,15 @@ def allied_power_recycle(m, *, cut_sides=(), protected_roles=()):
         t.scripts.append(Script(f'Test - observe Iron Curtain on {protected_role}',
                                 [sample, ('UNIT_HAS_OBJECT_STATUS', protected, status)],
                                 [('INCREMENT_COUNTER', bit, 'Approach')]))
-    t.bench[0][1].update(seconds=16, until=f'c2=={42 + protection}')
-    t.bench[-1][1].update(seconds=12)
+    if named_at is None:
+        t.bench[0][1].update(seconds=16, until=f'c2=={42 + protection}')
+        t.bench[-1][1].update(seconds=12)
+    else:
+        t.scripts.append(Script('Test - named allied entry', [
+            ('COUNTER', 'Frame', 2, named_at), ('COUNTER', 'Approach', 2, 12 + protection),
+        ], [('NAMED_GARRISON_SPECIFIC_BUILDING', m.role('tank off').name, m.role('crane off').name)]))
+        watch, settings = t.bench[0]
+        t.bench[:] = [(watch, dict(settings, seconds=49))]
     t.expect = [('State', 0, 'ever==', 42 + protection), ('State', 0, 'ever==', 22 + protection),
                 ('Wallet', 0, 'ever==', 750), ('Ally Wallet', 0, '==', 0)]
     return t
@@ -2152,6 +2159,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'he': lambda m: clicked_v4(m, percent=0, exclude_v4=True, include_v4=True),
                                   'hf': lambda m: allied_power_recycle(m, cut_sides=('s2',),
                                                                        protected_roles=('crane off',)),
+                                  'hg': lambda m: allied_power_recycle(m, cut_sides=('s2',),
+                                                                       protected_roles=('crane off',), named_at=606),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

@@ -4881,3 +4881,12 @@ proves = "The power and protection bits latch before the click. Adding low power
 expect = ["any(141 <= r['Frame'] <= 467 and (r['State'], r['Wallet']) == (58, 0) for r in rows)",
           "any(666 <= r['Frame'] <= 973 and (r['State'], r['Wallet']) == (38, 750) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "a_protected_low_power_allied_crane_recycles_a_hammer_ordered_to_enter"
+scene = {build = "engine_cranerecycle", check = "hg", until = 52}
+bench = "E767 CampRecycleHg_mcp_1203_115434: State / Wallet / Ally Wallet f142–650 58/0/0 and f657–779 38/750/0. Hammer 14 receives the named order for Crane 13 at f606, credits 750 at f652 and disappears at f653."
+proves = "With the same power and Iron Curtain settings as hf, named entry also recycles the Hammer and pays its owner. Replay executes the scene's named order. Native entry eligibility and exact replay settlement timing remain gaps. See work/re/e767_named_protected_low_power_crane.md."
+expect = ["any(142 <= r['Frame'] <= 650 and (r['State'], r['Wallet']) == (58, 0) for r in rows)",
+          "any(657 <= r['Frame'] <= 779 and (r['State'], r['Wallet']) == (38, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
