@@ -463,8 +463,20 @@ expect = ["any(98 <= r['Frame'] < 120 and (r['Alive'], r['Approach'], r['Wallet'
 id = "crane_without_cash_back_percent_recycles_without_payment"
 scene = {build = "engine_cranerecycle", check = "hs", until = 16}
 bench = "E779 CampRecycleHs_mcp_1203_140355: both Hammers accept named entry at f45 and disappear at f92. The only credit is 750 at f91. HUD Alive/Approach/Wallet is 3/3/0 at f75–90 and 0/3/750 at f98–225."
-proves = "Omitting CashBackPercent on a Crane with the stock entry filter still recycles a Hammer on named entry without crediting or debiting its owner. Exact native entry and cleanup phases and right-click with the omitted rate remain gaps. See work/re/e779_crane_default_refund.md."
+proves = "Omitting CashBackPercent on a Crane with the stock entry filter still recycles a Hammer on named entry without crediting or debiting its owner. Exact native entry and cleanup phases remain gaps. See work/re/e779_crane_default_refund.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"]
+
+[[reading]]
+id = "crane_without_cash_back_percent_right_click_recycles_without_payment"
+scene = {build = "engine_cranerecycle", check = "ht", until = 93.87, script = "36.8 回收 Tank on 去 Crane on; 74.8 回收 Tank off 去 Crane off"}
+bench = "E780 CampRecycleHt_mcp_1203_141419: stock and edited Hammers accept right-click at f552 and f1122, and disappear at f599 and f1169. The only refund is 750 at f598 from the stock Crane. HUD Alive/Approach/Wallet reads 3/0/0, then 2/1/750, then 0/3/750 (Frame caps at 900)."
+proves = "With the stock entry filter and CashBackPercent omitted, a right-click at the edited Crane still recycles the Hammer without changing its owner's balance. Native entry and removal causes and exact replay timing remain gaps. See work/re/e780_crane_default_refund_right_click.md."
+expect = """
+(list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]
+and any((r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 750))
+"""
 
 [[reading]]
 id = "crane_right_click_recycles_a_hammer_for_quarter_cash_back"
