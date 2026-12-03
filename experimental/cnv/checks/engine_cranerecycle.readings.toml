@@ -4229,6 +4229,16 @@ expect = ["any(46 <= r['Frame'] <= 402 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "including_stock_v4_restores_right_click_at_a_one_way_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "ga", until = 92.93, script = "36.3334 回收 Tank on 去 Crane on; 74.2 回收 Tank off 去 Crane off"}
+bench = "E735 CampRecycleGa_mcp_1203_070301: State / Wallet / Ally Wallet f46–399 30/0/0, f605–967 21/750/0, f1173–1394 3/1650/0. The Hammer and V4 receive orders at f545 and f1113, credit 750 and 900 at f591 and f1164, and disappear at f592 and f1165."
+proves = "Adding the same-template inclusion to fz's V4 exclusion restores right-click recycling at the one-way friendly Crane. Replay seeds both logged orders and checks the HUD stages. Native mouse dispatch and exact entry and settlement timing remain gaps. See work/re/e735_oneway_v4_overlap.md."
+expect = ["any(46 <= r['Frame'] <= 399 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(605 <= r['Frame'] <= 967 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1173 <= r['Frame'] <= 1394 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "excluding_stock_v4_blocks_right_click_at_a_one_way_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "fz", until = 92.53, script = "36.3334 回收 Tank on 去 Crane on"}
 bench = "E734 CampRecycleFz_mcp_1203_065454: State / Wallet / Ally Wallet f44–400 30/0/0, f604–960 and f1165–1388 21/750/0. The Hammer targets its Crane at f545, credits 750 at f591 and disappears at f592. The V4 has no new logged command after its f45 staging move."
