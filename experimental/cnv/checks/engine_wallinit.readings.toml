@@ -273,7 +273,7 @@ scene = {build = "wallmax2", check = "b", until = 80, script = "32 生产 Allied
 bench = "E646 CampWallMax2B_mcp_1202_165558: AlliedWallPiece count / WallStatus / funds are 1 / 0 / 9990 at s35.4–60.13, then 2 / 1 / 9970 at s67.8–80.07."
 proves = "With the endpoint one grid step closer than in wallmax2:a, MaxNumSegments=2 accepts the second hub and adds one WALL_SEGMENT object for an extra 10. Replay placement coordinates and order frames are INFERRED."
 expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 1, 9970)"
-mismatch = "Scripted placements replay both hubs, but the simulator lacks the connecting object and its charge. See work/re/e646_wall_one_cell.md."
+mismatch = "Scripted placements replay both hubs without the connection or its charge. The SDK filter does not specify the output template, and wallmax2:c sees WALL_SEGMENT without increasing the ordinary segment template count. See work/re/e649_wall_one_cell_identity.md."
 
 [[reading]]
 id = "both_wall_budgets_pay_for_the_first_hub_and_place_the_second"
