@@ -1939,6 +1939,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ek': heroic_hammer_refund,
                                   'el': clicked_heroic_hammer_refund,
                                   'em': lambda m: iron_curtain_recycle(m, click=True),
+                                  'en': lambda m: iron_curtain_recycle(m, protect_crane=True, click=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

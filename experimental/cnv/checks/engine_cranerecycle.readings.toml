@@ -4181,3 +4181,12 @@ proves = "One right-click sends the Iron Curtain protected Hammer to its own Cra
 expect = ["any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)",
           "any(97 <= r['Frame'] <= 422 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)",
           "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 7, 1500)"]
+
+[[reading]]
+id = "a_right_click_recycles_a_hammer_at_a_crane_under_iron_curtain"
+scene = {build = "engine_cranerecycle", check = "en", until = 56.33, script = "37.6 回收 Tank off 去 Crane off"}
+bench = "E683 CampRecycleEn_mcp_1202_215818: Alive / Approach / Wallet f45–68 3/4/0, f98–419 2/5/750, f624–845 0/7/1500. The click order reaches the Hammer at f564, credits 750 at f610 and is followed by removal at f611."
+proves = "With Iron Curtain status latched on the target Crane, right-click sends the regular Hammer to it and credits 750, matching the unprotected named-order control. Replay seeds the observed order and checks the HUD stages. The native entry decision and exact credit timing remain gaps."
+expect = ["any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)",
+          "any(98 <= r['Frame'] <= 419 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)",
+          "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 7, 1500)"]
