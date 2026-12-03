@@ -4446,3 +4446,11 @@ scene = {build = "engine_cranerecycle", check = "fm", until = 16}
 bench = "E719 CampRecycleFm_mcp_1203_031953: both V4s receive named orders at f45, credit 1050 each at f96, and disappear at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/2100."
 proves = "Changing only the Crane template ID preserves named entry and the 75% refund for this V4 derivative. Comparison with fl isolates exact template exclusion. Exact approach and settlement timing remain INFERRED. See work/re/e719_authored_v4_crane_clone.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2100)"]
+
+[[reading]]
+id = "a_crane_cloned_by_id_refunds_the_authored_v4_after_right_click"
+scene = {build = "engine_cranerecycle", check = "fn", until = 92.73, script = "36.5334 回收 Tank on 去 Crane on; 73.8667 回收 Tank off 去 Crane off"}
+bench = "E720 CampRecycleFn_mcp_1203_032741: player orders target the stock and cloned Cranes at f548/f1108. The stock and authored V4s credit 900/1050 at f599/f1159 and disappear at f600/f1160. HUD Frame/Alive/Approach/Wallet: 608–832/2/1/900 and 900/0/3/1950 from s77.87."
+proves = "Compared with fk, replacing only the second Crane's template ID preserves the player right-click refund for this authored V4. Replay seeds the accepted target orders. Native mouse dispatch and exact entry and settlement timing remain gaps. See work/re/e720_authored_v4_crane_click.md."
+expect = ["any(608 <= r['Frame'] <= 832 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 900) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1950)"]

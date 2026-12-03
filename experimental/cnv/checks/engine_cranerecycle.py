@@ -999,7 +999,7 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     elif clone:
         edit_crane_control(m, 'CNVCraneCloneV4', reposition=False)
     tank = m.role('tank on')
-    tank.template = m.find(tank.name).template = template if clone or exclude else parent
+    tank.template = m.find(tank.name).template = template if exclude or (clone and not click) else parent
     if click:
         t = clicked(m, cross_vehicle=template)
         t.expect[1] = ('Wallet', 0, 'ever==', 900 if v4 else 750)
@@ -2094,6 +2094,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fk': lambda m: authored_vehicle_refund(m, click=True, v4=True),
                                  'fl': lambda m: authored_vehicle_refund(m, v4=True, exclude=True),
                                  'fm': lambda m: authored_vehicle_refund(m, v4=True, clone=True),
+                                 'fn': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
