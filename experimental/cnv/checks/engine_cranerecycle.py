@@ -1746,6 +1746,21 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
     return t
 
 
+def v4_crane_turns_neutral(m):
+    """Withdraw the foreign Crane's friendship as the named V4 reaches its approach area."""
+    t = clicked_v4(m, tank_relation=ENEMY, named_at=1220, tags=('on',))
+    tank = m.role('tank off').name
+    t.scripts.append(Script('Test - withdraw friendship', [
+        ('NAMED_NOT_DESTROYED', tank), ('NAMED_INSIDE_AREA', tank, 'Crane approach off'),
+    ], [
+        ('PLAYER_RELATES_PLAYER', m.player('s2'), m.player('p1'), NEUTRAL),
+        ('INCREMENT_COUNTER', 4, 'Approach'),
+    ]))
+    # State 27 combines the live V4, both approach bits, and the switch bit.
+    t.expect[-1:] = [('State', 87, '==', 27), ('Wallet', 87, '==', 750)]
+    return t
+
+
 def allied_power_recycle(m, *, cut_sides=(), protected_roles=()):
     """Click the allied Crane after checking power and any staged Iron Curtain status."""
     m.put('SovietPowerPlant', 'power 1', name='Player supply')
@@ -1984,6 +1999,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ey': lambda m: clicked_v4(m, tank_relation=ENEMY, named_at=1220, tags=('on',)),
                                   'ez': lambda m: clicked_v4(m, tank_relation=ENEMY, module_off=True,
                                                              named_at=1220, tags=('on',)),
+                                   'fa': v4_crane_turns_neutral,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

@@ -4314,3 +4314,15 @@ expect = ["any(44 <= r['Frame'] <= 408 and (r['State'], r['Wallet']) == (30, 0) 
           "1300 <= rows[-1]['Frame'] <= 1439",
           "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1220)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "withdrawing_friendship_on_approach_prevents_v4_recycling"
+scene = {build = "engine_cranerecycle", check = "fa", until = 95.2, script = "36.4 回收 Tank on 去 Crane on"}
+bench = "E699 CampRecycleFa_mcp_1203_001508: State / Wallet / Ally Wallet f45–401 30/0/0, f606–1239 21/750/0, f1246–1428 27/750/0. The Hammer takes its order at f546 and credits 750 at f592. The V4 takes the named order at f1220 and starts moving at f1229."
+proves = "The switch to Neutral is latched while the V4 is alive in the approach area and before ey's f1271 V4 refund. Only the Hammer credits 750 in this run. Replay seeds the observed Hammer right-click. The native entry decision and recycle task state remain gaps."
+expect = ["any(45 <= r['Frame'] <= 401 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(606 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1246 <= r['Frame'] <= 1270 and (r['State'], r['Wallet']) == (27, 750) for r in rows)",
+          "1300 <= rows[-1]['Frame'] <= 1428",
+          "all((r['State'], r['Wallet']) == (27, 750) for r in rows if r['Frame'] >= 1300)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
