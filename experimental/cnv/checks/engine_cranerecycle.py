@@ -1746,7 +1746,7 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
     return t
 
 
-def v4_crane_turns_neutral(m, *, restore_friendship=False):
+def v4_crane_turns_neutral(m, *, restore_friendship=False, reissue=False):
     """Withdraw the foreign Crane's friendship as the named V4 reaches its approach area."""
     t = clicked_v4(m, tank_relation=ENEMY, named_at=1220, tags=('on',))
     tank = m.role('tank off').name
@@ -1767,6 +1767,15 @@ def v4_crane_turns_neutral(m, *, restore_friendship=False):
     else:
         # State 27 combines the live V4, both approach bits, and the switch bit.
         t.expect[-1:] = [('State', 87, '==', 27), ('Wallet', 87, '==', 750)]
+    if reissue:
+        t.scripts.append(Script('Test - reissue named V4 entry', [
+            ('COUNTER', 'Frame', 3, 1309), ('COUNTER', 'Approach', 2, 15),
+        ], [
+            ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane off').name),
+            ('INCREMENT_COUNTER', 16, 'Approach'),
+        ]))
+        t.expect[0] = ('Frame', 0, 'ever>=', 1400)
+        t.expect[-1:] = [('State', 0, 'ever==', 31), ('Wallet', 0, 'ever==', 1650)]
     return t
 
 
@@ -2010,6 +2019,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                              named_at=1220, tags=('on',)),
                                    'fa': v4_crane_turns_neutral,
                                    'fb': lambda m: v4_crane_turns_neutral(m, restore_friendship=True),
+                                   'fc': lambda m: v4_crane_turns_neutral(m, restore_friendship=True, reissue=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

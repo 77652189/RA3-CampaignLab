@@ -4346,3 +4346,14 @@ bench = "E700 CampRecycleFb_mcp_1203_002351: State / Wallet / Ally Wallet f1246�
 proves = "The game HUD samples withdrawal before it samples restoration."
 mismatch = "The replay samples 21/750/0 at f1246 and 35/750/0 at f1261, with no separate 27 sample. The exact native switch and sampling frames are unobserved. See work/re/e700_v4_crane_friendship_restored.md."
 expect = "any(1246 <= r['Frame'] <= 1253 and (r['State'], r['Wallet']) == (27, 750) for r in rows)"
+
+[[reading]]
+id = "reissuing_named_entry_after_restoration_recycles_the_v4"
+scene = {build = "engine_cranerecycle", check = "fc", until = 95.2667, script = "36.3334 回收 Tank on 去 Crane on"}
+bench = "E701 CampRecycleFc_mcp_1203_003304: State / Wallet / Ally Wallet f44–400 30/0/0, f605–1239 21/750/0, f1248 27/750/0, f1255–1308 35/750/0, f1316–1429 31/1650/0. Hammer orders at f545 and refunds at f591. The stopped V4 receives its second named order at f1309, turns at f1310, and refunds 900 at f1315."
+proves = "After restoration, one new named entry order suffices to recycle the previously stopped V4 at the same Crane. Bit 16 latches the scripted reissue. Both refunds go to the vehicle owner. Replay seeds the observed Hammer right-click and checks the HUD stages. The native entry decision and exact settlement timing remain gaps."
+expect = ["any(605 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1255 <= r['Frame'] <= 1308 and (r['State'], r['Wallet']) == (35, 750) for r in rows)",
+          "1400 <= rows[-1]['Frame'] <= 1429",
+          "all((r['State'], r['Wallet']) == (31, 1650) for r in rows if r['Frame'] >= 1400)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
