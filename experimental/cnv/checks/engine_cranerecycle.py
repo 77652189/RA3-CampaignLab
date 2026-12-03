@@ -1779,6 +1779,23 @@ def v4_crane_turns_neutral(m, *, restore_friendship=False, reissue=False):
     return t
 
 
+def v4_crane_right_click_after_restoration(m):
+    """Right-click the restored Crane after the V4 stops from its first order."""
+    t = v4_crane_turns_neutral(m, restore_friendship=True)
+    x, y = m.point('off')
+    watch, settings = t.bench[-1]
+    t.bench[-1:] = [
+        (watch, dict(settings, seconds=90, until='c1>=1311')),
+        # The V4 stopped 61 units east of the Crane in the named-order control.
+        ('bench_box', dict(x0=x + 23, y0=y - 38, x1=x + 99, y1=y + 38)),
+        ('bench_click', dict(x=x, y=y, right=True)),
+        (watch, dict(settings, seconds=8)),
+    ]
+    t.expect[0] = ('Frame', 0, 'ever>=', 1401)
+    t.expect += [('State', 0, 'ever==', 15), ('Wallet', 0, 'ever==', 1650)]
+    return t
+
+
 def allied_power_recycle(m, *, cut_sides=(), protected_roles=()):
     """Click the allied Crane after checking power and any staged Iron Curtain status."""
     m.put('SovietPowerPlant', 'power 1', name='Player supply')
@@ -2020,6 +2037,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                    'fa': v4_crane_turns_neutral,
                                    'fb': lambda m: v4_crane_turns_neutral(m, restore_friendship=True),
                                    'fc': lambda m: v4_crane_turns_neutral(m, restore_friendship=True, reissue=True),
+                                   'fd': v4_crane_right_click_after_restoration,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

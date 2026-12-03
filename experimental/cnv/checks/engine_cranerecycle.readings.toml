@@ -4357,3 +4357,14 @@ expect = ["any(605 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 75
           "1400 <= rows[-1]['Frame'] <= 1429",
           "all((r['State'], r['Wallet']) == (31, 1650) for r in rows if r['Frame'] >= 1400)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_after_restoration_recycles_the_stopped_v4"
+scene = {build = "engine_cranerecycle", check = "fd", until = 120, script = "36.4 回收 Tank on 去 Crane on; 106.7334 回收 Tank off 去 Crane off"}
+bench = "E702 CampRecycleFd_mcp_1203_004153: State / Wallet / Ally Wallet f606–1243 21/750/0, f1250 27/750/0, f1257–1455 35/750/0, f1661 to the final sample 15/1650/0. V4 stops at f1295, receives a player order targeting the Crane at f1601, and credits 900 at f1607."
+proves = "With the stopped V4 selected, right-clicking the restored foreign Crane issues a new recycle order. Both refunds go to the vehicle owner. Replay seeds the two observed right-click orders and checks the HUD stages. Native entry eligibility and exact settlement timing remain gaps."
+expect = ["any(606 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1257 <= r['Frame'] <= 1455 and (r['State'], r['Wallet']) == (35, 750) for r in rows)",
+          "rows[-1]['Frame'] >= 1661",
+          "all((r['State'], r['Wallet']) == (15, 1650) for r in rows if r['Frame'] >= 1661)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
