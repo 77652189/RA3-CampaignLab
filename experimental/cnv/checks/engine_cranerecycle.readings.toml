@@ -4217,3 +4217,13 @@ proves = "State latches separate protection bits (16 for the Hammer, 32 for the 
 expect = ["any(136 <= r['Frame'] <= 465 and (r['State'], r['Wallet']) == (90, 0) for r in rows)",
           "any(670 <= r['Frame'] <= 980 and (r['State'], r['Wallet']) == (70, 750) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_recycles_a_neutral_v4_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "er", until = 92.8, script = "36.5333 回收 Tank on 去 Crane on; 73.9333 回收 Tank off 去 Crane off"}
+bench = "E690 CampRecycleEr_mcp_1202_225535: State / Wallet / Ally Wallet f46–402 30/0/0, f607–963 21/750/0, f1169–1392 3/1650/0. The Hammer and V4 receive their orders at f548 and f1109, credit 750 and 900 at f594 and f1160, and disappear one frame after credit."
+proves = "Right-click sends the neutral V4 to the Crane that sees it as friendly. Both refunds go to the vehicle owner. Replay seeds the observed orders and checks the HUD stages. Native entry eligibility and exact credit timing remain gaps."
+expect = ["any(46 <= r['Frame'] <= 402 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(607 <= r['Frame'] <= 963 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1169 <= r['Frame'] <= 1392 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
