@@ -4382,6 +4382,16 @@ expect = ["any(45 <= r['Frame'] <= 400 and (r['State'], r['Wallet']) == (30, 0) 
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "v4_inclusion_alone_allows_right_click_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "gh", until = 94.5334, script = "37.2667 回收 Tank on 去 Crane on; 75.4 回收 Tank off 去 Crane off"}
+bench = "E742 CampRecycleGh_mcp_1203_080354: State / Wallet / Ally Wallet f44–408 30/0/0, f619–980 21/750/0, f1191–1418 3/1650/0. Hammer and V4 take right-click orders at f559 and f1131, credit 750 and 900 at f605 and f1182, and disappear at f606 and f1183."
+proves = "The one-way friendly Crane with only the exact V4 inclusion accepts player right-click recycling. Replay seeds both logged orders and checks the HUD stages. Native mouse dispatch, the enter predicate and exact settlement timing remain gaps. See work/re/e742_friendly_v4_click_inclusion.md."
+expect = ["any(44 <= r['Frame'] <= 408 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(619 <= r['Frame'] <= 980 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1191 <= r['Frame'] <= 1418 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_recycles_a_hostile_v4_at_a_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "ey", until = 95.2, script = "36.8 回收 Tank on 去 Crane on"}
 bench = "E697 CampRecycleEy_mcp_1202_235657: State / Wallet / Ally Wallet f44–407 30/0/0, f607–1239 21/750/0, f1246–1268 23/750/0, f1277–1428 3/1650/0. The Hammer takes its order at f552 and credits 750 at f598. The V4 takes the named order at f1220, starts moving at f1229, credits 900 at f1271 and disappears at f1272."
