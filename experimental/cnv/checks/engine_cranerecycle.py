@@ -1809,8 +1809,8 @@ def clicked(m, *, allied=False, one_way=False,
 
 
 def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=False, exclude_v4=False,
-               include_v4=False, named_at=None, tags=('on', 'off')):
-    """Probe one-way Crane relations with optional exact V4 filter entries."""
+               include_v4=False, named_at=None, tags=('on', 'off'), percent=None):
+    """Probe one-way Crane relations with optional exact V4 filters and refund rate."""
     m.ext_logs = ('units',)
     t = clicked(m, allied=True, one_way=True,
                 crane_relation=crane_relation, tank_relation=tank_relation,
@@ -1818,33 +1818,32 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
                 crane_template='CNVCraneNoRecycle' if module_off else 'SovietCrane')
     if module_off:
         t.expect[-1] = ('Wallet', 87, '==', 750)
-    if include_v4 or exclude_v4:
+    if include_v4 or exclude_v4 or percent is not None:
+        edits = []
+        template = 'CNVCraneExcludeV4' if exclude_v4 else 'CNVCraneIncludeV4'
         close = '</CanAlwaysEnterObjectFilter>'
         v4 = 'SovietAntiStructureVehicle'
         inclusion = f'<IncludeThing>{v4}</IncludeThing>' if include_v4 else ''
         exclusion = f'<ExcludeThing>{v4}</ExcludeThing>' if exclude_v4 else ''
-        template = 'CNVCraneExcludeV4' if exclude_v4 else 'CNVCraneIncludeV4'
-        edit_crane_control(m, template, (close, inclusion + exclusion + close), reposition=False)
+        if inclusion or exclusion:
+            edits.append((close, inclusion + exclusion + close))
+        if percent is not None:
+            template = f'CNVCraneRefund{percent}' + ('ExcludeV4' if exclude_v4 else '')
+            edits.append(('CashBackPercent="75%"', f'CashBackPercent="{percent}%"'))
+        edit_crane_control(m, template, *edits, reposition=False)
     if exclude_v4 and not include_v4:
         t.expect[-1:] = [('State', 87, '==', 21), ('Wallet', 87, '==', 750)]
+    elif percent is not None:
+        if percent:
+            t.expect[-1] = ('Wallet', 0, 'ever==', 750 + 1200 * percent // 100)
+        else:
+            t.expect[-1:] = [('State', 0, 'ever==', 3), ('Wallet', 0, '<=', 750)]
     if named_at is not None:
         t.scripts.append(Script('Test - named V4 entry', [('COUNTER', 'Frame', 2, named_at)],
                                 [('NAMED_GARRISON_SPECIFIC_BUILDING',
                                   m.role('tank off').name, m.role('crane off').name)]))
         if 'off' not in tags:
             t.bench[-1][1].update(seconds=46)
-    return t
-
-
-def v4_at_edited_crane(m, *, percent=80, named_at=None, tags=('on', 'off')):
-    """Change only the foreign Crane's refund rate in a stock V4 check."""
-    t = clicked_v4(m, named_at=named_at, tags=tags)
-    edit_crane_control(m, f'CNVCraneRefund{percent}', ('CashBackPercent="75%"', f'CashBackPercent="{percent}%"'),
-                       reposition=False)
-    if percent:
-        t.expect[-1] = ('Wallet', 0, 'ever==', 750 + 1200 * percent // 100)
-    else:
-        t.expect[-1:] = [('State', 0, 'ever==', 3), ('Wallet', 0, '<=', 750)]
     return t
 
 
@@ -2130,7 +2129,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ep': lambda m: allied_power_recycle(m, protected_roles=('tank off',)),
                                   'eq': lambda m: allied_power_recycle(m, protected_roles=('tank off', 'crane off')),
                                   'er': clicked_v4,
-                                  'gz': v4_at_edited_crane,
+                                  'gz': lambda m: clicked_v4(m, percent=80),
                                   'fz': lambda m: clicked_v4(m, exclude_v4=True),
                                   'gj': lambda m: clicked_v4(m, tank_relation=ENEMY, exclude_v4=True),
                                   'gk': lambda m: clicked_v4(m, tank_relation=ENEMY, exclude_v4=True, include_v4=True),
@@ -2146,9 +2145,10 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'gc': lambda m: clicked_v4(m, crane_relation=NEUTRAL, tank_relation=FRIEND,
                                                              exclude_v4=True, include_v4=True, named_at=1220),
                                   'ex': lambda m: clicked_v4(m, named_at=1220, tags=('on',)),
-                                  'ha': lambda m: v4_at_edited_crane(m, named_at=1220, tags=('on',)),
-                                  'hb': lambda m: v4_at_edited_crane(m, percent=0, named_at=1220, tags=('on',)),
-                                  'hc': lambda m: v4_at_edited_crane(m, percent=0),
+                                  'ha': lambda m: clicked_v4(m, percent=80, named_at=1220, tags=('on',)),
+                                  'hb': lambda m: clicked_v4(m, percent=0, named_at=1220, tags=('on',)),
+                                  'hc': lambda m: clicked_v4(m, percent=0),
+                                  'hd': lambda m: clicked_v4(m, percent=0, exclude_v4=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
