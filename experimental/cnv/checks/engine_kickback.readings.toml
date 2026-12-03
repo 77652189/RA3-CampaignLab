@@ -1,0 +1,20 @@
+[[reading]]
+id = "cash_bounty_death_and_movement_controls"
+scene = {build = "engine_kickback", check = "native", until = 23}
+bench = "CampBntyNative_mcp_1203_062851: frames 247–269 show state 62 and caster/target balances 1250/1000; frames 275–348 show state 52 and the same balances. UnderAttack recorded the first two tanks dying at f200 and f270."
+proves = "The moving tank reached its goal alive, outside the cast circle. Frame 247 still shows its gold bounty marker at the goal, independently of the balance reading. The marker is visible at f524 and absent at f530. The helper is not counted by the area scripts."
+expect = [
+    "any((v[1], v[3]) == (62, 1000) for v in vals(rows) if 247 <= v[0] <= 269)",
+    "any((v[1], v[3]) == (52, 1000) for v in vals(rows) if 275 <= v[0] <= 325)",
+]
+
+[[reading]]
+id = "cash_bounty_pays_only_for_the_ordinary_death"
+scene = {build = "engine_kickback", check = "native", until = 23}
+bench = "The native run's caster balance was 1250 before and after the blocked tank died. CampBntyTrace_mcp_1203_063209 logged the only money add in f65–310, +250 at f200, the same frame the first tank died."
+proves = "Cash Bounty grants a single 250-credit payment to the caster for the ordinary death of the 1000-credit tank. The NO_REFUND death adds zero. The targets' owner keeps 1000 credits."
+expect = [
+    "any(v[2] == 1250 for v in vals(rows) if 247 <= v[0] <= 269)",
+    "any(v[2] == 1250 for v in vals(rows) if 275 <= v[0] <= 325)",
+]
+mismatch = {xfail = "X72: the simulator casts Cash Bounty but leaves the caster at 1000 credits after the ordinary death; see work/re/handoff-x.md and work/re/x72_kickback.md"}
