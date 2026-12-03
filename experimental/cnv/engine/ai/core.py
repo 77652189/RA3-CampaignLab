@@ -86,6 +86,7 @@ from engine.ports.command import Command  # noqa: E402
 from engine.ports import ai as ai_port, templates  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 import engine.combat.range as simrange  # noqa: E402
+import engine.objects.path as simpath  # noqa: E402
 from engine.kernel.module import status_now  # noqa: E402
 from engine.kernel import interfaces as kernel_interfaces  # noqa: E402
 
@@ -656,12 +657,19 @@ class Brain:
         QuickDoesPathExist = the grid its moves route on (Ground.walks: infantry 'foot') joins it to the point (its
         nearest open cell, Ground.snap); QuickDoesAttackPathExist = to some open spot within its longest weapon's
         range of the point (INFERRED: sixteen bearings at half and nine tenths of the range stand for the engine's
-        search)."""
+        search). Both on a grid without its enemies' wall pieces: bench aifbw2 (A518) teamed a hammer squad walled
+        out of its target and sent it at the wall (INFERRED: the quick check takes a destructible blocker as a way);
+        its units' own moves still route round them."""
         b, g = u.body, self.world.ground
         if b.surface == 'air' or not b.alive:
             return True
         here, way = (b.x, b.y), g.walks(b)
         if g.can_route(way, here, point):
+            return True
+        foes = self.foes()
+        drop = frozenset(s for w in self.living() if 'WALL_PIECE' in w.kinds and w.owner in foes
+                         for s in (simpath.routing_shape(w, None, False),) if s)
+        if drop and g.can_route(way, here, point, drop):
             return True
         if check != 'QuickDoesAttackPathExist':
             return False
@@ -670,7 +678,7 @@ class Brain:
             for k in range(16):
                 a = 2 * math.pi * k / 16
                 q = (point[0] + f * r * math.cos(a), point[1] + f * r * math.sin(a))
-                if g.open(way, *q) and g.can_route(way, here, q):
+                if g.open(way, *q) and g.can_route(way, here, q, drop):
                     return True
         return False
 

@@ -84,10 +84,28 @@ def test_the_ai_reach_of_infantry_is_on_the_foot_grid_its_moves_use():
     ground = terrain([[1, 1, 1]] * 3)
     assert ground.set_blocks([], foot=[(*ground.world((1, 1)), np.pi / 2, 60, 20)])
     (x, y), q = ground.world((1, 0)), ground.world((1, 2))
-    me = SimpleNamespace(world=SimpleNamespace(ground=ground))
+    me = SimpleNamespace(world=SimpleNamespace(ground=ground), living=list, foes=tuple)
     for kinds, expected in ((['INFANTRY'], False), (['VEHICLE'], True)):
         u = SimpleNamespace(body=SimpleNamespace(surface='ground', kinds=kinds, alive=True, x=x, y=y, weapons=[]))
         assert Brain.reach(me, None, u, q, 'QuickDoesPathExist') is expected
+
+
+def test_the_ai_reach_goes_through_an_enemy_wall_ring_its_moves_go_round():
+    """aifbw2 (A518): a ring of the player's wall pieces round the target; the AI's quick check says yes (its team is
+    made and sent at the wall), the units' own route says no; the AI's own ring still shuts it."""
+    from engine.ai.core import Brain
+    import math
+    (cx, cy), n = (1180, 2375), 46
+    for owner, expected in (('Player_1', True), ('Soviet_1', False)):
+        s = small_world([('w%d' % k, 'SovietWallSegmentPiece', owner, cx + 220 * math.cos(2 * math.pi * k / n),
+                          cy + 220 * math.sin(2 * math.pi * k / n)) for k in range(n)], model=False)
+        s.reblock()
+        here = (cx + 400, cy)
+        assert not s.ground.can_route('ground', here, (cx, cy))
+        u = SimpleNamespace(body=SimpleNamespace(surface='ground', kinds=['VEHICLE'], alive=True, x=here[0], y=here[1],
+                                                 weapons=[], owner='Soviet_1'))
+        me = SimpleNamespace(world=s, living=s.world.living, foes=lambda: ('Player_1',))
+        assert Brain.reach(me, None, u, (cx, cy), 'QuickDoesPathExist') is expected, owner
 
 
 def test_reach_can_step_diagonally_between_two_blocked_cells():

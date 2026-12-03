@@ -77,19 +77,22 @@ class RouteGrid:
         return bool(self.components[a] == self.components[z])
 
 
-def route_grid(ground, surface):
-    key = ('route grid', ground.version, surface)
+def route_grid(ground, surface, drop=frozenset()):
+    """drop: shapes left out (core.reach's enemy wall circles, A518), built on demand, cached with the version."""
+    key = ('route grid', ground.version, surface, drop)
     try:
         return ground.cache[key]
     except KeyError:
-        grid = RouteGrid(ground.grids[surface], ground.shut(surface))
+        shapes = ground.foot_shapes if surface == 'foot' else ground.shapes
+        shut = ground._mask([s for s in shapes if s not in drop]) if drop else ground.shut(surface)
+        grid = RouteGrid(ground.grids[surface], shut)
         ground.cache[key] = grid
         return grid
 
 
-def can_way(ground, surface, p, q, closest=False):
+def can_way(ground, surface, p, q, closest=False, drop=frozenset()):
     """Whether Ground.way returns a path, using exactly its snapped endpoints."""
-    grid = route_grid(ground, surface)
+    grid = route_grid(ground, surface, drop)
     a, z = (grid.endpoint(cell) for cell in ground.route_cells(surface, p, q))
     # Ground.closest always has at least a itself to fall back to (an empty path).
     return a is not None and z is not None and (bool(closest) or a == z or grid.connected(a, z))
@@ -105,10 +108,10 @@ def amphibian_on_land(ground, p):
     return 0 <= c[0] < g.shape[0] and 0 <= c[1] < g.shape[1] and bool(g[c] or ground.deck[c])
 
 
-def can_route(ground, surface, p, q):
-    """Whether Ground.route finds a way to q with closest=False."""
-    return (surface == 'air' or ground.can_way(surface, p, q)
-            or (surface == 'both' and amphibian_on_land(ground, p) and ground.can_way('ground', p, q)))
+def can_route(ground, surface, p, q, drop=frozenset()):
+    """Whether Ground.route finds a way to q with closest=False (drop: route_grid's)."""
+    return (surface == 'air' or can_way(ground, surface, p, q, drop=drop)
+            or (surface == 'both' and amphibian_on_land(ground, p) and can_way(ground, 'ground', p, q, drop=drop)))
 
 
 class Sight:
@@ -820,8 +823,8 @@ class Ground:
         """Whether way() would return a path, including an empty closest path."""
         return can_way(self, surface, p, q, closest)
 
-    def can_route(self, surface, p, q):
-        return can_route(self, surface, p, q)
+    def can_route(self, surface, p, q, drop=frozenset()):
+        return can_route(self, surface, p, q, drop)
 
     def route(self, surface, p, q, closest=False):
         """World points from p to q (None: no way); aircraft fly straight. closest: no way to q -- the way to the
