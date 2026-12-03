@@ -406,6 +406,18 @@ expect = ["set(home) == {4}"]
 
 [[reading]]
 bench_id = "engine_aistate"
+id = "a_hit_from_a_source_no_longer_there_is_no_hit"
+scene = {build = "aistategone", check = "a", until = 40.0}
+bench = """\
+aistategone a (A520, 12-02; aistatemem with the Twinblade deleted at s6 instead of sent off, TimeSinceAttacked="30s"): \
+步兵在家 / 坦克在家 4 from s1 to s128 (PASS) -- aistatemem's teams are out by s15"""
+proves = "simai strategic states: StructureOrHarvesterUnderAttackHeuristic counts a hit only while its source is still there"
+item = ["AI 启发条件/StructureOrHarvesterUnderAttackHeuristic.TimeSinceAttacked"]
+let = {home = "win(1, 39, '步兵在家') + win(1, 39, '坦克在家')"}
+expect = ["set(home) == {4}"]
+
+[[reading]]
+bench_id = "engine_aistate"
 id = "slash_flags_switch_the_states_tanks"
 scene = {build = "aistateslash", check = "a", until = 75.0}
 bench = "aistateslash a (bench 2026-11-06): '/CNVAITanks' at 60 s, 坦克在家 4 -> 0 @ s63, 坦克等帧 stops at 77"

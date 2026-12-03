@@ -1048,11 +1048,12 @@ class Brain:
     def attacked(self, seconds):
         """ctx 'attacked' (StructureOrHarvesterUnderAttackHeuristic, work/re/l4_states.md,
         read): one of our structures (category 0xb) or harvesters (0x14) last hurt no longer than 15 x seconds
-        frames ago. The program also wants the one who hurt it still there (not modelled: the simulator keeps no
-        attacker)."""
-        due = self.frame - FPS * seconds
+        frames ago, and the one who hurt it last still there (the scan answers the source; bench aistategone: deleted
+        -> no hit). A hit with no source (a script's) counts as gone, INFERRED."""
+        due, there = self.frame - FPS * seconds, {b.serial for b in self.living()}
         return any(t.owner == self.player and ('STRUCTURE' in t.kindof or 'HARVESTER' in t.kindof)
-                   and self.hurt_at.get(t.id, -10 ** 9) >= due for t in self.view.things)
+                   and self.hurt_at.get(t.id, -10 ** 9) >= due and self.hurt_by.get(t.id) in there
+                   for t in self.view.things)
 
     def energy(self, relationship):
         """ctx 'energy' (EnergyHeuristic, read, work/re/l4_states.md): produced - used of us (Relationship SAME_PLAYER) or else
