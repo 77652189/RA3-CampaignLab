@@ -976,7 +976,7 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
 
 
 def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False, include=False,
-                            exclude_parent=False, stock_click_vehicle=False):
+                            exclude_parent=False, stock_click_vehicle=False, percent=75):
     """Check authored cost and V4 filter lists at a cloned Crane."""
     m.ext_logs = ('units' if click else 'units0to225',)
     parent, template, cost, refund = (
@@ -1003,7 +1003,8 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
             entries += f'<IncludeThing>{included}</IncludeThing>'
         edit_crane_control(m, crane_template, (close, entries + close), reposition=False)
     elif clone:
-        edit_crane_control(m, 'CNVCraneCloneV4', reposition=False)
+        rate_edits = () if percent == 75 else (('CashBackPercent="75%"', f'CashBackPercent="{percent}%"'),)
+        edit_crane_control(m, 'CNVCraneCloneV4', *rate_edits, reposition=False)
     tank = m.role('tank on')
     tank.template = m.find(tank.name).template = template if not click and (exclude or clone) else parent
     if click:
@@ -1026,7 +1027,7 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     tank.template = m.find(tank.name).template = template
     t = check(m)
     if clone or include or exclude_parent:
-        refund = 2 * (cost * 3 // 4)
+        refund = cost * 3 // 4 + cost * percent // 100
     exact_exclusion = exclude and not (include or exclude_parent)
     alive, approach, wallet = (2, 1, cost * 3 // 4) if exact_exclusion else (0, 3, refund)
     t.expect[1:] = [('Alive', 15, '==', alive), ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
@@ -2176,6 +2177,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fk': lambda m: authored_vehicle_refund(m, click=True, v4=True),
                                  'fl': lambda m: authored_vehicle_refund(m, v4=True, exclude=True),
                                  'fm': lambda m: authored_vehicle_refund(m, v4=True, clone=True),
+                                 'gx': lambda m: authored_vehicle_refund(m, v4=True, clone=True, percent=80),
                                  'fn': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True),
                                  'fo': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True),

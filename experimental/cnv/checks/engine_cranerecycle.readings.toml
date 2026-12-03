@@ -4705,6 +4705,13 @@ proves = "Changing only the Crane template ID preserves named entry and the 75% 
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2100)"]
 
 [[reading]]
+id = "a_cloned_crane_uses_its_edited_rate_for_the_authored_v4"
+scene = {build = "engine_cranerecycle", check = "gx", until = 16}
+bench = "E758 CampRecycleGx_mcp_1203_103224: both V4s target their Cranes on named orders at f45. The stock and cloned Cranes credit 1050 and 1120 at f96. Both V4s reach zero health at f96 and disappear at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/2170."
+proves = "Changing only the cloned Crane's rate from 75% to 80% preserves named entry for the authored V4 and pays the configured refund. Native entry and exact replay settlement timing remain gaps. See work/re/e758_authored_v4_refund_rate.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2170)"]
+
+[[reading]]
 id = "a_crane_cloned_by_id_refunds_the_authored_v4_after_right_click"
 scene = {build = "engine_cranerecycle", check = "fn", until = 92.73, script = "36.5334 回收 Tank on 去 Crane on; 73.8667 回收 Tank off 去 Crane off"}
 bench = "E720 CampRecycleFn_mcp_1203_032741: player orders target the stock and cloned Cranes at f548/f1108. The stock and authored V4s credit 900/1050 at f599/f1159 and disappear at f600/f1160. HUD Frame/Alive/Approach/Wallet: 608–832/2/1/900 and 900/0/3/1950 from s77.87."

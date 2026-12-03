@@ -329,10 +329,10 @@ class Garrisons:
             scout = 'SovietScoutVehicle'
             inclusion = f'<IncludeThing>{scout}</IncludeThing>'
             matching_entry = base_entry.split() == stock[1].split()
-            if authored_vehicle:
-                if rate != stock[0] or not matching_entry:
-                    return None
-            elif not matching_entry and base_entry.split() != stock[1].replace(inclusion, '', 1).split():
+            # E758 verifies named entry for the authored V4 at 80% with the stock filter.
+            # Other edited rates, combinations with filter overrides and right-click are INFERRED.
+            if not matching_entry and (
+                    authored_vehicle or base_entry.split() != stock[1].replace(inclusion, '', 1).split()):
                 return None
             # E529/E530/E542/E543: the Terror Drone needs inclusion, which wins over
             # simultaneous exclusion for this template on named entry and right-click.
