@@ -121,3 +121,20 @@ expect = [
     "vals(captured)[16:20] == vals(preowned)[16:20] == [[1, 0, 0]] * 4",
     "vals(captured)[29:34] == [[1, 1, 1]] * 5 and vals(preowned)[29:34] == [[1, 1, 0]] * 5",
 ]
+
+[[reading]]
+id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
+scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
+bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.
+The bilateral sighting mask stayed 3 for mutual friends and 12 for mutual enemies.
+From s10 through s23, academy ownership was 1, with empty yards and no veteran ranks.
+From s24 to s36 each barracks yard held one recruit (mask 3) while ownership stayed 1.
+The veteran mask was 3 for friends and 1 for enemies."""
+proves = """A single engineer-captured stock academy promotes fresh recruits
+from its owner's and a mutually friendly player's barracks. An enemy's recruit
+stays regular. One-way friendship, changes during production, and shared counts
+with multiple academies are outside this reading."""
+expect = [
+    "vals(allies)[16:20] == [[3, 1, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 1, 0, 0]] * 4",
+    "vals(allies)[29:34] == [[3, 1, 3, 3]] * 5 and vals(enemies)[29:34] == [[12, 1, 3, 1]] * 5",
+]

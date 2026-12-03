@@ -1255,7 +1255,7 @@ class Sim:
             return f.x + p[0] * c - p[1] * s, f.y + p[0] * s + p[1] * c
         b = self.add(simworld.free_name(self, '#made', job['template']), job['template'], job['owner'], *at(create),
                      by=f.name, at=self.t)
-        self.production.initialize_recruit(f, b, self.living())
+        self.production.initialize_recruit(f, b, self.living(), self.relations)
         self.note('生产', f'{self.label(f)} 出 {job["template"]}')
         if rally is not None:               # pushed out RALLY_PUSH along the factory's centre -> rally line
             r = math.hypot(*rally)

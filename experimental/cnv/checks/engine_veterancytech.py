@@ -101,11 +101,56 @@ def loss_check(m, destroy):
     return t
 
 
-def transfer_mission():
-    m = mission(True, name='CampVetOwner', barracks_angle=pi)
+def transfer_mission(name='CampVetOwner'):
+    m = mission(True, name=name, barracks_angle=pi)
     m.put('AlliedBarracks', 'high gun', side='s1', name='Receiver barracks', angle=pi)
     m.put('AlliedPowerPlant', 'power 2', side='s1', name='Receiver power')
     return m
+
+
+def sharing_mission():
+    m = transfer_mission('CampVetShare')
+    m.put('AlliedEngineer', 'order gun', -45, 0, name='Owner observer')
+    m.put('AlliedEngineer', 'order gun', 45, 0, side='s1', name='Receiver observer')
+    return m
+
+
+def sharing_check(m, friendly):
+    """Read both diplomatic directions before ordering one recruit per player."""
+    p, receiver = m.player(), m.player('s1')
+    sides = [(p, 'base gun', 'Academy barracks'), (receiver, 'high gun', 'Receiver barracks')]
+    t = Test()
+    for _, site, barracks in sides:
+        t.areas[barracks] = square(*m.site(site), 300)
+    relation = (2, 0.0, 'Friend') if friendly else (0, 0.0, 'Enemy')
+    owned = ('NAMED_OWNED_BY_PLAYER', p, 'Academy')
+    t.scripts = [Script('Test - fund and set relations', [], [
+        ('PLAYER_SET_MONEY', p, 2000), ('PLAYER_SET_MONEY', receiver, 2000),
+        ('PLAYER_RELATES_PLAYER', p, receiver, relation),
+        ('PLAYER_RELATES_PLAYER', receiver, p, relation)]),
+        Script('Test - order both recruits', [('TIMER_EXPIRED', 'Order both'), owned], [
+            ('NAMED_USE_COMMANDBUTTON_ABILITY', barracks, 'Command_Construct' + RECRUIT)
+            for _, _, barracks in sides])]
+    s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
+    t.scripts.append(Script('Test - production timer', [], [('SET_MILLISECOND_TIMER', 'Order both', 20.0)]))
+    s8.total(t, 'AcademyRelations', '关系', [
+        (1, ('ENEMY_SIGHTED', 'Owner observer', 'Friend', receiver)),
+        (2, ('ENEMY_SIGHTED', 'Receiver observer', 'Friend', p)),
+        (4, ('ENEMY_SIGHTED', 'Owner observer', 'Enemy', receiver)),
+        (8, ('ENEMY_SIGHTED', 'Receiver observer', 'Enemy', p))])
+    s8.total(t, 'AcademyOwner', '学院', [
+        (1, owned), (2, ('NAMED_OWNED_BY_PLAYER', receiver, 'Academy'))])
+    s8.total(t, 'AcademyRecruit', '出兵', [
+        (1 << i, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', player, 2, 1, RECRUIT, barracks))
+        for i, (player, _, barracks) in enumerate(sides)])
+    s8.total(t, 'AcademyRank', '军衔', [
+        (1, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, RANK)),
+        (2, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', receiver, 1, RANK))])
+    t.expect = [('关系', 16, '==', 3 if friendly else 12, 20),
+                ('学院', 16, '==', 1, 34), ('出兵', 16, '==', 0, 20),
+                ('出兵', 29, '==', 3, 34), ('军衔', 29, '==', 3 if friendly else 1, 34)]
+    s8.watch(t, 35)
+    return t
 
 
 def transfer_check(m, transfer):
@@ -229,6 +274,7 @@ def multiple_check(m, owned_count, count=2, preowned=False):
 
 MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_off': lambda: mission(False),
+           'engine_veterancytech_sharing': sharing_mission,
            'engine_veterancytech_transfer': transfer_mission,
            'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
            'engine_veterancytech_multiple': multiple_mission,
@@ -240,6 +286,8 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_loss': lambda: mission(True, name='CampVetLoss', barracks_angle=pi)}
 CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_off': {'a': lambda m: check(m, False)},
+          'engine_veterancytech_sharing': {'a': lambda m: sharing_check(m, True),
+                                           'b': lambda m: sharing_check(m, False)},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),

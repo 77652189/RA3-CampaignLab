@@ -161,12 +161,12 @@ class Production:
         """Whether the factory has a job queued."""
         return bool(self.queues.get(serial))
 
-    def initialize_recruit(self, factory, recruit, living):
+    def initialize_recruit(self, factory, recruit, living, relations):
         recruit.team, recruit.angle = factory.team, factory.angle
-        for upgrade in self._academy_upgrades(factory, recruit.owner, living):
+        for upgrade in self._academy_upgrades(factory, recruit.owner, living, relations):
             simmodifier.upgrade(self.world, recruit, upgrade, True)
 
-    def _academy_upgrades(self, factory, owner, living):
+    def _academy_upgrades(self, factory, owner, living, relations):
         """X65: one captured academy makes the owning player's new barracks recruit a veteran.
 
         X78: losing the sole academy before ordering stops the recruit's grant.
@@ -176,14 +176,22 @@ class Production:
         X88: three captured stock academies owned by the same player make the recruit heroic.
         X89: four captured stock academies still make the recruit heroic.
         X90: a preowned stock academy without a capture gives no rank.
+        X91: one captured stock academy also promotes a mutually friendly player's recruit.
         INFERRED: activate on engineer capture, check the living academy owner at exit and
-        translate each reached tier once (each creation upgrade adds one rank). Allied sharing,
-        scripted transfers before first capture, mixed upgrade tables, five or more academies
-        and the exact rank decision frame are gaps.
+        translate each reached tier once (each creation upgrade adds one rank). For shared
+        grants, check explicit friendship in both directions at exit. One-way friendship,
+        shared counts across multiple academies, scripted transfers before first capture, mixed
+        upgrade tables, five or more academies and the exact rank decision frame are gaps.
         """
-        grants = [tiers for body in living if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds
-                  for academy in body.find(interfaces.CaptureVeterancy)
-                  if (tiers := academy.active_tiers()) is not None]
+        academies = [(body.owner, tiers) for body in living if 'GRANTS_VETERANCY' in body.kinds
+                     for academy in body.find(interfaces.CaptureVeterancy)
+                     if (tiers := academy.active_tiers()) is not None]
+        grants = [tiers for holder, tiers in academies if holder == owner]
+        if not grants:
+            grants = [tiers for holder, tiers in academies if relations.get((holder, owner)) == 'Friend'
+                      and relations.get((owner, holder)) == 'Friend']
+            if len(grants) != 1:
+                return
         ownership = len(grants)
         if not 1 <= ownership <= 4:
             return
