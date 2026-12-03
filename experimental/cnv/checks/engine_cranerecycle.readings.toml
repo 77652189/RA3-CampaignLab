@@ -4379,3 +4379,14 @@ expect = ["any(599 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 75
           "rows[-1]['Frame'] == 1800",
           "all((r['State'], r['Wallet']) == (27, 750) for r in rows if r['Frame'] >= 1650)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_leaves_the_stopped_v4_alive_with_mutual_neutrality"
+scene = {build = "engine_cranerecycle", check = "ff", until = 127.4667, script = "36.4 回收 Tank on 去 Crane on"}
+bench = "E704 CampRecycleFf_mcp_1203_005926: State / Wallet / Ally Wallet f606–1239 21/750/0 and f1246–1800 27/750/0. The Hammer credits 750 at f592. The V4 stops at f1295, is selected in capture 82, and the right-click lands on the Crane in capture 83. No later V4 command or hit on the Crane is logged through the capture end at f1912."
+proves = "With both sides neutral after withdrawal, the stopped V4 survives the right-click and only the Hammer refunds. Replay seeds the observed Hammer order and checks the HUD stages. The native right-click dispatch decision remains a gap."
+expect = ["any(606 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1246 <= r['Frame'] <= 1454 and (r['State'], r['Wallet']) == (27, 750) for r in rows)",
+          "rows[-1]['Frame'] == 1800",
+          "all((r['State'], r['Wallet']) == (27, 750) for r in rows if r['Frame'] >= 1660)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]

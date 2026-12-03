@@ -1746,9 +1746,9 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
     return t
 
 
-def v4_crane_turns_neutral(m, *, restore_friendship=False, reissue=False):
+def v4_crane_turns_neutral(m, *, restore_friendship=False, reissue=False, tank_relation=ENEMY):
     """Withdraw the foreign Crane's friendship as the named V4 reaches its approach area."""
-    t = clicked_v4(m, tank_relation=ENEMY, named_at=1220, tags=('on',))
+    t = clicked_v4(m, tank_relation=tank_relation, named_at=1220, tags=('on',))
     tank = m.role('tank off').name
     t.scripts.append(Script('Test - withdraw friendship', [
         ('NAMED_NOT_DESTROYED', tank), ('NAMED_INSIDE_AREA', tank, 'Crane approach off'),
@@ -1779,9 +1779,9 @@ def v4_crane_turns_neutral(m, *, restore_friendship=False, reissue=False):
     return t
 
 
-def v4_crane_right_click_after_withdrawal(m, *, restore_friendship):
+def v4_crane_right_click_after_withdrawal(m, *, restore_friendship, tank_relation=ENEMY):
     """Right-click the Crane after the V4 stops, with or without restored friendship."""
-    t = v4_crane_turns_neutral(m, restore_friendship=restore_friendship)
+    t = v4_crane_turns_neutral(m, restore_friendship=restore_friendship, tank_relation=tank_relation)
     x, y = m.point('off')
     watch, settings = t.bench[-1]
     t.bench[-1:] = [
@@ -2042,6 +2042,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                    'fc': lambda m: v4_crane_turns_neutral(m, restore_friendship=True, reissue=True),
                                    'fd': lambda m: v4_crane_right_click_after_withdrawal(m, restore_friendship=True),
                                    'fe': lambda m: v4_crane_right_click_after_withdrawal(m, restore_friendship=False),
+                                   'ff': lambda m: v4_crane_right_click_after_withdrawal(
+                                       m, restore_friendship=False, tank_relation=NEUTRAL),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
