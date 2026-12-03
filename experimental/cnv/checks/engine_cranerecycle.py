@@ -986,17 +986,21 @@ def loaded_sudden_transport_refund(m, *, percent=25, damaged=False, two_passenge
     return t
 
 
-def unloaded_sudden_transport_refund(m):
-    """Recycle the half-health Transport only after both passengers leave it alive."""
+def unloaded_sudden_transport_refund(m, *, same_update=False):
+    """Compare immediate entry after the evacuation order with entry gated on both exits."""
     t = loaded_sudden_transport_refund(m, percent=100, damaged=True, two_passengers=True)
     tank = m.role('tank off').name
     entry = ('NAMED_GARRISON_SPECIFIC_BUILDING', tank, m.role('crane off').name)
     orders = next(script.do for script in t.scripts if entry in script.do)
-    orders.remove(entry)
-    orders.append(('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_DisguisedEvacuate'))
-    # Alive = two vehicles (3) and both disembarked passengers (100 + 400).
-    t.scripts.append(Script('Test - recycle empty Transport',
-                            [('COUNTER', 'Frame', 3, 46), ('COUNTER', 'Alive', 2, 503)], [entry]))
+    unload = ('NAMED_USE_COMMANDBUTTON_ABILITY', tank, 'Command_DisguisedEvacuate')
+    if same_update:
+        orders.insert(orders.index(entry), unload)
+    else:
+        orders.remove(entry)
+        orders.append(unload)
+        # Alive = two vehicles (3) and both disembarked passengers (100 + 400).
+        t.scripts.append(Script('Test - recycle empty Transport',
+                                [('COUNTER', 'Frame', 3, 46), ('COUNTER', 'Alive', 2, 503)], [entry]))
     t.expect.remove(('Alive', 15, '==', 0))
     # The live HUD watch can start after evacuation; unit logs witness boarding.
     t.expect.remove(('Alive', 0, 'ever==', 1503))
@@ -1798,6 +1802,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'dv': lambda m: loaded_sudden_transport_refund(
                                      m, percent=100, damaged=True, two_passengers=True),
                                  'dw': unloaded_sudden_transport_refund,
+                                 'dx': lambda m: unloaded_sudden_transport_refund(m, same_update=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

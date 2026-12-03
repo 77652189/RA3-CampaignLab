@@ -255,6 +255,16 @@ expect = ["any(20 <= r['Frame'] < 45 and r['Alive'] == 1503 for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 500, 50, 1250)"]
 
 [[reading]]
+id = "same_update_evacuation_before_named_entry_spares_both_passengers"
+scene = {build = "engine_cranerecycle", check = "dx", until = 15.5}
+bench = "E641 CampRecycleDx_mcp_1202_161936: both passengers boarded f20; at f45 the Transport received evacuation then named entry and both passengers had in=0. Alive / latched Health / Wallet f45–68 503/50/0, f74–90 501/50/500, f98–225 500/50/1250."
+proves = "Issuing evacuation before named entry in the same script update lets both passengers survive while the half-health Transport still refunds 500. The Hammer refunds a separate 750. Exact evacuation order processing and refund sampling frames remain gaps."
+expect = ["any(20 <= r['Frame'] < 45 and r['Alive'] == 1503 for r in rows)",
+          "any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Health'], r['Wallet']) == (503, 50, 0) for r in rows)",
+          "any((r['Alive'], r['Health'], r['Wallet']) == (501, 50, 500) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Health'], rows[-1]['Wallet']) == (225, 500, 50, 1250)"]
+
+[[reading]]
 id = "loaded_sudden_transport_is_seen_in_its_approach_area_before_the_hammer"
 scene = {build = "engine_cranerecycle", check = "cz", until = 15.5}
 bench = "E587 CampRecycleCz_mcp_1202_051742: f67 shows both vehicles alive, the passenger enclosed, and only the Transport in its approach area."
