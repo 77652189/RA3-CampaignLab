@@ -956,12 +956,16 @@ id = "max_recruit_distance_1_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.MaxRecruitDistance"
 scene = {build = "aiskmrd", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkMRDFm_mcp_1202_231345, PASS): 激流到 1 at \
+s189, 3 at s207, 维和到 1 at s189 (with the Riptides), home again by s238, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-26 aiskmrd (CampAISkMRDFm_mcp_1126_021052; MaxRecruitDistance 1 spliced into the global stream) reads second for \
 second as aiskfon run beside it: 激流到 1 at s156, 3 at s185, 6 at s215-s229, home again by s237. The program reads the \
 field only on the script-team recruit path (work/re l4_aidata_readers.md), not the skirmish team maker's"""
 proves = "simai team maker: the skirmish AI's recruit takes no distance limit -- MaxRecruitDistance does not reach it"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -969,12 +973,16 @@ id = "team_seconds_600_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.TeamSeconds"
 scene = {build = "aiskts", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkTSFm_mcp_1202_231745, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-26 aiskts (CampAISkTSFm_mcp_1126_021212; TeamSeconds 600 spliced into the global stream) reads second for \
 second as aiskfon run beside it: 激流到 1 at s156, 3 at s185, 6 at s215-s229, home again by s237. The program keeps the \
 field on a per-player AI object only (work/re l4_aidata_readers.md), the skirmish team maker does not wait on it"""
 proves = "simai team maker: the first attack team is not held back by TeamSeconds"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -983,6 +991,10 @@ item = ["AI 全局常量/AIData.ResourcesWealthy", "AI 全局常量/AIData.Resou
         "AI 全局常量/AIData.TeamPoorMod", "AI 全局常量/AIData.TeamResourcesToBuild"]
 scene = {build = "aiskwp", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkWPFm_mcp_1202_231910, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-27 aiskwp (aiskwp__fm 07:17, PASS; ResourcesWealthy 0, ResourcesPoor 100000, TeamWealthyMod / TeamPoorMod 100, \
 TeamResourcesToBuild 100 spliced into the global stream -- the .big differs from aiskfon's in that one global.bin span) \
 reads as aiskfon run beside it, to a second or two: 激流到 1 at s157 / s156, 3 at s185 / s186, 6 at s216-s229 / \
@@ -990,8 +1002,8 @@ s215-s229, home again by s238 / s238, the next wave home by s271 / s270. The pro
 reads the five only on Generals' AIPlayer team building -- pick a map team template by priority, build a named one, \
 can the player afford it (work/re l4_aidata_readers.md) -- not the skirmish team maker"""
 proves = "simai team maker: the skirmish attack team waits on no wealth timer and no team-cost reserve"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1002,6 +1014,10 @@ item = ["AI 全局常量/AIData.ForceSkirmishAI", "AI 全局常量/AIData.WaitFo
         "AI 全局常量/AIData.AIDozerBoredRadiusModifier"]
 scene = {build = "aiskrd", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkRDFm_mcp_1202_232159, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-27 aiskrd (CampAISkRDFm_mcp_1127_142500, PASS; ForceSkirmishAI true, WaitForOthers true, HordesWaitForHordes \
 false, AttackMoveUsesFormations false, FormationRowDepth 600, NarrowPassageScale 5, CastleSiegeStandBackDistance 5000, \
 AIDozerBoredRadiusModifier 20 spliced into the global stream -- the .big differs from aiskfon's in that one global.bin \
@@ -1010,8 +1026,8 @@ s186, 6 at s215-s229 / s215-s229, home again by s238 / s238, the next wave home 
 them on Generals' AIPlayer-or-AISkirmishPlayer pick at player setup, the formation move of a group and its waiting, \
 horde path cells, standing back from a castle and a dozer's bored radius (work/re l4_aidata_readers.md)"""
 proves = "simai: the skirmish attack team takes none of these: no other AI player class, no formation spacing or waiting"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1020,6 +1036,10 @@ item = ["AI 全局常量/AIData.RepulsedDistance", "AI 全局常量/AIData.Enabl
         "AI 全局常量/AIData.DeepWaterDepth", "AI 全局常量/AIData.AttackUsesLineOfSight"]
 scene = {build = "aiskru", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkRUFm_mcp_1202_232325, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-27 aiskru (CampAISkRUFm_mcp_1127_142624, PASS; RepulsedDistance 2000, EnableRepulsors false, WadeWaterDepth 30, \
 DeepWaterDepth 1, AttackUsesLineOfSight false spliced into the global stream, the .big off aiskfon's in that one \
 global.bin span) reads as aiskfon run beside it to a second up to the next wave: 激流到 1 at s156 / s156, 3 at s185 / \
@@ -1028,8 +1048,8 @@ the start jitter). The program reads them on a repulsed unit's flight, water dep
 of sight through buildings (work/re l4_aidata_readers.md); this march fires past no building (buildings in the line \
 of fire are engine_seal's), whether it wades was not read"""
 proves = "simai: the skirmish attack's march and fight take no repulsor flight and no wading depth"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1037,14 +1057,18 @@ id = "a_transport_entry_cache_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TimeToCacheCanEnterTransport"
 scene = {build = "aiskot", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkOTFm_mcp_1202_232556, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-27 aiskot (CampAISkOTFm_mcp_1127_113716, PASS; Optimization_TimeToCacheCanEnterTransport 3600s, stock 2s, \
 spliced into the global stream) reads as aiskfon run beside it (CampAISkFOnFm_mcp_1127_112626) to a second: 激流到 1 \
 at s156 / s157, 3 at s185 / s185, 6 at s215-s229 / s216-s228, 维和到 1 at s172 / s172, home again by s238 / s237, the \
 next wave from s250 / s249. The field is how long a can-this-unit-enter-that-transport answer is kept (work/re \
 l4_aidata_readers.md); the Peacekeepers board the Riptides all the same"""
 proves = "simai: the Cleanup riders board their transports without a cached can-enter answer holding them back"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1052,13 +1076,17 @@ id = "a_mobile_reach_cache_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TimeToCacheCanReachMobileTarget"
 scene = {build = "aiskocm", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkOCMFm_mcp_1202_232724, PASS): 激流到 1 at \
+s189, 3 at s204, 维和到 1 at s189 (with the Riptides), home again by s236, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-27 aiskocm (CampAISkOCMFm_mcp_1127_122333, PASS; Optimization_TimeToCacheCanReachMobileTarget 3600s, stock 2s) \
 reads as aiskfon run in the same batch (CampAISkFOnFm_mcp_1127_123144) second for second to s248: 激流到 1 at s174, \
 3 at s185, 6 at s215-s229, 维和到 1 at s174, home again by s237, the next wave from s249 / s250. Of the three aiskoc \
 fields only the immobile cache splits it (aiskoci)"""
 proves = "simai: the skirmish attack team runs as stock with a can-reach answer for a moving target held an hour"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1066,12 +1094,16 @@ id = "a_tactics_kick_period_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TacticsEmergencyKickPeriod"
 scene = {build = "aiskock", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkOCKFm_mcp_1202_233017, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-27 aiskock (CampAISkOCKFm_mcp_1127_122739, PASS; Optimization_TacticsEmergencyKickPeriod 3600s, stock 4s) reads \
 as aiskfon run in the same batch (CampAISkFOnFm_mcp_1127_123144) second for second to s248, the next wave from s249 \
 / s250. The period clocks the tactics' periodic check (work/re l4_tactics); this team's attack run is never ended by it"""
 proves = "simai: the skirmish attack team runs as stock with the tactics' periodic check held off an hour"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1093,14 +1125,18 @@ id = "one_efficiency_update_a_frame_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_NumEfficiencyUpdates"
 scene = {build = "aiskoe1", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkOE1Fm_mcp_1202_233416, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-28 aiskoe1 (CampAISkOE1Fm_mcp_1128_211255, PASS; Optimization_NumEfficiencyUpdates 1, stock 2) reads as aiskfon \
 run in the same batch (CampAISkFOnFm_mcp_1128_211422) to a second: 激流到 1 at s158 / s156, 3 at s185 / s186, 6 at \
 s216-s229 / s216-s230, 维和到 1 at s172 / s173, home again by s238 / s239, the next wave from s250 / s250. Half the \
 stock rate fills the efficiency table as well; only 0 (aiskoe, nothing ever filled in) splits it -- the simulator's \
 table filled at once stands for the stock 2"""
 proves = "simai: the skirmish attack team runs as stock with the efficiency table filled one entry a frame"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1137,31 +1173,52 @@ id = "use_formations_false_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.UseFormations"
 scene = {build = "aiskfof", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkFOffFm_mcp_1202_233542, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-26 aiskfof (aiskfof__fm 05:08; UseFormations false spliced into the global stream) reads as aiskfon run beside it, \
 the whole run some 8 s earlier from the first Peacekeeper on (s44 / s48; a start jitter, aiskfon's own earlier run \
 was as early): the first Riptide in the player's base at s158 / s166, the first Peacekeeper at s173 / s183, 6 Riptides \
 at s217 / s228 -- with formations on or off the team does not march as one"""
 proves = "simai team maker: UseFormations does not reach the skirmish attack team"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
-id = "the_attack_teams_peacekeepers_walk_behind_its_riptides"
+id = "the_attack_teams_peacekeepers_reach_the_base_with_its_riptides"
 scene = {build = "aiskfof", check = "fm", until = 250}
+each = [{build = "aiskfof"}, {build = "aiskfon"}]
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI): aiskfof (CampAISkFOffFm_mcp_1202_233542) and \
+aiskfon (CampAISkFOnFm_mcp_1202_231512) have the first Peacekeeper in the player's base in the same second as the \
+first Riptide (s188 / s188, s189 / s189), as do the other twelve aisk fm builds of the batch and A503's stock run \
+(s188). The riders behind below were the container AI's (A524: only that rerun with A465 taken out brings s156 and \
+the riders behind back); the bench now reads as the two teams-host runs and the simulator. Before A465: \
 B 11-26 aiskfof / aiskfon / aiskgf (05:08-05:14) and aiskmrd (02:09): both kinds leave home in the same second, the \
 first Peacekeeper reaches the player's base 15-17 s after the first Riptide (s173 / s158, s183 / s166, s179 / s163, \
 s172 / s156); again with ra3ext (CampAISkFOffXFm_mcp_1126_062325, logic seconds): s175.6 / s159.3. The riders do \
 board: the home count drops 4 -> 0 in one second, and aiskn10's commands (teams host) send 5 + 1 into the two \
 Riptides at f1961, set off at f2105 once the last is in, all get out at f2414 on the attack order. But the two \
 teams-host runs aiskn1 / aiskn10 (logic seconds) have the first Peacekeeper only 0.9 / 2.5 s after the first Riptide"""
-proves = "simai attack team: without the teams host the Cleanup riders reach the player's base well after the first Riptide (where they get out not read)"
-mismatch = """\
-sim riders get out with the Riptides by the base, 1 Peacekeeper and 2 Riptides in it at s158 (as the two teams-host \
-bench runs; why the five runs without the host differ is not known, B 11-26)"""
+proves = "simai attack team: the Cleanup riders ride the Riptides in and reach the player's base with the first of them"
 let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = "pk - riptide >= 10"
+expect = "pk - riptide <= 2"
+
+[[reading]]
+bench_id = "engine_aiskirm"
+id = "the_stock_skirmish_team_reaches_the_player_s_base_at_s188"
+scene = {build = "aiskfon", check = "fm", until = 250}
+bench = """\
+A525 12-02 aiskfon (CampAISkFOnFm_mcp_1202_231512, PASS; after A465, the container computer players without AI): \
+激流到 1 at s189, 3 at s203, at most 3 there, home again by s234; the thirteen field builds of the batch the same \
+within 4 s (s188-s189 / s202-s207). A503's stock run read s188 too; before A465 the first wave came at s156 by the \
+direct west route (A524: the container AI's doing), now the Riptides take the south detour (work/re a503_reach_cache.md)"""
+proves = "simai: the skirmish attack team's first Riptide reaches the player's base at s188, three of them 14 s later"
+mismatch = "sim's team takes the direct west route: first Riptide s158, three by s181, 4 at most, home again by s220"
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
+expect = ["178 <= times[first] <= 199", "10 <= times[three] - times[first] <= 20"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1169,12 +1226,16 @@ id = "group_fudge_200_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.SkirmishGroupFudgeValue"
 scene = {build = "aiskgf", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkGFFm_mcp_1202_233834, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-26 aiskgf (aiskgf__fm 05:14; SkirmishGroupFudgeValue 200, stock 4, spliced into the global stream) reads as \
 aiskfon / aiskfof, shifted by the start jitter: the first Riptide in the player's base at s163, the first Peacekeeper \
 at s179, 6 Riptides at s224, home again by s247"""
 proves = "simai team maker: the skirmish attack team's arrival takes no group fudge radius"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0"]
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1182,13 +1243,17 @@ id = "a_peacekeeper_gatherer_leaves_the_skirmish_ai_as_stock"
 item = "AI 阵营/ArmyDefinition.GathererTemplate"
 scene = {build = "aiskga", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkGAFm_mcp_1202_234002, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-26 aiskga (aiskga__fm 09:16; AlliedArmy's GathererTemplate made the Peacekeeper, spliced into the global stream: \
 only that asset differs from aiskfon's in the built .big) reads as aiskfon run beside it within a second: 矿车 1 at \
 s53, 2 from s73 on, the first Riptide in the player's base at s157, 6 Riptides at s216-s230, home again by s238. No \
 reader of the field was found in the program (work/re b1126_armydef.md)"""
 proves = "simai: no GathererTemplate is read -- the miners and the first attack team come as stock"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0",
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0",
           "rows[-1]['矿车'] == 2"]
 
 [[reading]]
@@ -1197,14 +1262,18 @@ id = "an_energy_producer_and_wall_piece_swap_leaves_the_skirmish_ai_as_stock"
 item = ["AI 阵营/ArmyDefinition.EnergyProducer", "AI 阵营/ArmyDefinition.WallPiece"]
 scene = {build = "aiskew", check = "fm", until = 250}
 bench = """\
+A525 12-02 rerun after A465 (container computer players without AI; CampAISkEWFm_mcp_1202_234232, PASS): 激流到 1 at \
+s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
+batch (CampAISkFOnFm_mcp_1202_231512: s189 / s203 / s189 / s234). The run below was before A465 (container AI on, \
+the first wave some 30 s earlier and the riders behind):  \
 B 11-26 aiskew (aiskew__fm 10:23; AlliedArmy's EnergyProducer made the wall piece and its WallPiece the barracks, \
 spliced into the global stream) reads as aiskfon run beside it within a second: 矿车 1 at s53, 2 from s73 on, the \
 first Riptide in the player's base at s157, 6 Riptides at s217-s230, home again by s239. EnergyProducer's one reader \
 resolves the template and drops it (work/re b1126_armydef.md); WallPiece's use is not read (INFERRED: none here). \
 The override takes: aipullsvx (SovietArmy's VehicleRepairFacility the barracks) sends no hurt tank home"""
 proves = "simai: neither EnergyProducer nor WallPiece is read -- the build and the first attack team come as stock"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
-expect = ["146 <= times[first] <= 176", "15 <= times[three] - times[first] <= 35", "rows[-1]['激流到'] == 0",
+let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
+expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0",
           "rows[-1]['矿车'] == 2"]
 
 [[reading]]
