@@ -1,0 +1,16 @@
+[[reading]]
+id = "trail_hosts_cross_and_only_the_scripted_outside_targets_take_damage"
+scene = {build = "engine_linesegment", check = "pair", until = 38}
+bench = """CampTrailPair_mcp_1203_061834: Stock / Removed were 279 / 279
+at f241–454 and 343 / 343 at f459–841. Both outside infantry took
+the scripted hit at f455, going from 100 to 80 HP. The two outside hits
+were the only UnderAttack entries."""
+proves = """Both hosts crossed their near-target areas and arrived alive.
+Neither host reported IRRADIATED or lost health. The near targets stayed
+alive and at full health. The native log did not expose a projectile hit,
+attachment parent, or trail endpoint, so the trail's damage is unverified."""
+expect = [
+    "any(v[:2] == [279, 279] for v in vals(rows) if 245 <= v[2] <= 445)",
+    "any(v[:2] == [343, 343] for v in vals(rows) if 465 <= v[2] <= 555)",
+]
+mismatch = {xfail = "X71: the simulator marks both hosts damaged by the launchers, while neither host lost HP on the bench; see work/re/handoff-x.md and work/re/x71_linesegment.md"}
