@@ -565,6 +565,10 @@ class Garrisons:
         out, self.leaving = [g for g in self.leaving if g.alive], []
         return out
 
+    def recycling(self, g):
+        entry = self.going.get(g.serial, ())
+        return len(entry) == 3 and g.path is entry[2]
+
     def evacuate(self, g):
         """An EVACUATE button (LogicCommand Type EVACUATE: the Twinblade's): every passenger out where g is, together,
         EVACUATE_DELAY after the press (engine_acts_btn EV: all three in a second after the press, all out the next;
@@ -574,12 +578,11 @@ class Garrisons:
         if g is None or not g.alive:
             return False
         loaded = any(u.alive for u in self.held(g))
-        entry = self.going.get(g.serial, ())
         riptide = g.template == 'AlliedAntiInfantryVehicle'
         ifv = g.template == 'AlliedAntiAirVehicleTech1'
         # ag/ap/ar cover recycling; aj/ak, al/am, an/ao and as/at cover movement.
         # The immediate stop and active route tests are INFERRED.
-        cancels_entry = (riptide or ifv) and len(entry) == 3 and g.path is entry[2]
+        cancels_entry = (riptide or ifv) and self.recycling(g)
         cancels_move = (riptide or ifv) and g.mode == 'move' and bool(g.path)
         if cancels_entry:
             del self.going[g.serial]

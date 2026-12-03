@@ -23,7 +23,7 @@ import engine.data.units as simunits
 import engine.objects.locomotion as simlocomotion
 import engine.players.tech as simtech
 from engine.kernel import interfaces, module
-from engine.ports.command import Command
+from engine.ports.command import Command, DISGUISED_EVACUATE, SUDDEN_TRANSPORT
 from engine.objects.power import (CRASH, CRASH_AT, CRASHES, CURTAIN, PACK_POWER, PROTOCOL_HITS, RELOAD_LAG,
                                   SQUADRON, SUPERWEAPON_HITS, UNPACK_POWER, start_reload)
 from engine.script.common import hand_over, players_of, refined, stands, team_center, team_crew
@@ -102,8 +102,15 @@ def named_buttons(sim, name, a, script, unit=None):
     elif name in ('NAMED_USE_COMMANDBUTTON_ABILITY', 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT') and evacuate():
         # the Twinblade's evacuate (s09's Hinds): lands, all out together where it is (engine_acts_btn EV); a
         # waypoint given is ignored (a05's: engine_acts_eva w, nobody at the point 600 off)
-        if not sim.garrison.evacuate(body(a[0])):
+        host = body(a[0])
+        garrison = sim.garrison
+        if not garrison.evacuate(host):
             sim.note('技能', f'{a[0]} 按 {a[1]}：没有载着人的载具')
+        elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY' and unit is None and a[1] == DISGUISED_EVACUATE and \
+                host.template == SUDDEN_TRANSPORT and garrison.recycling(host):
+            # E642–E644: evacuation dispatches stop and the Crane goal clears.
+            # INFERRED: use the same stop path as the standalone named stop.
+            _order(sim, 'stop', who)
     elif name == 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT' and \
             cpower == UNPACK_POWER:
         # an MCV / a Japanese egg deploys at the point: drives there, then turns into its replacement (bench
