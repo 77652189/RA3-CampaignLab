@@ -208,6 +208,21 @@ mismatch = "The simulator counts using current x/y and latches 73 at f625. The a
 expect = ["counter('E669At625') & 2 == 2"]
 
 [[reading]]
+id = "exact_template_count_misses_the_named_carrier_drone_throughout_the_sortie"
+scene = {build = "engine_slaughter_y", check = "y5", until = 49, shot_clock = true}
+bench = "E670 CampSortieY5_mcp_1202_201726: f625/f628/f634 latch 75/82/100. Bits 7-9 are exact AlliedAttackDrone template presence in the aft/centre/forward squares, all clear at all three samples. The lower bits retain the y4 reading layout."
+proves = "The named drone and AIRCRAFT are present in the corresponding square at all three samples. The exact-template condition stays clear even in the crossing and descent controls."
+expect = ["counter('E669At625') & 1021 == 73", "counter('E669At628') == 82", "counter('E669At634') == 100"]
+
+[[reading]]
+id = "only_the_aircraft_condition_reports_the_centre_occupied_during_climb"
+scene = {build = "engine_slaughter_y", check = "y5", until = 49, shot_clock = true}
+bench = "Same y5 run: f625 latch 75, with AIRCRAFT present in the centre. The named and exact-template conditions are both clear in that square."
+proves = "The extra centre presence during climb is observed in the AIRCRAFT condition under these inputs."
+mismatch = "The simulator latches 73 at f625. The exact-template condition also misses both controls, so it cannot identify the object behind the extra AIRCRAFT presence. See work/re/e670_drone_deck_template.md."
+expect = ["counter('E669At625') & 2 == 2"]
+
+[[reading]]
 id = "stock_drones_die_with_their_carrier"
 scene = {build = "engine_droneproducer_on", check = "a", until = 55}
 bench = "A460 CampDroneOnA (0b5f2744, after the A454 fix): gate 0 to f614, 2 from f622 (both lanes up, the kill host killed); kill lane 1 at f622 then 0 from f629 to f871; keep lane up to 5, cycling. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."

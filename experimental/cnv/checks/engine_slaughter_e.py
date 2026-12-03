@@ -707,8 +707,8 @@ def check_y3(m):
     return _sortie_watch(m, t, x, y + 100)
 
 
-def check_y4(m):
-    """Compare named membership and AIRCRAFT counts at launch, crossing and descent."""
+def check_y4(m, *, exact_type=False):
+    """Compare named membership, AIRCRAFT and optionally exact template presence."""
     t = check_y(m)
     m.ext_logs = ('units600to700',)
     frame = 'E291Frame'
@@ -722,6 +722,9 @@ def check_y4(m):
         t.areas[area] = square(x, y + offset, 10)
         bits += [(1 << i, _sortie_air(area, m.player())),
                  (8 << i, ('NAMED_INSIDE_AREA', drone, area))]
+        if exact_type:
+            bits.append((128 << i, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA',
+                                    m.player(), 3, 1, 'AlliedAttackDrone', area)))
     bits.append((64, ('NAMED_NOT_DESTROYED', drone)))
     s8.total(t, 'E669Deck', '', bits)
     t.counters = [(frame, '帧')]
@@ -797,7 +800,8 @@ CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=T
           'engine_slaughter_r': {'r': check_r}, 'engine_slaughter_s': {'s': check_s, 't': lambda m: check_s(m, True)},
           'engine_slaughter_u': {'u': check_u},
           'engine_slaughter_v': {'v': check_v, 'w': lambda m: check_v(m, controlled=True), 'w2': check_w2, 'w3': check_w3},
-          'engine_slaughter_y': {'y': check_y, 'y2': check_y2, 'y3': check_y3, 'y4': check_y4},
+          'engine_slaughter_y': {'y': check_y, 'y2': check_y2, 'y3': check_y3, 'y4': check_y4,
+                                 'y5': lambda m: check_y4(m, exact_type=True)},
           'engine_droneproducer_on': {'a': check_producer}, 'engine_droneproducer_off': {'a': check_producer}}
 # Each arm's drones are counted by its own player, so the hosts (and targets) swap sides: a confound, held here
 # as the one freedom; both arms read 0 (a negative baseline). Put both on p1 and count by area when E170 reopens.
