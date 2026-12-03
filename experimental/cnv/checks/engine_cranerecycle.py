@@ -2150,6 +2150,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'hc': lambda m: clicked_v4(m, percent=0),
                                   'hd': lambda m: clicked_v4(m, percent=0, exclude_v4=True),
                                   'he': lambda m: clicked_v4(m, percent=0, exclude_v4=True, include_v4=True),
+                                  'hf': lambda m: allied_power_recycle(m, cut_sides=('s2',),
+                                                                       protected_roles=('crane off',)),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

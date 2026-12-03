@@ -4872,3 +4872,12 @@ bench = "E733 CampRecycleFy_mcp_1203_064724: the control V4 targets Crane 11 at 
 proves = "Replacing fw's exact stock V4 IncludeThing with Hammer leaves the excluded V4 alive outside the approach area after the right click. Replay seeds the sole observed order and compares the approach bits, survival and refund. Selection is bench evidence. Native mouse dispatch, the filter branch and exact replay settlement frames remain gaps. See work/re/e733_click_v4_other_inclusion.md."
 expect = ["any(614 <= r['Frame'] <= 836 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 2, 1, 900)"]
+
+[[reading]]
+id = "a_protected_low_power_allied_crane_recycles_a_right_clicked_hammer"
+scene = {build = "engine_cranerecycle", check = "hf", until = 64.87, script = "40.4667 回收 Tank off 去 Crane off"}
+bench = "E766 CampRecycleHf_mcp_1203_114549: State / Wallet / Ally Wallet f141–467 58/0/0 and f666–973 38/750/0. Hammer 14 accepts the order for Crane 13 at f607, credits 750 at f653 and disappears at f654."
+proves = "The power and protection bits latch before the click. Adding low power to the protected allied Crane from eo still allows it to recycle the Hammer and pay the Hammer owner. Replay seeds the observed accepted order. Native entry eligibility and exact replay settlement timing remain gaps. See work/re/e766_protected_low_power_crane.md."
+expect = ["any(141 <= r['Frame'] <= 467 and (r['State'], r['Wallet']) == (58, 0) for r in rows)",
+          "any(666 <= r['Frame'] <= 973 and (r['State'], r['Wallet']) == (38, 750) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
