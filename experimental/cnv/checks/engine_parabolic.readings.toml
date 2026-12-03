@@ -1,0 +1,17 @@
+[[reading]]
+id = "the_stock_strike_has_no_sampled_bombers_and_damages_the_target"
+scene = {build = "engine_parabolic", check = "a", until = 34}
+bench = "X57 CampParabolicA_mcp_1202_183637: owned and near counts both 0 at f44–571. The target has 100% through f220, 99% at f226, and 35% at f505."
+proves = "The stock strike damages the target even though neither sampled bomber counter rises."
+expect = [
+    "all(win(3, 33, k) == [0] * 31 for k in ('飞机', '近区'))",
+    "win(3, 14, '血量') == [100] * 12",
+    "all(0 < hp < 100 for hp in win(21, 33, '血量'))",
+]
+
+[[reading]]
+id = "the_module_off_scene_has_a_clean_pre_cast_baseline"
+scene = {build = "engine_parabolic", check = "b", until = 10}
+bench = "X57 CampParabolicB_mcp_1202_183922: owned/near/target HP stayed at 0/0/100 at f45–148. Capture stopped before any post-cast sample."
+proves = "The module-off scene reaches the pre-cast baseline."
+expect = "[win(3, 9, k) for k in ('飞机', '近区', '血量')] == [[0] * 7, [0] * 7, [100] * 7]"
