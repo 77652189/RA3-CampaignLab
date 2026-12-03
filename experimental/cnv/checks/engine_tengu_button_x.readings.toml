@@ -53,3 +53,22 @@ scene = {build = "engine_tsunami_button_x", check = "b", until = 42}
 bench = "X50 CampTsunamiXB_mcp_1202_154142: s1-s43 money 3000 and Tsunami 0 with no second press."
 proves = "Granting Tech 2 without repeating the named press does not start production in the observed window."
 expect = ["win(2, 40, '资金') == [3000] * 39", "win(2, 40, '海啸') == [0] * 39"]
+
+[[reading]]
+id = "wave_force_named_presses_at_factory_tech_two"
+scene = {build = "engine_wave_force_x", check = "b", until = 47}
+bench = "X51 CampWaveForceXB_mcp_1202_155949: s1-s48 money 3000 and Wave-Force Artillery 0."
+proves = "Two named presses on the preplaced Tech 2 factory leave money unchanged and produce no Wave-Force Artillery."
+expect = ["win(2, 45, '资金') == [3000] * 44", "win(2, 45, '波能') == [0] * 44"]
+
+[[reading]]
+id = "wave_force_named_presses_with_factory_tech_three_grant"
+scene = {build = "engine_wave_force_x", check = "a", until = 47}
+bench = "X51 CampWaveForceXA_mcp_1202_160112: s1-s22 money 3000 and Wave-Force Artillery 0; s39-s48 money 1200 and Wave-Force Artillery 1."
+proves = "With Tech 3 granted between the two presses, the preplaced factory produces one Wave-Force Artillery for 1800."
+expect = [
+    "win(17, 19, '资金') == [3000] * 3",
+    "win(17, 19, '波能') == [0] * 3",
+    "win(43, 45, '资金') == [1200] * 3",
+    "win(43, 45, '波能') == [1] * 3",
+]

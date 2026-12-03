@@ -101,8 +101,47 @@ def tsunami(m, press_again=True):
     return t
 
 
+WAVE_FORCE = 'JapanAntiStructureVehicle'
+FACTORY_TECH3 = 'Upgrade_JapanWarFactoryTech3'
+
+
+def wave_force_mission():
+    m = preplaced_mission()
+    m.name = 'CampWaveForceX'
+    m.spawns.add(WAVE_FORCE)
+    return m
+
+
+def wave_force(m, tech_three=True):
+    """X51: SDK Wave-Force Artillery costs 1800, takes 15s and needs Tech 3.
+
+    Both runs press twice on a preplaced Tech 2 factory. Grant Tech 3 only
+    in the treatment before the second press. Expect one unit only there.
+    """
+    t, player = Test(), m.player('p1')
+    factory = FACTORIES[0][0]
+    press = ('NAMED_USE_COMMANDBUTTON_ABILITY', factory, 'Command_ConstructJapanAntiStructureVehicle')
+    t.scripts += [
+        Script('Test - setup', [], [('MAP_REVEAL_ALL_PERM', player), ('PLAYER_SET_MONEY', player, 3000),
+                                    ('NAMED_RECEIVE_UPGRADE', FACTORY_TECH2, factory)]),
+        Script('Test - money', [], [('SET_PLAYER_MONEY_TO_COUNTER', player, 'CNV_TenguMoney')], once=False),
+    ]
+    s8.at(t, 'press at tech two', 4, [press])
+    if tech_three:
+        s8.at(t, 'grant tech three', 21, [('NAMED_RECEIVE_UPGRADE', FACTORY_TECH3, factory)])
+    s8.at(t, 'press again', 25, [press])
+    t.counters.append(('CNV_TenguMoney', '资金'))
+    counted('CNV_WaveForce', '波能', t, template=WAVE_FORCE, player=player, most=2)
+    t.expect += [('资金', 17, '==', 3000, 19), ('波能', 17, '==', 0, 19),
+                 ('资金', 43, '==', 1200 if tech_three else 3000, 45),
+                 ('波能', 43, '==', 1 if tech_three else 0, 45)]
+    s8.watch(t, 47)
+    return t
+
+
 MISSION = {'engine_tengu_button_x': mission, 'engine_tengu_preplaced_x': preplaced_mission,
-           'engine_tsunami_button_x': tsunami_mission}
+           'engine_tsunami_button_x': tsunami_mission, 'engine_wave_force_x': wave_force_mission}
 CHECKS = {'engine_tengu_button_x': {'a': a},
           'engine_tengu_preplaced_x': {'a': lambda m: a(m, preplaced=True)},
-          'engine_tsunami_button_x': {'a': tsunami, 'b': lambda m: tsunami(m, press_again=False)}}
+          'engine_tsunami_button_x': {'a': tsunami, 'b': lambda m: tsunami(m, press_again=False)},
+          'engine_wave_force_x': {'a': wave_force, 'b': lambda m: wave_force(m, tech_three=False)}}
