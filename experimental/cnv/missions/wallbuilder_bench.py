@@ -40,7 +40,7 @@ def mission(secondary_status=None):
     return m
 
 
-def construction(enabled=True, max_segments=None, connect_to_hubs=True):
+def construction(enabled=True, max_segments=None, exclude_template=None):
     from checks.engine_modulebatch import native
 
     yard = native('AlliedConstructionYard', 'Structures', 'CNVWallYard')
@@ -53,8 +53,8 @@ def construction(enabled=True, max_segments=None, connect_to_hubs=True):
     name = 'CampWallOn' if enabled else 'CampWallOff'
     if max_segments is not None:
         name = f'CampWallMax{max_segments}'
-    if not connect_to_hubs:
-        name = 'CampWallFilter'
+    if exclude_template:
+        name = 'CampWallSeg' if exclude_template == 'AlliedWallSegmentPiece' else 'CampWallFilter'
     m = Mission(name=name, map=probe_range, units=[yard])
     m.put(yard.id, 'legs start', 0, -200, role='yard', name='UNIT - Wall yard')
     m.spawns.update(('AlliedWallPiece', 'AlliedWallSegmentPiece'))
@@ -64,8 +64,8 @@ def construction(enabled=True, max_segments=None, connect_to_hubs=True):
         replacement = '' if not enabled else f'MaxNumSegments="{max_segments}"'
         hub.xml, count = re.subn(pattern, replacement, hub.xml, flags=re.S)
         assert count == 1
-        if not connect_to_hubs:
-            hub.xml, count = re.subn(r'(?m)^[ \t]*<IncludeThing>AlliedWallPiece</IncludeThing>\r?\n',
+        if exclude_template:
+            hub.xml, count = re.subn(rf'(?m)^[ \t]*<IncludeThing>{re.escape(exclude_template)}</IncludeThing>\r?\n',
                                      '', hub.xml)
             assert count == 1
         link = 'GameObject:AlliedWallPiece'
@@ -81,5 +81,6 @@ MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallmax10': lambda: construction(max_segments=10),
            'wallmax1': lambda: construction(max_segments=1),
            'wallmax2': lambda: construction(max_segments=2),
-           'wallhubfilter': lambda: construction(max_segments=2, connect_to_hubs=False),
+           'wallhubfilter': lambda: construction(max_segments=2, exclude_template='AlliedWallPiece'),
+           'wallsegfilter': lambda: construction(max_segments=2, exclude_template='AlliedWallSegmentPiece'),
            'wallmax3': lambda: construction(max_segments=3)}

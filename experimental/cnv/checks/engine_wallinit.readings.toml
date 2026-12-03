@@ -256,6 +256,14 @@ expect = ["any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, 9990) for r in
           "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 0, 9980)"]
 
 [[reading]]
+id = "excluding_the_segment_template_preserves_the_one_cell_connection"
+scene = {build = "wallsegfilter", check = "b", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
+bench = "E648 CampWallSegB_mcp_1202_171304: hubs / WallStatus / funds are 1 / 0 / 9990 at s36.13–60.4 and 2 / 1 / 9970 at s67.93–80.27. E647 removes the hub template instead and ends at 2 / 0 / 9980."
+proves = "With MaxNumSegments=2 and the same clicks, removing only AlliedWallSegmentPiece from ConnectingObjectFilter preserves the one-cell connection and its extra charge. Replay placement coordinates and order frames are INFERRED."
+expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 1, 9970)"
+mismatch = "Scripted placements replay both hubs without the connecting object or its charge. See work/re/e648_wall_segment_filter.md."
+
+[[reading]]
 id = "killing_the_first_wall_hub_leaves_the_connection_in_place"
 scene = {build = "wallbuildon", check = "g", until = 107}
 bench = "E339 CampWallOnG_mcp_1128_184051: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s60.8–62.93, then 3 / 2 / 9960 / 1 at s63.87–107.8. The first hub reaches 0 HP at f952; frame image 0059 shows the other hub and the wall still standing after the wreck has cleared."
