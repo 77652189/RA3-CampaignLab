@@ -1030,6 +1030,21 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     return t
 
 
+def named_stock_v4_exclusion(m):
+    """Keep fs's named orders and layout, using stock V4s on both sides."""
+    m.ext_logs = ('units0to225',)
+    template = 'SovietAntiStructureVehicle'
+    close = '</CanAlwaysEnterObjectFilter>'
+    edit_crane_control(m, 'CNVCraneExcludeV4',
+                       (close, f'<ExcludeThing>{template}</ExcludeThing>' + close), reposition=False)
+    for lane in ('on', 'off'):
+        tank = m.role(f'tank {lane}')
+        tank.template = m.find(tank.name).template = template
+    t = check(m)
+    t.expect[1:] = [('Alive', 15, '==', 2), ('Approach', 15, '==', 1), ('Wallet', 15, '==', 900)]
+    return t
+
+
 def promote_second_hammer(m, t):
     tank = m.role('tank off').name
     t.counters[2] = ('Heroic', 'Heroic')
@@ -2117,6 +2132,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fr': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True, exclude_parent=True),
                                  'fs': lambda m: authored_vehicle_refund(m, v4=True, exclude=True, exclude_parent=True),
+                                 'ft': named_stock_v4_exclusion,
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

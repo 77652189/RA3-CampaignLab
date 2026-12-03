@@ -4492,3 +4492,10 @@ scene = {build = "engine_cranerecycle", check = "fs", until = 16}
 bench = "E725 CampRecycleFs_mcp_1203_040818: both derived V4s receive named target orders at f45. Each Crane credits 1050 at f96, and both vehicles disappear at f97. Final Frame/Alive/Approach/Wallet: 225/0/3/2100."
 proves = "Compared with fl, excluding the stock V4 parent instead of the derived template leaves the derivative eligible for named recycling. The stock Crane on the other side refunds the same amount. Native filter evaluation and exact settlement timing remain gaps. See work/re/e725_named_v4_parent_exclusion.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 2100)"]
+
+[[reading]]
+id = "excluding_the_stock_v4_blocks_named_stock_v4_recycling"
+scene = {build = "engine_cranerecycle", check = "ft", until = 16}
+bench = "E726 CampRecycleFt_mcp_1203_041630: the control V4 targets Crane 11 at f45, credits 900 at f96 and disappears at f97. The other V4 stays alive with no new target order. Final Frame/Alive/Approach/Wallet: 225/2/1/900."
+proves = "Replacing both derived V4s from fs with stock V4s makes the same ExcludeThing block named recycling on the edited side. Native filter evaluation and exact settlement timing remain gaps. See work/re/e726_named_stock_v4_exclusion.md."
+expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 1, 900)"]
