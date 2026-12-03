@@ -21,3 +21,13 @@ drawable mask 15 for mutual allies and mask 11 for mutual enemies. The other pla
 proves = """For the human observer, mutual friendship shows the other player's original beacon.
 Replay checks the two script counters. Drawable visibility is recorded from the archived frames."""
 expect = "vals(ally)[15:23] == vals(foe)[15:23] == [[15, 15]] * 8"
+
+[[reading]]
+id = "one_way_friendship_changes_drawability_only_in_the_observers_direction"
+scenes = {observer = {build = "engine_selectivevisibility_observer_friend", check = "a", until = 23}, owner = {build = "engine_selectivevisibility_owner_friend", check = "a", until = 23}}
+bench = """X80 CampBcnObsFrA_mcp_1203_090710 / CampBcnOwnFrA_mcp_1203_090934.
+Both read 15/15 for alive/discovered at s15–23. Across nine frames per run, the drawable mask
+is 15 when the observer sets the owner to Friend and 11 when only the owner sets the observer to Friend."""
+proves = """For this stock beacon, stable drawable visibility follows the observer-to-owner relation.
+Replay checks the two script counters. The drawable masks come from the archived frames."""
+expect = "vals(observer)[15:23] == vals(owner)[15:23] == [[15, 15]] * 8"

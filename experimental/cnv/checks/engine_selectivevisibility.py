@@ -14,6 +14,8 @@ from parts import Mission, Script, Test, Unit
 
 STOCK = 'MultiplayerBeacon'
 CONTROL = 'CNVX58BeaconOff'
+FRIEND = (2, 0.0, 'Friend')
+ENEMY = (0, 0.0, 'Enemy')
 ARMS = (
     ('own stock', STOCK, 'p1', -100, -90, 1),
     ('own off', CONTROL, 'p1', 100, -90, 2),
@@ -48,6 +50,14 @@ def hostile_mission():
     return mission(name='CampBcnFoe')
 
 
+def observer_friend_mission():
+    return mission(name='CampBcnObsFr')
+
+
+def owner_friend_mission():
+    return mission(name='CampBcnOwnFr')
+
+
 def check(m):
     t, player = Test(), m.player('p1')
     t.counters = [('X58Alive', '存活位'), ('X58Seen', '发现位')]
@@ -71,19 +81,23 @@ def check(m):
     return t
 
 
-def relation_check(m, relation):
+def relation_check(m, observer_to_owner, owner_to_observer):
     """Keep the observer and framing fixed while explicitly setting both directions."""
     t = check(m)
     player, other = m.player('p1'), m.player('s1')
     t.scripts[0].do[:0] = [
-        ('PLAYER_RELATES_PLAYER', player, other, relation),
-        ('PLAYER_RELATES_PLAYER', other, player, relation),
+        ('PLAYER_RELATES_PLAYER', player, other, observer_to_owner),
+        ('PLAYER_RELATES_PLAYER', other, player, owner_to_observer),
     ]
     return t
 
 
 MISSION = {'engine_selectivevisibility': mission, 'engine_selectivevisibility_swap': swapped_mission,
-           'engine_selectivevisibility_ally': allied_mission, 'engine_selectivevisibility_foe': hostile_mission}
+           'engine_selectivevisibility_ally': allied_mission, 'engine_selectivevisibility_foe': hostile_mission,
+           'engine_selectivevisibility_observer_friend': observer_friend_mission,
+           'engine_selectivevisibility_owner_friend': owner_friend_mission}
 CHECKS = {name: {'a': check} for name in MISSION}
-CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, (2, 0.0, 'Friend'))
-CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, (0, 0.0, 'Enemy'))
+CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, FRIEND, FRIEND)
+CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, ENEMY, ENEMY)
+CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_check(m, FRIEND, ENEMY)
+CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
