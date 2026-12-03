@@ -4928,3 +4928,13 @@ proves = "With both players confirmed out of power before the named order, the u
 expect = ["any(141 <= r['Frame'] <= 603 and (r['State'], r['Wallet']) == (42, 0) for r in rows)",
           "any(657 <= r['Frame'] <= 778 and (r['State'], r['Wallet']) == (22, 750) for r in rows)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "named_allied_crane_without_recycling_leaves_the_hammer_alive_when_both_lack_power"
+scene = {build = "engine_cranerecycle", check = "hl", until = 52.2}
+bench = "E772 CampRecycleHl_mcp_1203_124103: State / Wallet / Ally Wallet f40–129 30/0/0 and f139–783 42/0/0. Both plants disappear at f111. Hammer 14 has no ucmd entry after the staging order at f45."
+proves = "Replacing the allied Crane in hk with its module-off template leaves the Hammer outside the approach area and alive with both wallets at zero. Both players are confirmed out of power before the named action. Native order dispatch and rejection reason remain gaps. See work/re/e772_named_both_low_power_no_recycle.md."
+expect = ["any(139 <= r['Frame'] <= 603 and r['State'] == 42 for r in rows)",
+          "any(711 <= r['Frame'] <= 783 and r['State'] == 42 for r in rows)",
+          "all(r['State'] == 42 for r in rows if 139 <= r['Frame'] <= 783)",
+          "all(r['Wallet'] == r['Ally Wallet'] == 0 for r in rows)"]

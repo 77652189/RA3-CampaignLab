@@ -1900,11 +1900,12 @@ def v4_crane_right_click_after_withdrawal(m, *, restore_friendship, tank_relatio
     return t
 
 
-def allied_power_recycle(m, *, cut_sides=(), protected_roles=(), named_at=None, cut_at=110):
+def allied_power_recycle(m, *, cut_sides=(), protected_roles=(), named_at=None, cut_at=110,
+                         crane_template='SovietCrane'):
     """Observe power around an allied Crane's recycling order, with optional Iron Curtain."""
     m.put('SovietPowerPlant', 'power 1', name='Player supply')
     m.put('SovietPowerPlant', 'power 2', side='s2', name='Ally supply')
-    t = clicked(m, allied=True, tags=('off',))
+    t = clicked(m, allied=True, tags=('off',), crane_template=crane_template)
     if cut_sides:
         supplies = {'p1': 'Player supply', 's2': 'Ally supply'}
         t.scripts.append(Script('Test - cut supply', [('COUNTER', 'Frame', 2, cut_at)],
@@ -1941,6 +1942,9 @@ def allied_power_recycle(m, *, cut_sides=(), protected_roles=(), named_at=None, 
         t.bench[:] = [(watch, dict(settings, seconds=49))]
     t.expect = [('State', 0, 'ever==', 42 + protection), ('State', 0, 'ever==', 22 + protection),
                 ('Wallet', 0, 'ever==', 750), ('Ally Wallet', 0, '==', 0)]
+    if crane_template == 'CNVCraneNoRecycle':
+        t.expect = [('Frame', 0, 'ever>=', 700), ('State', 0, 'ever==', 42),
+                    ('State', 47, '==', 42), ('Wallet', 0, '==', 0), ('Ally Wallet', 0, '==', 0)]
     if cut_at > 135:
         t.scripts.append(Script('Test - observe ally power after cut',
                                 [('COUNTER', 'Frame', 3, cut_at), ('PLAYER_HAS_NO_POWER', m.player('s2'))],
@@ -2174,6 +2178,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'hi': lambda m: allied_power_recycle(m, cut_sides=('s2',), named_at=606, cut_at=615),
                                   'hj': lambda m: allied_power_recycle(m, cut_sides=('s2',), named_at=606),
                                   'hk': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2'), named_at=606),
+                                  'hl': lambda m: allied_power_recycle(m, cut_sides=('p1', 's2'), named_at=606,
+                                                                       crane_template='CNVCraneNoRecycle'),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
