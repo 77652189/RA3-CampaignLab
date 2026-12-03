@@ -23,6 +23,7 @@ import engine.objects.power as simpower  # noqa: E402
 import engine.testing.small as simsmall  # noqa: E402
 import engine.state.snapshot as simsnap  # noqa: E402
 from engine.kernel import interfaces, snap  # noqa: E402
+from engine.players.money import FREE_TRADE  # noqa: E402
 from engine.ports.command import Command  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 
@@ -256,6 +257,19 @@ def _fork(a, b):
     assert json.loads(json.dumps(taken)) == taken
     simsnap.restore(b, json.loads(json.dumps(taken)))
     assert simsnap.snapshot(b) == taken
+
+
+def test_free_trade_income_carries_across_restore():
+    a, b = (simsmall.small_world(model=False) for _ in range(2))
+    owner = a.human
+    a.books[owner].owned.add(FREE_TRADE)
+    a.wallet.collect(a, owner, 3, frame=1)  # 3 * 1.25 pays 3 and carries 0.75
+    _fork(a, b)
+    assert b.wallet.books is b.books
+    for run in (a, b):
+        run.wallet.collect(run, owner, 3, frame=2)
+    # The second deposit adds 3.75 to the carried 0.75 and pays 4.
+    assert a.wallet.mined_since(owner, 2, 2) == b.wallet.mined_since(owner, 2, 2) == 4
 
 
 def test_a_sequential_script_for_no_team_leaves_the_script_alone():

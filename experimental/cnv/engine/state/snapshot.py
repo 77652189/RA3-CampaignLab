@@ -61,7 +61,8 @@ SIM = {
     '_toggles': CACHE, '_invis': CACHE, '_xy': CACHE, '_cold': CACHE,
     # parts
     'clock': {'frame': STATE},
-    'wallet': {'money': STATE, 'income': STATE, 'sharing': STATE, 'money_cap': STATE, 'mined': STATE},
+    'wallet': {'money': STATE, 'income': STATE, 'sharing': STATE, 'money_cap': STATE, 'mined': STATE,
+               'books': ALIAS, 'trade_fraction': STATE},
     'mining': {'nodes': STATE, 'mined_to': STATE, 'docks': STATE},
     'ground': {'waterline': STATIC, 'water': STATIC, 'b': STATIC, 'd': STATIC, 'e': STATIC, 'zgrid': STATIC,
                'grids': CACHE, 'fine': CACHE, 'deck': CACHE, 'xy': STATIC, 'borders': STATIC,
@@ -112,7 +113,7 @@ WORLD = {
 ALIASES = {('used',): ('world', 'used'), ('unmodeled',): ('world', 'gaps'),
            ('money',): ('wallet', 'money'), ('income',): ('wallet', 'income'), ('sharing',): ('wallet', 'sharing'),
            ('money_cap',): ('wallet', 'money_cap'), ('repairs', 'ai_switches'): ('ai_switches',),
-           ('garrison', 'templates'): ('own',)}
+           ('garrison', 'templates'): ('own',), ('wallet', 'books'): ('books',)}
 
 BODY = {'modules': KERNEL, 'serial': KERNEL, '_find_cache': CACHE}     # the last two: Thing's slots
 for _f in ('name template owner x y z vision kinds immune_until armor radius sight '
