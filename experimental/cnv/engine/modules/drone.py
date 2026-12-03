@@ -11,7 +11,8 @@ FLIGHT frames after the shot; home is the deck point DECK in front of the carrie
 taken in LAND frames after it arrives (the stripped copy hovers there); it steps, then fires the same frame once in
 RANGE of the target's centre. INFERRED from these two runs: the same numbers for other carriers, targets and ranges,
 straight flight (the bench turns home in an 11-frame arc) and the landing flags following the deck wait (y3 reads
-both LANDING and LANDING_IN_PROGRESS through removal). AIRBORNE_TARGET timing remains a gap. Not modelled:
+both LANDING and LANDING_IN_PROGRESS through removal). AIRBORNE_TARGET turns on two frames into the climb and
+clears five frames after LANDING first reads (y3; INFERRED for other sorties). Not modelled:
 DieOnProducerDisabled, the parking slots, the drone shot at while home, a held drone going out again."""
 import math
 import re
@@ -23,10 +24,11 @@ RANGE = 100.0 + 15.0# AlliedAttackDroneMissle AttackRange, from the target's cen
                         # off and holds at 120 / 124 (A500 w3, INFERRED for other targets)
 WARHEAD = 'AlliedAttackDroneMissileProjectileWarhead'
 CLIMB, FLIGHT, DECK, LAND = 8, 9, 28.7, 9
+TAKEOFF_TARGET_DELAY, LANDING_TARGET_CLEAR_DELAY = 2, 5
 
 
 @factory.module('AttackDroneSortie')
-class Sortie(module.Module, interfaces.Update, interfaces.ReadyMonitor):
+class Sortie(module.Module, interfaces.Update, interfaces.ReadyMonitor, interfaces.AirborneStatus):
     PHASE = 'seq'
     STATE = ('carrier', 'target', 'fired', 'home', 'wait', 'shot')
     carrier = target = shot = None
@@ -39,6 +41,12 @@ class Sortie(module.Module, interfaces.Update, interfaces.ReadyMonitor):
 
     def shows(self, condition, frame):
         return condition == 'LANDING' and 'LANDING_IN_PROGRESS' in self.thing.status
+
+    def _can_dock(self):
+        base = self.carrier
+        return base.alive and any(
+            re.search(r'<IncludeThing>\s*%s\s*</IncludeThing>' % re.escape(self.thing.template), inner)
+            for _, inner in self.world.blocks_of(base.template, 'SlaughterHordeContain'))
 
     def update(self, frame):
         me, base, t = self.thing, self.carrier, self.target
@@ -53,13 +61,21 @@ class Sortie(module.Module, interfaces.Update, interfaces.ReadyMonitor):
             self.shot = None
         if self.wait:
             self.wait -= 1
+            if not self.home and self.wait == CLIMB - TAKEOFF_TARGET_DELAY:
+                me.engine_status.add(module.AIRBORNE)
+                me.status.add(module.AIRBORNE)
+            if self.home and self.wait == LAND - 1 - LANDING_TARGET_CLEAR_DELAY and self._can_dock():
+                me.engine_status.discard(module.AIRBORNE)
+                me.status.discard(module.AIRBORNE)
             return 1
         if self.home:
             me.status.discard('LANDING_IN_PROGRESS')
-            if base.alive and any(re.search(r'<IncludeThing>\s*%s\s*</IncludeThing>' % re.escape(me.template), inner)
-                   for _, inner in self.world.blocks_of(base.template, 'SlaughterHordeContain')):
+            if self._can_dock():
                 self.world.remove(me, '收回航母')
                 return interfaces.SLEEP
+            if module.AIRBORNE not in me.engine_status:  # INFERRED: the carrier was lost during descent
+                me.engine_status.add(module.AIRBORNE)
+                me.status.add(module.AIRBORNE)
             return 1 if tied or self.shot else interfaces.SLEEP
         out = t.alive and not self.fired
         to = (t.x, t.y) if out else (base.x + DECK * math.cos(base.angle), base.y + DECK * math.sin(base.angle))

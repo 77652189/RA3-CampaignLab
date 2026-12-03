@@ -146,7 +146,7 @@ id = "the_placed_carrier_drone_loses_eight_frames_before_the_first_boundary"
 scene = {build = "engine_slaughter_v", check = "w3", until = 49, shot_clock = true}
 bench = "CampSortieW3_mcp_1130_123004: final rows 302008494 / 923149697 / 867494523. Placed first aircraft f618, exits 60/120/240 squares f632/636/644, enters target square f652, HP falls f663. AIRBORNE_TARGET clear on first count, set at all subsequent stamps. Built first aircraft f656 and HP falls f692. The built reference did not bind inside its own near square, so its intermediate zeros and airborne bits are not built-drone observations. Damage log f662/691, one frame before the script HP changes. A497 rerun with the ra3ext unit log (CampSortieW3_mcp_1202_032227, units600to700, same final rows): placed drone id19 appears f618 at the carrier's x, 25 behind its centre, z 200 (the carrier's z); f619-626 it only climbs (z +20 +20 +20 +10 +5 +2.5 +1.25 +0.6 = min(20, half the gap to deck + 80)), x/y still; from f627 straight at the target at 15 per frame (225/s) at z ~280; f654 fires 105 from the target centre (status bit 0x4000), f655 turns home (state 10 -> 54) in an 11-frame arc. Built drone id25: the same eight-frame climb f657-664, fires f683 109 from the target. HP falls 9 frames after the shot in both lanes (missile flight)."
 proves = "The eight frames lost before crossing 60 are a vertical takeoff (eight frames of climb, no horizontal move) that the sim does not have; the cruise speed equals the sim's 225/s. The longer entry-to-damage interval is the missile's 9-frame flight (the sim lands the warhead at once). Fix: hold a new drone eight frames before it moves and delay the warhead 9 frames (INFERRED for other carriers / ranges)."
-mismatch = "A500 sim: placed f618/632/636/644 and HP f663 as on the bench, target f651 (bench f652: the low-edge rule, see w2); and AIRBORNE_TARGET already at the first count (the bench sets it two frames into the climb; the sim reads a drone as in the air from birth); built HP f693, bench f692."
+mismatch = "Placed f618/632/636/644 and HP f663 as on the bench, target f651 (bench f652: the low-edge rule, see w2); built HP f693, bench f692."
 expect = ["rows[-1]['预摆'] == 302008494", "rows[-1]['现造'] // (16 * 101**3) == 56",
           "rows[-1]['进靶掉血'] // (16 * 101**2) == 52 * 101 + 63",
           "rows[-1]['进靶掉血'] // 16 % 101 == 92"]
@@ -156,7 +156,7 @@ id = "the_retail_drone_lands_before_it_disappears_beside_the_carrier"
 scene = {build = "engine_slaughter_y", check = "y3", until = 49, shot_clock = true}
 bench = "CampSortieY3_mcp_1130_123247: pages f650/665/680/695 give the packed f617-645 samples and deletion/clear f618/639. Live and inside 30 at f618-638, inside 10 at f618-626 and f628-630. AIRBORNE_TARGET f620-634; both LANDING and LANDING_IN_PROGRESS f630-638. No DOCKING (model or status), PARKED_AT_AIRFIELD or ENCLOSED read while the reference is live. The reference and the lane count clear at f639. A497 rerun with the ra3ext unit log (CampSortieY3_mcp_1202_032356, units600to700, same pages): retail drone id14 appears f618 at (carrier x, carrier y - 25, z 200); the targets leave the object map at f619; f619-626 the same eight-frame climb to z ~279.4 as in w3, x/y still; f627-631 state 54 flies home at 15 per frame to (carrier x, carrier y + 28.7), the carrier's far end; f633-638 it descends (z -20 -20 -20 -4 -1.9 -1, toward ~211.5); bit 0x80 clears f635; it leaves the map at f639 (the log's container field stays 0: it is removed, not held). The stripped copy id15 follows it to f638, then (state 999999) climbs back toward z ~280 and hovers there to f700."
 proves = "The 12 frames before landing are the eight-frame takeoff climb plus five frames of flight to a deck point 28.7 past the carrier's centre; the 9 landing frames are a six-frame descent and the removal the next frame. Without SlaughterHordeContain the drone climbs back and hovers over that point."
-mismatch = "E666 sim: both landing flags and the f639 clear match. The full deck words still differ: AIRBORNE_TARGET from birth to removal, and the climbing drone 25 behind the centre is outside the 10 square (the bench counts it inside f618-626 and again at f630, unexplained)."
+mismatch = "Both landing flags, AIRBORNE_TARGET and the f639 clear match. The full deck words still differ: the climbing drone 25 behind the centre is outside the 10 square (the bench counts it inside f618-626 and again at f630, unexplained)."
 let = {deck = "[counter(f'E254Word{i}') for i in range(10)]"}
 expect = ["deck == [527875, 544742919, 544742919, 544741895, 544882318, 686439054, 682240650, 681574400, 0, 0]",
           "rows[-1]['舰旁乙'] == 618639 and rows[-1]['舰旁丙'] == 0"]
@@ -169,6 +169,14 @@ proves = "The returning drone shows the landing status and model condition durin
 let = {landing = "[(counter(f'E254Word{i}') >> shift) & ((1 << 3) | (1 << 7)) for i in range(10) for shift in (20, 10, 0)]"}
 expect = ["landing[:29] == [0] * (630 - 617) + [136] * (639 - 630) + [0] * (646 - 639)",
           "rows[-1]['舰旁乙'] == 618639 and rows[-1]['舰旁丙'] == 0"]
+
+[[reading]]
+id = "the_carrier_drone_is_an_airborne_target_from_climb_to_descent"
+scene = {build = "engine_slaughter_y", check = "y3", until = 49, shot_clock = true}
+bench = "Same two y3 bench runs: bit 2 is clear f617-619, set f620-634, and clear f635-645. The logged drone descends with the bit clear before its f639 removal."
+proves = "The drone's target status starts during the climb and clears during descent while it still exists."
+let = {airborne = "[(counter(f'E254Word{i}') >> shift) & 4 for i in range(10) for shift in (20, 10, 0)]"}
+expect = ["airborne[:29] == [0] * (620 - 617) + [4] * (635 - 620) + [0] * (646 - 635)"]
 
 [[reading]]
 id = "stock_drones_die_with_their_carrier"

@@ -550,6 +550,11 @@ class SpecialPower(Interface):
         raise NotImplementedError
 
 
+class AirborneStatus(Interface):
+    """A module supplies AIRBORNE_TARGET directly in the object's status bits."""
+    __slots__ = ()
+
+
 class ReadyMonitor(Interface):
     """A model condition a module shows on its thing (Sim.has_model_condition asks): MonitorSpecialPowerTimerUpdate's
     while a power of its thing is ready, SpecialDisguiseUpdate's DISGUISED while worn."""

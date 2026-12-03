@@ -168,10 +168,11 @@ AIRBORNE = 'AIRBORNE_TARGET'    # the status bit of a thing in the air
 
 def status_now(thing):
     """The status a Die module's RequiredStatus / ExemptStatus is matched against (DieMux.holds): the thing's object
-    status bits as they are, AIRBORNE_TARGET added while it is in the air (surface 'air': the simulator sets no such
-    bit) -- shared by CreateObjectDie and FireWeaponWhenDead (B5 review e #6: never a status made up of the one bit)."""
+    status bits as they are, with AIRBORNE_TARGET inferred from surface 'air' for objects without a module that
+    supplies the bit (B5 review e #6: never a status made up of the one bit)."""
     status = set(getattr(thing, 'status', ()))
-    if getattr(thing, 'surface', '') == 'air':
+    if getattr(thing, 'surface', '') == 'air' and not (
+            isinstance(thing, Thing) and thing.find(interfaces.AirborneStatus)):
         status.add(AIRBORNE)
     return status
 
