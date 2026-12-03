@@ -4004,6 +4004,20 @@ expect = [
 ]
 
 [[reading]]
+id = "mutual_friendship_keeps_twinblade_crane_clicks_as_coordinate_moves"
+scene = {build = "engine_cranerecycleapoc", check = "dq", until = 95, script = "38.1333 走 Tank apoc 去 @2293.7,3287.0; 75.6 走 Tank off 去 @2638.5,3313.9"}
+bench = "E662 CampRecycleApDq_mcp_1202_191615: State / Wallet / Ally Wallet f45–67 70/0/0, f75–91 71/0/0, f97–426 61/750/0, f631–988 65/750/0, f1193–1417 67/750/0. Captures f631 and f1193 show each selected Twinblade and highlighted Crane. The two coordinate orders have no object target at f572 and f1134."
+proves = "Changing the Twinblades' relation to the Crane owner from neutral to friendly preserves the coordinate-order outcome at both the stock and module-off Cranes. Both Twinblades approach and survive; only the Hammer refunds 750. Replay uses the recorded coordinates and leaves the native click dispatch rule as a gap. See work/re/e662_twinblade_crane_mutual.md."
+expect = [
+    "any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(75 <= r['Frame'] <= 91 and (r['State'], r['Wallet']) == (71, 0) for r in rows)",
+    "any(97 <= r['Frame'] <= 426 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "any(631 <= r['Frame'] <= 988 and (r['State'], r['Wallet']) == (65, 750) for r in rows)",
+    "any(1193 <= r['Frame'] <= 1417 and r['State'] == 67 for r in rows) and rows[-1]['State'] == 67",
+    "all((r['Wallet'], r['Ally Wallet']) == (750, 0) for r in rows if r['Frame'] >= 97)",
+]
+
+[[reading]]
 id = "a_named_enter_order_at_an_allied_crane_credits_the_hammer_owner"
 scene = {build = "engine_cranerecycleally", check = "a", until = 15.5}
 bench = "E309 CampRecycleAlA_mcp_1127_154021: Frame / State / Wallet / Ally Wallet f45–68 70/0/0, f76–90 75/0/0, f98–225 25/1500/0"
