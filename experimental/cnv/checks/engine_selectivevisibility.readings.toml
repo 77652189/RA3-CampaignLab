@@ -46,3 +46,14 @@ expect = [
     "all(row['存活位'] == row['发现位'] == 15 for series in (observer, owner) for row in series[18:28])",
     "all([series[t]['关系阶段'] for t in (20, 24, 27)] == [0, 1, 2] for series in (observer, owner))",
 ]
+
+[[reading]]
+id = "chrono_target_marker_follows_the_observers_one_way_friendship"
+scenes = {observer = {build = "engine_selectivevisibility_marker_observer", check = "a", until = 23}, owner = {build = "engine_selectivevisibility_marker_owner", check = "a", until = 23}}
+bench = """X83 CampMarkObsA_mcp_1203_101253 / CampMarkOwnA_mcp_1203_101430.
+Both read 15/15 for alive/discovered at s15–23 (nine samples each). The drawable masks are 15/10
+in bit order stock marker, module-off marker, stock beacon, module-off beacon. The stock marker
+box has 122–335 red pixels in the observer-Friend run and zero in every owner-Friend sample."""
+proves = """The preplaced ChronoTargetMarker follows the same one-way relation as the original beacon.
+Replay checks alive/discovered. Drawable visibility comes from the same archived frames as the HUD."""
+expect = "vals(observer)[15:23] == vals(owner)[15:23] == [[15, 15]] * 8"

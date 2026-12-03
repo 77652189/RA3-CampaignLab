@@ -22,16 +22,28 @@ ARMS = (
     ('enemy stock', STOCK, 's1', -100, 90, 4),
     ('enemy off', CONTROL, 's1', 100, 90, 8),
 )
+MARKER = 'ChronoTargetMarker'
+MARKER_OFF = 'CNVX83MarkerOff'
+MARKER_ARMS = (
+    ('marker stock', MARKER, 's1', -100, -90, 1),
+    ('marker off', MARKER_OFF, 's1', 100, -90, 2),
+    *ARMS[2:],
+)
+
+
+def module_off(source, stock, control):
+    source = Path(labpaths.SDK3) / 'SageXML' / source
+    declaration, end, _ = source.read_text(encoding='ascii').partition('</GameObject>')
+    xml = (declaration + end + '\n</AssetDeclaration>').replace(f'id="{stock}"', f'id="{control}"', 1)
+    xml, removed = re.subn(r'\s*<SelectiveVisibilityBehavior\b[^>]*/>', '', xml)
+    assert removed == 1
+    return Unit(control, xml)
 
 
 def mission(swapped=False, name=None):
-    source = Path(labpaths.SDK3) / 'SageXML/Neutral/Props/MultiplayerBeacon.xml'
-    beacon, end, _ = source.read_text(encoding='ascii').partition('</GameObject>')
-    xml = (beacon + end + '\n</AssetDeclaration>').replace(f'id="{STOCK}"', f'id="{CONTROL}"', 1)
-    xml, removed = re.subn(r'\s*<SelectiveVisibilityBehavior\b[^>]*/>', '', xml)
-    assert removed == 1
+    beacon_off = module_off('Neutral/Props/MultiplayerBeacon.xml', STOCK, CONTROL)
     name = name or ('CampBeaconSwap' if swapped else 'CampBeaconView')
-    m = Mission(name=name, map=probe_range, units=[Unit(CONTROL, xml)])
+    m = Mission(name=name, map=probe_range, units=[beacon_off])
     for role, template, side, dx, dy, _ in ARMS:
         m.put(template, 'pace goal', -dx if swapped else dx, dy,
               side=side, role=role, name='X58 ' + role)
@@ -66,7 +78,16 @@ def owner_switch_mission():
     return mission(name='CampBcnOwnSw')
 
 
-def check(m):
+def marker_mission(name):
+    units = [module_off('Neutral/Props/MultiplayerBeacon.xml', STOCK, CONTROL),
+             module_off('Allied/Props/ChronoTargetMarker.xml', MARKER, MARKER_OFF)]
+    m = Mission(name=name, map=probe_range, units=units)
+    for role, template, side, dx, dy, _ in MARKER_ARMS:
+        m.put(template, 'pace goal', dx, dy, side=side, role=role, name='X83 ' + role)
+    return m
+
+
+def check(m, arms=ARMS):
     t, player = Test(), m.player('p1')
     t.counters = [('X58Alive', '存活位'), ('X58Seen', '发现位')]
     t.scripts = [
@@ -74,7 +95,7 @@ def check(m):
         Script('Test - clear', [], [('SET_COUNTER', 'X58Alive', 0), ('SET_COUNTER', 'X58Seen', 0)],
                once=False),
     ]
-    for role, _, _, _, _, bit in ARMS:
+    for role, _, _, _, _, bit in arms:
         name = m.role(role).name
         for counter, condition in (
             ('X58Alive', ('NAMED_NOT_DESTROYED', name)),
@@ -89,9 +110,9 @@ def check(m):
     return t
 
 
-def relation_check(m, observer_to_owner, owner_to_observer):
+def relation_check(m, observer_to_owner, owner_to_observer, arms=ARMS):
     """Keep the observer and framing fixed while explicitly setting both directions."""
-    t = check(m)
+    t = check(m, arms)
     player, other = m.player('p1'), m.player('s1')
     t.scripts[0].do[:0] = [
         ('PLAYER_RELATES_PLAYER', player, other, observer_to_owner),
@@ -131,3 +152,10 @@ CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_c
 CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
 CHECKS['engine_selectivevisibility_observer_switch']['a'] = lambda m: switch_check(m, observer_changes=True)
 CHECKS['engine_selectivevisibility_owner_switch']['a'] = lambda m: switch_check(m, observer_changes=False)
+for direction, name, relations in (
+    ('observer', 'CampMarkObs', (FRIEND, ENEMY)),
+    ('owner', 'CampMarkOwn', (ENEMY, FRIEND)),
+):
+    key = 'engine_selectivevisibility_marker_' + direction
+    MISSION[key] = lambda name=name: marker_mission(name)
+    CHECKS[key] = {'a': lambda m, relations=relations: relation_check(m, *relations, arms=MARKER_ARMS)}

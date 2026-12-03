@@ -403,7 +403,9 @@ NOTES = {
     (MODULE, 'Behaviors/SelectiveVisibilityBehavior'): (
         TODO, 'X58 左右换位均只有敌方原版信标隐去；X79 双向盟友／敌对的画面可见位为 15／11。'
         'X80 单向 Friend 仅在观察者指向主人时显示另一玩家的原版信标。X81 局内切换的可见位为观察者局 11/15/11、主人局恒 11，'
-        '观察者局两次变化均在切换门槛后 7 帧内采到。回放核对脚本计数，精确刷新帧、绘制回放和其他宿主仍有缺口，见 work/re/x81_selectivevisibility_refresh.md。'),
+        '观察者局两次变化均在切换门槛后 7 帧内采到。X83 预摆 ChronoTargetMarker 与信标同屏，'
+        '仅当观察者把主人设为 Friend 时显示两种原版，反向组仅两个删模块对照可见；两局存活／发现均 15/15。'
+        '回放核对脚本计数，精确刷新帧、绘制回放和附着信标仍有缺口，见 work/re/x83_selectivevisibility_marker.md。'),
     (MODULE, 'Behaviors/SetLocomotorSpeedUpdate'): (
         TODO, 'X59：三辆车和两名步兵存活，近距原版组未过线，删模块与空场组均第 53 帧过线；'
         '模拟器三组均第 40 帧过线，具名回放 strict xfail，见 work/re/x59_autospeed.md。'),
