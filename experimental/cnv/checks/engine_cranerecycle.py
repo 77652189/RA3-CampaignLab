@@ -1131,9 +1131,9 @@ def time_named_above_full_refund(m):
 
 def click_sudden_transport_refund(m, *, passengers=0, percent=25, exclude=False):
     """Right-click each Crane with its own vehicle, optionally loading the Transport."""
-    m.ext_logs = ('units0to2000',)
     t = edited_refund(m, percent=percent, click=True, vehicle='JapanLightTransportVehicle', cost=500,
                       exclude=exclude)
+    m.ext_logs = ('units0to2000',)
     loaded_alive = 3
     if passengers:
         add_passengers(m, t, 70, 200, lanes=(('off', 100),))
@@ -2218,6 +2218,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'hr': lambda m: negative_refund_rate(m, empty_wallet=True),
                                   'hs': lambda m: edited_refund(m, percent=None),
                                   'ht': lambda m: edited_refund(m, percent=None, click=True),
+                                  'hu': lambda m: click_sudden_transport_refund(m, passengers=1, percent=None),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

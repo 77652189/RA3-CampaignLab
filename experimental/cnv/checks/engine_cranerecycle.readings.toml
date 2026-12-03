@@ -54,6 +54,16 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "right_click_recycles_a_loaded_sudden_transport_when_cash_back_is_omitted"
+scene = {build = "engine_cranerecycle", check = "hu", until = 94.33, script = "37.0667 回收 Tank on 去 Crane on; 75.3333 回收 Tank off 去 Crane off"}
+bench = "E781 CampRecycleHu_mcp_1203_142340: HUD Alive/Approach/Wallet reads 303/0/0 at s2.87–27.2, 302/1/750 at s41–65.47, and 0/3/750 at s79.27–94.33 with Frame capped at 900. The passenger is enclosed at f20 and still enclosed at f1158. Crane-target orders arrive at f556 and f1130. The stock Crane credits 750 at f602, the Hammer disappears at f603, and the Transport and passenger disappear at f1159."
+proves = "Omitting CashBackPercent still allows right-click recycling of the loaded Transport and clears its passenger without a second payout. Replay uses the observed order frames. Native entry, passenger removal cause and exact replay timing remain gaps. See work/re/e781_crane_default_refund_loaded.md."
+expect = ["list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750]",
+          "any((r['Alive'], r['Approach'], r['Wallet']) == (303, 0, 0) for r in rows)",
+          "any((r['Alive'], r['Approach'], r['Wallet']) == (302, 1, 750) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 750)"]
+
+[[reading]]
 id = "right_click_recycles_a_two_passenger_sudden_transport_for_quarter_cash_back"
 scene = {build = "engine_cranerecycle", check = "do", until = 94.07, script = "37.1333 回收 Tank on 去 Crane on; 74.6667 回收 Tank off 去 Crane off"}
 bench = "E628 CampRecycleDo_mcp_1202_133435: Frame / Alive / Approach / Wallet f45–407 1503/0/0, f617–842 1502/1/750, then 0/3/875 with Frame capped at 900. Both passengers are enclosed at f20. Right-click orders reach the Hammer at f557 and the Transport at f1120. Refunds are 750 at f603 and 125 at f1148. Both passengers are still enclosed at f1148 and disappear with the Transport at f1149."
