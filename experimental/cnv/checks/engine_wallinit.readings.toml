@@ -248,6 +248,14 @@ expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 1
 mismatch = "Scripted placements replay both hubs, but the simulator lacks the connecting object and its charge. See work/re/e646_wall_one_cell.md."
 
 [[reading]]
+id = "excluding_the_hub_template_preserves_placement_without_the_one_cell_connection"
+scene = {build = "wallhubfilter", check = "b", until = 79, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
+bench = "E647 CampWallFilterB_mcp_1202_170547: hubs / WallStatus / funds are 1 / 0 / 9990 at s34.8–59.27 and 2 / 0 / 9980 at s66.8–79.2. E646 at the same clicks and MaxNumSegments=2 ends at 2 / 1 / 9970 with the retail filter."
+proves = "Removing only AlliedWallPiece from ConnectingObjectFilter leaves both hub placements accepted without a WALL_SEGMENT object or its extra charge. Replay placement coordinates and order frames are INFERRED. The matching unfiltered connection remains a separate mismatch."
+expect = ["any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, 9990) for r in rows)",
+          "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 0, 9980)"]
+
+[[reading]]
 id = "killing_the_first_wall_hub_leaves_the_connection_in_place"
 scene = {build = "wallbuildon", check = "g", until = 107}
 bench = "E339 CampWallOnG_mcp_1128_184051: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s60.8–62.93, then 3 / 2 / 9960 / 1 at s63.87–107.8. The first hub reaches 0 HP at f952; frame image 0059 shows the other hub and the wall still standing after the wreck has cleared."

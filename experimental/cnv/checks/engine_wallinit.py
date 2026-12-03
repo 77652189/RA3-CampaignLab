@@ -210,7 +210,7 @@ def connection_status(m):
 
 
 def one_cell_connection(m):
-    """Shorten the two-cell cap probe by one grid step along the same axis."""
+    """Reuse the same clicks for single-cell cap and connection-filter controls."""
     return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306))
 
 
@@ -306,4 +306,5 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                                                       kill_area='Wall middle 1')},
           'wallbuildoff': {'e': connection_cells},
           'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status, 'b': one_cell_connection},
-          'wallmax2': {'a': connection_status, 'b': one_cell_connection}, 'wallmax3': {'a': connection_status}}
+          'wallmax2': {'a': connection_status, 'b': one_cell_connection}, 'wallmax3': {'a': connection_status},
+          'wallhubfilter': {'b': one_cell_connection}}
