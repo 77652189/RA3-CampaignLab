@@ -1,0 +1,14 @@
+[[reading]]
+id = "free_trade_ore_income_on_grant_and_after_cast"
+scene = {build = "engine_freetrade_x", check = "native", until = 114}
+bench = "CampTradeNative_mcp_1203_065955: f603 500/500/500, f663 50500/500/500, f876 50812/762/750, f1132 51125/1024/1000, f1209 71125/1024/1000, f1406 71437/1287/1250, f1679 71750/1549/1500. Caster high digit: ready 1, cast seen 2, tech held 4."
+proves = "With an Allied yard and one mutually allied player, granting Free Trade raises ore income before any scripted cast. The four subsequent loads pay 1250/1049/1000 to caster/ally/enemy. The scripted cast leaves the established rates in effect. Unmeasured variants: work/re/x74_freetrade.md."
+item = "物体模块 Behaviors/GiveProductionBonusSpecialPower"
+let.seen = "lambda first, last, own, ally, control: any(first <= f <= last and (p, a, c) == (own, ally, control) for f, p, a, c in vals(rows))"
+expect = [
+    "seen(329, 557, 250, 250, 250) and seen(603, 647, 500, 500, 500)",
+    "seen(663, 814, 50500, 500, 500)",
+    "seen(876, 1087, 50812, 762, 750) and seen(1132, 1193, 51125, 1024, 1000)",
+    "seen(1209, 1360, 71125, 1024, 1000)",
+    "seen(1406, 1632, 71437, 1287, 1250) and seen(1679, 1708, 71750, 1549, 1500)",
+]

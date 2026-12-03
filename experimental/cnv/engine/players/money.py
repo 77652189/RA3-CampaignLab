@@ -5,10 +5,15 @@ simworld.WORLD_API. A sale's refund, a repair's cost, a spy's theft and a build 
 writers of the money (scripts, simai's other buys) still write the dicts directly; Sim.money / income / sharing / money_cap are
 these same dicts.
 """
+from ctypes import c_float
 import math
 
 import engine.players.tech as simtech
 from engine.world.handle import CIV
+
+FREE_TRADE = 'playertech_productionbonus_allies'
+FREE_TRADE_OWNER = 1.25
+FREE_TRADE_ALLY = c_float(1.05).value
 
 
 class Money:
@@ -20,6 +25,8 @@ class Money:
         self.sharing = set()                # players sharing income (PLAYER_TOGGLE_RESOURCE_SHARING)
         self.money_cap = {}                 # PLAYER_SET_MONEY_CAP: player -> cap (scripts' money not held to it)
         self.mined = {}                     # player -> [(frame, amount)] its collectors' deposits (mined_since)
+        self.books = {}                     # shared player -> Book (held Free Trade)
+        self.trade_fraction = {}            # player -> fractional Free Trade credits carried
 
     def start(self, players, sides=None):
         """Each of `players` (a map's PLAYERS: key -> name) starts with its faction's PlayerTemplate StartingMoney
@@ -43,8 +50,27 @@ class Money:
     def earn(self, world, owner, amount, frame=None):
         """Income (a collector's deposit) with PLAYER_TOGGLE_RESOURCE_SHARING (d115 19, bench 11-14 engine_share all):
         a sharing earner gives each Friend that shares too amount // (k + 1) of every deposit and keeps the rest (one
-        sharer: 125 / 125 a load; two: 124 / 63 / 63). Scripts' money is never split (engine_acts flow)."""
-        mates = [p for p in sorted(self.sharing) if p != owner and world.relations.get((owner, p)) == 'Friend'] \
+        sharer: 125 / 125 a load; two: 124 / 63 / 63). Scripts' money is never split (engine_acts flow).
+
+        X74 measured Free Trade with the caster and one ally: the held tech raises ore income by the spellbook's
+        25% or 5%. Single-precision factor, fraction carry, multiple-source precedence and order with AI income
+        or resource sharing are INFERRED.
+        """
+        relations = world.relations
+        if self.books:
+            book = self.books.get(owner)
+            if book and book.has(FREE_TRADE):
+                rate = FREE_TRADE_OWNER
+            elif any(other != owner and relations.get((other, owner)) == 'Friend' and source.has(FREE_TRADE)
+                     for other, source in self.books.items()):
+                rate = FREE_TRADE_ALLY
+            else:
+                rate = 1.0
+            if rate != 1.0:
+                credit = self.trade_fraction.get(owner, 0.0) + amount * rate
+                amount = int(credit)
+                self.trade_fraction[owner] = credit - amount
+        mates = [p for p in sorted(self.sharing) if p != owner and relations.get((owner, p)) == 'Friend'] \
             if owner in self.sharing else []
         cut = amount // (len(mates) + 1)
         for p in mates:
@@ -67,9 +93,7 @@ class Money:
                 del log[:next(i for i, (f, _) in enumerate(log) if f >= frame - self.KEEP)]
 
     def collect(self, world, owner, give, frame=None):
-        """A collector's unloading `give` into `owner`'s money (simmine hands this in): an AI's income multiplier first
-        (ResourceMultiplierCheat, simai sets self.income: x it, whole units paid, the fraction kept, l2_mining 4), then
-        earn."""
+        """A collector unloads through the AI's income multiplier (with fraction carry), then earn."""
         if owner in self.income:
             mult, frac = self.income[owner]
             frac += give * mult

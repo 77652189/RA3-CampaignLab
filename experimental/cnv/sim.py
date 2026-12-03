@@ -669,7 +669,7 @@ class Sim:
         self.players = self.wallet.start(dict(mission.map.PLAYERS), getattr(mission, 'sides', {}))   # template money
         self.human = self.players['p1']
         self.foe = self.players.get('s1')
-        self.books = simtech.books(mission, self.players, simunits.LIFE_FPS)   # player -> Book: protocols, points
+        self.books = self.wallet.books = simtech.books(mission, self.players, simunits.LIFE_FPS)
         self.tech_to = 0                    # the last frame tech_due ran
         self.tech_read = False              # a script has read the points or the protocols (pending: a rank to come)
         self.ground = Ground(mission.map, self.mm.objects)
