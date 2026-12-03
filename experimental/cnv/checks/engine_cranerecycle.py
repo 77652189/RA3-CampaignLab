@@ -1964,6 +1964,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'eq': lambda m: allied_power_recycle(m, protected_roles=('tank off', 'crane off')),
                                   'er': clicked_v4,
                                   'es': lambda m: clicked_v4(m, crane_relation=NEUTRAL, tank_relation=FRIEND),
+                                  'et': lambda m: clicked_v4(m, tank_relation=ENEMY),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),

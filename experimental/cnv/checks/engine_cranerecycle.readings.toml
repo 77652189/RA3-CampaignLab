@@ -4238,3 +4238,13 @@ expect = ["any(44 <= r['Frame'] <= 398 and (r['State'], r['Wallet']) == (30, 0) 
           "1162 <= rows[-1]['Frame'] <= 1390",
           "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1162)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_recycles_a_hostile_v4_at_a_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "et", until = 90.7333, script = "34.2667 回收 Tank on 去 Crane on; 72 回收 Tank off 去 Crane off"}
+bench = "E692 CampRecycleEt_mcp_1202_231218: State / Wallet / Ally Wallet f44–404 30/0/0, f574–934 21/750/0, f1139–1361 3/1650/0. Hammer and V4 take their orders at f514 and f1080, credit 750 and 900 at f560 and f1131, and disappear one frame after credit."
+proves = "The V4 owner sees the Crane owner as Enemy, and the Crane owner sees the V4 owner as Friend. The V4 right-click is accepted and both refunds go to the vehicle owner. Replay seeds the observed orders and checks the HUD stages and wallets. Native entry eligibility and exact settlement timing remain gaps."
+expect = ["any(44 <= r['Frame'] <= 404 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+          "any(574 <= r['Frame'] <= 934 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1139 <= r['Frame'] <= 1361 and (r['State'], r['Wallet']) == (3, 1650) for r in rows)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
