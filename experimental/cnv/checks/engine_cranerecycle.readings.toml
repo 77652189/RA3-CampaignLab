@@ -4190,3 +4190,12 @@ proves = "With Iron Curtain status latched on the target Crane, right-click send
 expect = ["any(45 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)",
           "any(98 <= r['Frame'] <= 419 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)",
           "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 7, 1500)"]
+
+[[reading]]
+id = "right_clicking_a_protected_allied_crane_credits_the_hammer_owner"
+scene = {build = "engine_cranerecycle", check = "eo", until = 65.74, script = "40.8667 回收 Tank off 去 Crane off"}
+bench = "E684 CampRecycleEo_mcp_1202_220546: State / Wallet / Ally Wallet f144–467 58/0/0 and f672–986 38/750/0. Hammer 14 takes the order for Crane 13 at f613, credits 750 at f659 and disappears at f660."
+proves = "State includes the latched protection bit 16. A right-click on the protected mutual ally's Crane recycles the Hammer and pays its owner, as in the av control. Replay seeds the observed order and checks both wallets and the survival mask. Native entry eligibility and exact credit timing remain gaps."
+expect = ["any(144 <= r['Frame'] <= 467 and (r['State'], r['Wallet']) == (58, 0) for r in rows)",
+          "(rows[-1]['State'], rows[-1]['Wallet']) == (38, 750)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
