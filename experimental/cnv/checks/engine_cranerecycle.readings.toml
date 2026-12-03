@@ -4985,3 +4985,14 @@ scene = {build = "engine_cranerecycle", check = "hp", until = 16}
 bench = "E776 CampRecycleHp_mcp_1203_132456: both Hammers receive named entry at f45 and disappear at f92. Only the stock Crane pays 750 at f91. HUD Alive/Approach/Wallet reads 3/3/1000 at f75 through f90 and 0/3/1750 from f98 through f225."
 proves = "With 1000 starting credits, the -25% Crane still accepts its Hammer on named entry. It removes the vehicle without paying or charging the owner. Other negative rates and exact entry timing remain INFERRED. See work/re/e776_negative_crane_refund.md."
 expect = "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1750)"
+
+[[reading]]
+id = "crane_right_click_with_negative_cash_back_recycles_without_charging"
+scene = {build = "engine_cranerecycle", check = "hq", until = 94.27, script = "36.87 回收 Tank on 去 Crane on; 75.0 回收 Tank off 去 Crane off"}
+bench = "E777 CampRecycleHq_mcp_1203_134326: stock and edited Hammers accept right-click at f553 and f1125, and disappear at f600 and f1172. The stock Crane pays 750 at f599. HUD Alive/Approach/Wallet shows 3/0/1000 before the orders, 2/1/1750 after the stock order and 0/3/1750 after the edited order (HUD Frame caps at 900)."
+proves = "At a starting balance of 1000, right-click recycles the Hammer at the -25% Crane without changing the balance. Native entry and removal causes and exact replay timing remain gaps. See work/re/e777_negative_crane_right_click.md."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 1000) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 1750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1750))
+"""
