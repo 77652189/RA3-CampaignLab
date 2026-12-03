@@ -4499,3 +4499,11 @@ scene = {build = "engine_cranerecycle", check = "ft", until = 16}
 bench = "E726 CampRecycleFt_mcp_1203_041630: the control V4 targets Crane 11 at f45, credits 900 at f96 and disappears at f97. The other V4 stays alive with no new target order. Final Frame/Alive/Approach/Wallet: 225/2/1/900."
 proves = "Replacing both derived V4s from fs with stock V4s makes the same ExcludeThing block named recycling on the edited side. Native filter evaluation and exact settlement timing remain gaps. See work/re/e726_named_stock_v4_exclusion.md."
 expect = ["(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 2, 1, 900)"]
+
+[[reading]]
+id = "excluding_the_stock_v4_blocks_right_click_stock_v4_recycling"
+scene = {build = "engine_cranerecycle", check = "fu", until = 93.27, script = "37 回收 Tank on 去 Crane on"}
+bench = "E727 CampRecycleFu_mcp_1203_042417: the control V4 targets Crane 11 at f555, credits 900 at f606 and disappears at f607. The selected test V4 receives no new order and stays alive. HUD Frame/Alive/Approach/Wallet: 615–838/2/1/900 and 900/2/5/900 from s64.53 through s93.27."
+proves = "Replacing the derived V4 in fr with its stock parent makes the same ExcludeThing block right-click recycling on the edited side. Replay seeds the sole observed target order and checks approach, survival and refund. Selection is bench evidence. Native mouse dispatch, the filter branch and exact settlement frames remain gaps. See work/re/e727_click_stock_v4_exclusion.md."
+expect = ["any(615 <= r['Frame'] <= 838 and (r['Alive'], r['Approach'] & 3, r['Wallet']) == (2, 1, 900) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'] & 3, rows[-1]['Wallet']) == (900, 2, 1, 900)"]

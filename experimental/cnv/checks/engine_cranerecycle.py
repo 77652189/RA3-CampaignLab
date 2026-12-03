@@ -976,7 +976,7 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
 
 
 def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=False, include=False,
-                            exclude_parent=False):
+                            exclude_parent=False, stock_click_vehicle=False):
     """Check authored cost and V4 filter lists at a cloned Crane."""
     m.ext_logs = ('units' if click else 'units0to225',)
     parent, template, cost, refund = (
@@ -1006,14 +1006,14 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
     tank = m.role('tank on')
     tank.template = m.find(tank.name).template = template if not click and (exclude or clone) else parent
     if click:
-        t = clicked(m, cross_vehicle=template)
+        t = clicked(m, cross_vehicle=parent if stock_click_vehicle else template)
         t.expect[1] = ('Wallet', 0, 'ever==', 900 if v4 else 750)
         if exclude:
             t.scripts.append(Script('Test - selected at edited Crane',
                                     [('NAMED_SELECTED', m.role('tank off').name)],
                                     [('INCREMENT_COUNTER', 4, 'Approach')]))
             t.expect += [('Frame', 0, 'ever==', 900), ('Approach', 0, 'ever==', 5)]
-            if not include and not exclude_parent:
+            if not include and (not exclude_parent or stock_click_vehicle):
                 t.expect += [('Alive', 0, '>=', 2), ('Approach', 0, '<=', 5), ('Wallet', 0, '<=', 900)]
                 return t
         t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 7 if exclude else 3),
@@ -2133,6 +2133,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                          exclude=True, exclude_parent=True),
                                  'fs': lambda m: authored_vehicle_refund(m, v4=True, exclude=True, exclude_parent=True),
                                  'ft': named_stock_v4_exclusion,
+                                 'fu': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
+                                                                         exclude=True, exclude_parent=True,
+                                                                         stock_click_vehicle=True),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
