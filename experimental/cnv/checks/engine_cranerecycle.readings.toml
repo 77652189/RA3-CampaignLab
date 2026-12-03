@@ -452,6 +452,14 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "crane_with_negative_cash_back_recycles_at_zero_balance"
+scene = {build = "engine_cranerecycle", check = "hr", until = 16}
+bench = "E778 CampRecycleHr_mcp_1203_135337: the edited Crane's Hammer accepts named entry at f45 and disappears at f92. HUD Alive/Approach/Wallet reads 1/2/0 at f98–138. The stock Hammer accepts at f120, pays 750 at f166 and disappears at f167; HUD reads 0/3/750 at f170–225."
+proves = "The -25% Crane recycles a Hammer while the owner has zero credits. The delayed stock control pays 750 afterward. Native entry and removal causes and exact replay settlement timing remain gaps. See work/re/e778_negative_crane_empty_wallet.md."
+expect = ["any(98 <= r['Frame'] < 120 and (r['Alive'], r['Approach'], r['Wallet']) == (1, 2, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 750)"]
+
+[[reading]]
 id = "crane_right_click_recycles_a_hammer_for_quarter_cash_back"
 scene = {build = "engine_cranerecycle", check = "cq", until = 93.0, script = "38.3 回收 Tank on 去 Crane on; 75.5 回收 Tank off 去 Crane off"}
 bench = "E539 CampRecycleCq_mcp_1201_193445: Frame / Alive / Approach / Wallet 403/3/0/0 before either click, 608/2/1/750 after the stock click, and 900/0/3/1000 after the edited click (Frame caps at 900)."

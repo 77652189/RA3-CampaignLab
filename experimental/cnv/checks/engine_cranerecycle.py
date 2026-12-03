@@ -975,17 +975,22 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000, exclude
     return t
 
 
-def negative_refund_rate(m, *, click=False):
-    """Compare the stock Crane with a -25% Crane while the owner can pay 250."""
+def negative_refund_rate(m, *, click=False, empty_wallet=False):
+    """Compare the stock Crane with a -25% Crane at a controlled starting balance."""
     end_frame = 900 if click else 225
     m.ext_logs = ('units',) if click else ('units0to225',)
     edit_crane_control(m, 'CNVCraneNegRefund', ('CashBackPercent="75%"', 'CashBackPercent="-25%"'))
     t = clicked(m) if click else check(m)
-    t.scripts[0].do[1] = ('PLAYER_SET_MONEY', m.player('p1'), 1000)
+    if empty_wallet:
+        entry = t.scripts[-1]
+        stock_order = entry.do.pop(0)
+        t.scripts.append(Script('Test - enter stock Crane', [('COUNTER', 'Frame', 2, 120)], [stock_order]))
+    else:
+        t.scripts[0].do[1] = ('PLAYER_SET_MONEY', m.player('p1'), 1000)
     sample = 0 if click else 15
     compare = 'ever==' if click else '=='
     t.expect = [('Frame', 0, 'ever==', end_frame), ('Alive', sample, compare, 0),
-                ('Approach', sample, compare, 3), ('Wallet', sample, compare, 1750)]
+                ('Approach', sample, compare, 3), ('Wallet', sample, compare, 750 if empty_wallet else 1750)]
     return t
 
 
@@ -2205,6 +2210,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ho': lambda m: authored_vehicle_refund(m, hammer_cost=2),
                                   'hp': negative_refund_rate,
                                   'hq': lambda m: negative_refund_rate(m, click=True),
+                                  'hr': lambda m: negative_refund_rate(m, empty_wallet=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
