@@ -4720,6 +4720,14 @@ expect = ["any(608 <= r['Frame'] <= 832 and (r['Alive'], r['Approach'], r['Walle
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1950)"]
 
 [[reading]]
+id = "an_edited_crane_rate_applies_to_the_right_clicked_authored_v4"
+scene = {build = "engine_cranerecycle", check = "gy", until = 95.07, script = "37.3334 回收 Tank on 去 Crane on; 76.1334 回收 Tank off 去 Crane off"}
+bench = "E759 CampRecycleGy_mcp_1203_104150: player orders target the stock and cloned Cranes at f560/f1142. They credit 900/1120 at f611/f1193; the V4s disappear at f612/f1194. HUD Frame/Alive/Approach/Wallet: 620–850/2/1/900 and 900/0/3/2020 from s80.13."
+proves = "Changing only the cloned Crane's rate from 75% to 80% yields the configured refund for the authored V4 after right-click. Replay seeds the accepted orders. Native mouse dispatch, entry and exact settlement timing remain gaps. See work/re/e759_authored_v4_click_rate.md."
+expect = ["any(620 <= r['Frame'] <= 850 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 900) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 2020)"]
+
+[[reading]]
 id = "an_exact_v4_exclusion_leaves_the_right_clicked_v4_alive"
 scene = {build = "engine_cranerecycle", check = "fo", until = 92.53, script = "36.1334 回收 Tank on 去 Crane on"}
 bench = "E721 CampRecycleFo_mcp_1203_033535: the stock V4 targets Crane 11 at f542, credits 900 at f593 and disappears at f594. The selected authored V4 receives no target order. HUD Frame/Alive/Approach/Wallet: 603–826/2/1/900 and 900/2/5/900 from s64.2 through s92.53."

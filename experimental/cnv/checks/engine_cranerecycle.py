@@ -1020,6 +1020,8 @@ def authored_vehicle_refund(m, *, click=False, v4=False, clone=False, exclude=Fa
                 return t
         if stock_click_vehicle:
             refund = 1800
+        elif percent != 75:
+            refund += cost * percent // 100 - cost * 3 // 4
         t.expect += [('Alive', 0, 'ever==', 0), ('Approach', 0, 'ever==', 7 if exclude else 3),
                      ('Wallet', 0, 'ever==', refund), ('Wallet', 0, '<=', refund)]
         return t
@@ -2179,6 +2181,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'fm': lambda m: authored_vehicle_refund(m, v4=True, clone=True),
                                  'gx': lambda m: authored_vehicle_refund(m, v4=True, clone=True, percent=80),
                                  'fn': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True),
+                                 'gy': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
+                                                                         percent=80),
                                  'fo': lambda m: authored_vehicle_refund(m, click=True, v4=True, clone=True,
                                                                          exclude=True),
                                  'fp': lambda m: authored_vehicle_refund(m, v4=True, exclude=True, include=True),
