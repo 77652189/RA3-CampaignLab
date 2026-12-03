@@ -4270,3 +4270,14 @@ expect = ["any(44 <= r['Frame'] <= 411 and (r['State'], r['Wallet']) == (30, 0) 
           "1176 <= rows[-1]['Frame'] <= 1399",
           "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1176)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "named_entry_after_right_click_leaves_the_v4_outside_a_neutral_crane"
+scene = {build = "engine_cranerecycle", check = "ew", until = 92.8667, script = "36.2 回收 Tank on 去 Crane on"}
+bench = "E695 CampRecycleEw_mcp_1202_233706: State / Wallet / Ally Wallet is 21/750/0 before the V4 click (f602–963), after the click (f1170), and after the f1220 named order (f1301–1393). The Hammer takes its order at f543 and credits 750 at f589."
+proves = "The V4 stays alive outside the stock Crane after both inputs when the Crane sees it as neutral. No new V4 command, movement or credit is logged. Replay seeds the observed Hammer order and runs the named V4 order from the check. Native dispatch and rejection stages remain gaps."
+expect = ["any(602 <= r['Frame'] <= 963 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1170 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "1301 <= rows[-1]['Frame'] <= 1393",
+          "all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 1301)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]

@@ -1728,7 +1728,7 @@ def clicked(m, *, allied=False, one_way=False,
     return t
 
 
-def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=False):
+def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=False, named_at=None):
     m.ext_logs = ('units',)
     t = clicked(m, allied=True, one_way=True,
                 crane_relation=crane_relation, tank_relation=tank_relation,
@@ -1736,6 +1736,10 @@ def clicked_v4(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL, module_off=Fa
                 crane_template='CNVCraneNoRecycle' if module_off else 'SovietCrane')
     if module_off:
         t.expect[-1] = ('Wallet', 87, '==', 750)
+    if named_at is not None:
+        t.scripts.append(Script('Test - named V4 entry', [('COUNTER', 'Frame', 2, named_at)],
+                                [('NAMED_GARRISON_SPECIFIC_BUILDING',
+                                  m.role('tank off').name, m.role('crane off').name)]))
     return t
 
 
@@ -1971,6 +1975,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'et': lambda m: clicked_v4(m, tank_relation=ENEMY),
                                   'eu': lambda m: clicked_v4(m, tank_relation=ENEMY, module_off=True),
                                   'ev': lambda m: clicked_v4(m, module_off=True),
+                                  'ew': lambda m: clicked_v4(m, crane_relation=NEUTRAL, tank_relation=FRIEND,
+                                                             named_at=1220),
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
