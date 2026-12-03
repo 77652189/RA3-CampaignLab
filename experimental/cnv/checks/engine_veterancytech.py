@@ -28,7 +28,7 @@ RANK = 'Upgrade_Veterancy_VETERAN'
 GRANT = 'Upgrade_ProductionVeterancy_VETERAN'
 
 
-def mission(enabled, name=None, barracks_angle=None):
+def mission(enabled, name=None, barracks_angle=None, academy_side='neutral'):
     units = []
     if not enabled:
         academy = clone(f'Neutral/Structures/{HOST}.xml', HOST, OFF)
@@ -37,7 +37,7 @@ def mission(enabled, name=None, barracks_angle=None):
     probe_map = SimpleNamespace(**vars(probe_range))
     probe_map.PLAYERS = {**probe_range.PLAYERS, **island.NEUTRAL}
     m = Mission(name=name or ('CampVetTechOn' if enabled else 'CampVetTechOff'), map=probe_map, units=units)
-    m.put(HOST if enabled else OFF, 'switch gun', side='neutral', name='Academy')
+    m.put(HOST if enabled else OFF, 'switch gun', side=academy_side, name='Academy')
     m.put('AlliedEngineer', 'switch gun', 0, -180, name='Academy engineer')
     m.put('AlliedBarracks', 'base gun', name='Academy barracks', angle=barracks_angle)
     m.put('AlliedPowerPlant', 'power 1', name='Academy power')
@@ -196,8 +196,8 @@ def multiple_mission(count=2):
     return m
 
 
-def multiple_check(m, captures, count=2):
-    """The SDK's three tiers suggest the fourth capture should retain heroic rank."""
+def multiple_check(m, owned_count, count=2, preowned=False):
+    """Predict rank from the number of owned academies, including preplaced ownership."""
     p = m.player()
     t = Test()
     t.areas['Recruit yard'] = square(*m.site('base gun'), 300)
@@ -206,20 +206,23 @@ def multiple_check(m, captures, count=2):
     owned = [('NAMED_OWNED_BY_PLAYER', p, academy) for academy in academies]
     t.scripts = [Script('Test - fund barracks', [], [('PLAYER_SET_MONEY', p, 2000)]),
                  Script('Test - order recruit', [('TIMER_EXPIRED', 'Order recruit'),
-                                                 *owned[:captures]], [
+                                                 *owned[:owned_count]], [
                      ('NAMED_USE_COMMANDBUTTON_ABILITY', 'Academy barracks', 'Command_Construct' + RECRUIT)]),
                  Script('Test - order timer', [], [('SET_MILLISECOND_TIMER', 'Order recruit', 20.0)])]
     engineers = ['Academy engineer', *(f'{label} engineer' for label in labels)]
     stages = ['capture', *(f'capture {label.lower()}' for label in labels)]
-    for stage, academy, engineer in zip(stages, academies[:captures], engineers):
-        s8.at(t, stage, 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', engineer, academy)])
+    if not preowned:
+        for stage, academy, engineer in zip(stages, academies[:owned_count], engineers):
+            s8.at(t, stage, 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', engineer, academy)])
     s8.total(t, 'AcademyOwner', '学院', [(1 << i, cond) for i, cond in enumerate(owned)])
     s8.total(t, 'AcademyRecruit', '出兵', [
         (1, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p, 2, 1, RECRUIT, 'Recruit yard'))])
     s8.total(t, 'AcademyRank', '军衔', [
         (1 << i, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, 'Upgrade_Veterancy_' + rank))
         for i, rank in enumerate(('VETERAN', 'ELITE', 'HEROIC'))])
-    t.expect = [('学院', 16, '==', (1 << captures) - 1, 34), ('出兵', 29, '==', 1, 34)]
+    t.expect = [('学院', 16, '==', (1 << owned_count) - 1, 34), ('出兵', 29, '==', 1, 34)]
+    if count == 1:
+        t.expect.append(('学院', 3, '==', int(preowned), 8))
     s8.watch(t, 35)
     return t
 
@@ -231,6 +234,9 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_multiple': multiple_mission,
            'engine_veterancytech_triple': lambda: multiple_mission(3),
            'engine_veterancytech_quad': lambda: multiple_mission(4),
+           'engine_veterancytech_stock': lambda: mission(True, name='CampVetStock', barracks_angle=pi),
+           'engine_veterancytech_owned': lambda: mission(True, name='CampVetOwned', barracks_angle=pi,
+                                                        academy_side='p1'),
            'engine_veterancytech_loss': lambda: mission(True, name='CampVetLoss', barracks_angle=pi)}
 CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_off': {'a': lambda m: check(m, False)},
@@ -244,5 +250,7 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                          'b': lambda m: multiple_check(m, 3, count=3)},
           'engine_veterancytech_quad': {'a': lambda m: multiple_check(m, 3, count=4),
                                        'b': lambda m: multiple_check(m, 4, count=4)},
+          'engine_veterancytech_stock': {'a': lambda m: multiple_check(m, 1, count=1)},
+          'engine_veterancytech_owned': {'a': lambda m: multiple_check(m, 1, count=1, preowned=True)},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}

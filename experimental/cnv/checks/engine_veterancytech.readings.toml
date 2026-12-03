@@ -106,3 +106,18 @@ expect = [
     "vals(three)[16:19] == [[7, 0, 0]] * 3 and vals(four)[16:19] == [[15, 0, 0]] * 3",
     "vals(three)[29:34] == [[7, 1, 7]] * 5 and vals(four)[29:34] == [[15, 1, 7]] * 5",
 ]
+
+[[reading]]
+id = "initial_academy_ownership_does_not_grant_veterancy"
+scenes = {captured = {build = "engine_veterancytech_stock", check = "a", until = 34}, preowned = {build = "engine_veterancytech_owned", check = "a", until = 34}}
+bench = """CampVetStockA_mcp_1203_145046 / CampVetOwnedA_mcp_1203_145305.
+Ownership, recruit count and rank at s1–9 were 0/0/0 and 1/0/0, respectively.
+Both read 1/0/0 at s10–23. At s24–36 they read 1/1/1 and 1/1/0."""
+proves = """Starting with an owned stock academy gives the first new Peacekeeper no rank.
+The engineer-capture control, with the same owner and order time, gives veteran rank.
+Other ways to change an academy's owner before its first capture are outside this reading."""
+expect = [
+    "vals(captured)[3:8] == [[0, 0, 0]] * 5 and vals(preowned)[3:8] == [[1, 0, 0]] * 5",
+    "vals(captured)[16:20] == vals(preowned)[16:20] == [[1, 0, 0]] * 4",
+    "vals(captured)[29:34] == [[1, 1, 1]] * 5 and vals(preowned)[29:34] == [[1, 1, 0]] * 5",
+]

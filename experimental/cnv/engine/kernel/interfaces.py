@@ -261,6 +261,18 @@ class Deposit(Interface):
         raise NotImplementedError
 
 
+class CaptureVeterancy(Interface):
+    """An academy's production upgrade tiers become active on engineer capture."""
+    __slots__ = ()
+
+    def activate(self):
+        raise NotImplementedError
+
+    def active_tiers(self):
+        """The configured tiers, or None before capture."""
+        raise NotImplementedError
+
+
 class Toggle(Interface):
     """ToggleStatusSpecialAbilityUpdate, any number a thing, in its blocks' order (step M5): its rules (rules: power,
     pack, unpack, states), the index of its ToggleState now (state: 0 until a press moves it), whether a press ever

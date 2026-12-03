@@ -175,22 +175,19 @@ class Production:
         X87: two captured stock academies owned by the same player make the recruit elite.
         X88: three captured stock academies owned by the same player make the recruit heroic.
         X89: four captured stock academies still make the recruit heroic.
-        INFERRED: check the living academy owner at exit and translate each reached tier once
-        (each creation upgrade adds one rank). Allied sharing, initial ownership, mixed academy
-        upgrade tables, five or more academies and the exact rank decision frame are gaps.
+        X90: a preowned stock academy without a capture gives no rank.
+        INFERRED: activate on engineer capture, check the living academy owner at exit and
+        translate each reached tier once (each creation upgrade adds one rank). Allied sharing,
+        scripted transfers before first capture, mixed upgrade tables, five or more academies
+        and the exact rank decision frame are gaps.
         """
-        grants = [inner for body in living
-                  if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds
-                  for _, inner in simunits.module_blocks(body.template, 'CaptureAndGiveUpgradeBehavior', self.own)]
+        grants = [tiers for body in living if body.owner == owner and 'GRANTS_VETERANCY' in body.kinds
+                  for academy in body.find(interfaces.CaptureVeterancy)
+                  if (tiers := academy.active_tiers()) is not None]
         ownership = len(grants)
         if not 1 <= ownership <= 4:
             return
-        tiers = {}
-        for head, _ in templates.blocks(grants[0], 'UpgradeMap'):
-            amount = templates.num(templates.attr(head, 'OwnershipAmount'))
-            if amount in range(1, ownership + 1):
-                tiers.setdefault(amount, templates.attr(head, 'ProvidedUpgrade'))
-        reached = set(tiers.values())
+        reached = {upgrade for amount, upgrade in grants[0] if amount in range(1, ownership + 1)}
         for _, production in simunits.module_blocks(factory.template, 'ProductionUpdate', self.own):
             for _, upgrades in templates.blocks(production, 'GiveUpgradeToProduced'):
                 for rule, _ in templates.blocks(upgrades, 'UpgradeTranslate'):

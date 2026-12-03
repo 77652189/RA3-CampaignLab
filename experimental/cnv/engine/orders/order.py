@@ -244,6 +244,8 @@ def capture_due(world, peers):
             world.change()
             continue
         g.owner = b.owner
+        for academy in g.find(interfaces.CaptureVeterancy):
+            academy.activate()
         world.note('占领', f'{world.label(b)} 占下 {world.label(g)}，归 {world.who(b.owner)}')
         m = g.find(interfaces.Deposit) if g.modules else None
         if m is not None:                               # engine/modules/deposit.py (step M4)
