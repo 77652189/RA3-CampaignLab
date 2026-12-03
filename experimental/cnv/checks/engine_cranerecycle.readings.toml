@@ -4368,3 +4368,14 @@ expect = ["any(606 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 75
           "rows[-1]['Frame'] >= 1661",
           "all((r['State'], r['Wallet']) == (15, 1650) for r in rows if r['Frame'] >= 1661)",
           "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
+id = "right_click_attacks_the_crane_when_friendship_stays_withdrawn"
+scene = {build = "engine_cranerecycle", check = "fe", until = 126.8667, script = "35.9334 回收 Tank on 去 Crane on; 106 攻击 Tank off 打 Crane off"}
+bench = "E703 CampRecycleFe_mcp_1203_005107: State / Wallet / Ally Wallet f599–1243 21/750/0 and f1251–1800 27/750/0. The Hammer credits 750 at f585. The V4 takes a player order targeting the Crane at f1590 and reduces its HP to 875 at f1744 and 250 at f1837. The capture ends at f1903."
+proves = "With the Crane still neutral toward the stopped V4 and the V4 hostile toward the Crane, the right-click yields an attack and only the Hammer refunds. Replay seeds the observed orders and checks the HUD. Native dispatch and hit timing remain gaps."
+expect = ["any(599 <= r['Frame'] < 1220 and (r['State'], r['Wallet']) == (21, 750) for r in rows)",
+          "any(1251 <= r['Frame'] < 1590 and (r['State'], r['Wallet']) == (27, 750) for r in rows)",
+          "rows[-1]['Frame'] == 1800",
+          "all((r['State'], r['Wallet']) == (27, 750) for r in rows if r['Frame'] >= 1650)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
