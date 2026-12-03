@@ -610,9 +610,19 @@ def _cnv_check(name, check, build, keep, shell=()):
         harness.SPEED = was
 
 
+def _prune_if_low():
+    """Disk near full: start prune.py (oldest bench leftovers first) in the background (user 12-02)."""
+    import shutil
+    import subprocess
+    if shutil.disk_usage(os.path.expanduser('~')).free < 100 * 2 ** 30:     # prune.MIN_FREE_GB
+        subprocess.Popen([sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'prune.py'), '--apply'],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def _cnv_run(name, check, build, keep, shell=()):
     import json
-    args = [BUILD, name] + (['--check', check] if check else []) + list(shell)
+    _prune_if_low()
+    args =[BUILD, name] + (['--check', check] if check else []) + list(shell)
     code, out = lab(*args, '--plan', *([] if build else ['--no-build']))
     plan = next((json.loads(x[5:]) for x in out.splitlines() if x.startswith('PLAN ')), None)
     if code or plan is None:
