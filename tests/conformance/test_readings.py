@@ -31,6 +31,8 @@ READING_XFAILS = {
         'E687: the sim crosses the centre after deletion, the bench walks around; see work/re/e687_wall_plug_delete.md',
     'short_wall_budget_consumes_the_later_top_up':
         'E711: simulator omits the wall connection and later spending; see work/re/handoff-e.md and work/re/e711_wall_topup.md',
+    'one_cell_wall_collects_only_the_remaining_cost_after_the_second_grant':
+        'E712: simulator omits the wall connection and both later debits; see work/re/handoff-e.md and work/re/e712_wall_split_topup.md',
 }
 
 

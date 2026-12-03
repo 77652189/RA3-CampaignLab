@@ -135,7 +135,7 @@ def transferred(m, return_to_owner=False, kill_after_transfer=False):
 
 
 def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_area=None,
-                 drag_preview=True, endpoint=(741, 284), count_segment_template=False, funds=10000, top_up=False):
+                 drag_preview=True, endpoint=(741, 284), count_segment_template=False, funds=10000, top_ups=()):
     """Place a retail hub, then try an endpoint on or off the placement grid axis."""
     t = Test()
     p1 = m.player('p1')
@@ -155,12 +155,13 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
     t.counters.append(('Wall funds', 'Funds'))
     t.scripts.append(Script('Test - read wall funds', [], [
         ('SET_PLAYER_MONEY_TO_COUNTER', p1, 'Wall funds')], once=False))
-    if top_up:
-        timer = 'Wall top-up delay'
-        t.scripts[0].do.append(('SET_TIMER', timer, 1050))
+    if top_ups:
         t.counters.append(('Wall top-up', 'TopUp'))
-        t.scripts.append(Script('Test - give wall top-up', [('TIMER_EXPIRED', timer)], [
-            ('PLAYER_GIVE_MONEY', p1, 10), ('SET_COUNTER', 'Wall top-up', 1)]))
+    for count, (frame, amount) in enumerate(top_ups, 1):
+        timer = f'Wall top-up delay {count}'
+        t.scripts[0].do.append(('SET_TIMER', timer, frame))
+        t.scripts.append(Script(f'Test - give wall top-up {count}', [('TIMER_EXPIRED', timer)], [
+            ('PLAYER_GIVE_MONEY', p1, amount), ('SET_COUNTER', 'Wall top-up', count)]))
     if middle_cells:
         counter = 'Wall cells'
         t.counters.append((counter, 'Cells'))
@@ -202,7 +203,7 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
                     ('bench_click', dict(x=endpoint[0], y=endpoint[1], world=False))]
     else:
         t.bench.append(('bench_click', dict(x=x + 150, y=y)))
-    t.bench.append(('bench_watch', dict(watch, seconds=12)))
+    t.bench.append(('bench_watch', dict(watch, seconds=22 if len(top_ups) > 1 else 12)))
     if kill_area:
         t.bench.append(('bench_watch', dict(watch, seconds=35, every=2)))
     return t
@@ -216,14 +217,14 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-def one_cell_connection(m, count_segment_template=False, funds=10000, top_up=False):
+def one_cell_connection(m, count_segment_template=False, funds=10000, top_ups=()):
     """Reuse the same clicks for single-cell cap and connection-filter controls."""
     if count_segment_template:
         m.ext_logs = ('units880to1200',)
-    if top_up:
-        m.ext_logs = ('units930to1200',)
+    if top_ups:
+        m.ext_logs = ('units930to1350' if len(top_ups) > 1 else 'units930to1200',)
     return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306),
-                        count_segment_template=count_segment_template, funds=funds, top_up=top_up)
+                        count_segment_template=count_segment_template, funds=funds, top_ups=top_ups)
 
 
 def plug_scene():
@@ -333,7 +334,9 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                        'c': lambda m: one_cell_connection(m, count_segment_template=True),
                        'd': lambda m: one_cell_connection(m, funds=20),
                        'e': lambda m: one_cell_connection(m, funds=30),
-                       'f': lambda m: one_cell_connection(m, funds=20, top_up=True),
-                       'g': lambda m: one_cell_connection(m, funds=30, top_up=True)},
+                       'f': lambda m: one_cell_connection(m, funds=20, top_ups=((1050, 10),)),
+                       'g': lambda m: one_cell_connection(m, funds=30, top_ups=((1050, 10),)),
+                       'h': lambda m: one_cell_connection(m, funds=20, top_ups=((1050, 5), (1170, 10))),
+                       'i': lambda m: one_cell_connection(m, funds=30, top_ups=((1050, 5), (1170, 10)))},
           'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}

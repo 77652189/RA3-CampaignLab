@@ -308,6 +308,14 @@ expect = ["all((rows[-1]['Hubs'], rows[-1]['TopUp']) == (2, 1) for rows in (shor
           "(short[-1]['Funds'], exact[-1]['Funds']) == (0, 10)"]
 
 [[reading]]
+id = "one_cell_wall_collects_only_the_remaining_cost_after_the_second_grant"
+scenes = {short = {build = "wallmax2", check = "h", until = 87, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}, exact = {build = "wallmax2", check = "i", until = 87, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}}
+bench = "E712 CampWallMax2H_mcp_1203_022333 / CampWallMax2I_mcp_1203_021637: both logs show +5 at f1051 and +10 at f1171. Short funds settle at 0 (s72.6–77.67) and 5 (s80.13–89.27); exact funds settle at 5 (s71.07–77.6) and 15 (s78.2–92.27). Both keep 2 hubs and 1 WALL_SEGMENT."
+proves = "After the first grant is exhausted, the short-budget connection collects only the remaining 5 from the second grant. The stored balance and individual debit events are gaps. Replay placement coordinates and order frames are INFERRED."
+expect = ["all(any((r['TopUp'], r['Funds']) == (1, funds) for r in rows) for rows, funds in ((short, 0), (exact, 5)))",
+          "all(tuple(rows[-1][k] for k in ('Hubs', 'WallStatus', 'TopUp', 'Funds')) == (2, 1, 2, funds) for rows, funds in ((short, 5), (exact, 15)))"]
+
+[[reading]]
 id = "excluding_the_hub_template_preserves_placement_without_the_one_cell_connection"
 scene = {build = "wallhubfilter", check = "b", until = 79, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
 bench = "E647 CampWallFilterB_mcp_1202_170547: hubs / WallStatus / funds are 1 / 0 / 9990 at s34.8–59.27 and 2 / 0 / 9980 at s66.8–79.2. E646 at the same clicks and MaxNumSegments=2 ends at 2 / 1 / 9970 with the retail filter."
