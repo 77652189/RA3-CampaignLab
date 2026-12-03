@@ -35,6 +35,8 @@ READING_XFAILS = {
         'E711: simulator omits the wall connection and later spending; see work/re/handoff-e.md and work/re/e711_wall_topup.md',
     'one_cell_wall_collects_only_the_remaining_cost_after_the_second_grant':
         'E712: simulator omits the wall connection and both later debits; see work/re/handoff-e.md and work/re/e712_wall_split_topup.md',
+    'only_the_stock_singularity_kills_infantry_and_moves_the_living_tank':
+        'X70: simulator omits the singularity kill, gather and expiration; see work/re/handoff-x.md and work/re/x70_squeezefling.md',
 }
 
 

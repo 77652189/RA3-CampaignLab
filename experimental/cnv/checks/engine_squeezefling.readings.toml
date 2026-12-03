@@ -1,0 +1,19 @@
+[[reading]]
+id = "only_the_stock_singularity_kills_infantry_and_moves_the_living_tank"
+scene = {build = "engine_squeezefling", check = "pair", until = 45}
+bench = """CampSqueezePair_mcp_1203_043355: Stock / Removed / Outer read
+1123 / 1123 / 27 at f452–462 and 1202 / 1123 / 27 at f501–588.
+At f603–939 the readings were 160 / 99 / 27.
+CampSqueezePair_mcp_1203_043734 repeated the baseline and the centre result.
+Both outer tanks took the scripted hit from 3000 to 2900 HP at f610, and
+f611–934 read 160 / 99 / 63. Both native damage logs recorded the stock
+infantry at 0 HP at f465 with source ID 0."""
+proves = """Both effects spawned with both sets of targets still in place.
+Only the stock effect killed the infantry and moved the living tank to the
+centre. The tank stayed alive and at the centre after the effect expired.
+Fling trajectory and a nonzero source ID for the infantry death remain gaps."""
+expect = [
+    "any(v[:3] == [1123, 1123, 27] for v in vals(rows) if 450 <= v[3] <= 462)",
+    "any(v[:3] == [1202, 1123, 27] for v in vals(rows) if 510 <= v[3] <= 570)",
+    "any(v[:3] == [160, 99, 63] for v in vals(rows) if 615 <= v[3] <= 660)",
+]
