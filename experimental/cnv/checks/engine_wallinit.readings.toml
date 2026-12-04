@@ -132,6 +132,14 @@ proves = "Direct named deletion removes the transferred preplaced Soviet wall hu
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(0, 11, 1, 0)] * 2"
 
 [[reading]]
+id = "deleted_soviet_wall_hub_briefly_retains_its_named_owner"
+scene = {build = "wallhubadj", check = "j", until = 19}
+bench = "E831: the f181 HUD sample (logic s12.07) reads 100 / 11 / 1 / 0 for hub / segment / original WallStatus / recipient WallStatus. E832 CampWallHubAdjJ_mcp_1203_220714 reads 110 / 11 / 1 / 0 at f180 and 0 / 11 / 1 / 0 at f196, with no HUD sample at f181."
+proves = "In the deletion window, NAMED_NOT_DESTROYED has cleared while NAMED_OWNED_BY_PLAYER still matches the recipient."
+expect = "tuple(rows[times.index(12)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) == (100, 11, 1, 0)"
+mismatch = "E832: simulator f181 (s12 sample) still reads 110 / 11 / 1 / 0, then the raw hub counter is 0 at f182. See work/re/e832_wallhubadj_delete_window.md."
+
+[[reading]]
 id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
 scene = {build = "wallspawnhubs", check = "a", until = 20}
 bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."

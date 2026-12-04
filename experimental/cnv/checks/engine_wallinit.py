@@ -122,6 +122,8 @@ def rebuilt_segment(m):
 def transferred(m, return_to_owner=False, kill_role=None, role='segment', removal_action='NAMED_KILL'):
     """Transfer one preplaced wall and count WALL_SEGMENT for both owners."""
     m.ext = True
+    if role == kill_role == 'hub' and removal_action == 'NAMED_DELETE':
+        m.ext_logs = ('units175to210',)
     t = check(m, roles=('hub', 'segment'))
     new_owner = m.player('s1')
     timer = 'Wall transfer delay'
