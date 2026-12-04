@@ -35,7 +35,7 @@ def inherit_wall(name, parent, override=''):
 
 
 def mission(secondary_status=None, inherited=False, child_status=None, child_starts_secondary=None,
-            grandchild=False):
+            grandchild=False, grandchild_starts_secondary=False):
     parent_mode = 'hub' if child_starts_secondary is True else 'segment'
     units = [wall(mode, secondary_status) for mode in ('hub', parent_mode, 'none')]
     name = 'CampWallAlt' if secondary_status else 'CampWallInit'
@@ -48,8 +48,8 @@ def mission(secondary_status=None, inherited=False, child_status=None, child_sta
             attrs = f'StartInSecondaryModel="{str(child_starts_secondary).lower()}"'
         elif child_status:
             attrs = f'SecondaryObjectStatus="{child_status}"'
-        override = (f'<Behaviors><WallBuilderBehavior id="ModuleTag_WallBuilder" '
-                    f'{attrs}/></Behaviors>') if attrs else ''
+        module = '<Behaviors><WallBuilderBehavior id="ModuleTag_WallBuilder" {}/></Behaviors>'
+        override = module.format(attrs) if attrs else ''
         units[0] = inherit_wall(child, parent, override)
         if child_starts_secondary is None:
             name = 'CampWallChild'
@@ -58,8 +58,9 @@ def mission(secondary_status=None, inherited=False, child_status=None, child_sta
             name = 'CampWallStart' if child_starts_secondary else 'CampWallStop'
             roles = ('child', 'parent', 'none')
         if grandchild:
-            units[2] = inherit_wall('CNVWallGrandchild', child)
-            name = 'CampWallGrand'
+            override = module.format('StartInSecondaryModel="true"') if grandchild_starts_secondary else ''
+            units[2] = inherit_wall('CNVWallGrandchild', child, override)
+            name = 'CampWallAgain' if grandchild_starts_secondary else 'CampWallGrand'
             roles = ('child', 'parent', 'grandchild')
     m = Mission(name=name, map=festival, units=units, facts={})
     m.ext = secondary_status is not None
@@ -113,6 +114,9 @@ MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitstop': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_starts_secondary=False),
            'wallinitgrand': lambda: mission(secondary_status='NO_ATTACK', inherited=True,
                                             child_starts_secondary=False, grandchild=True),
+           'wallinitagain': lambda: mission(secondary_status='NO_ATTACK', inherited=True,
+                                            child_starts_secondary=False, grandchild=True,
+                                            grandchild_starts_secondary=True),
            'wallbuildoff': lambda: construction(enabled=False),
            'wallmax10': lambda: construction(max_segments=10),
            'wallmax1': lambda: construction(max_segments=1),
