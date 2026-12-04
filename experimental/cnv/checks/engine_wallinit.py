@@ -27,6 +27,7 @@ wallinitnear:b (2026-12-04): after the spawned segment is killed, the hub surviv
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 wallinitchild:a (2026-12-04): unnamed child / no-module / direct wall counts reach 1 / 1 / 1; NO_ATTACK goes 1, 1, 2.
 wallinitover:a (2026-12-04): the unnamed child adds one WALL_SEGMENT at s2.93; the direct wall adds one NO_ATTACK at s10.87.
+wallinitstop:a (2026-12-04): the parent adds one NO_ATTACK at s2.93; neither the no-module control nor the child adds another.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -102,6 +103,7 @@ UNNAMED_ALT_SCENES = {  # Spawn order, NO_ATTACK roles, measure the child's alte
     ('wallinitchild', 'a'): (('child', 'none', 'segment'), ('child', 'segment'), False),
     ('wallinitover', 'a'): (('child', 'none', 'segment'), ('segment',), True),
     ('wallinitstart', 'a'): (('parent', 'none', 'child'), ('child',), False),
+    ('wallinitstop', 'a'): (('parent', 'none', 'child'), ('parent',), False),
 }
 
 

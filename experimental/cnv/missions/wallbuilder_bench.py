@@ -27,8 +27,8 @@ def wall(mode, secondary_status=None):
     return Unit(name, xml, what='WallBuilder initialization ' + mode)
 
 
-def mission(secondary_status=None, inherited=False, child_status=None, child_starts_secondary=False):
-    parent_mode = 'hub' if child_starts_secondary else 'segment'
+def mission(secondary_status=None, inherited=False, child_status=None, child_starts_secondary=None):
+    parent_mode = 'hub' if child_starts_secondary is True else 'segment'
     units = [wall(mode, secondary_status) for mode in ('hub', parent_mode, 'none')]
     name = 'CampWallAlt' if secondary_status else 'CampWallInit'
     roles = ('hub', 'segment', 'none')
@@ -36,8 +36,8 @@ def mission(secondary_status=None, inherited=False, child_status=None, child_sta
         parent = units[1].id
         child = 'CNVWallChild'
         attrs = ''
-        if child_starts_secondary:
-            attrs = 'StartInSecondaryModel="true"'
+        if child_starts_secondary is not None:
+            attrs = f'StartInSecondaryModel="{str(child_starts_secondary).lower()}"'
         elif child_status:
             attrs = f'SecondaryObjectStatus="{child_status}"'
         override = (f'<Behaviors><WallBuilderBehavior id="ModuleTag_WallBuilder" '
@@ -46,8 +46,12 @@ def mission(secondary_status=None, inherited=False, child_status=None, child_sta
     <Includes><Include type="instance" source="DATA:CNVUnits/Data/{parent}.xml"/></Includes>
     <GameObject id="{child}" inheritFrom="{parent}">{override}</GameObject>
 </AssetDeclaration>''')
-        name = 'CampWallStart' if child_starts_secondary else 'CampWallChild'
-        roles = ('child', 'parent' if child_starts_secondary else 'segment', 'none')
+        if child_starts_secondary is None:
+            name = 'CampWallChild'
+            roles = ('child', 'segment', 'none')
+        else:
+            name = 'CampWallStart' if child_starts_secondary else 'CampWallStop'
+            roles = ('child', 'parent', 'none')
     m = Mission(name=name, map=festival, units=units, facts={})
     m.ext = secondary_status is not None
     for i, (role, unit) in enumerate(zip(roles, units)):
@@ -97,6 +101,7 @@ MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitchild': lambda: mission(secondary_status='NO_ATTACK', inherited=True),
            'wallinitover': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_status='WALL_SEGMENT'),
            'wallinitstart': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_starts_secondary=True),
+           'wallinitstop': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_starts_secondary=False),
            'wallbuildoff': lambda: construction(enabled=False),
            'wallmax10': lambda: construction(max_segments=10),
            'wallmax1': lambda: construction(max_segments=1),
