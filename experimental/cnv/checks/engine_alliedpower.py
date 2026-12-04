@@ -10,6 +10,8 @@ With two 300-demand recipients, predict that both have power if each gets
 its own full grant, and only the eligible recipient does in the control.
 2026-12-03, s13–49 (capture / power / coil count): six 1/7/661;
 seven 1/3/761. Both recipients are eligible in these scenes.
+With stock 50-demand cranes, both allies have power at 500/500 demand (7);
+only the first ally and the captor have power at 500/525 demand (3).
 """
 import re
 from types import SimpleNamespace
@@ -23,6 +25,7 @@ from parts import Mission, Script, Test
 HOST = 'NeutralPowerPlant'
 OFF = 'CNXAlliedPowerOff'
 PLANT = 'SovietPowerPlant'
+CRANE = 'SovietCrane'  # Stock demand: 50.
 
 # Initial relations, ally coils, expected power and targets, switch, (relation to s2, its coils).
 FRIEND = (2, 0., 'Friend')
@@ -40,10 +43,14 @@ SCENES = {
     'one': (FRIEND, NEUTRAL, 4, 3, 0, (), (NEUTRAL, 4)),
     'six': (FRIEND, NEUTRAL, 6, 7, 0, (), (FRIEND, 6)),
     'seven': (FRIEND, NEUTRAL, 6, 3, 0, (), (FRIEND, 7)),
+    'equal': (FRIEND, NEUTRAL, 6, 7, 0, (), (FRIEND, 6)),
+    'over': (FRIEND, NEUTRAL, 6, 3, 0, (), (FRIEND, 7)),
 }
+CRANE_LANES = {'s1': 'high gun', 's2': 'low gun'}
+EXTRA_LOADS = {'equal': ('s1', 's2'), 'over': ('s1',)}
 
 
-def mission(enabled, coils=1, *, third_coils=0):
+def mission(enabled, coils=1, *, third_coils=0, loads=()):
     units = []
     if not enabled:
         plant = clone(f'Neutral/Structures/{HOST}.xml', HOST, OFF)
@@ -56,6 +63,8 @@ def mission(enabled, coils=1, *, third_coils=0):
     name = f'CampAllyPw{coils}' if coils > 1 else ('CampAllyPwOn' if enabled else 'CampAllyPwOff')
     if third_coils:
         name = 'CAllyPwTwo' if coils == 4 else f'CAllyPw{coils}{third_coils}'
+    if loads:
+        name = f'CAllyLoad{third_coils}'
     m = Mission(name=name, map=probe_map, units=units)
     m.put(HOST if enabled else OFF, 'switch gun', side='neutral', name='Neutral plant')
     m.put('AlliedEngineer', 'switch gun', 0, -220, name='Plant engineer')
@@ -64,6 +73,8 @@ def mission(enabled, coils=1, *, third_coils=0):
             for i in range(count):
                 m.put('SovietBaseDefenseAdvanced', f'{lane} gun', i % 2 * 300, i // 2 * 400,
                       side=side, name=f'{side} coil {i}')
+        for side in loads:
+            m.put(CRANE, CRANE_LANES[side], -350, 400, side=side, name=f'{side} load')
         return m
     for side, lane in (('p1', 'base'), ('s1', 'high')):
         m.put('SovietBaseDefenseAdvanced', f'{lane} gun', side=side, name=f'{side} coil')
@@ -111,6 +122,14 @@ def check(m, scene):
         count = 1 + 10 * coils + 100 * third_coils
         t.expect = [('占领', 3, '==', 2, 6), ('供电', 3, '==', 0, 6), ('炮塔', 3, '==', count, 6),
                     ('占领', 30, '==', 1, 46), ('供电', 30, '==', power, 46), ('炮塔', 30, '==', count, 46)]
+        if scene in EXTRA_LOADS:
+            loads = EXTRA_LOADS[scene]
+            owners = {'s1': 1, 's2': 2}
+            s8.total(t, 'AllyPowerLoad', '起重机', [
+                (owners[side], ('NAMED_OWNED_BY_PLAYER', m.player(side), f'{side} load')) for side in loads
+            ])
+            mask = sum(owners[side] for side in loads)
+            t.expect += [('起重机', 3, '==', mask, 6), ('起重机', 30, '==', mask, 46)]
         s8.watch(t, 48)
         return t
     plant_pads = [] if switch else [('Ally plant', 'Ally power pad')]
@@ -158,7 +177,11 @@ for _scene, (_, _, _coils, _, _, _, _second) in SCENES.items():
     if _second is not None:
         _third_coils = _second[1]
         _build = 'engine_alliedpower_two' if _coils == 4 else f'engine_alliedpower_{_coils}{_third_coils}'
-        MISSION[_build] = lambda coils=_coils, third_coils=_third_coils: mission(True, coils, third_coils=third_coils)
+        _loads = EXTRA_LOADS.get(_scene, ())
+        if _loads:
+            _build = f'engine_alliedpower_{_scene}'
+        MISSION[_build] = lambda coils=_coils, third_coils=_third_coils, loads=_loads: mission(
+            True, coils, third_coils=third_coils, loads=loads)
         CHECKS.setdefault(_build, {})[_scene] = lambda m, scene=_scene: check(m, scene)
     elif _coils > 1:
         _build = f'engine_alliedpower_{_scene}'

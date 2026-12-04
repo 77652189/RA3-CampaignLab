@@ -121,3 +121,32 @@ expect = [
     "vals(seven)[13:15] == [[1, 3, 761]] * 2",
 ]
 mismatch = {xfail = "At s13–14 the bench reads 1/7/661 and 1/3/761; the simulator still reads 2/0/661 and 2/0/761. Both transition at simulator s15. See work/re/x113_alliedpower_two_loads.md."}
+
+[[reading]]
+id = "a_captured_neutral_plant_powers_two_allies_at_500_demand_each"
+scenes = {equal = {build = "engine_alliedpower_equal", check = "equal", until = 50}, over = {build = "engine_alliedpower_over", check = "over", until = 50}}
+bench = """CAllyLoad6Equal_mcp_1204_000536 / CAllyLoad7Over_mcp_1203_235419:
+capture / power / coil counts / crane owners were 2/0/661/3 and 2/0/761/1
+at s1–12, then 1/7/661/3 and 1/3/761/1 at s13–49. Each coil needs 75 power
+and each crane 50. Power bits 1/2/4 identify the captor and both allies.
+Crane owner bits 1/2 identify the first and second ally."""
+proves = """With the captured plant as the sole source and both recipients
+eligible, both allies can meet 500 demand simultaneously. At 500/525 the
+first ally stays powered and the second runs short. The captor meets its
+75 demand in either scene. The HUD does not show the exact power grant."""
+expect = [
+    "vals(equal)[1:13] == [[2, 0, 661, 3]] * 12 and vals(over)[1:13] == [[2, 0, 761, 1]] * 12",
+    "vals(equal)[15:50] == [[1, 7, 661, 3]] * 35 and vals(over)[15:50] == [[1, 3, 761, 1]] * 35",
+]
+
+[[reading]]
+id = "the_500_demand_scenes_complete_capture_by_s13"
+scenes = {equal = {build = "engine_alliedpower_equal", check = "equal", until = 15}, over = {build = "engine_alliedpower_over", check = "over", until = 15}}
+bench = """Both CAllyLoad scenes first sampled capture and power changes
+at s13, with coil counts and crane owners unchanged."""
+proves = """Capture and allied supply were first sampled at s13 in both layouts."""
+expect = [
+    "vals(equal)[13:15] == [[1, 7, 661, 3]] * 2",
+    "vals(over)[13:15] == [[1, 3, 761, 1]] * 2",
+]
+mismatch = {xfail = "At s13–14 the bench reads 1/7/661/3 and 1/3/761/1. The simulator still reads 2/0/661/3 and 2/0/761/1, then transitions at s15. See work/re/x114_alliedpower_500.md."}
