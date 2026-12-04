@@ -1369,6 +1369,16 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "crane_named_entry_pays_one_credit_at_one_ten_thousandth_percent"
+scene = {build = "engine_cranerecycle", check = "vn", until = 16}
+bench = "E877 CampRecycleVn_mcp_1204_052914: both Hammers accept named entry at f45, the stock and edited Cranes pay 750 and 1 at f91, and both Hammers disappear at f92. HUD Alive/Approach/Wallet reads 3/3/0 at f75–90 and 0/3/751 at f99–225."
+proves = "The edited Crane accepts the 0.0001% rate and pays one credit for a 1000-credit Hammer on named entry. Native eligibility and settlement phases, right-click at this rate, and smaller rates remain gaps. See work/re/e877_crane_named_ten_thousandth_percent.md."
+expect = """
+(any(75 <= r['Frame'] <= 90 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 3, 0) for r in rows)
+ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 751))
+"""
+
+[[reading]]
 id = "crane_with_negative_cash_back_recycles_at_zero_balance"
 scene = {build = "engine_cranerecycle", check = "hr", until = 16}
 bench = "E778 CampRecycleHr_mcp_1203_135337: the edited Crane's Hammer accepts named entry at f45 and disappears at f92. HUD Alive/Approach/Wallet reads 1/2/0 at f98–138. The stock Hammer accepts at f120, pays 750 at f166 and disappears at f167; HUD reads 0/3/750 at f170–225."
