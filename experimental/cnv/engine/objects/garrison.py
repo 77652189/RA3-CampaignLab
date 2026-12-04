@@ -379,8 +379,8 @@ class Garrisons:
         # E538/E539: 25% pays 250 for a Hammer on named entry and right-click.
         # E671: 125% pays 1250 for a Hammer. E676: 63% of 950 pays 599 on named entry.
         # E677/E679: 62.5% and 62.58% of 950 pay 594 and 595 on named entry.
-        # Rounding other fractional-credit payouts remains INFERRED.
-        return (cost * percent + 50) // 100
+        # E872: 0.04% and 75.04% of 1000 pay 1 and 751 on named entry. The ceiling rule for other inputs is INFERRED.
+        return math.ceil(cost * percent / 100)
 
     def handle_named_recycle(self, u, g):
         """Handle a named entry when it targets an otherwise eligible recycler."""

@@ -1309,6 +1309,20 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_subcredit_crane_rate_pays_one_credit_on_named_entry"
+scene = {build = "engine_cranerecycle", check = "vh", until = 16}
+bench = "E872 CampRecycleVh_mcp_1204_044511: Alive/Approach/Wallet was 3/3/0 at f76–91 and 0/3/751 at f98–225. Both Hammers reached zero health at f91."
+proves = "The 0.04% Crane recycles a 1000-credit Hammer on named entry and adds one credit to the stock Crane's 750. The native entry and individual settlement stages remain gaps. See work/re/e872_crane_subcredit_refund.md."
+expect = "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 751)"
+
+[[reading]]
+id = "a_crane_rounds_up_a_fraction_above_a_nonzero_refund"
+scene = {build = "engine_cranerecycle", check = "vi", until = 16}
+bench = "E872 CampRecycleVi_mcp_1204_044807: Alive/Approach/Wallet was 3/3/0 at f75–90 and 0/3/1501 at f98–225. Both Hammers reached zero health at f91."
+proves = "The 75.04% Crane pays 751 for a 1000-credit Hammer on named entry. With the stock Crane's 750, the extra credit still appears above a nonzero refund. Other fractional rates and exact settlement stages remain INFERRED. See work/re/e872_crane_subcredit_refund.md."
+expect = "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 3, 1501)"
+
+[[reading]]
 id = "crane_with_negative_cash_back_recycles_at_zero_balance"
 scene = {build = "engine_cranerecycle", check = "hr", until = 16}
 bench = "E778 CampRecycleHr_mcp_1203_135337: the edited Crane's Hammer accepts named entry at f45 and disappears at f92. HUD Alive/Approach/Wallet reads 1/2/0 at f98–138. The stock Hammer accepts at f120, pays 750 at f166 and disappears at f167; HUD reads 0/3/750 at f170–225."

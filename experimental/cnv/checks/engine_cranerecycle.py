@@ -44,6 +44,8 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-03 ue: f97–1425 State/Wallet/Ally Wallet 61/750/0 with mutual hostility; both Tesla Tanks attack.
 2026-12-04 uk: f92–225 State/Wallet/Ally Wallet 61/750/0 on named entry when the Crane owner sees the Tesla Tanks as enemies.
 2026-12-04 uy: f608–830 State/Wallet 25/750 after the Tesla Tank dies en route to the Crane.
+2026-12-04 vh: f98–225 Alive/Approach/Wallet 0/3/751 at 0.04% cash back.
+2026-12-04 vi: f98–225 Alive/Approach/Wallet 0/3/1501 at 75.04% cash back.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -951,7 +953,7 @@ def edit_crane_control(m, template, *edits, reposition=True):
 
 
 def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
-                  exclude=False, include=False, extra_exclusion=None):
+                  exclude=False, include=False, extra_exclusion=None, wallet=None):
     """Compare the stock Crane with an edited refund rate and optional entry exclusion."""
     if percent is None:
         template, rate = 'CNVCraneDefaultRefund', ''
@@ -966,7 +968,8 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
         exclusion += f'<ExcludeThing>{extra_exclusion}</ExcludeThing>'
     filter_edits = ((close, inclusion + exclusion + close),) if inclusion or exclusion else ()
     edit_crane_control(m, template, ('CashBackPercent="75%"', rate), *filter_edits)
-    wallet = 750 + int((cost * (percent or 0) + 50) // 100)
+    if wallet is None:
+        wallet = 750 + int((cost * (percent or 0) + 50) // 100)
     if click:
         m.ext = True
         t = clicked(m, cross_vehicle=vehicle)
@@ -2049,6 +2052,9 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
+# Fractional refund scenes: edited percentage and measured final wallet across both lanes.
+FRACTIONAL_REFUND_SCENES = {'vh': (0.04, 751), 'vi': (75.04, 1501)}
+
 # Matched Crane scenes: vehicle, cost, click, relations, damage, health, order frame, change frame, target, delete.
 SCENES = {
     'av': ('AlliedAntiStructureVehicle', 1400),
@@ -2505,7 +2511,10 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'ct': lambda m: scout_inclusion(m, exclude=True),
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
-                                 'cw': lambda m: excluded_hammer(m, click=True, include=True)},
+                                 'cw': lambda m: excluded_hammer(m, click=True, include=True),
+                                 **{v: (lambda m, percent=percent, wallet=wallet:
+                                        edited_refund(m, percent=percent, wallet=wallet))
+                                    for v, (percent, wallet) in FRACTIONAL_REFUND_SCENES.items()}},
           'engine_cranerecycleapoc': {
               **{v: (lambda m, v=v: matched_vehicle_scene(m, *SCENES[v])) for v in SCENES},
               'a': lambda m: check(m, apocalypse=True),
