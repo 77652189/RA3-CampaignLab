@@ -154,6 +154,17 @@ expect = [
 ]
 
 [[reading]]
+id = "right_click_recycles_a_below_half_health_campaign_tesla_tank_for_full_refund"
+scene = {build = "engine_cranerecycleapoc", check = "ut", until = 94.0, script = "37.8667 回收 Tank apoc 去 Crane apoc"}
+bench = "E857 CampRecycleApUt_mcp_1204_020300: State / Wallet / Order Health f45–68 70/0/26, f98–422 61/750/26, f628–1410 25/2400/26. The stock Tesla Tank takes the Crane-target order at f568, refunds 1650 at f613 and disappears at f614. The Hammer refunds 750 at f91."
+proves = "At 26% health, the campaign Tesla Tank can still be right-clicked into the friendly stock Crane for the full 1650 refund, as at 63% health. The module-off control survives outside its approach area and logs only its initial order. Replay supplies the accepted order; native click dispatch and exact entry timing remain gaps."
+expect = [
+    "any(45 <= r['Frame'] <= 68 and (r['State'], r['Wallet'], r['Order Health']) == (70, 0, 26) for r in rows)",
+    "any(98 <= r['Frame'] <= 422 and (r['State'], r['Wallet'], r['Order Health']) == (61, 750, 26) for r in rows)",
+    "any(r['Frame'] >= 628 for r in rows) and all((r['State'], r['Wallet'], r['Order Health']) == (25, 2400, 26) for r in rows if r['Frame'] >= 628)",
+]
+
+[[reading]]
 id = "mutual_friendship_recycles_the_campaign_tesla_tank_at_the_stock_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ui", until = 94.27, script = "37.7334 回收 Tank apoc 去 Crane apoc"}
 bench = "E846 CampRecycleApUi_mcp_1204_001406: State / Wallet / Ally Wallet f45–67 70/0/0, f75–89 71/0/0, f98–420 61/750/0, f626–1414 25/2400/0. The stock lane gets the Crane-target order at f566 and loses its tank at f612. The selected control tank gets no new order after its Crane click."
