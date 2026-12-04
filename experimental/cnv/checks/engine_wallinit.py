@@ -20,6 +20,7 @@ wallalladj:o (2026-12-04): after both walls transfer and the segment is deleted,
 wallalladj:r (2026-12-04): returning the segment restores the original WALL_SEGMENT count at s12.93; the hub returns separately by s17.0.
 wallalladj:s (2026-12-04): the hub returns by s13.0; the recipient still counts the segment until it returns by s16.93.
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
+wallinitall:f (2026-12-04): the spawned hub returns by s13.07; both owners count one segment until the spawned segment returns by s16.07.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
 from parts import Script, Test, counted, kindof, square, status
@@ -46,10 +47,10 @@ SCENES = {
 }
 
 
-def adjacent_transfer(m, scene):
+def adjacent_transfer(m, scene, spawn=False):
     roles, kill_role, removal_action, *return_delays = SCENES[scene]
     return transferred(m, return_delays=return_delays, roles=roles, kill_role=kill_role,
-                       removal_action=removal_action)
+                       removal_action=removal_action, spawn=spawn)
 
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
@@ -170,10 +171,10 @@ def transferred(m, return_delays=(), kill_role=None, roles=('segment',), removal
                                ('WallStatus', 8, '==', original_segments - 1), ('NewWallStatus', 8, '==', 1)]
     if hub_transferred:
         t.scripts.append(Script('Test - confirm hub ownership',
-                                [('NAMED_OWNED_BY_PLAYER', new_owner, m.role('hub').name)],
+                                [('NAMED_OWNED_BY_PLAYER', new_owner, wall_names[roles.index('hub')])],
                                 [('INCREMENT_COUNTER', 100, 'Wall hub')], once=False))
         t.expect[0] = ('hub', 2, '==', 10, 5)
-        t.expect[-2:] = [('hub', 8, '==', 110), ('WallStatus', 8, '==', 1 - segment_transferred),
+        t.expect[-2:] = [('hub', 8, '==', 110), ('WallStatus', 8, '==', original_segments - segment_transferred),
                          ('NewWallStatus', 8, '==', segment_transferred)]
     if return_delays:
         split_return = len(return_delays) == 2
@@ -406,7 +407,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallinitall': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': transferred, 'd': lambda m: transferred(m, spawn=True),
-                          'e': lambda m: transferred(m, spawn=True, return_delays=(180,))},
+                          'e': lambda m: transferred(m, spawn=True, return_delays=(180,)),
+                          'f': lambda m: adjacent_transfer(m, 's', spawn=True)},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_delays=(180,)),
