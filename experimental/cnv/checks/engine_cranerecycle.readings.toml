@@ -107,6 +107,18 @@ expect = [
 ]
 
 [[reading]]
+id = "named_entry_recycles_the_campaign_tesla_tank_with_mutual_friendship"
+scene = {build = "engine_cranerecycleapoc", check = "uq", until = 15.5}
+bench = "E854 CampRecycleApUq_mcp_1204_012714: State / Wallet / Ally Wallet f44–67 70/0/0, f74–89 75/0/0, f98–225 25/2400/0. The stock Tesla Tank and Hammer receive orders at f45, refund 1650 and 750 at f90 and f91, and disappear at f91 and f92 respectively. The module-off tank has only its initial command."
+proves = "With mutual friendship, the named order recycles the Tesla Tank at the stock Crane and the same-owner Hammer. The module-off Tesla Tank stays outside its approach area and survives. Both refunds go to the vehicle owner."
+expect = [
+    "any(44 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(74 <= r['Frame'] <= 89 and (r['State'], r['Wallet']) == (75, 0) for r in rows)",
+    "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 2400)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "right_click_recycles_a_campaign_tesla_tank_at_a_friendly_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ua", until = 94.1, script = "37.8 回收 Tank apoc 去 Crane apoc"}
 bench = "E838 CampRecycleApUa_mcp_1203_230248: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f98–421 61/750/0, f627–1411 25/2400/0. The stock Tesla Tank takes the Crane-target order at f567, pays out 1650 at f612 and disappears at f613."
