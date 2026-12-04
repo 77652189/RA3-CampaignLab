@@ -61,6 +61,22 @@ expect = [
 ]
 
 [[reading]]
+id = "preplaced_attached_beacon_changes_drawability_when_its_owner_changes"
+scene = {build = "engine_selectivevisibility_attached_transfer", check = "a", until = 28}
+bench = """X118 CampAtchXferA_mcp_1204_012838, 35 samples at HUD frames 254–424.
+Alive/discovered were 15/15 throughout. At f327 the named owner was Soviet (2) and the
+drawable mask was 10. At f332 the owner was human (1) and the mask was 11, with a blue beacon.
+At f390 the owner was Soviet again and the mask was still 11, with the beacon now red.
+At f395 the mask was back to 10. The other three beacon boxes kept their previous visibility."""
+proves = """With mutual hostility held fixed, the preplaced stock attached beacon was shown
+while human-owned. The first observed sample after the return showed the new team color
+before the beacon was hidden. Replay checks the named owner and the alive/discovered counters."""
+expect = [
+    "all(row['存活位'] == row['发现位'] == 15 for row in rows[18:28])",
+    "[rows[t]['具名归属'] for t in (20, 23, 27)] == [2, 1, 2]",
+]
+
+[[reading]]
 id = "the_observers_relation_switch_refreshes_the_stock_beacon_in_game"
 scenes = {observer = {build = "engine_selectivevisibility_observer_switch", check = "a", until = 28}, owner = {build = "engine_selectivevisibility_owner_switch", check = "a", until = 28}}
 bench = """X81 CampBcnObsSwA_mcp_1203_092804 / CampBcnOwnSwA_mcp_1203_093139.

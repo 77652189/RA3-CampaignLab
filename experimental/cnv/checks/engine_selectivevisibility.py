@@ -146,6 +146,26 @@ def switch_check(m, arms, observer_changes, initial, every):
     return t
 
 
+def transfer_check(m, arms):
+    """Keep both relations hostile. Transfer the stock attached beacon to the observer and back."""
+    t = relation_check(m, ENEMY, ENEMY, arms=arms)
+    player, other = m.player('p1'), m.player('s1')
+    name = m.role(arms[0][0]).name
+    t.counters += [('X118Frame', '逻辑帧'), ('X118Owned', '具名归属')]
+    t.scripts.append(Script('Test - transfer clock', [], [('INCREMENT_COUNTER', 1, 'X118Frame')], once=False))
+    for frame, owner in ((330, player), (390, other)):
+        t.scripts.append(Script(f'Test - transfer {frame}', [('COUNTER', 'X118Frame', 3, frame)], [
+            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', name, owner),
+        ]))
+    t.scripts.append(Script('Test - clear ownership', [], [('SET_COUNTER', 'X118Owned', 0)], once=False))
+    for bit, owner in ((1, player), (2, other)):
+        t.scripts.append(Script(f'Test - count owner {bit}', [('NAMED_OWNED_BY_PLAYER', owner, name)],
+                                [('INCREMENT_COUNTER', bit, 'X118Owned')], once=False))
+    t.bench[-1][1].update(seconds=90, every=0.25, lines=4, until='c3>=420')
+    t.expect += [('发现位', 0, '==', 15), ('具名归属', 0, 'ever==', 2), ('具名归属', 0, 'ever==', 1)]
+    return t
+
+
 MISSION = {'engine_selectivevisibility': mission, 'engine_selectivevisibility_swap': swapped_mission,
            'engine_selectivevisibility_ally': allied_mission, 'engine_selectivevisibility_foe': hostile_mission,
            'engine_selectivevisibility_observer_friend': observer_friend_mission,
@@ -168,6 +188,12 @@ for scene, (make, *options) in SCENES.items():
     key = 'engine_selectivevisibility_' + scene
     MISSION[key] = make
     CHECKS[key] = {'a': lambda m, options=options: switch_check(m, *options)}
+
+_TRANSFER = 'engine_selectivevisibility_attached_transfer'
+MISSION[_TRANSFER] = partial(
+    comparison_mission, 'CampAtchXfer', ATTACHED_ARMS, 'Neutral/Props/MultiplayerBeacon.xml', 'X84 ',
+)
+CHECKS[_TRANSFER] = {'a': partial(transfer_check, arms=ATTACHED_ARMS)}
 
 for direction, name, relations in (
     ('observer', 'CampMarkObs', (FRIEND, ENEMY)),
