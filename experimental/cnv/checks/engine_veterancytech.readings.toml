@@ -409,6 +409,21 @@ mismatch = {xfail = "At s29–33 the bench recruit is veteran (1) and the simula
 expect = ["vals(rows)[29:34] == [[3, 1, 1]] * 5"]
 
 [[reading]]
+id = "regular_first_recruit_after_module_removed_academy_dies"
+scene = {build = "engine_veterancytech_mixed_off", check = "d", until = 34}
+bench = """CampVetOffLossD_mcp_1204_062918: academy/recruit/rank masks were
+1/0/0 at s1–7, 5/0/0 at s8–13, 3/0/0 at s14–23, and 3/1/0 at s24–36."""
+proves = """The module-removed second academy joins the player and is destroyed
+before the first order. The stock preowned academy remains, and the first
+Peacekeeper is regular. The stock transfer in mixed:d gives a veteran instead."""
+expect = [
+    "vals(rows)[3:8] == [[1, 0, 0]] * 5",
+    "vals(rows)[12:14] == [[5, 0, 0]] * 2",
+    "vals(rows)[18:23] == [[3, 0, 0]] * 5",
+    "vals(rows)[29:34] == [[3, 1, 0]] * 5",
+]
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.

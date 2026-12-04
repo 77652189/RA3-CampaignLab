@@ -39,6 +39,7 @@ s24–36 1/1/1/7 (ownership/recruit/rank/engineer and directional relation bits)
 s24–36 3/1/3/1 (ownership/recruit/rank/engineer).
 2026-12-04, mixed:c, both academies lost: s53–67 3/1/1, s76–90 10/0/0,
 s91–103 10/1/0 (academy/recruit/rank).
+2026-12-04, mixed_off:d, module-removed transfer: s8–13 5/0/0, s14–23 3/0/0, s24–36 3/1/0.
 """
 from math import pi
 from types import SimpleNamespace
@@ -56,12 +57,14 @@ RANK = 'Upgrade_Veterancy_VETERAN'
 GRANT = 'Upgrade_ProductionVeterancy_VETERAN'
 
 
+def academy_without_veterancy():
+    academy = clone(f'Neutral/Structures/{HOST}.xml', HOST, OFF)
+    remove(academy, 'CaptureAndGiveUpgradeBehavior')
+    return academy
+
+
 def mission(enabled, name=None, barracks_angle=None, academy_side='neutral'):
-    units = []
-    if not enabled:
-        academy = clone(f'Neutral/Structures/{HOST}.xml', HOST, OFF)
-        remove(academy, 'CaptureAndGiveUpgradeBehavior')
-        units.append(academy)
+    units = [] if enabled else [academy_without_veterancy()]
     probe_map = SimpleNamespace(**vars(probe_range))
     probe_map.PLAYERS = {**probe_range.PLAYERS, **island.NEUTRAL}
     m = Mission(name=name or ('CampVetTechOn' if enabled else 'CampVetTechOff'), map=probe_map, units=units)
@@ -380,11 +383,13 @@ ACADEMY_PADS = (('Second', 'low gun'), ('Third', 'removed gun'), ('Fourth', 'hig
 SHARING_PADS = (*ACADEMY_PADS[:2], ('Fourth', 'order at 450'))
 
 
-def multiple_mission(count=2, *, academy_side='neutral', name=None):
+def multiple_mission(count=2, *, academy_side='neutral', name=None, second_academy=HOST):
     name = name or {2: 'CampVetMulti', 3: 'CampVetTriple', 4: 'CampVetQuad'}[count]
     m = mission(True, name=name, barracks_angle=pi, academy_side=academy_side)
+    if second_academy == OFF:
+        m.units.append(academy_without_veterancy())
     for label, pad in ACADEMY_PADS[:count - 1]:
-        m.put(HOST, pad, side='neutral', name=f'{label} academy')
+        m.put(second_academy if label == 'Second' else HOST, pad, side='neutral', name=f'{label} academy')
         m.put('AlliedEngineer', pad, 0, -180, name=f'{label} engineer')
     return m
 
@@ -460,6 +465,8 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
            'engine_veterancytech_multiple': multiple_mission,
            'engine_veterancytech_mixed': lambda: multiple_mission(academy_side='p1', name='CampVetMixed'),
+           'engine_veterancytech_mixed_off': lambda: multiple_mission(academy_side='p1', name='CampVetOffLoss',
+                                                                     second_academy=OFF),
            'engine_veterancytech_triple': lambda: multiple_mission(3),
            'engine_veterancytech_quad': lambda: multiple_mission(4),
            'engine_veterancytech_stock': lambda: mission(True, name='CampVetStock', barracks_angle=pi),
@@ -509,6 +516,8 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
               'a': lambda m: multiple_check(m, 2, preowned=True, transfer='Second academy'),
               **{v: (lambda m, scene=scene: loss_check(m, True, transfer='Second academy', **scene))
                  for v, scene in MIXED_LOSS_SCENES.items()}},
+          'engine_veterancytech_mixed_off': {
+              'd': lambda m: loss_check(m, True, transfer='Second academy', **MIXED_LOSS_SCENES['d'])},
           'engine_veterancytech_triple': {'a': lambda m: multiple_check(m, 2, count=3),
                                          'b': lambda m: multiple_check(m, 3, count=3)},
           'engine_veterancytech_quad': {'a': lambda m: multiple_check(m, 3, count=4),
