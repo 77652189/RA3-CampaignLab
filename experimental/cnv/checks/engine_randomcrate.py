@@ -16,6 +16,7 @@ UNIT = 'CNVXRandomUnit'
 HEAL = 'CNVXRandomHeal'
 VETERANCY = 'CNVXRandomVet'
 BOMB = 'CNVXRandomBomb'
+SHROUD = 'CNVXRandomShroud'
 JAVELIN = 'AlliedAntiVehicleInfantry'
 # Reward checks vary the collector's template or the human player's faction.
 SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet'), 'v': (crates.TANK, None)}
@@ -122,6 +123,30 @@ def check(m):
     return t
 
 
+def shroud(m):
+    """Read local sight, a remote witness, and an independent scripted reveal."""
+    t = crates.pickup(m)
+    p1 = m.player('p1')
+    t.scripts[0].do.remove(('MAP_REVEAL_ALL_PERM', p1))
+    x, y = m.site('switch gun')
+    witnesses = (('Shroud near', -65, -95), ('Shroud far', 700, -400),
+                 ('Shroud calibration', -700, 450), ('Shroud southwest', -1500, -2900),
+                 ('Shroud northeast', 2600, 1100))
+    for name, dx, dy in witnesses:
+        m.put(crates.TANK, 'switch gun', dx, dy, side='s2', name=name)
+    units = [name for name, _, _ in witnesses] + [m.role(lane + ' man').name for lane in ('switch', 'low')]
+    t.scripts.append(Script('Test - shroud disarm', [], [
+        ('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1) for name in units]))
+    t.waypoints['Shroud calibration'] = (x - 700, y + 450)
+    crates.s8.at(t, 'shroud calibration', 7., [
+        ('MAP_REVEAL_PERMANENTLY_AT_WAYPOINT', 'Shroud calibration', 90., p1, 'X crate calibration')])
+    crates.s8.total(t, 'ShroudSeen', '可见位', [
+        (1 << bit, ('NAMED_DISCOVERED', p1, name)) for bit, (name, _, _) in enumerate(witnesses)])
+    t.expect.extend([('可见位', 0, 'ever==', bits) for bits in (1, 5, 31)])
+    crates.pickup_view(m, t)
+    return t
+
+
 def reward(m, variant):
     """Count the reward beside the right-click collector; v tests a Guardian Tank."""
     collector, faction = SCENES[variant]
@@ -174,7 +199,8 @@ MISSION = {'engine_randomcrate': mission,
            'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance'),
            'engine_randomcrate_heal': lambda: mission('CampRandHeal', HEAL, 'HealCrateChance'),
            'engine_randomcrate_vet': lambda: mission('CampRandVet', VETERANCY, 'VeterancyCrateChance'),
-           'engine_randomcrate_bomb': lambda: mission('CampRandBomb', BOMB, 'BombCrateChance')}
+           'engine_randomcrate_bomb': lambda: mission('CampRandBomb', BOMB, 'BombCrateChance'),
+           'engine_randomcrate_shroud': lambda: mission('CampRandShroud', SHROUD, 'ShroudCrateChance')}
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
@@ -183,3 +209,4 @@ CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in (
 CHECKS['engine_randomcrate_heal'] = {'h': healing}
 CHECKS['engine_randomcrate_vet'] = {'a': crates.veterancy_pickup}
 CHECKS['engine_randomcrate_bomb'] = {'a': bomb}
+CHECKS['engine_randomcrate_shroud'] = {'a': shroud}

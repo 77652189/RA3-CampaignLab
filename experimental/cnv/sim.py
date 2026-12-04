@@ -610,6 +610,7 @@ class Sim:
                                         suppression_at=lambda b, f: simdamage.suppression_at(
                                             self.suppression_fields, b, f),
                                         spawn=lambda b, m, template: self.spawn_child(b, m, template, self.t), make=lambda b, tm, x, y: self.add(simworld.free_name(self, '#made', f'of {b.name}'), tm, b.owner, x, y, by=b.name, at=self.t),
+                                        reveal_map=lambda owner: self.act('MAP_REVEAL_ALL_PERM', (owner,), None),
                                         vacate=lambda b, delete: self.garrison.died(b, delete), living=self.living, holds=self.emp_book)
         self.used = self.world.used         # ALIGN keys the run leaned on
         self.unknown = {}                   # condition / action names the simulator does not know: count
@@ -1482,9 +1483,8 @@ class Sim:
             return True
         if any(inside(self.areas[k], x, y) for k in self.reveal_areas.values() if k in self.areas):
             return True
-        if self.infiltrators.sees(self.human, x, y, air):
-            return True
-        return any(b.owner == self.human and self.looks(b, x, y, air) for b in self.living())
+        return (self.infiltrators.sees(self.human, x, y, air)
+                or any(b.owner == self.human and self.looks(b, x, y, air) for b in self.living()))
 
     def looks(self, v, x, y, air=False):
         """Whether body v sees the point: within its vision, and (the high-ground rule, 未对齐) not on ground

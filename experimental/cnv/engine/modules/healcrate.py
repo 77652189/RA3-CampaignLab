@@ -120,28 +120,29 @@ class SalvageCrate(MoneyCrate):
 
 
 class RandomCrateData(MoneyCrateData):
-    def __init__(self, amount, heals, veterancy, bomb):
+    def __init__(self, amount, heals, veterancy, bomb, shroud):
         super().__init__(amount)
         self.heals = heals
         self.veterancy = veterancy
         self.bomb = bomb
+        self.shroud = shroud
 
     @classmethod
     def parse(cls, head, inner):
-        other = ('Attribute', 'Shroud')
         money = templates.num(templates.attr(head, 'MoneyCrateChance', '0'), -1)
         unit = templates.num(templates.attr(head, 'UnitCrateChance', '0'), -1)
         heal = templates.num(templates.attr(head, 'HealCrateChance', '0'), -1)
         vet = templates.num(templates.attr(head, 'VeterancyCrateChance', '0'), -1)
         bomb = templates.num(templates.attr(head, 'BombCrateChance', '0'), -1)
+        shroud = templates.num(templates.attr(head, 'ShroudCrateChance', '0'), -1)
         supported = (not inner.strip() and templates.attr(head, 'AllowAIPickup', 'false') in ('false', '0')
-                     and all(templates.num(templates.attr(head, kind + 'CrateChance', '0'), -1) == 0
-                             for kind in other))
-        odds = money, unit, heal, vet, bomb
+                     and templates.num(templates.attr(head, 'AttributeCrateChance', '0'), -1) == 0)
+        odds = money, unit, heal, vet, bomb, shroud
         amount = ({(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit))
-                  if supported and heal == vet == bomb == 0 else None)
-        return cls(amount, supported and odds == (0, 0, 100, 0, 0),
-                   supported and odds == (0, 0, 0, 100, 0), supported and odds == (0, 0, 0, 0, 100))
+                  if supported and heal == vet == bomb == shroud == 0 else None)
+        return cls(amount, supported and odds == (0, 0, 100, 0, 0, 0),
+                   supported and odds == (0, 0, 0, 100, 0, 0), supported and odds == (0, 0, 0, 0, 100, 0),
+                   supported and odds == (0, 0, 0, 0, 0, 100))
 
 
 @factory.module('RandomCrateCollide')
@@ -166,6 +167,11 @@ class RandomCrate(MoneyCrate):
             # INFERRED: reuse the SDK BombCrate's weapon at the random crate centre.
             # Spawning the temporary bomb object and its shockwave remain gaps.
             self.world.fire(self.thing, 'BombCrateWarhead')
+            return True
+        if self.data.shroud:
+            # X160: witnesses across the map stayed visible through the final sample.
+            # INFERRED: reveal the collector's entire map until the mission ends.
+            self.world.reveal_map(collector.owner)
             return True
         amount = self.data.amount
         if amount is None:
