@@ -27,20 +27,18 @@ expect = "rows[-1]['entries'] == 187184184"
 mismatch = "simulator 182182182 (every spy at pass 182), bench 187184184"
 
 [[reading]]
-id = "spy_vision_three_yards_entered_no_reveal"
+id = "spy_vision_three_yards_reveal_their_markers"
 scene = {build = "engine_infvis3", check = "a", until = 41}
-bench = "A406 CampInfVis3: allied / soviet still counting at s41 (465): not seen in 30 s (japan stops at 167 from s22: seen without entry too, b's reading)"
-proves = "Soviet_1's own marker 700 off goes unseen 30 s after entry: it has walked off by then (c, A410; i: the yard owner's standing plant 900 off is seen, A430)"
-expect = "rows[-1]['allied'] > rows[-2]['allied'] and rows[-1]['soviet'] > rows[-2]['soviet']"
-mismatch = "simulator: the markers stand (A410) inside the 1000 VISION reveals and are seen from entry; bench still counting at s41"
+bench = "A406 CampInfVis3 re-shot 12-04 after A465 (A539, head 7a479d71): allied / soviet / japan 1 1 1 from s11 to s41 (each seen the pass after its spy is gone). Before A465 the markers walked off: allied / soviet still counted at s41 (465), japan stopped at 167"
+proves = "InfiltratorContain VISION: each yard entered reveals Soviet_1's standing near marker 700 off from the entry pass"
+expect = "rows[-1]['entries'] > 0 and all(max(r[k] for r in rows) <= 2 for k in ('allied', 'soviet', 'japan'))"
 
 [[reading]]
-id = "spy_vision_allied_alone_no_reveal"
+id = "spy_vision_allied_alone_reveals_its_marker"
 scene = {build = "engine_infvis3", check = "b", until = 41}
-bench = "A407 CampInfVis3B (head a9906d7a): only the Allied spy sent, gone at pass 184; allied still counting at s41 (465)"
-proves = "an Allied yard entered alone: Soviet_1's walked-off near marker unseen in 30 s, as in a"
-expect = "rows[-1]['allied'] > rows[-2]['allied']"
-mismatch = "simulator: the marker stands inside the 1000 and is seen from entry; bench still counting at s41"
+bench = "A407 CampInfVis3B re-shot 12-03 after A465 (head 9abfc4a3): only the Allied spy sent, gone at pass 184; allied 1 from s11 to s41 (seen the pass after it is gone). Before A465 the marker walked off and allied still counted at s41 (465)"
+proves = "InfiltratorContain VISION: an Allied yard entered alone reveals Soviet_1's standing near marker 700 off from the entry pass"
+expect = "rows[-1]['entries'] > 0 and max(r['allied'] for r in rows) <= 2"
 
 [[reading]]
 id = "spy_vision_unentered_japan_marker_seen_anyway"
