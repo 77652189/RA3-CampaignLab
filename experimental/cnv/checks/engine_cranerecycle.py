@@ -55,6 +55,16 @@ NEUTRAL = (1, 0.0, 'Neutral')
 ENEMY = (0, 0.0, 'Enemy')
 
 
+# Status, whether to apply it to the Crane, and whether to right-click the edited lane.
+RECYCLE_STATUS_SCENES = {
+    'an': ('UNDER_IRON_CURTAIN', False, False),
+    'ao': ('UNDER_IRON_CURTAIN', True, False),
+    'em': ('UNDER_IRON_CURTAIN', False, True),
+    'en': ('UNDER_IRON_CURTAIN', True, True),
+    'vp': ('UNATTACKABLE', False, False),
+}
+
+
 def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
           crane_relation=FRIEND, tank_relation=NEUTRAL, click=False, cross_cost=2000,
           cross_unit=None, scripted_lane=None, allied_lane='apoc'):
@@ -1370,22 +1380,24 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
     return t
 
 
-def iron_curtain_recycle(m, *, protect_crane=False, click=False):
-    """Compare Crane recycling with the Iron Curtain status on one Hammer or Crane."""
+def recycle_status_scene(m, variant):
+    """Compare recycling with a status set on one Hammer or Crane."""
+    state, protect_crane, click = RECYCLE_STATUS_SCENES[variant]
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
     t = check(m, click=click, scripted_lane='on')
     protected = crane.name if protect_crane else m.role('tank off').name
-    bit = 'UNDER_IRON_CURTAIN'
-    t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', protected, bit, 1))
+    t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', protected, state, 1))
     order = t.scripts[-1]
     t.scripts.insert(-1, Script('Test - protected before order',
-        order.when + [('UNIT_HAS_OBJECT_STATUS', protected, bit)],
+        order.when + [('UNIT_HAS_OBJECT_STATUS', protected, state)],
         [('INCREMENT_COUNTER', 4, 'Approach')]))
     # Approach bits 1 and 2 are the two arrivals, bit 4 is the pre-order status.
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
                 ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
+    if variant == 'vp':
+        m.ext_logs = ('units0to225',)
     if click:
         m.ext_logs = ('units',)
         click_lanes(m, t, x, y, ('off',))
@@ -2197,8 +2209,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'am': lambda m: crane_interrupted(m, emp=True, release=True,
                                                                    emp_before_order=True, start_inside=True,
                                                                    reissue_at=150),
-                                 'an': iron_curtain_recycle,
-                                 'ao': lambda m: iron_curtain_recycle(m, protect_crane=True),
                                  'ap': damaged_crane_recycle,
                                  'aq': emp_hammer_recycle,
                                  'ar': lambda m: emp_hammer_recycle(m, during_approach=True),
@@ -2310,8 +2320,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                 vehicle='AlliedAntiVehicleVehicleTech1', cost=950),
                                   'ek': heroic_hammer_refund,
                                   'el': clicked_heroic_hammer_refund,
-                                  'em': lambda m: iron_curtain_recycle(m, click=True),
-                                  'en': lambda m: iron_curtain_recycle(m, protect_crane=True, click=True),
                                   'eo': lambda m: allied_power_recycle(m, protected_roles=('crane off',)),
                                   'ep': lambda m: allied_power_recycle(m, protected_roles=('tank off',)),
                                   'eq': lambda m: allied_power_recycle(m, protected_roles=('tank off', 'crane off')),
@@ -2522,7 +2530,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  **{v: (lambda m, percent=percent, wallet=wallet, click=click:
                                         edited_refund(m, percent=percent, wallet=wallet, click=click,
                                                       observe_units=True))
-                                    for v, (percent, wallet, click) in FRACTIONAL_REFUND_SCENES.items()}},
+                                    for v, (percent, wallet, click) in FRACTIONAL_REFUND_SCENES.items()},
+                                 **{v: (lambda m, v=v: recycle_status_scene(m, v))
+                                    for v in RECYCLE_STATUS_SCENES}},
           'engine_cranerecycleapoc': {
               **{v: (lambda m, v=v: matched_vehicle_scene(m, *SCENES[v])) for v in SCENES},
               'a': lambda m: check(m, apocalypse=True),

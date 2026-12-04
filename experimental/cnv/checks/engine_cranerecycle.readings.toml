@@ -5962,3 +5962,13 @@ expect = """
 and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 1750) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 1750))
 """
+
+[[reading]]
+id = "an_unattackable_hammer_recycles_at_its_own_crane_on_named_entry"
+scene = {build = "engine_cranerecycle", check = "vp", until = 16}
+bench = "E915 CampRecycleVp_mcp_1204_104928: Alive/Approach/Wallet 3/4/0 at f45–68, 3/7/0 at f76–90, and 0/7/1500 at f98–225. Both named orders arrive at f45, both refunds are 750 at f91, and both Hammers disappear at f92."
+proves = "The script latches UNATTACKABLE on the edited Hammer before the named order (bit 4). Both Hammers reach their own stock Cranes (bits 1 and 2), disappear and refund the owner. Exact native entry and settlement timing remain gaps."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 7, 1500))
+"""
