@@ -986,14 +986,16 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
     return t
 
 
-def infantry_inclusion(m, *, click=False, conscript=False, allied=False, one_way=False,
+def infantry_inclusion(m, *, click=False, conscript=False, exclude=False, allied=False, one_way=False,
                        crane_relation=FRIEND, tank_relation=NEUTRAL):
     """Compare identical infantry at stock and explicit-inclusion Cranes, with a Hammer control."""
     infantry, crane = (('SovietAntiInfantryInfantry', 'CNVCraneIncludeConscript') if conscript
                        else ('AlliedAntiInfantryInfantry', 'CNVCraneIncludePeacekeeper'))
     close = '</CanAlwaysEnterObjectFilter>'
-    edit_crane_control(m, crane,
-                       (close, f'<IncludeThing>{infantry}</IncludeThing>' + close), reposition=False)
+    entries = f'<IncludeThing>{infantry}</IncludeThing>'
+    if exclude:
+        entries = f'<ExcludeThing>{infantry}</ExcludeThing>' + entries
+    edit_crane_control(m, crane, (close, entries + close), reposition=False)
     for tag in ('on', 'off'):
         tank = m.role(f'tank {tag}')
         tank.template = m.find(tank.name).template = infantry
@@ -2299,6 +2301,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                     tank_relation=FRIEND),
                                   'iq': lambda m: infantry_inclusion(m, conscript=True, allied=True, one_way=True,
                                                                     crane_relation=NEUTRAL, tank_relation=FRIEND),
+                                  'ir': lambda m: infantry_inclusion(m, conscript=True, exclude=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

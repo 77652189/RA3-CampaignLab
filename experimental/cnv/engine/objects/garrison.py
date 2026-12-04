@@ -320,12 +320,16 @@ class Garrisons:
             exclude = r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>'
             excluded = {name.lower() for name in re.findall(exclude, filter_body)}
             base_filter = re.sub(exclude, '', filter_body)
+            overrides = set()
             if listed_infantry:
                 explicit = f'<IncludeThing>{u.template}</IncludeThing>'
                 if explicit not in base_filter:
                     return None
                 base_filter = base_filter.replace(explicit, '', 1)
-            overrides = set()
+                # E804: exact inclusion wins on named entry for the same-owner Conscript.
+                # Right-click with overlapping lists is INFERRED; cross-owner overlap remains a gap.
+                if u.template == 'SovietAntiInfantryInfantry' and u.owner == g.owner:
+                    overrides.add(u.template)
             stock_overrides = ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle',
                                'AlliedAntiAirVehicleTech1', 'SovietAntiStructureVehicle')
             included = set(re.findall(r'<IncludeThing>([^<>]+)</IncludeThing>', filter_body))

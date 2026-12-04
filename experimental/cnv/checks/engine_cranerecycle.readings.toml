@@ -425,6 +425,14 @@ expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (7, 0, 0) for r in ro
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1, 6, 825)"]
 
 [[reading]]
+id = "overlapping_conscript_filters_allow_same_owner_named_entry"
+scene = {build = "engine_cranerecycle", check = "ir", until = 15.5}
+bench = "E804 CampRecycleIr_mcp_1203_174051: Alive / Approach / Wallet reads 7/0/0 at f45–59, 7/2/0 at f68, 7/6/0 at f75–90 and 1/6/825 at f99–225. The listed Conscript and the Hammer take named orders at f45 and pay 75 at f93 and 750 at f91, respectively."
+proves = "For same-owner named entry, listing the Conscript in both IncludeThing and ExcludeThing admits it for recycling. The stock-side Conscript survives. The native entry predicate and exact replay settlement timing remain gaps. See work/re/e804_crane_named_conscript_overlap.md."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (7, 0, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1, 6, 825)"]
+
+[[reading]]
 id = "named_entry_refunds_a_listed_conscript_to_its_owner_at_a_mutually_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "il", until = 15.5}
 bench = "E798 CampRecycleIl_mcp_1203_164213: State / Wallet / Ally Wallet reads 70/0/0 at f44–60 and 16/825/0 from f98 through f225. The listed Conscript and Hammer receive named entry at f45. The Hammer pays 750 at f91; the listed Conscript pays 75 at f93. Only the stock-side Conscript survives."
