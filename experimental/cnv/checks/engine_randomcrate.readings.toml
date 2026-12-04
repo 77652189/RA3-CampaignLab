@@ -88,7 +88,6 @@ scene = {build = "engine_randomcrate_unit", check = "j", until = 16, script = "6
 bench = "CampRandUnitJ_mcp_1204_095053, s40.07–62.87: pickup area infantry 2, reward bit 16."
 proves = "The pickup area gains exactly one infantry unit and now has two Javelin Soldiers owned by the collector's player, matching the all-zero control in X145."
 expect = "vals(rows)[-1][2:] == [2, 16]"
-mismatch = {xfail = "X147 replay shows only the collector and reward bits 0. See work/re/handoff-x.md and work/re/x147_randomcrate_unit.md."}
 
 [[reading]]
 id = "the_peacekeeper_control_crosses_the_forced_unit_crate_before_pickup"
@@ -111,7 +110,6 @@ scene = {build = "engine_randomcrate_unit", check = "r", until = 16, script = "6
 bench = "CampRandUnitR_mcp_1204_103703, s14.53–28.73: pickup area infantry 2, reward bits 5."
 proves = "The pickup area gains one infantry unit and has two Peacekeepers owned by the collector's player, matching the all-zero control in X144. The control-area bit for extra infantry of that owner stays clear."
 expect = "vals(rows)[-1][2:] == [2, 5]"
-mismatch = {xfail = "X148 replay retains one infantry in the pickup area and reward bits 0. See work/re/handoff-x.md and work/re/x148_randomcrate_peacekeeper.md."}
 
 [[reading]]
 id = "the_guardian_consumes_only_the_clicked_forced_unit_crate"
@@ -127,4 +125,3 @@ scene = {build = "engine_randomcrate_unit", check = "v", until = 16, script = "6
 bench = "CampRandUnitV_mcp_1204_110513, s40.20–63.27: pickup area infantry 0, vehicle code 11 (alive 1, approach 2, two same-owner Guardians 8)."
 proves = "The pickup area gains exactly one same-owner Guardian Tank and no same-owner infantry under this input."
 expect = "vals(rows)[-1][2:] == [0, 11]"
-mismatch = {xfail = "X150 replay consumes the crate but does not spawn the second Guardian Tank. See work/re/handoff-x.md and work/re/x150_randomcrate_vehicle.md."}

@@ -443,9 +443,10 @@ NOTES = {
         'X144 盟军维和步兵拾取全零箱后同主增加一名维和步兵，强制金钱箱无新增步兵。'
         'X145 同阵营换成标枪兵拾取，新增一名同主标枪兵。X146 仅把玩家阵营改为苏军，仍新增一名同主标枪兵。'
         'X147/X148 盟军标枪兵和维和步兵分别拾取强制单位箱，均新增一名与拾取者同模板、同主的步兵。'
-        'X149 两组强制单位箱的消耗回放与实机一致。全零箱和强制单位箱的奖励仍为 strict xfail，'
+        'X149 两组强制单位箱的消耗回放与实机一致。'
         'X150 守护者坦克拾取强制单位箱后同主增加一辆守护者坦克，原车仍存活，拾取区同主步兵为 0。'
-        '奖励选择规则、其余概率和 AI 拾取仍 gap，见 work/re/x150_randomcrate_vehicle.md。'),
+        'X151 三种拾取者的强制单位箱奖励均已对拍，生成位置和帧为 INFERRED。'
+        '全零箱奖励仍 strict xfail，其他模板、混合概率和 AI 拾取仍 gap，见 work/re/x151_randomcrate_replay.md。'),
     (MODULE, 'Behaviors/SpawnCrateUpdate'): (TODO, 'X64 两局：三种预摆 MP 箱均计到；第二局四宿主和堵位兵存活，s1–36 为 255/0/0/0。中立和玩家空地宿主均未计到新箱，缺生成资格和派发事件，阻挡规则仍 gap；见 checks/engine_spawncrate.readings.toml、work/re/x64_spawncrate.md。'),
     (MODULE, 'Behaviors/CaptureAndGiveUpgradeBehavior'): (
         GUESSED, 'X65：占领一座军官学院后，所属玩家兵营产出的维和步兵拥有老兵军衔，删模块组同样占领并出兵但无老兵军衔。'

@@ -117,6 +117,10 @@ class SalvageCrate(MoneyCrate):
 
 
 class RandomCrateData(MoneyCrateData):
+    def __init__(self, amount, unit_reward):
+        super().__init__(amount)
+        self.unit_reward = unit_reward
+
     @classmethod
     def parse(cls, head, inner):
         other = ('Attribute', 'Bomb', 'Heal', 'Shroud', 'Veterancy')
@@ -125,12 +129,15 @@ class RandomCrateData(MoneyCrateData):
         supported = (not inner.strip() and templates.attr(head, 'AllowAIPickup', 'false') in ('false', '0')
                      and all(templates.num(templates.attr(head, kind + 'CrateChance', '0'), -1) == 0
                              for kind in other))
-        return cls({(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit)) if supported else None)
+        amount = {(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit)) if supported else None
+        return cls(amount, unit == 100)
 
 
 @factory.module('RandomCrateCollide')
 class RandomCrate(MoneyCrate):
     DATA = RandomCrateData
+    UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleInfantry',
+                                 'AlliedAntiVehicleVehicleTech1'))
 
     def collect(self, collector, allied):
         if not _collecting(self, collector):
@@ -139,10 +146,13 @@ class RandomCrate(MoneyCrate):
         if amount is None:
             self.world.gap('物体模块', 'RandomCrateCollide/variant', '混合概率、其他奖励和 AI 拾取未对拍')
             return False
-        if amount == 0:
-            self.world.gap('物体模块', 'RandomCrateCollide/unit', '全零箱和强制单位箱已对拍消耗，奖励选择未建模')
-        else:
+        if amount:
             self.world.pay(collector, amount)
+        elif self.data.unit_reward and collector.template in self.UNIT_COLLECTORS:
+            # INFERRED: spawn at the crate centre in the pickup frame.
+            self.world.make(collector, collector.template, self.thing.x, self.thing.y)
+        else:
+            self.world.gap('物体模块', 'RandomCrateCollide/unit', '全零箱和其他拾取模板的奖励未建模')
         return True
 
 
