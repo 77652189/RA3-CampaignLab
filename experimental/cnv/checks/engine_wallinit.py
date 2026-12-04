@@ -54,7 +54,7 @@ def adjacent_transfer(m, scene, spawn=False):
                        removal_action=removal_action, spawn=spawn)
 
 
-SPAWNED_TRANSFER_SCENES = {'f': 's', 'g': 'r', 'h': 'p'}
+SPAWNED_TRANSFER_SCENES = {'f': 's', 'g': 'r', 'h': 'p', 'i': 'm'}
 
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
