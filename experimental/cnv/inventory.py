@@ -442,7 +442,8 @@ NOTES = {
         GUESSED, 'X63 全零箱右键消耗、资金为 0，强制金钱箱给拾取方 1000，脚本过箱心均不领取。'
         'X144 盟军维和步兵拾取全零箱后同主增加一名维和步兵，强制金钱箱无新增步兵。'
         'X145 同阵营换成标枪兵拾取，新增一名同主标枪兵。X146 仅把玩家阵营改为苏军，仍新增一名同主标枪兵。'
-        '全零箱奖励缺模拟实现，具名回放 strict xfail。其余模板、概率和 AI 拾取仍 gap，见 work/re/x146_randomcrate_soviet.md。'),
+        'X147 盟军标枪兵拾取强制单位箱，也新增一名同主标枪兵。全零箱奖励及强制单位箱的模拟差异登记为 strict xfail。'
+        '其余模板、概率和 AI 拾取仍 gap，见 work/re/x147_randomcrate_unit.md。'),
     (MODULE, 'Behaviors/SpawnCrateUpdate'): (TODO, 'X64 两局：三种预摆 MP 箱均计到；第二局四宿主和堵位兵存活，s1–36 为 255/0/0/0。中立和玩家空地宿主均未计到新箱，缺生成资格和派发事件，阻挡规则仍 gap；见 checks/engine_spawncrate.readings.toml、work/re/x64_spawncrate.md。'),
     (MODULE, 'Behaviors/CaptureAndGiveUpgradeBehavior'): (
         GUESSED, 'X65：占领一座军官学院后，所属玩家兵营产出的维和步兵拥有老兵军衔，删模块组同样占领并出兵但无老兵军衔。'

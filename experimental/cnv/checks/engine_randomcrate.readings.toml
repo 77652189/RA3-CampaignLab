@@ -66,3 +66,27 @@ bench = "CampRandCrateS_mcp_1204_093309, s40.47–63.6: pickup area infantry 2, 
 proves = "Changing the human player's faction to Soviet leaves the observed reward unchanged: exactly one extra Javelin Soldier owned by the collector's player. The Conscript and Flak Trooper bits both stay clear."
 expect = "vals(rows)[-1][2:] == [2, 16]"
 mismatch = {xfail = "X146 replay consumes the stock crate but ends at one infantry and reward bits 0 instead of two infantry and bit 16. See work/re/handoff-x.md and work/re/x146_randomcrate_soviet.md."}
+
+[[reading]]
+id = "the_control_walker_crosses_the_forced_unit_crate_before_pickup"
+scene = {build = "engine_randomcrate_unit", check = "j", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandUnitJ_mcp_1204_095053, counters (箱位, 过点, 拾取步兵, 奖励位):
+s3.0–4.07 3/0/1/0; s4.53–26.47 3/1/1/0; s40.07–62.87 2/1/2/16."""
+proves = "The scripted walker passes through the control crate while both crates are still standing. The pickup area still has just the collector."
+expect = "[3, 0, 1, 0] in vals(rows) and [3, 1, 1, 0] in vals(rows)"
+
+[[reading]]
+id = "the_forced_unit_crate_is_consumed_on_pickup"
+scene = {build = "engine_randomcrate_unit", check = "j", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandUnitJ_mcp_1204_095053, s40.07–62.87: only the control crate remains and the crossing counter stays at 1."
+proves = "With UnitCrateChance=100 and all other chances zero, the collector consumes the clicked crate."
+expect = "vals(rows)[-1][:2] == [2, 1]"
+mismatch = {xfail = "X147 replay leaves both crates standing after the pickup command. See work/re/handoff-x.md and work/re/x147_randomcrate_unit.md."}
+
+[[reading]]
+id = "the_forced_unit_crate_adds_a_javelin_soldier_to_the_collector"
+scene = {build = "engine_randomcrate_unit", check = "j", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandUnitJ_mcp_1204_095053, s40.07–62.87: pickup area infantry 2, reward bit 16."
+proves = "The pickup area gains exactly one infantry unit and now has two Javelin Soldiers owned by the collector's player, matching the all-zero control in X145."
+expect = "vals(rows)[-1][2:] == [2, 16]"
+mismatch = {xfail = "X147 replay shows only the collector and reward bits 0. See work/re/handoff-x.md and work/re/x147_randomcrate_unit.md."}

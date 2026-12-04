@@ -1,8 +1,8 @@
-"""Compare the stock all-zero RandomCrate with only MoneyCrateChance set to 100.
+"""Compare the stock all-zero RandomCrate with one chance set to 100.
 
-Predict that both clicked crates disappear and the scripted walkers leave
-their controls standing. The SDK describes a unit-crate fallback at zero;
-we predict zero credits there and a one-time owner payment in the money arm.
+Predict that clicked crates disappear and scripted walkers leave their controls
+standing. The SDK describes a unit-crate fallback at zero. Compare the Javelin
+reward under that fallback with the reward when UnitCrateChance is 100.
 """
 from parts import Script, counted, kindof, square
 from checks import engine_healcrate as crates
@@ -11,17 +11,20 @@ from checks.engine_objectbatch import clone
 
 STOCK = 'RandomCrate'
 MONEY = 'CNVXRandomMoney'
+UNIT = 'CNVXRandomUnit'
 JAVELIN = 'AlliedAntiVehicleInfantry'
 # Reward checks vary the collector's template or the human player's faction.
 SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet')}
 SOVIET_REWARDS = ((32, 'SovietAntiInfantryInfantry'), (64, 'SovietAntiVehicleInfantry'))
 
 
-def mission(money=False):
-    m = crates.pickup_mission('CampRandMoney' if money else 'CampRandCrate', MONEY if money else STOCK)
-    if money:
-        crate = clone('Neutral/Crates/RandomCrate.xml', STOCK, MONEY)
-        crate.xml = crate.xml.replace('MoneyCrateChance="0.0"', 'MoneyCrateChance="100.0"', 1)
+def mission(name='CampRandCrate', template=STOCK, chance=None):
+    m = crates.pickup_mission(name, template)
+    if chance:
+        crate = clone('Neutral/Crates/RandomCrate.xml', STOCK, template)
+        zero = f'{chance}="0.0"'
+        assert crate.xml.count(zero) == 1
+        crate.xml = crate.xml.replace(zero, f'{chance}="100.0"', 1)
         m.units.append(crate)
     return m
 
@@ -62,15 +65,20 @@ def reward(m, variant):
         owners.extend((bit, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('p1'), 3, 1, template, pickup))
                       for bit, template in SOVIET_REWARDS)
     crates.s8.total(t, 'X Crate Reward', '奖励位', owners)
-    stock = m.role('switch cash').template == STOCK
-    t.expect.append(('拾取步兵', 0, 'ever==', 2 if stock else 1))
+    template = m.role('switch cash').template
+    stock = template == STOCK
+    if template != UNIT:
+        t.expect.append(('拾取步兵', 0, 'ever==', 2 if stock else 1))
     if collector == crates.MAN:
         t.expect.append(('奖励位', 0, 'ever==', 5 if stock else 0))
     crates.pickup_view(m, t)
     return t
 
 
-MISSION = {'engine_randomcrate': mission, 'engine_randomcrate_money': lambda: mission(True)}
+MISSION = {'engine_randomcrate': mission,
+           'engine_randomcrate_money': lambda: mission('CampRandMoney', MONEY, 'MoneyCrateChance'),
+           'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance')}
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
                                  if v == 'r' or build == 'engine_randomcrate'}}
-          for build in MISSION}
+          for build in ('engine_randomcrate', 'engine_randomcrate_money')}
+CHECKS['engine_randomcrate_unit'] = {'j': lambda m: reward(m, 'j')}
