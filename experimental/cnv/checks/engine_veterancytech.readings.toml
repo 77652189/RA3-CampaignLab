@@ -304,3 +304,18 @@ expect = [
     "vals(outbound)[16:20] == [[9, 5, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 5, 0, 0]] * 4",
     "vals(outbound)[29:34] == [[9, 5, 3, 15]] * 5 and vals(inbound)[29:34] == [[6, 5, 3, 5]] * 5",
 ]
+
+[[reading]]
+id = "four_academies_under_one_owner_stack_for_mutual_allies"
+scenes = {allies = {build = "engine_veterancytech_share_quad", check = "a", until = 34}, enemies = {build = "engine_veterancytech_share_quad", check = "b", until = 34}}
+bench = """CampVetShare4A_mcp_1203_205103 / CampVetShare4B_mcp_1203_204939.
+From s10 through s23 the diplomacy masks were 3 and 12, academy ownership
+was 29, and no recruits or ranks were present. From s24 through s36 each
+yard contained one Peacekeeper, with rank masks 63 and 21."""
+proves = """Four active stock academies under one owner make a mutual ally's
+new Peacekeeper heroic even when the ally has no academy. With mutual
+enmity, only the academy owner's recruit is heroic."""
+expect = [
+    "vals(allies)[16:20] == [[3, 29, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 29, 0, 0]] * 4",
+    "vals(allies)[29:34] == [[3, 29, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 29, 3, 21]] * 5",
+]

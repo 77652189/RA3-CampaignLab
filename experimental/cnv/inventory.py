@@ -444,9 +444,11 @@ NOTES = {
         'X100：三座同主时，学院方单向友好也使双方出英雄，反向则仅学院方出英雄；按名回放。'
         'X101：两座同主时，互友双方出精英，互敌仅学院方出精英；按名回放。'
         'X102：两座同主时，学院方单向友好使双方出精英，反向仅学院方出精英；按名回放。'
+        'X103：四座同主时，互友双方出英雄，互敌仅学院方出英雄；按名回放。四座单向友好仍 gap。'
         '其他跨玩家共享配置、未激活学院的转手、混合配置、五座及以上和精确发放时机仍 gap；'
         '见 work/re/x99_veterancytech_share_triple.md、work/re/x100_veterancytech_one_way.md、'
-        'work/re/x101_veterancytech_share_pair.md、work/re/x102_veterancytech_pair_one_way.md。'),
+        'work/re/x101_veterancytech_share_pair.md、work/re/x102_veterancytech_pair_one_way.md、'
+        'work/re/x103_veterancytech_share_quad.md。'),
     (MODULE, 'Behaviors/AttachUpdate'): (GUESSED, '部分：engine_attach a验证瞬移/跟随/父子状态；engine_attach_parent a验证简单模块脚本杀父后子活/清理链接，engine_attach_nocoll n验证AttachedObjectStatus不给NO_COLLISIONS；子死、单端删除已量（engine_attach_child/_delete、parent_delete）；原版模块死亡前无稳定链接，不推广死亡规则；恐怖机器人、谭雅C4按整块拆为单独项（A422）；剩忍者（JapanScoutInfantry）等，吸血/解除/自主扫描仍gap'),
     (NUGGET, 'ActivateLaserNugget'): (NA, '纯表现：Lifetime/LaserId/HitGroundFX/OverShootDistance驱动LaserState/LaserDraw；engine_laser pair实测2/90/2/90，无附加伤害或首发延迟，test_simbench_c重放'),
     (MODULE, 'Behaviors/LaserState'): (NA, '纯表现：LaserId关联光束，起止粒子/骨骼/EndOffset与ObjectStatusValidation只控制光束表现；LaserStateModule.xsd无伤害字段；engine_laser pair匹配LaserDraw/State 201，伤害由独立DamageNugget给出，test_simbench_c重放2/90/2/90'),

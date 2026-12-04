@@ -17,6 +17,9 @@ share_triple:a, mutual allies: 3/13/3/63.
 share_triple:b, mutual enemies: 12/13/3/21.
 share_triple:c, one-way friendship from academy owner: 9/13/3/63.
 share_triple:d, one-way friendship from recruit owner: 6/13/3/21.
+2026-12-03, 4+0 ownership, s24–36:
+share_quad:a, mutual allies: 3/29/3/63.
+share_quad:b, mutual enemies: 12/29/3/21.
 """
 from math import pi
 from types import SimpleNamespace
@@ -117,7 +120,7 @@ def transfer_mission(name='CampVetOwner'):
 def sharing_mission(split=0, name=None):
     m = transfer_mission(name or {0: 'CampVetShare', 2: 'CampVetSplit', 3: 'CampVetSplit3'}[split])
     if split:
-        for label, pad in ACADEMY_PADS[:split - 1]:
+        for label, pad in SHARING_PADS[:split - 1]:
             m.put(HOST, pad, side='neutral', name=f'{label} academy')
     m.put('AlliedEngineer', 'order gun', -45, 0, name='Owner observer')
     m.put('AlliedEngineer', 'order gun', 45, 0, side='s1', name='Receiver observer')
@@ -148,8 +151,10 @@ def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=Fal
     ownership = [owned]
     if split:
         ownership.append(('NAMED_OWNED_BY_PLAYER', receiver if share_second_academy else p, 'Second academy'))
-    if split == 3:
+    if split >= 3:
         ownership.append(('NAMED_OWNED_BY_PLAYER', p, 'Third academy'))
+    if split == 4:
+        ownership.append(('NAMED_OWNED_BY_PLAYER', p, 'Fourth academy'))
     t.scripts = [Script('Test - fund and set relations', [], [
         ('PLAYER_SET_MONEY', p, 2000), ('PLAYER_SET_MONEY', receiver, 2000),
         ('PLAYER_RELATES_PLAYER', p, receiver, friend if owner_friendly else enemy),
@@ -193,7 +198,7 @@ def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=Fal
     if split:
         ranks.extend((4 << i, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', player, 1, 'Upgrade_Veterancy_ELITE'))
                      for i, (player, _, _) in enumerate(sides))
-    if split == 3:
+    if split >= 3:
         ranks.extend((16 << i, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', player, 1, 'Upgrade_Veterancy_HEROIC'))
                      for i, (player, _, _) in enumerate(sides))
     s8.total(t, 'AcademyRank', '军衔', ranks)
@@ -205,7 +210,8 @@ def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=Fal
                     ('关系', 23, '==', relation_bits ^ 5, 24), ('学院', 23, '==', 5, 34),
                     ('出兵', 23, '==', 0, 24), ('出兵', 29, '==', 3, 34)]
     if split:
-        t.expect = [('关系', 16, '==', relation_bits, 34), ('学院', 16, '==', 13 if split == 3 else 5, 34),
+        owner_bits = (1 << (split + 1)) - 3  # All academy bits except the receiver's first-academy bit.
+        t.expect = [('关系', 16, '==', relation_bits, 34), ('学院', 16, '==', owner_bits, 34),
                     ('出兵', 16, '==', 0, 20), ('出兵', 29, '==', 3, 34)]
     s8.watch(t, 35)
     return t
@@ -288,6 +294,7 @@ def queued_transfer_check(m, transfer):
 
 
 ACADEMY_PADS = (('Second', 'low gun'), ('Third', 'removed gun'), ('Fourth', 'high gun'))
+SHARING_PADS = (*ACADEMY_PADS[:2], ('Fourth', 'order at 450'))
 
 
 def multiple_mission(count=2):
@@ -341,6 +348,7 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_split_triple': lambda: sharing_mission(split=3),
            'engine_veterancytech_share_pair': lambda: sharing_mission(split=2, name='CampVetShare2'),
            'engine_veterancytech_share_triple': lambda: sharing_mission(split=3, name='CampVetShare3'),
+           'engine_veterancytech_share_quad': lambda: sharing_mission(split=4, name='CampVetShare4'),
            'engine_veterancytech_transfer': transfer_mission,
            'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
            'engine_veterancytech_multiple': multiple_mission,
@@ -371,6 +379,9 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_share_triple': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=3, share_second_academy=False))
               for v, relations in SCENES.items()},
+          'engine_veterancytech_share_quad': {
+              v: (lambda m, relations=SCENES[v]: sharing_check(m, *relations, split=4, share_second_academy=False))
+              for v in ('a', 'b')},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),

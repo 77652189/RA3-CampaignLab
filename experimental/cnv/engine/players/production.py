@@ -205,6 +205,8 @@ class Production:
         without academies elite rank. A mutual enemy gets no grant.
         X102: two matching active academies also stack for a player with no
         academy when only the academy owner sets friendship.
+        X103: four matching active academies under one owner grant heroic rank
+        to a mutual ally without academies. One-way friendship at four is a gap.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
         each reached tier once. Exact sampling, other shared counts or configurations,
@@ -220,8 +222,9 @@ class Production:
         shared = [tiers for holder, tiers in academies if holder != owner
                   and ((holder, owner) in friendships or (split_stack and (owner, holder) in friendships))]
         if not grants:
-            same_owner_stack = (len(shared) == len(academies) and len(shared) in (2, 3)
-                                and all(academy == academies[0] for academy in academies))
+            same_owner_stack = (len(shared) == len(academies) and 2 <= len(shared) <= 4
+                                and all(academy == academies[0] for academy in academies)
+                                and (len(shared) < 4 or (owner, academies[0][0]) in friendships))
             if len(shared) != 1 and not same_owner_stack:
                 return
             grants = shared
