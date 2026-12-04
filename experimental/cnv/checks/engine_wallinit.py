@@ -56,6 +56,23 @@ def adjacent_transfer(m, scene, spawn=False):
                        removal_action=removal_action, spawn=spawn)
 
 
+def segment_status_override(m):
+    """Clear the native segment flag, then explicitly restore it."""
+    t = check(m, roles=('hub', 'segment'))
+    wall = m.role('segment').name
+    phases = ((45, 'clear', 0), (105, 'restore', 1))
+    t.scripts[:0] = [
+        Script('Test - start status timers', [], [('SET_TIMER', label, delay) for delay, label, _ in phases]),
+        *(Script('Test - ' + label, [('TIMER_EXPIRED', label)],
+                 [('UNIT_CHANGE_OBJECT_STATUS', wall, 'WALL_SEGMENT', flag)])
+          for _, label, flag in phases),
+    ]
+    t.expect = [('hub', 2, '==', 10)]
+    for start, end, flag in ((2, 3, 1), (5, 7, 0), (9, 11, 1)):
+        t.expect += [('segment', start, '==', 10 + flag, end), ('WallStatus', start, '==', flag, end)]
+    return t
+
+
 SPAWNED_TRANSFER_SCENES = {'f': 's', 'g': 'r', 'h': 'p', 'i': 'm'}
 
 
@@ -409,7 +426,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES if v != 'd'},
+          'wallalladj': {**{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES if v != 'd'},
+                         't': segment_status_override},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
