@@ -22,6 +22,7 @@ wallalladj:s (2026-12-04): the hub returns by s13.0; the recipient still counts 
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 wallinitall:f (2026-12-04): the spawned hub returns by s13.07; both owners count one segment until the spawned segment returns by s16.07.
 wallinitall:g (2026-12-04): the spawned segment returns by s12.93; the spawned hub returns separately by s16.93.
+wallinitnear:a (2026-12-04): after the spawned hub is killed, both owners count one segment from s12.8.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
 from parts import Script, Test, counted, kindof, square, status
@@ -339,14 +340,16 @@ def plug_scene():
     return m
 
 
-def retail_spawn_scene(name, faction, separation=300, far_role='segment', far_suffix='WallSegmentPiece'):
+def retail_spawn_scene(name, faction, separation=300, far_role='segment', far_suffix='WallSegmentPiece',
+                       *, spawn_separation=None):
     from maps import festival
     from parts import Mission
 
     m = Mission(name=name, map=festival, ext=True)
     for role, suffix, dy in [('hub', 'WallPiece', -150), (far_role, far_suffix, -150 + separation)]:
         m.put(faction + suffix, 'west field', 0, dy, role=role, name='Wall ' + role)
-        m.waypoint('spawn ' + role, 'Wall Spawn ' + role, 'west field', 300, dy)
+        spawn_y = -150 + spawn_separation if role == far_role and spawn_separation is not None else dy
+        m.waypoint('spawn ' + role, 'Wall Spawn ' + role, 'west field', 300, spawn_y)
     return m
 
 
@@ -396,6 +399,7 @@ MISSION = {'wallinitplug': plug_scene,
            'wallalladj': lambda: retail_spawn_scene('CampWallAllAdj', 'Allied', separation=45),
            'wallinitsov': lambda: retail_spawn_scene('CampWallSov', 'Soviet'),
            'wallinitall': lambda: retail_spawn_scene('CampWallAll', 'Allied'),
+           'wallinitnear': lambda: retail_spawn_scene('CampWallNear', 'Allied', spawn_separation=45),
            'wallinitjpn': lambda: retail_spawn_scene('CampWallJpn', 'Japan')}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
@@ -414,6 +418,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'e': lambda m: transferred(m, spawn=True, return_delays=(180,)),
                           **{v: (lambda m, scene=scene: adjacent_transfer(m, scene, spawn=True))
                              for v, scene in SPAWNED_TRANSFER_SCENES.items()}},
+          'wallinitnear': {'a': lambda m: adjacent_transfer(m, SPAWNED_TRANSFER_SCENES['i'], spawn=True)},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_delays=(180,)),
