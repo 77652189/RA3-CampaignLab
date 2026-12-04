@@ -488,6 +488,15 @@ expect = ["any((r['State'], r['Wallet'], r['Ally Wallet']) == (70, 0, 0) for r i
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "overlapping_conscript_filters_allow_named_entry_when_only_the_crane_owner_is_friendly"
+scene = {build = "engine_cranerecycle", check = "iv", until = 15.5}
+bench = "E808 CampRecycleIv_mcp_1203_183317: State / Wallet / Ally Wallet reads 70/0/0 at f44–58 and 16/825/0 at every sample from f97 to f225. The listed Conscript and Hammer take named orders at f45. Their owner receives 750 at f91 and 75 at f93. The stock-side Conscript survives."
+proves = "With a friendly Crane owner and a neutral Conscript owner, a named order recycles the Conscript when both lists name its template. The Conscript owner gets 75. Exact native entry timing and right-click with the same filters remain gaps. See work/re/e808_crane_neutral_named_conscript_overlap.md."
+expect = ["any((r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 16, 825)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "right_click_refunds_a_listed_conscript_when_only_the_crane_owner_is_friendly"
 scene = {build = "engine_cranerecycle", check = "io", until = 130.2, script = "38.1 回收 Tank on 去 Crane on; 74.0 回收 Tank off 去 Crane off; 111.27 回收 Hammer control 去 Crane control"}
 bench = "E801 CampRecycleIo_mcp_1203_170644: State / Wallet / Ally Wallet reads 70/0/0 at f604–964 after the stock click, 52/75/0 at f1170–1523, and 16/825/0 at f1728–1953. The listed Conscript and the Hammer accept right-click at f1110 and f1669 and pay their owner 75 at f1158 and 750 at f1715. The stock-side Conscript receives no new unit command."
