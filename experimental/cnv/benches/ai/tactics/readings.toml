@@ -5,6 +5,7 @@ bench_id = "engine_aialphaclose"
 id = "alpha_close_arrives_with_target_at_seventy_percent"
 scene = {build = "aialcloselo", check = "a", until = 66}
 each = [{build = "aialcloselo"}, {build = "aialclosehi"}]
+# re-shot 12-03 after A465: all four arrive at 70 HP in both lanes.
 bench = "Delayed-guard controls hold the target at HP 70, with all four infantry at the target during s17-29."
 proves = "simai AlphaStrike delayed-guard control: all four live infantry arrive while target health is held at 70 percent"
 let = {arrival = "[r for t, r in zip(times, rows) if 17 <= t <= 29]"}
@@ -15,6 +16,7 @@ bench_id = "engine_aialphaclose"
 id = "alpha_close_replays_measured_outcome"
 scene = {build = "aialcloselo", check = "a", until = 66}
 each = [{build = "aialcloselo", hp = 59, home = 4, live = 4}, {build = "aialclosehi", hp = 34, home = 0, live = 0}]
+# re-shot 12-03 after A465: both plateaus reproduced; current model low 31/3/3, high 10/0/0.
 bench = "Stable retail s39-55 plateaus (target HP / infantry home / live): low 59/4/4, high 34/0/0."
 proves = "simai AlphaStrike: reproduce the different retreat and survival outcomes of the low and high thresholds"
 let = {plateau = "[r for t, r in zip(times, rows) if 39 <= t <= 55]"}
@@ -29,6 +31,7 @@ bench_id = "engine_aialphaclose"
 id = "alpha_close_high_replays_measured_no_survivors"
 scene = {build = "aialclosehi", check = "a", until = 66}
 each = [{build = "aialclosehi"}]
+# re-shot 12-03 after A465: no infantry alive from s38.
 bench = "High-threshold retail s39-55 plateau: zero infantry home, zero alive."
 proves = "simai AlphaStrike: reproduce the high-threshold lane's infantry losses"
 let = {plateau = "[r for t, r in zip(times, rows) if 39 <= t <= 55]"}

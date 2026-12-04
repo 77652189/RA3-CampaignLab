@@ -46,6 +46,7 @@ expect = [
 bench_id = "engine_air"
 id = "air_flak_trooper_walks_in_from_354_when_revealed"
 scene = {build = "air_flak354", check = "frames", until = 26}
+# re-shot 12-03 after A465: away in s1-s25, helicopter health fell to 4.
 bench = "with both sides revealed the idle trooper walked in on a Twinblade 354 off (334 beyond its radius, vision 200) and shot it (bench engine_air flak354)"
 proves = "sim idle_chase (R8): the scan with a reveal"
 let = {RT = "[(t, r) for t, r in zip(times, rows) if t >= 1]"}

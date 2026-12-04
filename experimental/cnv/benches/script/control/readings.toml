@@ -241,6 +241,7 @@ expect = [
 bench_id = "engine_acts7"
 id = "acts_x_own_as_the_bench"
 scene = {build = "engine_acts_x", check = "own", until = 31}
+# re-shot 12-03 after A465: ownership 1369 at s3 and 1433 at s10; restrict the first transfer's money window to before s10.
 bench = """own, bench 11-14 `run_queue engine_acts_x:own` (CampActsXOwn, round 217; the bench's seconds ~1-2 behind): 主 1365 -> \
 1369 at s2 -> 1433 at s10; 钱 74 -> 29"""
 proves = """sim PLAYER_TRANSFER_OWNERSHIP_PLAYER moves only the giver's units on no team (Soviet_5's conscript UNIT_AI_TRANSFER took \
@@ -252,7 +253,7 @@ expect = [
     "[v[0] for t, v in F if t >= 1.0][:1] == [1365] and vals(rows)[-1][0] == 1433",
     "{v[0] for t, v in F} == {1365, 1369, 1433}",
     "2.0 <= first_at(0, 1369) <= 5.0 and 10.0 <= first_at(0, 1433) <= 13.0",
-    "2.0 <= first_at(1, 29) <= 5.0 and {v[1] for t, v in F if 1.0 <= t < 12.0} <= {74, 29}",
+    "2.0 <= first_at(1, 29) <= 5.0 and {v[1] for t, v in F if 1.0 <= t < 10.0} <= {74, 29}",
 ]
 
 # Bench readings of benches/script/control/checks.py#engine_acts8 (format: experimental/cnv/readings.py; runner: tests/conformance).
@@ -262,6 +263,7 @@ expect = [
 bench_id = "engine_acts8"
 id = "acts_y_hunt_as_the_bench"
 scene = {build = "engine_acts_y", check = "hunt", until = 62}
+# re-shot 12-03 after A465: arrival counter returned to zero at s39.
 bench = """hunt, bench 11-14 `run_queue engine_acts_y:hunt` (CampActsYHunt, round 218; the bench's seconds ~1 behind): 家 11222 -> \
 11200 at s6; 到 20 at s9, 220 at s21, 0 at s39, home again at s49-s59; 家 as the bench's BENCH line (benches/script/control/checks.py#engine_acts8): \
 11222 s1-s5, 11200 from s6, 11201 s49-s50, 11202 s51-s58, 11201 s59 (the two men home one after the other)"""
@@ -293,11 +295,12 @@ mismatch = """sim: 到 goes back to 0 at s48 (bench s39), 家 11201 only s51-s52
 bench_id = "engine_acts9"
 id = "acts_z_all_as_the_bench"
 scene = {build = "engine_acts_z", check = "all", until = 13}
+# re-shot 12-03 after A465: the same rosters, with the second transition sampled at s5 (model s6).
 bench = """all, bench 11-14 `run_queue engine_acts_z:all` (CampActsZ, round 219; the bench's seconds ~1 ahead of the timers): 队5 / \
 队C5 / 队2 / 队6 0 0 0 1 after SKIRMISH_AI_TRANSFER_ALL(Soviet_5, 1) at 2 s, then 4 0 3 2 after (Soviet_5 / 2 / 6, 0) at 6 s"""
 proves = """sim SKIRMISH_AI_TRANSFER_ALL: off every team at the first hand-over, then all back on the default team, not the crew, \
 plus one hidden member each (Soviet_6's too, never handed)."""
-let = {F = "list(zip(times, vals(rows)))", seen = "[v for t, v in F if 2.0 <= t < 6.0]", after = "[v for t, v in F if t >= 6.5]"}
+let = {F = "list(zip(times, vals(rows)))", seen = "[v for t, v in F if 2.0 <= t < 5.0]", after = "[v for t, v in F if t >= 6.5]"}
 expect = [
     "seen and all(v == [0, 0, 0, 1] for v in seen)",
     "after and all(v == [4, 0, 3, 2] for v in after)",

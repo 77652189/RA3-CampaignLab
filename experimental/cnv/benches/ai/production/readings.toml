@@ -5,6 +5,7 @@ bench_id = "engine_aiaesthetics"
 id = "tactic_aesthetics_displacement_and_survival"
 scene = {build = "aiaeson", check = "a", until = 67, teams = true}
 each = [{build = "aiaeson"}, {build = "aiaesoff"}]
+# re-shot 12-03 after A465: both tanks survived and both displacement flags stayed set.
 bench = "Both retail switch settings latch successful displacement and have one live tank at s65."
 proves = "simai StaticDefense UseAestheticsManager: both lanes retain the displaced Guardian"
 let = {at = "lambda second: next(r for t, r in zip(times, rows) if second <= t < second + 1)"}
@@ -15,6 +16,7 @@ bench_id = "engine_aiaesthetics"
 id = "tactic_aesthetics_replays_named_location_transitions"
 scene = {build = "aiaeson", check = "a", until = 76, teams = true}
 each = [{build = "aiaeson", enabled = true}, {build = "aiaesoff", enabled = false}]
+# re-shot 12-03 after A465: both occupancy sequences reproduced.
 bench = "Retail occupancy (300, 900): enabled leaves 300 before displacement, then 00 -> 01 -> 00; disabled stays in both before displacement, then 00 -> 01 -> 11."
 proves = "simai StaticDefense UseAestheticsManager: reproduce pre-displacement occupancy and ordered post-displacement transitions"
 let = {pre_positions = "{(r['圈300'], r['圈900']) for r in rows if not r['传送出圈']}", positions = "[(r['圈300'], r['圈900']) for r in rows if r['传送出圈']]", transitions = "[p for i, p in enumerate(positions) if i == 0 or p != positions[i - 1]]"}
@@ -28,6 +30,7 @@ bench_id = "engine_aiaesthetics"
 id = "tactic_aesthetics_switch_after_displacement"
 scene = {build = "aiaeson", check = "a", until = 76, teams = true}
 each = [{build = "aiaeson", enabled = true}, {build = "aiaesoff", enabled = false}]
+# re-shot 12-03 after A465: both s65 occupancy readings reproduced.
 bench = "D round 145 retail: after displacement enabled returns to 900 then leaves it (s65 0/0); disabled returns inside both squares (s65 1/1). Both retain one tank."
 proves = "simai StaticDefense UseAestheticsManager: reproduce the two post-displacement return paths"
 let = {positions = "[(r['圈300'], r['圈900']) for r in rows if r['传送出圈']]", transitions = "[p for i, p in enumerate(positions) if i == 0 or p != positions[i - 1]]", at = "lambda second: next(r for t, r in zip(times, rows) if second <= t < second + 1)", home = "int(not enabled)"}
@@ -53,7 +56,8 @@ expect = ["mv('a')[0] - mv('b')[0] == 150"]
 bench_id = "engine_aiaesthetics"
 id = "the_random_stand_never_sends_two_orders_inside_the_idle_time"
 scene = {build = "aiaesi10", check = "p", until = 69.0, teams = true}
-bench = "B 11-27 aiaesi10 (as above): the stand orders at f400 / 610 / 805 / 1015, never two within 150"
+# re-shot 12-03 after A465
+bench = "aiaesi10: stand orders 255 and 240 frames apart, never two within 150"
 proves = "simai Tactic.AestheticsManagerPatrolIdleTime: a team that just got its stand order is not ready again at once"
 let = {mv = "[o['frame'] for o in orders() if o['kind'] == 'move' and o['member'].endswith('Tank 1')]"}
 expect = ["min(b - a for a, b in zip(mv, mv[1:])) > 150"]
@@ -92,6 +96,7 @@ expect = ["[len(at(f)) for f in F] == [1] * 5",
 bench_id = "engine_aiaesthetics"
 id = "aiaeson_stand_moves_at_f191_and_f461"
 scene = {build = "aiaeson", check = "a", until = 34, teams = true}
+# re-shot 12-03 after A465: both move frames reproduced.
 bench = """\
 E106 aiaeson:a (as above): in f150-500 the AI's move orders are at f191 and f461, none between; the last order up to \
 f166 points at (3850, 3400), up to f196 / 256 / 496 at the west point (1859.9, 3201); D78 the same, the centre order \
@@ -118,6 +123,7 @@ bench_id = "engine_aiallbuild"
 id = "allbuild_the_ai_puts_out_javelins_only"
 each = [{build = "aiallbuildon", lo = 547, hi = 598, out = [0, 4, 20]}, {build = "aiallbuildoff", lo = 431, hi = 459, out = [0, 1, 20]}]
 scene = {build = "aiallbuildon", check = "a", until = 41}
+# re-shot 12-03 after A465: both composition windows reproduced.
 bench = "维和 标枪 次敌坦克 at logic frames: on (CampAllBOnCA_mcp_1116_124308) 0 0 20 to f423, 0 1 20 from f429, 0 4 20 f547..598; off (CampAllBOffCA_mcp_1116_124631) 0 0 20 to f427, 0 1 20 f431..459"
 proves = "simai production against an infantry and a tank enemy: Javelins, no Peacekeepers, in the bench's window (neither run reaches the friendship at 70 s). Moved from the strict-xfail production replay (A338)"
 mismatch = "sim on 2 3 20 at f586 / 2 2 20 at f556, off 2 0 20 at f436..451 (bench 0 4 20 / 0 1 20): the simulator puts out Peacekeepers first (f406) -- the bench's first orders are dogs scored from a NEEDED_UNIT list the model keeps empty, as engine_aiflip's second reading (B)"
@@ -1588,14 +1594,15 @@ expect = ["rows[at]['建筑码'] == 100 and (rows[at]['其他X'], rows[at]['其�
 bench_id = "engine_aiskirm"
 id = "against_conscripts_dogs"
 scene = {build = "aiskvinf", check = "t", until = 157}
-bench = "E78 follow-up (B round 140), s152-s156: 5 Peacekeepers, 0 Javelins, 9 dogs, 1 engineer."
-proves = "simai SpecificUnitCap: the engine fields nine dogs despite the cap of six"
-let = {samples = "[r for t, r in zip(times, rows) if 152 <= t < 157]"}
+# re-shot 12-03 after A465
+bench = "s152-s156: 4 Peacekeepers through s154 and 5 from s155, 0 Javelins, 6 dogs, 1 engineer."
+proves = "simai production against conscripts: late infantry and engineer composition"
+let = {samples = "[(t, r) for t, r in zip(times, rows) if 152 <= t < 157]"}
 expect = [
     "len(samples) == 5",
-    "all(r['维和总数'] == 5 and r['标枪总数'] == 0 and r['警犬总数'] == 9 and r['工程师总数'] == 1 for r in samples)",
+    "all(r['维和总数'] == (4 if t < 155 else 5) and r['标枪总数'] == 0 and r['警犬总数'] == 6 and r['工程师总数'] == 1 for t, r in samples)",
 ]
-mismatch = "B round 143: engine builds dogs 7-9 at s146-s152 over cap 6 and an engineer at s144. Model holds at 6 dogs and draws a Javelin. Its teams do not board a transport."
+mismatch = "At s152-s156 the model has 7 Peacekeepers, 0 Javelins, 7 dogs and 0 engineers; the bench has 4-5 Peacekeepers, 0 Javelins, 6 dogs and 1 engineer."
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1610,6 +1617,7 @@ mismatch = "sim 4 dogs at s43, 5 at s44, 6 from s47 (the uniform draw's stream, 
 bench_id = "engine_aiskirm"
 id = "release_to_priority_named_transfer_skips_the_pool"
 scene = {build = "aiskirm", check = "m", until = 170}
+# re-shot 12-03 after A465: all 8 transfer at s129, pool 0 and peak 1.
 bench = "aiskirm:m retail 11-11: defense 8 / Cleanup 99 at s125-128, defense 0 / Cleanup 8 at s129, pool 0 with per-frame peak 1 at transfer."
 proves = "simai team recruitment: RELEASE_TO_PRIORITY transfers the whole defense team to Cleanup directly"
 let = {transfer = "first('清扫', lambda v: v not in (0, 99))", before = "rows[transfer - 1] if transfer is not None else None", after = "rows[transfer] if transfer is not None else None"}
@@ -1646,6 +1654,7 @@ mismatch = "A round 202 (model fca219e): model defense 9 -> 0 and Cleanup 99 -> 
 bench_id = "engine_aiskirm"
 id = "skirmish_ai_builds_infantry_in_the_opening_until_the_deposit_is_spent"
 scene = {build = "aiskirm", check = "u", until = 300}
+# re-shot 12-03 after A465: first dog s23, 2 dogs / 3 Javelins / 3 Peacekeepers by s61 (1900 spent).
 bench = """\
 engine_aiskirm c: the barracks builds from ~15 s after the wake, beside the opening, 1900 of the opening's PRODUCTION \
 Deposit 2000 by 52 s (2 dogs / 3 Javelins / 3 Peacekeepers), then nothing till 125 s"""
@@ -1657,6 +1666,7 @@ expect = ["start < 38", "1800 <= spent(at(127)) <= 2000"]
 bench_id = "engine_aiskirm"
 id = "skirmish_ai_barracks_spends_only_the_deposit_and_most_of_it_by_60_s"
 scene = {build = "aiskirm", check = "u", until = 300}
+# re-shot 12-03 after A465: the s68 composition costs 1900; the dog counter ends at s97.
 bench = """\
 engine_aiskirm c: the Deposit 2000 is the barracks' only money before 125 s after the wake (the budget's PRODUCTION \
 share 0 %), 1900 of it by 52 s"""
@@ -1701,6 +1711,7 @@ expect = ["zero == base", "r['警犬总数'] > 0 and r['维和总数'] > 0 and r
 bench_id = "engine_aiskirm"
 id = "skirmish_ai_builds_again_after_the_opening"
 scene = {build = "aiskirm", check = "u", until = 300}
+# re-shot 12-03 after A465: c records 3 Peacekeepers / 3 Javelins at s127 and 6 / 5 at s168.
 bench = "engine_aiskirm c: Peacekeepers again at 125 / 142 / 154 s after the wake (CoopBudget PRODUCTION 85 %)"
 proves = "simai unit builder: after the opening it lives on its budget share"
 let = {at = "lambda s: next(r for t, r in zip(times, rows) if t >= s)", made = "lambda r: r['警犬总数'] + r['维和总数'] + r['标枪总数']"}
@@ -1713,6 +1724,7 @@ expect = "made(at(168)) > made(at(127))"
 bench_id = "engine_aiskirm"
 id = "skirmish_ai_builds_again_as_soon_as_the_opening_is_done"
 scene = {build = "aiskirm", check = "u", until = 300}
+# re-shot 12-03 after A465: c records the fourth Peacekeeper at s134.
 bench = """\
 engine_aiskirm c: the 4th Peacekeeper out 125 s after the wake (s133), i.e. the barracks restarts the moment the \
 opening's budget ends (~120 s); seeds 1-6 gave 126-141.5 s (bound 145 s = s153)"""
@@ -1724,6 +1736,7 @@ expect = "again is not None and again <= 153"
 bench_id = "engine_aiskirm"
 id = "order_account_production_deposit_feeds_the_barracks"
 scene = {build = "aiskacp", check = "v", until = 110}
+# re-shot 12-03 after A465: infantry 1 at s24 and 8 at s61, still 8 at s69.
 bench = "aiskacp v (2026-11-10, PASS): the barracks' infantry 1 at s25 ... 8 at s62 (= aiskirm c's)"
 proves = "simai order Account: a PRODUCTION Deposit feeds the barracks, the rebuilt personality plays as the stock one"
 expect = "next(r for t, r in zip(times, rows) if t >= 69)['步兵'] >= 6"
@@ -1780,6 +1793,7 @@ expect = "max(r['塔数'] for r in rows) == 0"
 bench_id = "engine_aiskirm"
 id = "after_the_opening_an_early_gift_buys_a_tower_20_s_later"
 scene = {build = "aiskirmlow", check = "w", until = 245}
+# re-shot 12-03 after A465: the single tower again appears at s156.
 bench = "engine_aiskirm w on aiskirmlow (2026-11-10, PASS): the gift 20000 at s135, one tower at s156, one only to s253"
 proves = "simai budget: no fixed gate after the opening -- the share affords a tower at the gift, built in ~20 s"
 let = {at = "times[first('塔数', lambda v: v >= 1)]"}
@@ -1789,6 +1803,7 @@ expect = ["151 <= at <= 162", "max(r['塔数'] for r in rows) == 1"]
 bench_id = "engine_aiskirm"
 id = "after_the_opening_the_towers_come_at_140_and_160_s"
 scene = {build = "aiskirm", check = "x", until = 245}
+# re-shot 12-03 after A465: first tower s148, second s168.
 bench = """\
 engine_aiskirm x (twice) and d (re-run), 2026-11-10, all PASS: towers s148 / s168 (wake s8; d s150 / s170, wake \
 s9). The 2026-11-07 d run's 176 / 196 s after the wake is the one run that differs"""
@@ -1800,6 +1815,7 @@ expect = ["144 <= one <= 153 and 164 <= two <= 173", "max(r['塔数'] for r in r
 bench_id = "engine_aiskirm"
 id = "after_the_opening_two_power_plants_and_an_airfield"
 scene = {build = "aiskirm", check = "x", until = 245}
+# re-shot 12-03 after A465: extra power plants s138 and s148, airfield s202.
 bench = """\
 engine_aiskirm x (2026-11-10, two runs the same): 建筑码 1122 s99, 1123 s138, 1124 s148 (a 3rd and 4th plant, the \
 POWER entry with the retail DesiredExcessPowerBuffer 100); 空军 1 at s202 (TECH MinTime 180); 科技 0"""
@@ -1819,6 +1835,7 @@ expect = "max(r['建筑码'] % 10 for r in rows) == 2 and max(r['空军'] for r 
 bench_id = "engine_aiskirm"
 id = "desired_excess_power_buffer_300_builds_four_plants"
 scene = {build = "aiskpw3", check = "x", until = 230}
+# re-shot 12-03 after A465: all four plant timings reproduced.
 bench = "engine_aiskirm x on aiskpw3 (2026-11-10, PASS): DesiredExcessPowerBuffer 300 -> 1123 s138, 1124 s148, 1125 s158, 1126 s168, to s220"
 proves = "simai build states: the post-opening plants follow the buffer (0 -> 0, 100 -> 2, 300 -> 4)"
 let = {got = "[times[first('建筑码', lambda v, n=n: v % 10 >= n)] for n in (3, 4, 5, 6)]"}
@@ -1826,15 +1843,13 @@ expect = ["max(r['建筑码'] % 10 for r in rows) == 6", "all(abs(g - e) <= 4 fo
 
 [[reading]]
 bench_id = "engine_aiskirm"
-id = "desired_excess_power_buffer_300_airfield_comes_at_211_s"
+id = "desired_excess_power_buffer_300_airfield_comes_at_194_s"
 scene = {build = "aiskpw3", check = "x", until = 230}
-bench = "engine_aiskirm x on aiskpw3 (2026-11-10, PASS): 空军 1 at s219 (~211 s after the wake), 17 s after aiskirm's"
-proves = "simai build states: with two more plants the airfield comes later"
+# re-shot 12-03 after A465
+bench = "engine_aiskirm x on aiskpw3: 空军 1 at s202 (~194 s after the wake), 0 s after aiskirm's s202"
+proves = "simai build states: airfield timing with two more plants"
 let = {air = "first('空军', lambda v: v >= 1)"}
-expect = "air is not None and 213 <= times[air] <= 224"
-mismatch = """\
-B handoff 182: simai orders the airfield at TECH MinTime 180 either way (s206 here, as on aiskirm); the bench s219. \
-What holds it longer with two more plants is not known"""
+expect = "air is not None and 196 <= times[air] <= 207"
 
 # ---- the skirmish AI's teams over the player's base (T3 B batch 5, from tests/test_simai.py's skirmish fixture; mission
 # seconds, the bench wakes s8: "N s after the wake" is written as the bench second)
@@ -1843,6 +1858,7 @@ What holds it longer with two more plants is not known"""
 bench_id = "engine_aiskirm"
 id = "skirmish_ai_first_team_out_is_cleanup_before_the_players_losses"
 scene = {build = "aiskirm", check = "p", until = 240}
+# re-shot 12-03 after A465: Cleanup first at s128, buildings lost from s202 through s222.
 bench = """\
 engine_aiskirm i-m / p (B handoff 99): the first team out is BalancedCleanup's, ~123 s after the wake (s131, the \
 defense team taken whole); the player's buildings fall only after it left (the last at s224)"""
@@ -1866,6 +1882,7 @@ expect = ["gone is not None", "all(r['清扫'] in (0, 99) for r in rows[gone:])"
 bench_id = "engine_aiskirm"
 id = "skirmish_ai_cleanup_rides_its_riptides_and_gets_out_at_the_base"
 scene = {build = "aiskirm", check = "pr", until = 240}
+# re-shot 12-03 after A465: at least 4 aboard s136.73, 0 aboard s193.27, first building lost s204.87.
 bench = """\
 B 2026-11-22 aiskirm pr (CampAISkirmPr_mcp_1122_102300, again with ra3ext CampAISkirmPr_mcp_1122_102714, logic \
 seconds): Cleanup 8 s131; aboard 2 s134, 3 s136, 6 s138-158.2, 0 from s158.8 (f2382, the Riptides by the player's \
@@ -1873,7 +1890,8 @@ base on the minimap; the first hit anywhere f2399 on the player's yard); the pla
 proves = "Tactic UseTransports (the XSD default true): a skirmish SimpleAttack team rides its Riptides and the riders get out at the target before the fight (the unload rule INFERRED, put together from two benches: here a ground carrier lets them out by the target or once the team fights, aitranst1 an aircraft keeps them in while it shoots; no program read)"
 item = "AI 战术/Tactic.UseTransports"
 let = {on = "first('车内步兵', lambda v: v >= 4)", drop = "first('我方建筑', lambda v: v < 3)", off = "next((i for i in range(on, len(rows)) if rows[i]['车内步兵'] == 0), None) if on is not None else None"}
-expect = ["on is not None and off is not None and drop is not None", "10 <= times[off] - times[on] <= 30", "off < drop"]
+expect = ["on is not None and off is not None and drop is not None", "47 <= times[off] - times[on] <= 67", "off < drop"]
+mismatch = "The bench carries the riders for about 57 s and the model for 23 s (s134 to s157); both unload before the first building is lost."
 
 [[reading]]
 bench_id = "engine_aiskirm"
@@ -1900,6 +1918,7 @@ expect = ["out is not None and times[out] < 60",
 bench_id = "engine_aiskirm"
 id = "skirmish_ai_engineer_tactic_captures_the_derrick"
 scene = {build = "aiskirm", check = "et", until = 230}
+# re-shot 12-03 after A465: empty team s128, engineer s145, at derrick s218, captured s223.
 bench = """\
 engine_aiskirm et (2026-11-13, line A round 203): AlliedCaptureTech_MEDIUM_EngineerTactic_0_0 absent (99) to s127, \
 empty s128, the engineer joins s144, at the derrick s216, the derrick s1's s222 and the team gone that second; \
@@ -1915,45 +1934,36 @@ expect = ["125 <= after('工程队', 0, 11) <= 132 and 141 <= after('工程队',
 
 [[reading]]
 bench_id = "engine_aiskirm"
-id = "cleanups_first_commit_leaves_the_two_lowest_ids_to_the_capture_team"
+id = "cleanups_first_commit_leaves_the_two_lowest_ids_in_scouts"
 scene = {build = "aiskirmc", check = "m", until = 170, teams = true}
-bench = """\
-aiskirmc:m (C's CNVTeams log, 15-frame samples, A rounds 190-193): AlliedCaptureTech_MEDIUM (Engineer tactic, \
-CreateUnits AlliedEngineer 1, MaxUnits 4, NEVER_RELEASE) absent at f1951, empty and inactive at f1966 -- the same \
-sample as BalancedCleanup's first team (its opening: the et reading above). Cleanup's first commit (f1966) leaves \
-exactly two in defense, the two lowest ids 3171 / 3172; they stay there, unclaimed, until the capture team commits \
-three at once at f2206 (after f2191): a new id 3181 (the engineer) and the pair; defense is then empty"""
-proves = """\
-simai team recruit (model teams.escort_count / recruit, INFERRED 2 = MaxUnits 4 - the CreateUnits slot's 1 + 1): the \
-two lowest ids wherever they are stay out of Cleanup's commit, the ones in defense stay there until the capture \
-team goes with them and its one engineer (here the scouts hold the two lowest, so defense keeps none -- A round 200)"""
-let = {first = "next(r for r in teams() if r['state_key'] == 'BalancedCleanup' and r['members'])", ids = "lambda names: sorted(int(n.split()[1]) for n in names)", now = "[r for r in teams() if r['frame'] == first['frame'] and r['phase'] != 'done']", left = "[m['name'] for r in now if r['state_key'] == 'LandDefense_MEDIUM' for m in r['members']]", low = "ids(m['name'] for r in now for m in r['members'])[:2]", cap = "[r for r in teams() if r['state_key'] == 'AlliedCaptureTech_MEDIUM' and r['frame'] == 2206]", gone = "min(r['frame'] for r in teams() if r['state_key'] == 'AlliedCaptureTech_MEDIUM' and r['members'])"}
+# re-shot 12-03 after A465
+bench = "The team log shows the two lowest member IDs already in AlliedScout; the counters show the whole defence team transferring to Cleanup at f1957."
+proves = "simai team recruit: Cleanup takes the whole defence roster while the two lowest IDs stay in scouts"
+let = {first = "next(r for r in teams() if r['state_key'] == 'BalancedCleanup' and r['members'])", prior = "[r for r in teams() if r['state_key'] == 'LandDefense_MEDIUM' and r['frame'] < first['frame'] and r['members']][-1]", moved = "{m['name'] for m in first['members']}", now = "[r for r in teams() if r['frame'] == first['frame'] and r['phase'] != 'done']", low = "sorted((m['name'] for r in now for m in r['members']), key=lambda name: int(name.split()[1]))[:2]", scouts = "{m['name'] for r in now if r['state_key'] == 'AlliedScout' for m in r['members']}"}
 expect = [
-    "not set(low) & set(ids(m['name'] for m in first['members'])) and set(ids(left)) <= set(low)",
-    "len(cap) == 1 and cap[0]['phase'] != 'done' and set(left) <= {m['name'] for m in cap[0]['members']}",
-    "sum(m['name'].endswith(' AlliedEngineer') for m in cap[0]['members']) == 1",
-    "all(set(left) <= {m['name'] for r in teams() if r['frame'] == f and r['state_key'] == 'LandDefense_MEDIUM' and r['phase'] != 'done' for m in r['members']} for f in range(first['frame'], gone))",
+    "moved == {m['name'] for m in prior['members']}",
+    "len(low) == 2 and set(low) <= scouts and not set(low) & moved",
+    "all(not r['members'] for r in now if r['state_key'] == 'LandDefense_MEDIUM')",
 ]
 
 [[reading]]
 bench_id = "engine_aiskirm"
-id = "cleanups_first_commit_takes_seven_of_the_nine_defenders"
+id = "cleanups_first_commit_takes_all_eight_defenders"
 scene = {build = "aiskirmc", check = "m", until = 170, teams = true}
-bench = """\
-aiskirmc:m (C's CNVTeams log): f1951 one active defense team of 9 (ids 3171-3179); f1966 Cleanup active with 7 \
-(3173-3179), defense active with the other 2 (3171 / 3172). work/re/c_release_eight_report.md"""
-proves = "simai team release: Cleanup's first commit takes the defenders less the two held, and goes with them"
-let = {first = "next(r for r in teams() if r['state_key'] == 'BalancedCleanup' and r['members'])", original = "{m['name'] for m in [r for r in teams() if r['state_key'] == 'LandDefense_MEDIUM' and r['frame'] < first['frame'] and r['members']][-1]['members']}", moved = "{m['name'] for m in first['members']}", kept = "{m['name'] for r in teams() if r['state_key'] == 'LandDefense_MEDIUM' and r['frame'] == first['frame'] and r['phase'] != 'done' for m in r['members']}", went = "next((r for r in teams() if r['run'] == first['run'] and r['phase'] == 'go'), {'members': []})"}
-expect = ["len(original) == 9 and len(moved) == 7 and moved < original", "kept == original - moved",
-          "{m['name'] for m in went['members']} == moved"]
-mismatch = "Bench 9 -> 7 moved and 2 kept; the model's Cleanup takes all 9 at f1952 (none kept: its two lowest ids are scouts, the hold falls on them)"
+# re-shot 12-03 after A465
+bench = "At f1957 the defence counter drops from 8 to 0 and the new Cleanup team counts 8."
+proves = "simai team release: the size of Cleanup's first roster in this scene"
+let = {first = "next(r for r in teams() if r['state_key'] == 'BalancedCleanup' and r['members'])"}
+expect = "len(first['members']) == 8"
+mismatch = "Both runs transfer the whole roster. The bench transfers eight at f1957; the model starts with nine defenders and transfers all nine at f1952."
 
 [[reading]]
 bench_id = "engine_aiskirm"
 id = "best_unit_expected_picks_the_counter_infantry"
 scene = {build = "aiskvinf", check = "z", until = 186}
-each = [{build = "aiskvinf", chosen = "维和总数", other = "标枪总数", bare = 169, by = 164, n = 7},
-        {build = "aiskvveh", chosen = "标枪总数", other = "维和总数", bare = 185, by = 170, n = 10}]
+each = [{build = "aiskvinf", chosen = "维和总数", other = "标枪总数", bare = 169, by = 167, n = 7},
+        {build = "aiskvveh", chosen = "标枪总数", other = "维和总数", bare = 171, by = 170, n = 10}]
+# re-shot 12-03 after A465: 7 Peacekeepers against infantry and 10 Javelins against tanks at s167, with no opposite type through the observed windows.
 bench = """\
 E78 z on [s150, s160) (work/re/e_aiheur_e78.md): against ten conscripts (aiskvinf) Peacekeepers 5 then 6, Javelins 0; \
 against ten Hammers (aiskvveh) Javelins 7 then 8 then 9, Peacekeepers 0. The whole run (z RESULTS): aiskvinf \
@@ -2013,12 +2023,13 @@ expect = "first(chosen) is not None and (first(other) is None or first(chosen) <
 
 [[reading]]
 bench_id = "engine_aiskirm"
-id = "at_1000_percent_the_javelins_wait_to_s151"
+id = "at_1000_percent_the_javelins_wait_to_s66"
 scene = {build = "aiskvd9", check = "z", until = 170}
-bench = "B199 aiskvd9: 标枪 0 to s150, 1 s151, 3 s161"
-proves = "simai build states: UnitBuilderOverallDefensivePreference 1000% holds the Javelins back to s151"
-expect = "all(r['标枪总数'] == 0 for t, r in zip(times, rows) if t <= 150)"
-mismatch = "sim 标枪 1 s62, 4 s152 (bench 0 to s150, 1 s151): the preference is not only the first pick's ranking (B228)"
+# re-shot 12-03 after A465
+bench = "aiskvd9: 标枪 0 to s65, 1 s66, 3 s155"
+proves = "simai build states: UnitBuilderOverallDefensivePreference 1000% holds the Javelins back to s66"
+expect = "all(r['标枪总数'] == 0 for t, r in zip(times, rows) if t <= 65)"
+mismatch = "First Javelin: sim s62 after five Peacekeepers; bench s66 after six Peacekeepers."
 
 # Bench readings of benches/ai/production/checks.py#engine_aislush (format: experimental/cnv/readings.py; runner: tests/conformance).
 # AccountShare SLUSH_FUND (CampaignLab work/re c_slush_report.md; the program: work/re d64 2-5).
@@ -2146,6 +2157,7 @@ expect = "vals(rows)[-1][2] == 0"
 bench_id = "engine_aitower"
 id = "with_a_refinery_and_a_miner_the_share_builds_the_tower"
 scene = {build = "aitowerinc", check = "e", until = 40.0}
+# re-shot 12-03 after A465: one turret in the yard's 350 ring at f451.
 bench = """\
 aitowerinc e (build state + an AI refinery and miner on the east ore): the first turret at frame 451 (ordered at \
 the wake, 20 s build), round the yard (350 ring 1)"""
@@ -2168,6 +2180,7 @@ spends an income advance; the tried model (work/re/b139_income_window.patch) red
 bench_id = "engine_aitower"
 id = "a_ten_percent_share_borrows_its_first_turret_at_the_wake"
 scene = {build = "aitowerinc10", check = "e", until = 40.0}
+# re-shot 12-03 after A465: one turret at f451.
 bench = "aitowerinc10 e (DEFENSE 10 %): 落塔帧 451, 塔在基地 1 from s29 and no second to s466"
 proves = "simai base defense tower: a 10 % share borrows its first turret at the wake (income advance)"
 let = {v = "vals(rows)[-1]"}
