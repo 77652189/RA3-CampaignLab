@@ -55,6 +55,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 we: With SlaughterHordeContain removed from the off Crane, both Hammers are selected after the same status clear, but only the on Hammer takes a recycle order and refunds 750.
 2026-12-04 wf: With the f75 clear on the off Crane, both Hammers take right-click orders and refund 750 each. The same-frame clear latch stays unset.
 2026-12-04 wg: With the same f75 clear, sampling at f76 latches bit 32. Both Hammers still refund 750 each.
+2026-12-04 wh: The f76 check also latches without the off Crane's recycle module. Only the on Hammer refunds 750.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -87,6 +88,7 @@ RECYCLE_STATUS_SCENES = {
     'we': ('UNSELECTABLE', ('tank off',), ('on', 'off'), False, 0, 75),
     'wf': ('UNSELECTABLE', ('crane off',), ('on', 'off'), True, 0, 75),
     'wg': ('UNSELECTABLE', ('crane off',), ('on', 'off'), True, 0, 75, 1),
+    'wh': ('UNSELECTABLE', ('crane off',), ('on', 'off'), False, 0, 75, 1),
 }
 
 

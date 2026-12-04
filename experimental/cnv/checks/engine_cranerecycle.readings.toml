@@ -6188,3 +6188,22 @@ bench = "E932: the two live boxes latch selection bits 8 and 16; Approach reads 
 proves = "The live selection latches set after the delayed confirmation."
 expect = "any(r['Approach'] & 24 == 8 for r in rows) and any(r['Approach'] & 24 == 24 for r in rows)"
 mismatch = {xfail = "E932: live box selection sets bits 8 and 16, which the order-only replay leaves clear. See work/re/handoff-e.md and E932 in its archive."}
+
+[[reading]]
+id = "off_crane_without_recycle_module_still_latches_the_delayed_status_clear"
+scene = {build = "engine_cranerecycle", check = "wh", until = 103.2, script = "44.60 回收 Tank on 去 Crane on"}
+bench = "E933 CampRecycleWh_mcp_1204_133022: Alive/Approach/Wallet is 3/4/0 at f72 and 3/36/0 at f79, then 3/44/0, 2/45/750 and 2/61/750 through s103.2. The on Hammer takes its order at f669, refunds 750 at f715 and disappears at f716. The off Hammer has only its f1 initial command."
+proves = "Without SlaughterHordeContain on the off Crane, the f76 status check still latches bit 32 and only the stock lane recycles. Replay seeds the sole observed order and masks live selection bits. Native right-click dispatch and the rejection reason remain gaps."
+expect = """
+(any((r['Alive'], r['Approach'] & 39, r['Wallet']) == (3, 4, 0) for r in rows)
+and any((r['Alive'], r['Approach'] & 39, r['Wallet']) == (3, 36, 0) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & 39, rows[-1]['Wallet']) == (2, 37, 750))
+"""
+
+[[reading]]
+id = "both_hammers_are_box_selected_after_the_delayed_clear_without_the_off_module"
+scene = {build = "engine_cranerecycle", check = "wh", until = 103.2, script = "44.60 回收 Tank on 去 Crane on"}
+bench = "E933: Approach reads 44 after the first live box and 61 after the second."
+proves = "Both live selection latches set with the off Crane's recycle module removed."
+expect = "any(r['Approach'] == 44 for r in rows) and any(r['Approach'] == 61 for r in rows)"
+mismatch = {xfail = "E933: the order-only replay leaves both live selection bits clear. See work/re/handoff-e.md and E933 in its archive."}
