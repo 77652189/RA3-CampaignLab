@@ -133,7 +133,7 @@ class Production:
                 if not peers.wallet.instal(job['owner'], job, nxt):
                     continue
                 if job['progress'] == 0.0 and 'upgrade' not in job:
-                    job['academy_friends'] = self._academy_friends(job['owner'])
+                    job['academy_friendships'] = self._academy_friendships(job['owner'])
                 job['progress'] = nxt
                 if nxt >= 100.0:
                     job['full'] = fr
@@ -164,19 +164,19 @@ class Production:
         """Whether the factory has a job queued."""
         return bool(self.queues.get(serial))
 
-    def _academy_friends(self, owner):
-        return frozenset(holder for (holder, player), relation in self.relation_items()
-                         if player == owner and relation == 'Friend')
+    def _academy_friendships(self, owner):
+        return frozenset(pair for pair, relation in self.relation_items()
+                         if owner in pair and relation == 'Friend')
 
     def initialize_recruit(self, factory, recruit, living, job):
         recruit.team, recruit.angle = factory.team, factory.angle
-        friends = job.get('academy_friends')
-        if friends is None:             # an already-progressed job loaded from a battlefield snapshot
-            friends = self._academy_friends(recruit.owner)
-        for upgrade in self._academy_upgrades(factory, recruit.owner, living, friends):
+        friendships = job.get('academy_friendships')
+        if friendships is None:        # an already-progressed job loaded from a battlefield snapshot
+            friendships = self._academy_friendships(recruit.owner)
+        for upgrade in self._academy_upgrades(factory, recruit.owner, living, friendships):
             simmodifier.upgrade(self.world, recruit, upgrade, True)
 
-    def _academy_upgrades(self, factory, owner, living, friends):
+    def _academy_upgrades(self, factory, owner, living, friendships):
         """X65: one captured academy makes the owning player's new barracks recruit a veteran.
 
         X78: losing the sole academy before ordering stops the recruit's grant.
@@ -194,10 +194,10 @@ class Production:
         eligibility as it was before the flip.
         X95: one active stock academy per player gives both fresh recruits elite
         rank for mutual friends and veteran rank for mutual enemies.
+        X96: with that split pair, friendship in either direction gives both elite.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
-        each reached tier once. Use the same directional friendship rule for the
-        split pair. Exact sampling, larger shared counts, multiple allied academies
+        each reached tier once. Exact sampling, larger shared counts, multiple allied academies
         without one's own, other inactive transfers, mixed tables and five or more
         academies are gaps.
         """
@@ -205,7 +205,9 @@ class Production:
                      for academy in body.find(interfaces.CaptureVeterancy)
                      if (tiers := academy.active_tiers()) is not None]
         grants = [tiers for holder, tiers in academies if holder == owner]
-        shared = [tiers for holder, tiers in academies if holder != owner and holder in friends]
+        split_pair = len(academies) == 2 and len(grants) == 1
+        shared = [tiers for holder, tiers in academies if holder != owner
+                  and ((holder, owner) in friendships or (split_pair and (owner, holder) in friendships))]
         if not grants:
             if len(shared) != 1:
                 return

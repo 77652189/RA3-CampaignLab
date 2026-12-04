@@ -200,3 +200,18 @@ expect = [
     "vals(allies)[16:20] == [[3, 5, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 5, 0, 0]] * 4",
     "vals(allies)[29:34] == [[3, 5, 3, 15]] * 5 and vals(enemies)[29:34] == [[12, 5, 3, 3]] * 5",
 ]
+
+[[reading]]
+id = "split_academies_stack_for_both_players_under_one_way_friendship"
+scenes = {outbound = {build = "engine_veterancytech_split", check = "c", until = 34}, inbound = {build = "engine_veterancytech_split", check = "d", until = 34}}
+bench = """CampVetSplitC_mcp_1203_173844 / CampVetSplitD_mcp_1203_173721.
+At s10–23 the relation masks were 9 and 6, with ownership mask 5 and no recruits
+or ranks. From s24 through s36 both yards contained one Peacekeeper each (3),
+and both players had both veteran and elite bits (15)."""
+proves = """With one active stock academy per player, friendship in either direction
+gives both new Peacekeepers elite rank. One academy was captured by an engineer
+and the other transferred by name from neutral."""
+expect = [
+    "vals(outbound)[16:20] == [[9, 5, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 5, 0, 0]] * 4",
+    "vals(outbound)[29:34] == [[9, 5, 3, 15]] * 5 and vals(inbound)[29:34] == [[6, 5, 3, 15]] * 5",
+]
