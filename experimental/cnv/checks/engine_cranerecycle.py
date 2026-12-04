@@ -70,6 +70,7 @@ RECYCLE_STATUS_SCENES = {
     'vs': ('UNATTACKABLE', False, ('on', 'off')),
     'vt': ('UNSELECTABLE', False, ()),
     'vw': ('UNSELECTABLE', False, ('on', 'off')),
+    'vx': ('UNSELECTABLE', True, ('on', 'off')),
 }
 
 
@@ -1407,25 +1408,30 @@ def recycle_status_scene(m, variant):
         m.ext_logs = ('units0to225',)
     if click_tags:
         m.ext_logs = ('units',)
-        unselectable_tank = state == 'UNSELECTABLE' and not protect_crane
-        click_lanes(m, t, x, y, click_tags, selection_watch=unselectable_tank)
+        watch_selection = state == 'UNSELECTABLE'
+        click_lanes(m, t, x, y, click_tags, selection_watch=watch_selection)
         if 'on' in click_tags:
             t.bench[0][1].update(seconds=12, until='c3==4')
         else:
             t.bench[0][1].update(seconds=12, until='c4==750')
         t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 7),
                     ('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)]
-        if unselectable_tank:
-            # Bits 8 and 16 latch selection of the ordinary and protected Hammers.
+        if watch_selection:
+            # Bits 8 and 16 latch selection of the on and off lane Hammers.
             for tag, bit in (('on', 8), ('off', 16)):
                 t.scripts.append(Script(f'Test - selected tank {tag}',
                                         [('NAMED_SELECTED', m.role(f'tank {tag}').name)],
                                         [('INCREMENT_COUNTER', bit, 'Approach')]))
             t.bench[0][1].update(seconds=4, until='c3==4')
             t.expect = [('Approach', 0, 'ever==', 4), ('Approach', 0, 'ever==', 12),
-                        ('Approach', 0, 'ever==', 13), ('Approach', 0, '<=', 13),
-                        ('Alive', 0, 'ever==', 2), ('Alive', 0, '>=', 2),
-                        ('Wallet', 0, 'ever==', 750), ('Wallet', 0, '<=', 750)]
+                        ('Approach', 0, 'ever==', 13), ('Alive', 0, 'ever==', 2),
+                        ('Wallet', 0, 'ever==', 750)]
+            if protect_crane:
+                t.expect.extend([('Approach', 0, 'ever==', 29), ('Approach', 0, 'ever==', 31),
+                                 ('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)])
+            else:
+                t.expect.extend([('Approach', 0, '<=', 13), ('Alive', 0, '>=', 2),
+                                 ('Wallet', 0, '<=', 750)])
     return t
 
 

@@ -6028,3 +6028,14 @@ and all((r['Alive'], r['Approach'] & 7, r['Wallet']) == (2, 5, 750)
         for r in rows if r['Frame'] >= 630)
 and (rows[-1]['Alive'], rows[-1]['Approach'] & 7, rows[-1]['Wallet']) == (2, 5, 750))
 """
+
+[[reading]]
+id = "an_unselectable_crane_recycles_a_hammer_on_right_click"
+scene = {build = "engine_cranerecycle", check = "vx", until = 95.13, script = "36.53 回收 Tank on 去 Crane on; 76.53 回收 Tank off 去 Crane off"}
+bench = "E923 CampRecycleVx_mcp_1204_114918: Alive/Approach/Wallet 3/4/0 at s3–8.2, 3/12/0 at s24.53–34.2, 2/13/750 at s40.47–55.4, 2/29/750 at s64.33–74, and 0/31/1500 at s80.53–95.13. The ordinary and UNSELECTABLE Cranes receive Hammers ordered at f548 and f1148. Each credits 750 after 46 frames and its Hammer disappears one frame later."
+proves = "The status latches before either click, and both Hammers are selected and right-click recycle at their own stock Cranes. Replay seeds the two observed orders and checks approach, removal and balance with live selection bits masked. Native selection and order dispatch and exact settlement timing remain gaps in replay."
+expect = """
+(any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (3, 4, 0) for r in rows)
+and any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (2, 5, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & 7, rows[-1]['Wallet']) == (0, 7, 1500))
+"""
