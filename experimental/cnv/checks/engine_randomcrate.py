@@ -1,8 +1,8 @@
 """Compare the stock all-zero RandomCrate with one chance set to 100.
 
 Predict that clicked crates disappear and scripted walkers leave their controls
-standing. The SDK describes a unit-crate fallback at zero. Compare the Javelin
-reward under that fallback with the reward when UnitCrateChance is 100.
+standing. The SDK describes a unit-crate fallback at zero. Compare the
+Peacekeeper and Javelin rewards under that fallback and at UnitCrateChance=100.
 """
 from parts import Script, counted, kindof, square
 from checks import engine_healcrate as crates
@@ -66,11 +66,11 @@ def reward(m, variant):
                       for bit, template in SOVIET_REWARDS)
     crates.s8.total(t, 'X Crate Reward', '奖励位', owners)
     template = m.role('switch cash').template
-    stock = template == STOCK
-    if template != UNIT:
-        t.expect.append(('拾取步兵', 0, 'ever==', 2 if stock else 1))
+    unit_reward = template in (STOCK, UNIT)
+    if template != UNIT or collector == crates.MAN:
+        t.expect.append(('拾取步兵', 0, 'ever==', 2 if unit_reward else 1))
     if collector == crates.MAN:
-        t.expect.append(('奖励位', 0, 'ever==', 5 if stock else 0))
+        t.expect.append(('奖励位', 0, 'ever==', 5 if unit_reward else 0))
     crates.pickup_view(m, t)
     return t
 
@@ -81,4 +81,4 @@ MISSION = {'engine_randomcrate': mission,
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
-CHECKS['engine_randomcrate_unit'] = {'j': lambda m: reward(m, 'j')}
+CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r')}
