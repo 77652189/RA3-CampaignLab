@@ -15,6 +15,8 @@ current owner, with a funded barracks and a fresh order on each side.
 2026-12-03, 3+0 ownership, s24–36 (relations/owners/recruits/ranks):
 share_triple:a, mutual allies: 3/13/3/63.
 share_triple:b, mutual enemies: 12/13/3/21.
+share_triple:c, one-way friendship from academy owner: 9/13/3/63.
+share_triple:d, one-way friendship from recruit owner: 6/13/3/21.
 """
 from math import pi
 from types import SimpleNamespace
@@ -363,8 +365,8 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=3))
               for v, relations in SCENES.items()},
           'engine_veterancytech_share_triple': {
-              v: (lambda m, v=v: sharing_check(m, *SCENES[v], split=3, share_second_academy=False))
-              for v in ('a', 'b')},
+              v: (lambda m, relations=relations: sharing_check(m, *relations, split=3, share_second_academy=False))
+              for v, relations in SCENES.items()},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),
