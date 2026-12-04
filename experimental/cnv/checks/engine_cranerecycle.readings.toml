@@ -433,6 +433,15 @@ expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (7, 0, 0) for r in ro
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1, 6, 825)"]
 
 [[reading]]
+id = "overlapping_conscript_filters_allow_same_owner_right_click"
+scene = {build = "engine_cranerecycle", check = "is", until = 130.07, script = "38.2 回收 Tank on 去 Crane on; 73.87 回收 Tank off 去 Crane off; 111.2 回收 Hammer control 去 Crane control"}
+bench = "E805 CampRecycleIs_mcp_1203_175603: HUD Alive/Approach/Wallet reads 7/0/0 at f603–962, 5/2/75 at f1168–1522 and 1/6/825 at f1727–1951. The listed Conscript and Hammer take Crane-target orders at f1108 and f1668 and refund 75 at f1156 and 750 at f1714. The stock-side Conscript receives no new unit command."
+proves = "Same-owner right-click recycling admits the Conscript when both lists name its template. The native rejection reason on the stock side and exact settlement timing remain gaps. See work/re/e805_crane_clicked_conscript_overlap.md."
+expect = ["any(603 <= r['Frame'] <= 962 and (r['Alive'], r['Approach'], r['Wallet']) == (7, 0, 0) for r in rows)",
+          "any(1168 <= r['Frame'] <= 1522 and (r['Alive'], r['Approach'], r['Wallet']) == (5, 2, 75) for r in rows)",
+          "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (1, 6, 825)"]
+
+[[reading]]
 id = "named_entry_refunds_a_listed_conscript_to_its_owner_at_a_mutually_friendly_crane"
 scene = {build = "engine_cranerecycle", check = "il", until = 15.5}
 bench = "E798 CampRecycleIl_mcp_1203_164213: State / Wallet / Ally Wallet reads 70/0/0 at f44–60 and 16/825/0 from f98 through f225. The listed Conscript and Hammer receive named entry at f45. The Hammer pays 750 at f91; the listed Conscript pays 75 at f93. Only the stock-side Conscript survives."

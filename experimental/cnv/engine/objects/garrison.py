@@ -326,8 +326,8 @@ class Garrisons:
                 if explicit not in base_filter:
                     return None
                 base_filter = base_filter.replace(explicit, '', 1)
-                # E804: exact inclusion wins on named entry for the same-owner Conscript.
-                # Right-click with overlapping lists is INFERRED; cross-owner overlap remains a gap.
+                # E804/E805: exact inclusion wins on named entry and right-click for the same-owner Conscript.
+                # Cross-owner overlap remains a gap.
                 if u.template == 'SovietAntiInfantryInfantry' and u.owner == g.owner:
                     overrides.add(u.template)
             stock_overrides = ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle',
