@@ -52,6 +52,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 vy: Alive/Approach/Wallet ends at 2/29/750; both Hammers are selected, and only the stock Crane recycles.
 2026-12-04 wb: Alive/Approach/Wallet 3/0/0 before f60, 3/4/0 at f61–68, then 0/7/1500 from f99 after the second Crane becomes UNSELECTABLE during approach.
 2026-12-04 wd: Both Hammers are selected and refund 750 each after clearing UNSELECTABLE on the second Hammer at f75. The live same-frame clear latch stays unset.
+2026-12-04 we: With SlaughterHordeContain removed from the off Crane, both Hammers are selected after the same status clear, but only the on Hammer takes a recycle order and refunds 750.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -80,6 +81,7 @@ RECYCLE_STATUS_SCENES = {
     'wb': ('UNSELECTABLE', ('crane off',), (), True, 60),
     'wc': ('UNSELECTABLE', ('tank off',), (), True, 60),
     'wd': ('UNSELECTABLE', ('tank off',), ('on', 'off'), True, 0, 75),
+    'we': ('UNSELECTABLE', ('tank off',), ('on', 'off'), False, 0, 75),
 }
 
 
@@ -1459,8 +1461,12 @@ def recycle_status_scene(m, state, protected_roles, click_tags, keep_module, sta
                                  ('Wallet', 0, '<=', 750)])
             if clear_frame:
                 t.bench[0][1].update(seconds=12, until='c3==36')
-                t.expect = [('Approach', 0, 'ever==', value) for value in (4, 12, 13, 29, 31)]
-                t.expect.extend([('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)])
+                t.expect = [('Approach', 0, 'ever==', value) for value in (4, 12, 13, 29)]
+                if keep_module:
+                    t.expect.extend([('Approach', 0, 'ever==', 31), ('Alive', 0, 'ever==', 0),
+                                     ('Wallet', 0, 'ever==', 1500)])
+                else:
+                    t.expect.extend([('Alive', 0, '>=', 2), ('Wallet', 0, '<=', 750)])
     return t
 
 
