@@ -424,6 +424,22 @@ expect = [
 ]
 
 [[reading]]
+id = "regular_first_recruit_with_module_removed_preowned_academy"
+scene = {build = "engine_veterancytech_mixed_swap", check = "d", until = 34}
+bench = """CampVetSwapD_mcp_1204_063925: academy/recruit/rank masks were
+1/0/0 at s1–8, 5/0/0 at s9–13, 7/0/0 at s14, 3/0/0 at s15–23,
+and 3/1/0 at s24–36."""
+proves = """With the module removed from the preowned academy, transferring
+and destroying a stock second academy before the first order yields a regular
+Peacekeeper. In mixed:d both academies have the module and the first recruit is veteran."""
+expect = [
+    "vals(rows)[3:8] == [[1, 0, 0]] * 5",
+    "vals(rows)[12:14] == [[5, 0, 0]] * 2",
+    "vals(rows)[18:23] == [[3, 0, 0]] * 5",
+    "vals(rows)[29:34] == [[3, 1, 0]] * 5",
+]
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.
