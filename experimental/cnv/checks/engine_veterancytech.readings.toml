@@ -399,3 +399,27 @@ expect = [
     "vals(allies)[10:14] == [[3, 29, 0, 0]] * 4 and vals(enemies)[10:14] == [[12, 29, 0, 0]] * 4",
     "vals(allies)[24:26] == [[3, 29, 3, 63]] * 2 and vals(enemies)[24:26] == [[12, 29, 3, 15]] * 2",
 ]
+
+[[reading]]
+id = "four_academies_split_two_to_two_stack_with_one_way_friendship"
+scenes = {outbound = {build = "engine_veterancytech_balanced_quad", check = "c", until = 37}, inbound = {build = "engine_veterancytech_balanced_quad", check = "d", until = 37}}
+bench = """CampVetEven4C_mcp_1203_220550 / CampVetEven4D_mcp_1203_220835.
+Diplomacy masks were 9 and 6. Both runs showed ownership 29 from s10,
+no recruits through s23, and one recruit per yard with rank mask 63 at s24–36."""
+proves = """Four matching active academies split two to two grant both players
+heroic recruits with friendship in either direction."""
+expect = [
+    "vals(outbound)[16:20] == [[9, 29, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 29, 0, 0]] * 4",
+    "vals(outbound)[26:37] == [[9, 29, 3, 63]] * 11 and vals(inbound)[26:37] == [[6, 29, 3, 63]] * 11",
+]
+
+[[reading]]
+id = "four_academies_split_two_to_two_one_way_timing"
+scenes = {outbound = {build = "engine_veterancytech_balanced_quad", check = "c", until = 37}, inbound = {build = "engine_veterancytech_balanced_quad", check = "d", until = 37}}
+bench = "CampVetEven4C_mcp_1203_220550 / CampVetEven4D_mcp_1203_220835, same raw windows."
+proves = "On the bench, full academy ownership is visible by s10 and both recruits by s24."
+mismatch = {xfail = "Academy ownership reaches 29 at bench s10 and simulator s14. Recruits and their ranks appear at bench s24 and simulator s26. See work/re/x108_veterancytech_quad_one_way.md."}
+expect = [
+    "vals(outbound)[10:14] == [[9, 29, 0, 0]] * 4 and vals(inbound)[10:14] == [[6, 29, 0, 0]] * 4",
+    "vals(outbound)[24:26] == [[9, 29, 3, 63]] * 2 and vals(inbound)[24:26] == [[6, 29, 3, 63]] * 2",
+]

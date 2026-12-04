@@ -213,8 +213,8 @@ class Production:
         allies heroic rank. Mutual enemies use their own academies.
         X106: either direction of one-way friendship also gives both heroic rank
         in the three-to-one split.
-        X107: four matching active academies split two to two also stack for
-        mutual allies. One-way friendship in this split remains a gap.
+        X107–X108: four matching active academies split two to two stack with
+        friendship in either direction. Mutual enemies use their own academies.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
         each reached tier once. Exact sampling, other shared counts or configurations,
@@ -227,11 +227,7 @@ class Production:
         holders = {holder for holder, _ in academies}
         split_stack = (bool(grants) and len(holders) == 2
                        and all(tiers == grants[0] for _, tiers in academies)
-                       and (len(academies) in (2, 3) or (
-                           len(academies) == 4 and (
-                               len(grants) in (1, 3)
-                               or all((owner, ally) in friendships and (ally, owner) in friendships
-                                      for ally in holders - {owner})))))
+                       and 2 <= len(academies) <= 4)
         shared = [tiers for holder, tiers in academies if holder != owner
                   and ((holder, owner) in friendships or (split_stack and (owner, holder) in friendships))]
         if not grants:

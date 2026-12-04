@@ -28,6 +28,8 @@ split_quad:b, mutual enemies: 12/29/3/23.
 2026-12-03, 2+2 ownership, s24–36:
 balanced_quad:a, mutual allies: 3/29/3/63.
 balanced_quad:b, mutual enemies: 12/29/3/15.
+balanced_quad:c, academy owner friendly: 9/29/3/63.
+balanced_quad:d, receiver friendly: 6/29/3/63.
 """
 from math import pi
 from types import SimpleNamespace
@@ -384,9 +386,9 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=4))
               for v, relations in SCENES.items()},
           'engine_veterancytech_balanced_quad': {
-              v: (lambda m, relations=SCENES[v]: sharing_check(m, *relations, split=4,
+              v: (lambda m, relations=relations: sharing_check(m, *relations, split=4,
                                                               receiver_academies=('Second', 'Fourth')))
-              for v in ('a', 'b')},
+              for v, relations in SCENES.items()},
           'engine_veterancytech_share_pair': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=2, receiver_academies=()))
               for v, relations in SCENES.items()},
