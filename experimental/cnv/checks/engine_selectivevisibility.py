@@ -188,6 +188,11 @@ SCENES = {
         partial(comparison_mission, 'CampAtchNeu', ATTACHED_ARMS, 'Neutral/Props/MultiplayerBeacon.xml', 'X84 '),
         ATTACHED_ARMS, True, (NEUTRAL, FRIEND), 0.25,
     ),
+    # X139: same directed switch as X116, with a ChronoTargetMarker in place of the attached beacon.
+    'marker_neutral': (
+        partial(comparison_mission, 'CampMarkNeu', MARKER_ARMS, 'Allied/Props/ChronoTargetMarker.xml', 'X83 '),
+        MARKER_ARMS, True, (NEUTRAL, FRIEND), 0.25,
+    ),
 }
 for scene, (make, *options) in SCENES.items():
     key = 'engine_selectivevisibility_' + scene

@@ -122,3 +122,17 @@ box has 122–335 red pixels in the observer-Friend run and zero in every owner-
 proves = """The preplaced ChronoTargetMarker follows the same one-way relation as the original beacon.
 Replay checks alive/discovered. Drawable visibility comes from the same archived frames as the HUD."""
 expect = "vals(observer)[15:23] == vals(owner)[15:23] == [[15, 15]] * 8"
+
+[[reading]]
+id = "chrono_target_marker_follows_the_observers_midgame_neutral_friend_neutral_switch"
+scene = {build = "engine_selectivevisibility_marker_neutral", check = "a", until = 28}
+bench = """X139 CampMarkNeuA_mcp_1204_072715, 34 samples at HUD frames 255–423.
+Alive/discovered stayed at 15/15. The drawable masks in order stock marker, module-off marker,
+stock beacon, module-off beacon were 10 through f327, 15 at f332–389, and 10 from f394."""
+proves = """With the owner treating the observer as Friend throughout, both preplaced stock objects follow
+the observer's Neutral/Friend/Neutral changes. Replay checks HUD counters and phases. Drawability
+comes from the archived frames; the exact refresh frame is unmeasured."""
+expect = [
+    "all(row['存活位'] == row['发现位'] == 15 for row in rows[16:28])",
+    "[rows[t]['关系阶段'] for t in (20, 24, 27)] == [0, 1, 2]",
+]

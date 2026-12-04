@@ -417,7 +417,9 @@ NOTES = {
         '具名归属 2/1/2、存活和发现恒 15，按名回放。'
         'X119 固定外交，信标从敌方转给观察者单向友好的第三方再转回，具名归属 2/4/2，画面位 10/11/10；'
         'X120 仅交换双方 Friend/Enemy，同样转手，36 帧画面位恒 10，存活／发现恒 15。'
-        '精确刷新帧、绘制回放和实际附着生命周期仍有缺口，见 work/re/x120_selectivevisibility_reverse_transfer.md。'),
+        'X139 预摆超时空标记与普通信标同屏，观察者 Neutral/Friend/Neutral 时画面位 10/15/10，'
+        '首见变化 f332/f394，存活／发现恒 15/15，按名回放脚本计数及阶段。'
+        '精确刷新帧、绘制回放和实际附着生命周期仍有缺口，见 work/re/x139_selectivevisibility_marker_neutral.md。'),
     (MODULE, 'Behaviors/SetLocomotorSpeedUpdate'): (
         TODO, 'X59：三辆车和两名步兵存活，近距原版组未过线，删模块与空场组均第 53 帧过线；'
         '模拟器三组均第 40 帧过线，具名回放 strict xfail，见 work/re/x59_autospeed.md。'),
