@@ -283,11 +283,11 @@ class Garrisons:
             authored_vehicle = parent == 'SovietAntiStructureVehicle' or (
                 g.template == 'SovietCrane'
                 and (contain(u, TRANSPORT) is not None or parent == 'SovietAntiVehicleVehicleTech1'))
-        # E794/E795: same-owner named entry and right-click both need the added Peacekeeper IncludeThing.
-        # Other infantry and cross-owner entry with that inclusion remain gaps.
-        peacekeeper = (u.template == 'AlliedAntiInfantryInfantry'
-                       and u.owner == g.owner and g.template != 'SovietCrane')
-        if (not (stock_vehicle or authored_vehicle or peacekeeper)
+        # E794–E796: an explicit IncludeThing admits same-owner Peacekeepers and Conscripts on right-click.
+        # Named Conscript entry is INFERRED. Other infantry and cross-owner inclusion remain gaps.
+        listed_infantry = (u.template in ('AlliedAntiInfantryInfantry', 'SovietAntiInfantryInfantry')
+                           and u.owner == g.owner and g.template != 'SovietCrane')
+        if (not (stock_vehicle or authored_vehicle or listed_infantry)
                 or (g.template != 'SovietCrane' and g.template not in self.templates)
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
             return None
@@ -316,7 +316,7 @@ class Garrisons:
             exclude = r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>'
             excluded = {name.lower() for name in re.findall(exclude, filter_body)}
             base_filter = re.sub(exclude, '', filter_body)
-            if peacekeeper:
+            if listed_infantry:
                 explicit = f'<IncludeThing>{u.template}</IncludeThing>'
                 if explicit not in base_filter:
                     return None

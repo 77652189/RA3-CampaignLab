@@ -986,11 +986,12 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
     return t
 
 
-def peacekeeper_inclusion(m, *, click=False):
-    """Compare identical infantry at stock and include-only Cranes, with a Hammer control."""
-    infantry = 'AlliedAntiInfantryInfantry'
+def infantry_inclusion(m, *, click=False, conscript=False):
+    """Compare identical infantry at stock and explicit-inclusion Cranes, with a Hammer control."""
+    infantry, crane = (('SovietAntiInfantryInfantry', 'CNVCraneIncludeConscript') if conscript
+                       else ('AlliedAntiInfantryInfantry', 'CNVCraneIncludePeacekeeper'))
     close = '</CanAlwaysEnterObjectFilter>'
-    edit_crane_control(m, 'CNVCraneIncludePeacekeeper',
+    edit_crane_control(m, crane,
                        (close, f'<IncludeThing>{infantry}</IncludeThing>' + close), reposition=False)
     for tag in ('on', 'off'):
         tank = m.role(f'tank {tag}')
@@ -2280,8 +2281,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       m, percent=0, damaged=True, two_passengers=True, exclude=True, include=True),
                                   'ig': lambda m: loaded_sudden_transport_refund(
                                       m, damaged=True, two_passengers=True, exclude_passengers=True),
-                                  'ih': peacekeeper_inclusion,
-                                  'ii': lambda m: peacekeeper_inclusion(m, click=True),
+                                  'ih': infantry_inclusion,
+                                  'ii': lambda m: infantry_inclusion(m, click=True),
+                                  'ij': lambda m: infantry_inclusion(m, click=True, conscript=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
