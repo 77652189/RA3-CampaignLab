@@ -118,6 +118,14 @@ def sharing_mission(split=0):
     return m
 
 
+SCENES = {
+    'a': (True, True),
+    'b': (False, False),
+    'c': (True, False),
+    'd': (False, True),
+}
+
+
 def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False, split=0):
     """Read both diplomatic directions around one recruit order per player."""
     p, receiver = m.player(), m.player('s1')
@@ -344,8 +352,9 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                          'b': lambda m: sharing_check(m, False, False, split=2),
                                          'c': lambda m: sharing_check(m, True, False, split=2),
                                          'd': lambda m: sharing_check(m, False, True, split=2)},
-          'engine_veterancytech_split_triple': {'a': lambda m: sharing_check(m, True, True, split=3),
-                                                'b': lambda m: sharing_check(m, False, False, split=3)},
+          'engine_veterancytech_split_triple': {
+              v: (lambda m, relations=relations: sharing_check(m, *relations, split=3))
+              for v, relations in SCENES.items()},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),

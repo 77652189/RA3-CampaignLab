@@ -96,9 +96,9 @@ BENCHED_TESTS = {
     (MODULE, 'Behaviors/BridgeBuilder'):
         'tests/test_simbridgebuilder.py::test_bridgebuilder_counts_short_and_long_retail_bridges',
     (MODULE, 'Behaviors/EngineerContain:通用三国'):
-        'tests/test_simengineer.py::test_engineer_soviet_japan_captures_as_on_the_bench',
+        'tests/test_simengineer.py::test_engineer_four_routes_as_on_the_bench',
     (MODULE, 'Behaviors/EngineerContain:三国ALLIES'):
-        'tests/test_simengineer.py::test_engineer_allied_defence_refusal_soviet_japan_as_on_the_bench',
+        'tests/test_simengineer.py::test_engineer_four_routes_as_on_the_bench',
     # Field-form coverage only: recorded collision / incoming-event replay, not full retail flight or every consumer.
     (NUGGET, 'MetaImpactNugget:普通无延迟显式Z'):
         'tests/test_meta_impact.py::test_meta_impact_collision_event_replays_engine_knock_probe_neighbour_five_frames',
@@ -439,8 +439,9 @@ NOTES = {
         'X95：双方各有一座已激活学院，互友时双方出精英，互敌时双方出老兵；按名回放。'
         'X96：两座分属时，只要任一方向友好，双方均出精英；按名回放。'
         'X97：三座按 2+1 分属时，互友双方出英雄，互敌分别出精英和老兵；按名回放。'
-        '三座单向友好、更多跨玩家学院、不含自家学院的多座共享、其他未激活学院的转手、'
-        '混合配置、五座及以上和精确发放时机仍 gap；见 work/re/x97_veterancytech_split_triple.md。'),
+        'X98：三座按 2+1 分属时，任一方向友好均使双方出英雄；按名回放。'
+        '更多跨玩家学院、不含自家学院的多座共享、其他未激活学院的转手、'
+        '混合配置、五座及以上和精确发放时机仍 gap；见 work/re/x98_veterancytech_split_triple_one_way.md。'),
     (MODULE, 'Behaviors/AttachUpdate'): (GUESSED, '部分：engine_attach a验证瞬移/跟随/父子状态；engine_attach_parent a验证简单模块脚本杀父后子活/清理链接，engine_attach_nocoll n验证AttachedObjectStatus不给NO_COLLISIONS；子死、单端删除已量（engine_attach_child/_delete、parent_delete）；原版模块死亡前无稳定链接，不推广死亡规则；恐怖机器人、谭雅C4按整块拆为单独项（A422）；剩忍者（JapanScoutInfantry）等，吸血/解除/自主扫描仍gap'),
     (NUGGET, 'ActivateLaserNugget'): (NA, '纯表现：Lifetime/LaserId/HitGroundFX/OverShootDistance驱动LaserState/LaserDraw；engine_laser pair实测2/90/2/90，无附加伤害或首发延迟，test_simbench_c重放'),
     (MODULE, 'Behaviors/LaserState'): (NA, '纯表现：LaserId关联光束，起止粒子/骨骼/EndOffset与ObjectStatusValidation只控制光束表现；LaserStateModule.xsd无伤害字段；engine_laser pair匹配LaserDraw/State 201，伤害由独立DamageNugget给出，test_simbench_c重放2/90/2/90'),

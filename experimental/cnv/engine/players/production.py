@@ -195,12 +195,11 @@ class Production:
         X95: one active stock academy per player gives both fresh recruits elite
         rank for mutual friends and veteran rank for mutual enemies.
         X96: with that split pair, friendship in either direction gives both elite.
-        X97: three matching active academies split two to one give both heroic
-        for mutual friends; mutual enemies rank up from their own academies.
+        X97–X98: three matching active academies split two to one give both heroic
+        with friendship in either direction; mutual enemies use their own academies.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
-        each reached tier once. Exact sampling, one-way friendship with three,
-        larger shared counts, multiple allied academies
+        each reached tier once. Exact sampling, larger shared counts, multiple allied academies
         without one's own, other inactive transfers, mixed tables and five or more
         academies are gaps.
         """
@@ -208,20 +207,17 @@ class Production:
                      for academy in body.find(interfaces.CaptureVeterancy)
                      if (tiers := academy.active_tiers()) is not None]
         grants = [tiers for holder, tiers in academies if holder == owner]
-        split_pair = len(academies) == 2 and len(grants) == 1
+        split_stack = (len(academies) in (2, 3) and bool(grants)
+                       and len({holder for holder, _ in academies}) == 2
+                       and all(tiers == grants[0] for _, tiers in academies))
         shared = [tiers for holder, tiers in academies if holder != owner
-                  and ((holder, owner) in friendships or (split_pair and (owner, holder) in friendships))]
+                  and ((holder, owner) in friendships or (split_stack and (owner, holder) in friendships))]
         if not grants:
             if len(shared) != 1:
                 return
             grants = shared
-        elif len(grants) == len(shared) == 1 and grants[0] == shared[0]:
+        elif split_stack or (len(grants) == len(shared) == 1 and grants[0] == shared[0]):
             grants += shared
-        elif shared and len(academies) == len(grants) + len(shared) == 3:
-            partners = {holder for holder, _ in academies if holder != owner}
-            if (len(partners) == 1 and all((owner, holder) in friendships for holder in partners)
-                    and all(tiers == grants[0] for _, tiers in academies)):
-                grants += shared
         ownership = len(grants)
         if not 1 <= ownership <= 4:
             return

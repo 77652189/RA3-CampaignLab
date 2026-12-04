@@ -230,3 +230,17 @@ expect = [
     "vals(allies)[16:20] == [[3, 13, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 13, 0, 0]] * 4",
     "vals(allies)[29:34] == [[3, 13, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 13, 3, 7]] * 5",
 ]
+
+[[reading]]
+id = "three_academies_split_two_to_one_stack_under_one_way_friendship"
+scenes = {outbound = {build = "engine_veterancytech_split_triple", check = "c", until = 34}, inbound = {build = "engine_veterancytech_split_triple", check = "d", until = 34}}
+bench = """CampVetSplit3C_mcp_1203_185503 / CampVetSplit3D_mcp_1203_185340.
+At s10–23 the diplomacy bits were 9 and 6, with ownership mask 13 and no
+recruits. From s24 through s36 both yards contained one Peacekeeper each
+(mask 3), and both players had veteran, elite and heroic bits (mask 63)."""
+proves = """Three matching active academies split two to one give both new
+Peacekeepers heroic rank with friendship in either direction."""
+expect = [
+    "vals(outbound)[16:20] == [[9, 13, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 13, 0, 0]] * 4",
+    "vals(outbound)[29:34] == [[9, 13, 3, 63]] * 5 and vals(inbound)[29:34] == [[6, 13, 3, 63]] * 5",
+]
