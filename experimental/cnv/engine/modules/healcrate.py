@@ -120,24 +120,28 @@ class SalvageCrate(MoneyCrate):
 
 
 class RandomCrateData(MoneyCrateData):
-    def __init__(self, amount, heals, veterancy):
+    def __init__(self, amount, heals, veterancy, bomb):
         super().__init__(amount)
         self.heals = heals
         self.veterancy = veterancy
+        self.bomb = bomb
 
     @classmethod
     def parse(cls, head, inner):
-        other = ('Attribute', 'Bomb', 'Shroud')
+        other = ('Attribute', 'Shroud')
         money = templates.num(templates.attr(head, 'MoneyCrateChance', '0'), -1)
         unit = templates.num(templates.attr(head, 'UnitCrateChance', '0'), -1)
         heal = templates.num(templates.attr(head, 'HealCrateChance', '0'), -1)
         vet = templates.num(templates.attr(head, 'VeterancyCrateChance', '0'), -1)
+        bomb = templates.num(templates.attr(head, 'BombCrateChance', '0'), -1)
         supported = (not inner.strip() and templates.attr(head, 'AllowAIPickup', 'false') in ('false', '0')
                      and all(templates.num(templates.attr(head, kind + 'CrateChance', '0'), -1) == 0
                              for kind in other))
-        amount = {(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit)) if supported and heal == vet == 0 else None
-        return cls(amount, supported and (money, unit, heal, vet) == (0, 0, 100, 0),
-                   supported and (money, unit, heal, vet) == (0, 0, 0, 100))
+        odds = money, unit, heal, vet, bomb
+        amount = ({(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit))
+                  if supported and heal == vet == bomb == 0 else None)
+        return cls(amount, supported and odds == (0, 0, 100, 0, 0),
+                   supported and odds == (0, 0, 0, 100, 0), supported and odds == (0, 0, 0, 0, 100))
 
 
 @factory.module('RandomCrateCollide')
@@ -157,6 +161,11 @@ class RandomCrate(MoneyCrate):
             _heal_in_range(self.thing, self.HEAL, self.world.living(), lambda unit: unit.owner == collector.owner)
             return True
         if self.data.veterancy:
+            return True
+        if self.data.bomb:
+            # INFERRED: reuse the SDK BombCrate's weapon at the random crate centre.
+            # Spawning the temporary bomb object and its shockwave remain gaps.
+            self.world.fire(self.thing, 'BombCrateWarhead')
             return True
         amount = self.data.amount
         if amount is None:

@@ -150,6 +150,23 @@ proves = "With only VeterancyCrateChance=100, the right-clicked crate is consume
 expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 0 for r in rows) and vals(rows)[-1] == [2, 1, 84, 3]"
 
 [[reading]]
+id = "the_forced_random_bomb_hits_the_collector_and_nearby_units"
+scene = {build = "engine_randomcrate_bomb", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandBombA_mcp_1204_140135, counters (箱位, 过点, 拾取血量, 旁证):
+s2.93–4.0 3/0/100/0; s4.47–5.0 3/1/100/0; s10.6–27.0 3/1/100/4; s40.6–63.47 2/1/100/2356.
+At frame 582 ua: source 21 kills the collector and both Guardians 40 away and hurts the Apocalypse."""
+proves = "With only BombCrateChance=100, the right-click consumes the crate, kills the collector and both nearby Guardians, and wounds the Apocalypse. The two Guardians 120 away remain at full health. The scripted walker stays unhurt and leaves its crate standing. The isolated scripted 100 damage accounts for bit 4."
+expect = "[3, 1, 100, 4] in vals(rows) and vals(rows)[-1] == [2, 1, 100, 2356]"
+
+[[reading]]
+id = "the_forced_random_bomb_exact_damage_on_the_apocalypse"
+scene = {build = "engine_randomcrate_bomb", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandBombA_mcp_1204_140135, ua: f582, 1818.8/3000 HP on the Apocalypse, or 60 whole percent rounded down."
+proves = "The surviving Apocalypse gives a nonlethal measurement of the blast damage."
+expect = "counter('BombHeavyHP') == 60"
+mismatch = {xfail = "The bench logs 1818.8/3000 HP (60% rounded down); the SDK weapon path in the simulator leaves 1848.75/3000 (61%). See work/re/x159_randomcrate_bomb.md."}
+
+[[reading]]
 id = "the_renamed_random_crate_adds_a_peacekeeper_to_the_collector"
 scene = {build = "engine_randomcrate_zero", check = "r", until = 16, script = "6 拾取 switch man 去 switch cash"}
 bench = """CampRandZeroR_mcp_1204_123138, counters (箱位, 过点, 拾取步兵, 奖励位):

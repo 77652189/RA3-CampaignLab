@@ -15,6 +15,7 @@ MONEY = 'CNVXRandomMoney'
 UNIT = 'CNVXRandomUnit'
 HEAL = 'CNVXRandomHeal'
 VETERANCY = 'CNVXRandomVet'
+BOMB = 'CNVXRandomBomb'
 JAVELIN = 'AlliedAntiVehicleInfantry'
 # Reward checks vary the collector's template or the human player's faction.
 SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet'), 'v': (crates.TANK, None)}
@@ -63,6 +64,49 @@ def healing(m):
         (16, ('UNIT_HEALTH', 'Heal enemy', 2, 50)),
     ])
     t.expect.extend([('拾取血量', 0, 'ever==', 100), ('旁证', 0, 'ever==', 17)])
+    crates.pickup_view(m, t)
+    return t
+
+
+def bomb(m):
+    """Predict consumption and possible pickup damage, with no damage from the scripted crossing.
+
+    The SDK supplies no damage or range. Observe the collector and equidistant Guardians
+    independently. An isolated Guardian takes script damage to verify the witness counter.
+    """
+    t = crates.pickup(m)
+    collector = m.role('switch man').name
+    witnesses = []
+    walker = m.role('low man').name
+    disarm = [collector, walker]
+    # The three extra tanks probe a farther distance and whether a high-health target survives.
+    for bit, name, lane, side, dy in (
+        (1, 'Bomb ally', 'switch', 'p1', 40),
+        (2, 'Bomb enemy', 'switch', 's2', -40),
+        (4, 'Bomb calibration', 'low', 'p1', 70),
+        (512, 'Bomb far ally', 'switch', 'p1', 120),
+        (1024, 'Bomb far enemy', 'switch', 's2', -120),
+    ):
+        m.put(crates.TANK, lane + ' gun', 0, dy, side=side, name=name)
+        disarm.append(name)
+        witnesses.extend([(bit, ('UNIT_HEALTH', name, 0, 100)), (bit * 16, ('NAMED_DESTROYED', name))])
+    heavy = 'Bomb heavy'
+    m.put('SovietAntiVehicleVehicleTech3', 'switch gun', 50, 0, side='p1', name=heavy)
+    disarm.append(heavy)
+    witnesses.extend([(2048, ('UNIT_HEALTH', heavy, 0, 100)), (32768, ('NAMED_DESTROYED', heavy))])
+    witnesses.extend([(8, ('UNIT_HEALTH', walker, 0, 100)), (128, ('NAMED_DESTROYED', walker)),
+                      (256, ('NAMED_DESTROYED', collector))])
+    t.counters.append(('BombOwn', '拾取血量'))
+    t.scripts.extend([
+        Script('Test - bomb disarm', [], [('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1) for name in disarm]),
+        Script('Test - bomb collector', [('NAMED_NOT_DESTROYED', collector)],
+               [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', collector, 'BombOwn')], once=False),
+        Script('Test - bomb heavy health', [],
+               [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', 'Bomb heavy', 'BombHeavyHP')], once=False),
+    ])
+    crates.s8.total(t, 'BombWitness', '旁证', witnesses)
+    crates.s8.at(t, 'bomb calibration', 7., [('NAMED_DAMAGE', 'Bomb calibration', 100)])
+    t.expect.append(('旁证', 0, 'ever==', 4))
     crates.pickup_view(m, t)
     return t
 
@@ -129,7 +173,8 @@ MISSION = {'engine_randomcrate': mission,
            'engine_randomcrate_money': lambda: mission('CampRandMoney', MONEY, 'MoneyCrateChance'),
            'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance'),
            'engine_randomcrate_heal': lambda: mission('CampRandHeal', HEAL, 'HealCrateChance'),
-           'engine_randomcrate_vet': lambda: mission('CampRandVet', VETERANCY, 'VeterancyCrateChance')}
+           'engine_randomcrate_vet': lambda: mission('CampRandVet', VETERANCY, 'VeterancyCrateChance'),
+           'engine_randomcrate_bomb': lambda: mission('CampRandBomb', BOMB, 'BombCrateChance')}
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
@@ -137,3 +182,4 @@ CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in (
 CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
 CHECKS['engine_randomcrate_heal'] = {'h': healing}
 CHECKS['engine_randomcrate_vet'] = {'a': crates.veterancy_pickup}
+CHECKS['engine_randomcrate_bomb'] = {'a': bomb}
