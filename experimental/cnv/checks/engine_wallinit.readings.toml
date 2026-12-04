@@ -223,6 +223,13 @@ proves = "After two preplaced Allied walls 45 units apart transfer to the same p
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(110, 0, 0, 0)] * 2"
 
 [[reading]]
+id = "killing_the_transferred_allied_wall_segment_leaves_the_hub_with_the_same_recipient"
+scene = {build = "wallalladj", check = "p", until = 19}
+bench = "E903 CampWallAllAdjP_mcp_1204_084753: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93, 110 / 11 / 0 / 1 at s6.87–11.93, and 110 / 0 / 0 / 0 at s12.93–21.0."
+proves = "After two preplaced Allied walls 45 units apart transfer to the same player, NAMED_KILL removes the named segment. The hub remains with the recipient, whose WALL_SEGMENT count drops to zero. The HUD brackets the transition between samples; the exact cleanup frame and paid connections remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(110, 0, 0, 0)] * 2"
+
+[[reading]]
 id = "deleting_the_original_soviet_wall_hub_leaves_the_adjacent_transferred_segment_alive"
 scene = {build = "wallhubadj", check = "h", until = 19}
 bench = "E829 CampWallHubAdjH_mcp_1203_214430: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.87–5.93, 10 / 11 / 0 / 1 at s6.93–11.93, and 0 / 11 / 0 / 1 at s13.0–21.07."

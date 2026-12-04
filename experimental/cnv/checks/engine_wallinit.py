@@ -37,6 +37,7 @@ SCENES = {
     'm': (('hub', 'segment'), 'hub', 'NAMED_KILL'),
     'n': (('hub', 'segment'), 'hub', 'NAMED_DELETE'),
     'o': (('hub', 'segment'), 'segment', 'NAMED_DELETE'),
+    'p': (('hub', 'segment'), 'segment', 'NAMED_KILL'),
 }
 
 
@@ -380,7 +381,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijklmno'},
+          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijklmnop'},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
