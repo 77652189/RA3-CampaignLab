@@ -295,6 +295,27 @@ mismatch = {xfail = "At s3–33 the receiver's Neutral sighting bit is set on th
 expect = "[v[3] & 4 for v in vals(rows)[3:34]] == [4] * 31"
 
 [[reading]]
+id = "preowned_and_newly_transferred_academy_ownership"
+scene = {build = "engine_veterancytech_mixed", check = "a", until = 34}
+bench = """CampVetMixedA_mcp_1204_053243: ownership, recruit, rank and engineer
+bits were 1/0/0/1 at s1–8, 3/0/0/1 at s9–23 and 3/1/3/1 at s24–36."""
+proves = "One academy starts owned, the second transfers, and the nearby engineer survives while the barracks produces one recruit."
+let.progress = "[v[:2] + v[3:] for v in vals(rows)]"
+expect = [
+    "progress[3:9] == [[1, 0, 1]] * 6",
+    "progress[16:20] == [[3, 0, 1]] * 4",
+    "progress[29:34] == [[3, 1, 1]] * 5",
+]
+
+[[reading]]
+id = "preowned_academy_counts_after_first_named_transfer"
+scene = {build = "engine_veterancytech_mixed", check = "a", until = 34}
+bench = "CampVetMixedA_mcp_1204_053243: the recruit's rank mask was 3 at s24–36."
+proves = "With one preowned academy and a second academy newly transferred from neutral, the first fresh recruit is elite."
+mismatch = {xfail = "At s29–33 the rank mask is 3 (elite) on the bench and 1 (veteran) in the simulator. See work/re/x131_veterancytech_mixed.md."}
+expect = "[v[2] for v in vals(rows)[29:34]] == [3] * 5"
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.
