@@ -41,6 +41,7 @@ It survives outside the approach area at the module-off control.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-03 ud: f99–1417 State/Wallet/Ally Wallet 61/750/0 when the Crane owner sees the Tesla Tanks as enemies.
+2026-12-03 ue: f97–1425 State/Wallet/Ally Wallet 61/750/0 with mutual hostility; both Tesla Tanks attack.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -2061,6 +2062,7 @@ SCENES = {
     'ub': ('SovietAntiVehicleVehicleTech2', 2200, True, NEUTRAL, FRIEND),
     'uc': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, ENEMY),
     'ud': ('SovietAntiVehicleVehicleTech2', 2200, True, ENEMY, FRIEND),
+    'ue': ('SovietAntiVehicleVehicleTech2', 2200, True, ENEMY, ENEMY),
 }
 
 
