@@ -567,6 +567,16 @@ expect = ["any(44 <= r['Frame'] <= 60 and (r['State'], r['Wallet']) == (70, 0) f
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "conscript_include_only_allows_named_entry_at_a_friendly_crane_seen_as_hostile"
+scene = {build = "engine_cranerecycle", check = "ja", until = 15.5}
+bench = "E813 CampRecycleJa_mcp_1203_191712: State / Wallet / Ally Wallet reads 70/0/0 at f44, f51 and f58, then 16/825/0 at every sample from f97 through f225. The listed Conscript and Hammer take named orders at f45. Their owner gets 750 at f91 and 75 at f93. The stock-side Conscript survives."
+proves = "Removing ExcludeThing preserves named recycling when IncludeThing names the Conscript and only the Crane owner is friendly. The Conscript owner gets the refund. Native admission, removal dispatch and exact repayment timing remain gaps. See work/re/e813_crane_hostile_named_conscript_include.md."
+expect = ["any(44 <= r['Frame'] <= 58 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 16, 825)",
+          "all((r['State'], r['Wallet']) == (16, 825) for r in rows if r['Frame'] >= 120)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
