@@ -970,10 +970,10 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
     edit_crane_control(m, template, ('CashBackPercent="75%"', rate), *filter_edits)
     if wallet is None:
         wallet = 750 + int((cost * (percent or 0) + 50) // 100)
+    if observe_units:
+        m.ext_logs = ('units',) if click else ('units0to225',)
     if click:
         m.ext = True
-        if observe_units:
-            m.ext_logs = ('units',)
         t = clicked(m, cross_vehicle=vehicle)
         t.expect += [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', 0),
                      ('Approach', 0, 'ever==', 3), ('Wallet', 0, '<=', wallet)]
@@ -2058,7 +2058,7 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
 FRACTIONAL_REFUND_SCENES = {
     'vh': (0.04, 751, False), 'vi': (75.04, 1501, False),
     'vj': (75.04, 1501, True), 'vk': (0.04, 751, True),
-    'vl': (0.001, 751, True),
+    'vl': (0.001, 751, True), 'vm': (0.001, 751, False),
 }
 
 # Matched Crane scenes: vehicle, cost, click, relations, damage, health, order frame, change frame, target, delete.
@@ -2520,7 +2520,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cw': lambda m: excluded_hammer(m, click=True, include=True),
                                  **{v: (lambda m, percent=percent, wallet=wallet, click=click:
                                         edited_refund(m, percent=percent, wallet=wallet, click=click,
-                                                      observe_units=click))
+                                                      observe_units=True))
                                     for v, (percent, wallet, click) in FRACTIONAL_REFUND_SCENES.items()}},
           'engine_cranerecycleapoc': {
               **{v: (lambda m, v=v: matched_vehicle_scene(m, *SCENES[v])) for v in SCENES},
