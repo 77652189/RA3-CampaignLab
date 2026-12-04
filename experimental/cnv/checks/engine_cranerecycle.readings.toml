@@ -6016,3 +6016,15 @@ expect = """
 and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)
 and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 7, 1500))
 """
+
+[[reading]]
+id = "only_the_selectable_hammer_takes_the_right_click_recycle_order"
+scene = {build = "engine_cranerecycle", check = "vw", until = 97.07, script = "37.27 回收 Tank on 去 Crane on"}
+bench = "E922 CampRecycleVw_mcp_1204_114030: Alive/Approach/Wallet 3/4/0 at s3.47–8.53, 3/12/0 at s24.73–34.6, and 2/13/750 at s41.2–97.07. The ordinary Hammer takes the recycling order at f559, refunds 750 at f605 and disappears at f606. The UNSELECTABLE Hammer has only its f1 initial command."
+proves = "Live box selection latches bit 8 for the ordinary Hammer. Bit 16 for the UNSELECTABLE Hammer stays clear through both clicks. Replay seeds the sole observed order and compares the counters with the live selection bits masked. Native selection filtering and exact settlement timing remain gaps in replay."
+expect = """
+(any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (3, 4, 0) for r in rows)
+and all((r['Alive'], r['Approach'] & 7, r['Wallet']) == (2, 5, 750)
+        for r in rows if r['Frame'] >= 630)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & 7, rows[-1]['Wallet']) == (2, 5, 750))
+"""

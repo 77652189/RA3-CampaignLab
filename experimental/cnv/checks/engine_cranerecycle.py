@@ -48,6 +48,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 vi: f98–225 Alive/Approach/Wallet 0/3/1501 at 75.04% cash back.
 2026-12-04 vr: Alive/Approach/Wallet 3/4/0, 2/5/750, then 0/7/1500 after right-clicking both Cranes.
 2026-12-04 vs: the same three HUD readings when UNATTACKABLE is on the second Hammer.
+2026-12-04 vw: Alive/Approach/Wallet 3/4/0, 3/12/0, then 2/13/750; only the ordinary Hammer takes the right-click order.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -68,6 +69,7 @@ RECYCLE_STATUS_SCENES = {
     'vr': ('UNATTACKABLE', True, ('on', 'off')),
     'vs': ('UNATTACKABLE', False, ('on', 'off')),
     'vt': ('UNSELECTABLE', False, ()),
+    'vw': ('UNSELECTABLE', False, ('on', 'off')),
 }
 
 
@@ -1405,13 +1407,25 @@ def recycle_status_scene(m, variant):
         m.ext_logs = ('units0to225',)
     if click_tags:
         m.ext_logs = ('units',)
-        click_lanes(m, t, x, y, click_tags)
+        unselectable_tank = state == 'UNSELECTABLE' and not protect_crane
+        click_lanes(m, t, x, y, click_tags, selection_watch=unselectable_tank)
         if 'on' in click_tags:
             t.bench[0][1].update(seconds=12, until='c3==4')
         else:
             t.bench[0][1].update(seconds=12, until='c4==750')
         t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 7),
                     ('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)]
+        if unselectable_tank:
+            # Bits 8 and 16 latch selection of the ordinary and protected Hammers.
+            for tag, bit in (('on', 8), ('off', 16)):
+                t.scripts.append(Script(f'Test - selected tank {tag}',
+                                        [('NAMED_SELECTED', m.role(f'tank {tag}').name)],
+                                        [('INCREMENT_COUNTER', bit, 'Approach')]))
+            t.bench[0][1].update(seconds=4, until='c3==4')
+            t.expect = [('Approach', 0, 'ever==', 4), ('Approach', 0, 'ever==', 12),
+                        ('Approach', 0, 'ever==', 13), ('Approach', 0, '<=', 13),
+                        ('Alive', 0, 'ever==', 2), ('Alive', 0, '>=', 2),
+                        ('Wallet', 0, 'ever==', 750), ('Wallet', 0, '<=', 750)]
     return t
 
 
@@ -2056,7 +2070,7 @@ def allied_power_recycle(m, *, cut_sides=(), protected_roles=(), named_at=None, 
     return t
 
 
-def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None):
+def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None, selection_watch=False):
     t.waypoints['Crane view'] = (x, y + 100)
     t.scripts[0].do.append(('MOVE_CAMERA_TO', 'Crane view', 0.5, 0.0, 1.0, 1.0))
     watch = dict(every=.5, sheet=False, lines=4)
@@ -2067,8 +2081,10 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         tank = m.find(m.role(f'tank {tag}').name)
         selection = box or dict(x0=tank.x - box_radius, y0=tank.y - box_radius,
                                 x1=tank.x + box_radius, y1=tank.y + box_radius, air=tag == airborne_tag)
+        t.bench.append(('bench_box', selection))
+        if selection_watch:
+            t.bench.append(('bench_watch', dict(watch, seconds=1)))
         t.bench.extend([
-            ('bench_box', selection),
             ('bench_click', dict(x=px, y=py, right=True)),
             ('bench_watch', dict(watch, seconds=6)),
         ])
