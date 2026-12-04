@@ -4,6 +4,10 @@ The SDK declares a radius of 200 and an infantry kill filter. Predict that
 the stock lane moves a living target or kills its infantry, with the removed
 lane and the outside tanks staying put. Use later scripted damage on the
 outside tanks to verify that the health bit reports a real hit.
+The distance scene gives both inner slots identical tanks at 170 and 240
+units to test the SDK's declared 200-unit range independently of unit type.
+12-04 distance: stock mask 1123 at f487, 1059 at f492–506, 1187 at
+f511–598, and 163 after expiry; the removed lane stayed at its start.
 """
 from checks import engine_scripts8 as s8
 from maps import probe_range
@@ -16,12 +20,18 @@ MODULE = 'ModuleTag_SqueezeFlingUpdate'
 SITE = 'legs goal'
 LANES = (('Stock', STOCK, -400), ('Removed', OFF, 400))
 TANK = 'SovietAntiVehicleVehicleTech3'
-TARGETS = (('foot', 'SovietAntiInfantryInfantry', -100, 100),
-           ('tank', TANK, 100, 100), ('outer', TANK, 0, 255))
+SCENES = {
+    # Build: mod prefix, two watched targets (role, template, x, y), stock mask after the pull.
+    'engine_squeezefling': ('CampSqueeze', ('foot', 'SovietAntiInfantryInfantry', -100, 100),
+                            ('tank', TANK, 100, 100), 1202),
+    'engine_squeezedist': ('CampSqDist', ('far', TANK, -240, 0), ('near', TANK, 170, 0), 1187),
+}
+OUTER = ('outer', TANK, 0, 255)
 SPAWN_FRAME = 450
 
 
-def mission():
+def mission(scene):
+    mod, first, second, _ = SCENES[scene]
     off = f'''<AssetDeclaration xmlns="uri:ea.com:eala:asset"
                      xmlns:xai="uri:ea.com:eala:asset:instance">
       <Includes><Include type="instance" source="DATA:Soviet/Props/{STOCK}.xml"/></Includes>
@@ -29,16 +39,17 @@ def mission():
         <Behaviors><SqueezeFlingUpdate id="{MODULE}" xai:joinAction="Remove"/></Behaviors>
       </GameObject>
     </AssetDeclaration>'''
-    m = Mission(name='CampSqueeze', map=probe_range, units=[Unit(OFF, off)])
+    m = Mission(name=mod, map=probe_range, units=[Unit(OFF, off)])
     m.ext = True
     m.spawns.update((STOCK, OFF))
     for lane, _, offset in LANES:
-        for role, template, dx, dy in TARGETS:
+        for role, template, dx, dy in (first, second, OUTER):
             m.put(template, SITE, offset + dx, dy, side='s1', name=f'{lane} {role}')
     return m
 
 
-def check(m):
+def check(m, scene):
+    _, first, second, stock_mask = SCENES[scene]
     t = Test()
     x, y = m.site(SITE)
     p1, s1 = m.player('p1'), m.player('s1')
@@ -47,7 +58,7 @@ def check(m):
         ('PLAYER_RELATES_PLAYER', p1, s1, (0, 0., 'Enemy')),
         ('PLAYER_RELATES_PLAYER', s1, p1, (0, 0., 'Enemy')),
         *[('UNIT_CHANGE_OBJECT_STATUS', f'{lane} {role}', status('NO_ATTACK'), 1)
-          for lane, _, _ in LANES for role, _, _, _ in TARGETS],
+          for lane, _, _ in LANES for role, _, _, _ in (first, second, OUTER)],
     ]))
     spawn, outside = [], []
     for i, (lane, template, offset) in enumerate(LANES):
@@ -55,9 +66,9 @@ def check(m):
         t.waypoints[effect] = x + offset, y
         t.areas[effect] = square(x + offset, y, 76)
         spawn.append(('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', effect, template, m.team('p1'), effect))
-        # Five bits per inner target: alive, at start, at centre, airborne, below full HP.
+        # Five bits per watched target: alive, at start, at centre, airborne, below full HP.
         bits = [(1024, ('NAMED_NOT_DESTROYED', effect))]
-        for j, (role, _, dx, dy) in enumerate(TARGETS[:2]):
+        for j, (role, _, dx, dy) in enumerate((first, second)):
             name = f'{lane} {role}'
             t.areas[name] = square(x + offset + dx, y + dy, 32)
             conditions = [('NAMED_NOT_DESTROYED', name), ('NAMED_INSIDE_AREA', name, name),
@@ -78,12 +89,12 @@ def check(m):
         Script('Test - verify health indicator', [('COUNTER', 'Frame', 2, SPAWN_FRAME + 160)],
                [('NAMED_DAMAGE', f'{lane} outer', 100) for lane, _, _ in LANES]),
     ])
-    t.expect = [('Stock', 34, '==', 1202, 38), ('Removed', 34, '==', 1123, 38),
+    t.expect = [('Stock', 34, '==', stock_mask, 38), ('Removed', 34, '==', 1123, 38),
                 ('Outer', 34, '==', 27, 38), ('Outer', 42, '==', 63, 44)]
     s8.watch(t, 46, every=.25)
     t.bench.insert(0, ('bench_camera', dict(x=x, y=y + 75, look=False)))
     return t
 
 
-MISSION = {'engine_squeezefling': mission}
-CHECKS = {'engine_squeezefling': {'pair': check}}
+MISSION = {scene: (lambda scene=scene: mission(scene)) for scene in SCENES}
+CHECKS = {scene: {'pair': (lambda m, scene=scene: check(m, scene))} for scene in SCENES}

@@ -18,3 +18,27 @@ expect = [
     "any(v[:3] == [160, 99, 63] for v in vals(rows) if 615 <= v[3] <= 660)",
 ]
 mismatch = {xfail = "X70: simulator omits the singularity kill, gather and expiration; see work/re/handoff-x.md and work/re/x70_squeezefling.md"}
+
+[[reading]]
+id = "distance_controls_spawn_and_stay_in_place"
+scene = {build = "engine_squeezedist", check = "pair", until = 45}
+bench = "CampSqDistPair_mcp_1204_080355: both lanes reported 1123 and Outer reported 27 at f453–487. The removed lane held 1123 through f598, and Outer read 63 from f612 after its scripted damage."
+proves = "both effects and both pairs of tanks appeared; removed-lane tanks stayed in place while its effect was alive, and both outer health bits responded to scripted damage"
+let = {active = "[v for v in vals(rows) if 511 <= v[3] <= 598]"}
+expect = [
+    "any(v[:3] == [1123, 1123, 27] for v in vals(rows) if 453 <= v[3] <= 487)",
+    "active and all(v[1:3] == [1123, 27] for v in active)",
+    "any(v[2] == 63 for v in vals(rows) if 612 <= v[3] <= 660)",
+]
+
+[[reading]]
+id = "stock_singularity_pulls_the_170_unit_tank_but_leaves_the_240_unit_tank"
+scene = {build = "engine_squeezedist", check = "pair", until = 45}
+bench = "CampSqDistPair_mcp_1204_080355: Stock reported 1059 at f492–506 (near tank left its start), 1187 at f511–598 (near tank alive at centre), and 163 at f602–944 (effect gone, tank still there). Far tank alive and at start in each window."
+proves = "for identical stationary enemy tanks, the stock singularity pulled the 170-unit target and left the 240-unit target in place; the near tank stayed in the centre after expiry"
+expect = [
+    "any(v[0] == 1059 for v in vals(rows) if 492 <= v[3] <= 506)",
+    "any(v[0] == 1187 for v in vals(rows) if 511 <= v[3] <= 598)",
+    "any(v[0] == 163 for v in vals(rows) if 602 <= v[3] <= 660)",
+]
+mismatch = {xfail = "X141: native stock mask changes from 1123 to 1059, 1187 and 163; simulator stays at 1123 without gathering or expiry. See work/re/x141_squeezefling_distance.md."}
