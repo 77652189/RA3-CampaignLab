@@ -83,6 +83,13 @@ proves = "After a named kill and a delay, a scripted creation of the same Soviet
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 10, 14, 18)] == [(10, 11, 1)] + [(10, 0, 0)] * 2 + [(10, 11, 1)] * 2"
 
 [[reading]]
+id = "transferring_a_preplaced_soviet_wall_hub_leaves_the_adjacent_segment_with_its_owner"
+scene = {build = "wallhubadj", check = "d", until = 19}
+bench = "E825 CampWallHubAdjD_mcp_1203_210900: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93 and 110 / 11 / 1 / 0 at s7.0–21.13. The hub counter adds 100 when owned by the recipient."
+proves = "Transferring the preplaced Soviet wall hub leaves it alive without WALL_SEGMENT. The adjacent preplaced segment stays alive with WALL_SEGMENT counted for its original owner."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 3"
+
+[[reading]]
 id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
 scene = {build = "wallspawnhubs", check = "a", until = 20}
 bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."
