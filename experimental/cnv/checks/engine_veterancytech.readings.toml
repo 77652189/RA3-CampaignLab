@@ -289,3 +289,18 @@ expect = [
     "vals(allies)[16:20] == [[3, 5, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 5, 0, 0]] * 4",
     "vals(allies)[29:34] == [[3, 5, 3, 15]] * 5 and vals(enemies)[29:34] == [[12, 5, 3, 5]] * 5",
 ]
+
+[[reading]]
+id = "two_academies_under_one_owner_share_with_outbound_friendship"
+scenes = {outbound = {build = "engine_veterancytech_share_pair", check = "c", until = 34}, inbound = {build = "engine_veterancytech_share_pair", check = "d", until = 34}}
+bench = """CampVetShare2C_mcp_1203_203222 / CampVetShare2D_mcp_1203_203349.
+From s10 through s23 the diplomacy masks were 9 and 6, ownership was 5,
+and no recruits or ranks were present. From s24 through s36 each yard
+contained one Peacekeeper (mask 3), with rank masks 15 and 5."""
+proves = """When two active stock academies share an owner, friendship from
+that owner makes both new Peacekeepers elite. When only the player without
+academies sets friendship, the academy owner's recruit alone reaches elite."""
+expect = [
+    "vals(outbound)[16:20] == [[9, 5, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 5, 0, 0]] * 4",
+    "vals(outbound)[29:34] == [[9, 5, 3, 15]] * 5 and vals(inbound)[29:34] == [[6, 5, 3, 5]] * 5",
+]

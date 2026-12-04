@@ -366,8 +366,8 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=3))
               for v, relations in SCENES.items()},
           'engine_veterancytech_share_pair': {
-              v: (lambda m, relations=SCENES[v]: sharing_check(m, *relations, split=2, share_second_academy=False))
-              for v in ('a', 'b')},
+              v: (lambda m, relations=relations: sharing_check(m, *relations, split=2, share_second_academy=False))
+              for v, relations in SCENES.items()},
           'engine_veterancytech_share_triple': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=3, share_second_academy=False))
               for v, relations in SCENES.items()},
