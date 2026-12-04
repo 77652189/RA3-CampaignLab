@@ -18,6 +18,7 @@ def _load(name):
     return mod
 
 
+_load('sim')        # engine.data.units imports `engine.x`; sim.py puts its folder on the path (alone it failed, A538)
 simunits = sys.modules.setdefault('engine.data.units', _load('engine.data.units'))
 
 HAMMER = 'SovietAntiVehicleVehicleTech1'

@@ -19,6 +19,9 @@ CNV = ROOT / 'experimental' / 'cnv'
 _ef_spec = importlib.util.spec_from_file_location('enginefiles', CNV / 'enginefiles.py')
 enginefiles = importlib.util.module_from_spec(_ef_spec)
 _ef_spec.loader.exec_module(enginefiles)
+# what _load runs imports `engine.x`: sim.py, loaded by file, puts its folder on the path (G4; alone it failed, A538)
+_sim_spec = importlib.util.spec_from_file_location('sim_for_layers', CNV / 'sim.py')
+_sim_spec.loader.exec_module(importlib.util.module_from_spec(_sim_spec))
 
 # module -> layer (0 world, 1 data, 2 object modules, 3 combat, 4 player systems, 5 unit orders, 6 scripts,
 # 7 frame loop, 8 skirmish AI, 9 report)
