@@ -18,13 +18,14 @@ wallalladj:m (2026-12-04): after both walls transfer and the hub is killed, only
 wallalladj:n (2026-12-04): after both walls transfer and the hub is deleted, only the recipient counts the surviving segment through s21.0.
 wallalladj:o (2026-12-04): after both walls transfer and the segment is deleted, the recipient's hub survives and both segment counts are zero from s13.0.
 wallalladj:r (2026-12-04): returning the segment restores the original WALL_SEGMENT count at s12.93; the hub returns separately by s17.0.
+wallalladj:s (2026-12-04): the hub returns by s13.0; the recipient still counts the segment until it returns by s16.93.
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
 from parts import Script, Test, counted, kindof, square, status
 
 
-# Adjacent wall variants: roles to transfer, role to remove, removal action, then optional return delays.
+# Adjacent wall variants: transfer roles, removal role and action, then return delays (segment, hub if split).
 SCENES = {
     'd': (('hub',), None, 'NAMED_KILL'),
     'e': (('hub',), 'hub', 'NAMED_KILL'),
@@ -41,6 +42,7 @@ SCENES = {
     'p': (('hub', 'segment'), 'segment', 'NAMED_KILL'),
     'q': (('hub', 'segment'), None, None, 180),
     'r': (('hub', 'segment'), None, None, 180, 240),
+    's': (('hub', 'segment'), None, None, 240, 180),
 }
 
 
@@ -175,20 +177,23 @@ def transferred(m, return_delays=(), kill_role=None, roles=('segment',), removal
                          ('NewWallStatus', 8, '==', segment_transferred)]
     if return_delays:
         split_return = len(return_delays) == 2
+        hub_first = split_return and return_delays[1] < return_delays[0]
         return_groups = [('segment',), ('hub',)] if split_return else [roles]
         names_by_role = dict(zip(roles, wall_names))
-        for i, (delay, group) in enumerate(zip(return_delays, return_groups, strict=True)):
+        returns = sorted(zip(return_delays, return_groups, strict=True))
+        for i, (delay, group) in enumerate(returns):
             group_label = ' and '.join(group)
             back = 'Wall return delay ' + group_label if split_return else 'Wall return delay'
             t.scripts[0].do.append(('SET_TIMER', back, delay))
             t.scripts.insert(2 + i, Script('Test - return wall ' + group_label, [('TIMER_EXPIRED', back)], [
                 ('NAMED_TRANSFER_OWNERSHIP_PLAYER', names_by_role[role], m.player('p1')) for role in group]))
         if hub_transferred:
-            hub_windows = [('hub', 8, '==', 110, 15), ('hub', 18, '==', 10)] if split_return else [
-                ('hub', 8, '==', 110, 11), ('hub', 14, '==', 10)]
-            t.expect[-3:-2] = hub_windows
-        t.expect[-2:] = [('WallStatus', 8, '==', original_segments - 1, 11), ('NewWallStatus', 8, '==', 1, 11),
-                         ('WallStatus', 14, '==', original_segments), ('NewWallStatus', 14, '==', 0)]
+            hub_last, hub_back = (15, 18) if split_return and not hub_first else (11, 14)
+            t.expect[-3:-2] = [('hub', 8, '==', 110, hub_last), ('hub', hub_back, '==', 10)]
+        segment_last, segment_back = (15, 18) if hub_first else (11, 14)
+        t.expect[-2:] = [('WallStatus', 8, '==', original_segments - 1, segment_last),
+                         ('NewWallStatus', 8, '==', 1, segment_last),
+                         ('WallStatus', segment_back, '==', original_segments), ('NewWallStatus', segment_back, '==', 0)]
     if kill_role:
         death = 'Wall death delay'
         t.scripts[0].do.append(('SET_TIMER', death, 180))
