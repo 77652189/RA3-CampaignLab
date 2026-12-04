@@ -6052,6 +6052,18 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_crane_becoming_unselectable_after_named_entry_was_ordered_still_recycles"
+scene = {build = "engine_cranerecycle", check = "wb", until = 16}
+bench = "E927 CampRecycleWb_mcp_1204_122132: Alive/Approach/Wallet 3/0/0 at f45–53, 3/4/0 at f61–68, 3/7/0 at f76–90, and 0/7/1500 from f99. Both Hammers take the named order at f45, credit 750 each at f91, and disappear at f92."
+proves = "Bit 4 latches the off-lane stock Crane's UNSELECTABLE status after the f45 orders. Both Hammers reach their approach areas, disappear and refund their owner. Native entry and exact replay settlement timing remain gaps."
+expect = """
+(any(45 <= r['Frame'] < 60 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(60 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)
+and any(76 <= r['Frame'] <= 90 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 7, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 7, 1500))
+"""
+
+[[reading]]
 id = "an_unselectable_crane_recycles_a_hammer_on_right_click"
 scene = {build = "engine_cranerecycle", check = "vx", until = 95.13, script = "36.53 回收 Tank on 去 Crane on; 76.53 回收 Tank off 去 Crane off"}
 bench = "E923 CampRecycleVx_mcp_1204_114918: Alive/Approach/Wallet 3/4/0 at s3–8.2, 3/12/0 at s24.53–34.2, 2/13/750 at s40.47–55.4, 2/29/750 at s64.33–74, and 0/31/1500 at s80.53–95.13. The ordinary and UNSELECTABLE Cranes receive Hammers ordered at f548 and f1148. Each credits 750 after 46 frames and its Hammer disappears one frame later."
