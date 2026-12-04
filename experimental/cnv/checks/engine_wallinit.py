@@ -122,8 +122,8 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
     return t
 
 
-def unnamed(m, roles=('hub', 'none', 'segment')):
-    """Spawn the controls in sequence and count each change in WALL_SEGMENT."""
+def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT'):
+    """Spawn the controls in sequence and count each change in the configured status."""
     m.ext = True
     t = Test()
     p1 = m.player('p1')
@@ -136,9 +136,11 @@ def unnamed(m, roles=('hub', 'none', 'segment')):
             ('CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT', m.role(role).template, m.team('p1'), m.mark(spawn))]))
         t.areas[spawn] = square(*m.point(spawn), 35)
         counted('Wall ' + role, role, t, kind=kindof('WALL_PIECE'), area=spawn, player=p1, most=2)
-    counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=p1, most=4)
+    counted('Wall status', 'WallStatus', t, status=status(secondary_status), player=p1, most=4)
     t.expect = [(role, 14, '==', 1) for role in roles]
     t.expect.append(('WallStatus', 14, '==', int('segment' in roles)))
+    if secondary_status != 'WALL_SEGMENT':
+        t.expect.append(('WallStatus', 6, '==', 0, 9))
     t.bench = [('bench_watch', dict(seconds=20, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
@@ -466,7 +468,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'c': lambda m: transferred(m, return_delays=(180,)),
                           'd': lambda m: transferred(m, kill_role='segment')},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
-                          'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
+                          'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK'),
+                          'c': lambda m: unnamed(m, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True),
                            'c': lambda m: plug(m, delete_middle=True),
                            'd': lambda m: plug(m, delete_middle=True, move_delay=15),

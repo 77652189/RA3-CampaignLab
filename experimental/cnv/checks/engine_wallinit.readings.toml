@@ -407,6 +407,13 @@ proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, only the secondary wall starts
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 0)] * 3"
 
 [[reading]]
+id = "unnamed_secondary_wall_starts_with_the_custom_status"
+scene = {build = "wallinitalt", check = "c", until = 16}
+bench = "E934 CampWallAltC_mcp_1204_134345: hub area / no-module area / segment area / NO_ATTACK at logic s2.93–5.87: 1 / 0 / 0 / 0; s6.8–9.8: 1 / 1 / 0 / 0; s10.87–23.0: 1 / 1 / 1 / 1."
+proves = "The player-wide NO_ATTACK count increases only after CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT creates the secondary wall."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 1)]"
+
+[[reading]]
 id = "named_spawn_sets_wall_segment_on_the_retail_soviet_segment"
 scene = {build = "wallinitsov", check = "a", until = 13}
 bench = "E526 CampWallSovA_mcp_1201_151502: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–15.0."
