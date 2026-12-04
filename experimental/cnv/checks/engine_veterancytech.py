@@ -91,7 +91,7 @@ def check(m, enabled):
     return t
 
 
-def loss_check(m, destroy):
+def loss_check(m, destroy, transfer=None):
     p = m.player()
     t = Test()
     x, y = m.site('base gun')
@@ -99,7 +99,9 @@ def loss_check(m, destroy):
     t.areas['Exit yard'] = [(x - 260, y - 120), (x - 10, y - 120),
                            (x - 10, y + 120), (x - 260, y + 120)]
     owned = ('NAMED_OWNED_BY_PLAYER', p, 'Academy')
-    destroyed = ('NAMED_DESTROYED', 'Academy')
+    lost_academy = transfer or 'Academy'
+    lost_owned = ('NAMED_OWNED_BY_PLAYER', p, lost_academy)
+    destroyed = ('NAMED_DESTROYED', lost_academy)
 
     def count(comparison, n):
         return ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p, comparison, n, RECRUIT, 'Exit yard')
@@ -107,23 +109,45 @@ def loss_check(m, destroy):
     order = ('NAMED_USE_COMMANDBUTTON_ABILITY', 'Academy barracks', 'Command_Construct' + RECRUIT)
     clear = [('UNIT_KILL_ALL_IN_AREA', p, 'Exit yard')]
     if destroy:
-        clear.append(('NAMED_KILL', 'Academy'))
+        clear.append(('NAMED_KILL', lost_academy))
+    first = [owned]
+    second = [destroyed] if destroy else [owned]
+    if transfer:
+        first.extend([lost_owned, ('TIMER_EXPIRED', 'Order first')])
+        second.extend([owned, ('COUNTER', 'AcademyRank', 2, 0)])
     t.scripts = [Script('Test - reveal and fund', [], [
         ('MAP_REVEAL_ALL_PERM', p), ('PLAYER_SET_MONEY', p, 2000)]),
-        Script('Test - order first', [owned], [order]),
+        Script('Test - order first', first, [order]),
         Script('Test - clear first', [('TIMER_EXPIRED', 'Clear first'), count(2, 1)], clear),
         Script('Test - order second', [('TIMER_EXPIRED', 'Order second'), count(2, 0),
-                                       destroyed if destroy else owned], [order])]
-    s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
-    t.scripts.append(Script('Test - loss timers', [], [('SET_MILLISECOND_TIMER', 'Clear first', 25.0),
-                                                      ('SET_MILLISECOND_TIMER', 'Order second', 39.0)]))
-    s8.total(t, 'AcademyState', '学院', [(1, owned), (2, destroyed)])
+                                       *second], [order])]
+    timers = [('SET_MILLISECOND_TIMER', 'Clear first', 35.0 if transfer else 25.0),
+              ('SET_MILLISECOND_TIMER', 'Order second', 49.0 if transfer else 39.0)]
+    academy_bits = [(1, owned), (2, destroyed)]
+    rank_bits = [(1, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, RANK))]
+    if transfer:
+        s8.at(t, 'transfer', 10.0, [('NAMED_TRANSFER_OWNERSHIP_PLAYER', transfer, p)])
+        timers.append(('SET_MILLISECOND_TIMER', 'Order first', 20.0))
+        academy_bits.append((4, lost_owned))
+        rank_bits.extend((1 << i, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, 'Upgrade_Veterancy_' + rank))
+                         for i, rank in enumerate(('ELITE', 'HEROIC'), start=1))
+    else:
+        s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
+    t.scripts.append(Script('Test - loss timers', [], timers))
+    s8.total(t, 'AcademyState', '学院', academy_bits)
     s8.total(t, 'AcademyRecruit', '出兵', [(1, count(3, 1)), (1, count(3, 2))])
-    s8.total(t, 'AcademyRank', '军衔', [(1, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, RANK))])
-    t.expect = [('学院', 21, '==', 1, 23), ('出兵', 21, '==', 1, 23), ('军衔', 21, '==', 1, 23),
-                ('出兵', 34, '==', 0, 37), ('军衔', 34, '==', 0, 37),
-                ('学院', 47, '==', 2 if destroy else 1, 52), ('出兵', 47, '==', 1, 52)]
-    s8.watch(t, 53)
+    s8.total(t, 'AcademyRank', '军衔', rank_bits)
+    start, stop = (28, 31) if transfer else (21, 23)
+    empty_start, empty_stop = (44, 46) if transfer else (34, 37)
+    second_start, second_stop = (57, 62) if transfer else (47, 52)
+    t.expect = [('学院', start, '==', 5 if transfer else 1, stop),
+                ('出兵', start, '==', 1, stop), ('军衔', start, '==', 3 if transfer else 1, stop),
+                ('出兵', empty_start, '==', 0, empty_stop), ('军衔', empty_start, '==', 0, empty_stop),
+                ('学院', second_start, '==', 3 if transfer else (2 if destroy else 1), second_stop),
+                ('出兵', second_start, '==', 1, second_stop)]
+    if transfer:
+        t.expect.extend([('学院', 3, '==', 1, 8), ('学院', empty_start, '==', 3, empty_stop)])
+    s8.watch(t, second_stop + 1)
     return t
 
 
@@ -442,7 +466,8 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_multiple': {'a': lambda m: multiple_check(m, 1),
                                            'b': lambda m: multiple_check(m, 2)},
            'engine_veterancytech_mixed': {
-               'a': lambda m: multiple_check(m, 2, preowned=True, transfer='Second academy')},
+               'a': lambda m: multiple_check(m, 2, preowned=True, transfer='Second academy'),
+               'b': lambda m: loss_check(m, True, transfer='Second academy')},
           'engine_veterancytech_triple': {'a': lambda m: multiple_check(m, 2, count=3),
                                          'b': lambda m: multiple_check(m, 3, count=3)},
           'engine_veterancytech_quad': {'a': lambda m: multiple_check(m, 3, count=4),

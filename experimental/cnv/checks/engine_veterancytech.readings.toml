@@ -316,6 +316,39 @@ mismatch = {xfail = "At s29–33 the rank mask is 3 (elite) on the bench and 1 (
 expect = "[v[2] for v in vals(rows)[29:34]] == [3] * 5"
 
 [[reading]]
+id = "the_transferred_academy_dies_between_two_recruits"
+scene = {build = "engine_veterancytech_mixed", check = "b", until = 62}
+bench = """CampVetMixedB_mcp_1204_055245: academy state, recruits and rank were
+1/0/0 at s1–8, 5/0/0 at s9–23, 5/1/3 at s24–32, 3/0/3 at s33–41,
+3/0/0 at s42–52, and 3/1/1 at s53–64. Academy bits are preowned (1),
+transferred academy destroyed (2), and transferred academy owned (4)."""
+proves = """The preowned academy kept its owner, the transferred academy died,
+and the exit yard and rank counter both cleared between the two recruits."""
+let.progress = "[v[:2] for v in vals(rows)]"
+expect = [
+    "progress[3:8] == [[1, 0]] * 5 and progress[16:20] == [[5, 0]] * 4",
+    "progress[28:31] == [[5, 1]] * 3",
+    "vals(rows)[44:46] == [[3, 0, 0]] * 2",
+    "progress[57:62] == [[3, 1]] * 5",
+]
+
+[[reading]]
+id = "the_first_recruit_is_elite_before_the_transferred_academy_dies"
+scene = {build = "engine_veterancytech_mixed", check = "b", until = 62}
+bench = "CampVetMixedB_mcp_1204_055245: the first recruit had rank mask 3 at s24–32."
+proves = "With both academies owned, the first Peacekeeper has elite rank."
+mismatch = {xfail = "At s28–30 the first recruit is elite on the bench and veteran in the simulator. See work/re/x132_veterancytech_mixed_loss.md."}
+expect = "[v[2] for v in vals(rows)[28:31]] == [3] * 3"
+
+[[reading]]
+id = "the_second_recruit_is_veteran_after_the_transferred_academy_dies"
+scene = {build = "engine_veterancytech_mixed", check = "b", until = 62}
+bench = "CampVetMixedB_mcp_1204_055245: no ranks at s42–52, then the second recruit had rank mask 1 at s53–64."
+proves = "After the transferred academy dies, a fresh Peacekeeper still receives veteran rank while the preowned academy remains."
+mismatch = {xfail = "At s57–61 the second recruit is veteran on the bench and regular in the simulator. See work/re/x132_veterancytech_mixed_loss.md."}
+expect = "[v[2] for v in vals(rows)[57:62]] == [1] * 5"
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.
