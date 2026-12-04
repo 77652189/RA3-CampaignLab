@@ -101,6 +101,18 @@ expect = [
 ]
 
 [[reading]]
+id = "hostile_campaign_tesla_tanks_attack_neutral_cranes_after_right_click"
+scene = {build = "engine_cranerecycleapoc", check = "uh", until = 94.0, script = "37.6667 攻击 Tank apoc 打 Crane apoc; 75.2 攻击 Tank off 打 Crane off"}
+bench = "E845 CampRecycleApUh_mcp_1204_000248: State / Wallet / Ally Wallet f45–68 70/0/0, f75–90 71/0/0, f98–1410 61/750/0. The stock and module-off lanes take attack orders at f565 and f1128 and land their first hits at f574 and f1135."
+proves = "When the Crane owner sees the tanks as neutral and the tank owner sees the Cranes as hostile, both right-clicks produce attacks. Both tanks survive outside their approach areas. Only the named Hammer refunds 750. Replay supplies the observed orders and checks survival, approach and wallets. Native click dispatch remains a gap."
+expect = [
+    "any(45 <= r['Frame'] <= 68 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(625 <= r['Frame'] <= 851 for r in rows) and any(1187 <= r['Frame'] <= 1410 for r in rows)",
+    "all((r['State'], r['Wallet']) == (61, 750) for r in rows if 98 <= r['Frame'] <= 1410)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_crane_with_zero_cash_back_recycles_a_hammer_without_paying"
 scene = {build = "engine_cranerecycle", check = "cc", until = 15.5}
 bench = "E527 CampRecycleCc_mcp_1201_152140: Alive / Approach / Wallet f45–68 3/0/0, f74–90 3/3/0, f98–225 0/3/750."
