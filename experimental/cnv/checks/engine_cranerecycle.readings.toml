@@ -89,6 +89,18 @@ expect = [
 ]
 
 [[reading]]
+id = "mutually_neutral_campaign_tesla_tanks_stay_outside_cranes_after_right_click"
+scene = {build = "engine_cranerecycleapoc", check = "ug", until = 94.0}
+bench = "E844 CampRecycleApUg_mcp_1203_235132: State / Wallet / Ally Wallet f44–67 70/0/0, f74–89 71/0/0, f97–1405 61/750/0. Both tanks were selected and both clicked Cranes highlighted. The tanks had no new ucmd and no Crane hit from either tank was logged. The named Hammer took its order at f45 and disappeared at f92."
+proves = "When both owners see each other as neutral, both Tesla Tanks survive outside their approach areas after right-click. Only the named Hammer refunds 750. Native click rejection and exact recycling timing remain gaps."
+expect = [
+    "any(44 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(625 <= r['Frame'] <= 844 for r in rows) and any(1184 <= r['Frame'] <= 1405 for r in rows)",
+    "all((r['State'], r['Wallet']) == (61, 750) for r in rows if 97 <= r['Frame'] <= 1405)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_crane_with_zero_cash_back_recycles_a_hammer_without_paying"
 scene = {build = "engine_cranerecycle", check = "cc", until = 15.5}
 bench = "E527 CampRecycleCc_mcp_1201_152140: Alive / Approach / Wallet f45–68 3/0/0, f74–90 3/3/0, f98–225 0/3/750."
