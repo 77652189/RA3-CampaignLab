@@ -136,8 +136,8 @@ class RandomCrateData(MoneyCrateData):
 @factory.module('RandomCrateCollide')
 class RandomCrate(MoneyCrate):
     DATA = RandomCrateData
-    UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleInfantry',
-                                 'AlliedAntiVehicleVehicleTech1'))
+    STOCK_UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleInfantry'))
+    FORCED_UNIT_COLLECTORS = STOCK_UNIT_COLLECTORS | {'AlliedAntiVehicleVehicleTech1'}
 
     def collect(self, collector, allied):
         if not _collecting(self, collector):
@@ -148,11 +148,19 @@ class RandomCrate(MoneyCrate):
             return False
         if amount:
             self.world.pay(collector, amount)
-        elif self.data.unit_reward and collector.template in self.UNIT_COLLECTORS:
+            return True
+        # The stock SDK crate falls back to a unit reward when all chances are zero.
+        if self.data.unit_reward:
+            supported = self.FORCED_UNIT_COLLECTORS
+        elif self.thing.template == 'RandomCrate':
+            supported = self.STOCK_UNIT_COLLECTORS
+        else:
+            supported = ()
+        if collector.template in supported:
             # INFERRED: spawn at the crate centre in the pickup frame.
             self.world.make(collector, collector.template, self.thing.x, self.thing.y)
         else:
-            self.world.gap('物体模块', 'RandomCrateCollide/unit', '全零箱和其他拾取模板的奖励未建模')
+            self.world.gap('物体模块', 'RandomCrateCollide/unit', '其他全零箱或拾取模板的奖励未建模')
         return True
 
 
