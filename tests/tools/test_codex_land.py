@@ -75,36 +75,49 @@ def log_path(main):
 
 def test_red_test_stops_push(repo):
     main, tree, origin = repo
+    pause = main / 'shared' / 'codex_pause.json'
     head = git(tree, 'rev-parse', 'HEAD')
     (tree / 'allowed.txt').write_text('red\n', encoding='utf-8')
     (tree / 'second file.txt').write_text('new\n', encoding='utf-8')
     before = git(tree, 'status', '--porcelain')
-    preview = land(main, tree, '--dry-run')
+    preview = land(main, tree, '--dry-run', '--pause-lanes')
     assert preview.returncode == 0, preview.stderr
     assert 'second file.txt' in preview.stdout
     assert git(tree, 'rev-parse', 'HEAD') == head
     assert git(tree, 'status', '--porcelain') == before
     assert not log_path(main).exists()
+    assert not pause.exists()
 
     # Advance the remote after the linked worktree was started, without updating main's local branch.
     upstream = main.parent / 'upstream'
     git(main.parent, 'clone', str(origin), str(upstream))
     (upstream / 'upstream.txt').write_text('upstream\n', encoding='utf-8')
-    git(upstream, 'add', 'upstream.txt')
+    (upstream / 'guards' / 'test_gate.py').write_text(
+        'import json\n'
+        'from pathlib import Path\n'
+        'def test_gate():\n'
+        '    flag = Path("../RA3-CampaignLab/shared/codex_pause.json")\n'
+        '    info = json.loads(flag.read_text(encoding="utf-8"))\n'
+        '    assert info["who"] and info["since"] > 0 and info["reason"] == "land demo"\n'
+        '    assert Path("allowed.txt").read_text().strip() != "red", "intentional red after seeing pause"\n',
+        encoding='utf-8')
+    git(upstream, 'add', 'upstream.txt', 'guards/test_gate.py')
     git(upstream, '-c', 'user.name=Upstream', '-c', 'user.email=upstream@example.test',
         '-c', 'commit.gpgsign=false', 'commit', '-m', 'advance main')
     git(upstream, 'push', 'origin', 'main')
     remote_tip = git(origin, 'rev-parse', 'main')
 
-    result = land(main, tree, '--remove')
+    result = land(main, tree, '--remove', '--pause-lanes')
     assert result.returncode != 0
     assert 'affected tests failed (exit 1)' in result.stderr
     assert git(origin, 'rev-parse', 'main') == remote_tip
     assert git(tree, 'rev-parse', 'HEAD^') == remote_tip
     assert git(main, 'symbolic-ref', 'HEAD') == 'refs/heads/main'
     assert git(main, 'rev-parse', 'HEAD') == head
+    assert not pause.exists()
     log = log_path(main).read_text(encoding='utf-8')
     assert 'picker selected the guard' in log and '1 failed' in log and 'pytest exit code: 1' in log
+    assert 'AssertionError: intentional red after seeing pause' in log
 
 
 def test_known_reds_allow_only_listed_failures(repo):

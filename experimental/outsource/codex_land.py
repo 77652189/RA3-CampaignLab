@@ -1,20 +1,25 @@
 """Land a completed Codex queue worktree from this repository."""
 
 import argparse
+from contextlib import contextmanager, nullcontext
 import fnmatch
 import importlib.util
+import json
 import os
 from pathlib import Path
 import re
 import stat
 import subprocess
 import sys
+import time
 
 
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = 'RA3-CampaignLab-cx-'
 UPSTREAM = 'origin/main'
 MAX_PUSH_ATTEMPTS = 3
+PAUSE_NAME = 'codex_pause.json'
+PAUSE_MAX_AGE = 3 * 60 * 60
 IDENTITY = ('-c', 'user.email=71443605+77652189@users.noreply.github.com',
             '-c', 'user.name=77652189')  # AGENTS.md
 
@@ -25,6 +30,48 @@ class LandError(Exception):
 
 class PushRejected(LandError):
     pass
+
+
+def pause_active(flag):
+    try:
+        age = time.time() - flag.stat().st_mtime
+    except FileNotFoundError:
+        return False
+    if age > PAUSE_MAX_AGE:
+        print(f'Ignoring stale pause flag (older than 3 hours): {flag}', flush=True)
+        return False
+    return True
+
+
+@contextmanager
+def pause_lanes(shared, name):
+    flag = shared / PAUSE_NAME
+    # Keep concurrent landings from replacing or clearing each other's flag.
+    with flag.with_suffix('.lock').open('a+b') as lock:
+        try:
+            if os.name == 'nt':
+                import msvcrt
+
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise LandError('another --pause-lanes landing is active') from exc
+        if pause_active(flag):
+            raise LandError(f'queue pause flag is already active: {flag}')
+        try:
+            flag.write_text(json.dumps({'who': f'codex_land pid {os.getpid()}', 'since': time.time(),
+                                        'reason': f'land {name}'}), encoding='utf-8')
+            if any(shared.glob('codex_queue*/running.json')):
+                print('Waiting for running Codex queue jobs to finish.', flush=True)
+                while any(shared.glob('codex_queue*/running.json')):
+                    time.sleep(1)
+            yield
+        finally:
+            flag.unlink(missing_ok=True)
 
 
 def git(cwd, *args):
@@ -222,17 +269,20 @@ def land(args):
         print(f'Dry run: {tree}')
         if changed:
             print('Would stage and commit:\n' + '\n'.join(sorted(changed)))
+        if args.pause_lanes:
+            print('Would pause the queues and wait for running jobs.')
         print(f'Would fetch, rebase onto {UPSTREAM}, run affected tests, push and verify'
               + (', then remove the worktree.' if args.remove else '.'))
         return
 
-    if changed:
-        git(tree, '--literal-pathspecs', 'add', '-A', '--', *sorted(changed))
-        git(tree, *IDENTITY, 'commit', '-m', args.message, '--trailer', args.co_author)
-    pushed_head = test_and_push(tree, main / 'work' / 'logs' / f'land_{name}.log', args.known_red)
-    if git(tree, 'log', '--format=%H', outgoing).strip():
-        raise LandError(f'push verification failed: git log {outgoing} is not empty')
-    print(f'Pushed and verified {pushed_head}')
+    with pause_lanes(main / 'shared', name) if args.pause_lanes else nullcontext():
+        if changed:
+            git(tree, '--literal-pathspecs', 'add', '-A', '--', *sorted(changed))
+            git(tree, *IDENTITY, 'commit', '-m', args.message, '--trailer', args.co_author)
+        pushed_head = test_and_push(tree, main / 'work' / 'logs' / f'land_{name}.log', args.known_red)
+        if git(tree, 'log', '--format=%H', outgoing).strip():
+            raise LandError(f'push verification failed: git log {outgoing} is not empty')
+        print(f'Pushed and verified {pushed_head}')
     if args.remove:
         check_removable(tree)
         git(main, 'worktree', 'remove', str(tree))
@@ -247,6 +297,7 @@ def main():
                         help='full Co-authored-by: Name <email> trailer for a new commit')
     parser.add_argument('--dry-run', action='store_true', help='check eligibility without changing anything')
     parser.add_argument('--remove', action='store_true', help='remove a verified worktree with no reparse points')
+    parser.add_argument('--pause-lanes', action='store_true', help='pause queues through push verification')
     parser.add_argument('--known-red', action='append', default=[], metavar='NODEID')
     args = parser.parse_args()
     if not re.fullmatch(r'Co-authored-by: [^<>\r\n]+ <[^<>\s]+>', args.co_author, re.IGNORECASE):
