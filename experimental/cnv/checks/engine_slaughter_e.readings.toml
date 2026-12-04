@@ -80,6 +80,21 @@ mismatch = {xfail = "E881: the simulator counts 86 frames, the bench 97; the met
 expect = "counter('E170OnLate') == 97"
 
 [[reading]]
+id = "earlier_targets_restore_the_f371_launch_with_f370_orders"
+scene = {build = "engine_slaughter_p", check = "z5", until = 61}
+bench = "E882 CampSlaughterZ5_mcp_1204_061014: targets 34/35 appear at f330 and both carriers take orders at f370. Fresh drones 36/37 first appear in unit: at f371 and each damages its target for 150 HP at f416. Final counters are 900 / 99 / 15 / 63."
+proves = "With f370 orders on both sides, placing the targets at f330 instead of f369 advances the observed launch and hit by 17 frames. Only the final counters are replayed here. Native launch readiness and target eligibility are unobserved. See work/re/e882_carrier_target_age.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "earlier_targets_leave_the_retail_lane_airborne_for_99_frames"
+scene = {build = "engine_slaughter_p", check = "z5", until = 61}
+bench = "E882: the retail AIRCRAFT meter counts 99 frames in the late window with f330 targets and f370 reissue."
+proves = "The late-window AIRCRAFT meter includes the second sortie and its return."
+mismatch = {xfail = "E882: the simulator counts 86 frames, the bench 99; the meter samples the whole sortie without splitting launch and return. See work/re/handoff-e.md and work/re/e882_carrier_target_age.md."}
+expect = "counter('E170OnLate') == 99"
+
+[[reading]]
 id = "only_the_liberty_with_drone_home_clears_its_lane"
 scene = {build = "engine_slaughter_liberty", check = "l", until = 41}
 bench = "CampLibertyL_mcp_1130_045016: both held ships first take 150 damage at f195; both are deleted at script f240. At script f600 the counters are 600 / 0 / 300 / 63 (frame, home late frames, stripped late frames, gate)."
