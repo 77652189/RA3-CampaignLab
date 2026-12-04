@@ -986,13 +986,13 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
     return t
 
 
-def infantry_inclusion(m, *, click=False, conscript=False, exclude=False, allied=False, one_way=False,
+def infantry_inclusion(m, *, click=False, conscript=False, include=True, exclude=False, allied=False, one_way=False,
                        crane_relation=FRIEND, tank_relation=NEUTRAL):
-    """Compare identical infantry at stock and explicit-inclusion Cranes, with a Hammer control."""
+    """Compare identical infantry at stock and cloned Cranes, with a Hammer control."""
     infantry, crane = (('SovietAntiInfantryInfantry', 'CNVCraneIncludeConscript') if conscript
                        else ('AlliedAntiInfantryInfantry', 'CNVCraneIncludePeacekeeper'))
     close = '</CanAlwaysEnterObjectFilter>'
-    entries = f'<IncludeThing>{infantry}</IncludeThing>'
+    entries = f'<IncludeThing>{infantry}</IncludeThing>' if include else ''
     if exclude:
         entries = f'<ExcludeThing>{infantry}</ExcludeThing>' + entries
     edit_crane_control(m, crane, (close, entries + close), reposition=False)
@@ -2346,6 +2346,9 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                                                      one_way=True, crane_relation=ENEMY,
                                                                      tank_relation=ENEMY),
                                    'jk': lambda m: infantry_inclusion(m, conscript=True, allied=True,
+                                                                     one_way=True, crane_relation=ENEMY,
+                                                                     tank_relation=ENEMY),
+                                   'jl': lambda m: infantry_inclusion(m, conscript=True, include=False, allied=True,
                                                                      one_way=True, crane_relation=ENEMY,
                                                                      tank_relation=ENEMY),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,

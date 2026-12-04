@@ -677,6 +677,16 @@ expect = ["any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) f
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "unlisted_conscripts_survive_named_entry_under_mutual_hostility"
+scene = {build = "engine_cranerecycle", check = "jl", until = 15.5}
+bench = "E824 CampRecycleJl_mcp_1203_210045: State / Wallet / Ally Wallet reads 70/0/0 at f46–68, 74/0/0 at f75–90, and 34/750/0 at f99–225. Neither Conscript receives a new order. The Hammer accepts named entry at f45, pays 750 at f91, and disappears at f92."
+proves = "Removing IncludeThing from jk leaves both Conscripts alive under mutual hostility and named entry. The same-owner Hammer provides the sole refund. Native rejection and exact entry timing remain gaps. See work/re/e824_crane_mutual_enemy_named_unlisted.md."
+expect = ["any(46 <= r['Frame'] <= 68 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "any(75 <= r['Frame'] <= 90 and (r['State'], r['Wallet']) == (74, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 34, 750)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
