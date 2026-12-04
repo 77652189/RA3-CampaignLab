@@ -113,11 +113,11 @@ expect = "all(rows[10][k] == 0 and rows[-1][k] // 1000 == 0 and all(12 <= rows[s
 [[reading]]
 id = "spy_vision_reveals_the_yard_owners_own_plant"
 scene = {build = "engine_infvis3", check = "i", until = 46}
-bench = "A430 CampInfVis3I: h with Soviet_1's own engineer 900 north and its power plant 100 east of it; plant (// 1000 % 1000) 0 to s10, 12 / 12 / 9 at s11, 544 / 544 / 541 at s46; the engineers leave their spot at pass 57 (s2) and Allied / Soviet ones are never seen (Japan's from about s27)"
-proves = "InfiltratorContain VISION: the yard owner's own things inside the 1000 are revealed too, every pass from entry (A430 H10 no); its walking engineers leave the reach (A410's walk-off)"
+bench = "A430 CampInfVis3I: h with Soviet_1's own engineer 900 north and its power plant 100 east of it; plant (// 1000 % 1000) 0 to s10, 12 / 12 / 9 at s11, 544 / 544 / 541 at s46; re-shot 12-03 after A465 (head 9abfc4a3): plant 13 / 13 / 10 at s11, 542 / 542 / 539 at s46; the engineers now stay on their spot (726 passes at s46) and are seen every pass with the plant. Before A465 they left at pass 57 and Allied / Soviet ones were never seen"
+proves = "InfiltratorContain VISION: the yard owner's own things inside the 1000 are revealed too, every pass from entry (A430 H10 no); a standing engineer as well"
 item = "物体模块 Behaviors/InfiltratorContain:VISION"
 let = {lanes = "('allied', 'soviet', 'japan')"}
-expect = "all(rows[10][k] // 1000 % 1000 == 0 and all(12 <= rows[s][k] // 1000 % 1000 - rows[s - 1][k] // 1000 % 1000 <= 17 for s in range(14, 46)) for k in lanes)"
+expect = "all(rows[10][k] // 1000 % 1000 == 0 and all(12 <= rows[s][k] // 1000 % 1000 - rows[s - 1][k] // 1000 % 1000 <= 17 for s in range(14, 46)) and rows[45][k] % 1000 == rows[45][k] // 1000 % 1000 and rows[45][k] // 1000000 >= 670 for k in lanes)"
 
 [[reading]]
 id = "spy_vision_reveals_past_the_yards_vision_range"
