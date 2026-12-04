@@ -2048,7 +2048,7 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
-# Matched stock/module-off Crane scenes: variant -> (vehicle, campaign cost[, right-click]).
+# Matched Crane scenes: variant -> (vehicle, campaign cost[, right-click[, Crane relation, tank relation]]).
 SCENES = {
     'av': ('AlliedAntiStructureVehicle', 1400),
     'aw': ('JapanAntiStructureVehicle', 1800),
@@ -2057,13 +2057,14 @@ SCENES = {
     'bb': ('JapanMCV', 5000),
     'tz': ('SovietAntiVehicleVehicleTech2', 2200),
     'ua': ('SovietAntiVehicleVehicleTech2', 2200, True),
+    'ub': ('SovietAntiVehicleVehicleTech2', 2200, True, NEUTRAL, FRIEND),
 }
 
 
-def matched_vehicle_scene(m, vehicle, cost, right_click=False):
+def matched_vehicle_scene(m, vehicle, cost, right_click=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
     if right_click:
         m.ext_logs = ('units0to2000',)
-        return click_matched_vehicles(m, vehicle, cost)
+        return click_matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
     return matched_vehicles(m, vehicle, cost)
 
 
