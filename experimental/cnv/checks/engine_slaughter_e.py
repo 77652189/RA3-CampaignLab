@@ -108,6 +108,38 @@ def check_p(m):
     return held_ship_check(m, 1)
 
 
+def check_z(m):
+    """INFERRED: the cleared carrier can launch and hit a fresh target after reloading."""
+    m.name, m.ext, m.ext_logs = 'CampSlaughter', True, ('units45to900',)
+    t = check_p(m)
+    frame, gate = 'E170Frame', 'E878Gate'
+    t.scripts[0].when = [('COUNTER', frame, 0, 900)]
+    t.counters[2] = (gate, '二轮位')
+    spawn, orders = [], []
+    for tag, dx, bit in [('On', -1800, 1), ('Off', 0, 2)]:
+        target = 'E878 ' + tag + ' target'
+        m.waypoint(tag + ' second', target, 'ship', dx, 500)
+        spawn += [('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', target, 'SovietAntiAirShip', m.team('s1'), target),
+                  ('UNIT_CHANGE_OBJECT_STATUS', target, 'NO_ATTACK', 1)]
+        orders.append(('NAMED_ATTACK_NAMED', m.role(tag + ' host').name, target))
+        t.scripts.append(Script('Test - second hit ' + tag, [
+            ('COUNTER', gate, 3, 1), ('NAMED_ATTACKED_BY_OBJECTTYPE', target, 'AlliedAttackDrone')],
+            [('INCREMENT_COUNTER', bit * 4, gate)]))
+    retail_air = _sortie_air('E170 On', m.player('p1'))
+    t.scripts += [
+        Script('Test - place second targets', [('COUNTER', frame, 2, 600), ('COUNTER', 'E170Gate', 2, 63),
+                                              ('COUNTER', 'E170OnLate', 2, 0), retail_air + ('NOT',)], spawn),
+        Script('Test - order second attack', [('COUNTER', frame, 2, 601),
+                                               ('NAMED_NOT_DESTROYED', 'E878 On target'),
+                                               ('NAMED_NOT_DESTROYED', 'E878 Off target')],
+               [*orders, ('SET_COUNTER', gate, 1)]),
+        Script('Test - retail aircraft out again', [('COUNTER', gate, 3, 1), retail_air],
+               [('INCREMENT_COUNTER', 2, gate)]),
+    ]
+    t.expect = [('完成帧', 0, 'ever==', 900), ('前置位', 0, 'ever==', 63)]
+    return t
+
+
 def mission_liberty(variant=''):
     name = 'CampLiberty' + variant
     m = Mission(name=name, map=infiltrator_batch, units=[], ext=True)
@@ -834,7 +866,7 @@ CHECKS = {'engine_slaughter_e': {'a': check, 'b': lambda m: check(m, corrected=T
           'engine_slaughter_liberty': {'l': check_liberty},
           'engine_slaughter_liberty_filter': {'l': lambda m: check_liberty(m, 'F')},
           'engine_slaughter_liberty_parking': {'l': lambda m: check_liberty(m, 'P')},
-          'engine_slaughter_p': {'p': check_p}, 'engine_slaughter_q': {'q': check_q},
+          'engine_slaughter_p': {'p': check_p, 'z': check_z}, 'engine_slaughter_q': {'q': check_q},
           'engine_slaughter_r': {'r': check_r}, 'engine_slaughter_s': {'s': check_s, 't': lambda m: check_s(m, True)},
           'engine_slaughter_u': {'u': check_u},
           'engine_slaughter_v': {'v': check_v, 'w': lambda m: check_v(m, controlled=True), 'w2': check_w2, 'w3': check_w3},

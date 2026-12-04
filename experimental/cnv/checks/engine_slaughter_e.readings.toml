@@ -27,6 +27,14 @@ expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
           "all(r['原版晚段帧'] == 0 for r in rows)", "rows[-1]['删模块晚段帧'] == 300"]
 
 [[reading]]
+id = "both_carriers_launch_again_and_hit_fresh_targets"
+scene = {build = "engine_slaughter_p", check = "z", until = 61}
+bench = "E878 CampSlaughterZ_mcp_1204_053735: both carriers accept the second orders at f601; new drone IDs 36/37 first appear at f619. At f664 targets 34/35 each fall from 300 to 150 HP. The second gate reads 1 at f604, 3 at f619, and 15 by f677; final counters are 900 / 0 / 15 / 63."
+proves = "After the retail lane stays clear through the first return window, both carriers launch new drones at the fresh targets. The second gate latches the orders, the retail AIRCRAFT count and a drone hit on each fresh target. See work/re/e878_carrier_second_sortie.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63",
+          "counter('E170OnLate') == 0", "counter('E878Gate') == 15"]
+
+[[reading]]
 id = "only_the_liberty_with_drone_home_clears_its_lane"
 scene = {build = "engine_slaughter_liberty", check = "l", until = 41}
 bench = "CampLibertyL_mcp_1130_045016: both held ships first take 150 damage at f195; both are deleted at script f240. At script f600 the counters are 600 / 0 / 300 / 63 (frame, home late frames, stripped late frames, gate)."
