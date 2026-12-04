@@ -95,6 +95,29 @@ mismatch = {xfail = "E885: the replay counts 86 frames. From the first lane hit 
 expect = "counter('E170OnLate') == 99"
 
 [[reading]]
+id = "intermediate_target_spawn_staggers_the_second_carrier_sorties"
+scene = {build = "engine_slaughter_p", check = "z6", until = 61}
+bench = "E909 CampSlaughterZ6_mcp_1204_092848: targets 34/35 first appear at f353 and both carriers receive attack orders at f370. The first module-off and retail drones appear at f374 and f377 respectively, and their targets each lose 150 HP at f419 and f422."
+proves = "Moving target creation between the z5 and z4 spawn frames produces staggered launches, with both first appearances between the two comparison runs. Replay checks both second-sortie hits and the first-sortie controls. Native launch readiness and exact sortie timing remain gaps. See work/re/e909_carrier_staggered_sortie.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "only_the_module_off_target_has_been_hit_at_the_intermediate_gate"
+scene = {build = "engine_slaughter_p", check = "z6", until = 61}
+bench = "E909: the second gate is 11 at f420 and 15 at f435. The module-off target took its first hit three frames before the retail target."
+proves = "The second gate distinguishes a module-off hit from the later retail hit."
+mismatch = {xfail = "E909: replay first records both hits together at f438 and never displays gate 11. See work/re/handoff-e.md."}
+expect = "any(r['二轮位'] == 11 for r in rows)"
+
+[[reading]]
+id = "staggered_sorties_leave_the_retail_lane_airborne_for_97_frames"
+scene = {build = "engine_slaughter_p", check = "z6", until = 61}
+bench = "E909: the retail AIRCRAFT meter finishes at 97 late frames."
+proves = "The AIRCRAFT count includes the second sortie and its return."
+mismatch = {xfail = "E909: replay counts 86 frames. The meter combines launch, outbound flight and return. See work/re/handoff-e.md."}
+expect = "counter('E170OnLate') == 97"
+
+[[reading]]
 id = "only_the_liberty_with_drone_home_clears_its_lane"
 scene = {build = "engine_slaughter_liberty", check = "l", until = 41}
 bench = "CampLibertyL_mcp_1130_045016: both held ships first take 150 damage at f195; both are deleted at script f240. At script f600 the counters are 600 / 0 / 300 / 63 (frame, home late frames, stripped late frames, gate)."
