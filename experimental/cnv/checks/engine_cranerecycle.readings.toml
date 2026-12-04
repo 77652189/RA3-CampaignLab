@@ -6103,3 +6103,29 @@ expect = """
 (any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (3, 4, 0) for r in rows)
 and (rows[-1]['Alive'], rows[-1]['Approach'] & 7, rows[-1]['Wallet']) == (2, 5, 750))
 """
+
+[[reading]]
+id = "a_hammer_can_be_selected_and_recycled_after_unselectable_is_cleared"
+scene = {build = "engine_cranerecycle", check = "wd", until = 93, script = "48.87 回收 Tank on 去 Crane on; 88.40 回收 Tank off 去 Crane off"}
+bench = "E929 CampRecycleWd_mcp_1204_123740: Alive/Approach/Wallet reads 3/4/0, 3/12/0, 2/13/750, 2/29/750, then 0/31/1500. The off-lane status trace clears UNSELECTABLE at f75. The two Hammers take the orders at f733 and f1326, refund 750 at f779 and f1372, and disappear one frame after each refund."
+proves = "The live selection latches confirm both Hammers can be selected, and both right-click orders recycle at their own stock Crane. Replay seeds the observed orders and compares approach, removal and balance with the live selection bits and the separate clear latch masked. Native selection, dispatch and exact refund timing remain gaps."
+expect = """
+(any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (3, 4, 0) for r in rows)
+and any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (2, 5, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & 7, rows[-1]['Wallet']) == (0, 7, 1500))
+"""
+
+[[reading]]
+id = "the_same_frame_clear_latch_stays_unset_in_game"
+scene = {build = "engine_cranerecycle", check = "wd", until = 92.2, script = "48.87 回收 Tank on 去 Crane on; 88.40 回收 Tank off 去 Crane off"}
+bench = "E929 CampRecycleWd_mcp_1204_123740: the Approach clear bit stays zero before either box and through the final 0/31/1500 reading."
+proves = "The live status trace changes at f75, while the same-frame negative status script leaves its latch unset."
+expect = "all(r['Approach'] & 32 == 0 for r in rows)"
+
+[[reading]]
+id = "the_second_hammer_has_refunded_by_the_last_live_sample"
+scene = {build = "engine_cranerecycle", check = "wd", until = 92.2, script = "48.87 回收 Tank on 去 Crane on; 88.40 回收 Tank off 去 Crane off"}
+bench = "E929 CampRecycleWd_mcp_1204_123740: the last HUD read at s92.2 shows both Hammers removed and 1500 credits."
+proves = "The second refund is already visible at the last live sample."
+expect = "(rows[-1]['Alive'], rows[-1]['Wallet']) == (0, 1500)"
+mismatch = {xfail = "E929: replay at s92.2 still reads 2/7/750 after the second approach; the s93 replay reads 0/7/1500. See work/re/handoff-e.md and E929 in its archive."}

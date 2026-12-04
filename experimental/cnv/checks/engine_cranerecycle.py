@@ -51,6 +51,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 vw: Alive/Approach/Wallet 3/4/0, 3/12/0, then 2/13/750; only the ordinary Hammer takes the right-click order.
 2026-12-04 vy: Alive/Approach/Wallet ends at 2/29/750; both Hammers are selected, and only the stock Crane recycles.
 2026-12-04 wb: Alive/Approach/Wallet 3/0/0 before f60, 3/4/0 at f61–68, then 0/7/1500 from f99 after the second Crane becomes UNSELECTABLE during approach.
+2026-12-04 wd: Both Hammers are selected and refund 750 each after clearing UNSELECTABLE on the second Hammer at f75. The live same-frame clear latch stays unset.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -60,7 +61,7 @@ NEUTRAL = (1, 0.0, 'Neutral')
 ENEMY = (0, 0.0, 'Enemy')
 
 
-# Status, protected roles, right-click lanes, off-lane module, and status frame (0 = startup).
+# Status, protected roles, right-click lanes, off-lane module, status frame (0 = startup), optional clear frame.
 RECYCLE_STATUS_SCENES = {
     'an': ('UNDER_IRON_CURTAIN', ('tank off',), (), True, 0),
     'ao': ('UNDER_IRON_CURTAIN', ('crane off',), (), True, 0),
@@ -78,6 +79,7 @@ RECYCLE_STATUS_SCENES = {
     'wa': ('UNSELECTABLE', ('crane on', 'crane off'), (), False, 0),
     'wb': ('UNSELECTABLE', ('crane off',), (), True, 60),
     'wc': ('UNSELECTABLE', ('tank off',), (), True, 60),
+    'wd': ('UNSELECTABLE', ('tank off',), ('on', 'off'), True, 0, 75),
 }
 
 
@@ -1396,9 +1398,8 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
     return t
 
 
-def recycle_status_scene(m, variant):
+def recycle_status_scene(m, state, protected_roles, click_tags, keep_module, status_frame, clear_frame=0):
     """Compare recycling with a status set on Hammers or Cranes."""
-    state, protected_roles, click_tags, keep_module, status_frame = RECYCLE_STATUS_SCENES[variant]
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
     if keep_module:
@@ -1414,7 +1415,14 @@ def recycle_status_scene(m, variant):
     t.scripts.insert(-1, Script('Test - latch recycle status' if status_frame else 'Test - protected before order',
         [('COUNTER', 'Frame', 2, status_frame or 45)] + [('UNIT_HAS_OBJECT_STATUS', name, state) for name in protected],
         [('INCREMENT_COUNTER', 4, 'Approach')]))
-    # Approach bits 1 and 2 are the two arrivals, bit 4 confirms the status.
+    if clear_frame:
+        t.scripts.insert(-1, Script('Test - clear recycle status', [('COUNTER', 'Frame', 2, clear_frame)],
+            [('UNIT_CHANGE_OBJECT_STATUS', name, state, 0) for name in protected]))
+        t.scripts.insert(-1, Script('Test - latch cleared recycle status',
+            [('COUNTER', 'Approach', 2, 4), ('COUNTER', 'Frame', 2, clear_frame)]
+            + [('UNIT_HAS_OBJECT_STATUS', name, state, 'NOT') for name in protected],
+            [('INCREMENT_COUNTER', 32, 'Approach')]))
+    # Approach bits 1 and 2 are the arrivals, bit 4 confirms the status, and bit 32 confirms its removal.
     alive, approach, wallet = (0, 7, 1500) if keep_module else (2, 5, 750)
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
                 ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
@@ -1449,6 +1457,10 @@ def recycle_status_scene(m, variant):
             else:
                 t.expect.extend([('Approach', 0, '<=', 29 if protect_crane else 13), ('Alive', 0, '>=', 2),
                                  ('Wallet', 0, '<=', 750)])
+            if clear_frame:
+                t.bench[0][1].update(seconds=12, until='c3==36')
+                t.expect = [('Approach', 0, 'ever==', value) for value in (4, 12, 13, 29, 31)]
+                t.expect.extend([('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)])
     return t
 
 
@@ -2578,7 +2590,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                         edited_refund(m, percent=percent, wallet=wallet, click=click,
                                                       observe_units=True))
                                     for v, (percent, wallet, click) in FRACTIONAL_REFUND_SCENES.items()},
-                                 **{v: (lambda m, v=v: recycle_status_scene(m, v))
+                                 **{v: (lambda m, v=v: recycle_status_scene(m, *RECYCLE_STATUS_SCENES[v]))
                                     for v in RECYCLE_STATUS_SCENES}},
           'engine_cranerecycleapoc': {
               **{v: (lambda m, v=v: matched_vehicle_scene(m, *SCENES[v])) for v in SCENES},
