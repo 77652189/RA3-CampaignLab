@@ -327,7 +327,7 @@ class Garrisons:
                     return None
                 base_filter = base_filter.replace(explicit, '', 1)
                 # E804/E805: exact inclusion wins for a same-owner Conscript on both entry routes.
-                # E806: named entry also works with mutual friendship. Right-click there is INFERRED.
+                # E806/E807: both entry routes also work with mutual friendship.
                 # One-way friendship with overlapping lists remains a gap.
                 if u.template == 'SovietAntiInfantryInfantry' and (
                         u.owner == g.owner or self.relation((u.owner, g.owner)) == 'Friend'):
