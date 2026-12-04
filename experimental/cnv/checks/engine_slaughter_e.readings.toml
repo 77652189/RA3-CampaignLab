@@ -118,6 +118,29 @@ mismatch = {xfail = "E909: replay counts 86 frames. The meter combines launch, o
 expect = "counter('E170OnLate') == 97"
 
 [[reading]]
+id = "earlier_intermediate_spawn_reverses_the_second_sortie_order"
+scene = {build = "engine_slaughter_p", check = "z7", until = 61}
+bench = "E910 CampSlaughterZ7_mcp_1204_093658: both targets appear at f344 and both carriers take their orders at f370. The retail and module-off lanes first show new drones at f371 and f374, then their targets lose 150 HP at f416 and f419 respectively."
+proves = "With target creation nine frames earlier than in z6, the retail lane launches and hits first. Replay checks that both lanes hit and all first-sortie controls settle. See work/re/e910_carrier_sortie_order.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "earlier_intermediate_spawn_shows_retail_aircraft_by_frame_376"
+scene = {build = "engine_slaughter_p", check = "z7", until = 61}
+bench = "E910: HUD f376 reads 376/6/3/15."
+proves = "The retail lane registers second-sortie aircraft by f376."
+mismatch = {xfail = "E910: replay f376 still reads gate 1. See work/re/handoff-e.md and work/re/e910_carrier_sortie_order.md."}
+expect = "any(370 <= r['完成帧'] <= 376 and r['二轮位'] == 3 for r in rows)"
+
+[[reading]]
+id = "earlier_intermediate_spawn_leaves_the_retail_lane_airborne_for_102_frames"
+scene = {build = "engine_slaughter_p", check = "z7", until = 61}
+bench = "E910: the retail AIRCRAFT meter finishes at 102 late frames."
+proves = "The late AIRCRAFT count includes the second sortie and its return."
+mismatch = {xfail = "E910: the late AIRCRAFT meter finishes at 86 in replay. See work/re/handoff-e.md and work/re/e910_carrier_sortie_order.md."}
+expect = "counter('E170OnLate') == 102"
+
+[[reading]]
 id = "only_the_liberty_with_drone_home_clears_its_lane"
 scene = {build = "engine_slaughter_liberty", check = "l", until = 41}
 bench = "CampLibertyL_mcp_1130_045016: both held ships first take 150 damage at f195; both are deleted at script f240. At script f600 the counters are 600 / 0 / 300 / 63 (frame, home late frames, stripped late frames, gate)."
