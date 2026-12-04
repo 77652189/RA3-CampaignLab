@@ -274,3 +274,18 @@ expect = [
     "vals(outbound)[16:20] == [[9, 13, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 13, 0, 0]] * 4",
     "vals(outbound)[29:34] == [[9, 13, 3, 63]] * 5 and vals(inbound)[29:34] == [[6, 13, 3, 21]] * 5",
 ]
+
+[[reading]]
+id = "two_academies_under_one_owner_stack_for_mutual_allies"
+scenes = {allies = {build = "engine_veterancytech_share_pair", check = "a", until = 34}, enemies = {build = "engine_veterancytech_share_pair", check = "b", until = 34}}
+bench = """CampVetShare2A_mcp_1203_201539 / CampVetShare2B_mcp_1203_201414.
+From s10 through s23 the diplomacy masks were 3 and 12, ownership was 5,
+and no recruits or ranks were present. From s24 through s36 each yard
+contained one Peacekeeper (mask 3), with rank masks 15 and 5."""
+proves = """Two active stock academies owned by the same player give the owner's
+recruit elite rank. A mutual ally with no academy also receives elite rank,
+while a mutual enemy's recruit stays at regular rank."""
+expect = [
+    "vals(allies)[16:20] == [[3, 5, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 5, 0, 0]] * 4",
+    "vals(allies)[29:34] == [[3, 5, 3, 15]] * 5 and vals(enemies)[29:34] == [[12, 5, 3, 5]] * 5",
+]

@@ -339,6 +339,7 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_sharing': sharing_mission,
            'engine_veterancytech_split': lambda: sharing_mission(split=2),
            'engine_veterancytech_split_triple': lambda: sharing_mission(split=3),
+           'engine_veterancytech_share_pair': lambda: sharing_mission(split=2, name='CampVetShare2'),
            'engine_veterancytech_share_triple': lambda: sharing_mission(split=3, name='CampVetShare3'),
            'engine_veterancytech_transfer': transfer_mission,
            'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
@@ -364,6 +365,9 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_split_triple': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=3))
               for v, relations in SCENES.items()},
+          'engine_veterancytech_share_pair': {
+              v: (lambda m, relations=SCENES[v]: sharing_check(m, *relations, split=2, share_second_academy=False))
+              for v in ('a', 'b')},
           'engine_veterancytech_share_triple': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=3, share_second_academy=False))
               for v, relations in SCENES.items()},

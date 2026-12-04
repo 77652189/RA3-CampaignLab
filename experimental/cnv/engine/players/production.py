@@ -201,6 +201,8 @@ class Production:
         without academies heroic rank. A mutual enemy gets no grant.
         X100: for those three academies, friendship from the academy owner alone
         is sufficient. Friendship from the recruit owner alone gives no grant.
+        X101: two matching active academies under one owner give a mutual ally
+        without academies elite rank. A mutual enemy gets no grant.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
         each reached tier once. Exact sampling, other shared counts or configurations,
@@ -216,9 +218,10 @@ class Production:
         shared = [tiers for holder, tiers in academies if holder != owner
                   and ((holder, owner) in friendships or (split_stack and (owner, holder) in friendships))]
         if not grants:
-            triple_from_ally = (len(shared) == len(academies) == 3
-                                and all(academy == academies[0] for academy in academies))
-            if len(shared) != 1 and not triple_from_ally:
+            same_owner_stack = (len(shared) == len(academies) and len(shared) in (2, 3)
+                                and all(academy == academies[0] for academy in academies)
+                                and (len(shared) == 3 or (owner, academies[0][0]) in friendships))
+            if len(shared) != 1 and not same_owner_stack:
                 return
             grants = shared
         elif split_stack or (len(grants) == len(shared) == 1 and grants[0] == shared[0]):
