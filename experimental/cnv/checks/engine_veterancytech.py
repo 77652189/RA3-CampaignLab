@@ -30,6 +30,8 @@ balanced_quad:a, mutual allies: 3/29/3/63.
 balanced_quad:b, mutual enemies: 12/29/3/15.
 balanced_quad:c, academy owner friendly: 9/29/3/63.
 balanced_quad:d, receiver friendly: 6/29/3/63.
+2026-12-04, take:b, mutual friends: s1–7 2/0/0/7, s8–23 1/0/0/7,
+s24–36 1/1/1/7 (ownership/recruit/rank/engineer and friendship bits).
 """
 from math import pi
 from types import SimpleNamespace
@@ -37,7 +39,7 @@ from types import SimpleNamespace
 from checks import engine_scripts8 as s8
 from checks.engine_objectbatch import clone, remove
 from maps import island, probe_range
-from parts import Mission, Script, Test, square
+from parts import Mission, Obj, Script, Test, square
 
 
 HOST = 'VeterancyTechStructure'
@@ -144,6 +146,9 @@ SCENES = {
     'c': (True, False),
     'd': (False, True),
 }
+
+# Whether to establish mutual friendship before the named transfer.
+TAKE_SCENES = {'a': False, 'b': True}
 
 
 def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False,
@@ -313,7 +318,8 @@ def multiple_mission(count=2):
     return m
 
 
-def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, enemy_owned=False):
+def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, other_owned=False,
+                   mutual_friends=False):
     """Compare captures with initial ownership or script transfer."""
     p = m.player()
     t = Test()
@@ -328,13 +334,23 @@ def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, enem
                  Script('Test - order timer', [], [('SET_MILLISECOND_TIMER', 'Order recruit', 20.0)])]
     engineers = ['Academy engineer', *(f'{label} engineer' for label in labels)]
     stages = ['capture', *(f'capture {label.lower()}' for label in labels)]
+    if mutual_friends:
+        giver = m.player('s1')
+        observer = 'Academy giver observer'
+        t.objects.append(Obj('AlliedEngineer', *m.site('switch gun', 90, -180),
+                             side='s1', name=observer, site='switch gun'))
+        friend = (2, 0.0, 'Friend')
+        t.scripts.append(Script('Test - set mutual friendship', [], [
+            ('PLAYER_RELATES_PLAYER', giver, p, friend),
+            ('PLAYER_RELATES_PLAYER', p, giver, friend),
+        ]))
     if transfer:
         s8.at(t, 'transfer', 10.0, [('NAMED_TRANSFER_OWNERSHIP_PLAYER', 'Academy', p)])
     elif not preowned:
         for stage, academy, engineer in zip(stages, academies[:owned_count], engineers):
             s8.at(t, stage, 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', engineer, academy)])
     owner_bits = [(1 << i, cond) for i, cond in enumerate(owned)]
-    if enemy_owned:
+    if other_owned:
         owner_bits.append((1 << count, ('NAMED_OWNED_BY_PLAYER', m.player('s1'), 'Academy')))
     s8.total(t, 'AcademyOwner', '学院', owner_bits)
     s8.total(t, 'AcademyRecruit', '出兵', [
@@ -343,10 +359,16 @@ def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, enem
         (1 << i, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, 'Upgrade_Veterancy_' + rank))
         for i, rank in enumerate(('VETERAN', 'ELITE', 'HEROIC'))])
     if transfer:
-        s8.total(t, 'AcademyEngineer', '工程师', [(1, ('NAMED_NOT_DESTROYED', 'Academy engineer'))])
+        witness = [(1, ('NAMED_NOT_DESTROYED', 'Academy engineer'))]
+        if mutual_friends:
+            witness += [(2, ('ENEMY_SIGHTED', observer, 'Friend', p)),
+                        (4, ('ENEMY_SIGHTED', engineers[0], 'Friend', giver))]
+        s8.total(t, 'AcademyEngineer', '见证' if mutual_friends else '工程师', witness)
     t.expect = [('学院', 16, '==', (1 << owned_count) - 1, 34), ('出兵', 29, '==', 1, 34)]
     if count == 1:
-        t.expect.append(('学院', 3, '==', 2 if enemy_owned else int(preowned), 8))
+        t.expect.append(('学院', 3, '==', 2 if other_owned else int(preowned), 8))
+    if mutual_friends:
+        t.expect.append(('见证', 3, '==', 7, 8))
     s8.watch(t, 35)
     return t
 
@@ -416,6 +438,9 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_stock': {'a': lambda m: multiple_check(m, 1, count=1),
                                           'b': lambda m: multiple_check(m, 1, count=1, transfer=True)},
           'engine_veterancytech_owned': {'a': lambda m: multiple_check(m, 1, count=1, preowned=True)},
-          'engine_veterancytech_take': {'a': lambda m: multiple_check(m, 1, count=1, transfer=True, enemy_owned=True)},
+          'engine_veterancytech_take': {
+              v: (lambda m, friends=friends: multiple_check(m, 1, count=1, transfer=True,
+                                                           other_owned=True, mutual_friends=friends))
+              for v, friends in TAKE_SCENES.items()},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}
