@@ -349,6 +349,36 @@ mismatch = {xfail = "At s57–61 the second recruit is veteran on the bench and 
 expect = "[v[2] for v in vals(rows)[57:62]] == [1] * 5"
 
 [[reading]]
+id = "third_recruit_is_regular_after_both_academies_die"
+scene = {build = "engine_veterancytech_mixed", check = "c", until = 100}
+bench = """CampVetMixedC_mcp_1204_060326, academy/recruit/rank:
+s53–67 3/1/1, s68–75 10/0/1, s76–90 10/0/0, s91–103 10/1/0.
+Academy bits 2 and 8 mean the transferred and preowned academies died."""
+proves = """After the second recruit and the last academy are removed, the yard
+and rank counter both clear. The third recruit from the same barracks is regular."""
+expect = [
+    "[v[:2] for v in vals(rows)[57:62]] == [[3, 1]] * 5",
+    "vals(rows)[81:85] == [[10, 0, 0]] * 4",
+    "vals(rows)[95:100] == [[10, 1, 0]] * 5",
+]
+
+[[reading]]
+id = "the_first_of_three_recruits_is_elite"
+scene = {build = "engine_veterancytech_mixed", check = "c", until = 100}
+bench = "CampVetMixedC_mcp_1204_060326: the first recruit was elite at s24–32."
+proves = "The first recruit is elite while both academies are owned."
+mismatch = {xfail = "The first recruit is elite on the bench and veteran in the simulator. See work/re/x133_veterancytech_last_loss.md."}
+expect = "[v[2] for v in vals(rows)[28:31]] == [3] * 3"
+
+[[reading]]
+id = "the_second_of_three_recruits_is_veteran"
+scene = {build = "engine_veterancytech_mixed", check = "c", until = 100}
+bench = "CampVetMixedC_mcp_1204_060326: the second recruit was veteran at s53–67."
+proves = "The second recruit is veteran while only the preowned academy remains."
+mismatch = {xfail = "The second recruit is veteran on the bench and regular in the simulator. See work/re/x133_veterancytech_last_loss.md."}
+expect = "[v[2] for v in vals(rows)[57:62]] == [1] * 5"
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.

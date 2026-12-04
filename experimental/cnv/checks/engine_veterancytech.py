@@ -37,6 +37,8 @@ s24–36 1/1/1/7 (ownership/recruit/rank/engineer and directional relation bits)
 2026-12-04, take:d, giver alone sets Friend: s1–7 2/0/0/7, s8–23 1/0/0/7, s24–36 1/1/1/7.
 2026-12-04, mixed:a, preowned plus first transfer: s1–8 1/0/0/1, s9–23 3/0/0/1,
 s24–36 3/1/3/1 (ownership/recruit/rank/engineer).
+2026-12-04, mixed:c, both academies lost: s53–67 3/1/1, s76–90 10/0/0,
+s91–103 10/1/0 (academy/recruit/rank).
 """
 from math import pi
 from types import SimpleNamespace
@@ -91,7 +93,11 @@ def check(m, enabled):
     return t
 
 
-def loss_check(m, destroy, transfer=None):
+# Mixed ownership loss scenes: whether to remove the preowned academy before a third order.
+MIXED_LOSS_SCENES = {'b': False, 'c': True}
+
+
+def loss_check(m, destroy, transfer=None, lose_last=False):
     p = m.player()
     t = Test()
     x, y = m.site('base gun')
@@ -133,6 +139,17 @@ def loss_check(m, destroy, transfer=None):
                          for i, rank in enumerate(('ELITE', 'HEROIC'), start=1))
     else:
         s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
+    if lose_last:
+        last_destroyed = ('NAMED_DESTROYED', 'Academy')
+        academy_bits.append((8, last_destroyed))
+        timers.extend([('SET_MILLISECOND_TIMER', 'Clear second', 70.0),
+                       ('SET_MILLISECOND_TIMER', 'Order third', 87.0)])
+        t.scripts.extend([
+            Script('Test - clear second', [('TIMER_EXPIRED', 'Clear second'), count(2, 1), owned],
+                   [('UNIT_KILL_ALL_IN_AREA', p, 'Exit yard'), ('NAMED_KILL', 'Academy')]),
+            Script('Test - order third', [('TIMER_EXPIRED', 'Order third'), destroyed, last_destroyed,
+                                          count(2, 0), ('COUNTER', 'AcademyRank', 2, 0)], [order]),
+        ])
     t.scripts.append(Script('Test - loss timers', [], timers))
     s8.total(t, 'AcademyState', '学院', academy_bits)
     s8.total(t, 'AcademyRecruit', '出兵', [(1, count(3, 1)), (1, count(3, 2))])
@@ -147,7 +164,12 @@ def loss_check(m, destroy, transfer=None):
                 ('出兵', second_start, '==', 1, second_stop)]
     if transfer:
         t.expect.extend([('学院', 3, '==', 1, 8), ('学院', empty_start, '==', 3, empty_stop)])
-    s8.watch(t, second_stop + 1)
+    if lose_last:
+        t.expect.extend([('军衔', second_start, '==', 1, second_stop),
+                         ('学院', 81, '==', 10, 85), ('出兵', 81, '==', 0, 85),
+                         ('军衔', 81, '==', 0, 85), ('学院', 95, '==', 10, 100),
+                         ('出兵', 95, '==', 1, 100)])
+    s8.watch(t, 102 if lose_last else second_stop + 1)
     return t
 
 
@@ -465,9 +487,11 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                          'b': lambda m: queued_transfer_check(m, True)},
           'engine_veterancytech_multiple': {'a': lambda m: multiple_check(m, 1),
                                            'b': lambda m: multiple_check(m, 2)},
-           'engine_veterancytech_mixed': {
-               'a': lambda m: multiple_check(m, 2, preowned=True, transfer='Second academy'),
-               'b': lambda m: loss_check(m, True, transfer='Second academy')},
+          'engine_veterancytech_mixed': {
+              'a': lambda m: multiple_check(m, 2, preowned=True, transfer='Second academy'),
+              **{v: (lambda m, lose_last=lose_last:
+                     loss_check(m, True, transfer='Second academy', lose_last=lose_last))
+                 for v, lose_last in MIXED_LOSS_SCENES.items()}},
           'engine_veterancytech_triple': {'a': lambda m: multiple_check(m, 2, count=3),
                                          'b': lambda m: multiple_check(m, 3, count=3)},
           'engine_veterancytech_quad': {'a': lambda m: multiple_check(m, 3, count=4),
