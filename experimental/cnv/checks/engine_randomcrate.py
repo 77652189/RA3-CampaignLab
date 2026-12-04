@@ -79,7 +79,7 @@ def reward(m, variant):
                       for bit, template in SOVIET_REWARDS)
     crates.s8.total(t, 'X Crate Reward', '奖励位', owners)
     template = m.role('switch cash').template
-    unit_reward = template in (STOCK, UNIT)
+    unit_reward = template in (STOCK, RENAMED, UNIT)
     if template != UNIT or collector == crates.MAN:
         t.expect.append(('拾取步兵', 0, 'ever==', 2 if unit_reward else 1))
     if collector == crates.MAN:
@@ -96,4 +96,4 @@ CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENE
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
 CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
-CHECKS['engine_randomcrate_zero'] = {'v': lambda m: reward(m, 'v')}
+CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in ('r', 'v')}

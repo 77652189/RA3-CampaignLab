@@ -134,6 +134,14 @@ proves = "The stock all-zero crate is consumed on right-click while the crossing
 expect = "[3, 1, 0, 5] in vals(rows) and vals(rows)[-1] == [2, 1, 0, 11]"
 
 [[reading]]
+id = "the_renamed_random_crate_adds_a_peacekeeper_to_the_collector"
+scene = {build = "engine_randomcrate_zero", check = "r", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandZeroR_mcp_1204_123138, counters (箱位, 过点, 拾取步兵, 奖励位):
+s3.0–4.0 3/0/1/0; s4.47–26.73 3/1/1/0; s40.4–63.33 2/1/2/5."""
+proves = "The renamed all-zero crate is consumed on right-click and adds one same-owner Peacekeeper. Crossing the control crate leaves it standing and adds no infantry there."
+expect = "[3, 1, 1, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 2, 5]"
+
+[[reading]]
 id = "the_renamed_random_crate_adds_a_guardian_tank_to_the_collector"
 scene = {build = "engine_randomcrate_zero", check = "v", until = 16, script = "6 拾取 switch man 去 switch cash"}
 bench = """CampRandZeroV_mcp_1204_121134, counters (箱位, 过点, 拾取步兵, 拾取车位):

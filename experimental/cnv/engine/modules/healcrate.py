@@ -136,8 +136,8 @@ class RandomCrateData(MoneyCrateData):
 @factory.module('RandomCrateCollide')
 class RandomCrate(MoneyCrate):
     DATA = RandomCrateData
-    GUARDIAN = 'AlliedAntiVehicleVehicleTech1'
-    UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleInfantry', GUARDIAN))
+    CUSTOM_ZERO_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleVehicleTech1'))
+    UNIT_COLLECTORS = CUSTOM_ZERO_COLLECTORS | {'AlliedAntiVehicleInfantry'}
 
     def collect(self, collector, allied):
         if not _collecting(self, collector):
@@ -149,10 +149,11 @@ class RandomCrate(MoneyCrate):
         if amount:
             self.world.pay(collector, amount)
             return True
-        # X154: renaming the all-zero SDK crate preserves the Guardian reward.
+        # X154/X155: renaming the all-zero SDK crate preserves Guardian and Peacekeeper rewards.
         # INFERRED: other custom templates with the same parsed settings behave likewise.
-        if ((self.data.unit_reward or self.thing.template == 'RandomCrate' or collector.template == self.GUARDIAN)
-                and collector.template in self.UNIT_COLLECTORS):
+        full_unit_set = self.data.unit_reward or self.thing.template == 'RandomCrate'
+        reward_collectors = self.UNIT_COLLECTORS if full_unit_set else self.CUSTOM_ZERO_COLLECTORS
+        if collector.template in reward_collectors:
             # INFERRED: spawn at the crate centre in the pickup frame.
             self.world.make(collector, collector.template, self.thing.x, self.thing.y)
         else:
