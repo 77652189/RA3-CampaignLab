@@ -1379,6 +1379,18 @@ expect = """
 """
 
 [[reading]]
+id = "crane_right_click_pays_one_credit_at_one_ten_thousandth_percent"
+scene = {build = "engine_cranerecycle", check = "vo", until = 92.93, script = "36.60 回收 Tank on 去 Crane on; 73.93 回收 Tank off 去 Crane off"}
+bench = "E888 CampRecycleVo_mcp_1204_071009: stock and edited Hammers accept right-click at f549 and f1109, pay 750 and 1 at f595 and f1155, and disappear at f596 and f1156. HUD Alive/Approach/Wallet reads 3/0/0 at f44–403, 2/1/750 at f608–831, and then 0/3/751 (Frame caps at 900)."
+proves = "A right-click at the 0.0001% Crane recycles a 1000-credit Hammer for one credit. Replay uses the logged order frames and checks the wallet and removal stages. Exact native entry eligibility and settlement phases remain gaps. See work/re/e888_crane_right_click_ten_thousandth_percent.md."
+expect = """
+(list(dict.fromkeys(r['Wallet'] for r in rows)) == [0, 750, 751]
+and any(44 <= r['Frame'] <= 403 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(608 <= r['Frame'] <= 831 and (r['Alive'], r['Approach'], r['Wallet']) == (2, 1, 750) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (900, 0, 3, 751))
+"""
+
+[[reading]]
 id = "crane_with_negative_cash_back_recycles_at_zero_balance"
 scene = {build = "engine_cranerecycle", check = "hr", until = 16}
 bench = "E778 CampRecycleHr_mcp_1203_135337: the edited Crane's Hammer accepts named entry at f45 and disappears at f92. HUD Alive/Approach/Wallet reads 1/2/0 at f98–138. The stock Hammer accepts at f120, pays 750 at f166 and disappears at f167; HUD reads 0/3/750 at f170–225."

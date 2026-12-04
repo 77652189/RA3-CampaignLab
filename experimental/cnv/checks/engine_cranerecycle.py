@@ -2059,7 +2059,7 @@ FRACTIONAL_REFUND_SCENES = {
     'vh': (0.04, 751, False), 'vi': (75.04, 1501, False),
     'vj': (75.04, 1501, True), 'vk': (0.04, 751, True),
     'vl': (0.001, 751, True), 'vm': (0.001, 751, False),
-    'vn': (0.0001, 751, False),
+    'vn': (0.0001, 751, False), 'vo': (0.0001, 751, True),
 }
 
 # Matched Crane scenes: vehicle, cost, click, relations, damage, health, order frame, change frame, target, delete.
