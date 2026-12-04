@@ -28,10 +28,10 @@ expect = "win(2, 45, '射程乙') == [0] * 44"
 [[reading]]
 id = "b_the_coil_shoots_its_side_plant_once_the_player_takes_it"
 scene = {build = "engine_a1cap", check = "b", until = 46}
-bench = "CampA1CapB (11-25, A382): 归属 1000 from s11; 占打 0 to s11, 1 at s12-s15, then one more every 4 s (9 at s44-s46)"
-proves = "takes_by_itself: the coil's idle pick of a building is by its owner now (the plant the engineer took is an enemy's)"
-mismatch = "sim 归属 0, 占打 0 throughout: the engineer dies on its way in (bench: in at s11, the coil's first shot at s12)"
-expect = ["win(1, 10, '占打') == [0] * 10", "win(11, 11, '归属') == [1000]", "1 <= win(13, 13, '占打')[0] <= 2", "win(45, 45, '占打')[0] >= 7"]
+bench = "CampA1CapB (11-25, A382): 归属 1000 from s11; 占打 0 to s11, 1 at s12-s15, then one more every 4 s (9 at s44-s46). Re-shot 12-04 (A541): 归属 1000 from s11, 占打 0 throughout -- the 11-25 shots were s1's container AI (A03 personality) at work; with no AI (A465) the idle coil leaves the taken plant alone"
+proves = "takes_by_itself: the engineer takes the plant; an AI-less side's idle coil does not shoot the building it lost"
+mismatch = "sim 归属 0, 占打 0 throughout: the engineer dies on its way in (bench: in at s11)"
+expect = ["win(11, 11, '归属') == [1000]", "win(1, 45, '占打') == [0] * 45"]
 
 [[reading]]
 id = "h_a_named_attack_on_a_neutral_target_is_dropped"
