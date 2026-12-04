@@ -6148,3 +6148,23 @@ bench = "E930: live Approach goes from 4 to 12 after the first box and from 13 t
 proves = "NAMED_SELECTED latches both Hammers even when the off Crane lacks the module."
 expect = "any(r['Approach'] == 12 for r in rows) and any(r['Approach'] == 29 for r in rows)"
 mismatch = {xfail = "E930: the order-only replay leaves both NAMED_SELECTED latch bits clear. The live bench set both, and the off Hammer had no new command. Native click dispatch remains a gap. See work/re/handoff-e.md and E930 in its archive."}
+
+[[reading]]
+id = "both_cranes_recycle_after_the_off_cranes_scheduled_status_clear"
+scene = {build = "engine_cranerecycle", check = "wf", until = 108, script = "49.33 回收 Tank on 去 Crane on; 89.13 回收 Tank off 去 Crane off"}
+bench = "E931 CampRecycleWf_mcp_1204_131153: Alive/Approach/Wallet reads 3/4/0, 3/12/0, 2/13/750, 2/29/750, then 0/31/1500 at s93.13–108. Both orders arrive at f740/f1337 and each refunds 750 after 46 frames. The same-frame clear latch is unset."
+proves = "Both Cranes recycle after the off Crane's f75 clear script. Replay seeds both observed orders and compares approach, survival, wallet and the clear latch with selection bits masked. The bench has no unit trace for the off Crane to show the native clear frame."
+expect = """
+(any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (3, 4, 0) for r in rows)
+and any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (2, 5, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & 7, rows[-1]['Wallet']) == (0, 7, 1500)
+and all(r['Approach'] & 32 == 0 for r in rows))
+"""
+
+[[reading]]
+id = "both_hammers_are_box_selected_when_the_status_clear_targets_the_crane"
+scene = {build = "engine_cranerecycle", check = "wf", until = 108, script = "49.33 回收 Tank on 去 Crane on; 89.13 回收 Tank off 去 Crane off"}
+bench = "E931: Approach shows 12 after the on Hammer box and 29 after the off Hammer box."
+proves = "The live NAMED_SELECTED counters latch both Hammers before their respective right-clicks."
+expect = "any(r['Approach'] == 12 for r in rows) and any(r['Approach'] == 29 for r in rows)"
+mismatch = {xfail = "E931: both selection latches set in the live run but stay clear in the order-only replay. See work/re/handoff-e.md and E931 in its archive."}

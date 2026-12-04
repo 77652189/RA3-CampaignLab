@@ -53,6 +53,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 wb: Alive/Approach/Wallet 3/0/0 before f60, 3/4/0 at f61–68, then 0/7/1500 from f99 after the second Crane becomes UNSELECTABLE during approach.
 2026-12-04 wd: Both Hammers are selected and refund 750 each after clearing UNSELECTABLE on the second Hammer at f75. The live same-frame clear latch stays unset.
 2026-12-04 we: With SlaughterHordeContain removed from the off Crane, both Hammers are selected after the same status clear, but only the on Hammer takes a recycle order and refunds 750.
+2026-12-04 wf: With the f75 clear on the off Crane, both Hammers take right-click orders and refund 750 each. The same-frame clear latch stays unset.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -82,6 +83,7 @@ RECYCLE_STATUS_SCENES = {
     'wc': ('UNSELECTABLE', ('tank off',), (), True, 60),
     'wd': ('UNSELECTABLE', ('tank off',), ('on', 'off'), True, 0, 75),
     'we': ('UNSELECTABLE', ('tank off',), ('on', 'off'), False, 0, 75),
+    'wf': ('UNSELECTABLE', ('crane off',), ('on', 'off'), True, 0, 75),
 }
 
 
