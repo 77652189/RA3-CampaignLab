@@ -77,6 +77,24 @@ expect = [
 ]
 
 [[reading]]
+id = "the_attached_beacon_follows_its_new_third_party_owner"
+scene = {build = "engine_selectivevisibility_attached_ally_transfer", check = "a", until = 28}
+bench = """X119 CampAtchAllyA_mcp_1204_014859. All 36 samples at f252–424 read
+15/15 for alive/discovered. The stock attached beacon's owner bit was 2 through
+f328, 4 from f333 through f386, and 2 from f390. The drawable mask was 10 at
+f328, 11 at f333 and f390, and 10 at f395. The two module-off controls stayed
+visible and the stock ordinary beacon stayed hidden."""
+proves = """With diplomacy fixed, the preplaced attached beacon appears when
+transferred from the observer's enemy to the third party that the observer
+treats as a friend. That third party treats the observer as an enemy throughout.
+Replay checks the owner and the alive/discovered counters. Drawable visibility
+comes from the archived frames; the exact refresh frame remains unmeasured."""
+expect = [
+    "all(row['存活位'] == row['发现位'] == 15 for row in rows[18:28])",
+    "[rows[t]['具名归属'] for t in (20, 23, 27)] == [2, 4, 2]",
+]
+
+[[reading]]
 id = "the_observers_relation_switch_refreshes_the_stock_beacon_in_game"
 scenes = {observer = {build = "engine_selectivevisibility_observer_switch", check = "a", until = 28}, owner = {build = "engine_selectivevisibility_owner_switch", check = "a", until = 28}}
 bench = """X81 CampBcnObsSwA_mcp_1203_092804 / CampBcnOwnSwA_mcp_1203_093139.
