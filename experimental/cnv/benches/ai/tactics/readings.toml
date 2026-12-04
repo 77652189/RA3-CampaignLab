@@ -513,11 +513,12 @@ each = [{build = "aidelay0"}, {build = "aidelay999"}]
 bench = """\
 both builds: Frames - Ever = 362 in all 24 positive samples (wall second, Frames, Ever: both (33, 373, 11), zero \
 (42, 508, 146), long (42, 504, 142)); Ever is a latched script clock, not the engine's dispatch frame \
-(work/re/c_delay_pair_1111_readings.json)"""
-proves = "simai micro: the script first sees the charge 362 frames after wake"
-expect = "{r['帧数'] - r['曾冲'] for r in rows if r['曾冲'] > 0} == {362}"
+(work/re/c_delay_pair_1111_readings.json). Re-shot 12-04 after A465 (s1 now DefaultPersonality): 258 in every \
+sample of all six aidelay builds (the id keeps the old 362)"""
+proves = "simai micro: the script first sees the charge 258 frames after wake"
+expect = "{r['帧数'] - r['曾冲'] for r in rows if r['曾冲'] > 0} == {258}"
 mismatch = """\
-simai 263 (the charge seen ~100 frames early), bench 362. Do not change B target / movement or fit MaximumDelay to \
+simai 263, bench 258 (362 before A465). Do not change B target / movement or fit MaximumDelay to \
 this offset: work/re/c_delay_clock_report.md, work/re/handoff-c.md"""
 
 [[reading]]
@@ -911,11 +912,11 @@ expect = [
 bench_id = "engine_aimicro"
 id = "micro_update_time_first_clock_replays_bench"
 scene = {build = "aimicupfast", check = "a", until = 56}
-each = [{build = "aimicupfast", frame = 363}, {build = "aimicupslow", frame = 317}]
-bench = "UpdateTime-only pair: the script latches the first charge at frame 363 (fast) / 317 (slow)."
+each = [{build = "aimicupfast", frame = 259}, {build = "aimicupslow", frame = 317}]
+bench = "UpdateTime-only pair: the script latches the first charge at frame 259 (fast) / 317 (slow); re-shot 12-04 after A465 (fast was 363)."
 proves = "simai micro UpdateTime: reproduce the first charge clock for each period"
 expect = "{r['首冲帧'] for r in rows if r['首冲帧']} == {frame}"
-mismatch = "Retail first-charge latch fast 363 / slow 317, model 271 / 309. Both model fires use the low-health branch outside charge distance; health eligibility remains unresolved."
+mismatch = "Retail first-charge latch fast 259 / slow 317, model 271 / 309. Both model fires use the low-health branch outside charge distance; health eligibility remains unresolved."
 
 # ---- UseSpecialPowers / EngageHostileTargets (T3 B batch 5, from tests/test_simai.py's spow fixture; check r counts
 # 帧数 造出 冲 曾冲, w 帧数 造出 在家 曾冲; one row a mission second, the wake ~s10)
