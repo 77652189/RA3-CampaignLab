@@ -4,7 +4,8 @@ SDK: the neutral plant supplies 500; each Tesla Coil needs 75. Predict both
 plants power their captor's coil, and only the stock plant powers the allied
 coil. The one-way probes measured supply only when the captor set the other
 player to Friend. Six and seven allied coils bracket the delivered power.
-Late ordinary plants give the allied coil a positive firing control.
+Late ordinary plants give the allied coil a positive firing control in the
+static scenes. The relation-change scenes isolate each direction mid-game.
 """
 import re
 from types import SimpleNamespace
@@ -19,16 +20,18 @@ HOST = 'NeutralPowerPlant'
 OFF = 'CNXAlliedPowerOff'
 PLANT = 'SovietPowerPlant'
 
-# Captor's relation, ally's relation, ally coil count, power and targets at s30–35.
+# Initial relations, ally coil count, power and targets at s30–35, relation to switch.
 FRIEND = (2, 0., 'Friend')
 NEUTRAL = (1, 0., 'Neutral')
 SCENES = {
-    'a': (FRIEND, FRIEND, 1, 3, 0),
-    'off': (FRIEND, FRIEND, 1, 1, 2),
-    'out': (FRIEND, NEUTRAL, 1, 3, 0),
-    'in': (NEUTRAL, FRIEND, 1, 1, 2),
-    'p6': (FRIEND, NEUTRAL, 6, 3, 0),
-    'p7': (FRIEND, NEUTRAL, 7, 1, 2),
+    'a': (FRIEND, FRIEND, 1, 3, 0, ()),
+    'off': (FRIEND, FRIEND, 1, 1, 2, ()),
+    'out': (FRIEND, NEUTRAL, 1, 3, 0, ()),
+    'in': (NEUTRAL, FRIEND, 1, 1, 2, ()),
+    'p6': (FRIEND, NEUTRAL, 6, 3, 0, ()),
+    'p7': (FRIEND, NEUTRAL, 7, 1, 2, ()),
+    'cut': (FRIEND, FRIEND, 1, 3, 0, ('p1', 's1')),
+    'rev': (FRIEND, FRIEND, 1, 3, 0, ('s1', 'p1')),
 }
 
 
@@ -61,7 +64,7 @@ def mission(enabled, coils=1):
 
 
 def check(m, scene):
-    outgoing, incoming, coils, power, targets = SCENES[scene]
+    outgoing, incoming, coils, power, targets, switch = SCENES[scene]
     p, ally, enemy = (m.player(side) for side in ('p1', 's1', 's2'))
     t = Test()
     t.scripts = [Script('Test - relations and targets', [], [
@@ -73,11 +76,16 @@ def check(m, scene):
         *[('UNIT_CHANGE_OBJECT_STATUS', f'{side} target', 'NO_ATTACK', 1) for side in ('p1', 's1')],
     ])]
     s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Plant engineer', 'Neutral plant')])
-    plant_pads = [('Ally plant', 'Ally power pad')]
+    plant_pads = [] if switch else [('Ally plant', 'Ally power pad')]
     if coils > 1:
         plant_pads += [(f'Ally plant {i}', f'Ally power pad {i}') for i in range(1, 6)]
-    s8.at(t, 'ally plant', 42.0, [('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', name, PLANT, m.team('s1'), pad)
-                                  for name, pad in plant_pads])
+    if switch:
+        source, target = (m.player(side) for side in switch)
+        s8.at(t, 'neutral relation', 42.0, [('PLAYER_RELATES_PLAYER', source, target, NEUTRAL)])
+        s8.at(t, 'restore relation', 62.0, [('PLAYER_RELATES_PLAYER', source, target, FRIEND)])
+    else:
+        s8.at(t, 'ally plant', 42.0, [('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', name, PLANT, m.team('s1'), pad)
+                                      for name, pad in plant_pads])
     s8.total(t, 'AllyPowerCapture', '占领', [
         (1, ('NAMED_OWNED_BY_PLAYER', p, 'Neutral plant')), (2, ('NAMED_NOT_DESTROYED', 'Plant engineer'))])
     s8.total(t, 'AllyPowerSupply', '供电', [(1, ('PLAYER_HAS_POWER', p)), (2, ('PLAYER_HAS_POWER', ally))])
@@ -85,27 +93,31 @@ def check(m, scene):
         (1, ('NAMED_NOT_DESTROYED', 'p1 target')), (2, ('NAMED_NOT_DESTROYED', 's1 target'))])
     # Keep four HUD rows. Tens count extra allied coils; hundreds count extra plants.
     s8.total(t, 'AllyPowerControl', '对照', [
-        (1, ('NAMED_NOT_DESTROYED', 'Ally plant')), (2, ('NAMED_NOT_DESTROYED', 'p1 coil')),
+        *[(1, ('NAMED_NOT_DESTROYED', name)) for name, _ in plant_pads[:1]],
+        (2, ('NAMED_NOT_DESTROYED', 'p1 coil')),
         (4, ('NAMED_NOT_DESTROYED', 's1 coil')),
         *[(10, ('NAMED_OWNED_BY_PLAYER', ally, f's1 extra coil {i}')) for i in range(1, coils)],
         *[(100, ('NAMED_OWNED_BY_PLAYER', ally, name)) for name, _ in plant_pads[1:]],
     ])
     control = 6 + 10 * (coils - 1)
-    late_control = control + 1 + 100 * (len(plant_pads) - 1)
+    late_control = control if switch else control + 1 + 100 * (len(plant_pads) - 1)
     t.expect = [('占领', 3, '==', 2, 6), ('供电', 3, '==', 0, 6), ('靶车', 3, '==', 3, 6),
                 ('占领', 30, '==', 1, 36), ('供电', 30, '==', power, 36),
                 ('靶车', 30, '==', targets, 36), ('对照', 30, '==', control, 36),
                 ('供电', 74, '==', 3, 80), ('靶车', 74, '==', 0, 80), ('对照', 74, '==', late_control, 80)]
     if coils > 1:
         t.expect.append(('对照', 3, '==', control, 6))
+    if switch:
+        t.expect += [('占领', 52, '==', 1, 58), ('供电', 52, '==', 3, 58),
+                     ('对照', 52, '==', control, 58), ('占领', 74, '==', 1, 80)]
     s8.watch(t, 82)
     return t
 
 
 MISSION = {'engine_alliedpower_on': lambda: mission(True), 'engine_alliedpower_off': lambda: mission(False)}
-CHECKS = {'engine_alliedpower_on': {v: (lambda m, v=v: check(m, v)) for v in ('a', 'out', 'in')},
+CHECKS = {'engine_alliedpower_on': {v: (lambda m, v=v: check(m, v)) for v in ('a', 'out', 'in', 'cut', 'rev')},
           'engine_alliedpower_off': {'a': lambda m: check(m, 'off')}}
-for _scene, (_, _, _coils, _, _) in SCENES.items():
+for _scene, (_, _, _coils, _, _, _) in SCENES.items():
     if _coils > 1:
         _build = f'engine_alliedpower_{_scene}'
         MISSION[_build] = lambda coils=_coils: mission(True, coils)
