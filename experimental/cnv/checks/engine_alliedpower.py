@@ -6,6 +6,8 @@ coil. The one-way probes measured supply only when the captor set the other
 player to Friend. Six and seven allied coils bracket the delivered power.
 Late ordinary plants give the allied coil a positive firing control in the
 static scenes. The relation-change scenes isolate each direction mid-game.
+With two 300-demand recipients, predict that both have power if each gets
+its own full grant, and only the eligible recipient does in the control.
 """
 import re
 from types import SimpleNamespace
@@ -20,22 +22,24 @@ HOST = 'NeutralPowerPlant'
 OFF = 'CNXAlliedPowerOff'
 PLANT = 'SovietPowerPlant'
 
-# Initial relations, ally coil count, power and targets at s30–35, relation to switch.
+# Initial relations, ally coils, expected power and targets, switch, relation to s2.
 FRIEND = (2, 0., 'Friend')
 NEUTRAL = (1, 0., 'Neutral')
 SCENES = {
-    'a': (FRIEND, FRIEND, 1, 3, 0, ()),
-    'off': (FRIEND, FRIEND, 1, 1, 2, ()),
-    'out': (FRIEND, NEUTRAL, 1, 3, 0, ()),
-    'in': (NEUTRAL, FRIEND, 1, 1, 2, ()),
-    'p6': (FRIEND, NEUTRAL, 6, 3, 0, ()),
-    'p7': (FRIEND, NEUTRAL, 7, 1, 2, ()),
-    'cut': (FRIEND, FRIEND, 1, 3, 0, ('p1', 's1')),
-    'rev': (FRIEND, FRIEND, 1, 3, 0, ('s1', 'p1')),
+    'a': (FRIEND, FRIEND, 1, 3, 0, (), None),
+    'off': (FRIEND, FRIEND, 1, 1, 2, (), None),
+    'out': (FRIEND, NEUTRAL, 1, 3, 0, (), None),
+    'in': (NEUTRAL, FRIEND, 1, 1, 2, (), None),
+    'p6': (FRIEND, NEUTRAL, 6, 3, 0, (), None),
+    'p7': (FRIEND, NEUTRAL, 7, 1, 2, (), None),
+    'cut': (FRIEND, FRIEND, 1, 3, 0, ('p1', 's1'), None),
+    'rev': (FRIEND, FRIEND, 1, 3, 0, ('s1', 'p1'), None),
+    'both': (FRIEND, NEUTRAL, 4, 7, 0, (), FRIEND),
+    'one': (FRIEND, NEUTRAL, 4, 3, 0, (), NEUTRAL),
 }
 
 
-def mission(enabled, coils=1):
+def mission(enabled, coils=1, *, two_recipients=False):
     units = []
     if not enabled:
         plant = clone(f'Neutral/Structures/{HOST}.xml', HOST, OFF)
@@ -46,9 +50,17 @@ def mission(enabled, coils=1):
     probe_map = SimpleNamespace(**vars(probe_range))
     probe_map.PLAYERS = {**probe_range.PLAYERS, **island.NEUTRAL}
     name = f'CampAllyPw{coils}' if coils > 1 else ('CampAllyPwOn' if enabled else 'CampAllyPwOff')
+    if two_recipients:
+        name = 'CAllyPwTwo'
     m = Mission(name=name, map=probe_map, units=units)
     m.put(HOST if enabled else OFF, 'switch gun', side='neutral', name='Neutral plant')
     m.put('AlliedEngineer', 'switch gun', 0, -220, name='Plant engineer')
+    if two_recipients:
+        for side, lane, count in (('p1', 'base', 1), ('s1', 'high', coils), ('s2', 'low', coils)):
+            for i in range(count):
+                m.put('SovietBaseDefenseAdvanced', f'{lane} gun', i % 2 * 300, i // 2 * 400,
+                      side=side, name=f'{side} coil {i}')
+        return m
     for side, lane in (('p1', 'base'), ('s1', 'high')):
         m.put('SovietBaseDefenseAdvanced', f'{lane} gun', side=side, name=f'{side} coil')
         m.put('AlliedAntiVehicleVehicleTech1', f'{lane} gun', 0, 175, side='s2', name=f'{side} target')
@@ -64,18 +76,38 @@ def mission(enabled, coils=1):
 
 
 def check(m, scene):
-    outgoing, incoming, coils, power, targets, switch = SCENES[scene]
-    p, ally, enemy = (m.player(side) for side in ('p1', 's1', 's2'))
+    outgoing, incoming, coils, power, targets, switch, second = SCENES[scene]
+    p, ally, third = (m.player(side) for side in ('p1', 's1', 's2'))
     t = Test()
-    t.scripts = [Script('Test - relations and targets', [], [
+    setup = [
         ('MAP_REVEAL_ALL_PERM', p),
         ('PLAYER_RELATES_PLAYER', p, ally, outgoing),
         ('PLAYER_RELATES_PLAYER', ally, p, incoming),
-        *[('PLAYER_RELATES_PLAYER', a, b, (0, 0., 'Enemy'))
-          for a, b in ((p, enemy), (enemy, p), (ally, enemy), (enemy, ally))],
-        *[('UNIT_CHANGE_OBJECT_STATUS', f'{side} target', 'NO_ATTACK', 1) for side in ('p1', 's1')],
-    ])]
+    ]
+    if second is None:
+        setup += [('PLAYER_RELATES_PLAYER', a, b, (0, 0., 'Enemy'))
+                  for a, b in ((p, third), (third, p), (ally, third), (third, ally))]
+        setup += [('UNIT_CHANGE_OBJECT_STATUS', f'{side} target', 'NO_ATTACK', 1) for side in ('p1', 's1')]
+    else:
+        setup += [('PLAYER_RELATES_PLAYER', a, b, relation) for a, b, relation in
+                  ((p, third, second), (third, p, NEUTRAL), (ally, third, NEUTRAL), (third, ally, NEUTRAL))]
+    t.scripts = [Script('Test - relations and targets', [], setup)]
     s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Plant engineer', 'Neutral plant')])
+    if second is not None:
+        s8.total(t, 'AllyPowerCapture', '占领', [
+            (1, ('NAMED_OWNED_BY_PLAYER', p, 'Neutral plant')), (2, ('NAMED_NOT_DESTROYED', 'Plant engineer'))])
+        s8.total(t, 'AllyPowerSupply', '供电',
+                 [(bit, ('PLAYER_HAS_POWER', player)) for bit, player in ((1, p), (2, ally), (4, third))])
+        s8.total(t, 'AllyPowerControl', '炮塔', [
+            (weight, ('NAMED_OWNED_BY_PLAYER', m.player(side), f'{side} coil {i}'))
+            for side, weight, count in (('p1', 1, 1), ('s1', 10, coils), ('s2', 100, coils))
+            for i in range(count)
+        ])
+        count = 1 + 110 * coils
+        t.expect = [('占领', 3, '==', 2, 6), ('供电', 3, '==', 0, 6), ('炮塔', 3, '==', count, 6),
+                    ('占领', 30, '==', 1, 46), ('供电', 30, '==', power, 46), ('炮塔', 30, '==', count, 46)]
+        s8.watch(t, 48)
+        return t
     plant_pads = [] if switch else [('Ally plant', 'Ally power pad')]
     if coils > 1:
         plant_pads += [(f'Ally plant {i}', f'Ally power pad {i}') for i in range(1, 6)]
@@ -117,8 +149,11 @@ def check(m, scene):
 MISSION = {'engine_alliedpower_on': lambda: mission(True), 'engine_alliedpower_off': lambda: mission(False)}
 CHECKS = {'engine_alliedpower_on': {v: (lambda m, v=v: check(m, v)) for v in ('a', 'out', 'in', 'cut', 'rev')},
           'engine_alliedpower_off': {'a': lambda m: check(m, 'off')}}
-for _scene, (_, _, _coils, _, _, _) in SCENES.items():
-    if _coils > 1:
+for _scene, (_, _, _coils, _, _, _, _second) in SCENES.items():
+    if _second is not None:
+        MISSION['engine_alliedpower_two'] = lambda coils=_coils: mission(True, coils, two_recipients=True)
+        CHECKS.setdefault('engine_alliedpower_two', {})[_scene] = lambda m, scene=_scene: check(m, scene)
+    elif _coils > 1:
         _build = f'engine_alliedpower_{_scene}'
         MISSION[_build] = lambda coils=_coils: mission(True, coils)
         CHECKS[_build] = {'a': lambda m, scene=_scene: check(m, scene)}

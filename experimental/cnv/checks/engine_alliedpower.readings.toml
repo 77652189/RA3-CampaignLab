@@ -76,3 +76,19 @@ proves = """No supply drop was sampled during the outgoing relation-change scene
 Whether the captor's effective relation changed on this map remains unmeasured."""
 expect = "win(52, 57, '供电') == [3] * 6"
 mismatch = {xfail = "s52–57 power bits: bench 3, simulator 1. Effective relation is not observed. See work/re/x111_alliedpower_revoke.md."}
+
+[[reading]]
+id = "a_captured_neutral_plant_powers_two_allies_with_300_demand_each"
+scenes = {both = {build = "engine_alliedpower_two", check = "both", until = 46}, one = {build = "engine_alliedpower_two", check = "one", until = 46}}
+bench = """CAllyPwTwoBoth_mcp_1203_232301 / CAllyPwTwoOne_mcp_1203_232132:
+capture / power / coil counts were 2/0/441 at s1–12 in both runs. At s13–49
+they were 1/7/441 and 1/3/441. Power bits 1/2/4 are the captor, first recipient
+and second recipient. The coil count digits from units to hundreds are those
+same players' counts. The captured plant is the sole source."""
+proves = """Both eligible recipients can meet 300 demand simultaneously, while
+the captor meets its own 75 demand. A single shared pool of 500 cannot cover
+even the two recipients' combined demand. The grant per recipient is unmeasured."""
+expect = [
+    "vals(both)[2:5] == vals(one)[2:5] == [[2, 0, 441]] * 3",
+    "vals(both)[29:45] == [[1, 7, 441]] * 16 and vals(one)[29:45] == [[1, 3, 441]] * 16",
+]
