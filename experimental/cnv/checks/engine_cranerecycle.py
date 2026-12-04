@@ -59,21 +59,22 @@ NEUTRAL = (1, 0.0, 'Neutral')
 ENEMY = (0, 0.0, 'Enemy')
 
 
-# Status, whether it applies to the Crane, right-click lanes, and whether to keep the recycle module.
+# Status, protected roles, right-click lanes, and whether to keep the off-lane recycle module.
 RECYCLE_STATUS_SCENES = {
-    'an': ('UNDER_IRON_CURTAIN', False, (), True),
-    'ao': ('UNDER_IRON_CURTAIN', True, (), True),
-    'em': ('UNDER_IRON_CURTAIN', False, ('off',), True),
-    'en': ('UNDER_IRON_CURTAIN', True, ('off',), True),
-    'vp': ('UNATTACKABLE', False, (), True),
-    'vq': ('UNATTACKABLE', True, (), True),
-    'vr': ('UNATTACKABLE', True, ('on', 'off'), True),
-    'vs': ('UNATTACKABLE', False, ('on', 'off'), True),
-    'vt': ('UNSELECTABLE', False, (), True),
-    'vw': ('UNSELECTABLE', False, ('on', 'off'), True),
-    'vx': ('UNSELECTABLE', True, ('on', 'off'), True),
-    'vy': ('UNSELECTABLE', True, ('on', 'off'), False),
-    'vz': ('UNSELECTABLE', True, (), True),
+    'an': ('UNDER_IRON_CURTAIN', ('tank off',), (), True),
+    'ao': ('UNDER_IRON_CURTAIN', ('crane off',), (), True),
+    'em': ('UNDER_IRON_CURTAIN', ('tank off',), ('off',), True),
+    'en': ('UNDER_IRON_CURTAIN', ('crane off',), ('off',), True),
+    'vp': ('UNATTACKABLE', ('tank off',), (), True),
+    'vq': ('UNATTACKABLE', ('crane off',), (), True),
+    'vr': ('UNATTACKABLE', ('crane off',), ('on', 'off'), True),
+    'vs': ('UNATTACKABLE', ('tank off',), ('on', 'off'), True),
+    'vt': ('UNSELECTABLE', ('tank off',), (), True),
+    'vw': ('UNSELECTABLE', ('tank off',), ('on', 'off'), True),
+    'vx': ('UNSELECTABLE', ('crane off',), ('on', 'off'), True),
+    'vy': ('UNSELECTABLE', ('crane off',), ('on', 'off'), False),
+    'vz': ('UNSELECTABLE', ('crane off',), (), True),
+    'wa': ('UNSELECTABLE', ('crane on', 'crane off'), (), False),
 }
 
 
@@ -1393,21 +1394,22 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
 
 
 def recycle_status_scene(m, variant):
-    """Compare recycling with a status set on one Hammer or Crane."""
-    state, protect_crane, click_tags, keep_module = RECYCLE_STATUS_SCENES[variant]
+    """Compare recycling with a status set on Hammers or Cranes."""
+    state, protected_roles, click_tags, keep_module = RECYCLE_STATUS_SCENES[variant]
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
     if keep_module:
         crane.template = m.find(crane.name).template = 'SovietCrane'
     t = check(m, click=bool(click_tags), scripted_lane=None if 'on' in click_tags else 'on')
-    protected = crane.name if protect_crane else m.role('tank off').name
-    t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', protected, state, 1))
+    protected = [m.role(role).name for role in protected_roles]
+    t.scripts[0].do.extend(('UNIT_CHANGE_OBJECT_STATUS', name, state, 1) for name in protected)
     t.scripts.insert(-1, Script('Test - protected before order',
-        [('COUNTER', 'Frame', 2, 45), ('UNIT_HAS_OBJECT_STATUS', protected, state)],
+        [('COUNTER', 'Frame', 2, 45)] + [('UNIT_HAS_OBJECT_STATUS', name, state) for name in protected],
         [('INCREMENT_COUNTER', 4, 'Approach')]))
     # Approach bits 1 and 2 are the two arrivals, bit 4 is the pre-order status.
-    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
-                ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
+    alive, approach, wallet = (0, 7, 1500) if keep_module else (2, 5, 750)
+    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', alive),
+                ('Approach', 15, '==', approach), ('Wallet', 15, '==', wallet)]
     if state in ('UNATTACKABLE', 'UNSELECTABLE'):
         m.ext_logs = ('units0to225',)
     if click_tags:
@@ -1421,6 +1423,7 @@ def recycle_status_scene(m, variant):
         t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 7),
                     ('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)]
         if watch_selection:
+            protect_crane = 'crane off' in protected_roles
             # Bits 8 and 16 latch selection of the on and off lane Hammers.
             for tag, bit in (('on', 8), ('off', 16)):
                 t.scripts.append(Script(f'Test - selected tank {tag}',
