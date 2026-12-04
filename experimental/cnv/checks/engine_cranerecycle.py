@@ -40,6 +40,7 @@ A mobile Japan MCV on land returns 3750 on right-click at a friendly Crane.
 It survives outside the approach area at the module-off control.
 Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
+2026-12-03 ud: f99–1417 State/Wallet/Ally Wallet 61/750/0 when the Crane owner sees the Tesla Tanks as enemies.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -2059,6 +2060,7 @@ SCENES = {
     'ua': ('SovietAntiVehicleVehicleTech2', 2200, True),
     'ub': ('SovietAntiVehicleVehicleTech2', 2200, True, NEUTRAL, FRIEND),
     'uc': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, ENEMY),
+    'ud': ('SovietAntiVehicleVehicleTech2', 2200, True, ENEMY, FRIEND),
 }
 
 
