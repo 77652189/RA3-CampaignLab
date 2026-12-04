@@ -326,9 +326,11 @@ class Garrisons:
                 if explicit not in base_filter:
                     return None
                 base_filter = base_filter.replace(explicit, '', 1)
-                # E804/E805: exact inclusion wins on named entry and right-click for the same-owner Conscript.
-                # Cross-owner overlap remains a gap.
-                if u.template == 'SovietAntiInfantryInfantry' and u.owner == g.owner:
+                # E804/E805: exact inclusion wins for a same-owner Conscript on both entry routes.
+                # E806: named entry also works with mutual friendship. Right-click there is INFERRED.
+                # One-way friendship with overlapping lists remains a gap.
+                if u.template == 'SovietAntiInfantryInfantry' and (
+                        u.owner == g.owner or self.relation((u.owner, g.owner)) == 'Friend'):
                     overrides.add(u.template)
             stock_overrides = ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle',
                                'AlliedAntiAirVehicleTech1', 'SovietAntiStructureVehicle')
