@@ -2066,6 +2066,7 @@ SCENES = {
     'uf': ('SovietAntiVehicleVehicleTech2', 2200, True, ENEMY, NEUTRAL),
     'ug': ('SovietAntiVehicleVehicleTech2', 2200, True, NEUTRAL, NEUTRAL),
     'uh': ('SovietAntiVehicleVehicleTech2', 2200, True, NEUTRAL, ENEMY),
+    'ui': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, FRIEND),
 }
 
 
