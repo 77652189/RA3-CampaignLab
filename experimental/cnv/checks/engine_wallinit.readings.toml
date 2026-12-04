@@ -55,6 +55,13 @@ proves = "A retail AlliedWallSegmentPiece created by script retains WALL_SEGMENT
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 8, 14, 18)] == [(10, 11, 2, 0)] + [(10, 11, 1, 1)] * 3"
 
 [[reading]]
+id = "returning_a_named_spawned_allied_wall_segment_restores_the_original_count"
+scene = {build = "wallinitall", check = "e", until = 19}
+bench = "E836 CampWallAllE_mcp_1203_224219: spawned hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.73–5.27, 10 / 11 / 1 / 1 at s6.13–11.87, and 10 / 11 / 2 / 0 at s12.93–21.93."
+proves = "A named script-spawned AlliedWallSegmentPiece stays alive and retains WALL_SEGMENT when transferred and returned. The original owner's preplaced segment serves as a count control."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 8, 10, 14, 18)] == [(10, 11, 2, 0)] + [(10, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
+
+[[reading]]
 id = "returning_the_retail_japanese_wall_segment_restores_the_original_owners_status_count"
 scene = {build = "wallinitjpn", check = "c", until = 19}
 bench = "E619 CampWallJpnC_mcp_1202_122746: hub / segment / original owner WALL_SEGMENT / recipient WALL_SEGMENT = 10 / 11 / 1 / 0 at logic s3.0–5.8, 10 / 11 / 0 / 1 at s6.87–10.93, and 10 / 11 / 1 / 0 at s12.2–21.07."
