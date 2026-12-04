@@ -187,6 +187,25 @@ expect = [
 ]
 
 [[reading]]
+id = "named_entry_recycles_the_campaign_tesla_tank_after_749_damage"
+scene = {build = "engine_cranerecycleapoc", check = "uw", until = 56.8}
+bench = "E860 CampRecycleApUw_mcp_1204_022927: State / Wallet f45–68 70/0, f98–424 61/750, f630–852 25/2400. The Hammer refunds 750 at f91. The stock Tesla Tank takes named entry at f563, refunds 1650 at f608 and disappears at f609."
+proves = "A full-health campaign Tesla Tank takes 749 scripted damage against 750 template health, survives to accept named entry and refunds the full 1650. The module-off control survives. The exact entry check remains a gap."
+expect = [
+    "any(45 <= r['Frame'] <= 68 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(98 <= r['Frame'] <= 424 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "any(r['Frame'] >= 630 for r in rows) and all((r['State'], r['Wallet']) == (25, 2400) for r in rows if r['Frame'] >= 630)",
+]
+
+[[reading]]
+id = "campaign_tesla_tank_order_health_after_749_damage"
+scene = {build = "engine_cranerecycleapoc", check = "uw", until = 56.8}
+bench = "E860: the stock tank's f44 health sample shows 1% in every captured HUD row from f45 to f852."
+proves = "The native health counter can display 1% after 749 scripted damage to a tank with 750 template health."
+expect = "all(r['Order Health'] == 1 for r in rows if 45 <= r['Frame'] <= 852)"
+mismatch = {xfail = "E860: the living tank's health counter reads 1 on the bench and 0 in replay. See work/re/handoff-e-archive.md, E860."}
+
+[[reading]]
 id = "mutual_friendship_recycles_the_campaign_tesla_tank_at_the_stock_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ui", until = 94.27, script = "37.7334 回收 Tank apoc 去 Crane apoc"}
 bench = "E846 CampRecycleApUi_mcp_1204_001406: State / Wallet / Ally Wallet f45–67 70/0/0, f75–89 71/0/0, f98–420 61/750/0, f626–1414 25/2400/0. The stock lane gets the Crane-target order at f566 and loses its tank at f612. The selected control tank gets no new order after its Crane click."
