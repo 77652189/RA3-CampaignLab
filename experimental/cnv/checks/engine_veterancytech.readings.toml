@@ -168,3 +168,20 @@ expect = [
     "vals(outbound)[16:20] == [[9, 1, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 1, 0, 0]] * 4",
     "vals(outbound)[29:34] == [[9, 1, 3, 3]] * 5 and vals(inbound)[29:34] == [[6, 1, 3, 1]] * 5",
 ]
+
+[[reading]]
+id = "an_in_progress_recruit_keeps_its_pre_flip_diplomatic_eligibility"
+scenes = {to_enemy = {build = "engine_veterancytech_sharing", check = "e", until = 34}, to_friend = {build = "engine_veterancytech_sharing", check = "f", until = 34}}
+bench = """CampVetShareE_mcp_1203_163054 / CampVetShareF_mcp_1203_163217.
+At s16–18 the relation masks were 3 and 6, the academy belonged to its captor,
+and both yards were empty. At s23 the masks were 6 and 3 and academy state was
+5 in both: the flip gate saw a debit and an empty receiver yard. Both sides
+had one recruit by s24, with veteran masks 3 and 1 through s36."""
+proves = """For one captured stock academy, flipping the owner's relation once
+after the receiver's order begins paying leaves that recruit's diplomatic
+eligibility as it was before the flip. The exact sampling frame is unresolved."""
+expect = [
+    "vals(to_enemy)[16:19] == [[3, 1, 0, 0]] * 3 and vals(to_friend)[16:19] == [[6, 1, 0, 0]] * 3",
+    "vals(to_enemy)[23] == [6, 5, 0, 0] and vals(to_friend)[23] == [3, 5, 0, 0]",
+    "vals(to_enemy)[29:34] == [[6, 5, 3, 3]] * 5 and vals(to_friend)[29:34] == [[3, 5, 3, 1]] * 5",
+]

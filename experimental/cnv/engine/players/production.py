@@ -65,8 +65,9 @@ class Peers:
 
 
 class Production:
-    def __init__(self, world, peers):
+    def __init__(self, world, peers, relation_items):
         self.world, self.peers = world, peers
+        self.relation_items = relation_items
         self.queues = {}                # factory serial -> [job] (Sim.order_build's), in the order first queued
         self.produced_to = None         # the last frame due ran
         self.placing = []               # (frame, structure, owner, team, x, y, by): a builder's, to put down (R5)
@@ -131,6 +132,8 @@ class Production:
                 nxt = f32(job['progress'] + step)
                 if not peers.wallet.instal(job['owner'], job, nxt):
                     continue
+                if job['progress'] == 0.0 and 'upgrade' not in job:
+                    job['academy_friends'] = self._academy_friends(job['owner'])
                 job['progress'] = nxt
                 if nxt >= 100.0:
                     job['full'] = fr
@@ -161,12 +164,19 @@ class Production:
         """Whether the factory has a job queued."""
         return bool(self.queues.get(serial))
 
-    def initialize_recruit(self, factory, recruit, living, relations):
+    def _academy_friends(self, owner):
+        return frozenset(holder for (holder, player), relation in self.relation_items()
+                         if player == owner and relation == 'Friend')
+
+    def initialize_recruit(self, factory, recruit, living, job):
         recruit.team, recruit.angle = factory.team, factory.angle
-        for upgrade in self._academy_upgrades(factory, recruit.owner, living, relations):
+        friends = job.get('academy_friends')
+        if friends is None:             # an already-progressed job loaded from a battlefield snapshot
+            friends = self._academy_friends(recruit.owner)
+        for upgrade in self._academy_upgrades(factory, recruit.owner, living, friends):
             simmodifier.upgrade(self.world, recruit, upgrade, True)
 
-    def _academy_upgrades(self, factory, owner, living, relations):
+    def _academy_upgrades(self, factory, owner, living, friends):
         """X65: one captured academy makes the owning player's new barracks recruit a veteran.
 
         X78: losing the sole academy before ordering stops the recruit's grant.
@@ -180,19 +190,20 @@ class Production:
         X92: script-transferring a neutral stock academy grants rank without engineer capture.
         X93: one-way friendship from academy owner to recruit owner is enough;
         friendship in the reverse direction alone gives no rank.
-        INFERRED: check the living academy owner at exit and
-        translate each reached tier once (each creation upgrade adds one rank). Check
-        the owner's explicit friendship at exit for shared grants. Changes in diplomacy
-        during production, shared counts across multiple academies, other transfers of
-        inactive academies, mixed upgrade tables, five or more academies and the exact
-        rank decision frame are gaps.
+        X94: flipping that friendship once after payment begins leaves the recruit's
+        eligibility as it was before the flip.
+        INFERRED: sample friendship at first production progress (at exit for loaded
+        jobs without a sample), check the living academy owner at exit, and translate
+        each reached tier once. The exact sampling frame, shared counts across
+        academies, other inactive academy transfers, mixed upgrade tables and five
+        or more academies are gaps.
         """
         academies = [(body.owner, tiers) for body in living if 'GRANTS_VETERANCY' in body.kinds
                      for academy in body.find(interfaces.CaptureVeterancy)
                      if (tiers := academy.active_tiers()) is not None]
         grants = [tiers for holder, tiers in academies if holder == owner]
         if not grants:
-            grants = [tiers for holder, tiers in academies if relations.get((holder, owner)) == 'Friend']
+            grants = [tiers for holder, tiers in academies if holder in friends]
             if len(grants) != 1:
                 return
         ownership = len(grants)

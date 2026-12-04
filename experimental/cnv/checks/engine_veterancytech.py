@@ -115,8 +115,8 @@ def sharing_mission():
     return m
 
 
-def sharing_check(m, owner_friendly, receiver_friendly):
-    """Read both diplomatic directions before ordering one recruit per player."""
+def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False):
+    """Read both diplomatic directions around one recruit order per player."""
     p, receiver = m.player(), m.player('s1')
     sides = [(p, 'base gun', 'Academy barracks'), (receiver, 'high gun', 'Receiver barracks')]
     t = Test()
@@ -135,13 +135,27 @@ def sharing_check(m, owner_friendly, receiver_friendly):
             for _, _, barracks in sides])]
     s8.at(t, 'capture', 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', 'Academy engineer', 'Academy')])
     t.scripts.append(Script('Test - production timer', [], [('SET_MILLISECOND_TIMER', 'Order both', 20.0)]))
+    academy_state = [(1, owned), (2, ('NAMED_OWNED_BY_PLAYER', receiver, 'Academy'))]
+    if flip_during_order:
+        wallet = 'ReceiverWallet'
+        pending = ('Order in progress', 1)
+        t.scripts.extend([
+            Script('Test - read receiver balance', [], [('SET_PLAYER_MONEY_TO_COUNTER', receiver, wallet)],
+                   once=False),
+            Script('Test - diplomacy timer', [], [('SET_MILLISECOND_TIMER', 'Check order', 22.0)]),
+            Script('Test - flip after accepted order', [
+                ('TIMER_EXPIRED', 'Check order'), owned, ('COUNTER', wallet, 0, 2000),
+                ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', receiver, 2, 0, RECRUIT,
+                 'Receiver barracks'),
+            ], [('SET_FLAG', *pending), ('PLAYER_RELATES_PLAYER', p, receiver, enemy if owner_friendly else friend)]),
+        ])
+        academy_state.append((4, ('FLAG', *pending)))
     s8.total(t, 'AcademyRelations', '关系', [
         (1, ('ENEMY_SIGHTED', 'Owner observer', 'Friend', receiver)),
         (2, ('ENEMY_SIGHTED', 'Receiver observer', 'Friend', p)),
         (4, ('ENEMY_SIGHTED', 'Owner observer', 'Enemy', receiver)),
         (8, ('ENEMY_SIGHTED', 'Receiver observer', 'Enemy', p))])
-    s8.total(t, 'AcademyOwner', '学院', [
-        (1, owned), (2, ('NAMED_OWNED_BY_PLAYER', receiver, 'Academy'))])
+    s8.total(t, 'AcademyOwner', '学院', academy_state)
     s8.total(t, 'AcademyRecruit', '出兵', [
         (1 << i, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', player, 2, 1, RECRUIT, barracks))
         for i, (player, _, barracks) in enumerate(sides)])
@@ -151,6 +165,10 @@ def sharing_check(m, owner_friendly, receiver_friendly):
     t.expect = [('关系', 16, '==', relation_bits, 20),
                 ('学院', 16, '==', 1, 34), ('出兵', 16, '==', 0, 20),
                 ('出兵', 29, '==', 3, 34), ('军衔', 29, '==', 3 if owner_friendly else 1, 34)]
+    if flip_during_order:
+        t.expect = [('关系', 16, '==', relation_bits, 20), ('学院', 16, '==', 1, 20),
+                    ('关系', 23, '==', relation_bits ^ 5, 24), ('学院', 23, '==', 5, 34),
+                    ('出兵', 23, '==', 0, 24), ('出兵', 29, '==', 3, 34)]
     s8.watch(t, 35)
     return t
 
@@ -295,7 +313,9 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_sharing': {'a': lambda m: sharing_check(m, True, True),
                                            'b': lambda m: sharing_check(m, False, False),
                                            'c': lambda m: sharing_check(m, True, False),
-                                           'd': lambda m: sharing_check(m, False, True)},
+                                           'd': lambda m: sharing_check(m, False, True),
+                                           'e': lambda m: sharing_check(m, True, True, flip_during_order=True),
+                                           'f': lambda m: sharing_check(m, False, True, flip_during_order=True)},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),

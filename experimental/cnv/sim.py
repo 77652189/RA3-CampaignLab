@@ -710,7 +710,7 @@ class Sim:
         self.blasts = []                    # (frame, x, y, [(distance, damage)], owner, by): a superweapon's hits
         self.casts = []                     # (frame, owner, power, caster's serial, (x, y) or None): PLAYER_TRIGGERED_SPECIAL_POWER
         self.power_at = {}                  # (player, spellbook power lower) -> the frame it is ready from (spellbook_ready)
-        self.production = simproduce.Production(self, simproduce.Peers(self))     # the factories' queues, run (S7b)
+        self.production = simproduce.Production(self, simproduce.Peers(self), self.relations.items)
         self.energies = {}                  # template -> EnergyProduction (simunits.energy; power)
         self.player_ups = {}                # player -> upgrades GIVE_PLAYER_UPGRADE gave (a unit's NeededUpgrade)
         self.templates = getattr(self.mm, 'templates', None) or {}     # team templates (Sim.reinforce)
@@ -1255,7 +1255,7 @@ class Sim:
             return f.x + p[0] * c - p[1] * s, f.y + p[0] * s + p[1] * c
         b = self.add(simworld.free_name(self, '#made', job['template']), job['template'], job['owner'], *at(create),
                      by=f.name, at=self.t)
-        self.production.initialize_recruit(f, b, self.living(), self.relations)
+        self.production.initialize_recruit(f, b, self.living(), job)
         self.note('生产', f'{self.label(f)} 出 {job["template"]}')
         if rally is not None:               # pushed out RALLY_PUSH along the factory's centre -> rally line
             r = math.hypot(*rally)
