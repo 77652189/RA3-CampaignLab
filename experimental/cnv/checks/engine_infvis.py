@@ -24,7 +24,7 @@ in at 10 s, the expectations. Bench (only the local near marker is ever discover
 from parts import NOT, Script, Test, counted, square
 
 SEEN = [('enemy', 0, '==', 11100, 7), ('enemy', 18, '==', 1100), ('ally', 0, '==', 11100), ('vision', 0, '==', 0, 7),
-        ('vision', 12, '==', 0, 14), ('vision', 18, '==', 1)]
+        ('vision', 12, '==', 1)]
 BOTH = ('enemy', 'ally')
 # scene: (both yards' template, roles whose spies are sent in, expectations)
 SCENES = {'a': ('AlliedConstructionYard', BOTH, SEEN), 'b': ('SovietConstructionYard', BOTH, SEEN),

@@ -5,18 +5,17 @@
 id = "spy_ordinary_vision_enemy_consumed_ally_refused"
 scenes = {a = {build = "engine_infvis", check = "a", until = 37}, b = {build = "engine_infvis", check = "b", until = 37}, c = {build = "engine_infvis", check = "c", until = 37}}
 bench = "E76 a/b/c (Allied / Soviet / Japan yards): enemy/ally/vision = 11100/11100/0 s1-s10, 1100/11100/0 s11-s15 (a's first seen second s16; b s18, c s19)"
-proves = "InfiltratorContain: the enemy spy enters a construction yard and is consumed, the allied spy is refused (s13-s15: the simulator's entry is s13, the clock is spy_vision_three_yards_entry_passes'; vision not compared there: Soviet_1's marker walks off on the bench, A430)"
+proves = "InfiltratorContain: the enemy spy enters a construction yard and is consumed, the allied spy is refused (s13-s15: the simulator's entry is s13, the clock is spy_vision_three_yards_entry_passes'; vision: spy_ordinary_vision_near_marker_seen)"
 let = {matches = "lambda rs, lo, hi, wanted: len(rs) > hi and all(v[:len(wanted)] == wanted for v in vals(rs)[lo:hi + 1])"}
 expect = "all(matches(rs, 1, 10, [11100, 11100, 0]) and matches(rs, 13, 15, [1100, 11100]) for rs in (a, b, c))"
 
 [[reading]]
 id = "spy_ordinary_vision_near_marker_seen"
 scenes = {a = {build = "engine_infvis", check = "a", until = 37}, b = {build = "engine_infvis", check = "b", until = 37}, c = {build = "engine_infvis", check = "c", until = 37}}
-bench = "E76 a/b/c: vision 1 from s16 / s18 / s19 to s37 (marker 700 north, beyond the yards' VisionRange 150 / 100)"
-proves = "not InfiltratorContain VISION: d (no entry) sees the same marker at s16 (A408 H4), the observer sees VisionRange only (H6)"
+bench = "E76 a/b/c re-shot 12-04 after A465 (A540, head c91ab9e3): vision 1 from the entry second s11 to s36 in all three (marker 700 north, beyond the yards' VisionRange 150 / 100); d (no entry) 0 throughout. Before A465 the marker walked off: seen only from s16 / s18 / s19, as in d"
+proves = "InfiltratorContain VISION (Allied / Soviet / Japan yard): the entered yard reveals a marker 700 off, past its VisionRange, from entry"
 let = {matches = "lambda rs, lo, hi, wanted: len(rs) > hi and all(v == wanted for v in vals(rs)[lo:hi + 1])"}
-expect = "matches(a, 16, 37, [1100, 11100, 1]) and matches(b, 18, 37, [1100, 11100, 1]) and matches(c, 19, 37, [1100, 11100, 1])"
-mismatch = "simulator: the near marker is never discovered (vision 0 to s37); bench 1 from s16 / s18 / s19 -- its source unmodelled (H5)"
+expect = "all(matches(rs, 14, 36, [1100, 11100, 1]) for rs in (a, b, c))"
 
 [[reading]]
 id = "spy_vision_three_yards_entry_passes"
