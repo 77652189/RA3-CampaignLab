@@ -5,11 +5,14 @@ half finding what can never happen."""
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
 sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
 import parts  # noqa: E402
 import sim  # noqa: E402
+import simchecks  # noqa: E402
 import simstatic  # noqa: E402
 import engine.objects.locomotion as simlocomotion  # noqa: E402
 from engine.orders import order as simorder  # noqa: E402
@@ -167,16 +170,13 @@ def test_static_takes_what_the_player_makes_as_possible():
     assert '能赢' in simstatic.report(m)[0]
 
 
-def test_the_wiring_checks_in_the_simulator():
+@pytest.mark.parametrize('level,check', list(simchecks.CHECKS))
+def test_the_wiring_checks_in_the_simulator(level, check):
     """experimental/cnv/simchecks.py: each bench check that is wiring only, run in the simulator -- its ending
-    and, where they are wiring, its counters."""
-    import simchecks
-    bad = []
-    for level, check in simchecks.CHECKS:
-        ok, lines = simchecks.run(level, check)
-        if not ok:
-            bad.append(f'{level} {check}: ' + ' | '.join(x for x in lines if x.startswith('FAIL'))[:300])
-    assert not bad, '\n'.join(bad)
+    and, where they are wiring, its counters. One case a check: as one test the 39 took ~1040 s, past the 900 s
+    limit, and pytest-timeout's os._exit read as a crashed xdist worker (12-03, 12-04)."""
+    ok, lines = simchecks.run(level, check)
+    assert ok, ' | '.join(x for x in lines if x.startswith('FAIL'))[:300]
 
 
 def test_the_engines_semantics_for_the_dead_and_the_gone():
