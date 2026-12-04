@@ -5983,3 +5983,14 @@ expect = """
 and any((r['Alive'], r['Approach'], r['Wallet']) == (3, 7, 0) for r in rows)
 and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 7, 1500))
 """
+
+[[reading]]
+id = "right_clicking_an_unattackable_crane_recycles_its_own_hammer"
+scene = {build = "engine_cranerecycle", check = "vr", until = 90.87, script = "34.4 回收 Tank on 去 Crane on; 72.0 回收 Tank off 去 Crane off"}
+bench = "E917 CampRecycleVr_mcp_1204_110335: Alive/Approach/Wallet 3/4/0 at logic s3–24.67, 2/5/750 at s38.47–62.2, and 0/7/1500 at s76–90.87. The ordinary and protected lanes receive recycling orders at f516 and f1080. Each credits 750 after 46 frames and removes its Hammer one frame later."
+proves = "Right-click recycles each Hammer at its own stock Crane. The target status latch is set before either order. Replay seeds the observed orders and checks approach, removal and owner balance. The native entry decision and exact settlement timing remain gaps."
+expect = """
+(any((r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)
+and any((r['Alive'], r['Approach'], r['Wallet']) == (2, 5, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (0, 7, 1500))
+"""

@@ -46,6 +46,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 uy: f608–830 State/Wallet 25/750 after the Tesla Tank dies en route to the Crane.
 2026-12-04 vh: f98–225 Alive/Approach/Wallet 0/3/751 at 0.04% cash back.
 2026-12-04 vi: f98–225 Alive/Approach/Wallet 0/3/1501 at 75.04% cash back.
+2026-12-04 vr: Alive/Approach/Wallet 3/4/0, 2/5/750, then 0/7/1500 after right-clicking both Cranes.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -55,14 +56,15 @@ NEUTRAL = (1, 0.0, 'Neutral')
 ENEMY = (0, 0.0, 'Enemy')
 
 
-# Status, whether to apply it to the Crane, and whether to right-click the edited lane.
+# Status, whether to apply it to the Crane, and which lanes receive right-clicks.
 RECYCLE_STATUS_SCENES = {
-    'an': ('UNDER_IRON_CURTAIN', False, False),
-    'ao': ('UNDER_IRON_CURTAIN', True, False),
-    'em': ('UNDER_IRON_CURTAIN', False, True),
-    'en': ('UNDER_IRON_CURTAIN', True, True),
-    'vp': ('UNATTACKABLE', False, False),
-    'vq': ('UNATTACKABLE', True, False),
+    'an': ('UNDER_IRON_CURTAIN', False, ()),
+    'ao': ('UNDER_IRON_CURTAIN', True, ()),
+    'em': ('UNDER_IRON_CURTAIN', False, ('off',)),
+    'en': ('UNDER_IRON_CURTAIN', True, ('off',)),
+    'vp': ('UNATTACKABLE', False, ()),
+    'vq': ('UNATTACKABLE', True, ()),
+    'vr': ('UNATTACKABLE', True, ('on', 'off')),
 }
 
 
@@ -1383,26 +1385,28 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
 
 def recycle_status_scene(m, variant):
     """Compare recycling with a status set on one Hammer or Crane."""
-    state, protect_crane, click = RECYCLE_STATUS_SCENES[variant]
+    state, protect_crane, click_tags = RECYCLE_STATUS_SCENES[variant]
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
     crane.template = m.find(crane.name).template = 'SovietCrane'
-    t = check(m, click=click, scripted_lane='on')
+    t = check(m, click=bool(click_tags), scripted_lane=None if 'on' in click_tags else 'on')
     protected = crane.name if protect_crane else m.role('tank off').name
     t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', protected, state, 1))
-    order = t.scripts[-1]
     t.scripts.insert(-1, Script('Test - protected before order',
-        order.when + [('UNIT_HAS_OBJECT_STATUS', protected, state)],
+        [('COUNTER', 'Frame', 2, 45), ('UNIT_HAS_OBJECT_STATUS', protected, state)],
         [('INCREMENT_COUNTER', 4, 'Approach')]))
     # Approach bits 1 and 2 are the two arrivals, bit 4 is the pre-order status.
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
                 ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
     if state == 'UNATTACKABLE':
         m.ext_logs = ('units0to225',)
-    if click:
+    if click_tags:
         m.ext_logs = ('units',)
-        click_lanes(m, t, x, y, ('off',))
-        t.bench[0][1].update(seconds=12, until='c4==750')
+        click_lanes(m, t, x, y, click_tags)
+        if 'on' in click_tags:
+            t.bench[0][1].update(seconds=12, until='c3==4')
+        else:
+            t.bench[0][1].update(seconds=12, until='c4==750')
         t.expect = [('Approach', 0, 'ever==', 5), ('Approach', 0, 'ever==', 7),
                     ('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)]
     return t
