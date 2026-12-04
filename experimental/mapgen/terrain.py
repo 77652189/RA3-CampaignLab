@@ -962,7 +962,7 @@ def profile_layout(profile):
 
     return platmap.Layout(shapes=[platmap.Shape(**shape) for shape in profile['shapes']],
                           ramps=[platmap.Ramp(**ramp) for ramp in profile.get('ramps', ())],
-                          base=profile['base'], cliff=profile['cliff'], brushes=profile.get('brushes', []))
+                          base=profile['base'], cliff=profile['cliff'], brushes=profile.get('brushes', []), edits=profile.get('edits', []))
 
 
 def profile_object_ground(ground):

@@ -199,3 +199,13 @@ def test_must_follow_names_field_0_and_the_heights():
     names = [k for k, _ in tr.MUST_FOLLOW]
     assert names[0] == 'HeightMapData.elev' and 'BlendTileData field 0' in names
     assert tr.FIELDS[tr.IMPASSABLE] == 'impassable' and len(tr.FIELDS) == 8
+
+
+def test_edits_are_the_real_heights_the_lint_reads_last():
+    w = h = 220
+    b = 10
+    brush = [{'op': 'flatten', 'r': 40, 's': 1000, 'height': 500.0, 'dabs': [1000, 1000]}]
+    plain, _ = platmap.heights(island(brushes=brush), w, h, b)
+    edited, _ = platmap.heights(island(brushes=brush, edits=[(100, 100, 123.0), (101, 100, 124.0)]), w, h, b)
+    assert edited[100 + b, 100 + b] == 123.0 and edited[100 + b, 101 + b] == 124.0        # [j + border, i + border], after the brush
+    assert np.count_nonzero(edited != plain) == 2                                          # and nothing else moved

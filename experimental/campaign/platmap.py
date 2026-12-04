@@ -103,6 +103,7 @@ class Layout:
     gaps: list = dataclasses.field(default_factory=list)       # [Gap]: lint measures each
     brushes: list = dataclasses.field(default_factory=list)    # height strokes laid last (brush(); the map page's)
     grounds: list = dataclasses.field(default_factory=list)    # [Ground]: textures over shapes, under the roads
+    edits: list = dataclasses.field(default_factory=list)      # [(i, j, height)] cells (no border) a builder wrote straight into the .map; set last
 
 
 BRUSH_OPS = ('raise', 'lower', 'flatten')
@@ -243,6 +244,9 @@ def heights(layout, w, h, b):
         for st in layout.brushes:
             brush(e, st, b)
         e = e.astype(np.float32)
+    if layout.edits:                                        # the real heights of cells written past the shapes: the lint reads them, not a flatten stand-in
+        ij = np.asarray(layout.edits, np.float64)
+        e[ij[:, 1].astype(int) + b, ij[:, 0].astype(int) + b] = ij[:, 2]
     return e, problems
 
 
