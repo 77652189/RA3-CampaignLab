@@ -93,11 +93,15 @@ def check(m, enabled):
     return t
 
 
-# Mixed ownership loss scenes: whether to remove the preowned academy before a third order.
-MIXED_LOSS_SCENES = {'b': False, 'c': True}
+# Mixed ownership loss scenes: removal before the first order or before a third order.
+MIXED_LOSS_SCENES = {
+    'b': {},
+    'c': {'lose_last': True},
+    'd': {'lose_before_order': True},
+}
 
 
-def loss_check(m, destroy, transfer=None, lose_last=False):
+def loss_check(m, destroy, transfer=None, lose_last=False, lose_before_order=False):
     p = m.player()
     t = Test()
     x, y = m.site('base gun')
@@ -121,14 +125,22 @@ def loss_check(m, destroy, transfer=None, lose_last=False):
     if transfer:
         first.extend([lost_owned, ('TIMER_EXPIRED', 'Order first')])
         second.extend([owned, ('COUNTER', 'AcademyRank', 2, 0)])
+    clear_first = [('TIMER_EXPIRED', 'Clear first'), count(2, 1)]
+    if lose_before_order:
+        clear_first = [('TIMER_EXPIRED', 'Clear first'), owned, lost_owned]
+        first = [owned, destroyed, count(2, 0), ('COUNTER', 'AcademyRank', 2, 0),
+                 ('TIMER_EXPIRED', 'Order first')]
     t.scripts = [Script('Test - reveal and fund', [], [
         ('MAP_REVEAL_ALL_PERM', p), ('PLAYER_SET_MONEY', p, 2000)]),
         Script('Test - order first', first, [order]),
-        Script('Test - clear first', [('TIMER_EXPIRED', 'Clear first'), count(2, 1)], clear),
-        Script('Test - order second', [('TIMER_EXPIRED', 'Order second'), count(2, 0),
-                                       *second], [order])]
+        Script('Test - clear first', clear_first, clear)]
     timers = [('SET_MILLISECOND_TIMER', 'Clear first', 35.0 if transfer else 25.0),
               ('SET_MILLISECOND_TIMER', 'Order second', 49.0 if transfer else 39.0)]
+    if lose_before_order:
+        timers = [('SET_MILLISECOND_TIMER', 'Clear first', 16.0)]
+    else:
+        t.scripts.append(Script('Test - order second', [('TIMER_EXPIRED', 'Order second'), count(2, 0),
+                                                       *second], [order]))
     academy_bits = [(1, owned), (2, destroyed)]
     rank_bits = [(1, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, RANK))]
     if transfer:
@@ -154,6 +166,12 @@ def loss_check(m, destroy, transfer=None, lose_last=False):
     s8.total(t, 'AcademyState', '学院', academy_bits)
     s8.total(t, 'AcademyRecruit', '出兵', [(1, count(3, 1)), (1, count(3, 2))])
     s8.total(t, 'AcademyRank', '军衔', rank_bits)
+    if lose_before_order:
+        t.expect = [('学院', 3, '==', 1, 8), ('学院', 12, '==', 5, 14),
+                    ('学院', 18, '==', 3, 20), ('出兵', 18, '==', 0, 20), ('军衔', 18, '==', 0, 20),
+                    ('学院', 29, '==', 3, 34), ('出兵', 29, '==', 1, 34)]
+        s8.watch(t, 35)
+        return t
     start, stop = (28, 31) if transfer else (21, 23)
     empty_start, empty_stop = (44, 46) if transfer else (34, 37)
     second_start, second_stop = (57, 62) if transfer else (47, 52)
@@ -489,9 +507,8 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                            'b': lambda m: multiple_check(m, 2)},
           'engine_veterancytech_mixed': {
               'a': lambda m: multiple_check(m, 2, preowned=True, transfer='Second academy'),
-              **{v: (lambda m, lose_last=lose_last:
-                     loss_check(m, True, transfer='Second academy', lose_last=lose_last))
-                 for v, lose_last in MIXED_LOSS_SCENES.items()}},
+              **{v: (lambda m, scene=scene: loss_check(m, True, transfer='Second academy', **scene))
+                 for v, scene in MIXED_LOSS_SCENES.items()}},
           'engine_veterancytech_triple': {'a': lambda m: multiple_check(m, 2, count=3),
                                          'b': lambda m: multiple_check(m, 3, count=3)},
           'engine_veterancytech_quad': {'a': lambda m: multiple_check(m, 3, count=4),

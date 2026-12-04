@@ -385,6 +385,30 @@ mismatch = {xfail = "The second recruit is veteran on the bench and regular in t
 expect = "[v[2] for v in vals(rows)[57:62]] == [1] * 5"
 
 [[reading]]
+id = "transferred_academy_destroyed_before_first_order"
+scene = {build = "engine_veterancytech_mixed", check = "d", until = 34}
+bench = """CampVetMixedD_mcp_1204_061951: academy/recruit/rank masks were
+1/0/0 at s1–8, 5/0/0 at s9–13, 7/0/0 at s14, 3/0/0 at s15–23,
+and 3/1/1 at s24–36."""
+proves = """The named second academy joins the player and is destroyed before
+the first order. The preowned academy remains, with an empty exit yard and no
+rank observed before the first Peacekeeper appears."""
+expect = [
+    "vals(rows)[3:8] == [[1, 0, 0]] * 5",
+    "vals(rows)[12:14] == [[5, 0, 0]] * 2",
+    "vals(rows)[18:23] == [[3, 0, 0]] * 5",
+    "[v[:2] for v in vals(rows)[29:34]] == [[3, 1]] * 5",
+]
+
+[[reading]]
+id = "veteran_first_recruit_after_transferred_academy_dies"
+scene = {build = "engine_veterancytech_mixed", check = "d", until = 34}
+bench = "CampVetMixedD_mcp_1204_061951: first Peacekeeper rank mask was 1 at s24–36."
+proves = "The first recruit can be veteran even if no recruit was ordered while both academies were owned."
+mismatch = {xfail = "At s29–33 the bench recruit is veteran (1) and the simulator recruit is regular (0). See work/re/x135_veterancytech_loss_before_order.md."}
+expect = ["vals(rows)[29:34] == [[3, 1, 1]] * 5"]
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.
