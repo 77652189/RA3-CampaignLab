@@ -2047,7 +2047,7 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
-# Matched Crane scenes: variant -> vehicle, campaign cost, click, relations, optional damage and health.
+# Matched Crane scenes: variant -> vehicle, campaign cost, click, relations, damage, health, named order frame.
 SCENES = {
     'av': ('AlliedAntiStructureVehicle', 1400),
     'aw': ('JapanAntiStructureVehicle', 1800),
@@ -2076,18 +2076,25 @@ SCENES = {
     'us': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 275),
     'ut': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 550, 26),
     'uu': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 725, 3),
+    'uv': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 725, 3, 563),
     'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 
 
 def matched_vehicle_scene(m, vehicle, cost, right_click=False,
-                          crane_relation=FRIEND, tank_relation=NEUTRAL, damage=0, health=63):
+                          crane_relation=FRIEND, tank_relation=NEUTRAL, damage=0, health=63, named_frame=None):
     if right_click:
         m.ext_logs = ('units0to2000',)
         t = click_matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
         if damage:
             sample_damaged_vehicle(m, t, damage)
             t.expect[2] = ('Order Health', 0, 'ever==', health)
+        if named_frame is not None:
+            tank, crane = (m.role(f'{role} apoc').name for role in ('tank', 'crane'))
+            t.scripts.append(Script('Test - named entry on stock lane', [('COUNTER', 'Frame', 2, named_frame)],
+                                    [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane)]))
+            # The stock lane uses a script; keep the player inputs for the control lane.
+            del t.bench[2:5]
         return t
     if damage:
         m.ext_logs = ('units0to225',)
