@@ -102,13 +102,6 @@ def soviet_movement_check(m):
 CHECKS['engine_infpsov'] = {'a': soviet_movement_check}
 
 
-def japanese_movement_check(m):
-    """E133 Japanese retail host, unchanged E129 movement predictions.
-
-    Same-owner Mirage pauses; Guardian and third-owner Mirage move.
-    Exact entry/expiry and arrival seconds remain INFERRED.
-    """
-    return soviet_movement_check(m)
-
-
-CHECKS['engine_infpjap'] = {'a': japanese_movement_check}
+# E133 Japanese retail host: E129's predictions unchanged (same-owner Mirage pauses; Guardian and third-owner Mirage
+# move; exact entry/expiry and arrival seconds INFERRED)
+CHECKS['engine_infpjap'] = {'a': soviet_movement_check}
