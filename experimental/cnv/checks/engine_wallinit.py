@@ -25,6 +25,7 @@ wallinitall:g (2026-12-04): the spawned segment returns by s12.93; the spawned h
 wallinitnear:a (2026-12-04): after the spawned hub is killed, both owners count one segment from s12.8.
 wallinitnear:b (2026-12-04): after the spawned segment is killed, the hub survives and only the original owner counts a segment from s13.0.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
+wallinitchild:a (2026-12-04): unnamed child / no-module / direct wall counts reach 1 / 1 / 1; NO_ATTACK goes 1, 1, 2.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -95,6 +96,11 @@ def segment_status_override(m, transfer_at):
 
 SPAWNED_TRANSFER_SCENES = {'f': 's', 'g': 'r', 'h': 'p', 'i': 'm'}
 
+UNNAMED_ALT_SCENES = {  # Spawn order, roles that start with NO_ATTACK.
+    ('wallinitalt', 'c'): (('hub', 'none', 'segment'), ('segment',)),
+    ('wallinitchild', 'a'): (('child', 'none', 'segment'), ('child', 'segment')),
+}
+
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
     t = Test()
@@ -122,7 +128,8 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
     return t
 
 
-def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT'):
+def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT',
+            secondary_roles=('segment',)):
     """Spawn the controls in sequence and count each change in the configured status."""
     m.ext = True
     t = Test()
@@ -138,9 +145,9 @@ def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT'
         counted('Wall ' + role, role, t, kind=kindof('WALL_PIECE'), area=spawn, player=p1, most=2)
     counted('Wall status', 'WallStatus', t, status=status(secondary_status), player=p1, most=4)
     t.expect = [(role, 14, '==', 1) for role in roles]
-    t.expect.append(('WallStatus', 14, '==', int('segment' in roles)))
+    t.expect.append(('WallStatus', 14, '==', sum(role in secondary_roles for role in roles)))
     if secondary_status != 'WALL_SEGMENT':
-        t.expect.append(('WallStatus', 6, '==', 0, 9))
+        t.expect.append(('WallStatus', 6, '==', sum(role in secondary_roles for role in roles[:2]), 9))
     t.bench = [('bench_watch', dict(seconds=20, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
@@ -468,8 +475,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'c': lambda m: transferred(m, return_delays=(180,)),
                           'd': lambda m: transferred(m, kill_role='segment')},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
-                          'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK'),
-                          'c': lambda m: unnamed(m, secondary_status='NO_ATTACK')},
+                          'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True),
                            'c': lambda m: plug(m, delete_middle=True),
                            'd': lambda m: plug(m, delete_middle=True, move_delay=15),
@@ -495,3 +501,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                        'j': lambda m: one_cell_connection(m, preplaced_hub=True)},
           'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
+
+for (build, variant), (roles, secondary_roles) in UNNAMED_ALT_SCENES.items():
+    CHECKS.setdefault(build, {})[variant] = (
+        lambda m, roles=roles, secondary_roles=secondary_roles:
+        unnamed(m, roles, 'NO_ATTACK', secondary_roles))

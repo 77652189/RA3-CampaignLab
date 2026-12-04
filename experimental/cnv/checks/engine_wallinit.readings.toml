@@ -414,6 +414,13 @@ proves = "The player-wide NO_ATTACK count increases only after CREATE_UNNAMED_ON
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 1)]"
 
 [[reading]]
+id = "unnamed_child_inherits_wall_builder_secondary_status"
+scene = {build = "wallinitchild", check = "a", until = 16}
+bench = "E935 CampWallChildA_mcp_1204_140424: child / no-module / direct wall / NO_ATTACK at logic s2.93–5.93: 1 / 0 / 0 / 1; s6.87–10.0: 1 / 1 / 0 / 1; s10.93–23.13: 1 / 1 / 1 / 2."
+proves = "An unnamed child of the configured secondary wall starts with the inherited NO_ATTACK status. The no-module control leaves the count unchanged and the direct declaration adds one more."
+expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 1, 0, 1), (1, 1, 1, 2)]"
+
+[[reading]]
 id = "named_spawn_sets_wall_segment_on_the_retail_soviet_segment"
 scene = {build = "wallinitsov", check = "a", until = 13}
 bench = "E526 CampWallSovA_mcp_1201_151502: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–15.0."

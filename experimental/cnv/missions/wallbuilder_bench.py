@@ -27,13 +27,22 @@ def wall(mode, secondary_status=None):
     return Unit(name, xml, what='WallBuilder initialization ' + mode)
 
 
-def mission(secondary_status=None):
+def mission(secondary_status=None, inherited=False):
     units = [wall(mode, secondary_status) for mode in ('hub', 'segment', 'none')]
     name = 'CampWallAlt' if secondary_status else 'CampWallInit'
+    roles = ('hub', 'segment', 'none')
+    if inherited:
+        parent = units[1].id
+        child = 'CNVWallChild'
+        units[0] = Unit(child, f'''<AssetDeclaration xmlns="uri:ea.com:eala:asset">
+    <Includes><Include type="instance" source="DATA:CNVUnits/Data/{parent}.xml"/></Includes>
+    <GameObject id="{child}" inheritFrom="{parent}"/>
+</AssetDeclaration>''')
+        name = 'CampWallChild'
+        roles = ('child', 'segment', 'none')
     m = Mission(name=name, map=festival, units=units, facts={})
     m.ext = secondary_status is not None
-    for i, unit in enumerate(units):
-        role = ('hub', 'segment', 'none')[i]
+    for i, (role, unit) in enumerate(zip(roles, units)):
         dy = (i - 1) * 300
         m.put(unit.id, 'west field', 0, dy, role=role, name='UNIT - Wall ' + role)
         m.waypoint('spawn ' + role, 'Test Wall Spawn ' + role, 'west field', 300, dy)
@@ -77,6 +86,7 @@ def construction(enabled=True, max_segments=None, exclude_template=None):
 
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),
+           'wallinitchild': lambda: mission(secondary_status='NO_ATTACK', inherited=True),
            'wallbuildoff': lambda: construction(enabled=False),
            'wallmax10': lambda: construction(max_segments=10),
            'wallmax1': lambda: construction(max_segments=1),
