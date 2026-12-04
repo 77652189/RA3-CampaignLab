@@ -79,7 +79,7 @@ SIM = {
     'infiltrators': {'world': WIRE, 'peers': WIRE, 'wallet': WIRE, 'going': STATE, 'off_until': STATE,
                      'observers': STATE, 'unit_observers': STATE, 'paralyzed_until': STATE, 'attack_until': STATE},
     'lift_timers': {'remaining': STATE, 'height': STATE, 'landing': STATE, 'landed': STATE},
-    'production': {'world': WIRE, 'peers': WIRE, 'queues': STATE, 'produced_to': STATE, 'placing': STATE,
+    'production': {'world': WIRE, 'peers': WIRE, 'relation_items': WIRE, 'queues': STATE, 'produced_to': STATE, 'placing': STATE,
                    'pack_hold': STATE, 'gifts': STATE},
     'sweeps': {'world': WIRE, 'peers': WIRE, 'lines': STATE, 'rings': STATE},
     'commands': {'_w': WIRE, '_r': WIRE, '_issued': STATE, '_libs': WIRE, 'hud_off': STATE},
