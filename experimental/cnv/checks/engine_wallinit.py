@@ -13,8 +13,8 @@ wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and b
 from parts import Script, Test, counted, kindof, square, status
 
 
-# wallhubadj transfer variants: named role to kill after transfer, if any.
-SCENES = {'d': None, 'e': 'hub', 'f': 'segment'}
+# wallhubadj variants: role to transfer, then role to kill (if any).
+SCENES = {'d': ('hub', None), 'e': ('hub', 'hub'), 'f': ('hub', 'segment'), 'g': ('segment', 'hub')}
 
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
@@ -149,9 +149,13 @@ def transferred(m, return_to_owner=False, kill_role=None, role='segment'):
                          ('segment', 14, '==', 11 if kills_hub else 0, 18),
                          ('WallStatus', 14, '==', int(kills_hub), 18), ('NewWallStatus', 14, '==', 0, 18)]
         else:
-            t.expect = [('hub', 2, '==', 10), ('segment', 2, '==', 11, 10)] + t.expect[2:4] + [
+            kills_hub = kill_role == 'hub'
+            t.expect = [('hub', 2, '==', 10, 10) if kills_hub else ('hub', 2, '==', 10),
+                        ('segment', 2, '==', 11, 10)] + t.expect[2:4] + [
                 ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1, 10),
-                ('segment', 14, '==', 0), ('NewWallStatus', 14, '==', 0)]
+                ('hub', 14, '==', 0 if kills_hub else 10, 18),
+                ('segment', 14, '==', 11 if kills_hub else 0, 18),
+                ('WallStatus', 14, '==', 0, 18), ('NewWallStatus', 14, '==', int(kills_hub), 18)]
     t.bench[0][1].update(seconds=18, lines=len(t.counters))
     return t
 
@@ -326,7 +330,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
-                         **{v: (lambda m, v=v: transferred(m, role='hub', kill_role=SCENES[v])) for v in SCENES}},
+                         **{v: (lambda m, v=v: transferred(m, role=SCENES[v][0], kill_role=SCENES[v][1]))
+                            for v in SCENES}},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
