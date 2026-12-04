@@ -647,6 +647,16 @@ expect = ["any(615 <= r['Frame'] <= 968 and (r['State'], r['Wallet']) == (70, 0)
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "overlapping_conscript_filters_still_allow_an_attack_order_under_mutual_hostility"
+scene = {build = "engine_cranerecycle", check = "ji", until = 130.6, script = "74.4001 攻击 Tank off 打 Crane off; 111.8667 回收 Hammer control 去 Crane control"}
+bench = "E821 CampRecycleJi_mcp_1203_203627: State / Wallet / Ally Wallet reads 70/0/0 at f614–971 and f1175–1532, then 34/750/0 at f1738–1959. The stock-side Conscript receives no new order. The dual-list Conscript accepts an attack order at f1116 and first damages the Crane at f1124. The Hammer accepts recycling at f1678, pays 750 at f1724 and disappears at f1725."
+proves = "Under mutual hostility the Conscript on both lists attacks the Crane and both Conscripts survive. The same-owner Hammer provides the sole refund. The replay supplies the accepted orders and checks the sampled outcomes. Native right-click dispatch and exact entry timing remain gaps. See work/re/e821_crane_mutual_enemy_clicked_overlap.md."
+expect = ["any(614 <= r['Frame'] <= 971 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "any(1175 <= r['Frame'] <= 1532 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "1738 <= rows[-1]['Frame'] <= 1959 and (rows[-1]['State'], rows[-1]['Wallet']) == (34, 750)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
