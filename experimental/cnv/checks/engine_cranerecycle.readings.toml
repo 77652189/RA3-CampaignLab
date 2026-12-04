@@ -28,6 +28,24 @@ expect = [
 ]
 
 [[reading]]
+id = "named_entry_leaves_campaign_tesla_tanks_outside_hostile_cranes"
+scene = {build = "engine_cranerecycleapoc", check = "uk", until = 15.5}
+bench = "E848 CampRecycleApUk_mcp_1204_003133: State / Wallet / Ally Wallet f46–68 70/0/0, f77–84 71/0/0, f92–225 61/750/0. The same-owner Hammer receives the order at f45, refunds 750 at f91 and disappears at f92. Both Tesla Tanks have only their initial command in ucmd."
+proves = "When the Crane owner sees the tank owner as hostile and the tank owner sees the Crane owner as friendly, both Tesla Tanks stay outside the approach areas and survive the named enter order. Only the same-owner Hammer refunds. The native rejection stage remains a gap."
+expect = [
+    "any(46 <= r['Frame'] <= 68 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 61, 750, 0)",
+]
+
+[[reading]]
+id = "the_hammer_approach_is_sampled_at_f77_to_f84"
+scene = {build = "engine_cranerecycleapoc", check = "uk", until = 15.5}
+bench = "E848: State / Wallet = 71/0 at f77 and f84."
+proves = "The HUD sees the Hammer enter the approach area while all three vehicles are still alive and before the refund."
+expect = "any(77 <= r['Frame'] <= 84 and (r['State'], r['Wallet']) == (71, 0) for r in rows)"
+mismatch = {xfail = "Replay samples 71/0 at f76 and f91 with no sample inside f77–84. Native HUD and replay sampling phases remain a gap (work/re/handoff-e-archive.md, E848)."}
+
+[[reading]]
 id = "right_click_recycles_a_campaign_tesla_tank_at_a_friendly_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ua", until = 94.1, script = "37.8 回收 Tank apoc 去 Crane apoc"}
 bench = "E838 CampRecycleApUa_mcp_1203_230248: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f98–421 61/750/0, f627–1411 25/2400/0. The stock Tesla Tank takes the Crane-target order at f567, pays out 1650 at f612 and disappears at f613."

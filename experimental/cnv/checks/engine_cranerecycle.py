@@ -42,6 +42,7 @@ Refunds go to the vehicle owner. The module-off control
 stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-03 ud: f99–1417 State/Wallet/Ally Wallet 61/750/0 when the Crane owner sees the Tesla Tanks as enemies.
 2026-12-03 ue: f97–1425 State/Wallet/Ally Wallet 61/750/0 with mutual hostility; both Tesla Tanks attack.
+2026-12-04 uk: f92–225 State/Wallet/Ally Wallet 61/750/0 on named entry when the Crane owner sees the Tesla Tanks as enemies.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -2069,6 +2070,7 @@ SCENES = {
     'uh': ('SovietAntiVehicleVehicleTech2', 2200, True, NEUTRAL, ENEMY),
     'ui': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, FRIEND),
     'uj': ('SovietAntiVehicleVehicleTech2', 2200, False, FRIEND, NEUTRAL, 275),
+    'uk': ('SovietAntiVehicleVehicleTech2', 2200, False, ENEMY, FRIEND),
     'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 
@@ -2080,7 +2082,9 @@ def matched_vehicle_scene(m, vehicle, cost, right_click=False,
         return click_matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
     if damage:
         return damaged_vehicle(m, vehicle, cost, damage)
-    return matched_vehicles(m, vehicle, cost)
+    if (crane_relation, tank_relation) != (FRIEND, NEUTRAL):
+        m.ext_logs = ('units0to225',)
+    return matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
 
 
 CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked,
