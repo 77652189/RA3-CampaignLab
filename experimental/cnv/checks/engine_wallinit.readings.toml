@@ -348,6 +348,14 @@ expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 1
 mismatch = "Scripted placements replay both hubs without the connection or its charge. The SDK filter does not specify the output template, and wallmax2:c sees WALL_SEGMENT without increasing the ordinary segment template count. See work/re/e649_wall_one_cell_identity.md."
 
 [[reading]]
+id = "a_preplaced_hub_and_a_bought_endpoint_settle_without_a_segment"
+scene = {build = "wallmax2", check = "j", until = 57, script = "21 生产 AlliedWallPiece 在 yard; 41 放置 AlliedWallPiece 在 @550,1535"}
+bench = "E835 CampWallMax2J_mcp_1203_223214: hubs / WallStatus / funds are 1 / 0 / 10000 at s2.07–37.4, then 2 / 0 / 9990 at s44.87–57.33."
+proves = "The second hub was bought for 10 and no WALL_SEGMENT was counted with a preplaced first hub in this layout. The snapped grid cells and the first hub's connection eligibility remain gaps. Replay placements and order frames are INFERRED. See work/re/e835_wall_preplaced_endpoint.md."
+expect = ["any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, 10000) for r in rows)",
+          "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 0, 9990)"]
+
+[[reading]]
 id = "both_wall_budgets_pay_for_the_first_hub_and_place_the_second"
 scenes = {short = {build = "wallmax2", check = "d", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}, exact = {build = "wallmax2", check = "e", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}}
 bench = "E710 CampWallMax2D_mcp_1203_015257 / CampWallMax2E_mcp_1203_015524: both runs settle at one hub before s40, with funds 10 and 20 respectively. Both finish with two hubs."

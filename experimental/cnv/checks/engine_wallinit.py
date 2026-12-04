@@ -12,6 +12,7 @@ wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and b
 wallhubadj:h (2026-12-03): after segment transfer, deleting the hub leaves the recipient's segment count at one.
 wallhubadj:j (2026-12-03): deleting the transferred hub leaves the original owner's segment count at one.
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
+wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -181,11 +182,15 @@ def transferred(m, return_to_owner=False, kill_role=None, role='segment', remova
 
 
 def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_area=None,
-                 drag_preview=True, endpoint=(741, 284), count_segment_template=False, funds=10000, top_ups=()):
-    """Place a retail hub, then try an endpoint on or off the placement grid axis."""
+                 drag_preview=True, endpoint=(741, 284), count_segment_template=False, funds=10000, top_ups=(),
+                 preplaced_hub=False):
+    """Try an endpoint on or off the placement grid axis from a player-built or preplaced hub."""
     t = Test()
     p1 = m.player('p1')
     x, y = m.site('legs start')
+    if preplaced_hub:
+        # INFERRED from the bought hub's screen position in the fixed E646 view.
+        m.put('AlliedWallPiece', 'legs start', 8, 8, role='first hub', name='UNIT - First wall hub')
     t.waypoints['Wall view'] = x, y
     t.scripts = [Script('Test - set up wall construction', [], [
         ('MAP_REVEAL_ALL_PERM', p1), ('PLAYER_SET_MONEY', p1, funds),
@@ -235,10 +240,9 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
     t.bench = [('bench_start', dict(hold=False)),
                ('bench_watch', dict(watch, seconds=2)),
                ('bench_view', dict(x=x, y=y)),
-               ('bench_click', dict(x=1147, y=252, world=False)),
-               button,
-               ('bench_click', dict(x=x, y=y)),
-               ('bench_watch', dict(watch, seconds=5))]
+               ('bench_click', dict(x=1147, y=252, world=False))]
+    if not preplaced_hub:
+        t.bench += [button, ('bench_click', dict(x=x, y=y)), ('bench_watch', dict(watch, seconds=5))]
     if reselect or grid_axis:
         t.bench.append(button)
     if grid_axis:
@@ -263,14 +267,15 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-def one_cell_connection(m, count_segment_template=False, funds=10000, top_ups=()):
+def one_cell_connection(m, count_segment_template=False, funds=10000, top_ups=(), preplaced_hub=False):
     """Reuse the same clicks for single-cell cap and connection-filter controls."""
     if count_segment_template:
         m.ext_logs = ('units880to1200',)
     if top_ups:
         m.ext_logs = ('units930to1350' if len(top_ups) > 1 else 'units930to1200',)
     return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306),
-                        count_segment_template=count_segment_template, funds=funds, top_ups=top_ups)
+                        count_segment_template=count_segment_template, funds=funds, top_ups=top_ups,
+                        preplaced_hub=preplaced_hub)
 
 
 def plug_scene():
@@ -386,6 +391,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                        'f': lambda m: one_cell_connection(m, funds=20, top_ups=((1050, 10),)),
                        'g': lambda m: one_cell_connection(m, funds=30, top_ups=((1050, 10),)),
                        'h': lambda m: one_cell_connection(m, funds=20, top_ups=((1050, 5), (1170, 10))),
-                       'i': lambda m: one_cell_connection(m, funds=30, top_ups=((1050, 5), (1170, 10)))},
+                       'i': lambda m: one_cell_connection(m, funds=30, top_ups=((1050, 5), (1170, 10))),
+                       'j': lambda m: one_cell_connection(m, preplaced_hub=True)},
           'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
