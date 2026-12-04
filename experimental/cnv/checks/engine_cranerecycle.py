@@ -54,6 +54,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 wd: Both Hammers are selected and refund 750 each after clearing UNSELECTABLE on the second Hammer at f75. The live same-frame clear latch stays unset.
 2026-12-04 we: With SlaughterHordeContain removed from the off Crane, both Hammers are selected after the same status clear, but only the on Hammer takes a recycle order and refunds 750.
 2026-12-04 wf: With the f75 clear on the off Crane, both Hammers take right-click orders and refund 750 each. The same-frame clear latch stays unset.
+2026-12-04 wg: With the same f75 clear, sampling at f76 latches bit 32. Both Hammers still refund 750 each.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -63,7 +64,8 @@ NEUTRAL = (1, 0.0, 'Neutral')
 ENEMY = (0, 0.0, 'Enemy')
 
 
-# Status, protected roles, right-click lanes, off-lane module, status frame (0 = startup), optional clear frame.
+# Status, protected roles, right-click lanes, off-lane module, status frame (0 = startup),
+# optional clear frame and confirmation delay.
 RECYCLE_STATUS_SCENES = {
     'an': ('UNDER_IRON_CURTAIN', ('tank off',), (), True, 0),
     'ao': ('UNDER_IRON_CURTAIN', ('crane off',), (), True, 0),
@@ -84,6 +86,7 @@ RECYCLE_STATUS_SCENES = {
     'wd': ('UNSELECTABLE', ('tank off',), ('on', 'off'), True, 0, 75),
     'we': ('UNSELECTABLE', ('tank off',), ('on', 'off'), False, 0, 75),
     'wf': ('UNSELECTABLE', ('crane off',), ('on', 'off'), True, 0, 75),
+    'wg': ('UNSELECTABLE', ('crane off',), ('on', 'off'), True, 0, 75, 1),
 }
 
 
@@ -1402,7 +1405,8 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
     return t
 
 
-def recycle_status_scene(m, state, protected_roles, click_tags, keep_module, status_frame, clear_frame=0):
+def recycle_status_scene(m, state, protected_roles, click_tags, keep_module, status_frame, clear_frame=0,
+                         confirm_delay=0):
     """Compare recycling with a status set on Hammers or Cranes."""
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
@@ -1423,7 +1427,7 @@ def recycle_status_scene(m, state, protected_roles, click_tags, keep_module, sta
         t.scripts.insert(-1, Script('Test - clear recycle status', [('COUNTER', 'Frame', 2, clear_frame)],
             [('UNIT_CHANGE_OBJECT_STATUS', name, state, 0) for name in protected]))
         t.scripts.insert(-1, Script('Test - latch cleared recycle status',
-            [('COUNTER', 'Approach', 2, 4), ('COUNTER', 'Frame', 2, clear_frame)]
+            [('COUNTER', 'Approach', 2, 4), ('COUNTER', 'Frame', 2, clear_frame + confirm_delay)]
             + [('UNIT_HAS_OBJECT_STATUS', name, state, 'NOT') for name in protected],
             [('INCREMENT_COUNTER', 32, 'Approach')]))
     # Approach bits 1 and 2 are the arrivals, bit 4 confirms the status, and bit 32 confirms its removal.
@@ -1463,9 +1467,14 @@ def recycle_status_scene(m, state, protected_roles, click_tags, keep_module, sta
                                  ('Wallet', 0, '<=', 750)])
             if clear_frame:
                 t.bench[0][1].update(seconds=12, until='c3==36')
-                t.expect = [('Approach', 0, 'ever==', value) for value in (4, 12, 13, 29)]
+                # The delayed confirmation sets bit 32 before either selection.
+                confirmed = 32 if confirm_delay else 0
+                t.expect = [('Approach', 0, 'ever==', 4)]
+                t.expect.extend(('Approach', 0, 'ever==', value + confirmed) for value in (12, 13, 29))
+                if confirm_delay:
+                    t.expect.append(('Approach', 0, 'ever==', 36))
                 if keep_module:
-                    t.expect.extend([('Approach', 0, 'ever==', 31), ('Alive', 0, 'ever==', 0),
+                    t.expect.extend([('Approach', 0, 'ever==', 31 + confirmed), ('Alive', 0, 'ever==', 0),
                                      ('Wallet', 0, 'ever==', 1500)])
                 else:
                     t.expect.extend([('Alive', 0, '>=', 2), ('Wallet', 0, '<=', 750)])

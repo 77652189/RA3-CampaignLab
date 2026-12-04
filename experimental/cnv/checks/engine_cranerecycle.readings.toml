@@ -6168,3 +6168,23 @@ bench = "E931: Approach shows 12 after the on Hammer box and 29 after the off Ha
 proves = "The live NAMED_SELECTED counters latch both Hammers before their respective right-clicks."
 expect = "any(r['Approach'] == 12 for r in rows) and any(r['Approach'] == 29 for r in rows)"
 mismatch = {xfail = "E931: both selection latches set in the live run but stay clear in the order-only replay. See work/re/handoff-e.md and E931 in its archive."}
+
+[[reading]]
+id = "off_crane_clear_is_visible_at_the_next_frame"
+scene = {build = "engine_cranerecycle", check = "wg", until = 108.33, script = "39.67 回收 Tank on 去 Crane on; 89.47 回收 Tank off 去 Crane off"}
+bench = "E932 CampRecycleWg_mcp_1204_131932: f76 HUD is 3/36/0 (Alive/Approach/Wallet), then 3/44/0, 2/45/750, 2/61/750, and 0/63/1500 through s108.33. Orders at f595/f1342 refund 750 each at f641/f1388."
+proves = "The f75 clear is visible to the f76 negated status check. Both orders recycle; mask the live box-selection bits when replaying only the orders."
+expect = """
+(any((r['Alive'], r['Approach'] & 39, r['Wallet']) == (3, 4, 0) for r in rows)
+and any((r['Alive'], r['Approach'] & 39, r['Wallet']) == (3, 36, 0) for r in rows)
+and any((r['Alive'], r['Approach'] & 39, r['Wallet']) == (2, 37, 750) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & 39, rows[-1]['Wallet']) == (0, 39, 1500))
+"""
+
+[[reading]]
+id = "both_hammers_are_box_selected_after_the_next_frame_status_sample"
+scene = {build = "engine_cranerecycle", check = "wg", until = 108.33, script = "39.67 回收 Tank on 去 Crane on; 89.47 回收 Tank off 去 Crane off"}
+bench = "E932: the two live boxes latch selection bits 8 and 16; Approach reads 44 after the first and 61 after the second."
+proves = "The live selection latches set after the delayed confirmation."
+expect = "any(r['Approach'] & 24 == 8 for r in rows) and any(r['Approach'] & 24 == 24 for r in rows)"
+mismatch = {xfail = "E932: live box selection sets bits 8 and 16, which the order-only replay leaves clear. See work/re/handoff-e.md and E932 in its archive."}
