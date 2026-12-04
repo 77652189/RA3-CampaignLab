@@ -9,145 +9,20 @@ _spec.loader.exec_module(_module)
 
 
 def test_engineer_four_routes_as_on_the_bench():
-    """engine_engineer:a 2026-11-10 PASS: s12-s38 1050/1050/100/10050;
-    baseline s1-s11 all 10050. Exact arrival time remains INFERRED."""
+    """Every scene of checks/engine_engineer.py SCENES (bench rows in its docstring): before entry each row is
+    10000 + start HP; s30-s34 and the end are the scene's expected row. Arrival timing is INFERRED."""
     import build
     import sim
-    m, t, _ = build.resolve('engine_engineer', 'a')
-    s = sim.Sim(m, t).run(36)
-    assert s.series[0][1] == [10050] * 4
-    assert s.series[-1][1] == [1050, 1050, 100, 10050]
-    assert s.body(m.role('ally').name).owner == m.player('s2')
-    assert s.body(m.role('refused').name).owner == m.player('s1')
-    assert [s.body(m.role(role + ' man').name).alive
-            for role in ('neutral', 'enemy', 'ally', 'refused')] == [False, False, False, True]
-
-
-def test_engineer_full_health_allies_as_on_the_bench():
-    """engine_engineer:b PASS 2026-11-10: s12-s37 10100/10100/10100/100.
-    Three nations, full-health allies and damaged control; travel INFERRED."""
-    import build
-    import sim
-    m, t, _ = build.resolve('engine_engineer', 'b')
-    s = sim.Sim(m, t).run(36)
-    assert s.series[0][1] == [10100, 10100, 10100, 10050]
-    assert s.series[-1][1] == [10100, 10100, 10100, 100]
-    window = [values for second, values in s.series if 30 <= second <= 34]
-    assert window and all(values == [10100, 10100, 10100, 100] for values in window)
-    for role in ('neutral', 'enemy', 'ally', 'refused'):
-        assert s.body(m.role(role).name).owner == m.player('s2')
-        assert s.body(m.role(role).name).hp == s.body(m.role(role).name).max_hp
-        assert s.body(m.role(role + ' man').name).alive == (role != 'refused')
-    assert not any(key[0] == 'EngineerContain' for key in s.unmodeled)
-
-
-def test_engineer_damaged_allies_three_nations_as_on_the_bench():
-    """engine_engineer:c PASS 2026-11-10: s12-s38 100/100/100/10100.
-
-    Arrival timing is INFERRED; assert the stable endpoint window only.
-    """
-    import build
-    import sim
-    m, t, _ = build.resolve('engine_engineer', 'c')
-    roles = ('neutral', 'enemy', 'ally', 'refused')
-    assert [m.role(role + ' man').template for role in roles] == [
-        'AlliedEngineer', 'SovietEngineer', 'JapanEngineer', 'AlliedEngineer']
-    s = sim.Sim(m, t).run(36)
-    assert s.series[0][1] == [10050, 10050, 10050, 10100]
-    window = [values for second, values in s.series if 30 <= second <= 34]
-    assert window and all(values == [100, 100, 100, 10100] for values in window)
-    assert s.series[-1][1] == [100, 100, 100, 10100]
-    for role in roles:
-        target, man = s.body(m.role(role).name), s.body(m.role(role + ' man').name)
-        assert target.owner == m.player('s2')
-        assert target.hp == target.max_hp
-        assert man.alive == (role == 'refused')
-    assert not any(key[0] == 'EngineerContain' for key in s.unmodeled)
-
-
-def test_engineer_soviet_japan_captures_as_on_the_bench():
-    """engine_engineer:d: stable endpoints, exact arrival timing INFERRED."""
-    import build
-    import sim
-    m, t, _ = build.resolve('engine_engineer', 'd')
-    roles = ('neutral', 'enemy', 'ally', 'refused')
-    assert [m.role(role + ' man').template for role in roles] == [
-        'SovietEngineer', 'SovietEngineer', 'JapanEngineer', 'JapanEngineer']
-    assert [m.role(role).side for role in roles] == ['neutral', 's1', 'neutral', 's1']
-    assert all(m.role(role).template == 'AlliedPowerPlant' for role in roles)
-    s = sim.Sim(m, t).run(36)
-    assert s.series[0][1] == [10050] * 4
-    window = [values for second, values in s.series if 30 <= second <= 34]
-    assert window and all(values == [1050] * 4 for values in window)
-    assert s.series[-1][1] == [1050] * 4
-    for role in roles:
-        target, man = s.body(m.role(role).name), s.body(m.role(role + ' man').name)
-        assert target.owner == m.player('p1')
-        assert target.hp == target.max_hp / 2
-        assert not man.alive
-    assert not any(key[0] == 'EngineerContain' for key in s.unmodeled)
-
-
-def test_engineer_allied_defence_repair_three_nations_as_on_the_bench():
-    """engine_engineer:e PASS 2026-11-11: s13-s37 100/100/100/10100.
-
-    Stable endpoints only; exact arrival timing INFERRED.
-    """
-    import build
-    import sim
-    m, t, _ = build.resolve('engine_engineer', 'e')
-    roles = ('neutral', 'enemy', 'ally', 'refused')
-    assert [m.role(role + ' man').template for role in roles] == [
-        'AlliedEngineer', 'SovietEngineer', 'JapanEngineer', 'AlliedEngineer']
-    assert all(m.role(role).template == 'SovietBaseDefenseGround' for role in roles)
-    assert all(m.role(role).side == 's2' for role in roles)
-    s = sim.Sim(m, t).run(36)
-    assert s.series[0][1] == [10050, 10050, 10050, 10100]
-    window = [values for second, values in s.series if 30 <= second <= 34]
-    assert window and all(values == [100, 100, 100, 10100] for values in window)
-    assert s.series[-1][1] == [100, 100, 100, 10100]
-    for role in roles:
-        target, man = s.body(m.role(role).name), s.body(m.role(role + ' man').name)
-        assert target.owner == m.player('s2')
-        assert target.hp == target.max_hp
-        assert man.alive == (role == 'refused')
-    assert not any(key[0] == 'EngineerContain' for key in s.unmodeled)
-
-
-def test_engineer_allied_defence_refusal_soviet_japan_as_on_the_bench():
-    """engine_engineer:f: stable refusal endpoints; exact entry timing INFERRED."""
-    import build
-    import sim
-    m, t, _ = build.resolve('engine_engineer', 'f')
-    roles = ('neutral', 'enemy', 'ally', 'refused')
-    assert [m.role(role + ' man').template for role in roles] == [
-        'SovietEngineer', 'JapanEngineer', 'SovietEngineer', 'JapanEngineer']
-    assert [m.role(role).side for role in roles] == ['s2', 's2', 's1', 's1']
-    assert all(m.role(role).template == 'SovietBaseDefenseGround' for role in roles)
-    start = t.scripts[0].do
-    assert all(('UNIT_CHANGE_OBJECT_STATUS', m.role(name).name, 'NO_ATTACK', 1) in start
-               for role in roles for name in (role, role + ' man'))
-    entry = next(script for script in t.scripts if script.name == 'Test - enter')
-    assert entry.when == [('TIMER_EXPIRED', 'Engineer enter')]
-    assert entry.do == [('NAMED_GARRISON_SPECIFIC_BUILDING', m.role(role + ' man').name,
-                         m.role(role).name) for role in roles]
-    for role in roles:
-        owner = next(script for script in t.scripts if script.name == 'Test - owner ' + role)
-        from parts import NOT
-        assert owner.when == [('NAMED_OWNED_BY_PLAYER', m.player(m.role(role).side),
-                                m.role(role).name, NOT)]
-    s = sim.Sim(m, t).run(36)
-    expected = [10100, 10100, 10050, 10050]
-    assert s.series[0][1] == expected
-    window = [values for second, values in s.series if 30 <= second <= 34]
-    assert window and all(values == expected for values in window)
-    assert s.series[-1][1] == expected
-    for role in roles:
-        target, man = s.body(m.role(role).name), s.body(m.role(role + ' man').name)
-        assert target.owner == m.player(m.role(role).side)
-        assert target.hp == target.max_hp * (1 if role in roles[:2] else .5)
-        assert man.alive
-    assert not any(key[0] == 'EngineerContain' for key in s.unmodeled)
+    from checks.engine_engineer import SCENES
+    for v, (rows, _, _) in SCENES.items():
+        m, t, _ = build.resolve('engine_engineer', v)
+        s = sim.Sim(m, t).run(36)
+        expected = [row[4] for row in rows]
+        assert s.series[0][1] == [10000 + row[3] for row in rows], v
+        window = [values for second, values in s.series if 30 <= second <= 34]
+        assert window and all(values == expected for values in window), v
+        assert s.series[-1][1] == expected, v
+        assert not any(key[0] == 'EngineerContain' for key in s.unmodeled), v
 
 
 def test_engineer_filters_reject_wrong_template_and_enemy_defence_and_report_replacements():

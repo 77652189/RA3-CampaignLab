@@ -26,6 +26,17 @@
 
 验收要求是读数入库、跑器核对相符、规则有模块测试。晋级门槛见 `work/re/handoff-coord.md` 的「已对拍」口径，自动取证见 `experimental/cnv/inventory.py` 的 `conformance_probes`（按台子源码归项）和 `declared_items`（`item` 可写单个字符串或列表）。两者以无全局 `mismatch` 的读数取证，清单计分时无须先跑测试。
 
+## 台子检查写成场景表
+
+`checks/engine_*.py` 里同一台子的多个场景不再一个场景写一个函数（`benches/` 下的 `checks.py` 同理）。样板 `experimental/cnv/checks/engine_engineer.py`：
+
+1. 场景之间只差数据的（模板、阵营、血量、哪几道下令、预期读数），写成模块顶上一张表 `SCENES = {变体: (...)}`，一行一个场景，注释写清列的含义。
+2. 一个 `check(m, v)` 按表摆兵、下令、出计数器、写 `t.expect`；`CHECKS = {构建名: {v: (lambda m, v=v: check(m, v)) for v in SCENES}}`。构建名、变体字母、计数器名和脚本顺序不变，台上读数就不变。
+3. 台上读数（日期 + 关键窗口）按场景一行写进模块文档串，不再每个函数一段。
+4. 模拟器测试也按表循环（样板 `tests/test_simengineer.py` 第一条），预期从表里取，不在测试里再抄一遍数字；改错表里一个预期值，这条必须变红。
+5. 改旧文件时先录改前每个变体的 `build.resolve(构建名, 变体)` 输出（任务 + 检查，深比较）和模拟器逐秒读数，改后逐项相同才提交。
+6. 结构真的不同的场景（换地图、按鼠标、加假设分支）照旧单写一个函数，别为了进表加开关参数。
+
 ## 耗时
 
 - 日常选测查 `python -X utf8 experimental/testbench/affected_tests.py --cmd`、该脚本文件头和 `AGENTS.md` 的测试条款（回放、CPU 令牌）。默认排除 `tests/replay_tests.txt` 的 `[game]`（含一致性跑器、golden）和 `[bench]`，改到回放文件本身或加 `--with-replays` 可纳入。G3B 静态构建检查留在 `tests/guards/test_architecture.py`，16 关字幕回放在 `[game]` 的 `tests/guards/test_g3b_queue.py`。
