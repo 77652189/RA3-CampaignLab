@@ -16,3 +16,21 @@ s3.0–4.07 3/0/0/0; s4.53–26.87 3/1/0/0; s40.47–63.33 2/1/1000/0."""
 proves = "With MoneyCrateChance=100 and the other chances zero, crossing the control pays nothing. Right-clicking the other crate consumes it and pays 1000 to the collector's player once."
 expect = """([3, 1, 0, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 1000, 0] and
 all(r['玩家资金'] in (0, 1000) and r['对手资金'] == 0 for r in rows))"""
+
+[[reading]]
+id = "stock_random_crate_gives_one_peacekeeper_to_the_collector"
+scene = {build = "engine_randomcrate", check = "r", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandCrateR_mcp_1204_084926, counters (箱位, 过点, 拾取步兵, 奖励位):
+s3.0–4.07 3/0/1/0; s4.47–26.4 3/1/1/0; s40.07–63.13 2/1/2/5."""
+proves = "In this Allied pickup, the stock crate adds exactly one Peacekeeper to the collector's player and crossing the other crate adds no infantry there. Reward bits 1 and 4 both count at least two Peacekeepers in the pickup area, for the collector's owner and for all players respectively."
+expect = "[3, 1, 1, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 2, 5]"
+mismatch = {xfail = "X144 replay consumes the stock crate but shows one infantry and reward bits 0. Reward selection remains a gap. See work/re/handoff-x.md and work/re/x144_randomcrate_reward.md."}
+
+[[reading]]
+id = "forced_money_random_crate_adds_no_infantry"
+scene = {build = "engine_randomcrate_money", check = "r", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandMoneyR_mcp_1204_085154, counters (箱位, 过点, 拾取步兵, 奖励位):
+s3.0–4.07 3/0/1/0; s4.47–27.0 3/1/1/0; s40.73–63.87 2/1/1/0."""
+proves = "The money-only control consumes the crate and leaves the collector as the only infantry in the pickup area. The scripted crossing adds no extra infantry."
+expect = """([3, 1, 1, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 1, 0] and
+all(r['拾取步兵'] == 1 and r['奖励位'] == 0 for r in rows))"""
