@@ -12,8 +12,9 @@ from checks.engine_objectbatch import clone
 STOCK = 'RandomCrate'
 MONEY = 'CNVXRandomMoney'
 JAVELIN = 'AlliedAntiVehicleInfantry'
-# Reward checks vary only the right-click collector's template.
-SCENES = {'r': crates.MAN, 'j': JAVELIN}
+# Reward checks vary the collector's template or the human player's faction.
+SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet')}
+SOVIET_REWARDS = ((32, 'SovietAntiInfantryInfantry'), (64, 'SovietAntiVehicleInfantry'))
 
 
 def mission(money=False):
@@ -38,7 +39,9 @@ def check(m):
 
 def reward(m, variant):
     """Count and identify the extra infantry beside the right-click collector."""
-    collector = SCENES[variant]
+    collector, faction = SCENES[variant]
+    if faction:
+        m.sides['p1'] = {'playerFaction': f'PlayerTemplate:{faction}'}
     unit = m.role('switch man')
     m.find(unit.name).template = unit.template = collector
     t = crates.pickup(m)
@@ -54,6 +57,10 @@ def reward(m, variant):
     owners.append((8, ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', m.player('p1'), 3, 2, infantry, control)))
     if collector == JAVELIN:
         owners.append((16, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('p1'), 3, 2, JAVELIN, pickup)))
+    if faction == 'Soviet':
+        m.spawns.update(template for _, template in SOVIET_REWARDS)
+        owners.extend((bit, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('p1'), 3, 1, template, pickup))
+                      for bit, template in SOVIET_REWARDS)
     crates.s8.total(t, 'X Crate Reward', '奖励位', owners)
     stock = m.role('switch cash').template == STOCK
     t.expect.append(('拾取步兵', 0, 'ever==', 2 if stock else 1))
