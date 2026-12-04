@@ -627,6 +627,16 @@ expect = ["any(45 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) f
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "conscript_include_only_keeps_both_conscripts_on_right_click_when_the_crane_owner_is_hostile"
+scene = {build = "engine_cranerecycle", check = "jg", until = 130.47, script = "38.1 回收 Tank on 去 Crane on; 74.7 回收 Tank off 去 Crane off; 111.67 回收 Hammer control 去 Crane control"}
+bench = "E819 CampRecycleJg_mcp_1203_201911: State / Wallet / Ally Wallet reads 70/0/0 at f607–965 and f1171–1529, then 34/750/0 at f1734–1957. Neither Conscript receives a new unit command. The Hammer accepts right-click at f1675, pays its owner 750 at f1721 and disappears at f1722."
+proves = "With a hostile Crane owner and a friendly Conscript owner, right-click leaves both the stock and IncludeThing-only Conscripts alive. The same-owner Hammer recycles, as in the dual-list right-click control. Native click rejection, admission and exact replay timing remain gaps. See work/re/e819_crane_enemy_owner_clicked_include.md."
+expect = ["any(607 <= r['Frame'] <= 965 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "any(1171 <= r['Frame'] <= 1529 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "1734 <= rows[-1]['Frame'] <= 1957 and (rows[-1]['State'], rows[-1]['Wallet']) == (34, 750)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
