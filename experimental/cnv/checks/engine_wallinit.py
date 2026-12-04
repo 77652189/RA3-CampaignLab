@@ -364,7 +364,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
+          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g', 'h')},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},

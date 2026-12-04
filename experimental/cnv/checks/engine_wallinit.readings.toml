@@ -167,6 +167,13 @@ proves = "After the preplaced Allied wall segment changes owner, a named kill re
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
 
 [[reading]]
+id = "deleting_the_original_allied_wall_hub_leaves_the_adjacent_transferred_segment_alive"
+scene = {build = "wallalladj", check = "h", until = 19}
+bench = "E895 CampWallAllAdjH_mcp_1204_075413: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.8, 10 / 11 / 0 / 1 at s6.87–11.93, and 0 / 11 / 0 / 1 at s12.93–21.0."
+proves = "After the preplaced Allied wall segment changes owner, direct named deletion removes the original-owner hub 45 units away. The segment stays alive and only the recipient counts it as WALL_SEGMENT. The exact removal frame and the lifecycle of paid connections remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
+
+[[reading]]
 id = "deleting_the_original_soviet_wall_hub_leaves_the_adjacent_transferred_segment_alive"
 scene = {build = "wallhubadj", check = "h", until = 19}
 bench = "E829 CampWallHubAdjH_mcp_1203_214430: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.87–5.93, 10 / 11 / 0 / 1 at s6.93–11.93, and 0 / 11 / 0 / 1 at s13.0–21.07."
