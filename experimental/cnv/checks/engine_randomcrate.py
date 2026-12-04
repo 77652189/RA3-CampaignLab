@@ -6,6 +6,8 @@ Peacekeeper, Javelin and Guardian rewards under that fallback and at UnitCrateCh
 
 Heal a (12-04, s40.13–63.33): the collector and same-owner Guardian fill;
 the mutually allied and hostile Guardians at 70 stay at half health.
+Heal d (12-04, s40.53–63.4): same-owner Guardians at 70/95/105 read 100/50/50%.
+Heal e (12-04, s40.67–63.8): moving the 95 Guardian toward the approach changes its reading to 100%.
 """
 from parts import Script, counted, kindof, square
 from checks import engine_healcrate as crates
@@ -17,7 +19,13 @@ RENAMED = 'CNVXRandomZero'
 MONEY = 'CNVXRandomMoney'
 UNIT = 'CNVXRandomUnit'
 HEAL = 'CNVXRandomHeal'
-HEAL_SCENES = {'h': False, 'a': True}  # include a mutually allied second owner
+# Extra witnesses (name, owner, offset from crate), and whether to set mutual alliance.
+HEAL_SCENES = {
+    'h': ((('Heal enemy', 's2', 0, -70),), False),
+    'a': ((('Heal enemy', 's2', 0, -70), ('Heal second owner', 's1', 70, 0)), True),
+    'd': ((('Heal distance 95', 'p1', 95, 0), ('Heal distance 105', 'p1', 0, -105)), False),
+    'e': ((('Heal distance 95', 'p1', -76, -57), ('Heal distance 105', 'p1', 0, -105)), False),
+}
 VETERANCY = 'CNVXRandomVet'
 BOMB = 'CNVXRandomBomb'
 SHROUD = 'CNVXRandomShroud'
@@ -49,17 +57,20 @@ def mission(name='CampRandCrate', template=STOCK, chance=None):
 def healing(m, variant):
     """The forced heal reward should fill the collector and nearby same-owner unit.
 
-    Both witnesses start at 50% and sit 70 from the crate. The enemy should stay
+    In h and a, both base witnesses start at 50% and sit 70 from the crate. The enemy should stay
     at 50%, and the pickup area should gain no same-owner Peacekeeper. In a,
     also measure a second owner's unit at 70 and verify the mutual alliance
     separately from health. The current model predicts it stays at 50%.
+    In d and e, measure same-owner tanks at 70, 95 and 105. Only the bearing of
+    the 95 tank changes. The inferred range of 100 predicts that the collector
+    and the first two tanks fill in both scenes.
     """
     t = crates.pickup(m)
     collector = m.role('switch man').name
-    tanks = [('Heal ally', 'p1', 0, 70), ('Heal enemy', 's2', 0, -70)]
+    extras, allied = HEAL_SCENES[variant]
+    tanks = [('Heal ally', 'p1', 0, 70), *extras]
     relations = []
-    if HEAL_SCENES[variant]:
-        tanks.append(('Heal second owner', 's1', 70, 0))
+    if allied:
         p1, s1, s2 = (m.player(side) for side in ('p1', 's1', 's2'))
         friend, enemy = (2, 0.0, 'Friend'), (0, 0.0, 'Enemy')
         for source, target, relation in ((p1, s1, friend), (s1, p1, friend), (p1, s2, enemy), (s2, p1, enemy)):
@@ -81,6 +92,16 @@ def healing(m, variant):
         Script('Test - Heal collector', [], [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', collector, 'HealOwn')], once=False),
     ])
     t.counters.append(('HealOwn', '拾取血量'))
+    if variant in ('d', 'e'):
+        # The HUD fits four counters. Bits 0–2 are 100% and bits 3–5 are 50%, in distance order.
+        crates.s8.total(t, 'HealWitness', '旁证', [
+            (1 << (bit + index), ('UNIT_HEALTH', name, 2, health))
+            for bit, health in ((0, 100), (3, 50))
+            for index, (name, *_) in enumerate(tanks)
+        ])
+        t.expect.extend([('拾取血量', 0, 'ever==', 100), ('旁证', 0, 'ever==', 56)])
+        crates.pickup_view(m, t)
+        return t
     area = 'X crate pickup'
     t.areas[area] = square(*m.site('switch gun'), 160)
     crates.s8.total(t, 'HealWitness', '旁证', [
