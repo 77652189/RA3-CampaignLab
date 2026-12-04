@@ -10,6 +10,7 @@ wallhubadj:d (2026-12-03): a hub transferred by s7 leaves its adjacent segment w
 wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count hold through s20.93.
 wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
 wallhubadj:h (2026-12-03): after segment transfer, deleting the hub leaves the recipient's segment count at one.
+wallhubadj:j (2026-12-03): deleting the transferred hub leaves the original owner's segment count at one.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -22,6 +23,7 @@ SCENES = {
     'g': ('segment', 'hub', 'NAMED_KILL'),
     'h': ('segment', 'hub', 'NAMED_DELETE'),
     'i': ('segment', 'segment', 'NAMED_DELETE'),
+    'j': ('hub', 'hub', 'NAMED_DELETE'),
 }
 
 

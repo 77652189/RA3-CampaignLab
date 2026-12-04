@@ -125,6 +125,13 @@ proves = "Direct named deletion removes the transferred preplaced Soviet wall se
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(10, 0, 0, 0)] * 2"
 
 [[reading]]
+id = "deleting_the_transferred_soviet_wall_hub_leaves_the_adjacent_segment_with_its_owner"
+scene = {build = "wallhubadj", check = "j", until = 19}
+bench = "E831 CampWallHubAdjJ_mcp_1203_215900: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s3.0–6.0, 110 / 11 / 1 / 0 at s7.07–11.0, 100 / 11 / 1 / 0 at s12.07, and 0 / 11 / 1 / 0 at s13.07–21.13."
+proves = "Direct named deletion removes the transferred preplaced Soviet wall hub. The original owner's segment 45 units away remains alive and the count stays at one for that owner. The transient hub counter of 100, the exact removal frame, and the lifecycle of segments built by connecting hubs remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(0, 11, 1, 0)] * 2"
+
+[[reading]]
 id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
 scene = {build = "wallspawnhubs", check = "a", until = 20}
 bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."
