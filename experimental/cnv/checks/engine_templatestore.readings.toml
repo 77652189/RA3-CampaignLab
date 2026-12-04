@@ -1,0 +1,12 @@
+[[reading]]
+id = "lift_and_drop_with_and_without_template_store"
+scene = {build = "engine_templatestore", check = "a", until = 26}
+each = [{build = "engine_templatestore"}, {build = "engine_templatestore_off"}]
+bench = """CampStoreTplA_mcp_1204_083042 在 f245、CampNoStoreTplA_mcp_1204_083325 在 f247 均为状态 2。
+两局 f258/259–313 为状态 6、碎片 0、靶血 100，f331–592 为状态 6、碎片 0、靶血 13。"""
+proves = "两组投放前坦克都已被吸走。投放后吸车和施放两位均保留，靶血稳定为 13%。"
+expect = [
+    "win(18, 20, '状态') == [6] * 3 and win(18, 20, '靶血') == [100] * 3",
+    "win(23, 25, '状态') == [6] * 3 and win(23, 25, '碎片') == [0] * 3 and win(23, 25, '靶血') == [13] * 3",
+]
+mismatch = {xfail = "X143：两组实机均为状态 6、末血 13，模拟器均为状态 5、末血 20。见 work/re/handoff-x.md 和 work/re/x143_templatestore.md。"}
