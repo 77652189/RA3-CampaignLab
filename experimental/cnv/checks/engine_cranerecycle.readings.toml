@@ -277,6 +277,17 @@ expect = [
 ]
 
 [[reading]]
+id = "a_campaign_tesla_tank_already_at_200_hp_refunds_in_full"
+scene = {build = "engine_cranerecycleapoc", check = "vd", until = 56.6}
+bench = "E868 CampRecycleApVd_mcp_1204_040400: 200/750 HP from f20, named entry at f563, 1650 refunded at f608 and tank removed at f609. State / Wallet / Order Health f45–68 70/0/26, f97–425 61/750/26, f626–849 25/2400/26."
+proves = "Taking the same 550 damage before the order preserves the full refund and the module-off control survives. Bench displacement over f591–607 averages 4.17 per frame versus 3.12 when hit on approach in E867. Replay checks the sampled HUD outcome; the trajectory and slowdown mechanism remain gaps."
+expect = [
+    "any(45 <= r['Frame'] <= 68 and (r['State'], r['Wallet'], r['Order Health']) == (70, 0, 26) for r in rows)",
+    "any(97 <= r['Frame'] <= 425 and (r['State'], r['Wallet'], r['Order Health']) == (61, 750, 26) for r in rows)",
+    "any(r['Frame'] >= 626 for r in rows) and all((r['State'], r['Wallet'], r['Order Health']) == (25, 2400, 26) for r in rows if r['Frame'] >= 626)",
+]
+
+[[reading]]
 id = "mutual_friendship_recycles_the_campaign_tesla_tank_at_the_stock_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ui", until = 94.27, script = "37.7334 回收 Tank apoc 去 Crane apoc"}
 bench = "E846 CampRecycleApUi_mcp_1204_001406: State / Wallet / Ally Wallet f45–67 70/0/0, f75–89 71/0/0, f98–420 61/750/0, f626–1414 25/2400/0. The stock lane gets the Crane-target order at f566 and loses its tank at f612. The selected control tank gets no new order after its Crane click."
