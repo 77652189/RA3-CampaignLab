@@ -6,7 +6,11 @@ Stock count / stock HP / removed count / removed HP were 1/100/1/100 at
 s4.27–13.93 (roof) and s4.2–15.47 (flat). With the stock balloon gone and
 before damage, the roof read 0/100/1/100 at s14.27–14.6 while the flat
 lane still read 1/100/1/100. After impact they read 0/81/1/100 from
-s14.87 (roof) and 0/56/1/100 from s16.13 (flat)."""
+s14.87 (roof) and 0/56/1/100 from s16.13 (flat).
+X121 roof rerun with the unit log: both balloons first appear at f62, z562.5.
+Stock is at z262.5 in unit: and zero HP at z260.5 in ua: at f212,
+then leaves the object map at f213. A different object hits the plant at f220
+(812.5/1000 HP left). The control reaches terrain z212.5 at f237."""
 proves = """The stock balloon disappears earlier over the power plant than
 over the flat lane. It damages the target in each lane. The balloon with only
 HeightDieUpdate removed stays in the drop area and leaves the target intact."""
@@ -16,4 +20,4 @@ expect = [
     "vals(roof)[16:24] == [[0, 81, 1, 100]] * 8",
     "vals(flat)[16:24] == [[0, 56, 1, 100]] * 8",
 ]
-mismatch = {xfail = "X67: balloon drops and height-triggered damage are absent in the sim; see work/re/handoff-x.md and x67_heightdie.md"}
+mismatch = {xfail = "X121: the replay creates both beacons without their falling OCL payloads. Height-triggered death and the subsequent hit cannot replay from those inputs; see work/re/x121_heightdie_track.md and handoff-x.md"}

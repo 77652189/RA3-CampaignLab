@@ -15,13 +15,17 @@ from parts import Mission, Script, Test, Unit, counted, square
 
 OFF = 'CNXHeightOff'
 PROJECTILE = 'Japan/Props/JapanBalloonBombProjectile.xml'
+SCENES = {
+    'engine_heightdie': ('CampHeightFlat', bombard.TARGET),
+    'engine_heightdie_roof': ('CampHeightRoof', 'SovietPowerPlant'),
+}
 
 
 def asset(xml, tag, name):
     return re.search(rf'<{tag}\s+id="{name}".*?</{tag}>', xml, re.S).group()
 
 
-def mission(roof):
+def mission(scene):
     sage = Path(labpaths.SDK3) / 'SageXML'
     source = (sage / PROJECTILE).read_text(encoding='ascii')
     balloon = asset(source, 'GameObject', bombard.BALLOON).replace(f'"{bombard.BALLOON}"', f'"{OFF}"', 1)
@@ -36,7 +40,8 @@ def mission(roof):
     ocl_id = 'OCL_JapanBalloonBomb'
     weapon = asset((sage / 'GlobalData/Weapon.xml').read_text(encoding='utf-8'), 'WeaponTemplate', weapon_id)
     ocl = asset((sage / 'GlobalData/ObjectCreationLists.xml').read_text(encoding='utf-8'), 'ObjectCreationList', ocl_id)
-    m = Mission(name='CampHeightRoof' if roof else 'CampHeightFlat', map=probe_range, units=units)
+    m = Mission(name=SCENES[scene][0], map=probe_range, units=units,
+                ext=True, ext_logs=('units0to375',))
     for lane, payload in (('stock', bombard.BALLOON), ('off', OFF)):
         beacon = 'CNXHeightDrop' + lane
         drop = base.replace('BaseBalloonBombEffect', beacon).replace(weapon_id, beacon + 'Weapon')
@@ -45,18 +50,18 @@ def mission(roof):
         xml = source[:source.index('<GameObject')] + '\n'.join((drop, shot, spawn, '</AssetDeclaration>'))
         units.append(Unit(beacon, xml, link=[f'WeaponTemplate:{beacon}Weapon', f'ObjectCreationList:{beacon}OCL']))
         m.spawns.update((beacon, payload))
-    m.ext = True
     return m
 
 
-def check(m, roof):
+def check(m, scene):
     t = Test()
+    _, target_template = SCENES[scene]
     setup = [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
     drops = []
     for lane, site, template in (('stock', 'base gun', bombard.BALLOON), ('off', 'high gun', OFF)):
         x, y = m.site(site)
         target = lane + ' target'
-        m.put('SovietPowerPlant' if roof else bombard.TARGET, site, side='s1', name=target)
+        m.put(target_template, site, side='s1', name=target)
         setup.append(('UNIT_CHANGE_OBJECT_STATUS', target, 'NO_ATTACK', 1))
         t.waypoints[lane] = x, y
         t.areas[lane] = square(x, y, 100)
@@ -73,6 +78,5 @@ def check(m, roof):
     return t
 
 
-MISSION = {'engine_heightdie': lambda: mission(False), 'engine_heightdie_roof': lambda: mission(True)}
-CHECKS = {'engine_heightdie': {'a': lambda m: check(m, False)},
-          'engine_heightdie_roof': {'a': lambda m: check(m, True)}}
+MISSION = {scene: (lambda scene=scene: mission(scene)) for scene in SCENES}
+CHECKS = {scene: {'a': (lambda m, scene=scene: check(m, scene))} for scene in SCENES}
