@@ -24,6 +24,7 @@ wallinitall:f (2026-12-04): the spawned hub returns by s13.07; both owners count
 wallinitall:g (2026-12-04): the spawned segment returns by s12.93; the spawned hub returns separately by s16.93.
 wallinitnear:a (2026-12-04): after the spawned hub is killed, both owners count one segment from s12.8.
 wallinitnear:b (2026-12-04): after the spawned segment is killed, the hub survives and only the original owner counts a segment from s13.0.
+walljpnnear:a (2026-12-04): after the spawned Japanese hub is killed, both owners count one segment from s12.93.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 wallinitchild:a (2026-12-04): unnamed child / no-module / direct wall counts reach 1 / 1 / 1; NO_ATTACK goes 1, 1, 2.
 wallinitover:a (2026-12-04): the unnamed child adds one WALL_SEGMENT at s2.93; the direct wall adds one NO_ATTACK at s10.87.
@@ -459,6 +460,7 @@ MISSION = {'wallinitplug': plug_scene,
            'wallinitsov': lambda: retail_spawn_scene('CampWallSov', 'Soviet'),
            'wallinitall': lambda: retail_spawn_scene('CampWallAll', 'Allied'),
            'wallinitnear': lambda: retail_spawn_scene('CampWallNear', 'Allied', spawn_separation=45),
+           'walljpnnear': lambda: retail_spawn_scene('CampWallJNear', 'Japan', spawn_separation=45),
            'wallinitjpn': lambda: retail_spawn_scene('CampWallJpn', 'Japan')}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
@@ -482,6 +484,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallinitnear': {v: (lambda m, scene=SPAWNED_TRANSFER_SCENES[key]:
                                 adjacent_transfer(m, scene, spawn=True))
                            for v, key in (('a', 'i'), ('b', 'h'))},
+          'walljpnnear': {'a': lambda m: adjacent_transfer(m, SPAWNED_TRANSFER_SCENES['i'], spawn=True)},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_delays=(180,)),
