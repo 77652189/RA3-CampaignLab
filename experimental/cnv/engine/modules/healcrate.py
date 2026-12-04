@@ -117,10 +117,6 @@ class SalvageCrate(MoneyCrate):
 
 
 class RandomCrateData(MoneyCrateData):
-    def __init__(self, amount, unit_reward):
-        super().__init__(amount)
-        self.unit_reward = unit_reward
-
     @classmethod
     def parse(cls, head, inner):
         other = ('Attribute', 'Bomb', 'Heal', 'Shroud', 'Veterancy')
@@ -130,14 +126,14 @@ class RandomCrateData(MoneyCrateData):
                      and all(templates.num(templates.attr(head, kind + 'CrateChance', '0'), -1) == 0
                              for kind in other))
         amount = {(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit)) if supported else None
-        return cls(amount, unit == 100)
+        return cls(amount)
 
 
 @factory.module('RandomCrateCollide')
 class RandomCrate(MoneyCrate):
     DATA = RandomCrateData
-    CUSTOM_ZERO_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleVehicleTech1'))
-    UNIT_COLLECTORS = CUSTOM_ZERO_COLLECTORS | {'AlliedAntiVehicleInfantry'}
+    UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleVehicleTech1',
+                                 'AlliedAntiVehicleInfantry'))
 
     def collect(self, collector, allied):
         if not _collecting(self, collector):
@@ -149,11 +145,9 @@ class RandomCrate(MoneyCrate):
         if amount:
             self.world.pay(collector, amount)
             return True
-        # X154/X155: renaming the all-zero SDK crate preserves Guardian and Peacekeeper rewards.
+        # X154–X156: renaming the all-zero SDK crate preserves these three same-owner rewards.
         # INFERRED: other custom templates with the same parsed settings behave likewise.
-        full_unit_set = self.data.unit_reward or self.thing.template == 'RandomCrate'
-        reward_collectors = self.UNIT_COLLECTORS if full_unit_set else self.CUSTOM_ZERO_COLLECTORS
-        if collector.template in reward_collectors:
+        if collector.template in self.UNIT_COLLECTORS:
             # INFERRED: spawn at the crate centre in the pickup frame.
             self.world.make(collector, collector.template, self.thing.x, self.thing.y)
         else:

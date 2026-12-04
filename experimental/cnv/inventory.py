@@ -448,8 +448,8 @@ NOTES = {
         'X151 三种拾取者的强制单位箱奖励均已对拍，生成位置和帧为 INFERRED。'
         'X152 原版全零箱的维和步兵及两种玩家阵营下的标枪兵奖励均已对拍。'
         'X153 原版全零箱也增加一辆同主守护者坦克，原车存活并抵近，已对拍。'
-        'X154/X155 仅改 SDK 箱名，分别增加一辆同主守护者坦克、一名同主维和步兵；推广到其他同配置模板为 INFERRED。'
-        '改名箱的其他拾取者、其他奖励模板、混合概率和 AI 拾取仍 gap，见 work/re/x155_randomcrate_peacekeeper.md。'),
+        'X154–X156 仅改 SDK 箱名，守护者坦克、维和步兵和标枪兵均新增一个同模板、同主单位；推广到其他同配置模板为 INFERRED。'
+        '随机箱的其他拾取者、其他奖励模板、混合概率和 AI 拾取仍 gap，见 work/re/x156_randomcrate_javelin.md。'),
     (MODULE, 'Behaviors/SpawnCrateUpdate'): (TODO, 'X64 两局：三种预摆 MP 箱均计到；第二局四宿主和堵位兵存活，s1–36 为 255/0/0/0。中立和玩家空地宿主均未计到新箱，缺生成资格和派发事件，阻挡规则仍 gap；见 checks/engine_spawncrate.readings.toml、work/re/x64_spawncrate.md。'),
     (MODULE, 'Behaviors/CaptureAndGiveUpgradeBehavior'): (
         GUESSED, 'X65：占领一座军官学院后，所属玩家兵营产出的维和步兵拥有老兵军衔，删模块组同样占领并出兵但无老兵军衔。'

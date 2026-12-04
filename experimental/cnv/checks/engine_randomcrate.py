@@ -96,4 +96,4 @@ CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENE
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
 CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
-CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in ('r', 'v')}
+CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
