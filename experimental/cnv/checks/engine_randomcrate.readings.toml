@@ -124,3 +124,11 @@ scene = {build = "engine_randomcrate_unit", check = "v", until = 16, script = "6
 bench = "CampRandUnitV_mcp_1204_110513, s40.20–63.27: pickup area infantry 0, vehicle code 11 (alive 1, approach 2, two same-owner Guardians 8)."
 proves = "The pickup area gains exactly one same-owner Guardian Tank and no same-owner infantry under this input."
 expect = "vals(rows)[-1][2:] == [0, 11]"
+
+[[reading]]
+id = "the_stock_random_crate_adds_a_guardian_tank_to_the_collector"
+scene = {build = "engine_randomcrate", check = "v", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandCrateV_mcp_1204_115340, counters (箱位, 过点, 拾取步兵, 拾取车位):
+s3.0–4.07 3/0/0/5; s4.53–26.8 3/1/0/5; s40.47–63.33 2/1/0/11."""
+proves = "The stock all-zero crate is consumed on right-click while the crossing control remains. The original Guardian survives and reaches the pickup area, which gains exactly one Guardian owned by its player and no same-owner infantry."
+expect = "[3, 1, 0, 5] in vals(rows) and vals(rows)[-1] == [2, 1, 0, 11]"

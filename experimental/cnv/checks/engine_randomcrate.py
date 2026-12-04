@@ -2,7 +2,7 @@
 
 Predict that clicked crates disappear and scripted walkers leave their controls
 standing. The SDK describes a unit-crate fallback at zero. Compare the
-Peacekeeper and Javelin rewards under that fallback and at UnitCrateChance=100.
+Peacekeeper, Javelin and Guardian rewards under that fallback and at UnitCrateChance=100.
 """
 from parts import Script, counted, kindof, square
 from checks import engine_healcrate as crates
@@ -90,6 +90,6 @@ MISSION = {'engine_randomcrate': mission,
            'engine_randomcrate_money': lambda: mission('CampRandMoney', MONEY, 'MoneyCrateChance'),
            'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance')}
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
-                                 if v == 'r' or (v != 'v' and build == 'engine_randomcrate')}}
+                                 if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
 CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
