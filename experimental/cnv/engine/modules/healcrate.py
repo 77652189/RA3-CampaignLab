@@ -152,8 +152,8 @@ class RandomCrate(MoneyCrate):
     DATA = RandomCrateData
     UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleVehicleTech1',
                                  'AlliedAntiVehicleInfantry'))
-    # X157 measured a same-owner vehicle at 70 and an enemy at the same distance.
-    # INFERRED: the ordinary HealCrate's range and kind filters. Other allied owners remain a gap.
+    # X157/X162: at 70, the same-owner Guardian heals and hostile and mutually allied Guardians stay at half health.
+    # INFERRED: the ordinary HealCrate's range and kind filters. Asymmetric relationships remain a gap.
     HEAL = HealCrateData(100, frozenset(('INFANTRY', 'HORDE', 'VEHICLE', 'HUGE_VEHICLE')),
                          frozenset(('AIRCRAFT', 'STRUCTURE')))
 

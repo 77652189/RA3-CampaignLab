@@ -3,6 +3,9 @@
 Predict that clicked crates disappear and scripted walkers leave their controls
 standing. The SDK describes a unit-crate fallback at zero. Compare the
 Peacekeeper, Javelin and Guardian rewards under that fallback and at UnitCrateChance=100.
+
+Heal a (12-04, s40.13–63.33): the collector and same-owner Guardian fill;
+the mutually allied and hostile Guardians at 70 stay at half health.
 """
 from parts import Script, counted, kindof, square
 from checks import engine_healcrate as crates
@@ -14,6 +17,7 @@ RENAMED = 'CNVXRandomZero'
 MONEY = 'CNVXRandomMoney'
 UNIT = 'CNVXRandomUnit'
 HEAL = 'CNVXRandomHeal'
+HEAL_SCENES = {'h': False, 'a': True}  # include a mutually allied second owner
 VETERANCY = 'CNVXRandomVet'
 BOMB = 'CNVXRandomBomb'
 SHROUD = 'CNVXRandomShroud'
@@ -42,18 +46,35 @@ def mission(name='CampRandCrate', template=STOCK, chance=None):
     return m
 
 
-def healing(m):
+def healing(m, variant):
     """The forced heal reward should fill the collector and nearby same-owner unit.
 
     Both witnesses start at 50% and sit 70 from the crate. The enemy should stay
-    at 50%, and the pickup area should gain no same-owner Peacekeeper.
+    at 50%, and the pickup area should gain no same-owner Peacekeeper. In a,
+    also measure a second owner's unit at 70 and verify the mutual alliance
+    separately from health. The current model predicts it stays at 50%.
     """
     t = crates.pickup(m)
     collector = m.role('switch man').name
-    for name, side, dy in (('Heal ally', 'p1', 70), ('Heal enemy', 's2', -70)):
-        m.put(crates.TANK, 'switch gun', 0, dy, side=side, name=name)
+    tanks = [('Heal ally', 'p1', 0, 70), ('Heal enemy', 's2', 0, -70)]
+    relations = []
+    if HEAL_SCENES[variant]:
+        tanks.append(('Heal second owner', 's1', 70, 0))
+        p1, s1, s2 = (m.player(side) for side in ('p1', 's1', 's2'))
+        friend, enemy = (2, 0.0, 'Friend'), (0, 0.0, 'Enemy')
+        for source, target, relation in ((p1, s1, friend), (s1, p1, friend), (p1, s2, enemy), (s2, p1, enemy)):
+            t.scripts[0].do.append(('PLAYER_RELATES_PLAYER', source, target, relation))
+        relations = [
+            (32, ('UNIT_HEALTH', 'Heal second owner', 2, 100)),
+            (64, ('UNIT_HEALTH', 'Heal second owner', 2, 50)),
+            (128, ('ENEMY_SIGHTED', collector, 'Friend', s1)),
+            (256, ('ENEMY_SIGHTED', 'Heal second owner', 'Friend', p1)),
+            (512, ('ENEMY_SIGHTED', collector, 'Enemy', s2)),
+        ]
+    for name, side, dx, dy in tanks:
+        m.put(crates.TANK, 'switch gun', dx, dy, side=side, name=name)
     hurt = []
-    for name in (collector, 'Heal ally', 'Heal enemy'):
+    for name in (collector, *(name for name, *_ in tanks)):
         hurt.extend([('UNIT_SET_HEALTH', name, 50.0), ('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1)])
     t.scripts.extend([
         Script('Test - Heal hurt', [], hurt),
@@ -68,8 +89,11 @@ def healing(m):
         (4, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('p1'), 3, 2, crates.MAN, area)),
         (8, ('UNIT_HEALTH', 'Heal ally', 2, 50)),
         (16, ('UNIT_HEALTH', 'Heal enemy', 2, 50)),
-    ])
-    t.expect.extend([('拾取血量', 0, 'ever==', 100), ('旁证', 0, 'ever==', 17)])
+    ] + relations)
+    t.expect.extend([('拾取血量', 0, 'ever==', 100),
+                     ('旁证', 0, 'ever==', 984 if relations else 17)])
+    if relations:
+        t.expect.append(('旁证', 0, 'ever==', 977))
     crates.pickup_view(m, t)
     return t
 
@@ -274,7 +298,7 @@ CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENE
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
 CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
 CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
-CHECKS['engine_randomcrate_heal'] = {'h': healing}
+CHECKS['engine_randomcrate_heal'] = {v: (lambda m, v=v: healing(m, v)) for v in HEAL_SCENES}
 CHECKS['engine_randomcrate_vet'] = {'a': crates.veterancy_pickup}
 CHECKS['engine_randomcrate_bomb'] = {'a': bomb}
 CHECKS['engine_randomcrate_shroud'] = {'a': shroud}
