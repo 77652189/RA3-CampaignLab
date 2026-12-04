@@ -30,6 +30,11 @@ SCENES = {
 }
 
 
+def adjacent_transfer(m, scene):
+    role, kill_role, removal_action = SCENES[scene]
+    return transferred(m, role=role, kill_role=kill_role, removal_action=removal_action)
+
+
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
     t = Test()
     t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
@@ -347,6 +352,7 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0):
 MISSION = {'wallinitplug': plug_scene,
            'wallspawnhubs': lambda: retail_spawn_scene('CampWallHubs', 'Allied', 135, 'far hub', 'WallPiece'),
            'wallhubadj': lambda: retail_spawn_scene('CampWallHubAdj', 'Soviet', separation=45),
+           'walljpnadj': lambda: retail_spawn_scene('CampWallJpnAdj', 'Japan', separation=45),
            'wallinitsov': lambda: retail_spawn_scene('CampWallSov', 'Soviet'),
            'wallinitall': lambda: retail_spawn_scene('CampWallAll', 'Allied'),
            'wallinitjpn': lambda: retail_spawn_scene('CampWallJpn', 'Japan')}
@@ -355,9 +361,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
-                         **{v: (lambda m, scene=scene: transferred(m, role=scene[0], kill_role=scene[1],
-                                                                   removal_action=scene[2]))
-                            for v, scene in SCENES.items()}},
+                         **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES}},
+          'walljpnadj': {'g': lambda m: adjacent_transfer(m, 'g')},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
