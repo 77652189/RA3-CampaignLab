@@ -462,14 +462,15 @@ NOTES = {
         'X127：旧主 Neutral、接收方 Friend 时首次转手同样授老兵衔；稳定窗回放吻合，旧主 Neutral 见证台上有、模拟器无，标 mismatch。'
         'X128：旧主 Friend、接收方 Neutral 时首次转手同样授老兵衔；稳定窗回放吻合，接收方 Neutral 见证台上有、模拟器无，标 mismatch。'
         'X129：旧主 Neutral、接收方 Enemy 时首次转手同样授老兵衔；稳定窗回放吻合，旧主 Neutral 见证台上有、模拟器无，标 mismatch。'
-        '旧主 Enemy、接收方 Neutral 的转手为 INFERRED；其他跨玩家共享配置、混合配置、五座及以上和精确发放时机仍 gap；'
+        'X130：旧主 Enemy、接收方 Neutral 时首次转手同样授老兵衔；稳定窗回放吻合，接收方 Neutral 见证台上有、模拟器无，标 mismatch。'
+        '其他跨玩家共享配置、混合配置、五座及以上和精确发放时机仍 gap；'
         '见 work/re/x99_veterancytech_share_triple.md、work/re/x100_veterancytech_one_way.md、'
         'work/re/x101_veterancytech_share_pair.md、work/re/x102_veterancytech_pair_one_way.md、'
         'work/re/x103_veterancytech_share_quad.md、work/re/x104_veterancytech_quad_one_way.md、'
         'work/re/x122_veterancytech_enemy_transfer.md、work/re/x123_veterancytech_friendly_transfer.md、'
         'work/re/x124_veterancytech_receiver_transfer.md、work/re/x125_veterancytech_giver_transfer.md、'
         'work/re/x126_veterancytech_neutral_transfer.md、work/re/x127_veterancytech_neutral_giver.md、'
-        'work/re/x128_veterancytech_neutral_receiver.md、work/re/x129_veterancytech_neutral_enemy.md。'),
+        'work/re/x128_veterancytech_neutral_receiver.md、work/re/x129_veterancytech_neutral_enemy.md、work/re/x130_veterancytech_enemy_neutral.md。'),
     (MODULE, 'Behaviors/AttachUpdate'): (GUESSED, '部分：engine_attach a验证瞬移/跟随/父子状态；engine_attach_parent a验证简单模块脚本杀父后子活/清理链接，engine_attach_nocoll n验证AttachedObjectStatus不给NO_COLLISIONS；子死、单端删除已量（engine_attach_child/_delete、parent_delete）；原版模块死亡前无稳定链接，不推广死亡规则；恐怖机器人、谭雅C4按整块拆为单独项（A422）；剩忍者（JapanScoutInfantry）等，吸血/解除/自主扫描仍gap'),
     (NUGGET, 'ActivateLaserNugget'): (NA, '纯表现：Lifetime/LaserId/HitGroundFX/OverShootDistance驱动LaserState/LaserDraw；engine_laser pair实测2/90/2/90，无附加伤害或首发延迟，test_simbench_c重放'),
     (MODULE, 'Behaviors/LaserState'): (NA, '纯表现：LaserId关联光束，起止粒子/骨骼/EndOffset与ObjectStatusValidation只控制光束表现；LaserStateModule.xsd无伤害字段；engine_laser pair匹配LaserDraw/State 201，伤害由独立DamageNugget给出，test_simbench_c重放2/90/2/90'),
