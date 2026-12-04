@@ -428,6 +428,13 @@ proves = "The child's same-id WallBuilderBehavior declaration changes SecondaryO
 expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'segment', 'WallStatus', 'Override')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 0, 0, 1), (1, 1, 1, 1)]"
 
 [[reading]]
+id = "unnamed_child_enables_secondary_start_with_the_inherited_status"
+scene = {build = "wallinitstart", check = "a", until = 16}
+bench = "E937 CampWallStartA_mcp_1204_143614: parent / no-module / child / NO_ATTACK at logic s2.87–5.93: 1 / 0 / 0 / 0; s6.87–10.0: 1 / 1 / 0 / 0; s11.0–23.07: 1 / 1 / 1 / 1."
+proves = "The child's same-id WallBuilderBehavior declaration enables StartInSecondaryModel and retains NO_ATTACK from the parent. The parent and no-module spawns leave the status count at zero."
+expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 1)]"
+
+[[reading]]
 id = "named_spawn_sets_wall_segment_on_the_retail_soviet_segment"
 scene = {build = "wallinitsov", check = "a", until = 13}
 bench = "E526 CampWallSovA_mcp_1201_151502: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–15.0."

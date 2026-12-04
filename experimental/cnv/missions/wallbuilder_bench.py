@@ -27,21 +27,27 @@ def wall(mode, secondary_status=None):
     return Unit(name, xml, what='WallBuilder initialization ' + mode)
 
 
-def mission(secondary_status=None, inherited=False, child_status=None):
-    units = [wall(mode, secondary_status) for mode in ('hub', 'segment', 'none')]
+def mission(secondary_status=None, inherited=False, child_status=None, child_starts_secondary=False):
+    parent_mode = 'hub' if child_starts_secondary else 'segment'
+    units = [wall(mode, secondary_status) for mode in ('hub', parent_mode, 'none')]
     name = 'CampWallAlt' if secondary_status else 'CampWallInit'
     roles = ('hub', 'segment', 'none')
     if inherited:
         parent = units[1].id
         child = 'CNVWallChild'
+        attrs = ''
+        if child_starts_secondary:
+            attrs = 'StartInSecondaryModel="true"'
+        elif child_status:
+            attrs = f'SecondaryObjectStatus="{child_status}"'
         override = (f'<Behaviors><WallBuilderBehavior id="ModuleTag_WallBuilder" '
-                    f'SecondaryObjectStatus="{child_status}"/></Behaviors>') if child_status else ''
+                    f'{attrs}/></Behaviors>') if attrs else ''
         units[0] = Unit(child, f'''<AssetDeclaration xmlns="uri:ea.com:eala:asset">
     <Includes><Include type="instance" source="DATA:CNVUnits/Data/{parent}.xml"/></Includes>
     <GameObject id="{child}" inheritFrom="{parent}">{override}</GameObject>
 </AssetDeclaration>''')
-        name = 'CampWallChild'
-        roles = ('child', 'segment', 'none')
+        name = 'CampWallStart' if child_starts_secondary else 'CampWallChild'
+        roles = ('child', 'parent' if child_starts_secondary else 'segment', 'none')
     m = Mission(name=name, map=festival, units=units, facts={})
     m.ext = secondary_status is not None
     for i, (role, unit) in enumerate(zip(roles, units)):
@@ -90,6 +96,7 @@ MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),
            'wallinitchild': lambda: mission(secondary_status='NO_ATTACK', inherited=True),
            'wallinitover': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_status='WALL_SEGMENT'),
+           'wallinitstart': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_starts_secondary=True),
            'wallbuildoff': lambda: construction(enabled=False),
            'wallmax10': lambda: construction(max_segments=10),
            'wallmax1': lambda: construction(max_segments=1),
