@@ -136,8 +136,8 @@ class RandomCrateData(MoneyCrateData):
 @factory.module('RandomCrateCollide')
 class RandomCrate(MoneyCrate):
     DATA = RandomCrateData
-    UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleInfantry',
-                                 'AlliedAntiVehicleVehicleTech1'))
+    GUARDIAN = 'AlliedAntiVehicleVehicleTech1'
+    UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleInfantry', GUARDIAN))
 
     def collect(self, collector, allied):
         if not _collecting(self, collector):
@@ -149,13 +149,14 @@ class RandomCrate(MoneyCrate):
         if amount:
             self.world.pay(collector, amount)
             return True
-        # The stock SDK crate falls back to a unit reward when all chances are zero.
-        if ((self.data.unit_reward or self.thing.template == 'RandomCrate')
+        # X154: renaming the all-zero SDK crate preserves the Guardian reward.
+        # INFERRED: other custom templates with the same parsed settings behave likewise.
+        if ((self.data.unit_reward or self.thing.template == 'RandomCrate' or collector.template == self.GUARDIAN)
                 and collector.template in self.UNIT_COLLECTORS):
             # INFERRED: spawn at the crate centre in the pickup frame.
             self.world.make(collector, collector.template, self.thing.x, self.thing.y)
         else:
-            self.world.gap('物体模块', 'RandomCrateCollide/unit', '其他全零箱或拾取模板的奖励未建模')
+            self.world.gap('物体模块', 'RandomCrateCollide/unit', '其他全零箱拾取者或奖励模板未建模')
         return True
 
 

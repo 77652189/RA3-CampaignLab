@@ -1,4 +1,4 @@
-"""Compare the stock all-zero RandomCrate with one chance set to 100.
+"""Compare the stock all-zero RandomCrate with a renamed copy and forced rewards.
 
 Predict that clicked crates disappear and scripted walkers leave their controls
 standing. The SDK describes a unit-crate fallback at zero. Compare the
@@ -10,6 +10,7 @@ from checks.engine_objectbatch import clone
 
 
 STOCK = 'RandomCrate'
+RENAMED = 'CNVXRandomZero'
 MONEY = 'CNVXRandomMoney'
 UNIT = 'CNVXRandomUnit'
 JAVELIN = 'AlliedAntiVehicleInfantry'
@@ -20,11 +21,12 @@ SOVIET_REWARDS = ((32, 'SovietAntiInfantryInfantry'), (64, 'SovietAntiVehicleInf
 
 def mission(name='CampRandCrate', template=STOCK, chance=None):
     m = crates.pickup_mission(name, template)
-    if chance:
+    if template != STOCK:
         crate = clone('Neutral/Crates/RandomCrate.xml', STOCK, template)
-        zero = f'{chance}="0.0"'
-        assert crate.xml.count(zero) == 1
-        crate.xml = crate.xml.replace(zero, f'{chance}="100.0"', 1)
+        if chance:
+            zero = f'{chance}="0.0"'
+            assert crate.xml.count(zero) == 1
+            crate.xml = crate.xml.replace(zero, f'{chance}="100.0"', 1)
         m.units.append(crate)
     return m
 
@@ -87,9 +89,11 @@ def reward(m, variant):
 
 
 MISSION = {'engine_randomcrate': mission,
+           'engine_randomcrate_zero': lambda: mission('CampRandZero', RENAMED),
            'engine_randomcrate_money': lambda: mission('CampRandMoney', MONEY, 'MoneyCrateChance'),
            'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance')}
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
 CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
+CHECKS['engine_randomcrate_zero'] = {'v': lambda m: reward(m, 'v')}
