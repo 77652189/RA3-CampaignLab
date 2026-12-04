@@ -11,6 +11,9 @@ from checks.engine_objectbatch import clone
 
 STOCK = 'RandomCrate'
 MONEY = 'CNVXRandomMoney'
+JAVELIN = 'AlliedAntiVehicleInfantry'
+# Reward checks vary only the right-click collector's template.
+SCENES = {'r': crates.MAN, 'j': JAVELIN}
 
 
 def mission(money=False):
@@ -33,23 +36,34 @@ def check(m):
     return t
 
 
-def reward(m):
-    """Count the extra infantry seen beside the collector in X63."""
+def reward(m, variant):
+    """Count and identify the extra infantry beside the right-click collector."""
+    collector = SCENES[variant]
+    unit = m.role('switch man')
+    m.find(unit.name).template = unit.template = collector
     t = crates.pickup(m)
     pickup, control = 'X crate pickup', 'X crate control'
     for area, lane in ((pickup, 'switch'), (control, 'low')):
         t.areas[area] = square(*m.site(lane + ' gun'), 160)
     infantry = kindof('INFANTRY')
     counted('X Crate Infantry', '拾取步兵', t, area=pickup, kind=infantry, most=4)
+    peacekeepers_needed = 2 if collector == crates.MAN else 1
     owners = [(bit, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', player, 3, minimum, crates.MAN, pickup))
-              for bit, player, minimum in ((1, m.player('p1'), 2), (2, m.player('s2'), 1), (4, '<All Players>', 2))]
+              for bit, player, minimum in ((1, m.player('p1'), peacekeepers_needed), (2, m.player('s2'), 1),
+                                           (4, '<All Players>', peacekeepers_needed))]
     owners.append((8, ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', m.player('p1'), 3, 2, infantry, control)))
+    if collector == JAVELIN:
+        owners.append((16, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('p1'), 3, 2, JAVELIN, pickup)))
     crates.s8.total(t, 'X Crate Reward', '奖励位', owners)
     stock = m.role('switch cash').template == STOCK
-    t.expect += [('拾取步兵', 0, 'ever==', 2 if stock else 1), ('奖励位', 0, 'ever==', 5 if stock else 0)]
+    t.expect.append(('拾取步兵', 0, 'ever==', 2 if stock else 1))
+    if collector == crates.MAN:
+        t.expect.append(('奖励位', 0, 'ever==', 5 if stock else 0))
     crates.pickup_view(m, t)
     return t
 
 
 MISSION = {'engine_randomcrate': mission, 'engine_randomcrate_money': lambda: mission(True)}
-CHECKS = {build: {'a': check, 'r': reward} for build in MISSION}
+CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
+                                 if v == 'r' or build == 'engine_randomcrate'}}
+          for build in MISSION}

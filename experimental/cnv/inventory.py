@@ -438,7 +438,11 @@ NOTES = {
         GUESSED, 'X77 两局间谍均入楼。原版间歇揭示车辆，只删观察者模块时发现位全窗为 0。'
         '具名回放核对揭示有无，观察者更新时机仍 gap，见 work/re/x77_unitvision.md。'),
     (MODULE, 'Behaviors/SlavedUpdate'): (GUESSED, '模拟器记录生成归属并通知生成模块子体死亡；E294 原版吸取无人机在 LeashRange 300/3000 两组都到达终点，回放均留在起点（checks/engine_leechdrone.readings.toml），跟随派发及牵引边界仍 gap，见 work/re/e294_slaved_follow.md'),
-    (MODULE, 'Behaviors/RandomCrateCollide'): (GUESSED, 'X63 两局实测全零箱右键消耗、资金为 0，强制金钱箱给拾取方 1000，脚本过箱心均不领取。X144 的盟军维和步兵右键拾取全零箱后，拾取区多一名同属拾取方的维和步兵。强制金钱箱无新增步兵。checks/engine_randomcrate.readings.toml 具名回放，模拟器缺全零奖励，记 strict xfail。奖励模板选择规则、其他概率和 AI 拾取仍 gap，见 work/re/x63_randomcrate.md 和 work/re/x144_randomcrate_reward.md。'),
+    (MODULE, 'Behaviors/RandomCrateCollide'): (
+        GUESSED, 'X63 全零箱右键消耗、资金为 0，强制金钱箱给拾取方 1000，脚本过箱心均不领取。'
+        'X144 盟军维和步兵拾取全零箱后同主增加一名维和步兵，强制金钱箱无新增步兵。'
+        'X145 同阵营换成标枪兵拾取，新增一名同主标枪兵。两种全零箱奖励均缺模拟实现，具名回放 strict xfail。'
+        '其他兵种、阵营、概率和 AI 拾取仍 gap，见 work/re/x145_randomcrate_javelin.md。'),
     (MODULE, 'Behaviors/SpawnCrateUpdate'): (TODO, 'X64 两局：三种预摆 MP 箱均计到；第二局四宿主和堵位兵存活，s1–36 为 255/0/0/0。中立和玩家空地宿主均未计到新箱，缺生成资格和派发事件，阻挡规则仍 gap；见 checks/engine_spawncrate.readings.toml、work/re/x64_spawncrate.md。'),
     (MODULE, 'Behaviors/CaptureAndGiveUpgradeBehavior'): (
         GUESSED, 'X65：占领一座军官学院后，所属玩家兵营产出的维和步兵拥有老兵军衔，删模块组同样占领并出兵但无老兵军衔。'

@@ -34,3 +34,19 @@ s3.0–4.07 3/0/1/0; s4.47–27.0 3/1/1/0; s40.73–63.87 2/1/1/0."""
 proves = "The money-only control consumes the crate and leaves the collector as the only infantry in the pickup area. The scripted crossing adds no extra infantry."
 expect = """([3, 1, 1, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 1, 0] and
 all(r['拾取步兵'] == 1 and r['奖励位'] == 0 for r in rows))"""
+
+[[reading]]
+id = "only_the_clicked_crate_is_consumed_with_a_javelin_collector"
+scene = {build = "engine_randomcrate", check = "j", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandCrateJ_mcp_1204_091123, counters (箱位, 过点, 拾取步兵, 奖励位):
+s3.0–4.07 3/0/1/0; s4.53–26.6 3/1/1/0; s40.33–63.2 2/1/2/16."""
+proves = "The Peacekeeper crosses the control crate and leaves it standing. The Javelin Soldier consumes the other crate by right-clicking it."
+expect = "[3, 1, 1, 0] in vals(rows) and vals(rows)[-1][:2] == [2, 1]"
+
+[[reading]]
+id = "the_javelin_pickup_adds_one_javelin_soldier_to_the_collector"
+scene = {build = "engine_randomcrate", check = "j", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandCrateJ_mcp_1204_091123, s40.33–63.2: pickup area infantry 2, reward bit 16."
+proves = "The area gains exactly one infantry unit. Bit 16 witnesses two Javelin Soldiers owned by the collector's player. No Peacekeeper reward or control-area gain is observed."
+expect = "vals(rows)[-1][2:] == [2, 16]"
+mismatch = {xfail = "X145 replay consumes the stock crate but shows one infantry and reward bits 0. See work/re/handoff-x.md and work/re/x145_randomcrate_javelin.md."}
