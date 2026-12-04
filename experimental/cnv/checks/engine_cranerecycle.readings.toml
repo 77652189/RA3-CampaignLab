@@ -216,6 +216,16 @@ expect = [
 ]
 
 [[reading]]
+id = "lethal_damage_interrupts_the_campaign_tesla_tank_recycle_after_named_entry"
+scene = {build = "engine_cranerecycleapoc", check = "uy", until = 55.4}
+bench = "E862 CampRecycleApUy_mcp_1204_024746: the stock tank accepts named entry at f563, reaches 0/750 HP at f590 and disappears at f591. The Hammer refunds 750 at f91. State / Wallet f97–403 61/750, f608–830 25/750."
+proves = "A campaign Tesla Tank killed while approaching the Crane after accepting named entry adds no refund. The module-off control survives. The exact entry check remains a gap."
+expect = [
+    "any(97 <= r['Frame'] <= 403 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "any(r['Frame'] >= 608 for r in rows) and all((r['State'], r['Wallet']) == (25, 750) for r in rows if r['Frame'] >= 608)",
+]
+
+[[reading]]
 id = "mutual_friendship_recycles_the_campaign_tesla_tank_at_the_stock_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ui", until = 94.27, script = "37.7334 回收 Tank apoc 去 Crane apoc"}
 bench = "E846 CampRecycleApUi_mcp_1204_001406: State / Wallet / Ally Wallet f45–67 70/0/0, f75–89 71/0/0, f98–420 61/750/0, f626–1414 25/2400/0. The stock lane gets the Crane-target order at f566 and loses its tank at f612. The selected control tank gets no new order after its Crane click."

@@ -43,6 +43,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-03 ud: f99–1417 State/Wallet/Ally Wallet 61/750/0 when the Crane owner sees the Tesla Tanks as enemies.
 2026-12-03 ue: f97–1425 State/Wallet/Ally Wallet 61/750/0 with mutual hostility; both Tesla Tanks attack.
 2026-12-04 uk: f92–225 State/Wallet/Ally Wallet 61/750/0 on named entry when the Crane owner sees the Tesla Tanks as enemies.
+2026-12-04 uy: f608–830 State/Wallet 25/750 after the Tesla Tank dies en route to the Crane.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -378,12 +379,12 @@ def click_surveyor(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
                                   crane_relation=crane_relation, tank_relation=tank_relation)
 
 
-def sample_damaged_vehicle(m, t, damage):
-    """Damage the stock-lane tank and display its health at frame 44."""
+def sample_damaged_vehicle(m, t, damage, damage_frame=20):
+    """Damage the stock-lane tank at the given frame; sample health at frame 44."""
     tank = m.role('tank apoc').name
     t.counters[-1] = ('Order Health', 'Order Health')
     t.scripts.extend([
-        Script('Test - damage vehicle', [('COUNTER', 'Frame', 2, 20)],
+        Script('Test - damage vehicle', [('COUNTER', 'Frame', 2, damage_frame)],
                [('NAMED_DAMAGE', tank, damage)]),
         Script('Test - sample vehicle health', [('COUNTER', 'Frame', 2, 44)],
                [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', tank, 'Order Health')]),
@@ -2047,7 +2048,7 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
-# Matched Crane scenes: variant -> vehicle, campaign cost, click, relations, damage, health, named order frame.
+# Matched Crane scenes: variant -> vehicle, cost, click, relations, damage, sampled health, order frame, damage frame.
 SCENES = {
     'av': ('AlliedAntiStructureVehicle', 1400),
     'aw': ('JapanAntiStructureVehicle', 1800),
@@ -2079,17 +2080,19 @@ SCENES = {
     'uv': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 725, 3, 563),
     'uw': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 749, 1, 563),
     'ux': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 750, 0, 563),
+    'uy': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 750, 100, 563, 590),
     'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 
 
 def matched_vehicle_scene(m, vehicle, cost, right_click=False,
-                          crane_relation=FRIEND, tank_relation=NEUTRAL, damage=0, health=63, named_frame=None):
+                          crane_relation=FRIEND, tank_relation=NEUTRAL, damage=0, health=63, named_frame=None,
+                          damage_frame=20):
     if right_click:
         m.ext_logs = ('units0to2000',)
         t = click_matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
         if damage:
-            sample_damaged_vehicle(m, t, damage)
+            sample_damaged_vehicle(m, t, damage, damage_frame)
             t.expect[2] = ('Order Health', 0, 'ever==', health)
         if named_frame is not None:
             tank, crane = (m.role(f'{role} apoc').name for role in ('tank', 'crane'))
@@ -2101,6 +2104,9 @@ def matched_vehicle_scene(m, vehicle, cost, right_click=False,
                 t.expect[0] = ('Frame', 0, 'ever>=', named_frame)
                 t.expect[3:] = [('State', 0, 'ever==', 30),
                                 ('State', 42, '==', 21), ('Wallet', 42, '==', 750)]
+            elif damage_frame > named_frame:
+                t.expect[0] = ('Frame', 0, 'ever>=', damage_frame)
+                del t.expect[3:]
         return t
     if damage:
         m.ext_logs = ('units0to225',)
