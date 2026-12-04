@@ -49,6 +49,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 vr: Alive/Approach/Wallet 3/4/0, 2/5/750, then 0/7/1500 after right-clicking both Cranes.
 2026-12-04 vs: the same three HUD readings when UNATTACKABLE is on the second Hammer.
 2026-12-04 vw: Alive/Approach/Wallet 3/4/0, 3/12/0, then 2/13/750; only the ordinary Hammer takes the right-click order.
+2026-12-04 vy: Alive/Approach/Wallet ends at 2/29/750; both Hammers are selected, and only the stock Crane recycles.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -58,19 +59,20 @@ NEUTRAL = (1, 0.0, 'Neutral')
 ENEMY = (0, 0.0, 'Enemy')
 
 
-# Status, whether to apply it to the Crane, and which lanes receive right-clicks.
+# Status, whether it applies to the Crane, right-click lanes, and whether to keep the recycle module.
 RECYCLE_STATUS_SCENES = {
-    'an': ('UNDER_IRON_CURTAIN', False, ()),
-    'ao': ('UNDER_IRON_CURTAIN', True, ()),
-    'em': ('UNDER_IRON_CURTAIN', False, ('off',)),
-    'en': ('UNDER_IRON_CURTAIN', True, ('off',)),
-    'vp': ('UNATTACKABLE', False, ()),
-    'vq': ('UNATTACKABLE', True, ()),
-    'vr': ('UNATTACKABLE', True, ('on', 'off')),
-    'vs': ('UNATTACKABLE', False, ('on', 'off')),
-    'vt': ('UNSELECTABLE', False, ()),
-    'vw': ('UNSELECTABLE', False, ('on', 'off')),
-    'vx': ('UNSELECTABLE', True, ('on', 'off')),
+    'an': ('UNDER_IRON_CURTAIN', False, (), True),
+    'ao': ('UNDER_IRON_CURTAIN', True, (), True),
+    'em': ('UNDER_IRON_CURTAIN', False, ('off',), True),
+    'en': ('UNDER_IRON_CURTAIN', True, ('off',), True),
+    'vp': ('UNATTACKABLE', False, (), True),
+    'vq': ('UNATTACKABLE', True, (), True),
+    'vr': ('UNATTACKABLE', True, ('on', 'off'), True),
+    'vs': ('UNATTACKABLE', False, ('on', 'off'), True),
+    'vt': ('UNSELECTABLE', False, (), True),
+    'vw': ('UNSELECTABLE', False, ('on', 'off'), True),
+    'vx': ('UNSELECTABLE', True, ('on', 'off'), True),
+    'vy': ('UNSELECTABLE', True, ('on', 'off'), False),
 }
 
 
@@ -1391,10 +1393,11 @@ def scout_inclusion(m, *, hammers=False, click=False, exclude=False):
 
 def recycle_status_scene(m, variant):
     """Compare recycling with a status set on one Hammer or Crane."""
-    state, protect_crane, click_tags = RECYCLE_STATUS_SCENES[variant]
+    state, protect_crane, click_tags, keep_module = RECYCLE_STATUS_SCENES[variant]
     x, y = parallel_lanes(m)
     crane = m.role('crane off')
-    crane.template = m.find(crane.name).template = 'SovietCrane'
+    if keep_module:
+        crane.template = m.find(crane.name).template = 'SovietCrane'
     t = check(m, click=bool(click_tags), scripted_lane=None if 'on' in click_tags else 'on')
     protected = crane.name if protect_crane else m.role('tank off').name
     t.scripts[0].do.append(('UNIT_CHANGE_OBJECT_STATUS', protected, state, 1))
@@ -1427,10 +1430,12 @@ def recycle_status_scene(m, variant):
                         ('Approach', 0, 'ever==', 13), ('Alive', 0, 'ever==', 2),
                         ('Wallet', 0, 'ever==', 750)]
             if protect_crane:
-                t.expect.extend([('Approach', 0, 'ever==', 29), ('Approach', 0, 'ever==', 31),
+                t.expect.append(('Approach', 0, 'ever==', 29))
+            if protect_crane and keep_module:
+                t.expect.extend([('Approach', 0, 'ever==', 31),
                                  ('Alive', 0, 'ever==', 0), ('Wallet', 0, 'ever==', 1500)])
             else:
-                t.expect.extend([('Approach', 0, '<=', 13), ('Alive', 0, '>=', 2),
+                t.expect.extend([('Approach', 0, '<=', 29 if protect_crane else 13), ('Alive', 0, '>=', 2),
                                  ('Wallet', 0, '<=', 750)])
     return t
 

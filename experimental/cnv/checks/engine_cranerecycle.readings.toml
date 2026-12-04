@@ -6039,3 +6039,13 @@ expect = """
 and any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (2, 5, 750) for r in rows)
 and (rows[-1]['Alive'], rows[-1]['Approach'] & 7, rows[-1]['Wallet']) == (0, 7, 1500))
 """
+
+[[reading]]
+id = "an_unselectable_crane_without_recycle_leaves_the_selected_hammer_alive"
+scene = {build = "engine_cranerecycle", check = "vy", until = 95.73, script = "36.87 回收 Tank on 去 Crane on"}
+bench = "E924 CampRecycleVy_mcp_1204_115827: Alive/Approach/Wallet 3/4/0 at s3–8.2, 3/12/0 at s24.47–34.33, 2/13/750 at s40.87–56, and 2/29/750 at s65–95.73. The stock lane takes its order at f553, credits 750 at f599 and removes the Hammer at f600. The module-off lane has only its f1 initial command."
+proves = "Both Hammers are box-selected. The UNSELECTABLE Crane without SlaughterHordeContain leaves its Hammer alive outside the approach area and pays no refund. Replay seeds the sole observed order and checks the counters with the live selection bits masked. Native click dispatch and exact settlement timing remain gaps in replay."
+expect = """
+(any((r['Alive'], r['Approach'] & 7, r['Wallet']) == (3, 4, 0) for r in rows)
+and (rows[-1]['Alive'], rows[-1]['Approach'] & 7, rows[-1]['Wallet']) == (2, 5, 750))
+"""
