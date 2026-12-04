@@ -5,8 +5,15 @@ identical no-module control do not. With an override, only that status is set.
 Named rows encode alive*10 + the checked status.
 The no-module control inherits BaseWallPiece, whose effective modules contain
 no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilter.
+
+wallhubadj:d (2026-12-03): a hub transferred by s7 leaves its adjacent segment with the original owner.
+wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count hold through s20.93.
 """
 from parts import Script, Test, counted, kindof, square, status
+
+
+# wallhubadj transfer variants: named role to kill after transfer, if any.
+SCENES = {'d': None, 'e': 'hub'}
 
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
@@ -101,7 +108,7 @@ def rebuilt_segment(m):
     return t
 
 
-def transferred(m, return_to_owner=False, kill_after_transfer=False, role='segment'):
+def transferred(m, return_to_owner=False, kill_role=None, role='segment'):
     """Transfer one preplaced wall and count WALL_SEGMENT for both owners."""
     m.ext = True
     t = check(m, roles=('hub', 'segment'))
@@ -128,14 +135,19 @@ def transferred(m, return_to_owner=False, kill_after_transfer=False, role='segme
             ('NAMED_TRANSFER_OWNERSHIP_PLAYER', m.role('segment').name, m.player('p1'))]))
         t.expect[-2:] = [('WallStatus', 8, '==', 0, 11), ('NewWallStatus', 8, '==', 1, 11),
                          ('WallStatus', 14, '==', 1), ('NewWallStatus', 14, '==', 0)]
-    if kill_after_transfer:
+    if kill_role:
         death = 'Wall death delay'
         t.scripts[0].do.append(('SET_TIMER', death, 180))
-        t.scripts.insert(2, Script('Test - kill transferred wall segment', [('TIMER_EXPIRED', death)], [
-            ('NAMED_KILL', m.role('segment').name)]))
-        t.expect = [('hub', 2, '==', 10), ('segment', 2, '==', 11, 10)] + t.expect[2:4] + [
-            ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1, 10),
-            ('segment', 14, '==', 0), ('NewWallStatus', 14, '==', 0)]
+        t.scripts.insert(2, Script('Test - kill transferred wall ' + kill_role, [('TIMER_EXPIRED', death)], [
+            ('NAMED_KILL', m.role(kill_role).name)]))
+        if kill_role == 'hub':
+            t.expect[-3] = ('hub', 8, '==', 110, 10)
+            t.expect += [('hub', 14, '==', 0, 18), ('segment', 14, '==', 11, 18),
+                         ('WallStatus', 14, '==', 1, 18), ('NewWallStatus', 14, '==', 0, 18)]
+        else:
+            t.expect = [('hub', 2, '==', 10), ('segment', 2, '==', 11, 10)] + t.expect[2:4] + [
+                ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1, 10),
+                ('segment', 14, '==', 0), ('NewWallStatus', 14, '==', 0)]
     t.bench[0][1].update(seconds=18, lines=len(t.counters))
     return t
 
@@ -310,7 +322,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
-                         'd': lambda m: transferred(m, role='hub')},
+                         **{v: (lambda m, v=v: transferred(m, role='hub', kill_role=SCENES[v])) for v in SCENES}},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
@@ -320,7 +332,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_to_owner=True),
-                          'd': lambda m: transferred(m, kill_after_transfer=True)},
+                          'd': lambda m: transferred(m, kill_role='segment')},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {'a': plug, 'b': lambda m: plug(m, delete_flanks=True),

@@ -90,6 +90,13 @@ proves = "Transferring the preplaced Soviet wall hub leaves it alive without WAL
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 3"
 
 [[reading]]
+id = "killing_the_transferred_soviet_wall_hub_leaves_the_adjacent_segment_with_its_owner"
+scene = {build = "wallhubadj", check = "e", until = 19}
+bench = "E826 CampWallHubAdjE_mcp_1203_211925: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.87–5.80, 110 / 11 / 1 / 0 at s6.87–11.87, and 0 / 11 / 1 / 0 at s12.87–20.93."
+proves = "After the preplaced Soviet hub changes owner, a named kill removes it and leaves the adjacent preplaced segment 45 units away alive with WALL_SEGMENT counted only for its original owner. The exact removal frame and lifecycles of segments built by connecting hubs remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(0, 11, 1, 0)] * 2"
+
+[[reading]]
 id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
 scene = {build = "wallspawnhubs", check = "a", until = 20}
 bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."
