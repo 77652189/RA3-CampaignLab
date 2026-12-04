@@ -152,7 +152,7 @@ SCENES = {
 
 # Explicit relations before the named transfer, from giver and receiver respectively.
 TAKE_SCENES = {'a': None, 'b': ('Friend', 'Friend'), 'c': ('Enemy', 'Friend'),
-               'd': ('Friend', 'Enemy')}
+               'd': ('Friend', 'Enemy'), 'e': ('Neutral', 'Neutral')}
 
 
 def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False,
@@ -344,7 +344,8 @@ def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, othe
         giver_relation, receiver_relation = relations
         t.objects.append(Obj('AlliedEngineer', *m.site('switch gun', 90, -180),
                              side='s1', name=observer, site='switch gun'))
-        relation = {'Enemy': (0, 0.0, 'Enemy'), 'Friend': (2, 0.0, 'Friend')}
+        relation = {'Enemy': (0, 0.0, 'Enemy'), 'Neutral': (1, 0.0, 'Neutral'),
+                    'Friend': (2, 0.0, 'Friend')}
         t.scripts.append(Script('Test - set transfer relations', [], [
             ('PLAYER_RELATES_PLAYER', giver, p, relation[giver_relation]),
             ('PLAYER_RELATES_PLAYER', p, giver, relation[receiver_relation]),

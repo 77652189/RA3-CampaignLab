@@ -189,6 +189,28 @@ expect = [
 ]
 
 [[reading]]
+id = "scripted_academy_transfer_grants_veterancy_when_players_are_mutually_neutral"
+scene = {build = "engine_veterancytech_take", check = "e", until = 34}
+bench = """CampVetTakeE_mcp_1204_040104: ownership, recruit, rank and witness
+bits were 2/0/0/7 at s1–7, 1/0/0/7 at s8–23 and 1/1/1/7 at s24–36.
+Witness bits 1, 2 and 4 show engineer survival and Neutral sightings in both directions."""
+proves = "Named transfer activates the academy for the receiver's next Peacekeeper under mutual neutrality."
+let.transfer = "[v[:3] + [v[3] & 1] for v in vals(rows)]"
+expect = [
+    "transfer[3:8] == [[2, 0, 0, 1]] * 5",
+    "transfer[16:20] == [[1, 0, 0, 1]] * 4",
+    "transfer[29:34] == [[1, 1, 1, 1]] * 5",
+]
+
+[[reading]]
+id = "mutually_neutral_academy_transfer_observers_see_each_other"
+scene = {build = "engine_veterancytech_take", check = "e", until = 34}
+bench = "CampVetTakeE_mcp_1204_040104: both Neutral sighting bits are set throughout s1–36."
+proves = "Both directions independently report Neutral before and after the named transfer."
+mismatch = {xfail = "At s3–33 the bench witness is 7 and the simulator witness is 1. See work/re/x126_veterancytech_neutral_transfer.md."}
+expect = "[v[3] for v in vals(rows)[3:34]] == [7] * 31"
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.
