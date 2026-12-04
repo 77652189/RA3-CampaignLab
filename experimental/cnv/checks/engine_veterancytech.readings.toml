@@ -334,3 +334,18 @@ expect = [
     "vals(outbound)[16:20] == [[9, 29, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 29, 0, 0]] * 4",
     "vals(outbound)[29:34] == [[9, 29, 3, 63]] * 5 and vals(inbound)[29:34] == [[6, 29, 3, 21]] * 5",
 ]
+
+[[reading]]
+id = "four_academies_split_three_to_one_stack_for_mutual_allies"
+scenes = {allies = {build = "engine_veterancytech_split_quad", check = "a", until = 34}, enemies = {build = "engine_veterancytech_split_quad", check = "b", until = 34}}
+bench = """CampVetSplit4A_mcp_1203_212833 / CampVetSplit4B_mcp_1203_212711.
+From s10 through s23 the diplomacy masks were 3 and 12, academy ownership
+was 29, and there were no recruits or ranks. From s24 through s36 each
+yard contained one Peacekeeper, with rank masks 63 and 23."""
+proves = """Four active stock academies split three to one give both mutual
+allies heroic recruits. Mutual enemies get heroic and veteran recruits
+from their own three and one academies respectively."""
+expect = [
+    "vals(allies)[16:20] == [[3, 29, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 29, 0, 0]] * 4",
+    "vals(allies)[29:34] == [[3, 29, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 29, 3, 23]] * 5",
+]
