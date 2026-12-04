@@ -883,10 +883,10 @@ mismatch = "E102 observer pair: retail peaks at 2 warriors, model at 3. Observer
 bench_id = "engine_aimicro"
 id = "micro_update_d81_first_clock[aimicupft]"
 scene = {build = "aimicupft", check = "a", until = 56}
-bench = "E102 D81 observer pair: first-charge script-clock latch at frame 371."
+bench = "E102 D81 observer pair: first-charge script-clock latch at frame 363 (371 on 11-12; re-shot twice 12-04, Player_2 on retail's AI)."
 proves = "simai micro UpdateTime: the first charge latches the measured frame for this update period"
-expect = "{r['首冲帧'] for r in rows if r['首冲帧']} == {371}"
-mismatch = "E102 D81 observers: retail first-charge latch fast 371 / slow 317, simulator fast 264 / slow 309. Low-health eligibility and preceding state updates remain unresolved."
+expect = "{r['首冲帧'] for r in rows if r['首冲帧']} == {363}"
+mismatch = "E102 D81 observers: retail first-charge latch fast 363 / slow 317, simulator fast 264 / slow 309. Low-health eligibility and preceding state updates remain unresolved."
 
 [[reading]]
 bench_id = "engine_aimicro"
@@ -895,7 +895,7 @@ scene = {build = "aimicupst", check = "a", until = 56}
 bench = "E102 D81 observer pair: first-charge script-clock latch at frame 317."
 proves = "simai micro UpdateTime: the first charge latches the measured frame for this update period"
 expect = "{r['首冲帧'] for r in rows if r['首冲帧']} == {317}"
-mismatch = "E102 D81 observers: retail first-charge latch fast 371 / slow 317, simulator fast 264 / slow 309. Low-health eligibility and preceding state updates remain unresolved."
+mismatch = "E102 D81 observers: retail first-charge latch fast 363 / slow 317, simulator fast 264 / slow 309. Low-health eligibility and preceding state updates remain unresolved."
 
 [[reading]]
 bench_id = "engine_aimicro"
@@ -915,11 +915,11 @@ expect = [
 bench_id = "engine_aimicro"
 id = "micro_update_time_first_clock_replays_bench"
 scene = {build = "aimicupfast", check = "a", until = 56}
-each = [{build = "aimicupfast", frame = 259}, {build = "aimicupslow", frame = 317}]
-bench = "UpdateTime-only pair: the script latches the first charge at frame 259 (fast) / 317 (slow); re-shot 12-04 after A465 (fast was 363)."
+each = [{build = "aimicupfast", frame = 355}, {build = "aimicupslow", frame = 378}]
+bench = "UpdateTime-only pair: the script latches the first charge at frame 355 (fast) / 378 (slow); re-shot twice 12-04 with Player_2 on retail's AI (11-xx 363 / 317; after A465 alone 259 / 317)."
 proves = "simai micro UpdateTime: reproduce the first charge clock for each period"
 expect = "{r['首冲帧'] for r in rows if r['首冲帧']} == {frame}"
-mismatch = "Retail first-charge latch fast 259 / slow 317, model 271 / 309. Both model fires use the low-health branch outside charge distance; health eligibility remains unresolved."
+mismatch = "Retail first-charge latch fast 355 / slow 378, model 271 / 309. Both model fires use the low-health branch outside charge distance; health eligibility remains unresolved."
 
 # ---- UseSpecialPowers / EngageHostileTargets (T3 B batch 5, from tests/test_simai.py's spow fixture; check r counts
 # 帧数 造出 冲 曾冲, w 帧数 造出 在家 曾冲; one row a mission second, the wake ~s10)
@@ -930,7 +930,7 @@ id = "use_special_powers_the_micro_charges_only_when_on"
 scenes = {on = {build = "aimicspon", check = "r", until = 61}, off = {build = "aimicspoff", check = "r", until = 61}}
 bench = """\
 engine_aimicro aimicspon / aimicspoff (B round 113): only UseSpecialPowers differing -- on, the warriors charge \
-(冲 2 @ s41, first ~362 frames after the wake); off, 曾冲 0 until the scripted control (冲 1 @ s61)"""
+(冲 2 @ s41, first ~362 frames after the wake; 354 re-shot 12-04); off, 曾冲 0 until the scripted control (冲 1 @ s61)"""
 proves = "simai micro: the probe's own AIMicroManagerData reaches the micro block; UseSpecialPowers false uses no unit power"
 expect = ["any(r['曾冲'] > 0 for r in on)", "all(r['曾冲'] == 0 for r in off[:55])"]
 
@@ -963,7 +963,7 @@ bench_id = "engine_aimicro"
 id = "engage_hostile_off_charges_before_on"
 scenes = {on = {build = "aimicspon", check = "r", until = 61}, off = {build = "aimicengoff", check = "r", until = 61}}
 bench = """\
-engine_aimicro (two runs each): EngageHostileTargets off charges ~258 frames after the wake, on ~362 -- off is \
+engine_aimicro (two runs each): EngageHostileTargets off charges ~258 frames after the wake, on ~362 (12-04: 258 / 354) -- off is \
 ~100 frames earlier"""
 proves = "simai tactics: with the engage pick off the team fights at home and charges sooner"
 let = {fc = "lambda rs: next((x['帧数'] - x['曾冲'] for x in rs if x['曾冲'] > 0), None)"}
