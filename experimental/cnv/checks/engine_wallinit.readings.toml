@@ -118,6 +118,13 @@ proves = "The named retail Soviet walls spawn 45 units apart and transfer togeth
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(0, 11, 1, 1)] * 3"
 
 [[reading]]
+id = "killing_the_transferred_spawned_soviet_segment_leaves_its_adjacent_hub"
+scene = {build = "wallsovnear", check = "b", until = 20}
+bench = "E943 CampWallSNearB_mcp_1204_153928: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.87, 110 / 11 / 1 / 1 at s6.93–11.93, and 110 / 0 / 1 / 0 at s13.0–21.0."
+proves = "The named retail Soviet walls spawn 45 units apart and transfer together. A named kill removes the spawned segment from the recipient's count. The adjacent transferred hub survives and the original owner's preplaced segment still counts. Paid connections and exact cleanup frames remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 0, 1, 0)] * 3"
+
+[[reading]]
 id = "cleared_wall_segment_status_stays_off_until_explicitly_restored"
 scene = {build = "wallalladj", check = "t", until = 12}
 bench = "E919 CampWallAllAdjT_mcp_1204_111832: hub / segment / owner WallStatus = 10 / 11 / 1 at logic s2.87, 10 / 10 / 0 from s3.73 to s6.8, and 10 / 11 / 1 from s7.8 to s14.87."

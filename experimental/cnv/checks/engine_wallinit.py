@@ -26,6 +26,7 @@ wallinitnear:a (2026-12-04): after the spawned hub is killed, both owners count 
 wallinitnear:b (2026-12-04): after the spawned segment is killed, the hub survives and only the original owner counts a segment from s13.0.
 walljpnnear:a (2026-12-04): after the spawned Japanese hub is killed, both owners count one segment from s12.93.
 wallsovnear:a (2026-12-04): after the spawned Soviet hub is killed, both owners count one segment from s13.0.
+wallsovnear:b (2026-12-04): after the spawned Soviet segment is killed, the hub survives and only the original owner counts a segment from s13.0.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 wallinitchild:a (2026-12-04): unnamed child / no-module / direct wall counts reach 1 / 1 / 1; NO_ATTACK goes 1, 1, 2.
 wallinitover:a (2026-12-04): the unnamed child adds one WALL_SEGMENT at s2.93; the direct wall adds one NO_ATTACK at s10.87.
@@ -483,11 +484,12 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'e': lambda m: transferred(m, spawn=True, return_delays=(180,)),
                           **{v: (lambda m, scene=scene: adjacent_transfer(m, scene, spawn=True))
                              for v, scene in SPAWNED_TRANSFER_SCENES.items()}},
-          'wallinitnear': {v: (lambda m, scene=SPAWNED_TRANSFER_SCENES[key]:
-                                adjacent_transfer(m, scene, spawn=True))
-                           for v, key in (('a', 'i'), ('b', 'h'))},
-          **{build: {'a': lambda m: adjacent_transfer(m, SPAWNED_TRANSFER_SCENES['i'], spawn=True)}
-             for build in ('walljpnnear', 'wallsovnear')},
+          **{build: {v: (lambda m, scene=SPAWNED_TRANSFER_SCENES[key]:
+                         adjacent_transfer(m, scene, spawn=True))
+                     for v, key in variants.items()}
+             for build, variants in {'wallinitnear': {'a': 'i', 'b': 'h'},
+                                     'walljpnnear': {'a': 'i'},
+                                     'wallsovnear': {'a': 'i', 'b': 'h'}}.items()},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_delays=(180,)),
