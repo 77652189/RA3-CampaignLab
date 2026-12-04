@@ -953,7 +953,7 @@ def edit_crane_control(m, template, *edits, reposition=True):
 
 
 def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
-                  exclude=False, include=False, extra_exclusion=None, wallet=None):
+                  exclude=False, include=False, extra_exclusion=None, wallet=None, observe_units=False):
     """Compare the stock Crane with an edited refund rate and optional entry exclusion."""
     if percent is None:
         template, rate = 'CNVCraneDefaultRefund', ''
@@ -972,6 +972,8 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
         wallet = 750 + int((cost * (percent or 0) + 50) // 100)
     if click:
         m.ext = True
+        if observe_units:
+            m.ext_logs = ('units',)
         t = clicked(m, cross_vehicle=vehicle)
         t.expect += [('Frame', 0, 'ever==', 900), ('Alive', 0, 'ever==', 0),
                      ('Approach', 0, 'ever==', 3), ('Wallet', 0, '<=', wallet)]
@@ -2052,8 +2054,8 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
-# Fractional refund scenes: edited percentage and measured final wallet across both lanes.
-FRACTIONAL_REFUND_SCENES = {'vh': (0.04, 751), 'vi': (75.04, 1501)}
+# Fractional refund scenes: edited percentage, final wallet across both lanes, and right-click input.
+FRACTIONAL_REFUND_SCENES = {'vh': (0.04, 751, False), 'vi': (75.04, 1501, False), 'vj': (75.04, 1501, True)}
 
 # Matched Crane scenes: vehicle, cost, click, relations, damage, health, order frame, change frame, target, delete.
 SCENES = {
@@ -2512,9 +2514,10 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cu': lambda m: scout_inclusion(m, click=True, exclude=True),
                                  'cv': lambda m: excluded_hammer(m, include=True),
                                  'cw': lambda m: excluded_hammer(m, click=True, include=True),
-                                 **{v: (lambda m, percent=percent, wallet=wallet:
-                                        edited_refund(m, percent=percent, wallet=wallet))
-                                    for v, (percent, wallet) in FRACTIONAL_REFUND_SCENES.items()}},
+                                 **{v: (lambda m, percent=percent, wallet=wallet, click=click:
+                                        edited_refund(m, percent=percent, wallet=wallet, click=click,
+                                                      observe_units=click))
+                                    for v, (percent, wallet, click) in FRACTIONAL_REFUND_SCENES.items()}},
           'engine_cranerecycleapoc': {
               **{v: (lambda m, v=v: matched_vehicle_scene(m, *SCENES[v])) for v in SCENES},
               'a': lambda m: check(m, apocalypse=True),
