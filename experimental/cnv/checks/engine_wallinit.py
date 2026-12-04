@@ -11,6 +11,7 @@ wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count 
 wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
 wallhubadj:h (2026-12-03): after segment transfer, deleting the hub leaves the recipient's segment count at one.
 wallhubadj:j (2026-12-03): deleting the transferred hub leaves the original owner's segment count at one.
+wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -120,22 +121,28 @@ def rebuilt_segment(m):
     return t
 
 
-def transferred(m, return_to_owner=False, kill_role=None, role='segment', removal_action='NAMED_KILL'):
-    """Transfer one preplaced wall and count WALL_SEGMENT for both owners."""
+def transferred(m, return_to_owner=False, kill_role=None, role='segment', removal_action='NAMED_KILL',
+                spawn=False):
+    """Transfer one wall and count WALL_SEGMENT for both owners."""
     m.ext = True
     if role == kill_role == 'hub' and removal_action == 'NAMED_DELETE':
         m.ext_logs = ('units175to210',)
-    t = check(m, roles=('hub', 'segment'))
+    t = check(m, spawn=spawn, roles=('hub', 'segment'))
     new_owner = m.player('s1')
+    wall_name = m.role(role).name
+    if spawn:
+        wall_name += ' spawned'
+        counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
     timer = 'Wall transfer delay'
     t.scripts[:0] = [
         Script('Test - start wall transfer timer', [], [('SET_TIMER', timer, 90)]),
         Script('Test - transfer wall ' + role, [('TIMER_EXPIRED', timer)], [
-            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', m.role(role).name, new_owner)]),
+            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', wall_name, new_owner)]),
     ]
     counted('New owner wall status', 'NewWallStatus', t, status=status('WALL_SEGMENT'), player=new_owner, most=4)
-    t.expect = t.expect[:2] + [('WallStatus', 2, '==', 1, 5), ('NewWallStatus', 2, '==', 0, 5),
-                               ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1)]
+    original_segments = 2 if spawn else 1
+    t.expect = t.expect[:2] + [('WallStatus', 2, '==', original_segments, 5), ('NewWallStatus', 2, '==', 0, 5),
+                               ('WallStatus', 8, '==', original_segments - 1), ('NewWallStatus', 8, '==', 1)]
     if role == 'hub':
         t.scripts.append(Script('Test - confirm hub ownership',
                                 [('NAMED_OWNED_BY_PLAYER', new_owner, m.role(role).name)],
@@ -351,7 +358,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'c': transferred},
           'wallinitall': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
-                          'c': transferred},
+                          'c': transferred, 'd': lambda m: transferred(m, spawn=True)},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_to_owner=True),
