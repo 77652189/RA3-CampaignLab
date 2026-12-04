@@ -2007,15 +2007,18 @@ def aipullback_bench():
         return m
 
 
-    def mission(mod, factory=False, faction=None, close=False, observe=False, **fields):
+    def mission(mod, factory=False, faction=None, close=False, observe=False, ally=False, **fields):
         """faction 'Soviet' / 'Japan': s1 that faction's player, its repair place that faction's VehicleRepairFacility
         (REPAIR) -- the pull-back looks the ArmyDefinition up by the player's faction (its Side; work/re handoff-b 71).
         close: no guards, and the team's target (the far plant) stands beside the tanks at the start (CLOSE_AT) -- the
         ReverseMove read (work/re/l4_micro_engage.md 1.4): a member 0 < d < range - 10 from its target backs off to range - 10.
         close='turret': a player's turret beside the tanks instead (TURRET_AT), the plant behind it.
         close='unit': two of the player's Guardian tanks beside the tanks (FOE_AT), the far plant where it was.
-        close='bear': two of the player's war bears off the tanks' way (BEAR_AT), the far plant where it was."""
+        close='bear': two of the player's war bears off the tanks' way (BEAR_AT), the far plant where it was.
+        ally: the container's Player_2 keeps retail's AI, as before A465 (without it airevkp's AI casts no strike, 12-04 A541)"""
         m = ac.mission(mod, observe=observe, Crush='false', **fields)
+        if ally:
+            m.sides['Player_2'] = {'aiPersonality': 'AIPersonalityDefinition:AIP_A03_Coop_AlliedSpecialForces'}
         if close:
             m.objects = [o for o in m.objects if not o.name.startswith('UNIT - CNV AI Guard')]
             m.cast = {k: r for k, r in m.cast.items() if not k.startswith('guard ')}
@@ -2219,9 +2222,9 @@ def aipullback_bench():
         # D round 135b ("注入摆"): airevk1 / 0 as they are (nothing deleted or spawned), plus the host's CNVCmd; the check's
         # plan moves the two foes beside the two team members at f250 (checks/engine_aipullback POKE_*)
         'airevkp1': lambda: mission('CampAIRevKP1', close='unit', observe='cmd', CleanupPowerAdvantage='1000.0',
-                                    UseGatherState='false'),
+                                    UseGatherState='false', ally=True),
         'airevkp0': lambda: mission('CampAIRevKP0', close='unit', observe='cmd', CleanupPowerAdvantage='1000.0',
-                                    UseGatherState='false', ReverseMove='false'),
+                                    UseGatherState='false', ReverseMove='false', ally=True),
         # B 11-24 SiegeWeaponBuffer (work/re l4_micro_retreat.md 1.1): airev1t with two war bears for the guards, off the
         # tanks' way -- 1.5 x a bear's reach is under the Hammer's 150: state 4, each tank attacks the nearest bear;
         # at 1000 no siege, UseGatherState on: state 5

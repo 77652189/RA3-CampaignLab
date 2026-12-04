@@ -1277,7 +1277,9 @@ bench = """\
 11-14, D round 135b (PREMISE: the start is placed -- at f250 the CNVCmd host's plan moves foe 2 50 west of member \
 3171; foe 1 already dead): airevkp1 (on) s13 4 4 1, s14-17 4 3 1, s18-85 4 2 1, the host: f272 both members get a back-up \
 order (ReverseMove) to a point 135 = R - 10 from foe 2, 19 in the run; airevkp0 (off) s14-85 4 3 1, no back-up order \
-(fixtures dropped with tests/test_ai_reverse_poke.py; the same conclusion as airevk2 / airevk2o, script-swapped)"""
+(fixtures dropped with tests/test_ai_reverse_poke.py; the same conclusion as airevk2 / airevk2o, script-swapped). \
+Re-shot 12-04 (A541): after A465 alone 4 4 2 all run on both (the AI casts no strike, no member joins); with \
+Player_2 on retail's AI (scenes ally=True) airevkp1 is back: 敌坦 1 from logic s14.87, 近敌 3 s15.87-18.87, 2 from s19.87; airevkp0 4 3 1 from s15.93"""
 proves = "simai reverse move: a member whose own target is within R - 10 backs off to R - 10, only with the switch on"
 expect = "win(t0, 85, '近敌') == [near] * (86 - t0)"
 mismatch = """the simulator keeps 近敌 4 all along on both (敌坦 1 from s15): it carries out no plan poke (t.inject), and its \
@@ -1404,10 +1406,10 @@ bench_id = "engine_aipullpct"
 id = "pullback_threshold_low_reaches_the_fight"
 scene = {build = "aipullpctlo", check = "a", until = 40.0}
 bench = """\
-low 0.2: health 30 s9-13; far 3 s15-16, far 4 s17; home 0 s3-33 (30 % is above the threshold, an initial \
-non-trigger control); after further injury one survivor home s34-39, alive 0 from s40"""
+low 0.2: health 30 s9-13; far 3 s15-16, far 4 s17; home 0 s3-33 (re-shot 12-04: s4-33; 30 % is above the \
+threshold, an initial non-trigger control); after further injury one survivor home s34-39, alive 0 from s40"""
 proves = "simai pullback: below PullbackInjuredHealthPct the hurt tanks drive on to the far plant"
-expect = ["30 in win(9, 13, '血量')", "any(r['到远厂'] >= 3 for r in rows)", "win(3, 32, '回家') == [0] * 30"]
+expect = ["30 in win(9, 13, '血量')", "any(r['到远厂'] >= 3 for r in rows)", "win(4, 32, '回家') == [0] * 29"]
 
 [[reading]]
 bench_id = "engine_aipullpct"
