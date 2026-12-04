@@ -379,13 +379,14 @@ def click_surveyor(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
                                   crane_relation=crane_relation, tank_relation=tank_relation)
 
 
-def sample_damaged_vehicle(m, t, damage, damage_frame=20, role='tank apoc'):
-    """Damage the stock-lane object at the given frame; sample health at frame 44."""
+def sample_damaged_vehicle(m, t, damage, damage_frame=20, role='tank apoc', *, delete_target=False):
+    """Sample stock-lane health at frame 44 and damage or delete the target."""
     target = m.role(role).name
+    action = ('NAMED_DELETE', target) if delete_target else ('NAMED_DAMAGE', target, damage)
     t.counters[-1] = ('Order Health', 'Order Health')
     t.scripts.extend([
-        Script('Test - damage vehicle', [('COUNTER', 'Frame', 2, damage_frame)],
-               [('NAMED_DAMAGE', target, damage)]),
+        Script('Test - delete target' if delete_target else 'Test - damage vehicle',
+               [('COUNTER', 'Frame', 2, damage_frame)], [action]),
         Script('Test - sample vehicle health', [('COUNTER', 'Frame', 2, 44)],
                [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', target, 'Order Health')]),
     ])
@@ -2048,7 +2049,7 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
-# Matched Crane scenes: vehicle, cost, click, relations, damage, health, order frame, damage frame, damage role.
+# Matched Crane scenes: vehicle, cost, click, relations, damage, health, order frame, change frame, target, delete.
 SCENES = {
     'av': ('AlliedAntiStructureVehicle', 1400),
     'aw': ('JapanAntiStructureVehicle', 1800),
@@ -2088,18 +2089,19 @@ SCENES = {
     'vd': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 550, 26, 563),
     've': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 1350, 10, 563, 20, 'crane apoc'),
     'vf': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 1500, 100, 563, 590, 'crane apoc'),
+    'vg': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 0, 100, 563, 590, 'crane apoc', True),
     'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 
 
 def matched_vehicle_scene(m, vehicle, cost, right_click=False,
                           crane_relation=FRIEND, tank_relation=NEUTRAL, damage=0, health=63, named_frame=None,
-                          damage_frame=20, damage_role='tank apoc'):
+                          damage_frame=20, damage_role='tank apoc', delete_target=False):
     if right_click:
         m.ext_logs = ('units0to2000',)
         t = click_matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
-        if damage:
-            sample_damaged_vehicle(m, t, damage, damage_frame, damage_role)
+        if damage or delete_target:
+            sample_damaged_vehicle(m, t, damage, damage_frame, damage_role, delete_target=delete_target)
             t.expect[2] = ('Order Health', 0, 'ever==', health)
         if named_frame is not None:
             tank, crane = (m.role(f'{role} apoc').name for role in ('tank', 'crane'))

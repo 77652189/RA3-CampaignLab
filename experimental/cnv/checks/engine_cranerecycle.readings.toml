@@ -309,6 +309,16 @@ expect = [
 ]
 
 [[reading]]
+id = "a_tesla_tank_survives_without_a_refund_when_its_allied_crane_is_deleted"
+scene = {build = "engine_cranerecycleapoc", check = "vg", until = 57.0}
+bench = "E871 CampRecycleApVg_mcp_1204_043542: named entry at f563 and scripted Crane deletion at f590. State / Wallet / Order Health f97–426 61/750/100 and f630–854 65/750/100."
+proves = "Named deletion and lethal damage produce the same HUD outcome: the Tesla Tank reaches the approach area and survives, and only the independent Hammer lane refunds 750. The native trajectories diverge by f592. Replay checks the HUD; the trajectory and cleanup stages remain gaps (work/re/e871_crane_deleted_during_approach.md)."
+expect = [
+    "any(97 <= r['Frame'] <= 426 and (r['State'], r['Wallet'], r['Order Health']) == (61, 750, 100) for r in rows)",
+    "any(r['Frame'] >= 630 for r in rows) and all((r['State'], r['Wallet'], r['Order Health']) == (65, 750, 100) for r in rows if r['Frame'] >= 630)",
+]
+
+[[reading]]
 id = "mutual_friendship_recycles_the_campaign_tesla_tank_at_the_stock_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ui", until = 94.27, script = "37.7334 回收 Tank apoc 去 Crane apoc"}
 bench = "E846 CampRecycleApUi_mcp_1204_001406: State / Wallet / Ally Wallet f45–67 70/0/0, f75–89 71/0/0, f98–420 61/750/0, f626–1414 25/2400/0. The stock lane gets the Crane-target order at f566 and loses its tank at f612. The selected control tank gets no new order after its Crane click."
