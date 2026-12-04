@@ -76,7 +76,7 @@ id = "near_launch_orders_leave_the_retail_lane_airborne_for_97_frames"
 scene = {build = "engine_slaughter_p", check = "z4", until = 61}
 bench = "E881: the retail AIRCRAFT meter counts 97 late frames. At least one retail drone is sampled in the region on every frame from f388 through f484."
 proves = "The late-window AIRCRAFT meter includes the second sortie and its return."
-mismatch = {xfail = "E884: the replay counts 86 frames. From first hit to the last drone reaching the deck point, the bench takes 43 frames and the replay takes 32. Each of the five drones disappears nine frames after reaching that point in both. See work/re/handoff-e.md and work/re/e884_carrier_deck_arrival.md."}
+mismatch = {xfail = "E885: the replay counts 86 frames. From the first lane hit to the last drone reaching the deck point, the bench takes 43 frames and the replay takes 32. Split at the farthest point and then at the start of steady return, the durations are 12/6/25 versus 7/0/25 frames. See work/re/handoff-e.md and work/re/e885_carrier_turn_split.md."}
 expect = "counter('E170OnLate') == 97"
 
 [[reading]]
@@ -91,7 +91,7 @@ id = "earlier_targets_leave_the_retail_lane_airborne_for_99_frames"
 scene = {build = "engine_slaughter_p", check = "z5", until = 61}
 bench = "E882: the retail AIRCRAFT meter counts 99 late frames. At least one retail drone is sampled in the region on every frame from f371 through f469."
 proves = "The late-window AIRCRAFT meter includes the second sortie and its return."
-mismatch = {xfail = "E884: the replay counts 86 frames. From first hit to the last drone reaching the deck point, the bench takes 45 frames and the replay takes 32. Each of the five drones disappears nine frames after reaching that point in both. See work/re/handoff-e.md and work/re/e884_carrier_deck_arrival.md."}
+mismatch = {xfail = "E885: the replay counts 86 frames. From the first lane hit to the last drone reaching the deck point, the bench takes 45 frames and the replay takes 32. Split at the farthest point and then at the start of steady return, the durations are 13/7/25 versus 7/0/25 frames. See work/re/handoff-e.md and work/re/e885_carrier_turn_split.md."}
 expect = "counter('E170OnLate') == 99"
 
 [[reading]]
