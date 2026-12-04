@@ -21,6 +21,7 @@ wallalladj:r (2026-12-04): returning the segment restores the original WALL_SEGM
 wallalladj:s (2026-12-04): the hub returns by s13.0; the recipient still counts the segment until it returns by s16.93.
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 wallinitall:f (2026-12-04): the spawned hub returns by s13.07; both owners count one segment until the spawned segment returns by s16.07.
+wallinitall:g (2026-12-04): the spawned segment returns by s12.93; the spawned hub returns separately by s16.93.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
 from parts import Script, Test, counted, kindof, square, status
@@ -408,7 +409,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': transferred, 'd': lambda m: transferred(m, spawn=True),
                           'e': lambda m: transferred(m, spawn=True, return_delays=(180,)),
-                          'f': lambda m: adjacent_transfer(m, 's', spawn=True)},
+                          'f': lambda m: adjacent_transfer(m, 's', spawn=True),
+                          'g': lambda m: adjacent_transfer(m, 'r', spawn=True)},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_delays=(180,)),

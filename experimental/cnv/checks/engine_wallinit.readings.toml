@@ -69,6 +69,13 @@ proves = "After both named script-spawned Allied walls transfer, the hub returns
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 13, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(10, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
 
 [[reading]]
+id = "returning_the_spawned_allied_wall_segment_restores_the_original_count_before_the_hub_returns"
+scene = {build = "wallinitall", check = "g", until = 20}
+bench = "E908 CampWallAllG_mcp_1204_092159: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s3.0–5.87, 110 / 11 / 1 / 1 at s6.87–11.93, 110 / 11 / 2 / 0 at s12.93–15.93, and 10 / 11 / 2 / 0 at s16.93–21.0."
+proves = "Returning the named script-spawned Allied segment restores the original owner's WALL_SEGMENT count alongside the preplaced control while the spawned hub remains with the recipient. Both walls survive the later hub return. The HUD brackets each transition between samples."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 13, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 11, 2, 0)] * 2 + [(10, 11, 2, 0)] * 2"
+
+[[reading]]
 id = "returning_the_retail_japanese_wall_segment_restores_the_original_owners_status_count"
 scene = {build = "wallinitjpn", check = "c", until = 19}
 bench = "E619 CampWallJpnC_mcp_1202_122746: hub / segment / original owner WALL_SEGMENT / recipient WALL_SEGMENT = 10 / 11 / 1 / 0 at logic s3.0–5.8, 10 / 11 / 0 / 1 at s6.87–10.93, and 10 / 11 / 1 / 0 at s12.2–21.07."
