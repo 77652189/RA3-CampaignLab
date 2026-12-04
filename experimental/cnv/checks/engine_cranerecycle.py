@@ -2078,6 +2078,7 @@ SCENES = {
     'uu': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 725, 3),
     'uv': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 725, 3, 563),
     'uw': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 749, 1, 563),
+    'ux': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 750, 0, 563),
     'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 
@@ -2096,6 +2097,10 @@ def matched_vehicle_scene(m, vehicle, cost, right_click=False,
                                     [('NAMED_GARRISON_SPECIFIC_BUILDING', tank, crane)]))
             # The stock lane uses a script; keep the player inputs for the control lane.
             del t.bench[2:5]
+            if health == 0:
+                t.expect[0] = ('Frame', 0, 'ever>=', named_frame)
+                t.expect[3:] = [('State', 0, 'ever==', 30),
+                                ('State', 42, '==', 21), ('Wallet', 42, '==', 750)]
         return t
     if damage:
         m.ext_logs = ('units0to225',)

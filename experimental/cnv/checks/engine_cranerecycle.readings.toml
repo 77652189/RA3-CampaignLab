@@ -206,6 +206,16 @@ expect = "all(r['Order Health'] == 1 for r in rows if 45 <= r['Frame'] <= 852)"
 mismatch = {xfail = "E860: the living tank's health counter reads 1 on the bench and 0 in replay. See work/re/handoff-e-archive.md, E860."}
 
 [[reading]]
+id = "lethal_damage_prevents_the_campaign_tesla_tank_refund"
+scene = {build = "engine_cranerecycleapoc", check = "ux", until = 56.75}
+bench = "E861 CampRecycleApUx_mcp_1204_023757: 750 damage at f20, stock tank gone at f21, no new stock-tank command at f563. State / Wallet f44–67 30/0, f74–89 31/0, f98–851 21/750. The only refund is 750 for the Hammer at f91."
+proves = "Lethal damage removes the stock tank before the named entry script can issue it an order. The module-off control survives, and the dead tank adds no refund."
+expect = [
+    "any(44 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (30, 0) for r in rows)",
+    "any(r['Frame'] >= 630 for r in rows) and all((r['State'], r['Wallet']) == (21, 750) for r in rows if r['Frame'] >= 98)",
+]
+
+[[reading]]
 id = "mutual_friendship_recycles_the_campaign_tesla_tank_at_the_stock_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ui", until = 94.27, script = "37.7334 回收 Tank apoc 去 Crane apoc"}
 bench = "E846 CampRecycleApUi_mcp_1204_001406: State / Wallet / Ally Wallet f45–67 70/0/0, f75–89 71/0/0, f98–420 61/750/0, f626–1414 25/2400/0. The stock lane gets the Crane-target order at f566 and loses its tank at f612. The selected control tank gets no new order after its Crane click."
