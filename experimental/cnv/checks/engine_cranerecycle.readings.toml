@@ -425,6 +425,14 @@ expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (7, 0, 0) for r in ro
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1, 6, 825)"]
 
 [[reading]]
+id = "named_entry_refunds_a_listed_conscript_to_its_owner_at_a_mutually_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "il", until = 15.5}
+bench = "E798 CampRecycleIl_mcp_1203_164213: State / Wallet / Ally Wallet reads 70/0/0 at f44–60 and 16/825/0 from f98 through f225. The listed Conscript and Hammer receive named entry at f45. The Hammer pays 750 at f91; the listed Conscript pays 75 at f93. Only the stock-side Conscript survives."
+proves = "A mutually friendly Crane that lists the Conscript accepts named entry and refunds 75 to the Conscript owner. Exact native entry timing and cross-owner right-click remain gaps. See work/re/e798_crane_allied_conscript.md."
+expect = ["any((r['State'], r['Wallet'], r['Ally Wallet']) == (70, 0, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 16, 825, 0)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."

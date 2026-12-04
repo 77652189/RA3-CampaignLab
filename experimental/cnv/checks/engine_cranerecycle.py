@@ -51,7 +51,7 @@ ENEMY = (0, 0.0, 'Enemy')
 
 def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
           crane_relation=FRIEND, tank_relation=NEUTRAL, click=False, cross_cost=2000,
-          cross_unit=None, scripted_lane=None):
+          cross_unit=None, scripted_lane=None, allied_lane='apoc'):
     t = Test()
     player, frame, alive, approach, wallet = m.player('p1'), 'Frame', 'Alive', 'Approach', 'Wallet'
     t.counters = [(key, key) for key in (frame, alive, approach, wallet)]
@@ -83,7 +83,7 @@ def check(m, allied=False, *, one_way=False, damaged=False, apocalypse=False,
         t.scripts.append(Script('Test - ally wallet', [],
                                 [('SET_PLAYER_MONEY_TO_COUNTER', other, other_wallet)], once=False))
         if apocalypse:
-            crane = m.role('crane apoc')
+            crane = m.role(f'crane {allied_lane}')
             crane.side = m.find(crane.name).side = 's2'
             if cross_unit:
                 tank = m.role('tank apoc')
@@ -986,7 +986,7 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
     return t
 
 
-def infantry_inclusion(m, *, click=False, conscript=False):
+def infantry_inclusion(m, *, click=False, conscript=False, allied=False):
     """Compare identical infantry at stock and explicit-inclusion Cranes, with a Hammer control."""
     infantry, crane = (('SovietAntiInfantryInfantry', 'CNVCraneIncludeConscript') if conscript
                        else ('AlliedAntiInfantryInfantry', 'CNVCraneIncludePeacekeeper'))
@@ -1002,12 +1002,13 @@ def infantry_inclusion(m, *, click=False, conscript=False):
     m.waypoint('apoc', 'Crane pad control', site)
     x, y = parallel_lanes(m, (('on', -320), ('off', 0), ('apoc', 320)))
     m.ext_logs = ('units',) if click else ('units0to225',)
-    t = check(m, apocalypse=True, click=click)
+    t = check(m, allied=allied, apocalypse=True, click=click, allied_lane='off')
     if click:
         click_lanes(m, t, x, y, ('on', 'off', 'apoc'))
         t.expect = [('Alive', 0, 'ever==', 7), ('Wallet', 0, 'ever>=', 750)]
         return t
-    t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 0, 'ever==', 7), ('Wallet', 15, '>=', 750)]
+    state = ('State', 0, 'ever==', 70) if allied else ('Alive', 0, 'ever==', 7)
+    t.expect = [('Frame', 0, 'ever==', 225), state, ('Wallet', 15, '>=', 750)]
     return t
 
 
@@ -2285,6 +2286,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ii': lambda m: infantry_inclusion(m, click=True),
                                   'ij': lambda m: infantry_inclusion(m, click=True, conscript=True),
                                   'ik': lambda m: infantry_inclusion(m, conscript=True),
+                                  'il': lambda m: infantry_inclusion(m, conscript=True, allied=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
