@@ -195,9 +195,12 @@ class Production:
         X95: one active stock academy per player gives both fresh recruits elite
         rank for mutual friends and veteran rank for mutual enemies.
         X96: with that split pair, friendship in either direction gives both elite.
+        X97: three matching active academies split two to one give both heroic
+        for mutual friends; mutual enemies rank up from their own academies.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
-        each reached tier once. Exact sampling, larger shared counts, multiple allied academies
+        each reached tier once. Exact sampling, one-way friendship with three,
+        larger shared counts, multiple allied academies
         without one's own, other inactive transfers, mixed tables and five or more
         academies are gaps.
         """
@@ -214,6 +217,11 @@ class Production:
             grants = shared
         elif len(grants) == len(shared) == 1 and grants[0] == shared[0]:
             grants += shared
+        elif shared and len(academies) == len(grants) + len(shared) == 3:
+            partners = {holder for holder, _ in academies if holder != owner}
+            if (len(partners) == 1 and all((owner, holder) in friendships for holder in partners)
+                    and all(tiers == grants[0] for _, tiers in academies)):
+                grants += shared
         ownership = len(grants)
         if not 1 <= ownership <= 4:
             return
