@@ -8,12 +8,13 @@ no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilt
 
 wallhubadj:d (2026-12-03): a hub transferred by s7 leaves its adjacent segment with the original owner.
 wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count hold through s20.93.
+wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
 """
 from parts import Script, Test, counted, kindof, square, status
 
 
 # wallhubadj transfer variants: named role to kill after transfer, if any.
-SCENES = {'d': None, 'e': 'hub'}
+SCENES = {'d': None, 'e': 'hub', 'f': 'segment'}
 
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
@@ -140,10 +141,13 @@ def transferred(m, return_to_owner=False, kill_role=None, role='segment'):
         t.scripts[0].do.append(('SET_TIMER', death, 180))
         t.scripts.insert(2, Script('Test - kill transferred wall ' + kill_role, [('TIMER_EXPIRED', death)], [
             ('NAMED_KILL', m.role(kill_role).name)]))
-        if kill_role == 'hub':
-            t.expect[-3] = ('hub', 8, '==', 110, 10)
-            t.expect += [('hub', 14, '==', 0, 18), ('segment', 14, '==', 11, 18),
-                         ('WallStatus', 14, '==', 1, 18), ('NewWallStatus', 14, '==', 0, 18)]
+        if role == 'hub':
+            kills_hub = kill_role == 'hub'
+            for index in ((-3,) if kills_hub else (1, -2)):
+                t.expect[index] = (*t.expect[index], 10)
+            t.expect += [('hub', 14, '==', 0 if kills_hub else 110, 18),
+                         ('segment', 14, '==', 11 if kills_hub else 0, 18),
+                         ('WallStatus', 14, '==', int(kills_hub), 18), ('NewWallStatus', 14, '==', 0, 18)]
         else:
             t.expect = [('hub', 2, '==', 10), ('segment', 2, '==', 11, 10)] + t.expect[2:4] + [
                 ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1, 10),
