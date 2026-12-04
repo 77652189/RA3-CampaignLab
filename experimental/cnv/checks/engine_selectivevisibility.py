@@ -9,8 +9,9 @@ from functools import partial
 from pathlib import Path
 
 import labpaths
+from checks import engine_scripts8 as s8
 from maps import probe_range
-from parts import Mission, Script, Test, Unit
+from parts import Mission, Script, Test, Unit, square
 
 
 STOCK = 'MultiplayerBeacon'
@@ -171,6 +172,89 @@ def transfer_check(m, recipient_side, recipient_bit, relations):
     return t
 
 
+LIFECYCLE_ARMS = (('Stock', ATTACHED, -125, 1), ('Off', ATTACHED_OFF, 125, 2))
+
+
+def beacon_carrier(lane, beacon):
+    name = 'CNVXBeacon' + lane
+    weapon, ocl = name + 'Weapon', name + 'OCL'
+    xml = f'''<AssetDeclaration xmlns="uri:ea.com:eala:asset">
+      <Includes><Include type="instance" source="DATA:Allied/Units/AlliedAntiInfantryVehicle.xml"/></Includes>
+      <GameObject id="{name}" inheritFrom="AlliedAntiInfantryVehicle">
+        <Behaviors>
+          <FireWeaponUpdate id="ModuleTag_Beacon" AliveOnly="true">
+            <FireWeaponNugget WeaponName="{weapon}" FireDelay="18.5s" OneShot="true"/>
+          </FireWeaponUpdate>
+        </Behaviors>
+      </GameObject>
+      <WeaponTemplate id="{weapon}" AttackRange="1" WeaponSpeed="999999">
+        <Nuggets><WeaponOCLNugget WeaponOCL="{ocl}"/></Nuggets>
+      </WeaponTemplate>
+      <ObjectCreationList id="{ocl}">
+        <CreateObject Options="IGNORE_ALL_OBJECTS ATTACH_TO_SOURCE" Disposition="ON_GROUND_ALIGNED">
+          <CreateObject>{beacon}</CreateObject>
+        </CreateObject>
+      </ObjectCreationList>
+    </AssetDeclaration>'''
+    host = Unit(name, xml)
+    host.link += [f'WeaponTemplate:{weapon}', f'ObjectCreationList:{ocl}']
+    return host
+
+
+def lifecycle_mission():
+    off = module_off('Neutral/Props/MultiplayerBeacon.xml', ATTACHED, ATTACHED_OFF)
+    m = Mission(name='CampBcnBind', map=probe_range, units=[off])
+    m.ext = True
+    m.spawns.update((ATTACHED, ATTACHED_OFF))
+    for lane, beacon, dx, _ in LIFECYCLE_ARMS:
+        host = beacon_carrier(lane, beacon)
+        m.units.append(host)
+        m.put(host.id, 'pace goal', dx, -110, side='s1', name=lane + ' carrier')
+    m.put(ATTACHED, 'pace goal', 0, 0, side='s1', name='Preplaced control')
+    return m
+
+
+def lifecycle_check(m):
+    """Predict start -> goal -> gone for both OCL beacons, with the preplaced beacon still live."""
+    t = Test()
+    viewer, owner = m.player('p1'), m.player('s1')
+    t.scripts.append(Script('Test - reveal allied beacons', [], [
+        ('MAP_REVEAL_ALL_PERM', viewer),
+        ('PLAYER_RELATES_PLAYER', viewer, owner, FRIEND),
+        ('PLAYER_RELATES_PLAYER', owner, viewer, FRIEND),
+    ]))
+    x, y = m.site('pace goal')
+    area_count = 'PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA'
+    t.areas['Control'] = square(x, y, 35)
+    state = [(16, ('NAMED_NOT_DESTROYED', 'Preplaced control')),
+             (32, (area_count, owner, 3, 1, ATTACHED, 'Control'))]
+    start, end, move, remove = [], [], [], []
+    for lane, beacon, dx, bit in LIFECYCLE_ARMS:
+        host = lane + ' carrier'
+        a, b = lane + ' start', lane + ' goal'
+        t.waypoints[b] = x + dx, y + 110
+        t.areas[a] = square(x + dx, y - 110, 52)
+        t.areas[b] = square(*t.waypoints[b], 52)
+        start.append((bit, (area_count, owner, 3, 1, beacon, a)))
+        end.append((bit, (area_count, owner, 3, 1, beacon, b)))
+        state += [(bit, ('NAMED_NOT_DESTROYED', host)), (4 * bit, ('NAMED_INSIDE_AREA', host, b))]
+        move.append(('MOVE_NAMED_UNIT_TO', host, b))
+        remove.append(('NAMED_DELETE', host))
+    s8.total(t, 'BeaconStart', '起点信标', start)
+    s8.total(t, 'BeaconGoal', '终点信标', end)
+    s8.total(t, 'BeaconState', '宿主与对照', state)
+    s8.frames(t, 'BeaconFrame', '逻辑帧', [])
+    for frame, actions in ((325, move), (400, remove)):
+        t.scripts.append(Script(f'Test - carrier phase {frame}', [('COUNTER', 'BeaconFrame', 3, frame)], actions))
+    s8.watch(t, 90, every=0.25)
+    t.bench[-1][1]['until'] = 'c4>=435'
+    t.bench.insert(0, ('bench_camera', dict(x=x, y=y, look=False)))
+    t.expect = [('起点信标', 0, 'ever==', 3), ('终点信标', 0, 'ever==', 3),
+                ('宿主与对照', 0, 'ever==', 63), ('宿主与对照', 27, '==', 48),
+                ('起点信标', 27, '==', 0), ('终点信标', 27, '==', 0)]
+    return t
+
+
 MISSION = {'engine_selectivevisibility': mission, 'engine_selectivevisibility_swap': swapped_mission,
            'engine_selectivevisibility_ally': allied_mission, 'engine_selectivevisibility_foe': hostile_mission,
            'engine_selectivevisibility_observer_friend': observer_friend_mission,
@@ -180,6 +264,8 @@ CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, FRI
 CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, ENEMY, ENEMY)
 CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_check(m, FRIEND, ENEMY)
 CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
+MISSION['engine_selectivevisibility_lifecycle'] = lifecycle_mission
+CHECKS['engine_selectivevisibility_lifecycle'] = {'a': lifecycle_check}
 SCENES = {
     'observer_switch': (partial(mission, name='CampBcnObsSw'), ARMS, True, (ENEMY, ENEMY), 0.5),
     'owner_switch': (partial(mission, name='CampBcnOwnSw'), ARMS, False, (ENEMY, ENEMY), 0.5),

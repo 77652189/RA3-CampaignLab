@@ -136,3 +136,22 @@ expect = [
     "all(row['存活位'] == row['发现位'] == 15 for row in rows[16:28])",
     "[rows[t]['关系阶段'] for t in (20, 24, 27)] == [0, 1, 2]",
 ]
+
+[[reading]]
+id = "the_beacon_carriers_reach_the_goal_and_are_removed"
+scene = {build = "engine_selectivevisibility_lifecycle", check = "a", until = 29}
+bench = "X140 CampBcnBindA_mcp_1204_074424: host and control mask 51 through f360, 63 at f365–398, 48 at f403–437."
+proves = "Both carriers reach the goal and are deleted. The preplaced control remains alive in its own area."
+expect = "[rows[t]['宿主与对照'] for t in (19, 25, 28)] == [51, 63, 48]"
+
+[[reading]]
+id = "ocl_attached_beacons_follow_the_carriers_and_leave_with_them"
+scene = {build = "engine_selectivevisibility_lifecycle", check = "a", until = 29}
+bench = """X140 CampBcnBindA_mcp_1204_074424: for stock and module-off, both enter the start areas by f279,
+leave them by f346, and enter the goal areas with their carriers by f365. Both are gone from the goal
+by f403, the first sample after the scripted deletion at f400. Frames f351 and f365 show both
+beacons above their moving carriers. At f403 only the preplaced beacon remains visible."""
+proves = """Both versions follow a carrier through OCL attachment while the observer is allied.
+The exact attachment and removal frames, object IDs and native multiplayer placement are unmeasured."""
+expect = "[[rows[t]['起点信标'], rows[t]['终点信标']] for t in (17, 19, 25, 28)] == [[0, 0], [3, 0], [0, 3], [0, 0]]"
+mismatch = {xfail = "X140: the simulator reads 0/0 at s17, 19, 25 and 28 because this OCL attachment path is not modelled. See work/re/x140_selectivevisibility_lifecycle.md and the X handoff."}

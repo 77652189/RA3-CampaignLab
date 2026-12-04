@@ -419,7 +419,9 @@ NOTES = {
         'X120 仅交换双方 Friend/Enemy，同样转手，36 帧画面位恒 10，存活／发现恒 15。'
         'X139 预摆超时空标记与普通信标同屏，观察者 Neutral/Friend/Neutral 时画面位 10/15/10，'
         '首见变化 f332/f394，存活／发现恒 15/15，按名回放脚本计数及阶段。'
-        '精确刷新帧、绘制回放和实际附着生命周期仍有缺口，见 work/re/x139_selectivevisibility_marker_neutral.md。'),
+        'X140 用 OCL 把原版和删显隐模块信标附到两车，起点/终点位 3/0→0/3→0/0；'
+        'f365 两信标与两车同帧已入终点区，f403 宿主删除后的首个样本只剩预摆对照。'
+        '精确刷新帧、绘制回放和原生多人放置信标入口仍有缺口，见 work/re/x140_selectivevisibility_lifecycle.md。'),
     (MODULE, 'Behaviors/SetLocomotorSpeedUpdate'): (
         TODO, 'X59：三辆车和两名步兵存活，近距原版组未过线，删模块与空场组均第 53 帧过线；'
         '模拟器三组均第 40 帧过线，具名回放 strict xfail，见 work/re/x59_autospeed.md。'),
