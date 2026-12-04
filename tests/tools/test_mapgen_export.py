@@ -14,7 +14,7 @@ from experimental.mapgen.build import MapBuild
 from experimental.mapgen.buildings import Building, Foundation, Layout
 from experimental.mapgen.campaign_writer import MapFile, labpaths, mapterrain
 from experimental.mapgen.design import Design
-from experimental.mapgen.export import CampaignMap, _interface, module_bytes
+from experimental.mapgen.export import CampaignMap, _interface, write_module
 from experimental.mapgen.roads import Placement
 from experimental.mapgen.terrain import DesignFrame, TerrainPlan, expand
 from test_mapgen_terrain import _container
@@ -48,18 +48,22 @@ def test_exported_mission_interface(tmp_path):
 
     def generate(data):
         frame = DesignFrame(np.empty((500, 500), dtype=bool), (0, 0, 400, 400))
-        built = MapBuild(TerrainPlan(), SimpleNamespace(pieces=()), None, Layout(()), Design(data), frame, ())
-        return module_bytes(_interface(built, 0))
+        built = MapBuild(TerrainPlan(), SimpleNamespace(pieces=()), None, Layout(()), Design(data), frame, (),
+                         fixed=(Placement('OilDerrick', 1500, 2000, 0., side='neutral'),))
+        return _interface(built, 0)
 
-    source = generate(data)
+    path = tmp_path / 'generated.py'
+    interface = generate(data)
+    write_module(path, interface)
+    source = path.with_suffix('.json').read_bytes()
     reordered = dict(reversed(tuple(data.items())))
     reordered['points'] = dict(reversed(tuple(data['points'].items())))
     reordered['states'] = dict(reversed(tuple(data['states'].items())))
-    assert generate(reordered) == source
+    write_module(path, generate(reordered))
+    assert path.with_suffix('.json').read_bytes() == source
 
-    path = tmp_path / 'generated.py'
-    path.write_bytes(source)
     published = run_path(str(path))
+    assert vars(published['MAP']) == vars(CampaignMap(path, **interface))
     assert published['SITES']['lookout'].at() == (2700, 2200)
     assert published['STARTS']['Player_1_Start'] == 'spawn'
     borders = list(published['BORDERS'].values())
@@ -172,7 +176,7 @@ def test_export_preserves_surveyed_ground_bridge_and_named_cast(tmp_path):
     fixed = roads.Placement('MJ_Structure_02', 500, 500, .75, side='neutral', name='watch')
     built = MapBuild(plan, ground, roadbed, Layout(()), sketch, frame, (), fixed=(fixed,))
     path = tmp_path / 'survey.py'
-    path.write_bytes(module_bytes(_interface(built, size[2])))
+    write_module(path, _interface(built, size[2]))
     native = run_path(str(path))
 
     heights, _ = platmap.heights(native['LAYOUT'], *size)

@@ -176,6 +176,6 @@
 | `strongpoints` | 驻军楼名 → 地块 ID。该块必须有一座可驻军的主角建筑。 |
 | `ore` | 单矿井记录写 `pad`（炼矿厂地点）、`node`（生成的矿井地点 ID）、`facing`（厂的朝向，45 + k×90 度），可写 `base` 指向它供应的玩家基地。由现有资源接口算矿轴和矿井朝向。 |
 
-调用 `experimental.mapgen.export.export(build(design_file, library_file), container, stem)`。容器使用战役打包器对应的原始模板。输出 `<stem>-game.map`、`<stem>-editor.map`、`<stem>-locked.json` 和 `<stem>.py`。地图模块和游戏版并排放。模块由设计重建，任务用模块的 `mission(name)` 接入地图，再用 `m.site`、`m.mark` 和 `m.strongpoint` 引用发布的 ID。触发区和引擎路径标签已经写入，脚本可直接引用它们，`contract` 检查这些名字。
+调用 `experimental.mapgen.export.export(build(design_file, library_file), container, stem)`。容器使用战役打包器对应的原始模板。输出 `<stem>-game.map`、`<stem>-editor.map`、`<stem>-locked.json`、生成的地图数据 `<stem>.json` 及其加载模块 `<stem>.py`。要改地图数据，请修改设计后重新生成。任务用模块的 `mission(name)` 接入地图，再用 `m.site`、`m.mark` 和 `m.strongpoint` 引用发布的 ID。触发区和引擎路径标签已经写入，脚本可直接引用它们，`contract` 检查这些名字。
 
 `STATE_BORDERS` 把 `base` 和每个命名状态映射到 `BORDERS` 中的引擎序号，0 为完整容器。状态选定地块时，取其外接矩形并按地形层的镜头余量外扩，到基础视界为止。边界相同的状态共用一个序号；开场启用 `base`，任务可按状态名查序号切换。只变 `playable` 的状态按同一个原生矩形裁切设计面的格子，所以镜头余量内的设计地形也参与关系检查。变动水位或过口时需要展开该状态的地形。
