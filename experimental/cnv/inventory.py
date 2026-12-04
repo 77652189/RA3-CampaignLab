@@ -410,8 +410,10 @@ NOTES = {
         'X80 单向 Friend 仅在观察者指向主人时显示另一玩家的原版信标。X81 局内切换的可见位为观察者局 11/15/11、主人局恒 11，'
         '观察者局两次变化均在切换门槛后 7 帧内采到。X83 预摆 ChronoTargetMarker 与信标同屏，'
         '仅当观察者把主人设为 Friend 时显示两种原版，反向组仅两个删模块对照可见；两局存活／发现均 15/15。'
-        'X84 预摆 MultiplayerBeaconAttached 两局亦为存活／发现 15/15、画面 15/10。回放核对脚本计数；'
-        '精确刷新帧、绘制回放和实际附着生命周期仍有缺口，见 work/re/x84_selectivevisibility_attached.md。'),
+        'X84 预摆 MultiplayerBeaconAttached 两局亦为存活／发现 15/15、画面 15/10。'
+        'X116 主人持续设 Friend，观察者 Neutral/Friend/Neutral 时原版附着和普通信标的画面位 10/15/10，'
+        '首个变化样本为 f332 和 f395；f390 已切回 Neutral，原版仍可见。回放核对脚本计数和阶段；'
+        '精确刷新帧、绘制回放和实际附着生命周期仍有缺口，见 work/re/x116_selectivevisibility_neutral.md。'),
     (MODULE, 'Behaviors/SetLocomotorSpeedUpdate'): (
         TODO, 'X59：三辆车和两名步兵存活，近距原版组未过线，删模块与空场组均第 53 帧过线；'
         '模拟器三组均第 40 帧过线，具名回放 strict xfail，见 work/re/x59_autospeed.md。'),

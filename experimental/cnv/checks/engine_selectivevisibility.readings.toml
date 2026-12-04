@@ -46,6 +46,21 @@ provide drawable visibility. Parent binding and the lifecycle of an actually att
 expect = "vals(observer)[15:23] == vals(owner)[15:23] == [[15, 15]] * 8"
 
 [[reading]]
+id = "preplaced_beacons_follow_the_observers_neutral_friend_neutral_switch"
+scene = {build = "engine_selectivevisibility_attached_neutral", check = "a", until = 28}
+bench = """X116 CampAtchNeuA_mcp_1204_004833, 36 samples at HUD frames 250–424.
+Alive and discovered stayed at 15/15. Drawable masks were 10 at frame 328, 15 at 332,
+still 15 at 390 (stage 2), and 10 at 395. Both stock beacons appeared and disappeared in
+the same sampled frames. Both module-off controls were visible throughout."""
+proves = """With the owner's direction held at Friend, the observer's Neutral/Friend/Neutral
+switch hides, shows and hides both stock preplaced beacons. Replay checks the script counters
+and stages. Drawable visibility comes from the archived frames."""
+expect = [
+    "all(row['存活位'] == row['发现位'] == 15 for row in rows[16:28])",
+    "[rows[t]['关系阶段'] for t in (20, 24, 27)] == [0, 1, 2]",
+]
+
+[[reading]]
 id = "the_observers_relation_switch_refreshes_the_stock_beacon_in_game"
 scenes = {observer = {build = "engine_selectivevisibility_observer_switch", check = "a", until = 28}, owner = {build = "engine_selectivevisibility_owner_switch", check = "a", until = 28}}
 bench = """X81 CampBcnObsSwA_mcp_1203_092804 / CampBcnOwnSwA_mcp_1203_093139.

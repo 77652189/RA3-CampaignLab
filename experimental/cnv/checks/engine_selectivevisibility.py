@@ -5,6 +5,7 @@ the human after the map is revealed. Discovery is sampled separately
 because its latch may disagree with the current drawable visibility.
 """
 import re
+from functools import partial
 from pathlib import Path
 
 import labpaths
@@ -15,6 +16,7 @@ from parts import Mission, Script, Test, Unit
 STOCK = 'MultiplayerBeacon'
 CONTROL = 'CNVX58BeaconOff'
 FRIEND = (2, 0.0, 'Friend')
+NEUTRAL = (1, 0.0, 'Neutral')
 ENEMY = (0, 0.0, 'Enemy')
 ARMS = (
     ('own stock', STOCK, 'p1', -100, -90, 1),
@@ -80,14 +82,6 @@ def owner_friend_mission():
     return mission(name='CampBcnOwnFr')
 
 
-def observer_switch_mission():
-    return mission(name='CampBcnObsSw')
-
-
-def owner_switch_mission():
-    return mission(name='CampBcnOwnSw')
-
-
 def comparison_mission(name, arms, source, prefix):
     _, stock, *_ = arms[0]
     _, control, *_ = arms[1]
@@ -133,19 +127,20 @@ def relation_check(m, observer_to_owner, owner_to_observer, arms=ARMS):
     return t
 
 
-def switch_check(m, observer_changes):
-    """Hold both directions hostile until one direction changes twice in view."""
-    t = relation_check(m, ENEMY, ENEMY)
+def switch_check(m, arms, observer_changes, initial, every):
+    """Switch one direction to Friend and back with both beacon controls in view."""
+    t = relation_check(m, *initial, arms=arms)
     player, other = m.player('p1'), m.player('s1')
     source, target = (player, other) if observer_changes else (other, player)
+    original = initial[0] if observer_changes else initial[1]
     t.counters += [('X81Frame', '逻辑帧'), ('X81Phase', '关系阶段')]
     t.scripts.append(Script('Test - tick', [], [('INCREMENT_COUNTER', 1, 'X81Frame')], once=False))
-    for frame, relation, phase in ((330, FRIEND, 1), (390, ENEMY, 2)):
+    for frame, relation, phase in ((330, FRIEND, 1), (390, original, 2)):
         t.scripts.append(Script(f'Test - relation phase {phase}', [('COUNTER', 'X81Frame', 3, frame)], [
             ('PLAYER_RELATES_PLAYER', source, target, relation),
             ('SET_COUNTER', 'X81Phase', phase),
         ]))
-    t.bench[-1][1].update(seconds=90, every=0.5, lines=4, until='c3>=420')
+    t.bench[-1][1].update(seconds=90, every=every, lines=4, until='c3>=420')
     t.expect += [('发现位', 0, '==', 15)]
     t.expect += [('关系阶段', 0, 'ever==', phase) for phase in (0, 1, 2)]
     return t
@@ -154,16 +149,26 @@ def switch_check(m, observer_changes):
 MISSION = {'engine_selectivevisibility': mission, 'engine_selectivevisibility_swap': swapped_mission,
            'engine_selectivevisibility_ally': allied_mission, 'engine_selectivevisibility_foe': hostile_mission,
            'engine_selectivevisibility_observer_friend': observer_friend_mission,
-           'engine_selectivevisibility_owner_friend': owner_friend_mission,
-           'engine_selectivevisibility_observer_switch': observer_switch_mission,
-           'engine_selectivevisibility_owner_switch': owner_switch_mission}
+           'engine_selectivevisibility_owner_friend': owner_friend_mission}
 CHECKS = {name: {'a': check} for name in MISSION}
 CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, FRIEND, FRIEND)
 CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, ENEMY, ENEMY)
 CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_check(m, FRIEND, ENEMY)
 CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
-CHECKS['engine_selectivevisibility_observer_switch']['a'] = lambda m: switch_check(m, observer_changes=True)
-CHECKS['engine_selectivevisibility_owner_switch']['a'] = lambda m: switch_check(m, observer_changes=False)
+SCENES = {
+    'observer_switch': (partial(mission, name='CampBcnObsSw'), ARMS, True, (ENEMY, ENEMY), 0.5),
+    'owner_switch': (partial(mission, name='CampBcnOwnSw'), ARMS, False, (ENEMY, ENEMY), 0.5),
+    # X116 predicts drawable 10 -> 15 -> 10 while the owner's direction stays Friend.
+    'attached_neutral': (
+        partial(comparison_mission, 'CampAtchNeu', ATTACHED_ARMS, 'Neutral/Props/MultiplayerBeacon.xml', 'X84 '),
+        ATTACHED_ARMS, True, (NEUTRAL, FRIEND), 0.25,
+    ),
+}
+for scene, (make, *options) in SCENES.items():
+    key = 'engine_selectivevisibility_' + scene
+    MISSION[key] = make
+    CHECKS[key] = {'a': lambda m, options=options: switch_check(m, *options)}
+
 for direction, name, relations in (
     ('observer', 'CampMarkObs', (FRIEND, ENEMY)),
     ('owner', 'CampMarkOwn', (ENEMY, FRIEND)),
