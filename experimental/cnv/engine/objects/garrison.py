@@ -283,8 +283,8 @@ class Garrisons:
             authored_vehicle = parent == 'SovietAntiStructureVehicle' or (
                 g.template == 'SovietCrane'
                 and (contain(u, TRANSPORT) is not None or parent == 'SovietAntiVehicleVehicleTech1'))
-        # E794–E796: an explicit IncludeThing admits same-owner Peacekeepers and Conscripts on right-click.
-        # Named Conscript entry is INFERRED. Other infantry and cross-owner inclusion remain gaps.
+        # E794–E797: an explicit IncludeThing admits same-owner Peacekeepers and Conscripts on named entry
+        # and right-click. Other infantry and cross-owner inclusion remain gaps.
         listed_infantry = (u.template in ('AlliedAntiInfantryInfantry', 'SovietAntiInfantryInfantry')
                            and u.owner == g.owner and g.template != 'SovietCrane')
         if (not (stock_vehicle or authored_vehicle or listed_infantry)

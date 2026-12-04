@@ -417,6 +417,14 @@ expect = ["any(609 <= r['Frame'] <= 960 and (r['Alive'], r['Approach'], r['Walle
           "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (1, 6, 825)"]
 
 [[reading]]
+id = "named_entry_recycles_a_conscript_only_with_explicit_inclusion"
+scene = {build = "engine_cranerecycle", check = "ik", until = 15.5}
+bench = "E797 CampRecycleIk_mcp_1203_163455: Alive / Approach / Wallet f45 7/0/0, f75–89 7/6/0, f98–225 1/6/825. The listed Conscript and Hammer receive named entry at f45. The Hammer pays 750 at f91 and the listed Conscript pays 75 at f93. The stock-side Conscript stays alive outside the approach area."
+proves = "For same-owner named entry, adding the Conscript IncludeThing admits the standalone infantry template for recycling. Native entry timing and the stock rejection reason remain gaps. See work/re/e797_crane_named_conscript.md."
+expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (7, 0, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1, 6, 825)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."

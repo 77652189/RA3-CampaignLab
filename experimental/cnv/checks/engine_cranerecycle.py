@@ -2284,6 +2284,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ih': infantry_inclusion,
                                   'ii': lambda m: infantry_inclusion(m, click=True),
                                   'ij': lambda m: infantry_inclusion(m, click=True, conscript=True),
+                                  'ik': lambda m: infantry_inclusion(m, conscript=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
