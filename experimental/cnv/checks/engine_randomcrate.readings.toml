@@ -175,6 +175,22 @@ proves = "With only ShroudCrateChance=100, the clicked crate disappears and prev
 expect = "[3, 1, 1] in vals(rows) and [3, 1, 5] in vals(rows) and vals(rows)[-1] == [2, 1, 31]"
 
 [[reading]]
+id = "the_attribute_crate_marks_only_its_collector"
+scene = {build = "engine_randomcrate_attr_c", check = "c", until = 36, script = "12 拾取 switch man 去 switch cash"}
+bench = """CampAttrCtrlC_mcp_1204_145429, counters (箱位, 过点, 属性位, 满血位):
+s4.53–27.53 3/1/0/7; s41.27–59.07 2/1/1/0; s59.53–64.07 2/1/0/0."""
+proves = "An explicit, 20-second USER_1 modifier on the known AttributeCrate marks only the right-click collector. The scripted walker crosses without taking the crate. The mark expires before the last sample."
+expect = "[3, 1, 0, 7] in vals(rows) and [2, 1, 1, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 0, 0]"
+
+[[reading]]
+id = "the_forced_random_attribute_crate_is_consumed"
+scene = {build = "engine_randomcrate_attr_r", check = "r", until = 23, script = "12 拾取 switch man 去 switch cash"}
+bench = """CampRandAttrR_mcp_1204_145848, counters (箱位, 过点, 属性位, 满血位):
+s4.47–6.93 3/1/0/7; s7.47–7.93 3/1/0/0; s13.0–29.2 3/1/0/7; s42.93–65.93 2/1/0/2."""
+proves = "At AttributeCrateChance=100, only the clicked crate disappears. The marked model condition stays clear and the local same-owner infantry count never reaches three. At frame 622 separate attackers take both the collector and neighbor from 150 to 145 HP. The modifier identity and its field values remain unobserved."
+expect = "[3, 1, 0, 7] in vals(rows) and [3, 1, 0, 0] in vals(rows) and vals(rows)[-1] == [2, 1, 0, 2]"
+
+[[reading]]
 id = "the_renamed_random_crate_adds_a_peacekeeper_to_the_collector"
 scene = {build = "engine_randomcrate_zero", check = "r", until = 16, script = "6 拾取 switch man 去 switch cash"}
 bench = """CampRandZeroR_mcp_1204_123138, counters (箱位, 过点, 拾取步兵, 奖励位):

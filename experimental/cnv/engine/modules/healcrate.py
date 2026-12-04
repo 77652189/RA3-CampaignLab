@@ -120,12 +120,13 @@ class SalvageCrate(MoneyCrate):
 
 
 class RandomCrateData(MoneyCrateData):
-    def __init__(self, amount, heals, veterancy, bomb, shroud):
+    def __init__(self, amount, heals, veterancy, bomb, shroud, attribute):
         super().__init__(amount)
         self.heals = heals
         self.veterancy = veterancy
         self.bomb = bomb
         self.shroud = shroud
+        self.attribute = attribute
 
     @classmethod
     def parse(cls, head, inner):
@@ -135,14 +136,15 @@ class RandomCrateData(MoneyCrateData):
         vet = templates.num(templates.attr(head, 'VeterancyCrateChance', '0'), -1)
         bomb = templates.num(templates.attr(head, 'BombCrateChance', '0'), -1)
         shroud = templates.num(templates.attr(head, 'ShroudCrateChance', '0'), -1)
-        supported = (not inner.strip() and templates.attr(head, 'AllowAIPickup', 'false') in ('false', '0')
-                     and templates.num(templates.attr(head, 'AttributeCrateChance', '0'), -1) == 0)
+        attribute = templates.num(templates.attr(head, 'AttributeCrateChance', '0'), -1)
+        fixed = not inner.strip() and templates.attr(head, 'AllowAIPickup', 'false') in ('false', '0')
+        supported = fixed and attribute == 0
         odds = money, unit, heal, vet, bomb, shroud
         amount = ({(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit))
                   if supported and heal == vet == bomb == shroud == 0 else None)
         return cls(amount, supported and odds == (0, 0, 100, 0, 0, 0),
                    supported and odds == (0, 0, 0, 100, 0, 0), supported and odds == (0, 0, 0, 0, 100, 0),
-                   supported and odds == (0, 0, 0, 0, 0, 100))
+                   supported and odds == (0, 0, 0, 0, 0, 100), fixed and attribute == 100 and odds == (0,) * 6)
 
 
 @factory.module('RandomCrateCollide')
@@ -172,6 +174,9 @@ class RandomCrate(MoneyCrate):
             # X160: witnesses across the map stayed visible through the final sample.
             # INFERRED: reveal the collector's entire map until the mission ends.
             self.world.reveal_map(collector.owner)
+            return True
+        if self.data.attribute:
+            self.world.gap('物体模块', 'RandomCrateCollide/attribute', '固定属性箱已核对消耗，奖励字段待证')
             return True
         amount = self.data.amount
         if amount is None:

@@ -453,6 +453,7 @@ NOTES = {
         'X158 只把老练奖励概率设为 100%，拾取者和距箱 40 的同主老兵升精英，脚本过点者仍为老兵，回放相符；升阶半径和上限为 INFERRED。'
         'X159 只把炸弹概率设为 100%，拾取者和距箱 40 的同主及敌方坦克死亡，120 处不受伤，回放相符；天启剩 1818.8/3000，模型剩 1848.75，伤害量仍有差异。武器关联为 INFERRED，见 work/re/x159_randomcrate_bomb.md。'
         'X160 只把迷雾奖励概率设为 100%，右键消箱后远处三靶可见，脚本过点留箱；回放相符。全图及持续到任务结束为 INFERRED，见 work/re/x160_randomcrate_shroud.md。'
+        'X161 只把属性奖励概率设为 100%，右键消箱、脚本过点留箱；拾取者与邻兵首击均掉 5 血，回放核对消耗与满血位。实际奖励字段待证，见 work/re/x161_randomcrate_attribute.md。'
         '随机箱的其他拾取者、其他奖励模板、混合概率和 AI 拾取仍 gap，见 work/re/x156_randomcrate_javelin.md。'),
     (MODULE, 'Behaviors/SpawnCrateUpdate'): (TODO, 'X64 两局：三种预摆 MP 箱均计到；第二局四宿主和堵位兵存活，s1–36 为 255/0/0/0。中立和玩家空地宿主均未计到新箱，缺生成资格和派发事件，阻挡规则仍 gap；见 checks/engine_spawncrate.readings.toml、work/re/x64_spawncrate.md。'),
     (MODULE, 'Behaviors/CaptureAndGiveUpgradeBehavior'): (

@@ -17,6 +17,11 @@ HEAL = 'CNVXRandomHeal'
 VETERANCY = 'CNVXRandomVet'
 BOMB = 'CNVXRandomBomb'
 SHROUD = 'CNVXRandomShroud'
+ATTRIBUTE_SCENES = {
+    # Build, crate template, guaranteed USER_1 marker.
+    'c': ('CampAttrCtrl', 'CNVXAttrControl', True),
+    'r': ('CampRandAttr', 'CNVXRandomAttr', False),
+}
 JAVELIN = 'AlliedAntiVehicleInfantry'
 # Reward checks vary the collector's template or the human player's faction.
 SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet'), 'v': (crates.TANK, None)}
@@ -147,6 +152,68 @@ def shroud(m):
     return t
 
 
+def attribute_mission(variant):
+    name, template, marked = ATTRIBUTE_SCENES[variant]
+    if not marked:
+        return mission(name, template, 'AttributeCrateChance')
+    m = crates.pickup_mission(name, template)
+    box = clone('Neutral/Crates/AttributeCrate.xml', 'AttributeCrate', template)
+    box.xml = box.xml.replace('<AttributeCrateCollide', '<AttributeCrateCollide AttributeModifier="CNVXAttrMarker"')
+    box.xml = box.xml.replace('</AssetDeclaration>',
+                              '<AttributeModifier id="CNVXAttrMarker" Duration="20s" ModelConditionsSet="USER_1" />'
+                              '</AssetDeclaration>')
+    m.units.append(box)
+    return m
+
+
+def attribute(m, variant):
+    """Calibrate a named modifier marker, then probe the random arm for the stock damage protection."""
+    t = crates.pickup(m)
+    names = [m.role(lane + ' man').name for lane in ('switch', 'low')]
+    near = 'Attribute neighbor'
+    m.put(crates.MAN, 'switch gun', 0, 65, side='p1', name=near)
+    names.append(near)
+    damage = [('NAMED_DAMAGE', name, 20) for name in names]
+    restore = [('UNIT_SET_HEALTH', name, 100.) for name in names]
+    crates.s8.at(t, 'attribute baseline hit', 7., damage)
+    crates.s8.at(t, 'attribute baseline heal', 10., restore)
+    crate = m.role('switch cash').name
+    marked = ATTRIBUTE_SCENES[variant][2]
+    if not marked:
+        # Script damage can bypass protection. Match two live weapon sources at the pickup.
+        shooters = ['Attribute shooter ' + str(i) for i in range(2)]
+        for shooter, dy in zip(shooters, (0, 65)):
+            m.put('SovietAntiInfantryInfantry', 'switch gun', 125, dy, side='s2', name=shooter)
+        t.scripts.append(Script('Test - attribute hold fire', [], [
+            ('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1) for name in names + shooters]))
+        damage = [('UNIT_CHANGE_OBJECT_STATUS', shooter, 'NO_ATTACK', 0) for shooter in shooters]
+        damage += [('NAMED_ATTACK_NAMED', shooter, target) for shooter, target in zip(shooters, (names[0], near))]
+        damage.append(('SET_MILLISECOND_TIMER', 'Attribute cease fire', 3.))
+        t.scripts.append(Script('Test - attribute cease fire',
+                                [('NAMED_DESTROYED', crate), ('TIMER_EXPIRED', 'Attribute cease fire')], [
+            ('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1) for name in shooters]))
+    t.scripts.append(Script('Test - attribute pickup hit', [('NAMED_DESTROYED', crate)], damage))
+    wear = [(1 << bit, ('UNIT_HAS_MODELCONDITION', name, 'USER_1')) for bit, name in enumerate(names)]
+    if not marked:
+        area = 'X attribute pickup'
+        t.areas[area] = square(*m.site('switch gun'), 160)
+        wear.append((8, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA',
+                         m.player('p1'), 3, 3, crates.MAN, area)))
+    crates.s8.total(t, 'AttributeWear', '属性位', wear)
+    crates.s8.total(t, 'AttributeHealth', '满血位', [
+        (1 << bit, ('UNIT_HEALTH', name, 2, 100)) for bit, name in enumerate(names)])
+    t.expect.extend([('满血位', 0, 'ever==', bits) for bits in (7, 0)])
+    if marked:
+        t.expect.append(('属性位', 0, 'ever==', 1))
+    else:
+        t.expect.extend([('属性位', 0, '==', 0), ('满血位', 0, 'ever==', 2)])
+    crates.pickup_view(m, t)
+    if not marked:
+        tool, watch = t.bench[0]
+        t.bench[0] = tool, dict(watch, seconds=5.)
+    return t
+
+
 def reward(m, variant):
     """Count the reward beside the right-click collector; v tests a Guardian Tank."""
     collector, faction = SCENES[variant]
@@ -201,6 +268,7 @@ MISSION = {'engine_randomcrate': mission,
            'engine_randomcrate_vet': lambda: mission('CampRandVet', VETERANCY, 'VeterancyCrateChance'),
            'engine_randomcrate_bomb': lambda: mission('CampRandBomb', BOMB, 'BombCrateChance'),
            'engine_randomcrate_shroud': lambda: mission('CampRandShroud', SHROUD, 'ShroudCrateChance')}
+MISSION.update({f'engine_randomcrate_attr_{v}': (lambda v=v: attribute_mission(v)) for v in ATTRIBUTE_SCENES})
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
@@ -210,3 +278,4 @@ CHECKS['engine_randomcrate_heal'] = {'h': healing}
 CHECKS['engine_randomcrate_vet'] = {'a': crates.veterancy_pickup}
 CHECKS['engine_randomcrate_bomb'] = {'a': bomb}
 CHECKS['engine_randomcrate_shroud'] = {'a': shroud}
+CHECKS.update({f'engine_randomcrate_attr_{v}': {v: (lambda m, v=v: attribute(m, v))} for v in ATTRIBUTE_SCENES})
