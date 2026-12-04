@@ -74,9 +74,9 @@ expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('
 [[reading]]
 id = "near_launch_orders_leave_the_retail_lane_airborne_for_97_frames"
 scene = {build = "engine_slaughter_p", check = "z4", until = 61}
-bench = "E881: the retail AIRCRAFT meter counts 97 frames in the late window after the near-launch reissue."
+bench = "E881: the retail AIRCRAFT meter counts 97 late frames. At least one retail drone is sampled in the region on every frame from f388 through f484."
 proves = "The late-window AIRCRAFT meter includes the second sortie and its return."
-mismatch = {xfail = "E881: the simulator counts 86 frames, the bench 97; the meter does not separate outbound flight and return timing. See work/re/handoff-e.md and work/re/e881_carrier_near_launch.md."}
+mismatch = {xfail = "E881: the replay counts f393-f478 (86 frames), starts five frames later than the retail drone samples, and clears six frames earlier. Both sides reach the first hit 45 frames after first presence at their respective sample points. See work/re/handoff-e.md and work/re/e883_carrier_late_window.md."}
 expect = "counter('E170OnLate') == 97"
 
 [[reading]]
@@ -89,9 +89,9 @@ expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('
 [[reading]]
 id = "earlier_targets_leave_the_retail_lane_airborne_for_99_frames"
 scene = {build = "engine_slaughter_p", check = "z5", until = 61}
-bench = "E882: the retail AIRCRAFT meter counts 99 frames in the late window with f330 targets and f370 reissue."
+bench = "E882: the retail AIRCRAFT meter counts 99 late frames. At least one retail drone is sampled in the region on every frame from f371 through f469."
 proves = "The late-window AIRCRAFT meter includes the second sortie and its return."
-mismatch = {xfail = "E882: the simulator counts 86 frames, the bench 99; the meter samples the whole sortie without splitting launch and return. See work/re/handoff-e.md and work/re/e882_carrier_target_age.md."}
+mismatch = {xfail = "E882: the replay counts f393-f478 (86 frames). The retail drone samples begin 22 frames earlier and end 9 frames earlier, so the observed interval is 13 frames longer. The first hit follows first presence by 45 frames at the respective sample points; native launch and removal stages are unresolved. See work/re/handoff-e.md and work/re/e883_carrier_late_window.md."}
 expect = "counter('E170OnLate') == 99"
 
 [[reading]]
