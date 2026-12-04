@@ -23,7 +23,7 @@ wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs
 from parts import Script, Test, counted, kindof, square, status
 
 
-# Adjacent wall variants: roles to transfer, role to remove, and the removal action.
+# Adjacent wall variants: roles to transfer, role to remove, and the removal action (None returns the walls).
 SCENES = {
     'd': (('hub',), None, 'NAMED_KILL'),
     'e': (('hub',), 'hub', 'NAMED_KILL'),
@@ -38,12 +38,14 @@ SCENES = {
     'n': (('hub', 'segment'), 'hub', 'NAMED_DELETE'),
     'o': (('hub', 'segment'), 'segment', 'NAMED_DELETE'),
     'p': (('hub', 'segment'), 'segment', 'NAMED_KILL'),
+    'q': (('hub', 'segment'), None, None),
 }
 
 
 def adjacent_transfer(m, scene):
     roles, kill_role, removal_action = SCENES[scene]
-    return transferred(m, roles=roles, kill_role=kill_role, removal_action=removal_action)
+    return transferred(m, return_to_owner=removal_action is None, roles=roles, kill_role=kill_role,
+                       removal_action=removal_action)
 
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
@@ -172,8 +174,10 @@ def transferred(m, return_to_owner=False, kill_role=None, roles=('segment',), re
     if return_to_owner:
         back = 'Wall return delay'
         t.scripts[0].do.append(('SET_TIMER', back, 180))
-        t.scripts.insert(2, Script('Test - return wall segment', [('TIMER_EXPIRED', back)], [
+        t.scripts.insert(2, Script('Test - return wall ' + ' and '.join(roles), [('TIMER_EXPIRED', back)], [
             ('NAMED_TRANSFER_OWNERSHIP_PLAYER', name, m.player('p1')) for name in wall_names]))
+        if hub_transferred:
+            t.expect[-3:-2] = [('hub', 8, '==', 110, 11), ('hub', 14, '==', 10)]
         t.expect[-2:] = [('WallStatus', 8, '==', original_segments - 1, 11), ('NewWallStatus', 8, '==', 1, 11),
                          ('WallStatus', 14, '==', original_segments), ('NewWallStatus', 14, '==', 0)]
     if kill_role:
@@ -381,7 +385,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijklmnop'},
+          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijklmnopq'},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
