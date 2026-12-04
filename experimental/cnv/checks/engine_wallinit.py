@@ -11,6 +11,7 @@ wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count 
 wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
 wallhubadj:h (2026-12-03): after segment transfer, deleting the hub leaves the recipient's segment count at one.
 wallhubadj:j (2026-12-03): deleting the transferred hub leaves the original owner's segment count at one.
+wallalladj:i (2026-12-04): deleting the transferred segment leaves the original hub alive and both segment counts zero from s12.93.
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
@@ -364,7 +365,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g', 'h')},
+          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g', 'h', 'i')},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
