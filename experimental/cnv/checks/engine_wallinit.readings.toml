@@ -442,6 +442,13 @@ proves = "The parent starts with NO_ATTACK. The child's same-id WallBuilderBehav
 expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 1, 0, 1), (1, 1, 1, 1)]"
 
 [[reading]]
+id = "unnamed_grandchild_inherits_disabled_secondary_start"
+scene = {build = "wallinitgrand", check = "a", until = 16}
+bench = "E939 CampWallGrandA_mcp_1204_150303: parent / child / grandchild / NO_ATTACK at logic s2.93–5.8: 1 / 0 / 0 / 1; s6.8–9.8: 1 / 1 / 0 / 1; s10.87–22.93: 1 / 1 / 1 / 1."
+proves = "The child disables the parent's secondary startup via the same module ID. The grandchild inherits the child without declaring a module. Both spawn and leave the parent's NO_ATTACK count unchanged."
+expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'child', 'grandchild', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 1, 0, 1), (1, 1, 1, 1)]"
+
+[[reading]]
 id = "named_spawn_sets_wall_segment_on_the_retail_soviet_segment"
 scene = {build = "wallinitsov", check = "a", until = 13}
 bench = "E526 CampWallSovA_mcp_1201_151502: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–15.0."
