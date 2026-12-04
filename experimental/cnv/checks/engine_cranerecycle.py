@@ -378,10 +378,8 @@ def click_surveyor(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
                                   crane_relation=crane_relation, tank_relation=tank_relation)
 
 
-def damaged_vehicle(m, vehicle, cost, damage):
-    """Sample hull health just before the named order and compare with the full-health refund."""
-    m.ext_logs = ('units0to225',)
-    t = matched_vehicles(m, vehicle, cost)
+def sample_damaged_vehicle(m, t, damage):
+    """Damage the stock-lane tank and display its health at frame 44."""
     tank = m.role('tank apoc').name
     t.counters[-1] = ('Order Health', 'Order Health')
     t.scripts.extend([
@@ -390,9 +388,6 @@ def damaged_vehicle(m, vehicle, cost, damage):
         Script('Test - sample vehicle health', [('COUNTER', 'Frame', 2, 44)],
                [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', tank, 'Order Health')]),
     ])
-    t.expect[-1] = ('Order Health', 15, '<', 100)
-    t.bench[0][1]['seconds'] = 25
-    return t
 
 
 def armored_assault_destroyer(m, *, click=False):
@@ -2078,6 +2073,7 @@ SCENES = {
     'up': ('SovietAntiVehicleVehicleTech2', 2200, False, NEUTRAL, NEUTRAL),
     'uq': ('SovietAntiVehicleVehicleTech2', 2200, False, FRIEND, FRIEND),
     'ur': ('SovietAntiVehicleVehicleTech2', 2200, False, ENEMY, NEUTRAL),
+    'us': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 275),
     'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 
@@ -2086,9 +2082,18 @@ def matched_vehicle_scene(m, vehicle, cost, right_click=False,
                           crane_relation=FRIEND, tank_relation=NEUTRAL, damage=0):
     if right_click:
         m.ext_logs = ('units0to2000',)
-        return click_matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
+        t = click_matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
+        if damage:
+            sample_damaged_vehicle(m, t, damage)
+            t.expect[2] = ('Order Health', 0, 'ever==', 63)
+        return t
     if damage:
-        return damaged_vehicle(m, vehicle, cost, damage)
+        m.ext_logs = ('units0to225',)
+        t = matched_vehicles(m, vehicle, cost)
+        sample_damaged_vehicle(m, t, damage)
+        t.expect[-1] = ('Order Health', 15, '<', 100)
+        t.bench[0][1]['seconds'] = 25
+        return t
     if (crane_relation, tank_relation) != (FRIEND, NEUTRAL):
         m.ext_logs = ('units0to225',)
     return matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
