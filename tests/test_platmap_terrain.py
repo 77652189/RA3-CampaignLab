@@ -209,3 +209,10 @@ def test_edits_are_the_real_heights_the_lint_reads_last():
     edited, _ = platmap.heights(island(brushes=brush, edits=[(100, 100, 123.0), (101, 100, 124.0)]), w, h, b)
     assert edited[100 + b, 100 + b] == 123.0 and edited[100 + b, 101 + b] == 124.0        # [j + border, i + border], after the brush
     assert np.count_nonzero(edited != plain) == 2                                          # and nothing else moved
+
+
+def test_quay_wall_and_pier_may_stand_in_the_water_other_objects_may_not():
+    obj = lambda t: types.SimpleNamespace(template=t, x=100.0, y=100.0, flags=None, angle=0.0)      # noqa: E731
+    sea = Layout(shapes=[])
+    got = platmap.lint(sea, {}, [obj('NY_SeaWallPiece01'), obj('NY_Pier02'), obj('MJ_Structure_02')], dims=(60, 60, 5))
+    assert [p for p in got if 'flat dry ground' in p] == ['MJ_Structure_02 at (100, 100): not on flat dry ground']

@@ -299,6 +299,7 @@ def apply(m, layout, seed=11, swap=None):
 
 
 CONTAINER = (560, 560, 30)      # Heidelberg's height map (the container every generated map is written into)
+SHORE = ('NY_SeaWallPiece', 'NY_Pier')   # quay wall and pier pieces stand on the waterline (retail S09 puts the centre on the water side): not held to dry flat ground
 FLAT = 8.0                      # elevation / 16 the map's own objects (ore, tech, bridge ends) may rise across; the sites a
                                 # player builds or casts on use level_enough (the game's 3 world units = 4.8 of ours)
 
@@ -351,6 +352,9 @@ def lint(layout, sites=None, objects=(), scenery=(), dims=CONTAINER):
             continue
         # a wall piece only on dry ground: it runs up to a cliff's foot to close a courtyard (retail walls follow
         # the ground), where the rest must stand flat
+        if o.template.startswith(SHORE):
+            k += 1
+            continue
         if not dry(o.x, o.y) or (o.template not in WALLS and relief(e, o.x, o.y, 60.0, b) > FLAT):
             out.append(f'{o.template} at ({o.x:g}, {o.y:g}): not on flat dry ground')
         k += 1
