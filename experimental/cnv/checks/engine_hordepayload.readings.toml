@@ -1,0 +1,6 @@
+[[reading]]
+id = "the_custom_horde_host_appears_without_a_counted_payload"
+scene = {build = "engine_hordepayload", check = "a", until = 13}
+bench = "CampHordePayA_mcp_1204_081939: payload/control/single/hosts = 0/0/1/0 at s3.00–6.47, 0/0/1/1 at s7.07–12.60, and 0/0/1/2 at s13.07 (last capture)."
+proves = "The payload host appears before the control host. Neither lane has a counted conscript; the preplaced conscript is counted throughout. Member creation outside the counted lane, membership and later behavior remain gaps."
+expect = "[vals(rows)[times.index(s)] for s in (4, 9, 12)] == [[0, 0, 1, 0], [0, 0, 1, 1], [0, 0, 1, 1]]"
