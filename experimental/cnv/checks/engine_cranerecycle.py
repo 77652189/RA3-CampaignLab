@@ -2087,6 +2087,7 @@ SCENES = {
     'vc': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 550, 100, 563, 590),
     'vd': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 550, 26, 563),
     've': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 1350, 10, 563, 20, 'crane apoc'),
+    'vf': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 1500, 100, 563, 590, 'crane apoc'),
     'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 

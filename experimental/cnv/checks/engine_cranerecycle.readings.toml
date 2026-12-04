@@ -299,6 +299,16 @@ expect = [
 ]
 
 [[reading]]
+id = "a_tesla_tank_survives_without_a_refund_when_its_allied_crane_is_destroyed"
+scene = {build = "engine_cranerecycleapoc", check = "vf", until = 56.87}
+bench = "E870 CampRecycleApVf_mcp_1204_042549: named entry at f563, allied Crane at 0/1500 HP at f590. State / Wallet / Order Health f98–420 61/750/100 and f628–853 65/750/100."
+proves = "The Tesla Tank reaches the approach area and survives after lethal damage to the allied Crane during named approach. Only the independent Hammer lane refunds 750. Native entry and target cleanup timing remain gaps."
+expect = [
+    "any(98 <= r['Frame'] <= 420 and (r['State'], r['Wallet'], r['Order Health']) == (61, 750, 100) for r in rows)",
+    "any(r['Frame'] >= 628 for r in rows) and all((r['State'], r['Wallet'], r['Order Health']) == (65, 750, 100) for r in rows if r['Frame'] >= 628)",
+]
+
+[[reading]]
 id = "mutual_friendship_recycles_the_campaign_tesla_tank_at_the_stock_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ui", until = 94.27, script = "37.7334 回收 Tank apoc 去 Crane apoc"}
 bench = "E846 CampRecycleApUi_mcp_1204_001406: State / Wallet / Ally Wallet f45–67 70/0/0, f75–89 71/0/0, f98–420 61/750/0, f626–1414 25/2400/0. The stock lane gets the Crane-target order at f566 and loses its tank at f612. The selected control tank gets no new order after its Crane click."
