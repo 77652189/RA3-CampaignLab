@@ -313,7 +313,7 @@ def multiple_mission(count=2):
     return m
 
 
-def multiple_check(m, owned_count, count=2, preowned=False, transfer=False):
+def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, enemy_owned=False):
     """Compare captures with initial ownership or script transfer."""
     p = m.player()
     t = Test()
@@ -333,7 +333,10 @@ def multiple_check(m, owned_count, count=2, preowned=False, transfer=False):
     elif not preowned:
         for stage, academy, engineer in zip(stages, academies[:owned_count], engineers):
             s8.at(t, stage, 10.0, [('NAMED_GARRISON_SPECIFIC_BUILDING', engineer, academy)])
-    s8.total(t, 'AcademyOwner', '学院', [(1 << i, cond) for i, cond in enumerate(owned)])
+    owner_bits = [(1 << i, cond) for i, cond in enumerate(owned)]
+    if enemy_owned:
+        owner_bits.append((1 << count, ('NAMED_OWNED_BY_PLAYER', m.player('s1'), 'Academy')))
+    s8.total(t, 'AcademyOwner', '学院', owner_bits)
     s8.total(t, 'AcademyRecruit', '出兵', [
         (1, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p, 2, 1, RECRUIT, 'Recruit yard'))])
     s8.total(t, 'AcademyRank', '军衔', [
@@ -343,7 +346,7 @@ def multiple_check(m, owned_count, count=2, preowned=False, transfer=False):
         s8.total(t, 'AcademyEngineer', '工程师', [(1, ('NAMED_NOT_DESTROYED', 'Academy engineer'))])
     t.expect = [('学院', 16, '==', (1 << owned_count) - 1, 34), ('出兵', 29, '==', 1, 34)]
     if count == 1:
-        t.expect.append(('学院', 3, '==', int(preowned), 8))
+        t.expect.append(('学院', 3, '==', 2 if enemy_owned else int(preowned), 8))
     s8.watch(t, 35)
     return t
 
@@ -366,6 +369,8 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_stock': lambda: mission(True, name='CampVetStock', barracks_angle=pi),
            'engine_veterancytech_owned': lambda: mission(True, name='CampVetOwned', barracks_angle=pi,
                                                         academy_side='p1'),
+           'engine_veterancytech_take': lambda: mission(True, name='CampVetTake', barracks_angle=pi,
+                                                        academy_side='s1'),
            'engine_veterancytech_loss': lambda: mission(True, name='CampVetLoss', barracks_angle=pi)}
 CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_off': {'a': lambda m: check(m, False)},
@@ -411,5 +416,6 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_stock': {'a': lambda m: multiple_check(m, 1, count=1),
                                           'b': lambda m: multiple_check(m, 1, count=1, transfer=True)},
           'engine_veterancytech_owned': {'a': lambda m: multiple_check(m, 1, count=1, preowned=True)},
+          'engine_veterancytech_take': {'a': lambda m: multiple_check(m, 1, count=1, transfer=True, enemy_owned=True)},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}

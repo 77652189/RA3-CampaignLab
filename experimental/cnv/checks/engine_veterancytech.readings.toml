@@ -138,6 +138,18 @@ expect = [
 ]
 
 [[reading]]
+id = "scripted_transfer_of_an_initially_enemy_owned_academy_grants_veterancy"
+scene = {build = "engine_veterancytech_take", check = "a", until = 34}
+bench = """CampVetTakeA_mcp_1204_023921: ownership, recruit count, veteran rank and engineer survival were
+2/0/0/1 at s1–7, 1/0/0/1 at s8–23 and 1/1/1/1 at s24–36."""
+proves = "A named transfer from the initial enemy owner activates the stock academy for the receiver's next Peacekeeper."
+expect = [
+    "vals(rows)[3:8] == [[2, 0, 0, 1]] * 5",
+    "vals(rows)[16:20] == [[1, 0, 0, 1]] * 4",
+    "vals(rows)[29:34] == [[1, 1, 1, 1]] * 5",
+]
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.

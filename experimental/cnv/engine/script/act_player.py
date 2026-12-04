@@ -9,7 +9,7 @@ import engine.players.tech as simtech
 import engine.data.units as simunits
 import engine.objects.modifier as simmodifier
 from engine.kernel import interfaces
-from engine.script.common import hand_over, players_of
+from engine.script.common import hand_over, players_of, stands
 from engine.world.handle import GAP_ACTION
 import engine.world.handle as simworld
 
@@ -34,9 +34,10 @@ def player_transfer_ownership_player(sim, name, a, script):
 def named_transfer_ownership_player(sim, name, a, script):
     b = sim.body(a[0])
     if b and b.owner != a[1]:
-        # X92: a live stock academy transferred from PlyrNeutral grants rank.
-        # INFERRED: reuse the capture module's activation for this ownership change.
-        if b.alive and b.owner == 'PlyrNeutral' and a[1] not in ('', simworld.CIV):
+        # X92/X122: a stock academy grants rank after transfer from neutral or the initial enemy owner.
+        # INFERRED: use the receiver's diplomatic view and the capture module's activation.
+        if (b.alive and a[1] not in ('', simworld.CIV)
+                and (b.owner == 'PlyrNeutral' or stands(sim, a[1], b.owner, 'ENEMIES'))):
             for academy in b.find(interfaces.CaptureVeterancy):
                 academy.activate()
         hand_over(sim, [b], a[1])
