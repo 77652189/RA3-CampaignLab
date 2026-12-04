@@ -285,8 +285,8 @@ class Garrisons:
                 and (contain(u, TRANSPORT) is not None or parent == 'SovietAntiVehicleVehicleTech1'))
         # E794–E797: IncludeThing admits same-owner Peacekeepers and Conscripts on both entry routes.
         # E798/E799: a listed Conscript can also enter a mutually friendly Crane by named order or right-click.
-        # E800/E812/E813: a friendly Crane accepts a listed Conscript even if the Conscript owner is neutral or hostile.
-        # Right-click with those relations is INFERRED. Other cross-owner infantry remain gaps.
+        # E800/E812/E813 verify named entry with a friendly Crane and a neutral or hostile Conscript owner.
+        # E801/E814 verify right-click for those relations with IncludeThing alone. Other cross-owner infantry remain gaps.
         listed_infantry = (u.template in ('AlliedAntiInfantryInfantry', 'SovietAntiInfantryInfantry')
                            and g.template != 'SovietCrane'
                            and (u.owner == g.owner or u.template == 'SovietAntiInfantryInfantry'))
@@ -327,8 +327,7 @@ class Garrisons:
                 base_filter = base_filter.replace(explicit, '', 1)
                 # E804/E805: exact inclusion wins for a same-owner Conscript on both entry routes.
                 # E806/E807: both entry routes also work with mutual friendship.
-                # E808: named entry works when only the Crane owner is friendly and the Conscript
-                # owner is neutral. Right-click with the same filters and relation is INFERRED.
+                # E808/E809: both routes work when the Crane owner is friendly and the Conscript owner is neutral.
                 if u.template == 'SovietAntiInfantryInfantry':
                     overrides.add(u.template)
             stock_overrides = ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle',
