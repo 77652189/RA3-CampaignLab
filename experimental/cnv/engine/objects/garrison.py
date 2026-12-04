@@ -285,12 +285,11 @@ class Garrisons:
                 and (contain(u, TRANSPORT) is not None or parent == 'SovietAntiVehicleVehicleTech1'))
         # E794–E797: IncludeThing admits same-owner Peacekeepers and Conscripts on both entry routes.
         # E798/E799: a listed Conscript can also enter a mutually friendly Crane by named order or right-click.
-        # E800: named entry also works when only the Crane owner is friendly and the Conscript owner is neutral.
-        # Right-click with that relation is INFERRED. Other infantry and hostile relations remain gaps.
+        # E800/E812: a friendly Crane also accepts a neutral Conscript, or a hostile one on both template lists.
+        # Right-click with those relations is INFERRED. Other cross-owner infantry remain gaps.
         listed_infantry = (u.template in ('AlliedAntiInfantryInfantry', 'SovietAntiInfantryInfantry')
                            and g.template != 'SovietCrane'
-                           and (u.owner == g.owner or (u.template == 'SovietAntiInfantryInfantry'
-                                                       and self.relation((u.owner, g.owner)) in ('Friend', 'Neutral'))))
+                           and (u.owner == g.owner or u.template == 'SovietAntiInfantryInfantry'))
         if (not (stock_vehicle or authored_vehicle or listed_infantry)
                 or (g.template != 'SovietCrane' and g.template not in self.templates)
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
@@ -325,6 +324,10 @@ class Garrisons:
                 explicit = f'<IncludeThing>{u.template}</IncludeThing>'
                 if explicit not in base_filter:
                     return None
+                # A hostile Conscript listed only for inclusion still has no bench evidence.
+                if u.owner != g.owner and self.relation((u.owner, g.owner)) not in ('Friend', 'Neutral'):
+                    if u.template.lower() not in excluded:
+                        return None
                 base_filter = base_filter.replace(explicit, '', 1)
                 # E804/E805: exact inclusion wins for a same-owner Conscript on both entry routes.
                 # E806/E807: both entry routes also work with mutual friendship.

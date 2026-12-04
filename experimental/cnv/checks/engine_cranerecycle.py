@@ -2316,6 +2316,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'iy': lambda m: infantry_inclusion(m, conscript=True, exclude=True, allied=True,
                                                                     one_way=True, crane_relation=NEUTRAL,
                                                                     tank_relation=FRIEND),
+                                  'iz': lambda m: infantry_inclusion(m, conscript=True, exclude=True, allied=True,
+                                                                    one_way=True, tank_relation=ENEMY),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
