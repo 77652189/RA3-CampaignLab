@@ -81,7 +81,6 @@ scene = {build = "engine_randomcrate_unit", check = "j", until = 16, script = "6
 bench = "CampRandUnitJ_mcp_1204_095053, s40.07–62.87: only the control crate remains and the crossing counter stays at 1."
 proves = "With UnitCrateChance=100 and all other chances zero, the collector consumes the clicked crate."
 expect = "vals(rows)[-1][:2] == [2, 1]"
-mismatch = {xfail = "X147 replay leaves both crates standing after the pickup command. See work/re/handoff-x.md and work/re/x147_randomcrate_unit.md."}
 
 [[reading]]
 id = "the_forced_unit_crate_adds_a_javelin_soldier_to_the_collector"
@@ -105,7 +104,6 @@ scene = {build = "engine_randomcrate_unit", check = "r", until = 16, script = "6
 bench = "CampRandUnitR_mcp_1204_103703, s14.53–28.73: crate bits 2, crossing counter 1."
 proves = "The right-clicked crate disappears and the scripted crossing leaves the other crate standing."
 expect = "vals(rows)[-1][:2] == [2, 1]"
-mismatch = {xfail = "X148 replay retains both crates after the Peacekeeper pickup command. See work/re/handoff-x.md and work/re/x148_randomcrate_peacekeeper.md."}
 
 [[reading]]
 id = "the_forced_unit_crate_adds_a_peacekeeper_to_the_collector"
