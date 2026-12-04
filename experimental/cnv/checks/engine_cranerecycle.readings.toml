@@ -399,6 +399,15 @@ expect = ["any((r['Alive'], r['Approach'], r['Wallet']) == (7, 0, 0) for r in ro
           "(rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 1, 6, 900)"]
 
 [[reading]]
+id = "right_click_recycles_a_peacekeeper_only_with_explicit_inclusion"
+scene = {build = "engine_cranerecycle", check = "ii", until = 130, script = "38.6 回收 Tank on 去 Crane on; 74.13 回收 Tank off 去 Crane off; 111.53 回收 Hammer control 去 Crane control"}
+bench = "E795 CampRecycleIi_mcp_1203_161347: HUD Alive/Approach/Wallet is 7/0/0 after the stock click, 5/2/150 after the listed Peacekeeper, and 1/6/900 after the Hammer. The listed Peacekeeper and Hammer get Crane-target orders at f1112 and f1673, then refunds at f1159 and f1719. The selected stock-side Peacekeeper gets no new unit command."
+proves = "Adding the Peacekeeper IncludeThing admits same-owner player right-click recycling for this infantry template. The stock rejection reason and exact entry timing remain gaps. See work/re/e795_crane_clicked_peacekeeper.md."
+expect = ["any(616 <= r['Frame'] <= 966 and (r['Alive'], r['Approach'], r['Wallet']) == (7, 0, 0) for r in rows)",
+          "any(1172 <= r['Frame'] <= 1529 and (r['Alive'], r['Approach'], r['Wallet']) == (5, 2, 150) for r in rows)",
+          "(rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (1, 6, 900)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."

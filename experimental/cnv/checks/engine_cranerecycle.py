@@ -986,8 +986,8 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
     return t
 
 
-def named_peacekeeper_inclusion(m):
-    """Order identical infantry into stock and include-only Crane lanes, with a Hammer control."""
+def peacekeeper_inclusion(m, *, click=False):
+    """Compare identical infantry at stock and include-only Cranes, with a Hammer control."""
     infantry = 'AlliedAntiInfantryInfantry'
     close = '</CanAlwaysEnterObjectFilter>'
     edit_crane_control(m, 'CNVCraneIncludePeacekeeper',
@@ -999,9 +999,13 @@ def named_peacekeeper_inclusion(m):
     m.put('SovietCrane', site, name='Crane control', role='crane apoc')
     m.put('SovietAntiVehicleVehicleTech1', site, name='Hammer control', role='tank apoc')
     m.waypoint('apoc', 'Crane pad control', site)
-    parallel_lanes(m, (('on', -320), ('off', 0), ('apoc', 320)))
-    m.ext_logs = ('units0to225',)
-    t = check(m, apocalypse=True)
+    x, y = parallel_lanes(m, (('on', -320), ('off', 0), ('apoc', 320)))
+    m.ext_logs = ('units',) if click else ('units0to225',)
+    t = check(m, apocalypse=True, click=click)
+    if click:
+        click_lanes(m, t, x, y, ('on', 'off', 'apoc'))
+        t.expect = [('Alive', 0, 'ever==', 7), ('Wallet', 0, 'ever>=', 750)]
+        return t
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 0, 'ever==', 7), ('Wallet', 15, '>=', 750)]
     return t
 
@@ -2276,7 +2280,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                       m, percent=0, damaged=True, two_passengers=True, exclude=True, include=True),
                                   'ig': lambda m: loaded_sudden_transport_refund(
                                       m, damaged=True, two_passengers=True, exclude_passengers=True),
-                                  'ih': named_peacekeeper_inclusion,
+                                  'ih': peacekeeper_inclusion,
+                                  'ii': lambda m: peacekeeper_inclusion(m, click=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
