@@ -517,6 +517,16 @@ expect = ["any(604 <= r['Frame'] <= 964 and (r['State'], r['Wallet']) == (70, 0)
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "overlapping_conscript_filters_keep_both_conscripts_on_right_click_when_the_crane_owner_is_neutral"
+scene = {build = "engine_cranerecycle", check = "ix", until = 130.07, script = "38.1 回收 Tank on 去 Crane on; 75.2 回收 Tank off 去 Crane off; 110.93 回收 Hammer control 去 Crane control"}
+bench = "E810 CampRecycleIx_mcp_1203_184904: State / Wallet / Ally Wallet reads 70/0/0 at f602–960 after the stock click and f1167–1518 after the dual-list click, then 34/750/0 at f1724–1951. Both Conscripts stay alive with no new unit command. The Hammer accepts right-click at f1664 and pays its owner 750 at f1710."
+proves = "With a neutral Crane owner and a friendly Conscript owner, right-click leaves both Conscripts alive, including the one whose template is on both Crane lists. The same-owner Hammer recycles. Native rejection and exact entry timing remain gaps. See work/re/e810_crane_reverse_clicked_conscript_overlap.md."
+expect = ["any(602 <= r['Frame'] <= 960 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "any(1167 <= r['Frame'] <= 1518 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "(rows[-1]['State'], rows[-1]['Wallet']) == (34, 750)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "right_click_keeps_a_listed_conscript_when_the_crane_owner_is_neutral"
 scene = {build = "engine_cranerecycle", check = "ip", until = 130.67, script = "38.4 回收 Tank on 去 Crane on; 75.4 回收 Tank off 去 Crane off; 111.73 回收 Hammer control 去 Crane control"}
 bench = "E802 CampRecycleIp_mcp_1203_171611: State / Wallet / Ally Wallet reads 70/0/0 at f613–968 after the stock click and at f1174–1532 after the listed click, then 34/750/0 at f1736–1960. Neither Conscript receives a new unit command. The Hammer accepts right-click at f1676 and pays its owner 750 at f1722."
