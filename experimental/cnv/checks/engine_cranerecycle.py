@@ -986,7 +986,7 @@ def edited_refund(m, *, percent=0, click=False, vehicle=None, cost=1000,
     return t
 
 
-def infantry_inclusion(m, *, click=False, conscript=False, allied=False):
+def infantry_inclusion(m, *, click=False, conscript=False, allied=False, one_way=False):
     """Compare identical infantry at stock and explicit-inclusion Cranes, with a Hammer control."""
     infantry, crane = (('SovietAntiInfantryInfantry', 'CNVCraneIncludeConscript') if conscript
                        else ('AlliedAntiInfantryInfantry', 'CNVCraneIncludePeacekeeper'))
@@ -1002,7 +1002,7 @@ def infantry_inclusion(m, *, click=False, conscript=False, allied=False):
     m.waypoint('apoc', 'Crane pad control', site)
     x, y = parallel_lanes(m, (('on', -320), ('off', 0), ('apoc', 320)))
     m.ext_logs = ('units',) if click else ('units0to225',)
-    t = check(m, allied=allied, apocalypse=True, click=click, allied_lane='off')
+    t = check(m, allied=allied, one_way=one_way, apocalypse=True, click=click, allied_lane='off')
     if click:
         click_lanes(m, t, x, y, ('on', 'off', 'apoc'))
         t.expect = [('State' if allied else 'Alive', 0, 'ever==', 70 if allied else 7),
@@ -2289,6 +2289,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ik': lambda m: infantry_inclusion(m, conscript=True),
                                   'il': lambda m: infantry_inclusion(m, conscript=True, allied=True),
                                   'im': lambda m: infantry_inclusion(m, click=True, conscript=True, allied=True),
+                                  'in': lambda m: infantry_inclusion(m, conscript=True, allied=True, one_way=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),
