@@ -2048,7 +2048,7 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
-# Named-entry scenes with the same layout: variant -> (vehicle template, campaign cost).
+# Matched stock/module-off Crane scenes: variant -> (vehicle, campaign cost[, right-click]).
 SCENES = {
     'av': ('AlliedAntiStructureVehicle', 1400),
     'aw': ('JapanAntiStructureVehicle', 1800),
@@ -2056,7 +2056,15 @@ SCENES = {
     'ba': ('AlliedMCV', 5000),
     'bb': ('JapanMCV', 5000),
     'tz': ('SovietAntiVehicleVehicleTech2', 2200),
+    'ua': ('SovietAntiVehicleVehicleTech2', 2200, True),
 }
+
+
+def matched_vehicle_scene(m, vehicle, cost, right_click=False):
+    if right_click:
+        m.ext_logs = ('units0to2000',)
+        return click_matched_vehicles(m, vehicle, cost)
+    return matched_vehicles(m, vehicle, cost)
 
 
 CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked,
@@ -2437,7 +2445,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cv': lambda m: excluded_hammer(m, include=True),
                                  'cw': lambda m: excluded_hammer(m, click=True, include=True)},
           'engine_cranerecycleapoc': {
-              **{v: (lambda m, v=v: matched_vehicles(m, *SCENES[v])) for v in SCENES},
+              **{v: (lambda m, v=v: matched_vehicle_scene(m, *SCENES[v])) for v in SCENES},
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
               'c': lambda m: check(m, allied=True, one_way=True, apocalypse=True),

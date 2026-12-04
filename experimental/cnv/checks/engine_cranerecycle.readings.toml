@@ -17,6 +17,18 @@ proves = "A named order sends the neutral campaign Tesla Tank into a friendly re
 expect = ["(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 25, 2400, 0)"]
 
 [[reading]]
+id = "right_click_recycles_a_campaign_tesla_tank_at_a_friendly_crane"
+scene = {build = "engine_cranerecycleapoc", check = "ua", until = 94.1, script = "37.8 回收 Tank apoc 去 Crane apoc"}
+bench = "E838 CampRecycleApUa_mcp_1203_230248: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f98–421 61/750/0, f627–1411 25/2400/0. The stock Tesla Tank takes the Crane-target order at f567, pays out 1650 at f612 and disappears at f613."
+proves = "The selected neutral campaign Tesla Tank approaches the friendly stock Crane and refunds 1650 to its owner. The module-off control survives outside its approach area, with no logged order from its Crane click. Replay injects the accepted order at the observed frame; native click dispatch and exact entry timing remain gaps."
+expect = [
+    "any(44 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+    "any(98 <= r['Frame'] <= 421 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "any(r['Frame'] >= 627 for r in rows) and all((r['State'], r['Wallet']) == (25, 2400) for r in rows if r['Frame'] >= 627)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "a_crane_with_zero_cash_back_recycles_a_hammer_without_paying"
 scene = {build = "engine_cranerecycle", check = "cc", until = 15.5}
 bench = "E527 CampRecycleCc_mcp_1201_152140: Alive / Approach / Wallet f45–68 3/0/0, f74–90 3/3/0, f98–225 0/3/750."
