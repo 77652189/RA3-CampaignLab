@@ -120,21 +120,24 @@ class SalvageCrate(MoneyCrate):
 
 
 class RandomCrateData(MoneyCrateData):
-    def __init__(self, amount, heals):
+    def __init__(self, amount, heals, veterancy):
         super().__init__(amount)
         self.heals = heals
+        self.veterancy = veterancy
 
     @classmethod
     def parse(cls, head, inner):
-        other = ('Attribute', 'Bomb', 'Shroud', 'Veterancy')
+        other = ('Attribute', 'Bomb', 'Shroud')
         money = templates.num(templates.attr(head, 'MoneyCrateChance', '0'), -1)
         unit = templates.num(templates.attr(head, 'UnitCrateChance', '0'), -1)
         heal = templates.num(templates.attr(head, 'HealCrateChance', '0'), -1)
+        vet = templates.num(templates.attr(head, 'VeterancyCrateChance', '0'), -1)
         supported = (not inner.strip() and templates.attr(head, 'AllowAIPickup', 'false') in ('false', '0')
                      and all(templates.num(templates.attr(head, kind + 'CrateChance', '0'), -1) == 0
                              for kind in other))
-        amount = {(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit)) if supported and heal == 0 else None
-        return cls(amount, supported and (money, unit, heal) == (0, 0, 100))
+        amount = {(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit)) if supported and heal == vet == 0 else None
+        return cls(amount, supported and (money, unit, heal, vet) == (0, 0, 100, 0),
+                   supported and (money, unit, heal, vet) == (0, 0, 0, 100))
 
 
 @factory.module('RandomCrateCollide')
@@ -153,6 +156,8 @@ class RandomCrate(MoneyCrate):
         if self.data.heals:
             _heal_in_range(self.thing, self.HEAL, self.world.living(), lambda unit: unit.owner == collector.owner)
             return True
+        if self.data.veterancy:
+            return True
         amount = self.data.amount
         if amount is None:
             self.world.gap('物体模块', 'RandomCrateCollide/variant', '混合概率、其他奖励和 AI 拾取未对拍')
@@ -168,6 +173,11 @@ class RandomCrate(MoneyCrate):
         else:
             self.world.gap('物体模块', 'RandomCrateCollide/unit', '其他全零箱拾取者或奖励模板未建模')
         return True
+
+    def promotions(self, collector):
+        if self.data.veterancy:
+            # X158 measured a nearby same-owner veteran at 40. INFERRED: use the ordinary crate's range and cap.
+            yield from _veterancy_recipients(self.thing, collector, self.world.living(), radius=50, cap=9)
 
 
 class UnitCrateData(module.ModuleData):
@@ -219,10 +229,13 @@ class VeterancyCrate(module.Module, interfaces.CrateCollect):
         return True
 
     def promotions(self, collector):
-        crate, d = self.thing, self.data
-        yield collector, d.cap
-        # INFERRED: same owner only, centre-to-centre from the crate; other owners and the exact boundary are gaps.
-        for unit in self.world.living():
-            if (unit is not collector and unit.owner == collector.owner
-                    and math.hypot(unit.x - crate.x, unit.y - crate.y) <= d.radius):
-                yield unit, d.cap
+        return _veterancy_recipients(self.thing, collector, self.world.living(), self.data.radius, self.data.cap)
+
+
+def _veterancy_recipients(crate, collector, units, radius, cap):
+    yield collector, cap
+    # INFERRED: same owner only, centre-to-centre from the crate; other owners and the exact boundary are gaps.
+    for unit in units:
+        if (unit is not collector and unit.owner == collector.owner
+                and math.hypot(unit.x - crate.x, unit.y - crate.y) <= radius):
+            yield unit, cap

@@ -14,6 +14,7 @@ RENAMED = 'CNVXRandomZero'
 MONEY = 'CNVXRandomMoney'
 UNIT = 'CNVXRandomUnit'
 HEAL = 'CNVXRandomHeal'
+VETERANCY = 'CNVXRandomVet'
 JAVELIN = 'AlliedAntiVehicleInfantry'
 # Reward checks vary the collector's template or the human player's faction.
 SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet'), 'v': (crates.TANK, None)}
@@ -22,6 +23,8 @@ SOVIET_REWARDS = ((32, 'SovietAntiInfantryInfantry'), (64, 'SovietAntiVehicleInf
 
 def mission(name='CampRandCrate', template=STOCK, chance=None):
     m = crates.pickup_mission(name, template)
+    if template == VETERANCY:
+        m.put(crates.MAN, 'switch gun', 0, 40, side='p1', role='near', name='near')
     if template != STOCK:
         crate = clone('Neutral/Crates/RandomCrate.xml', STOCK, template)
         if chance:
@@ -125,10 +128,12 @@ MISSION = {'engine_randomcrate': mission,
            'engine_randomcrate_zero': lambda: mission('CampRandZero', RENAMED),
            'engine_randomcrate_money': lambda: mission('CampRandMoney', MONEY, 'MoneyCrateChance'),
            'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance'),
-           'engine_randomcrate_heal': lambda: mission('CampRandHeal', HEAL, 'HealCrateChance')}
+           'engine_randomcrate_heal': lambda: mission('CampRandHeal', HEAL, 'HealCrateChance'),
+           'engine_randomcrate_vet': lambda: mission('CampRandVet', VETERANCY, 'VeterancyCrateChance')}
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
 CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
 CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
 CHECKS['engine_randomcrate_heal'] = {'h': healing}
+CHECKS['engine_randomcrate_vet'] = {'a': crates.veterancy_pickup}

@@ -450,6 +450,7 @@ NOTES = {
         'X153 原版全零箱也增加一辆同主守护者坦克，原车存活并抵近，已对拍。'
         'X154–X156 仅改 SDK 箱名，守护者坦克、维和步兵和标枪兵均新增一个同模板、同主单位；推广到其他同配置模板为 INFERRED。'
         'X157 只把治疗概率设为 100%，拾取者和距箱 70 的同主伤兵从 50% 回满，等距敌方仍 50%，回放相符；治疗半径和类型筛选为 INFERRED。'
+        'X158 只把老练奖励概率设为 100%，拾取者和距箱 40 的同主老兵升精英，脚本过点者仍为老兵，回放相符；升阶半径和上限为 INFERRED。'
         '随机箱的其他拾取者、其他奖励模板、混合概率和 AI 拾取仍 gap，见 work/re/x156_randomcrate_javelin.md。'),
     (MODULE, 'Behaviors/SpawnCrateUpdate'): (TODO, 'X64 两局：三种预摆 MP 箱均计到；第二局四宿主和堵位兵存活，s1–36 为 255/0/0/0。中立和玩家空地宿主均未计到新箱，缺生成资格和派发事件，阻挡规则仍 gap；见 checks/engine_spawncrate.readings.toml、work/re/x64_spawncrate.md。'),
     (MODULE, 'Behaviors/CaptureAndGiveUpgradeBehavior'): (

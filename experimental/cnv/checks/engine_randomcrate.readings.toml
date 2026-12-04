@@ -142,6 +142,14 @@ proves = "A renamed random crate with only HealCrateChance=100 is consumed on ri
 expect = "[3, 1, 50, 24] in vals(rows) and vals(rows)[-1] == [2, 1, 100, 17]"
 
 [[reading]]
+id = "the_forced_random_veterancy_crate_promotes_the_collector_and_a_nearby_unit"
+scene = {build = "engine_randomcrate_vet", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandVetA_mcp_1204_133250, counters (箱位, 过点, 拾取血量, 旁证):
+s3.07–4.0 3/0/?/0; s4.47–27.0 3/1/?/0; s40.87–63.8 2/1/84/3."""
+proves = "With only VeterancyCrateChance=100, the right-clicked crate is consumed. After 30 script damage the veteran collector and the same-owner veteran placed 40 units from the crate read 84% (elite); the scripted walker reads 80% (veteran), and its crate remains standing."
+expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 0 for r in rows) and vals(rows)[-1] == [2, 1, 84, 3]"
+
+[[reading]]
 id = "the_renamed_random_crate_adds_a_peacekeeper_to_the_collector"
 scene = {build = "engine_randomcrate_zero", check = "r", until = 16, script = "6 拾取 switch man 去 switch cash"}
 bench = """CampRandZeroR_mcp_1204_123138, counters (箱位, 过点, 拾取步兵, 奖励位):
