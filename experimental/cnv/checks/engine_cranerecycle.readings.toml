@@ -607,6 +607,16 @@ expect = ["any(611 <= r['Frame'] <= 969 and (r['State'], r['Wallet']) == (70, 0)
           "all(r['Ally Wallet'] == 0 for r in rows)"]
 
 [[reading]]
+id = "overlapping_conscript_filters_keep_both_conscripts_on_named_entry_when_the_crane_owner_is_hostile"
+scene = {build = "engine_cranerecycle", check = "je", until = 15.5}
+bench = "E817 CampRecycleJe_mcp_1203_200254: State / Wallet / Ally Wallet reads 70/0/0 at f44–67, 74/0/0 at f74–89, and 34/750/0 at f98–225. Neither Conscript receives a new command. The Hammer accepts named entry at f45, pays its owner 750 at f91, and disappears at f92."
+proves = "With a hostile Crane owner and a friendly Conscript owner, named entry leaves both Conscripts alive, including the one whose template is on both lists. The same-owner Hammer recycles, as in the right-click control. The native rejection and exact entry timing remain gaps. See work/re/e817_crane_enemy_owner_named_overlap.md."
+expect = ["any(44 <= r['Frame'] <= 67 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "any(74 <= r['Frame'] <= 89 and (r['State'], r['Wallet']) == (74, 0) for r in rows)",
+          "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 34, 750)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
