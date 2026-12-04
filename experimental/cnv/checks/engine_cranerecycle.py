@@ -377,15 +377,16 @@ def click_surveyor(m, *, crane_relation=FRIEND, tank_relation=NEUTRAL):
                                   crane_relation=crane_relation, tank_relation=tank_relation)
 
 
-def damaged_assault_destroyer(m):
+def damaged_vehicle(m, vehicle, cost, damage):
     """Sample hull health just before the named order and compare with the full-health refund."""
-    t = matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800)
+    m.ext_logs = ('units0to225',)
+    t = matched_vehicles(m, vehicle, cost)
     tank = m.role('tank apoc').name
     t.counters[-1] = ('Order Health', 'Order Health')
     t.scripts.extend([
-        Script('Test - damage Destroyer', [('COUNTER', 'Frame', 2, 20)],
-               [('NAMED_DAMAGE', tank, 275)]),
-        Script('Test - sample Destroyer health', [('COUNTER', 'Frame', 2, 44)],
+        Script('Test - damage vehicle', [('COUNTER', 'Frame', 2, 20)],
+               [('NAMED_DAMAGE', tank, damage)]),
+        Script('Test - sample vehicle health', [('COUNTER', 'Frame', 2, 44)],
                [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', tank, 'Order Health')]),
     ])
     t.expect[-1] = ('Order Health', 15, '<', 100)
@@ -2050,7 +2051,7 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
-# Matched Crane scenes: variant -> (vehicle, campaign cost[, right-click[, Crane relation, tank relation]]).
+# Matched Crane scenes: variant -> vehicle, campaign cost, click, relations, optional damage.
 SCENES = {
     'av': ('AlliedAntiStructureVehicle', 1400),
     'aw': ('JapanAntiStructureVehicle', 1800),
@@ -2067,13 +2068,18 @@ SCENES = {
     'ug': ('SovietAntiVehicleVehicleTech2', 2200, True, NEUTRAL, NEUTRAL),
     'uh': ('SovietAntiVehicleVehicleTech2', 2200, True, NEUTRAL, ENEMY),
     'ui': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, FRIEND),
+    'uj': ('SovietAntiVehicleVehicleTech2', 2200, False, FRIEND, NEUTRAL, 275),
+    'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 
 
-def matched_vehicle_scene(m, vehicle, cost, right_click=False, crane_relation=FRIEND, tank_relation=NEUTRAL):
+def matched_vehicle_scene(m, vehicle, cost, right_click=False,
+                          crane_relation=FRIEND, tank_relation=NEUTRAL, damage=0):
     if right_click:
         m.ext_logs = ('units0to2000',)
         return click_matched_vehicles(m, vehicle, cost, crane_relation=crane_relation, tank_relation=tank_relation)
+    if damage:
+        return damaged_vehicle(m, vehicle, cost, damage)
     return matched_vehicles(m, vehicle, cost)
 
 
@@ -2527,7 +2533,6 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'bn': lambda m: time_crane_approaches(m, vehicle='JapanMCV', move=False),
               'bo': lambda m: matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800),
               'bp': lambda m: click_matched_vehicles(m, 'AlliedAntiNavyShipTech1', 1800),
-              'bq': damaged_assault_destroyer,
               'br': armored_assault_destroyer,
               'bs': lambda m: armored_assault_destroyer(m, click=True),
               'bt': lambda m: click_matched_vehicles(m, 'SovietAntiNavyShipTech1', 1000),
