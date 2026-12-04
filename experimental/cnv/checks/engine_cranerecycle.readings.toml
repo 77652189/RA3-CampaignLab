@@ -267,6 +267,16 @@ expect = "any(r['Frame'] >= 632 for r in rows) and all(r['Wallet'] == 750 for r 
 mismatch = {xfail = "E865: late Wallet is 750 on the bench and 2400 in replay when lethal damage moves from f608 to f607. See work/re/e865_crane_lethal_frame.md."}
 
 [[reading]]
+id = "a_campaign_tesla_tank_refunds_in_full_after_a_nonlethal_hit_on_approach"
+scene = {build = "engine_cranerecycleapoc", check = "vc", until = 56.87}
+bench = "E867 CampRecycleApVc_mcp_1204_035525: named entry at f563, 200/750 HP after the f590 hit, 1650 refunded at f615, tank removed at f616. State / Wallet f97–422 61/750, f628–853 25/2400."
+proves = "Reducing the f590 hit from 750 to 550 lets the stock-lane tank finish recycling for the full 1650. The module-off control survives. Replay checks the sampled HUD outcome. Exact entry and refund timing remain gaps."
+expect = [
+    "any(97 <= r['Frame'] <= 422 and (r['State'], r['Wallet']) == (61, 750) for r in rows)",
+    "any(r['Frame'] >= 628 for r in rows) and all((r['State'], r['Wallet']) == (25, 2400) for r in rows if r['Frame'] >= 628)",
+]
+
+[[reading]]
 id = "mutual_friendship_recycles_the_campaign_tesla_tank_at_the_stock_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ui", until = 94.27, script = "37.7334 回收 Tank apoc 去 Crane apoc"}
 bench = "E846 CampRecycleApUi_mcp_1204_001406: State / Wallet / Ally Wallet f45–67 70/0/0, f75–89 71/0/0, f98–420 61/750/0, f626–1414 25/2400/0. The stock lane gets the Crane-target order at f566 and loses its tank at f612. The selected control tank gets no new order after its Crane click."
