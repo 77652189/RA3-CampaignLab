@@ -2075,6 +2075,7 @@ SCENES = {
     'ur': ('SovietAntiVehicleVehicleTech2', 2200, False, ENEMY, NEUTRAL),
     'us': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 275),
     'ut': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 550, 26),
+    'uu': ('SovietAntiVehicleVehicleTech2', 2200, True, FRIEND, NEUTRAL, 725, 3),
     'bq': ('AlliedAntiNavyShipTech1', 1800, False, FRIEND, NEUTRAL, 275),
 }
 
