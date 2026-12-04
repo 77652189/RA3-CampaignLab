@@ -54,6 +54,9 @@ def adjacent_transfer(m, scene, spawn=False):
                        removal_action=removal_action, spawn=spawn)
 
 
+SPAWNED_TRANSFER_SCENES = {'f': 's', 'g': 'r', 'h': 'p'}
+
+
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
     t = Test()
     t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
@@ -156,9 +159,9 @@ def transferred(m, return_delays=(), kill_role=None, roles=('segment',), removal
         m.ext_logs = ('units175to210',)
     t = check(m, spawn=spawn, roles=('hub', 'segment'))
     new_owner = m.player('s1')
-    wall_names = [m.role(role).name for role in roles]
+    named_walls = {role: m.role(role).name + (' spawned' if spawn else '') for role in ('hub', 'segment')}
+    wall_names = [named_walls[role] for role in roles]
     if spawn:
-        wall_names = [name + ' spawned' for name in wall_names]
         counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
     timer = 'Wall transfer delay'
     t.scripts[:0] = [
@@ -200,7 +203,7 @@ def transferred(m, return_delays=(), kill_role=None, roles=('segment',), removal
         death = 'Wall death delay'
         t.scripts[0].do.append(('SET_TIMER', death, 180))
         t.scripts.insert(2, Script('Test - kill transferred wall ' + kill_role, [('TIMER_EXPIRED', death)], [
-            (removal_action, m.role(kill_role).name)]))
+            (removal_action, named_walls[kill_role])]))
         if hub_transferred:
             kills_hub = kill_role == 'hub'
             for index in ((-3,) if kills_hub else (1, -2)):
@@ -209,16 +212,16 @@ def transferred(m, return_delays=(), kill_role=None, roles=('segment',), removal
                 t.expect[-1] = (*t.expect[-1], 10)
             t.expect += [('hub', 14, '==', 0 if kills_hub else 110, 18),
                          ('segment', 14, '==', 11 if kills_hub else 0, 18),
-                         ('WallStatus', 14, '==', int(kills_hub) * (1 - segment_transferred), 18),
+                         ('WallStatus', 14, '==', original_segments - 1 + int(kills_hub) * (1 - segment_transferred), 18),
                          ('NewWallStatus', 14, '==', int(kills_hub) * segment_transferred, 18)]
         else:
             kills_hub = kill_role == 'hub'
             t.expect = [('hub', 2, '==', 10, 10) if kills_hub else ('hub', 2, '==', 10),
                         ('segment', 2, '==', 11, 10)] + t.expect[2:4] + [
-                ('WallStatus', 8, '==', 0), ('NewWallStatus', 8, '==', 1, 10),
+                ('WallStatus', 8, '==', original_segments - 1), ('NewWallStatus', 8, '==', 1, 10),
                 ('hub', 14, '==', 0 if kills_hub else 10, 18),
                 ('segment', 14, '==', 11 if kills_hub else 0, 18),
-                ('WallStatus', 14, '==', 0, 18), ('NewWallStatus', 14, '==', int(kills_hub), 18)]
+                ('WallStatus', 14, '==', original_segments - 1, 18), ('NewWallStatus', 14, '==', int(kills_hub), 18)]
     t.bench[0][1].update(seconds=18, lines=len(t.counters))
     return t
 
@@ -409,8 +412,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': transferred, 'd': lambda m: transferred(m, spawn=True),
                           'e': lambda m: transferred(m, spawn=True, return_delays=(180,)),
-                          'f': lambda m: adjacent_transfer(m, 's', spawn=True),
-                          'g': lambda m: adjacent_transfer(m, 'r', spawn=True)},
+                          **{v: (lambda m, scene=scene: adjacent_transfer(m, scene, spawn=True))
+                             for v, scene in SPAWNED_TRANSFER_SCENES.items()}},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_delays=(180,)),
