@@ -19,6 +19,7 @@ deck, still AIRCRAFT). A gate without 1 / 2 says the sortie never happened.
 
 2026-12-04: z orders at f601, launches at f619, both targets hit at f664.
 2026-12-04: z2 clears and places at f282, orders at f283, launches at f371, both hit at f416.
+2026-12-04: z3 places at f330, orders at f331, launches at f371, both hit at f416.
 """
 import re
 from pathlib import Path
@@ -115,6 +116,7 @@ SCENES = {
     # Frame comparison for spawn/order, spawn frame, first-sortie gate, order frame.
     'z': (2, 600, 63, 601),
     'z2': (3, 241, 15, 241),
+    'z3': (3, 330, 15, 330),
 }
 
 
@@ -143,8 +145,8 @@ def check_second_sortie(m, variant):
     order = Script('Test - order second attack', [('COUNTER', frame, spawn_cmp, order_frame),
                    ('NAMED_NOT_DESTROYED', 'E878 On target'), ('NAMED_NOT_DESTROYED', 'E878 Off target')],
                    [*orders, ('SET_COUNTER', gate, 1)])
-    # Test for the fresh targets before creating them in the early scene, so orders wait one frame.
-    t.scripts.extend((order, place) if variant == 'z2' else (place, order))
+    # At a shared threshold, check for the fresh targets before creating them so orders wait one frame.
+    t.scripts.extend((order, place) if spawn_frame == order_frame else (place, order))
     t.scripts.append(Script('Test - retail aircraft out again', [('COUNTER', gate, 3, 1), retail_air],
                             [('INCREMENT_COUNTER', 2, gate)]))
     t.expect = [('完成帧', 0, 'ever==', 900), ('前置位', 0, 'ever==', 63)]
