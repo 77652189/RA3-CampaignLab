@@ -198,6 +198,7 @@ for scene, (make, *options) in SCENES.items():
 TRANSFER_SCENES = {
     'attached_transfer': ('CampAtchXfer', 'p1', 1, ()),
     'attached_ally_transfer': ('CampAtchAlly', 's2', 4, (FRIEND, ENEMY)),
+    'attached_reverse_transfer': ('CampAtchRev', 's2', 4, (ENEMY, FRIEND)),
 }
 for scene, (name, *options) in TRANSFER_SCENES.items():
     key = 'engine_selectivevisibility_' + scene
