@@ -386,7 +386,8 @@ NOTES = {
     (MODULE, 'Behaviors/DistributeEnergyToAlliesBehavior'): (
         GUESSED, 'X66：双向友好的两名玩家均缺电；占领原版中立电厂后双方供电，炮塔各击毁靶车，'
         '删模块只给占领者供电。X109 交换 Friend/Neutral：仅占领方指向对方为 Friend 时分电。'
-        '稳定窗具名回放；分电量、多盟友及撤销时机仍 gap，见 work/re/x109_alliedpower_one_way.md。'),
+        'X110 单盟友 450 需电有电、525 缺电，晚到普通电厂恢复；精确分电量、'
+        '多盟友及撤销时机仍 gap，见 work/re/x110_alliedpower_capacity.md。'),
     (MODULE, 'Behaviors/HeightDieUpdate'): (
         TODO, 'X67：屋顶与平地两局均生成原版及仅删模块气球。原版先在屋顶消失并伤到电厂，'
         '平地稍晚消失并伤到靶车；删模块两局都留在落区且靶标满血。模拟器缺固定投放和高度死亡触发，'

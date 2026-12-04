@@ -34,3 +34,20 @@ expect = [
     "vals(incoming)[29:35] == [[1, 1, 2, 6]] * 6",
     "vals(outgoing)[73:79] == vals(incoming)[73:79] == [[1, 3, 0, 7]] * 6",
 ]
+
+[[reading]]
+id = "a_captured_neutral_plant_supplies_one_ally_at_450_but_not_525"
+scenes = {six = {build = "engine_alliedpower_p6", check = "a", until = 80}, seven = {build = "engine_alliedpower_p7", check = "a", until = 80}}
+bench = """CampAllyPw6A_mcp_1203_223719 / CampAllyPw7A_mcp_1203_224002:
+capture / power / targets / controls were 2/0/3/56 and 2/0/3/66 at s3–5.
+At s30–35 they were 1/3/0/56 and 1/1/2/66. At s74–79 they were
+1/3/0/557 and 1/3/0/567. The control tens count extra allied coils and
+the hundreds count extra ordinary power plants."""
+proves = """The captor powered its own Tesla Coil in both runs. One ally
+with six 75-demand coils had power and killed its target. With seven coils,
+the ally remained short of power until its ordinary plants came online."""
+expect = [
+    "vals(six)[2:5] == [[2, 0, 3, 56]] * 3 and vals(seven)[2:5] == [[2, 0, 3, 66]] * 3",
+    "vals(six)[29:35] == [[1, 3, 0, 56]] * 6 and vals(seven)[29:35] == [[1, 1, 2, 66]] * 6",
+    "vals(six)[73:79] == [[1, 3, 0, 557]] * 6 and vals(seven)[73:79] == [[1, 3, 0, 567]] * 6",
+]

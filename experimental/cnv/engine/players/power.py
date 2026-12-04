@@ -7,9 +7,10 @@ def balance(owner, bodies, now, relations, energies, template_overrides, emp_dis
 
     Disabled producers supply none (engine_infilpow g: script EMP; weapon EMP INFERRED).
 
-    X66/X109: one captured neutral plant also powers one coil for a
-    player its owner sets to Friend, including one-way Friend/Neutral.
-    Giving full EnergyProduction per ally and recalculating on changes are INFERRED.
+    X66/X109/X110: a captured neutral plant supplies a player its owner
+    sets to Friend, including one-way Friend/Neutral. With one coil of
+    its own, the owner can supply one ally at 450 demand but not 525.
+    Giving each ally the full EnergyProduction and recalculating on changes are INFERRED.
     """
     supply, demand = 0, 0
     for body in bodies:
