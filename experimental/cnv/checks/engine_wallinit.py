@@ -16,6 +16,7 @@ wallalladj:j (2026-12-04): deleting the transferred hub leaves the original owne
 wallalladj:l (2026-12-04): killing the transferred segment clears both segment counts from s13.07; the original hub survives.
 wallalladj:m (2026-12-04): after both walls transfer and the hub is killed, only the recipient counts the surviving segment through s21.07.
 wallalladj:n (2026-12-04): after both walls transfer and the hub is deleted, only the recipient counts the surviving segment through s21.0.
+wallalladj:o (2026-12-04): after both walls transfer and the segment is deleted, the recipient's hub survives and both segment counts are zero from s13.0.
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
@@ -35,6 +36,7 @@ SCENES = {
     'l': (('segment',), 'segment', 'NAMED_KILL'),
     'm': (('hub', 'segment'), 'hub', 'NAMED_KILL'),
     'n': (('hub', 'segment'), 'hub', 'NAMED_DELETE'),
+    'o': (('hub', 'segment'), 'segment', 'NAMED_DELETE'),
 }
 
 
@@ -141,7 +143,7 @@ def transferred(m, return_to_owner=False, kill_role=None, roles=('segment',), re
     m.ext = True
     hub_transferred = 'hub' in roles
     segment_transferred = int('segment' in roles)
-    if hub_transferred and kill_role == 'hub' and removal_action == 'NAMED_DELETE':
+    if hub_transferred and removal_action == 'NAMED_DELETE' and (kill_role == 'hub' or segment_transferred):
         m.ext_logs = ('units175to210',)
     t = check(m, spawn=spawn, roles=('hub', 'segment'))
     new_owner = m.player('s1')
@@ -182,6 +184,8 @@ def transferred(m, return_to_owner=False, kill_role=None, roles=('segment',), re
             kills_hub = kill_role == 'hub'
             for index in ((-3,) if kills_hub else (1, -2)):
                 t.expect[index] = (*t.expect[index], 10)
+            if not kills_hub and segment_transferred:
+                t.expect[-1] = (*t.expect[-1], 10)
             t.expect += [('hub', 14, '==', 0 if kills_hub else 110, 18),
                          ('segment', 14, '==', 11 if kills_hub else 0, 18),
                          ('WallStatus', 14, '==', int(kills_hub) * (1 - segment_transferred), 18),
@@ -376,7 +380,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijklmn'},
+          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijklmno'},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
