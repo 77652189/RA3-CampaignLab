@@ -142,7 +142,7 @@ class Garrisons:
         self.going = {}             # serial -> (the body, the building body it was sent into) (the AI's walk); both
                                     # by the thing picked, not its name (11-19 same-name sweep: a thing made under the
                                     # name since is neither inside nor on its way, INFERRED)
-                                    # a recycling order also keeps the approach path so a new order can cancel it
+                                    # recycling also keeps the approach path and whether the order was named
         self.log = []               # (sim seconds, passenger name, building name, script)
         self.ejecting = {}          # host serial -> [the spot, seconds between, reach, next out at]: by the thing, as
                                     # boxes (B5 review g #1: a thing made under its name since neither drops nor takes
@@ -242,8 +242,8 @@ class Garrisons:
         # A fresh Hammer order with a hostile reverse relation is INFERRED.
         return u.owner == g.owner or self.relation((g.owner, u.owner)) == 'Friend'
 
-    def recycle_refund(self, u, g):
-        """Soviet Crane refund for the verified vehicles, or None if entry is refused."""
+    def recycle_refund(self, u, g, *, named=False):
+        """Soviet Crane refund for a supported entry, or None if entry is refused."""
         # E333/E334: the explicit Scout inclusion applies to right-click and named entry despite NO_GARRISON.
         # E347/E348 verified named entry and right-click for the Guardian.
         # E358/E359 verified the empty Riptide's named entry and right-click. E360 verified named entry with one passenger.
@@ -283,7 +283,11 @@ class Garrisons:
             authored_vehicle = parent == 'SovietAntiStructureVehicle' or (
                 g.template == 'SovietCrane'
                 and (contain(u, TRANSPORT) is not None or parent == 'SovietAntiVehicleVehicleTech1'))
-        if (not (stock_vehicle or authored_vehicle)
+        # E794: same-owner named entry accepts the Peacekeeper only with the added IncludeThing.
+        # Other infantry, right-click and cross-owner entry with that inclusion remain gaps.
+        peacekeeper = (named and u.template == 'AlliedAntiInfantryInfantry'
+                       and u.owner == g.owner and g.template != 'SovietCrane')
+        if (not (stock_vehicle or authored_vehicle or peacekeeper)
                 or (g.template != 'SovietCrane' and g.template not in self.templates)
                 or module.AIRBORNE in (module.status_now(u) | u.script_status)):
             return None
@@ -312,6 +316,11 @@ class Garrisons:
             exclude = r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>'
             excluded = {name.lower() for name in re.findall(exclude, filter_body)}
             base_filter = re.sub(exclude, '', filter_body)
+            if peacekeeper:
+                explicit = f'<IncludeThing>{u.template}</IncludeThing>'
+                if explicit not in base_filter:
+                    return None
+                base_filter = base_filter.replace(explicit, '', 1)
             overrides = set()
             stock_overrides = ('SovietAntiVehicleVehicleTech1', 'JapanLightTransportVehicle',
                                'AlliedAntiAirVehicleTech1', 'SovietAntiStructureVehicle')
@@ -366,14 +375,14 @@ class Garrisons:
         """Handle a named entry when it targets an otherwise eligible recycler."""
         if self.scripted_emp(g):
             # E450: no approach with pre-existing scripted EMP. Refusal at dispatch is INFERRED.
-            return self.recycle_refund(u, g) is not None
-        return self.send_recycle(u, g)
+            return self.recycle_refund(u, g, named=True) is not None
+        return self.send_recycle(u, g, named=True)
 
-    def send_recycle(self, u, g):
-        if self.recycle_refund(u, g) is None or not self.send(u, g):
+    def send_recycle(self, u, g, *, named=False):
+        if self.recycle_refund(u, g, named=named) is None or not self.send(u, g):
             return False
         # INFERRED: replacing the approach path cancels this pending entry.
-        self.going[u.serial] = (u, g, u.path)
+        self.going[u.serial] = (u, g, u.path, named)
         return True
 
     def busy(self, u):
@@ -601,7 +610,7 @@ class Garrisons:
 
     def recycling(self, g):
         entry = self.going.get(g.serial, ())
-        return len(entry) == 3 and g.path is entry[2]
+        return len(entry) == 4 and g.path is entry[2]
 
     def evacuate(self, g):
         """An EVACUATE button (LogicCommand Type EVACUATE: the Twinblade's): every passenger out where g is, together,
@@ -687,7 +696,7 @@ class Garrisons:
                 continue                                     # (INFERRED, bench aitranst1: all four in 4 s)
             del self.going[key]
             if recycle:
-                refund = self.recycle_refund(u, g)
+                refund = self.recycle_refund(u, g, named=recycle[1])
                 if refund is not None:
                     # INFERRED: use the garrison reach and ordinary death dispatch.
                     owner = u.owner
