@@ -2048,6 +2048,17 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
         ])
 
 
+# Named-entry scenes with the same layout: variant -> (vehicle template, campaign cost).
+SCENES = {
+    'av': ('AlliedAntiStructureVehicle', 1400),
+    'aw': ('JapanAntiStructureVehicle', 1800),
+    'az': ('SovietMCV', 5000),
+    'ba': ('AlliedMCV', 5000),
+    'bb': ('JapanMCV', 5000),
+    'tz': ('SovietAntiVehicleVehicleTech2', 2200),
+}
+
+
 CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=True), 'c': clicked,
                                  'd': lambda m: clicked(m, allied=True),
                                  'e': lambda m: clicked(m, allied=True, one_way=True),
@@ -2426,6 +2437,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                  'cv': lambda m: excluded_hammer(m, include=True),
                                  'cw': lambda m: excluded_hammer(m, click=True, include=True)},
           'engine_cranerecycleapoc': {
+              **{v: (lambda m, v=v: matched_vehicles(m, *SCENES[v])) for v in SCENES},
               'a': lambda m: check(m, apocalypse=True),
               'b': lambda m: check(m, allied=True, apocalypse=True),
               'c': lambda m: check(m, allied=True, one_way=True, apocalypse=True),
@@ -2478,13 +2490,8 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
               'as': lambda m: evacuate_during_recycling(m, ifv=True, move=True),
               'at': lambda m: evacuate_during_recycling(m, ifv=True, move=True, empty_press=True),
               'au': lambda m: evacuate_during_recycling(m, ifv=True, reissue=True, empty_press=True, resume=True),
-              'av': lambda m: matched_vehicles(m, 'AlliedAntiStructureVehicle', 1400),
-              'aw': lambda m: matched_vehicles(m, 'JapanAntiStructureVehicle', 1800),
               'ax': time_crane_approaches,
               'ay': lambda m: time_crane_approaches(m, swap=True),
-              'az': lambda m: matched_vehicles(m, 'SovietMCV', 5000),
-              'ba': lambda m: matched_vehicles(m, 'AlliedMCV', 5000),
-              'bb': lambda m: matched_vehicles(m, 'JapanMCV', 5000),
               'bc': lambda m: click_mcv(m, 'JapanMCV'),
               'bd': lambda m: click_mcv(m, 'AlliedMCV'),
               'be': lambda m: click_mcv(m, 'SovietMCV'),

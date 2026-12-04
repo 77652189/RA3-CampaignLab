@@ -10,6 +10,13 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_friendly_crane_recycles_a_campaign_tesla_tank_for_1650"
+scene = {build = "engine_cranerecycleapoc", check = "tz", until = 15.5}
+bench = "E837 CampRecycleApTz_mcp_1203_225334: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f74–89 75/0/0, f98–225 25/2400/0."
+proves = "A named order sends the neutral campaign Tesla Tank into a friendly retail Crane. The module-off control survives outside the approach area. The vehicle owner gets 1650 in addition to the 750 Hammer baseline."
+expect = ["(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 25, 2400, 0)"]
+
+[[reading]]
 id = "a_crane_with_zero_cash_back_recycles_a_hammer_without_paying"
 scene = {build = "engine_cranerecycle", check = "cc", until = 15.5}
 bench = "E527 CampRecycleCc_mcp_1201_152140: Alive / Approach / Wallet f45–68 3/0/0, f74–90 3/3/0, f98–225 0/3/750."

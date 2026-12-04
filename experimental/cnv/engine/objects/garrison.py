@@ -263,6 +263,8 @@ class Garrisons:
         # E578 verified named entry and a 375 refund for the empty Sudden Transport on land.
         # Loaded, wet-start and right-click cases are INFERRED.
         # E650 verified named entry for the undeployed SovietSurveyor.
+        # E837 verified named entry and a 1650 refund for the campaign Tesla Tank.
+        # Right-click for that tank is INFERRED.
         stock_vehicle = u.template in ('SovietAntiVehicleVehicleTech1', 'SovietAntiVehicleVehicleTech3',
                                'SovietScoutVehicle', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryVehicle',
                                'SovietAntiInfantryVehicle', 'SovietAntiStructureVehicle', 'SovietAntiAirShip',
@@ -270,7 +272,8 @@ class Garrisons:
                                'JapanAntiVehicleVehicleTech3', 'JapanAntiVehicleVehicleTech1', 'AlliedAntiAirVehicleTech1',
                                'JapanAntiInfantryVehicle', 'AlliedAntiStructureVehicle', 'JapanAntiStructureVehicle',
                                'AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1', 'JapanAntiAirVehicleTech1',
-                               'SovietMCV', 'AlliedMCV', 'JapanMCV', 'JapanLightTransportVehicle', 'SovietSurveyor')
+                               'SovietMCV', 'AlliedMCV', 'JapanMCV', 'JapanLightTransportVehicle', 'SovietSurveyor',
+                               'SovietAntiVehicleVehicleTech2')
         # E564: stock Crane accepts the edited Riptide. Other matching transports are INFERRED.
         # E714/E716: stock Cranes accept direct Hammer and V4 derivatives at their own costs.
         # E715 verifies Hammer right-click at a stock Crane; V4 derivative right-click is INFERRED here.
