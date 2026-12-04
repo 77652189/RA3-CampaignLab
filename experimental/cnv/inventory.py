@@ -385,7 +385,8 @@ NOTES = {
     (MODULE, 'Behaviors/GateOpenAndCloseBehavior'): (TODO, 'E190原版门/删模块初始化台被SDK Behaviors拒绝该模块且缺模型资源；原生地图摆放同样强制编译失败。改用engine_gate_e:a运行时同动作创建两门与电厂哨兵，一局PASS，f180=180/0/0/1（完成/Romania门/Sanitarium门/哨兵存活）。读数在benches/map/fixtures/readings.toml#engine_gate_e：帧数与哨兵相符，模拟器两门均1对台0记mismatch（两门模板不在SageXML物体索引里）；不登记模块效果覆盖。缺templateResolved/createAccepted/rejectReason，倾向模板在当前运行环境不可用（INFERRED）；开闭/通行/复位均gap，同输入暂停，重开需可创建宿主及合法开关入口，见work/re/e190_gate.md'),
     (MODULE, 'Behaviors/DistributeEnergyToAlliesBehavior'): (
         GUESSED, 'X66：双向友好的两名玩家均缺电；占领原版中立电厂后双方供电，炮塔各击毁靶车，'
-        '删模块只给占领者供电。稳定窗具名回放；分电量、单向关系、多盟友及撤销时机仍 gap，见 work/re/x66_alliedpower.md。'),
+        '删模块只给占领者供电。X109 交换 Friend/Neutral：仅占领方指向对方为 Friend 时分电。'
+        '稳定窗具名回放；分电量、多盟友及撤销时机仍 gap，见 work/re/x109_alliedpower_one_way.md。'),
     (MODULE, 'Behaviors/HeightDieUpdate'): (
         TODO, 'X67：屋顶与平地两局均生成原版及仅删模块气球。原版先在屋顶消失并伤到电厂，'
         '平地稍晚消失并伤到靶车；删模块两局都留在落区且靶标满血。模拟器缺固定投放和高度死亡触发，'

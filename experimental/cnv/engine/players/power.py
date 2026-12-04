@@ -7,17 +7,16 @@ def balance(owner, bodies, now, relations, energies, template_overrides, emp_dis
 
     Disabled producers supply none (engine_infilpow g: script EMP; weapon EMP INFERRED).
 
-    X66: one captured neutral plant also powers a mutually friendly player's
-    coil. Requiring friendship in both directions, giving full
-    EnergyProduction per ally and recalculating on changes are INFERRED.
+    X66/X109: one captured neutral plant also powers one coil for a
+    player its owner sets to Friend, including one-way Friend/Neutral.
+    Giving full EnergyProduction per ally and recalculating on changes are INFERRED.
     """
     supply, demand = 0, 0
     for body in bodies:
         if body.unpack_end is not None and now < body.unpack_end:
             continue
         own = body.owner == owner
-        if not own and (relations.get((body.owner, owner)) != 'Friend'
-                        or relations.get((owner, body.owner)) != 'Friend'):
+        if not own and relations.get((body.owner, owner)) != 'Friend':
             continue
         energy = energies.get(body.template)
         if energy is None:

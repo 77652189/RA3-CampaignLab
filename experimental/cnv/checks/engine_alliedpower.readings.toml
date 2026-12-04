@@ -15,3 +15,22 @@ expect = [
     "vals(removed)[29:35] == [[1, 1, 2, 6]] * 6",
     "vals(stock)[73:79] == vals(removed)[73:79] == [[1, 3, 0, 7]] * 6",
 ]
+
+[[reading]]
+id = "a_captured_neutral_plant_distributes_by_the_captors_relation"
+scenes = {outgoing = {build = "engine_alliedpower_on", check = "out", until = 80}, incoming = {build = "engine_alliedpower_on", check = "in", until = 80}}
+bench = """CampAllyPwOnOut_mcp_1203_221746 / CampAllyPwOnIn_mcp_1203_221912:
+capture / power / targets / controls were 2/0/3/6 at s1–12. At s18–39,
+outgoing Friend / incoming Neutral read 1/3/0/6; reversing the relations
+read 1/1/2/6. After the ordinary plant came online and the allied coil
+killed its target, both read 1/3/0/7 at s62–83."""
+proves = """With one captured stock plant and one Tesla Coil per side, a
+one-way Friend relation from the captor supplies the other side's coil.
+A one-way Friend relation toward the captor leaves the other side short
+of power until its own plant comes online."""
+expect = [
+    "vals(outgoing)[2:5] == vals(incoming)[2:5] == [[2, 0, 3, 6]] * 3",
+    "vals(outgoing)[29:35] == [[1, 3, 0, 6]] * 6",
+    "vals(incoming)[29:35] == [[1, 1, 2, 6]] * 6",
+    "vals(outgoing)[73:79] == vals(incoming)[73:79] == [[1, 3, 0, 7]] * 6",
+]
