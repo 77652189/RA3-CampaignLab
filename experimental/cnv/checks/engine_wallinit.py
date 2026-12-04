@@ -9,12 +9,19 @@ no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilt
 wallhubadj:d (2026-12-03): a hub transferred by s7 leaves its adjacent segment with the original owner.
 wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count hold through s20.93.
 wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
+wallhubadj:h (2026-12-03): after segment transfer, deleting the hub leaves the recipient's segment count at one.
 """
 from parts import Script, Test, counted, kindof, square, status
 
 
-# wallhubadj variants: role to transfer, then role to kill (if any).
-SCENES = {'d': ('hub', None), 'e': ('hub', 'hub'), 'f': ('hub', 'segment'), 'g': ('segment', 'hub')}
+# wallhubadj variants: role to transfer, role to remove, and the removal action.
+SCENES = {
+    'd': ('hub', None, 'NAMED_KILL'),
+    'e': ('hub', 'hub', 'NAMED_KILL'),
+    'f': ('hub', 'segment', 'NAMED_KILL'),
+    'g': ('segment', 'hub', 'NAMED_KILL'),
+    'h': ('segment', 'hub', 'NAMED_DELETE'),
+}
 
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
@@ -109,7 +116,7 @@ def rebuilt_segment(m):
     return t
 
 
-def transferred(m, return_to_owner=False, kill_role=None, role='segment'):
+def transferred(m, return_to_owner=False, kill_role=None, role='segment', removal_action='NAMED_KILL'):
     """Transfer one preplaced wall and count WALL_SEGMENT for both owners."""
     m.ext = True
     t = check(m, roles=('hub', 'segment'))
@@ -140,7 +147,7 @@ def transferred(m, return_to_owner=False, kill_role=None, role='segment'):
         death = 'Wall death delay'
         t.scripts[0].do.append(('SET_TIMER', death, 180))
         t.scripts.insert(2, Script('Test - kill transferred wall ' + kill_role, [('TIMER_EXPIRED', death)], [
-            ('NAMED_KILL', m.role(kill_role).name)]))
+            (removal_action, m.role(kill_role).name)]))
         if role == 'hub':
             kills_hub = kill_role == 'hub'
             for index in ((-3,) if kills_hub else (1, -2)):
@@ -330,8 +337,9 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
-                         **{v: (lambda m, v=v: transferred(m, role=SCENES[v][0], kill_role=SCENES[v][1]))
-                            for v in SCENES}},
+                         **{v: (lambda m, scene=scene: transferred(m, role=scene[0], kill_role=scene[1],
+                                                                   removal_action=scene[2]))
+                            for v, scene in SCENES.items()}},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
