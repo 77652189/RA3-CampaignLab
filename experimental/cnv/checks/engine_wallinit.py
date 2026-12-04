@@ -24,6 +24,7 @@ SCENES = {
     'h': ('segment', 'hub', 'NAMED_DELETE'),
     'i': ('segment', 'segment', 'NAMED_DELETE'),
     'j': ('hub', 'hub', 'NAMED_DELETE'),
+    'k': ('hub', 'segment', 'NAMED_DELETE'),
 }
 
 

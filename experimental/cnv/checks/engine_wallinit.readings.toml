@@ -140,6 +140,13 @@ expect = "tuple(rows[times.index(12)][k] for k in ('hub', 'segment', 'WallStatus
 mismatch = "E832: simulator f181 (s12 sample) still reads 110 / 11 / 1 / 0, then the raw hub counter is 0 at f182. See work/re/e832_wallhubadj_delete_window.md."
 
 [[reading]]
+id = "deleting_the_original_soviet_wall_segment_leaves_the_adjacent_transferred_hub_alive"
+scene = {build = "wallhubadj", check = "k", until = 19}
+bench = "E833 CampWallHubAdjK_mcp_1203_221456: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93, 110 / 11 / 1 / 0 at s6.93–11.93, and 110 / 0 / 0 / 0 at s12.93–21.07."
+proves = "Direct named deletion removes the original owner's preplaced Soviet wall segment. The transferred hub 45 units away stays alive under the recipient, and neither player counts a WALL_SEGMENT. The exact removal frame and the lifecycle of segments built by connecting hubs remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(110, 0, 0, 0)] * 2"
+
+[[reading]]
 id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
 scene = {build = "wallspawnhubs", check = "a", until = 20}
 bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."
