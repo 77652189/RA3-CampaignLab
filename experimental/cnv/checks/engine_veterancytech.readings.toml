@@ -176,6 +176,19 @@ expect = [
 ]
 
 [[reading]]
+id = "scripted_academy_transfer_grants_veterancy_when_only_giver_is_friendly"
+scene = {build = "engine_veterancytech_take", check = "d", until = 34}
+bench = """CampVetTakeD_mcp_1204_034254: ownership, recruit, rank and witness
+bits were 2/0/0/7 at s1–7, 1/0/0/7 at s8–23 and 1/1/1/7 at s24–36.
+Witness 7 means the engineer survived, the giver saw Friend and the receiver saw Enemy."""
+proves = "Named transfer activates the initially owned academy for the receiver's next Peacekeeper when only the giver sets Friend."
+expect = [
+    "vals(rows)[3:8] == [[2, 0, 0, 7]] * 5",
+    "vals(rows)[16:20] == [[1, 0, 0, 7]] * 4",
+    "vals(rows)[29:34] == [[1, 1, 1, 7]] * 5",
+]
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.

@@ -34,6 +34,7 @@ balanced_quad:d, receiver friendly: 6/29/3/63.
 s24–36 1/1/1/7 (ownership/recruit/rank/engineer and friendship bits).
 2026-12-04, take:c, receiver alone sets Friend: s1–8 2/0/0/7, s9–23 1/0/0/7,
 s24–36 1/1/1/7 (ownership/recruit/rank/engineer and directional relation bits).
+2026-12-04, take:d, giver alone sets Friend: s1–7 2/0/0/7, s8–23 1/0/0/7, s24–36 1/1/1/7.
 """
 from math import pi
 from types import SimpleNamespace
@@ -150,7 +151,8 @@ SCENES = {
 }
 
 # Explicit relations before the named transfer, from giver and receiver respectively.
-TAKE_SCENES = {'a': None, 'b': ('Friend', 'Friend'), 'c': ('Enemy', 'Friend')}
+TAKE_SCENES = {'a': None, 'b': ('Friend', 'Friend'), 'c': ('Enemy', 'Friend'),
+               'd': ('Friend', 'Enemy')}
 
 
 def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False,
