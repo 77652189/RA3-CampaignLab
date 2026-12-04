@@ -5,3 +5,11 @@ bench = "X59 CampAutoSpeedA_mcp_1202_191737, capture s14.8–28.8. All five name
 proves = "Under the tested placement, stock forward infantry delays the car beyond the capture window. The two controls cross on the same frame."
 expect = "all(win(15, 28, label) == [value] * 14 for label, value in (('存活位', 31), ('近组', 0), ('删组', 53), ('空组', 53)))"
 mismatch = {xfail = "X59: all three cars cross at f40 in the sim; see work/re/x59_autospeed.md"}
+
+[[reading]]
+id = "the_stock_car_resumes_its_order_after_the_infantry_is_removed"
+scene = {build = "engine_autospeed", check = "b", until = 29}
+bench = "X117 CampAutoSpeedB_mcp_1204_010853: capture s15–29 read 23/143/53/53. The script deletes the stock lane infantry at f90 and issues no second order."
+proves = "The stock car crosses at f143 after the road clears. Both controls cross at f53, as in scene a."
+expect = "all(win(15, 28, label) == [value] * 14 for label, value in (('存活位', 23), ('近组', 143), ('删组', 53), ('空组', 53)))"
+mismatch = {xfail = "X117: all three cars cross at f40 in the simulator, before the stock lane infantry is removed; see work/re/x117_autospeed_release.md"}

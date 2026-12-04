@@ -3,6 +3,10 @@
 The SDK specifies a 150-unit range, a 90-degree arc and a target speed of zero.
 Use open parallel lanes, a module-off car with the same infantry placement, and
 a stock car with an empty lane. Count named survivors and latch first gate frames.
+
+X117: remove the infantry ahead of the stock car at frame 90 without issuing
+another move. If the module only holds its speed at zero, it should cross after
+the release while both controls retain their original gate frames.
 """
 from maps import probe_range
 from parts import Mission, Script, Test, Unit
@@ -15,6 +19,7 @@ ARMS = (
     ('legs', OFF, '删组', 2),
     ('guard', STOCK, '空组', 4),
 )
+SCENES = {'a': None, 'b': 90}
 
 
 def mission():
@@ -36,7 +41,8 @@ def mission():
     return m
 
 
-def check(m):
+def check(m, scene):
+    release = SCENES[scene]
     t = Test()
     t.counters = [('X59Alive', '存活位')]
     t.scripts += [
@@ -65,12 +71,17 @@ def check(m):
                                     [('INCREMENT_COUNTER', bit << 3, 'X59Alive')], once=False))
         move += m.order('move', [car], goal, crew='X59' + lane)
     t.scripts.append(Script('Test - move', [], move))
+    if release is not None:
+        t.scripts.append(Script('Test - clear the road', [('COUNTER', 'X59Frame', 2, release)],
+                                [('NAMED_DELETE', m.role('pace infantry').name)]))
     t.bench = [('bench_camera', dict(x=675, y=1500, look=False)),
                ('bench_watch', dict(seconds=14, every=1, sheet=False, lines=4))]
     t.expect = [(label, 15, '==', observed)
                 for label, observed in (('存活位', 31), ('近组', 0), ('删组', 53), ('空组', 53))]
+    if release is not None:
+        t.expect[:2] = [('存活位', 15, '==', 23), ('近组', 15, '>', release)]
     return t
 
 
 MISSION = {'engine_autospeed': mission}
-CHECKS = {'engine_autospeed': {'a': check}}
+CHECKS = {'engine_autospeed': {scene: (lambda m, scene=scene: check(m, scene)) for scene in SCENES}}
