@@ -389,7 +389,8 @@ NOTES = {
         'X110 单盟友 450 需电有电、525 缺电，晚到普通电厂恢复。X111 占领方或盟友定时切换关系的两局中，'
         '供电位持续为 3；占领方切换局 s52–57 回放为 1，strict xfail。'
         'X112 两名盟友各需 300 时均能同时供电，普通电厂未生成；仅给一方设 Friend 时只有该盟友与占领方有电。'
-        '每名盟友精确分电量仍 gap（work/re/x112_alliedpower_two.md），实际生效关系与撤销时机见 work/re/x111_alliedpower_revoke.md。'),
+        'X115 双盟友各需 500 时均恰好零余额，占领方余 425；稳定窗与回放相符，见 engine_alliedpower.readings.toml。'
+        '推广到其他配置的精确分电仍为推断，实际生效关系与撤销时机见 work/re/x111_alliedpower_revoke.md。'),
     (MODULE, 'Behaviors/HeightDieUpdate'): (
         TODO, 'X67：屋顶与平地两局均生成原版及仅删模块气球。原版先在屋顶消失并伤到电厂，'
         '平地稍晚消失并伤到靶车；删模块两局都留在落区且靶标满血。模拟器缺固定投放和高度死亡触发，'

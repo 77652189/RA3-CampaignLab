@@ -90,7 +90,7 @@ def mission(enabled, coils=1, *, third_coils=0, loads=()):
     return m
 
 
-def check(m, scene):
+def check(m, scene, *, balance=False):
     outgoing, incoming, coils, power, targets, switch, second = SCENES[scene]
     p, ally, third = (m.player(side) for side in ('p1', 's1', 's2'))
     t = Test()
@@ -125,11 +125,23 @@ def check(m, scene):
         if scene in EXTRA_LOADS:
             loads = EXTRA_LOADS[scene]
             owners = {'s1': 1, 's2': 2}
-            s8.total(t, 'AllyPowerLoad', '起重机', [
+            ownership = [
                 (owners[side], ('NAMED_OWNED_BY_PLAYER', m.player(side), f'{side} load')) for side in loads
-            ])
-            mask = sum(owners[side] for side in loads)
-            t.expect += [('起重机', 3, '==', mask, 6), ('起重机', 30, '==', mask, 46)]
+            ]
+            if balance:
+                # Four HUD rows: keep crane owners in the units digit and encode each player's balance above it.
+                # Balance digits: negative 1, zero 2, positive 4; the fifth digit flags exactly 425 for the captor.
+                comparisons = [
+                    (place * bit, ('PLAYER_EXCESS_POWER_COMPARE_VALUE', player, op, 0))
+                    for place, player in ((10, p), (100, ally), (1000, third))
+                    for bit, op in ((1, 0), (2, 2), (4, 4))
+                ]
+                comparisons.append((10000, ('PLAYER_EXCESS_POWER_COMPARE_VALUE', p, 2, 425)))
+                s8.total(t, 'AllyPowerLoad', '余额', ownership + comparisons)
+            else:
+                s8.total(t, 'AllyPowerLoad', '起重机', ownership)
+                mask = sum(owners[side] for side in loads)
+                t.expect += [('起重机', 3, '==', mask, 6), ('起重机', 30, '==', mask, 46)]
         s8.watch(t, 48)
         return t
     plant_pads = [] if switch else [('Ally plant', 'Ally power pad')]
@@ -187,3 +199,4 @@ for _scene, (_, _, _coils, _, _, _, _second) in SCENES.items():
         _build = f'engine_alliedpower_{_scene}'
         MISSION[_build] = lambda coils=_coils: mission(True, coils)
         CHECKS[_build] = {'a': lambda m, scene=_scene: check(m, scene)}
+CHECKS['engine_alliedpower_equal']['bal'] = lambda m: check(m, 'equal', balance=True)
