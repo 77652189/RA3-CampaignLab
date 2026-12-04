@@ -1005,7 +1005,8 @@ def infantry_inclusion(m, *, click=False, conscript=False, allied=False):
     t = check(m, allied=allied, apocalypse=True, click=click, allied_lane='off')
     if click:
         click_lanes(m, t, x, y, ('on', 'off', 'apoc'))
-        t.expect = [('Alive', 0, 'ever==', 7), ('Wallet', 0, 'ever>=', 750)]
+        t.expect = [('State' if allied else 'Alive', 0, 'ever==', 70 if allied else 7),
+                    ('Wallet', 0, 'ever>=', 750)]
         return t
     state = ('State', 0, 'ever==', 70) if allied else ('Alive', 0, 'ever==', 7)
     t.expect = [('Frame', 0, 'ever==', 225), state, ('Wallet', 15, '>=', 750)]
@@ -2287,6 +2288,7 @@ CHECKS = {'engine_cranerecycle': {'a': check, 'b': lambda m: check(m, damaged=Tr
                                   'ij': lambda m: infantry_inclusion(m, click=True, conscript=True),
                                   'ik': lambda m: infantry_inclusion(m, conscript=True),
                                   'il': lambda m: infantry_inclusion(m, conscript=True, allied=True),
+                                  'im': lambda m: infantry_inclusion(m, click=True, conscript=True, allied=True),
                                   'gd': lambda m: clicked_v4(m, exclude_v4=True, include_v4=True,
                                                              named_at=1220, tags=('on',)),
                                   'ge': lambda m: clicked_v4(m, exclude_v4=True, named_at=1220, tags=('on',)),

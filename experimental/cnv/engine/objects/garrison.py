@@ -284,8 +284,8 @@ class Garrisons:
                 g.template == 'SovietCrane'
                 and (contain(u, TRANSPORT) is not None or parent == 'SovietAntiVehicleVehicleTech1'))
         # E794–E797: IncludeThing admits same-owner Peacekeepers and Conscripts on both entry routes.
-        # E798: named entry also admits a listed Conscript with mutual friendship. Cross-owner right-click
-        # is INFERRED for Conscripts. Other infantry and one-way infantry friendship remain gaps.
+        # E798/E799: a listed Conscript can also enter a mutually friendly Crane by named order or right-click.
+        # Other infantry and one-way infantry friendship remain gaps.
         listed_infantry = (u.template in ('AlliedAntiInfantryInfantry', 'SovietAntiInfantryInfantry')
                            and g.template != 'SovietCrane'
                            and (u.owner == g.owner or (u.template == 'SovietAntiInfantryInfantry'

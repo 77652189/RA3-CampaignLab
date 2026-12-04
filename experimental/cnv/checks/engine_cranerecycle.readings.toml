@@ -433,6 +433,16 @@ expect = ["any((r['State'], r['Wallet'], r['Ally Wallet']) == (70, 0, 0) for r i
           "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet'], rows[-1]['Ally Wallet']) == (225, 16, 825, 0)"]
 
 [[reading]]
+id = "right_click_refunds_a_listed_conscript_to_its_owner_at_a_mutually_friendly_crane"
+scene = {build = "engine_cranerecycle", check = "im", until = 131, script = "38.7 回收 Tank on 去 Crane on; 74.8 回收 Tank off 去 Crane off; 111.8 回收 Hammer control 去 Crane control"}
+bench = "E799 CampRecycleIm_mcp_1203_164950: State / Wallet / Ally Wallet was 70/0/0 at f618–975 after the stock click, 52/75/0 at f1182–1531 and 16/825/0 at f1737–1965. The listed Conscript and Hammer accept right-click at f1122 and f1677 and pay their owner 75 at f1170 and 750 at f1723. The stock-side Conscript receives no new unit command."
+proves = "The listed Conscript recycles on right-click at a mutually friendly Crane, with payment to the Conscript owner. Native stock-click rejection, exact entry timing and one-way friendship remain gaps. See work/re/e799_crane_allied_conscript_click.md."
+expect = ["any(618 <= r['Frame'] <= 975 and (r['State'], r['Wallet']) == (70, 0) for r in rows)",
+          "any(1182 <= r['Frame'] <= 1531 and (r['State'], r['Wallet']) == (52, 75) for r in rows)",
+          "(rows[-1]['State'], rows[-1]['Wallet']) == (16, 825)",
+          "all(r['Ally Wallet'] == 0 for r in rows)"]
+
+[[reading]]
 id = "named_entry_refunds_full_cost_for_a_half_health_transport_with_two_passengers"
 scene = {build = "engine_cranerecycle", check = "dv", until = 15.5}
 bench = "E639 CampRecycleDv_mcp_1202_160421: Alive / latched Health / Wallet f45–68 1503/50/0, f75 and f83 1/50/500, f94–225 0/50/1250. Refunds are f73 +500 and f91 +750; the Transport and both passengers disappear at f74."
