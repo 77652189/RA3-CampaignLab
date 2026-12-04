@@ -27,16 +27,18 @@ def wall(mode, secondary_status=None):
     return Unit(name, xml, what='WallBuilder initialization ' + mode)
 
 
-def mission(secondary_status=None, inherited=False):
+def mission(secondary_status=None, inherited=False, child_status=None):
     units = [wall(mode, secondary_status) for mode in ('hub', 'segment', 'none')]
     name = 'CampWallAlt' if secondary_status else 'CampWallInit'
     roles = ('hub', 'segment', 'none')
     if inherited:
         parent = units[1].id
         child = 'CNVWallChild'
+        override = (f'<Behaviors><WallBuilderBehavior id="ModuleTag_WallBuilder" '
+                    f'SecondaryObjectStatus="{child_status}"/></Behaviors>') if child_status else ''
         units[0] = Unit(child, f'''<AssetDeclaration xmlns="uri:ea.com:eala:asset">
     <Includes><Include type="instance" source="DATA:CNVUnits/Data/{parent}.xml"/></Includes>
-    <GameObject id="{child}" inheritFrom="{parent}"/>
+    <GameObject id="{child}" inheritFrom="{parent}">{override}</GameObject>
 </AssetDeclaration>''')
         name = 'CampWallChild'
         roles = ('child', 'segment', 'none')
@@ -87,6 +89,7 @@ def construction(enabled=True, max_segments=None, exclude_template=None):
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),
            'wallinitchild': lambda: mission(secondary_status='NO_ATTACK', inherited=True),
+           'wallinitover': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_status='WALL_SEGMENT'),
            'wallbuildoff': lambda: construction(enabled=False),
            'wallmax10': lambda: construction(max_segments=10),
            'wallmax1': lambda: construction(max_segments=1),

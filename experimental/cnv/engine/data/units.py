@@ -1435,21 +1435,15 @@ def manager_proxy_health(template, own=None):
 
 
 def wall_builder_start(template, own=None):
-    """Startup only: engine_wallinit:a/b/c measured the default WALL_SEGMENT bit for preplaced, named and unnamed walls.
+    """Startup only: wallinitover:a observed a same-id status override retaining the inherited startup flag.
 
-    wallinitalt:a measured a preplaced NO_ATTACK override. Other status values
-    are INFERRED. Construction, connections, limits and model flags are gaps.
-    Nearest declaration supplies StartInSecondaryModel (retail segments write it).
-    INFERRED outside those profiles: defaults on the nearest declaration; arbitrary
-    inherited field overrides have not been compared.
+    WALL_SEGMENT and NO_ATTACK startup are measured; other statuses and override
+    combinations are INFERRED. Construction, connections, limits and model flags are gaps.
     """
-    def read(xml):
-        clean = re.sub(r'<!--.*?-->', '', xml or '', flags=re.S)
-        for head, _ in _blocks(clean, 'WallBuilderBehavior'):
-            return {'secondary': _attr(head, 'StartInSecondaryModel', 'false').lower() == 'true',
-                    'status': _attr(head, 'SecondaryObjectStatus', 'WALL_SEGMENT')}
-        return None
-    return _chain(template, own, read)
+    for head, _ in module_blocks(template, 'WallBuilderBehavior', own):
+        return {'secondary': _attr(head, 'StartInSecondaryModel', 'false').lower() == 'true',
+                'status': _attr(head, 'SecondaryObjectStatus', 'WALL_SEGMENT')}
+    return None
 
 
 BODY = frozenset({'ActiveBody', 'ImmortalBody', 'PropBody', 'ManagerBody', 'ManagedActiveBody',
