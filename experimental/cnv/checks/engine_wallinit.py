@@ -17,13 +17,14 @@ wallalladj:l (2026-12-04): killing the transferred segment clears both segment c
 wallalladj:m (2026-12-04): after both walls transfer and the hub is killed, only the recipient counts the surviving segment through s21.07.
 wallalladj:n (2026-12-04): after both walls transfer and the hub is deleted, only the recipient counts the surviving segment through s21.0.
 wallalladj:o (2026-12-04): after both walls transfer and the segment is deleted, the recipient's hub survives and both segment counts are zero from s13.0.
+wallalladj:r (2026-12-04): returning the segment restores the original WALL_SEGMENT count at s12.93; the hub returns separately by s17.0.
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
 from parts import Script, Test, counted, kindof, square, status
 
 
-# Adjacent wall variants: roles to transfer, role to remove, and the removal action (None returns the walls).
+# Adjacent wall variants: roles to transfer, role to remove, removal action, then optional return delays.
 SCENES = {
     'd': (('hub',), None, 'NAMED_KILL'),
     'e': (('hub',), 'hub', 'NAMED_KILL'),
@@ -38,13 +39,14 @@ SCENES = {
     'n': (('hub', 'segment'), 'hub', 'NAMED_DELETE'),
     'o': (('hub', 'segment'), 'segment', 'NAMED_DELETE'),
     'p': (('hub', 'segment'), 'segment', 'NAMED_KILL'),
-    'q': (('hub', 'segment'), None, None),
+    'q': (('hub', 'segment'), None, None, 180),
+    'r': (('hub', 'segment'), None, None, 180, 240),
 }
 
 
 def adjacent_transfer(m, scene):
-    roles, kill_role, removal_action = SCENES[scene]
-    return transferred(m, return_to_owner=removal_action is None, roles=roles, kill_role=kill_role,
+    roles, kill_role, removal_action, *return_delays = SCENES[scene]
+    return transferred(m, return_delays=return_delays, roles=roles, kill_role=kill_role,
                        removal_action=removal_action)
 
 
@@ -140,7 +142,7 @@ def rebuilt_segment(m):
     return t
 
 
-def transferred(m, return_to_owner=False, kill_role=None, roles=('segment',), removal_action='NAMED_KILL',
+def transferred(m, return_delays=(), kill_role=None, roles=('segment',), removal_action='NAMED_KILL',
                 spawn=False):
     """Transfer named walls and count WALL_SEGMENT for both owners."""
     m.ext = True
@@ -171,13 +173,20 @@ def transferred(m, return_to_owner=False, kill_role=None, roles=('segment',), re
         t.expect[0] = ('hub', 2, '==', 10, 5)
         t.expect[-2:] = [('hub', 8, '==', 110), ('WallStatus', 8, '==', 1 - segment_transferred),
                          ('NewWallStatus', 8, '==', segment_transferred)]
-    if return_to_owner:
-        back = 'Wall return delay'
-        t.scripts[0].do.append(('SET_TIMER', back, 180))
-        t.scripts.insert(2, Script('Test - return wall ' + ' and '.join(roles), [('TIMER_EXPIRED', back)], [
-            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', name, m.player('p1')) for name in wall_names]))
+    if return_delays:
+        split_return = len(return_delays) == 2
+        return_groups = [('segment',), ('hub',)] if split_return else [roles]
+        names_by_role = dict(zip(roles, wall_names))
+        for i, (delay, group) in enumerate(zip(return_delays, return_groups, strict=True)):
+            group_label = ' and '.join(group)
+            back = 'Wall return delay ' + group_label if split_return else 'Wall return delay'
+            t.scripts[0].do.append(('SET_TIMER', back, delay))
+            t.scripts.insert(2 + i, Script('Test - return wall ' + group_label, [('TIMER_EXPIRED', back)], [
+                ('NAMED_TRANSFER_OWNERSHIP_PLAYER', names_by_role[role], m.player('p1')) for role in group]))
         if hub_transferred:
-            t.expect[-3:-2] = [('hub', 8, '==', 110, 11), ('hub', 14, '==', 10)]
+            hub_windows = [('hub', 8, '==', 110, 15), ('hub', 18, '==', 10)] if split_return else [
+                ('hub', 8, '==', 110, 11), ('hub', 14, '==', 10)]
+            t.expect[-3:-2] = hub_windows
         t.expect[-2:] = [('WallStatus', 8, '==', original_segments - 1, 11), ('NewWallStatus', 8, '==', 1, 11),
                          ('WallStatus', 14, '==', original_segments), ('NewWallStatus', 14, '==', 0)]
     if kill_role:
@@ -385,17 +394,17 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijklmnopq'},
+          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES if v != 'd'},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
           'wallinitall': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': transferred, 'd': lambda m: transferred(m, spawn=True),
-                          'e': lambda m: transferred(m, spawn=True, return_to_owner=True)},
+                          'e': lambda m: transferred(m, spawn=True, return_delays=(180,))},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
-                          'c': lambda m: transferred(m, return_to_owner=True),
+                          'c': lambda m: transferred(m, return_delays=(180,)),
                           'd': lambda m: transferred(m, kill_role='segment')},
           'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
