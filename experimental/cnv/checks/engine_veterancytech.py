@@ -152,7 +152,8 @@ SCENES = {
 
 # Explicit relations before the named transfer, from giver and receiver respectively.
 TAKE_SCENES = {'a': None, 'b': ('Friend', 'Friend'), 'c': ('Enemy', 'Friend'),
-               'd': ('Friend', 'Enemy'), 'e': ('Neutral', 'Neutral'), 'f': ('Neutral', 'Friend')}
+               'd': ('Friend', 'Enemy'), 'e': ('Neutral', 'Neutral'), 'f': ('Neutral', 'Friend'),
+               'g': ('Friend', 'Neutral')}
 
 
 def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False,

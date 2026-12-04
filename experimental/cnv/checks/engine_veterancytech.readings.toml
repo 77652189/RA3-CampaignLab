@@ -232,6 +232,27 @@ mismatch = {xfail = "At s3–33 the giver's Neutral sighting bit is set on the b
 expect = "[v[3] & 2 for v in vals(rows)[3:34]] == [2] * 31"
 
 [[reading]]
+id = "scripted_academy_transfer_grants_veterancy_with_friendly_giver_and_neutral_receiver"
+scene = {build = "engine_veterancytech_take", check = "g", until = 34}
+bench = """CampVetTakeG_mcp_1204_044227: ownership, recruit, rank and witness
+bits were 2/0/0/7 at s1–7, 1/0/0/7 at s8–23 and 1/1/1/7 at s24–36."""
+proves = "After the first named transfer, the neutral receiver trains a veteran Peacekeeper and the engineer survives."
+let.transfer = "[v[:3] + [v[3] & 3] for v in vals(rows)]"
+expect = [
+    "transfer[3:8] == [[2, 0, 0, 3]] * 5",
+    "transfer[16:20] == [[1, 0, 0, 3]] * 4",
+    "transfer[29:34] == [[1, 1, 1, 3]] * 5",
+]
+
+[[reading]]
+id = "neutral_academy_receiver_sees_friendly_giver_as_neutral"
+scene = {build = "engine_veterancytech_take", check = "g", until = 34}
+bench = "CampVetTakeG_mcp_1204_044227: the witness mask stayed 7 from s1 through s36."
+proves = "The receiver sees the giver as Neutral before and after the named transfer."
+mismatch = {xfail = "At s3–33 the receiver's Neutral sighting bit is set on the bench and clear in the simulator. See work/re/x128_veterancytech_neutral_receiver.md."}
+expect = "[v[3] & 4 for v in vals(rows)[3:34]] == [4] * 31"
+
+[[reading]]
 id = "one_captured_academy_shares_veterancy_with_a_mutual_ally"
 scenes = {allies = {build = "engine_veterancytech_sharing", check = "a", until = 34}, enemies = {build = "engine_veterancytech_sharing", check = "b", until = 34}}
 bench = """CampVetShareA_mcp_1203_153020 / CampVetShareB_mcp_1203_152856.
