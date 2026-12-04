@@ -92,3 +92,32 @@ expect = [
     "vals(both)[2:5] == vals(one)[2:5] == [[2, 0, 441]] * 3",
     "vals(both)[29:45] == [[1, 7, 441]] * 16 and vals(one)[29:45] == [[1, 3, 441]] * 16",
 ]
+
+[[reading]]
+id = "a_captured_neutral_plant_brackets_each_allied_grant_with_two_eligible_allies"
+scenes = {six = {build = "engine_alliedpower_66", check = "six", until = 50}, seven = {build = "engine_alliedpower_67", check = "seven", until = 50}}
+bench = """CAllyPw66Six_mcp_1203_234012 / CAllyPw67Seven_mcp_1203_234136:
+capture / power / coil counts at s1–12 were 2/0/661 and 2/0/761. At
+s13–49 they were 1/7/661 and 1/3/761. Bits 1/2/4 and the units, tens
+and hundreds digits identify the captor, first ally and second ally."""
+proves = """With the captured plant as the sole source, both eligible allies
+can meet 450 demand simultaneously. Adding one 75-demand coil to the second
+ally leaves it short of power while the other ally and the captor keep theirs.
+The second ally's available supply is at least 450 in the six-coil scene and
+below 525 in the seven-coil scene. The exact grant remains unmeasured."""
+expect = [
+    "vals(six)[1:13] == [[2, 0, 661]] * 12 and vals(seven)[1:13] == [[2, 0, 761]] * 12",
+    "vals(six)[15:50] == [[1, 7, 661]] * 35 and vals(seven)[15:50] == [[1, 3, 761]] * 35",
+]
+
+[[reading]]
+id = "two_ally_power_scenes_complete_capture_by_s13"
+scenes = {six = {build = "engine_alliedpower_66", check = "six", until = 15}, seven = {build = "engine_alliedpower_67", check = "seven", until = 15}}
+bench = """CAllyPw66Six_mcp_1203_234012 / CAllyPw67Seven_mcp_1203_234136:
+the plant was captured and the new power bits were visible at s13."""
+proves = """Capture and allied supply were first sampled at s13 in these two layouts."""
+expect = [
+    "vals(six)[13:15] == [[1, 7, 661]] * 2",
+    "vals(seven)[13:15] == [[1, 3, 761]] * 2",
+]
+mismatch = {xfail = "At s13–14 the bench reads 1/7/661 and 1/3/761; the simulator still reads 2/0/661 and 2/0/761. Both transition at simulator s15. See work/re/x113_alliedpower_two_loads.md."}
