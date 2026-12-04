@@ -32,6 +32,8 @@ balanced_quad:c, academy owner friendly: 9/29/3/63.
 balanced_quad:d, receiver friendly: 6/29/3/63.
 2026-12-04, take:b, mutual friends: s1–7 2/0/0/7, s8–23 1/0/0/7,
 s24–36 1/1/1/7 (ownership/recruit/rank/engineer and friendship bits).
+2026-12-04, take:c, receiver alone sets Friend: s1–8 2/0/0/7, s9–23 1/0/0/7,
+s24–36 1/1/1/7 (ownership/recruit/rank/engineer and directional relation bits).
 """
 from math import pi
 from types import SimpleNamespace
@@ -147,8 +149,8 @@ SCENES = {
     'd': (False, True),
 }
 
-# Whether to establish mutual friendship before the named transfer.
-TAKE_SCENES = {'a': False, 'b': True}
+# Explicit relations before the named transfer, from giver and receiver respectively.
+TAKE_SCENES = {'a': None, 'b': ('Friend', 'Friend'), 'c': ('Enemy', 'Friend')}
 
 
 def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False,
@@ -319,7 +321,7 @@ def multiple_mission(count=2):
 
 
 def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, other_owned=False,
-                   mutual_friends=False):
+                   relations=None):
     """Compare captures with initial ownership or script transfer."""
     p = m.player()
     t = Test()
@@ -334,15 +336,16 @@ def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, othe
                  Script('Test - order timer', [], [('SET_MILLISECOND_TIMER', 'Order recruit', 20.0)])]
     engineers = ['Academy engineer', *(f'{label} engineer' for label in labels)]
     stages = ['capture', *(f'capture {label.lower()}' for label in labels)]
-    if mutual_friends:
+    if relations:
         giver = m.player('s1')
         observer = 'Academy giver observer'
+        giver_relation, receiver_relation = relations
         t.objects.append(Obj('AlliedEngineer', *m.site('switch gun', 90, -180),
                              side='s1', name=observer, site='switch gun'))
-        friend = (2, 0.0, 'Friend')
-        t.scripts.append(Script('Test - set mutual friendship', [], [
-            ('PLAYER_RELATES_PLAYER', giver, p, friend),
-            ('PLAYER_RELATES_PLAYER', p, giver, friend),
+        relation = {'Enemy': (0, 0.0, 'Enemy'), 'Friend': (2, 0.0, 'Friend')}
+        t.scripts.append(Script('Test - set transfer relations', [], [
+            ('PLAYER_RELATES_PLAYER', giver, p, relation[giver_relation]),
+            ('PLAYER_RELATES_PLAYER', p, giver, relation[receiver_relation]),
         ]))
     if transfer:
         s8.at(t, 'transfer', 10.0, [('NAMED_TRANSFER_OWNERSHIP_PLAYER', 'Academy', p)])
@@ -360,14 +363,14 @@ def multiple_check(m, owned_count, count=2, preowned=False, transfer=False, othe
         for i, rank in enumerate(('VETERAN', 'ELITE', 'HEROIC'))])
     if transfer:
         witness = [(1, ('NAMED_NOT_DESTROYED', 'Academy engineer'))]
-        if mutual_friends:
-            witness += [(2, ('ENEMY_SIGHTED', observer, 'Friend', p)),
-                        (4, ('ENEMY_SIGHTED', engineers[0], 'Friend', giver))]
-        s8.total(t, 'AcademyEngineer', '见证' if mutual_friends else '工程师', witness)
+        if relations:
+            witness += [(2, ('ENEMY_SIGHTED', observer, giver_relation, p)),
+                        (4, ('ENEMY_SIGHTED', engineers[0], receiver_relation, giver))]
+        s8.total(t, 'AcademyEngineer', '见证' if relations else '工程师', witness)
     t.expect = [('学院', 16, '==', (1 << owned_count) - 1, 34), ('出兵', 29, '==', 1, 34)]
     if count == 1:
         t.expect.append(('学院', 3, '==', 2 if other_owned else int(preowned), 8))
-    if mutual_friends:
+    if relations:
         t.expect.append(('见证', 3, '==', 7, 8))
     s8.watch(t, 35)
     return t
@@ -439,8 +442,8 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                           'b': lambda m: multiple_check(m, 1, count=1, transfer=True)},
           'engine_veterancytech_owned': {'a': lambda m: multiple_check(m, 1, count=1, preowned=True)},
           'engine_veterancytech_take': {
-              v: (lambda m, friends=friends: multiple_check(m, 1, count=1, transfer=True,
-                                                           other_owned=True, mutual_friends=friends))
-              for v, friends in TAKE_SCENES.items()},
+              v: (lambda m, relations=relations: multiple_check(m, 1, count=1, transfer=True,
+                                                               other_owned=True, relations=relations))
+              for v, relations in TAKE_SCENES.items()},
           'engine_veterancytech_loss': {'a': lambda m: loss_check(m, False),
                                        'b': lambda m: loss_check(m, True)}}
