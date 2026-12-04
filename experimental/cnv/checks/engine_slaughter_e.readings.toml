@@ -35,6 +35,21 @@ expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63",
           "counter('E170OnLate') == 0", "counter('E878Gate') == 15"]
 
 [[reading]]
+id = "both_carriers_take_fresh_targets_one_frame_after_the_retail_lane_clears"
+scene = {build = "engine_slaughter_p", check = "z2", until = 61}
+bench = "E879 CampSlaughterZ2_mcp_1204_054559: the last retail drone disappears and targets 34/35 appear at f282. Both f283 orders are logged. Fresh drones 36/37 appear at f371 and each takes 150 HP off its own target at f416. The gate reads 1 at f284, 3 at f376 and 15 at f421; final counters 900 / 99 / 15 / 63."
+proves = "Both carriers accept the attack one frame after the retail lane clears and eventually launch a fresh sortie. Both fresh targets receive a drone hit. See work/re/e879_carrier_first_clear.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "retail_lane_aircraft_frames_after_early_reissue"
+scene = {build = "engine_slaughter_p", check = "z2", until = 61}
+bench = "E879: the retail AIRCRAFT meter counts 99 frames in f300–600 after the early reissue."
+proves = "The late-window AIRCRAFT meter now includes the second sortie and its return."
+mismatch = "The simulator counts 86 frames instead of the bench's 99. The meter cannot separate outbound flight and return timing. See work/re/e879_carrier_first_clear.md."
+expect = "counter('E170OnLate') == 99"
+
+[[reading]]
 id = "only_the_liberty_with_drone_home_clears_its_lane"
 scene = {build = "engine_slaughter_liberty", check = "l", until = 41}
 bench = "CampLibertyL_mcp_1130_045016: both held ships first take 150 damage at f195; both are deleted at script f240. At script f600 the counters are 600 / 0 / 300 / 63 (frame, home late frames, stripped late frames, gate)."
