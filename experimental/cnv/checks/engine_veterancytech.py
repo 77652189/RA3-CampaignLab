@@ -25,6 +25,9 @@ share_quad:d, receiver sets friendship (s24–36): 6/29/3/21.
 2026-12-03, 3+1 ownership, s24–36:
 split_quad:a, mutual allies: 3/29/3/63.
 split_quad:b, mutual enemies: 12/29/3/23.
+2026-12-03, 2+2 ownership, s24–36:
+balanced_quad:a, mutual allies: 3/29/3/63.
+balanced_quad:b, mutual enemies: 12/29/3/15.
 """
 from math import pi
 from types import SimpleNamespace
@@ -142,7 +145,7 @@ SCENES = {
 
 
 def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False,
-                  split=0, share_second_academy=True):
+                  split=0, receiver_academies=('Second',)):
     """Read both diplomatic directions around one recruit order per player."""
     p, receiver = m.player(), m.player('s1')
     sides = [(p, 'base gun', 'Academy barracks'), (receiver, 'high gun', 'Receiver barracks')]
@@ -155,11 +158,8 @@ def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=Fal
     owned = ('NAMED_OWNED_BY_PLAYER', p, 'Academy')
     ownership = [owned]
     if split:
-        ownership.append(('NAMED_OWNED_BY_PLAYER', receiver if share_second_academy else p, 'Second academy'))
-    if split >= 3:
-        ownership.append(('NAMED_OWNED_BY_PLAYER', p, 'Third academy'))
-    if split == 4:
-        ownership.append(('NAMED_OWNED_BY_PLAYER', p, 'Fourth academy'))
+        ownership.extend(('NAMED_OWNED_BY_PLAYER', receiver if label in receiver_academies else p,
+                          f'{label} academy') for label, _ in SHARING_PADS[:split - 1])
     t.scripts = [Script('Test - fund and set relations', [], [
         ('PLAYER_SET_MONEY', p, 2000), ('PLAYER_SET_MONEY', receiver, 2000),
         ('PLAYER_RELATES_PLAYER', p, receiver, friend if owner_friendly else enemy),
@@ -352,6 +352,7 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_split': lambda: sharing_mission(split=2),
            'engine_veterancytech_split_triple': lambda: sharing_mission(split=3),
            'engine_veterancytech_split_quad': lambda: sharing_mission(split=4, name='CampVetSplit4'),
+           'engine_veterancytech_balanced_quad': lambda: sharing_mission(split=4, name='CampVetEven4'),
            'engine_veterancytech_share_pair': lambda: sharing_mission(split=2, name='CampVetShare2'),
            'engine_veterancytech_share_triple': lambda: sharing_mission(split=3, name='CampVetShare3'),
            'engine_veterancytech_share_quad': lambda: sharing_mission(split=4, name='CampVetShare4'),
@@ -382,14 +383,18 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_split_quad': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=4))
               for v, relations in SCENES.items()},
+          'engine_veterancytech_balanced_quad': {
+              v: (lambda m, relations=SCENES[v]: sharing_check(m, *relations, split=4,
+                                                              receiver_academies=('Second', 'Fourth')))
+              for v in ('a', 'b')},
           'engine_veterancytech_share_pair': {
-              v: (lambda m, relations=relations: sharing_check(m, *relations, split=2, share_second_academy=False))
+              v: (lambda m, relations=relations: sharing_check(m, *relations, split=2, receiver_academies=()))
               for v, relations in SCENES.items()},
           'engine_veterancytech_share_triple': {
-              v: (lambda m, relations=relations: sharing_check(m, *relations, split=3, share_second_academy=False))
+              v: (lambda m, relations=relations: sharing_check(m, *relations, split=3, receiver_academies=()))
               for v, relations in SCENES.items()},
           'engine_veterancytech_share_quad': {
-              v: (lambda m, relations=relations: sharing_check(m, *relations, split=4, share_second_academy=False))
+              v: (lambda m, relations=relations: sharing_check(m, *relations, split=4, receiver_academies=()))
               for v, relations in SCENES.items()},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},

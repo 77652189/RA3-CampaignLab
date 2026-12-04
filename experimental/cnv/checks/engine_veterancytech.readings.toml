@@ -374,3 +374,28 @@ expect = [
     "vals(outbound)[10:14] == [[9, 29, 0, 0]] * 4 and vals(inbound)[10:14] == [[6, 29, 0, 0]] * 4",
     "vals(outbound)[24:26] == [[9, 29, 3, 63]] * 2 and vals(inbound)[24:26] == [[6, 29, 3, 63]] * 2",
 ]
+
+[[reading]]
+id = "four_academies_split_two_to_two_stack_for_mutual_allies"
+scenes = {allies = {build = "engine_veterancytech_balanced_quad", check = "a", until = 37}, enemies = {build = "engine_veterancytech_balanced_quad", check = "b", until = 37}}
+bench = """CampVetEven4A_mcp_1203_215303 / CampVetEven4B_mcp_1203_215521.
+From s10 through s23 the diplomacy masks were 3 and 12, academy ownership
+was 29, and no recruits or ranks were present. From s24 through s36 each
+yard contained one Peacekeeper, with rank masks 63 and 15."""
+proves = """Four active stock academies evenly split give both mutual allies
+heroic recruits. Both mutual enemies get elite recruits from their own academies."""
+expect = [
+    "vals(allies)[16:20] == [[3, 29, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 29, 0, 0]] * 4",
+    "vals(allies)[26:37] == [[3, 29, 3, 63]] * 11 and vals(enemies)[26:37] == [[12, 29, 3, 15]] * 11",
+]
+
+[[reading]]
+id = "four_academies_split_two_to_two_timing"
+scenes = {allies = {build = "engine_veterancytech_balanced_quad", check = "a", until = 37}, enemies = {build = "engine_veterancytech_balanced_quad", check = "b", until = 37}}
+bench = "CampVetEven4A_mcp_1203_215303 / CampVetEven4B_mcp_1203_215521, same raw windows."
+proves = "On the bench, full academy ownership is visible by s10 and both recruits by s24 under both relations."
+mismatch = {xfail = "Academy ownership reaches 29 at bench s10 and simulator s14. Recruits and their ranks appear at bench s24 and simulator s26. See work/re/handoff-x.md (X107)."}
+expect = [
+    "vals(allies)[10:14] == [[3, 29, 0, 0]] * 4 and vals(enemies)[10:14] == [[12, 29, 0, 0]] * 4",
+    "vals(allies)[24:26] == [[3, 29, 3, 63]] * 2 and vals(enemies)[24:26] == [[12, 29, 3, 15]] * 2",
+]
