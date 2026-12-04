@@ -14,29 +14,31 @@ wallhubadj:j (2026-12-03): deleting the transferred hub leaves the original owne
 wallalladj:i (2026-12-04): deleting the transferred segment leaves the original hub alive and both segment counts zero from s12.93.
 wallalladj:j (2026-12-04): deleting the transferred hub leaves the original owner's segment count at one through s21.13.
 wallalladj:l (2026-12-04): killing the transferred segment clears both segment counts from s13.07; the original hub survives.
+wallalladj:m (2026-12-04): after both walls transfer and the hub is killed, only the recipient counts the surviving segment through s21.07.
 wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 """
 from parts import Script, Test, counted, kindof, square, status
 
 
-# Adjacent wall variants: role to transfer, role to remove, and the removal action.
+# Adjacent wall variants: roles to transfer, role to remove, and the removal action.
 SCENES = {
-    'd': ('hub', None, 'NAMED_KILL'),
-    'e': ('hub', 'hub', 'NAMED_KILL'),
-    'f': ('hub', 'segment', 'NAMED_KILL'),
-    'g': ('segment', 'hub', 'NAMED_KILL'),
-    'h': ('segment', 'hub', 'NAMED_DELETE'),
-    'i': ('segment', 'segment', 'NAMED_DELETE'),
-    'j': ('hub', 'hub', 'NAMED_DELETE'),
-    'k': ('hub', 'segment', 'NAMED_DELETE'),
-    'l': ('segment', 'segment', 'NAMED_KILL'),
+    'd': (('hub',), None, 'NAMED_KILL'),
+    'e': (('hub',), 'hub', 'NAMED_KILL'),
+    'f': (('hub',), 'segment', 'NAMED_KILL'),
+    'g': (('segment',), 'hub', 'NAMED_KILL'),
+    'h': (('segment',), 'hub', 'NAMED_DELETE'),
+    'i': (('segment',), 'segment', 'NAMED_DELETE'),
+    'j': (('hub',), 'hub', 'NAMED_DELETE'),
+    'k': (('hub',), 'segment', 'NAMED_DELETE'),
+    'l': (('segment',), 'segment', 'NAMED_KILL'),
+    'm': (('hub', 'segment'), 'hub', 'NAMED_KILL'),
 }
 
 
 def adjacent_transfer(m, scene):
-    role, kill_role, removal_action = SCENES[scene]
-    return transferred(m, role=role, kill_role=kill_role, removal_action=removal_action)
+    roles, kill_role, removal_action = SCENES[scene]
+    return transferred(m, roles=roles, kill_role=kill_role, removal_action=removal_action)
 
 
 def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
@@ -131,39 +133,42 @@ def rebuilt_segment(m):
     return t
 
 
-def transferred(m, return_to_owner=False, kill_role=None, role='segment', removal_action='NAMED_KILL',
+def transferred(m, return_to_owner=False, kill_role=None, roles=('segment',), removal_action='NAMED_KILL',
                 spawn=False):
-    """Transfer one wall and count WALL_SEGMENT for both owners."""
+    """Transfer named walls and count WALL_SEGMENT for both owners."""
     m.ext = True
-    if role == kill_role == 'hub' and removal_action == 'NAMED_DELETE':
+    hub_transferred = 'hub' in roles
+    segment_transferred = int('segment' in roles)
+    if hub_transferred and kill_role == 'hub' and removal_action == 'NAMED_DELETE':
         m.ext_logs = ('units175to210',)
     t = check(m, spawn=spawn, roles=('hub', 'segment'))
     new_owner = m.player('s1')
-    wall_name = m.role(role).name
+    wall_names = [m.role(role).name for role in roles]
     if spawn:
-        wall_name += ' spawned'
+        wall_names = [name + ' spawned' for name in wall_names]
         counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
     timer = 'Wall transfer delay'
     t.scripts[:0] = [
         Script('Test - start wall transfer timer', [], [('SET_TIMER', timer, 90)]),
-        Script('Test - transfer wall ' + role, [('TIMER_EXPIRED', timer)], [
-            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', wall_name, new_owner)]),
+        Script('Test - transfer wall ' + ' and '.join(roles), [('TIMER_EXPIRED', timer)], [
+            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', name, new_owner) for name in wall_names]),
     ]
     counted('New owner wall status', 'NewWallStatus', t, status=status('WALL_SEGMENT'), player=new_owner, most=4)
     original_segments = 2 if spawn else 1
     t.expect = t.expect[:2] + [('WallStatus', 2, '==', original_segments, 5), ('NewWallStatus', 2, '==', 0, 5),
                                ('WallStatus', 8, '==', original_segments - 1), ('NewWallStatus', 8, '==', 1)]
-    if role == 'hub':
+    if hub_transferred:
         t.scripts.append(Script('Test - confirm hub ownership',
-                                [('NAMED_OWNED_BY_PLAYER', new_owner, m.role(role).name)],
+                                [('NAMED_OWNED_BY_PLAYER', new_owner, m.role('hub').name)],
                                 [('INCREMENT_COUNTER', 100, 'Wall hub')], once=False))
         t.expect[0] = ('hub', 2, '==', 10, 5)
-        t.expect[-2:] = [('hub', 8, '==', 110), ('WallStatus', 8, '==', 1), ('NewWallStatus', 8, '==', 0)]
+        t.expect[-2:] = [('hub', 8, '==', 110), ('WallStatus', 8, '==', 1 - segment_transferred),
+                         ('NewWallStatus', 8, '==', segment_transferred)]
     if return_to_owner:
         back = 'Wall return delay'
         t.scripts[0].do.append(('SET_TIMER', back, 180))
         t.scripts.insert(2, Script('Test - return wall segment', [('TIMER_EXPIRED', back)], [
-            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', wall_name, m.player('p1'))]))
+            ('NAMED_TRANSFER_OWNERSHIP_PLAYER', name, m.player('p1')) for name in wall_names]))
         t.expect[-2:] = [('WallStatus', 8, '==', original_segments - 1, 11), ('NewWallStatus', 8, '==', 1, 11),
                          ('WallStatus', 14, '==', original_segments), ('NewWallStatus', 14, '==', 0)]
     if kill_role:
@@ -171,13 +176,14 @@ def transferred(m, return_to_owner=False, kill_role=None, role='segment', remova
         t.scripts[0].do.append(('SET_TIMER', death, 180))
         t.scripts.insert(2, Script('Test - kill transferred wall ' + kill_role, [('TIMER_EXPIRED', death)], [
             (removal_action, m.role(kill_role).name)]))
-        if role == 'hub':
+        if hub_transferred:
             kills_hub = kill_role == 'hub'
             for index in ((-3,) if kills_hub else (1, -2)):
                 t.expect[index] = (*t.expect[index], 10)
             t.expect += [('hub', 14, '==', 0 if kills_hub else 110, 18),
                          ('segment', 14, '==', 11 if kills_hub else 0, 18),
-                         ('WallStatus', 14, '==', int(kills_hub), 18), ('NewWallStatus', 14, '==', 0, 18)]
+                         ('WallStatus', 14, '==', int(kills_hub) * (1 - segment_transferred), 18),
+                         ('NewWallStatus', 14, '==', int(kills_hub) * segment_transferred, 18)]
         else:
             kills_hub = kill_role == 'hub'
             t.expect = [('hub', 2, '==', 10, 10) if kills_hub else ('hub', 2, '==', 10),
@@ -368,7 +374,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijkl'},
+          'wallalladj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'efghijklm'},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
