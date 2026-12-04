@@ -17,7 +17,7 @@ wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs
 from parts import Script, Test, counted, kindof, square, status
 
 
-# wallhubadj variants: role to transfer, role to remove, and the removal action.
+# Adjacent wall variants: role to transfer, role to remove, and the removal action.
 SCENES = {
     'd': ('hub', None, 'NAMED_KILL'),
     'e': ('hub', 'hub', 'NAMED_KILL'),
@@ -362,7 +362,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES}},
-          'walljpnadj': {'g': lambda m: adjacent_transfer(m, 'g')},
+          'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('f', 'g')},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
