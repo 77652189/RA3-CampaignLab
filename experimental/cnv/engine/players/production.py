@@ -192,20 +192,26 @@ class Production:
         friendship in the reverse direction alone gives no rank.
         X94: flipping that friendship once after payment begins leaves the recruit's
         eligibility as it was before the flip.
+        X95: one active stock academy per player gives both fresh recruits elite
+        rank for mutual friends and veteran rank for mutual enemies.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
-        each reached tier once. The exact sampling frame, shared counts across
-        academies, other inactive academy transfers, mixed upgrade tables and five
-        or more academies are gaps.
+        each reached tier once. Use the same directional friendship rule for the
+        split pair. Exact sampling, larger shared counts, multiple allied academies
+        without one's own, other inactive transfers, mixed tables and five or more
+        academies are gaps.
         """
         academies = [(body.owner, tiers) for body in living if 'GRANTS_VETERANCY' in body.kinds
                      for academy in body.find(interfaces.CaptureVeterancy)
                      if (tiers := academy.active_tiers()) is not None]
         grants = [tiers for holder, tiers in academies if holder == owner]
+        shared = [tiers for holder, tiers in academies if holder != owner and holder in friends]
         if not grants:
-            grants = [tiers for holder, tiers in academies if holder in friends]
-            if len(grants) != 1:
+            if len(shared) != 1:
                 return
+            grants = shared
+        elif len(grants) == len(shared) == 1 and grants[0] == shared[0]:
+            grants += shared
         ownership = len(grants)
         if not 1 <= ownership <= 4:
             return
