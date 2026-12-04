@@ -2055,7 +2055,10 @@ def click_lanes(m, t, x, y, tags, *, box_radius=38, airborne_tag=None, box=None)
 
 
 # Fractional refund scenes: edited percentage, final wallet across both lanes, and right-click input.
-FRACTIONAL_REFUND_SCENES = {'vh': (0.04, 751, False), 'vi': (75.04, 1501, False), 'vj': (75.04, 1501, True)}
+FRACTIONAL_REFUND_SCENES = {
+    'vh': (0.04, 751, False), 'vi': (75.04, 1501, False),
+    'vj': (75.04, 1501, True), 'vk': (0.04, 751, True),
+}
 
 # Matched Crane scenes: vehicle, cost, click, relations, damage, health, order frame, change frame, target, delete.
 SCENES = {
