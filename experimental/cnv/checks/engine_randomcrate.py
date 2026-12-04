@@ -14,7 +14,7 @@ MONEY = 'CNVXRandomMoney'
 UNIT = 'CNVXRandomUnit'
 JAVELIN = 'AlliedAntiVehicleInfantry'
 # Reward checks vary the collector's template or the human player's faction.
-SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet')}
+SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet'), 'v': (crates.TANK, None)}
 SOVIET_REWARDS = ((32, 'SovietAntiInfantryInfantry'), (64, 'SovietAntiVehicleInfantry'))
 
 
@@ -41,7 +41,7 @@ def check(m):
 
 
 def reward(m, variant):
-    """Count and identify the extra infantry beside the right-click collector."""
+    """Count the reward beside the right-click collector; v tests a Guardian Tank."""
     collector, faction = SCENES[variant]
     if faction:
         m.sides['p1'] = {'playerFaction': f'PlayerTemplate:{faction}'}
@@ -52,7 +52,18 @@ def reward(m, variant):
     for area, lane in ((pickup, 'switch'), (control, 'low')):
         t.areas[area] = square(*m.site(lane + ' gun'), 160)
     infantry = kindof('INFANTRY')
-    counted('X Crate Infantry', '拾取步兵', t, area=pickup, kind=infantry, most=4)
+    counted('X Crate Infantry', '拾取步兵', t, area=pickup, kind=infantry, player=m.player('p1'), most=4)
+    if collector == crates.TANK:
+        t.areas['X crate approach'] = square(*m.site('switch gun'), 55)
+        witnesses = [(1, ('NAMED_NOT_DESTROYED', unit.name)),
+                     (2, ('NAMED_INSIDE_AREA', unit.name, 'X crate approach'))]
+        # The low two bits track the named tank. Each met threshold adds four to the count code.
+        witnesses += [(4, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('p1'), 3, n, collector, pickup))
+                      for n in (1, 2, 3)]
+        crates.s8.total(t, 'X Crate Vehicles', '拾取车位', witnesses)
+        t.expect.append(('拾取车位', 0, 'ever==', 11))
+        crates.pickup_view(m, t)
+        return t
     peacekeepers_needed = 2 if collector == crates.MAN else 1
     owners = [(bit, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', player, 3, minimum, crates.MAN, pickup))
               for bit, player, minimum in ((1, m.player('p1'), peacekeepers_needed), (2, m.player('s2'), 1),
@@ -79,6 +90,6 @@ MISSION = {'engine_randomcrate': mission,
            'engine_randomcrate_money': lambda: mission('CampRandMoney', MONEY, 'MoneyCrateChance'),
            'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance')}
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
-                                 if v == 'r' or build == 'engine_randomcrate'}}
+                                 if v == 'r' or (v != 'v' and build == 'engine_randomcrate')}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
-CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r')}
+CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
