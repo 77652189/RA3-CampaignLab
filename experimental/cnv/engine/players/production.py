@@ -197,11 +197,12 @@ class Production:
         X96: with that split pair, friendship in either direction gives both elite.
         X97–X98: three matching active academies split two to one give both heroic
         with friendship in either direction; mutual enemies use their own academies.
+        X99: three matching active academies under one owner also give a mutual ally
+        without academies heroic rank. A mutual enemy gets no grant.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
-        each reached tier once. Exact sampling, larger shared counts, multiple allied academies
-        without one's own, other inactive transfers, mixed tables and five or more
-        academies are gaps.
+        each reached tier once. Exact sampling, other shared counts or configurations,
+        other inactive transfers, mixed tables and five or more academies are gaps.
         """
         academies = [(body.owner, tiers) for body in living if 'GRANTS_VETERANCY' in body.kinds
                      for academy in body.find(interfaces.CaptureVeterancy)
@@ -213,7 +214,10 @@ class Production:
         shared = [tiers for holder, tiers in academies if holder != owner
                   and ((holder, owner) in friendships or (split_stack and (owner, holder) in friendships))]
         if not grants:
-            if len(shared) != 1:
+            triple_from_ally = (len(shared) == len(academies) == 3
+                                and (owner, academies[0][0]) in friendships
+                                and all(academy == academies[0] for academy in academies))
+            if len(shared) != 1 and not triple_from_ally:
                 return
             grants = shared
         elif split_stack or (len(grants) == len(shared) == 1 and grants[0] == shared[0]):

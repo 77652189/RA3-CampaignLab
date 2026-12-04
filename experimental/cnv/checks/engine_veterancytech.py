@@ -11,6 +11,10 @@ yard in both checks so the player's rank counter identifies each recruit alone.
 
 The transfer checks predict that the next recruits follow the living academy's
 current owner, with a funded barracks and a fresh order on each side.
+
+2026-12-03, 3+0 ownership, s24–36 (relations/owners/recruits/ranks):
+share_triple:a, mutual allies: 3/13/3/63.
+share_triple:b, mutual enemies: 12/13/3/21.
 """
 from math import pi
 from types import SimpleNamespace
@@ -108,8 +112,8 @@ def transfer_mission(name='CampVetOwner'):
     return m
 
 
-def sharing_mission(split=0):
-    m = transfer_mission({0: 'CampVetShare', 2: 'CampVetSplit', 3: 'CampVetSplit3'}[split])
+def sharing_mission(split=0, name=None):
+    m = transfer_mission(name or {0: 'CampVetShare', 2: 'CampVetSplit', 3: 'CampVetSplit3'}[split])
     if split:
         for label, pad in ACADEMY_PADS[:split - 1]:
             m.put(HOST, pad, side='neutral', name=f'{label} academy')
@@ -118,6 +122,7 @@ def sharing_mission(split=0):
     return m
 
 
+# Diplomacy from the academy owner and from the receiver, respectively.
 SCENES = {
     'a': (True, True),
     'b': (False, False),
@@ -126,7 +131,8 @@ SCENES = {
 }
 
 
-def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False, split=0):
+def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False,
+                  split=0, share_second_academy=True):
     """Read both diplomatic directions around one recruit order per player."""
     p, receiver = m.player(), m.player('s1')
     sides = [(p, 'base gun', 'Academy barracks'), (receiver, 'high gun', 'Receiver barracks')]
@@ -139,7 +145,7 @@ def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=Fal
     owned = ('NAMED_OWNED_BY_PLAYER', p, 'Academy')
     ownership = [owned]
     if split:
-        ownership.append(('NAMED_OWNED_BY_PLAYER', receiver, 'Second academy'))
+        ownership.append(('NAMED_OWNED_BY_PLAYER', receiver if share_second_academy else p, 'Second academy'))
     if split == 3:
         ownership.append(('NAMED_OWNED_BY_PLAYER', p, 'Third academy'))
     t.scripts = [Script('Test - fund and set relations', [], [
@@ -331,6 +337,7 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_sharing': sharing_mission,
            'engine_veterancytech_split': lambda: sharing_mission(split=2),
            'engine_veterancytech_split_triple': lambda: sharing_mission(split=3),
+           'engine_veterancytech_share_triple': lambda: sharing_mission(split=3, name='CampVetShare3'),
            'engine_veterancytech_transfer': transfer_mission,
            'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
            'engine_veterancytech_multiple': multiple_mission,
@@ -355,6 +362,9 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_split_triple': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=3))
               for v, relations in SCENES.items()},
+          'engine_veterancytech_share_triple': {
+              v: (lambda m, v=v: sharing_check(m, *SCENES[v], split=3, share_second_academy=False))
+              for v in ('a', 'b')},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),

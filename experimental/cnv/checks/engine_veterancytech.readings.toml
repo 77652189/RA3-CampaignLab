@@ -244,3 +244,18 @@ expect = [
     "vals(outbound)[16:20] == [[9, 13, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 13, 0, 0]] * 4",
     "vals(outbound)[29:34] == [[9, 13, 3, 63]] * 5 and vals(inbound)[29:34] == [[6, 13, 3, 63]] * 5",
 ]
+
+[[reading]]
+id = "three_academies_under_one_owner_stack_for_mutual_allies"
+scenes = {allies = {build = "engine_veterancytech_share_triple", check = "a", until = 34}, enemies = {build = "engine_veterancytech_share_triple", check = "b", until = 34}}
+bench = """CampVetShare3A_mcp_1203_192156 / CampVetShare3B_mcp_1203_192031.
+At s10–23, the diplomacy masks were 3 and 12, with all three academies
+owned by p1 (mask 13) and no recruits. From s24 through s36 both sides
+had one Peacekeeper each (mask 3), with rank masks 63 and 21."""
+proves = """Three active stock academies owned by one player make a mutual
+ally's new Peacekeeper heroic even when the ally owns no academy. With
+mutual enmity, only the academy owner's recruit is heroic."""
+expect = [
+    "vals(allies)[16:20] == [[3, 13, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 13, 0, 0]] * 4",
+    "vals(allies)[29:34] == [[3, 13, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 13, 3, 21]] * 5",
+]
