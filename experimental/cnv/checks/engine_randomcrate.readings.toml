@@ -134,6 +134,14 @@ proves = "The stock all-zero crate is consumed on right-click while the crossing
 expect = "[3, 1, 0, 5] in vals(rows) and vals(rows)[-1] == [2, 1, 0, 11]"
 
 [[reading]]
+id = "the_forced_random_heal_crate_heals_the_collector_and_nearby_same_owner"
+scene = {build = "engine_randomcrate_heal", check = "h", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = """CampRandHealH_mcp_1204_131323, counters (箱位, 过点, 拾取血量, 旁证):
+s3.0–3.93 3/0/50/24; s4.53–27.47 3/1/50/24; s41.13–63.93 2/1/100/17."""
+proves = "A renamed random crate with only HealCrateChance=100 is consumed on right-click, restoring the collector and the same-owner Guardian 70 away from 50% to full. The enemy Guardian at the same distance stays at 50%; no additional same-owner Peacekeeper appears. The scripted crossing leaves its control crate standing."
+expect = "[3, 1, 50, 24] in vals(rows) and vals(rows)[-1] == [2, 1, 100, 17]"
+
+[[reading]]
 id = "the_renamed_random_crate_adds_a_peacekeeper_to_the_collector"
 scene = {build = "engine_randomcrate_zero", check = "r", until = 16, script = "6 拾取 switch man 去 switch cash"}
 bench = """CampRandZeroR_mcp_1204_123138, counters (箱位, 过点, 拾取步兵, 奖励位):

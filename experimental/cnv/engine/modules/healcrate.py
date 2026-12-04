@@ -36,15 +36,18 @@ class HealCrate(module.Module, interfaces.CrateCollect):
         return True
 
     def heal(self, allied):
-        crate, d = self.thing, self.data
-        for b in self.world.living():
-            if ((d.include and not d.include & b.kinds) or d.exclude & b.kinds
-                    or not allied(b)
-                    or math.hypot(crate.x - b.x, crate.y - b.y) > d.radius):
-                continue
-            body = b.find(interfaces.Body)
-            if body is not None:
-                body.attempt_healing(math.inf)
+        _heal_in_range(self.thing, self.data, self.world.living(), allied)
+
+
+def _heal_in_range(crate, data, units, eligible):
+    for unit in units:
+        if ((data.include and not data.include & unit.kinds) or data.exclude & unit.kinds
+                or not eligible(unit)
+                or math.hypot(crate.x - unit.x, crate.y - unit.y) > data.radius):
+            continue
+        body = unit.find(interfaces.Body)
+        if body is not None:
+            body.attempt_healing(math.inf)
 
 
 def _collecting(crate_module, collector):
@@ -117,16 +120,21 @@ class SalvageCrate(MoneyCrate):
 
 
 class RandomCrateData(MoneyCrateData):
+    def __init__(self, amount, heals):
+        super().__init__(amount)
+        self.heals = heals
+
     @classmethod
     def parse(cls, head, inner):
-        other = ('Attribute', 'Bomb', 'Heal', 'Shroud', 'Veterancy')
+        other = ('Attribute', 'Bomb', 'Shroud', 'Veterancy')
         money = templates.num(templates.attr(head, 'MoneyCrateChance', '0'), -1)
         unit = templates.num(templates.attr(head, 'UnitCrateChance', '0'), -1)
+        heal = templates.num(templates.attr(head, 'HealCrateChance', '0'), -1)
         supported = (not inner.strip() and templates.attr(head, 'AllowAIPickup', 'false') in ('false', '0')
                      and all(templates.num(templates.attr(head, kind + 'CrateChance', '0'), -1) == 0
                              for kind in other))
-        amount = {(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit)) if supported else None
-        return cls(amount)
+        amount = {(0, 0): 0, (0, 100): 0, (100, 0): 1000}.get((money, unit)) if supported and heal == 0 else None
+        return cls(amount, supported and (money, unit, heal) == (0, 0, 100))
 
 
 @factory.module('RandomCrateCollide')
@@ -134,10 +142,17 @@ class RandomCrate(MoneyCrate):
     DATA = RandomCrateData
     UNIT_COLLECTORS = frozenset(('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleVehicleTech1',
                                  'AlliedAntiVehicleInfantry'))
+    # X157 measured a same-owner vehicle at 70 and an enemy at the same distance.
+    # INFERRED: the ordinary HealCrate's range and kind filters. Other allied owners remain a gap.
+    HEAL = HealCrateData(100, frozenset(('INFANTRY', 'HORDE', 'VEHICLE', 'HUGE_VEHICLE')),
+                         frozenset(('AIRCRAFT', 'STRUCTURE')))
 
     def collect(self, collector, allied):
         if not _collecting(self, collector):
             return False
+        if self.data.heals:
+            _heal_in_range(self.thing, self.HEAL, self.world.living(), lambda unit: unit.owner == collector.owner)
+            return True
         amount = self.data.amount
         if amount is None:
             self.world.gap('物体模块', 'RandomCrateCollide/variant', '混合概率、其他奖励和 AI 拾取未对拍')

@@ -13,6 +13,7 @@ STOCK = 'RandomCrate'
 RENAMED = 'CNVXRandomZero'
 MONEY = 'CNVXRandomMoney'
 UNIT = 'CNVXRandomUnit'
+HEAL = 'CNVXRandomHeal'
 JAVELIN = 'AlliedAntiVehicleInfantry'
 # Reward checks vary the collector's template or the human player's faction.
 SCENES = {'r': (crates.MAN, None), 'j': (JAVELIN, None), 's': (JAVELIN, 'Soviet'), 'v': (crates.TANK, None)}
@@ -29,6 +30,38 @@ def mission(name='CampRandCrate', template=STOCK, chance=None):
             crate.xml = crate.xml.replace(zero, f'{chance}="100.0"', 1)
         m.units.append(crate)
     return m
+
+
+def healing(m):
+    """The forced heal reward should fill the collector and nearby same-owner unit.
+
+    Both witnesses start at 50% and sit 70 from the crate. The enemy should stay
+    at 50%, and the pickup area should gain no same-owner Peacekeeper.
+    """
+    t = crates.pickup(m)
+    collector = m.role('switch man').name
+    for name, side, dy in (('Heal ally', 'p1', 70), ('Heal enemy', 's2', -70)):
+        m.put(crates.TANK, 'switch gun', 0, dy, side=side, name=name)
+    hurt = []
+    for name in (collector, 'Heal ally', 'Heal enemy'):
+        hurt.extend([('UNIT_SET_HEALTH', name, 50.0), ('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1)])
+    t.scripts.extend([
+        Script('Test - Heal hurt', [], hurt),
+        Script('Test - Heal collector', [], [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', collector, 'HealOwn')], once=False),
+    ])
+    t.counters.append(('HealOwn', '拾取血量'))
+    area = 'X crate pickup'
+    t.areas[area] = square(*m.site('switch gun'), 160)
+    crates.s8.total(t, 'HealWitness', '旁证', [
+        (1, ('UNIT_HEALTH', 'Heal ally', 2, 100)),
+        (2, ('UNIT_HEALTH', 'Heal enemy', 2, 100)),
+        (4, ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', m.player('p1'), 3, 2, crates.MAN, area)),
+        (8, ('UNIT_HEALTH', 'Heal ally', 2, 50)),
+        (16, ('UNIT_HEALTH', 'Heal enemy', 2, 50)),
+    ])
+    t.expect.extend([('拾取血量', 0, 'ever==', 100), ('旁证', 0, 'ever==', 17)])
+    crates.pickup_view(m, t)
+    return t
 
 
 def check(m):
@@ -91,9 +124,11 @@ def reward(m, variant):
 MISSION = {'engine_randomcrate': mission,
            'engine_randomcrate_zero': lambda: mission('CampRandZero', RENAMED),
            'engine_randomcrate_money': lambda: mission('CampRandMoney', MONEY, 'MoneyCrateChance'),
-           'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance')}
+           'engine_randomcrate_unit': lambda: mission('CampRandUnit', UNIT, 'UnitCrateChance'),
+           'engine_randomcrate_heal': lambda: mission('CampRandHeal', HEAL, 'HealCrateChance')}
 CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENES
                                  if v == 'r' or build == 'engine_randomcrate'}}
           for build in ('engine_randomcrate', 'engine_randomcrate_money')}
 CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
 CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
+CHECKS['engine_randomcrate_heal'] = {'h': healing}
