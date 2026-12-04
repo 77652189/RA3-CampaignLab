@@ -6064,6 +6064,26 @@ and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Walle
 """
 
 [[reading]]
+id = "a_hammer_becoming_unselectable_during_named_approach_still_recycles"
+scene = {build = "engine_cranerecycle", check = "wc", until = 16}
+bench = "E928 CampRecycleWc_mcp_1204_122846: Alive/Approach/Wallet 3/0/0 at f45–59, 3/4/0 at f68, 3/7/0 at f74–90, and 0/7/1500 from f98. Both Hammers take the named order at f45, credit 750 each at f91, and disappear at f92."
+proves = "Bit 4 latches UNSELECTABLE on the off-lane Hammer after both orders. Its unit trace retains the Crane goal and keeps moving across the status change. Both Hammers reach their approach areas, disappear and refund their owner. Native entry and exact replay settlement timing remain gaps."
+expect = """
+(any(45 <= r['Frame'] <= 59 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 0, 0) for r in rows)
+and any(60 <= r['Frame'] <= 68 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)
+and any(74 <= r['Frame'] <= 90 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 7, 0) for r in rows)
+and (rows[-1]['Frame'], rows[-1]['Alive'], rows[-1]['Approach'], rows[-1]['Wallet']) == (225, 0, 7, 1500))
+"""
+
+[[reading]]
+id = "the_mid_approach_hammer_status_is_sampled_at_frame_68_in_game"
+scene = {build = "engine_cranerecycle", check = "wc", until = 16}
+bench = "E928 CampRecycleWc_mcp_1204_122846: f68 reads Alive/Approach/Wallet 3/4/0."
+proves = "The live HUD samples the status latch at f68, before either approach bit is visible."
+expect = "any(r['Frame'] == 68 and (r['Alive'], r['Approach'], r['Wallet']) == (3, 4, 0) for r in rows)"
+mismatch = {xfail = "E928: replay samples 3/4/0 at f61 and has no f68 row. See work/re/handoff-e.md and E928 in its archive."}
+
+[[reading]]
 id = "an_unselectable_crane_recycles_a_hammer_on_right_click"
 scene = {build = "engine_cranerecycle", check = "vx", until = 95.13, script = "36.53 回收 Tank on 去 Crane on; 76.53 回收 Tank off 去 Crane off"}
 bench = "E923 CampRecycleVx_mcp_1204_114918: Alive/Approach/Wallet 3/4/0 at s3–8.2, 3/12/0 at s24.53–34.2, 2/13/750 at s40.47–55.4, 2/29/750 at s64.33–74, and 0/31/1500 at s80.53–95.13. The ordinary and UNSELECTABLE Cranes receive Hammers ordered at f548 and f1148. Each credits 750 after 46 frames and its Hammer disappears one frame later."

@@ -77,6 +77,7 @@ RECYCLE_STATUS_SCENES = {
     'vz': ('UNSELECTABLE', ('crane off',), (), True, 0),
     'wa': ('UNSELECTABLE', ('crane on', 'crane off'), (), False, 0),
     'wb': ('UNSELECTABLE', ('crane off',), (), True, 60),
+    'wc': ('UNSELECTABLE', ('tank off',), (), True, 60),
 }
 
 
