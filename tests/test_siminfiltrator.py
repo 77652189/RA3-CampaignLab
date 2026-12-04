@@ -95,49 +95,29 @@ def test_spy_vehicle_factory_entry_as_on_the_bench(check):
     assert not s.infiltrators.observers
 
 
-@pytest.mark.parametrize('check, template, plant_template', [
-    ('a', 'AlliedInfiltrationInfantry', 'AlliedPowerPlant'),
-    ('b', 'JapanInfiltrationInfantry', 'AlliedPowerPlant'),
-    ('c', 'AlliedInfiltrationInfantry', 'SovietPowerPlant'),
-    ('d', 'AlliedInfiltrationInfantry', 'JapanPowerPlant')])
-def test_spy_power_plant_as_on_the_bench(check, template, plant_template):
-    """engine_infiltrator:a/b/c/d: enemy consumed/20s outage; ally refused, owners stay.
-
-    Bench s1-s10 11100/11100/101/101; s11-s30 1100/11100/12/101;
-    s31-s56 1100/11100/101/101. Travel timing INFERRED: stable windows only.
-    b: s1-s9 baseline; s10-s29 outage; s30-s56 recovered, same values.
-    c (Soviet plant): s1-s10 baseline; s11-s30 outage; s31-s56 recovered.
-    d (Japan plant): s1-s10 baseline; s12-s30 outage; s31-s60 recovered;
-    s11 absent from sampled frames, so no exact entry-frame claim.
-    """
+def test_spy_power_plant_as_on_the_bench():
+    """Every scene of checks/engine_infiltrator.py SCENES (bench rows in its docstring): the check's own expectations
+    hold on the simulator, the enemy spy is consumed for a ~20 s outage, the ally refused; plants keep owner and HP.
+    Travel timing INFERRED: stable windows only."""
     import build
     import sim
-    m, t, mod = build.resolve('engine_infiltrator', check)
-    assert len(mod) <= 15 and '_' not in mod
-    assert all(m.role(role + ' spy').template == template for role in ('enemy', 'ally'))
-    assert all(m.role(role).template == plant_template for role in ('enemy', 'ally'))
-    s = sim.Sim(m, t).run(55)
-    assert all(s.body(m.role(role + ' spy').name).template == template
-               for role in ('enemy', 'ally'))
-    assert s.series[0][1] == [11100, 11100, 101, 101]
-    for start, end, wanted in ((1, 7, [11100, 11100, 101, 101]),
-                               (15, 27, [1100, 11100, 12, 101]),
-                               (35, 55, [1100, 11100, 101, 101])):
-        rows = [values for second, values in s.series if start <= second <= end]
-        assert rows and all(row == wanted for row in rows), rows
-    assert not s.body(m.role('enemy spy').name).alive
-    assert s.body(m.role('ally spy').name).alive
-    for role, side in (('enemy', 's1'), ('ally', 's2')):
-        plant = s.body(m.role(role).name)
-        assert plant.template == plant_template
-        assert plant.owner == m.player(side)
-        assert plant.hp == plant.max_hp
-    assert not any(key[0] == 'InfiltratorContain' for key in s.unmodeled)
-    assert len(s.infiltrators.off_until) == 1
-    assert not s.short_of_power(m.player('s1'))
-    disabled = [second for second, values in s.series if values[2] == 12]
-    step = s.series[1][0] - s.series[0][0]
-    assert 19 <= disabled[-1] - disabled[0] + step <= 21
+    from checks.engine_infiltrator import SCENES
+    for v, (spy, plant_template, _) in SCENES.items():
+        m, t, mod = build.resolve('engine_infiltrator', v)
+        assert len(mod) <= 15 and '_' not in mod
+        s = sim.Sim(m, t).run(55)
+        verdicts = build.judge(t, s.series)
+        assert verdicts and all(ok is True for ok, _ in verdicts), (v, verdicts)
+        assert not s.body(m.role('enemy spy').name).alive, v
+        ally = s.body(m.role('ally spy').name)
+        assert ally.alive and ally.template == spy, v
+        for role, side in (('enemy', 's1'), ('ally', 's2')):
+            plant = s.body(m.role(role).name)
+            assert (plant.template, plant.owner, plant.hp) == (plant_template, m.player(side), plant.max_hp), v
+        assert not any(key[0] == 'InfiltratorContain' for key in s.unmodeled), v
+        assert len(s.infiltrators.off_until) == 1 and not s.short_of_power(m.player('s1')), v
+        disabled = [second for second, values in s.series if values[2] == 12]
+        assert 19 <= disabled[-1] - disabled[0] + s.series[1][0] - s.series[0][0] <= 21, v
 
 
 @pytest.mark.parametrize('variant', ['duration', 'spy', 'player', 'repeat'])

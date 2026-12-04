@@ -1,41 +1,60 @@
-"""Retail Allied spy enters an enemy power plant; allied plant is refused.
+"""Retail spies enter an enemy power plant; an allied plant is refused.
 
-InfiltratorContainEnergy declares ENERGY, Amount=0.2 and EnergyDisabler.
-Its default enter filter admits Allied/Japan spies, ENEMIES only. The schema
-says the engine overrides the disabler's lifetime; duration is to be measured.
+InfiltratorContainEnergy declares ENERGY, Amount=0.2 and EnergyDisabler. Its default enter filter admits
+Allied/Japan spies, ENEMIES only. Two isolated 100-energy grids, a plant and a spy 180 south of it on each (enemy
+s1 / mutually allied s2); the spies are sent in at mission second 10.
 Rows 1/2: plant HP% + 1000 original owner + 10000 living spy.
-Rows 3/4: excess=100 (+1), excess=0 (+2), excess<0 (+4), no power (+10),
-has power (+100).
-Bench 2026-11-10: s1-s10 11100/11100/101/101;
-s11-s30 1100/11100/12/101; s31-s56 1100/11100/101/101.
-Twenty seconds disabled for the single 100-energy plant; scaling unmeasured.
+Rows 3/4: excess=100 (+1), excess=0 (+2), excess<0 (+4), no power (+10), has power (+100).
+
+Every scene is one row of SCENES; check() runs them all. Per scene: spy, plant, and whether both grids hold fire
+(NO_ATTACK on plants and spies) with their computer budgets at zero, so the ninja's weapons and AI repair cannot
+touch HP. Predicted: enemy spy consumed, plant full HP and owner kept, ~20 s outage; ally refused, spy alive.
+Exact entry / arrival timing and other energy amounts are INFERRED in every scene.
+
+Bench (all four end the same: outage 1100/11100/12/101, then 1100/11100/101/101; baseline 11100/11100/101/101):
+  a 2026-11-10  Allied spy, Allied plant   baseline s1-s10; outage s11-s30; recovered s31-s56
+  b 2026-11-11  ninja, Allied plant        baseline s1-s9;  outage s10-s29; recovered s30-s56
+  c 2026-11-11  Allied spy, Soviet plant   baseline s1-s10; outage s11-s30; recovered s31-s56
+  d 2026-11-11  Allied spy, Japan plant    baseline s1-s10; outage s12-s30 (s11 not sampled); recovered s31-s60
 """
 from maps import probe_range
 from parts import Mission, Script, Test, counted
 
 ROLES = ('enemy', 'ally')
+SPY, PLANT = 'AlliedInfiltrationInfantry', 'AlliedPowerPlant'
+# scene: (spy template, plant template, both grids hold fire with no repair budget)
+SCENES = {'a': (SPY, PLANT, False), 'b': ('JapanInfiltrationInfantry', PLANT, True),
+          'c': (SPY, 'SovietPowerPlant', True), 'd': (SPY, 'JapanPowerPlant', True)}
 
 
 def mission():
     m = Mission(name='CampInfil', map=probe_range, units=[])
     for role, lane, side in (('enemy', 'base', 's1'), ('ally', 'high', 's2')):
-        m.put('AlliedPowerPlant', lane + ' gun', side=side, role=role, name='Spy plant ' + role)
-        m.put('AlliedInfiltrationInfantry', lane + ' gun', 0, -180,
-              role=role + ' spy', name='Spy man ' + role)
+        m.put(PLANT, lane + ' gun', side=side, role=role, name='Spy plant ' + role)
+        m.put(SPY, lane + ' gun', 0, -180, role=role + ' spy', name='Spy man ' + role)
     return m
 
 
-def check(m):
+def check(m, v='a'):
+    spy, plant, isolated = SCENES[v]
+    for role in ROLES:
+        for r, template in ((m.role(role + ' spy'), spy), (m.role(role), plant)):
+            r.template = m.find(r.name).template = template
     t = Test()
     p, ally = m.player('p1'), m.player('s2')
+    hold = [('UNIT_CHANGE_OBJECT_STATUS', m.role(name).name, 'NO_ATTACK', 1)
+            for role in ROLES for name in (role, role + ' spy')] if isolated else []
     t.scripts = [Script('Test - start', [], [
         ('MAP_REVEAL_ALL_PERM', p),
         ('PLAYER_RELATES_PLAYER', p, ally, (2, 0.0, 'Friend')),
         ('PLAYER_RELATES_PLAYER', ally, p, (2, 0.0, 'Friend')),
-        ('SET_MILLISECOND_TIMER', 'Spy enter', 10.0)]),
-        Script('Test - enter', [('TIMER_EXPIRED', 'Spy enter')], [
-            ('NAMED_GARRISON_SPECIFIC_BUILDING', m.role(role + ' spy').name, m.role(role).name)
-            for role in ROLES])]
+        ('SET_MILLISECOND_TIMER', 'Spy enter', 10.0), *hold])]
+    if isolated:
+        t.scripts.append(Script('Test - no repair budget', [], [
+            ('PLAYER_SET_MONEY', m.player(side), 0) for side in ('s1', 's2')], once=False))
+    t.scripts.append(Script('Test - enter', [('TIMER_EXPIRED', 'Spy enter')], [
+        ('NAMED_GARRISON_SPECIFIC_BUILDING', m.role(role + ' spy').name, m.role(role).name)
+        for role in ROLES]))
     for role, side in zip(ROLES, ('s1', 's2')):
         c, plant, spy = 'Spy ' + role, m.role(role).name, m.role(role + ' spy').name
         counted(c, role, t, health=plant)
@@ -64,69 +83,7 @@ def check(m):
     return t
 
 
-
-def check_ninja(m):
-    """b: retail ninja ENERGY entry, enemy vs mutually allied plant.
-
-    Same distance and isolated 100-energy grids as a. Disable firing and
-    computer budgets so the ninja's weapons and repair cannot affect HP.
-    Bench 2026-11-11: s1-s9 11100/11100/101/101;
-    s10-s29 1100/11100/12/101; s30-s56 1100/11100/101/101.
-    Twenty-second enemy outage; ally refused. Exact entry remains INFERRED.
-    """
-    for role in ROLES:
-        spy = m.role(role + ' spy')
-        spy.template = 'JapanInfiltrationInfantry'
-        m.find(spy.name).template = spy.template
-    return isolated_check(m)
-
-
-def isolated_check(m):
-    """No firing or AI repairs on either isolated grid."""
-    t = check(m)
-    t.scripts[0].do += [
-        ('UNIT_CHANGE_OBJECT_STATUS', m.role(name).name, 'NO_ATTACK', 1)
-        for role in ROLES for name in (role, role + ' spy')]
-    t.scripts.insert(1, Script('Test - no repair budget', [], [
-        ('PLAYER_SET_MONEY', m.player(side), 0) for side in ('s1', 's2')], once=False))
-    return t
-
-
-def check_soviet(m):
-    """c: Allied spy vs enemy/allied retail SovietPowerPlant, each 100 energy.
-
-    Same ENERGY/.2 configuration and enter filter as AlliedPowerPlant.
-    Predict consumed enemy spy, unchanged plant HP/owner and ~20s outage;
-    mutually allied plant refuses entry. Scaling/precise arrival INFERRED.
-    Bench 2026-11-11: s1-s10 11100/11100/101/101;
-    s11-s30 1100/11100/12/101; s31-s56 1100/11100/101/101.
-    """
-    for role in ROLES:
-        plant = m.role(role)
-        plant.template = 'SovietPowerPlant'
-        m.find(plant.name).template = plant.template
-    return isolated_check(m)
-
-
-def check_japan(m):
-    """d: Allied spy vs enemy/allied retail JapanPowerPlant, each 100 energy.
-
-    Same ENERGY/.2 configuration as a/c. Predict enemy consumption, unchanged
-    plant HP/owner and ~20s outage; mutually allied plant refuses entry.
-    Precise arrival and other energy amounts remain INFERRED.
-    Bench 2026-11-11: s1-s10 11100/11100/101/101;
-    s12-s30 1100/11100/12/101; s31-s60 1100/11100/101/101.
-    Sample s11 absent; stable windows support approximately twenty seconds.
-    """
-    for role in ROLES:
-        plant = m.role(role)
-        plant.template = 'JapanPowerPlant'
-        m.find(plant.name).template = plant.template
-    return isolated_check(m)
-
-
-DISABLER, PLANT, TOWER, TANK = ('EnergyDisabler', 'AlliedPowerPlant', 'AlliedBaseDefenseAdvanced',
-                                'SovietAntiVehicleVehicleTech3')
+DISABLER, TOWER, TANK = 'EnergyDisabler', 'AlliedBaseDefenseAdvanced', 'SovietAntiVehicleVehicleTech3'
 RUN = {'e': 60, 'f': 70, 'g': 45, 'h': 50, 'i': 50, 'j': 60}
 
 
@@ -202,5 +159,5 @@ def power_check(m, v):
 
 
 MISSION = {'engine_infiltrator': mission, 'engine_infilpow': power_mission}
-CHECKS = {'engine_infiltrator': {'a': check, 'b': check_ninja, 'c': check_soviet, 'd': check_japan},
+CHECKS = {'engine_infiltrator': {v: (lambda m, v=v: check(m, v)) for v in SCENES},
           'engine_infilpow': {v: (lambda m, v=v: power_check(m, v)) for v in RUN}}
