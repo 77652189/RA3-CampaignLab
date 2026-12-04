@@ -111,6 +111,13 @@ proves = "The retail preplaced Allied segment stays alive while its WALL_SEGMENT
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (2, 5, 6, 9, 10)] == [(10, 11, 1), (10, 10, 0), (10, 10, 0), (10, 11, 1), (10, 11, 1)]"
 
 [[reading]]
+id = "ownership_transfer_preserves_a_cleared_wall_segment_flag"
+scene = {build = "wallalladj", check = "u", until = 12}
+bench = "E920 CampWallAllAdjU_mcp_1204_112522: hub / segment (including recipient ownership) / original count / recipient count = 10 / 11 / 1 / 0 at logic s2.87, 10 / 10 / 0 / 0 at s3.8–4.87, 10 / 110 / 0 / 0 at s5.87–6.87, and 10 / 111 / 0 / 1 at s7.93–14.93."
+proves = "The preplaced Allied wall segment stays alive and retains its cleared WALL_SEGMENT flag when transferred. Explicit restoration counts it for the recipient only. Geometry and exact update order remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (2, 4, 6, 9, 10)] == [(10, 11, 1, 0), (10, 10, 0, 0), (10, 110, 0, 0), (10, 111, 0, 1), (10, 111, 0, 1)]"
+
+[[reading]]
 id = "returning_the_retail_japanese_wall_segment_restores_the_original_owners_status_count"
 scene = {build = "wallinitjpn", check = "c", until = 19}
 bench = "E619 CampWallJpnC_mcp_1202_122746: hub / segment / original owner WALL_SEGMENT / recipient WALL_SEGMENT = 10 / 11 / 1 / 0 at logic s3.0–5.8, 10 / 11 / 0 / 1 at s6.87–10.93, and 10 / 11 / 1 / 0 at s12.2–21.07."

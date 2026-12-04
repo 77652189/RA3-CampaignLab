@@ -56,8 +56,11 @@ def adjacent_transfer(m, scene, spawn=False):
                        removal_action=removal_action, spawn=spawn)
 
 
-def segment_status_override(m):
-    """Clear the native segment flag, then explicitly restore it."""
+STATUS_SCENES = {'t': None, 'u': 75}
+
+
+def segment_status_override(m, transfer_at):
+    """Clear the native segment flag, optionally transfer the wall, then restore it."""
     t = check(m, roles=('hub', 'segment'))
     wall = m.role('segment').name
     phases = ((45, 'clear', 0), (105, 'restore', 1))
@@ -70,6 +73,23 @@ def segment_status_override(m):
     t.expect = [('hub', 2, '==', 10)]
     for start, end, flag in ((2, 3, 1), (5, 7, 0), (9, 11, 1)):
         t.expect += [('segment', start, '==', 10 + flag, end), ('WallStatus', start, '==', flag, end)]
+    if transfer_at is not None:
+        recipient = m.player('s1')
+        timer = 'Transfer cleared wall'
+        t.scripts[0].do.append(('SET_TIMER', timer, transfer_at))
+        t.scripts += [
+            Script('Test - transfer cleared wall', [('TIMER_EXPIRED', timer)],
+                   [('NAMED_TRANSFER_OWNERSHIP_PLAYER', wall, recipient)]),
+            Script('Test - confirm segment ownership', [('NAMED_OWNED_BY_PLAYER', recipient, wall)],
+                   [('INCREMENT_COUNTER', 100, 'Wall segment')], once=False),
+        ]
+        counted('New owner wall status', 'NewWallStatus', t, status=status('WALL_SEGMENT'), player=recipient, most=4)
+        t.expect = [('hub', 2, '==', 10)]
+        for start, end, segment, original, received in ((2, 3, 11, 1, 0), (3.5, 5, 10, 0, 0),
+                                                        (6, 7, 110, 0, 0), (9, 11, 111, 0, 1)):
+            for label, value in zip(('segment', 'WallStatus', 'NewWallStatus'), (segment, original, received)):
+                t.expect.append((label, start, '==', value, end))
+        t.bench[0][1]['lines'] = len(t.counters)
     return t
 
 
@@ -427,7 +447,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
           'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
           'wallalladj': {**{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES if v != 'd'},
-                         't': segment_status_override},
+                         **{v: (lambda m, delay=delay: segment_status_override(m, delay))
+                            for v, delay in STATUS_SCENES.items()}},
           'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'b': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'c': transferred},
