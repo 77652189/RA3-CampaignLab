@@ -62,6 +62,7 @@ RECYCLE_STATUS_SCENES = {
     'em': ('UNDER_IRON_CURTAIN', False, True),
     'en': ('UNDER_IRON_CURTAIN', True, True),
     'vp': ('UNATTACKABLE', False, False),
+    'vq': ('UNATTACKABLE', True, False),
 }
 
 
@@ -1396,7 +1397,7 @@ def recycle_status_scene(m, variant):
     # Approach bits 1 and 2 are the two arrivals, bit 4 is the pre-order status.
     t.expect = [('Frame', 0, 'ever==', 225), ('Alive', 15, '==', 0),
                 ('Approach', 15, '==', 7), ('Wallet', 15, '==', 1500)]
-    if variant == 'vp':
+    if state == 'UNATTACKABLE':
         m.ext_logs = ('units0to225',)
     if click:
         m.ext_logs = ('units',)
