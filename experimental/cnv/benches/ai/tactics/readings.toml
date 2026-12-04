@@ -474,7 +474,9 @@ bench = """\
 aidelay0: 冲 1 at s33, 2 at s34-s42; aidelay999: 1 at s33-s42, never 0 nor 2 till s42 (2026-11-11). \
 aidelaytype (the 999 line on AOE_ATTACK): 1 at s33-s34, 2 at s35-s41; aidelaymin (Minimum 999, Maximum 0): 1 at \
 s33-s34, 2 at s35-s42 (2026-11-24). aidelayteam (the team's delay 999 / 999 s, the line 0): 冲 1 at frames 376-507 \
-(曾冲 14-145), then 0, never 2; aidelayteammin (999 / 0): 1 at frame 368, 2 at 400-495 (2026-11-24)"""
+(曾冲 14-145), then 0, never 2; aidelayteammin (999 / 0): 1 at frame 368, 2 at 400-495 (2026-11-24). \
+Re-shot 12-04, all six PASS (Player_2 on retail's AI, aidelay_bench): 2 from s35 in 0 / type / min / teammin, \
+never 2 in 999 / team"""
 proves = """\
 simai micro: within 10 s of the first charge a second one starts (two at once, or one again after none) unless the \
 RUSH_ATTACK line delays it, or the team's SpecialPowerDelay does -- a line on another PowerType does not, and a \
@@ -513,12 +515,13 @@ each = [{build = "aidelay0"}, {build = "aidelay999"}]
 bench = """\
 both builds: Frames - Ever = 362 in all 24 positive samples (wall second, Frames, Ever: both (33, 373, 11), zero \
 (42, 508, 146), long (42, 504, 142)); Ever is a latched script clock, not the engine's dispatch frame \
-(work/re/c_delay_pair_1111_readings.json). Re-shot 12-04 after A465 (s1 now DefaultPersonality): 258 in every \
-sample of all six aidelay builds (the id keeps the old 362)"""
-proves = "simai micro: the script first sees the charge 258 frames after wake"
-expect = "{r['帧数'] - r['曾冲'] for r in rows if r['曾冲'] > 0} == {258}"
+(work/re/c_delay_pair_1111_readings.json). Re-shot 12-04 with the container's Player_2 back on retail's AI \
+(aidelay_bench; without it 258 and one charge only): 354 in every sample of all six aidelay builds (the id keeps \
+the old 362)"""
+proves = "simai micro: the script first sees the charge 354 frames after wake"
+expect = "{r['帧数'] - r['曾冲'] for r in rows if r['曾冲'] > 0} == {354}"
 mismatch = """\
-simai 263, bench 258 (362 before A465). Do not change B target / movement or fit MaximumDelay to \
+simai 263, bench 354 (362 on 11-11). Do not change B target / movement or fit MaximumDelay to \
 this offset: work/re/c_delay_clock_report.md, work/re/handoff-c.md"""
 
 [[reading]]

@@ -687,6 +687,9 @@ def aidelay_bench():
             assert xml.count(old) == 1
             xml = xml.replace(old, f' SpecialPowerDelayMinimum="{team[0]}s" SpecialPowerDelayMaximum="{team[1]}s"{old}')
         m.assets[0] = filename, xml, asset
+        # the container's co-op ally keeps retail's AI, as before A465: without it the bench (12-04, work/re A532)
+        # has one charge only and the first 104 frames early; Soviet_2 / 3 / 6 written back changed nothing
+        m.sides['Player_2'] = {'aiPersonality': 'AIPersonalityDefinition:AIP_A03_Coop_AlliedSpecialForces'}
         m.facts['specific maximum'] = maximum
         # the draw: max when max <= min, else in [min, max]; a TOGGLE line holds only its own sub type
         own = 'TOGGLE' if toggle else 'RUSH_ATTACK'

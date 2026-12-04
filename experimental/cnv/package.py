@@ -34,8 +34,9 @@ def write_map(m, mm):
     import mapxml
     import newmap
     mm.map.terrain(m)
-    sides = {mm.player(side): dict(props) for side, props in mm.sides.items()}
-    for name, props in mapstudy.players(m).items():     # the container's computer players keep no AI of their own
+    own = mapstudy.players(m)                           # a side is a map key, or a container player without one
+    sides = {side if side in own else mm.player(side): dict(props) for side, props in mm.sides.items()}
+    for name, props in own.items():                     # the container's computer players keep no AI of their own
         if props.get('aiPersonality', NO_AI) != NO_AI:  # (retail A03's: its barracks trained bears, A464) unless the
             sides.setdefault(name, {}).setdefault('aiPersonality', NO_AI)       # plan gives one (plan.py 敌方AI)
     for name, props in sides.items():

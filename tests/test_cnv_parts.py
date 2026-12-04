@@ -587,11 +587,13 @@ def test_a_computer_player_the_mission_gives_no_ai_keeps_none_of_the_containers(
     m = parts.Mission(name='X', map=island)
     m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Japan'}
     m.sides['s2'] = {'aiPersonality': 'AIPersonalityDefinition:CNV_AIP_ZZ'}
+    m.sides['Player_2'] = {'aiPersonality': 'AIPersonalityDefinition:CNV_AIP_P2'}   # no map key: its own name
     built = MapFile(next(d for p, d in c18.c6._map_files() if p.lower().endswith('.map')))
     assert mapstudy.players(built)['Soviet_1']['aiPersonality'].endswith('AIP_A03_Soviet01BaseMarshall')
     package.write_map(built, parts.merged(m))
     got = {n: p.get('aiPersonality') for n, p in mapstudy.players(built).items()}
     assert got.pop('Soviet_2') == 'AIPersonalityDefinition:CNV_AIP_ZZ' and got.pop('Player_1') is None
+    assert got.pop('Player_2') == 'AIPersonalityDefinition:CNV_AIP_P2'
     assert set(got.values()) == {package.NO_AI}, got
     s1 = mapstudy.players(built)['Soviet_1']
     assert s1['playerFaction'] == 'PlayerTemplate:Japan' and s1['aiTactical'] == 255
