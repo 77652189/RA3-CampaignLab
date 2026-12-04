@@ -178,19 +178,21 @@ class Production:
         X90: a preowned stock academy without a capture gives no rank.
         X91: one captured stock academy also promotes a mutually friendly player's recruit.
         X92: script-transferring a neutral stock academy grants rank without engineer capture.
+        X93: one-way friendship from academy owner to recruit owner is enough;
+        friendship in the reverse direction alone gives no rank.
         INFERRED: check the living academy owner at exit and
-        translate each reached tier once (each creation upgrade adds one rank). For shared
-        grants, check explicit friendship in both directions at exit. One-way friendship,
-        shared counts across multiple academies, other transfers of inactive academies, mixed
-        upgrade tables, five or more academies and the exact rank decision frame are gaps.
+        translate each reached tier once (each creation upgrade adds one rank). Check
+        the owner's explicit friendship at exit for shared grants. Changes in diplomacy
+        during production, shared counts across multiple academies, other transfers of
+        inactive academies, mixed upgrade tables, five or more academies and the exact
+        rank decision frame are gaps.
         """
         academies = [(body.owner, tiers) for body in living if 'GRANTS_VETERANCY' in body.kinds
                      for academy in body.find(interfaces.CaptureVeterancy)
                      if (tiers := academy.active_tiers()) is not None]
         grants = [tiers for holder, tiers in academies if holder == owner]
         if not grants:
-            grants = [tiers for holder, tiers in academies if relations.get((holder, owner)) == 'Friend'
-                      and relations.get((owner, holder)) == 'Friend']
+            grants = [tiers for holder, tiers in academies if relations.get((holder, owner)) == 'Friend']
             if len(grants) != 1:
                 return
         ownership = len(grants)
