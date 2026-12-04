@@ -120,10 +120,10 @@ expect = [
 bench_id = "engine_bridgefix"
 id = "the_engineer_takes_four_seconds_to_the_gatehouse"
 scene = {build = "engine_bridgefix", check = "a", until = 40}
-bench = "a, run 2: 态a s14 1101 (still home), s15-s17 1111 (away), s18 1110 (gone, 门a 100)"
+bench = "a, run 2: 态a s14 1101 (still home), s15-s17 1111 (away), s18 1110 (gone, 门a 100); re-shot 12-04 (A541): s13 1101, s14-s16 1111, s17 1110 (门a 100 from s17)"
 proves = "order.capture_due: the walk from the press to the entry (travel and the entry's reach INFERRED, CAPTURE_REACH)"
-expect = "win(15, 19, '态a') == [1101, 1111, 1111, 1111, 1110] and win(17, 18, '门a') == [1, 1]"
-mismatch = "sim 态a 1111 1111 1110 1110 1110 at 15-19, 门a 100 from 17: the engineer is off home within the press's second and in 2 s early; bench still home at 15, in at 19"
+expect = "win(13, 17, '态a') == [1101, 1111, 1111, 1111, 1110] and win(15, 17, '门a') == [1, 1, 100]"
+mismatch = "sim 态a 1110 1110 1111 1111 1110 at 13-17, 门a 100 from 17: in at the same second as the 12-04 bench, but no home-after-press second (1101 at 13) and away a second late (bench 1111 from 14)"
 
 # Bench readings of engine_gate_e in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).
 # E190 bench (work/re/e190_gate.md): one run, a PASS, f180 = 180/0/0/1 (frame / Romania door / Sanitarium door /
