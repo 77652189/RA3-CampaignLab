@@ -47,6 +47,7 @@ stays outside the approach area. Exact entry reach and timing are INFERRED.
 2026-12-04 vh: f98–225 Alive/Approach/Wallet 0/3/751 at 0.04% cash back.
 2026-12-04 vi: f98–225 Alive/Approach/Wallet 0/3/1501 at 75.04% cash back.
 2026-12-04 vr: Alive/Approach/Wallet 3/4/0, 2/5/750, then 0/7/1500 after right-clicking both Cranes.
+2026-12-04 vs: the same three HUD readings when UNATTACKABLE is on the second Hammer.
 """
 from parts import Script, Test, Unit, counted, square, status
 
@@ -65,6 +66,7 @@ RECYCLE_STATUS_SCENES = {
     'vp': ('UNATTACKABLE', False, ()),
     'vq': ('UNATTACKABLE', True, ()),
     'vr': ('UNATTACKABLE', True, ('on', 'off')),
+    'vs': ('UNATTACKABLE', False, ('on', 'off')),
 }
 
 
