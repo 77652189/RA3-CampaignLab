@@ -45,27 +45,24 @@ mismatch = "simulator: the marker stands inside the 1000 and is seen from entry;
 [[reading]]
 id = "spy_vision_unentered_japan_marker_seen_anyway"
 scene = {build = "engine_infvis3", check = "b", until = 41}
-bench = "A407 CampInfVis3B: no spy sent to the Japan yard; its near marker seen at pass 353 (s22), the pass a's Japan was seen at (187 + 167 = 354)"
-proves = "the a run's Japan reveal is not InfiltratorContain VISION: the same marker is discovered at the same pass with no entry"
-expect = "win(22, 40, 'japan') == [353] * 19 and rows[-1]['soviet'] >= 600"
-mismatch = "simulator: the Japan near marker is never discovered without an entry; bench sees it at pass 353"
+bench = "A407 b, re-shot 12-03 after A465: no spy sent to the Japan or Soviet yard; both wait counters rise together, from 361 at s22 to 648 at s41. Before A465 Japan stopped at pass 353, near a's pass 354."
+proves = "The 12-03 unentered Japan and Soviet markers both stay unseen. In A407's pre-A465 comparison, the same Japan marker was discovered at about the same pass with and without entry, so a's reveal did not demonstrate InfiltratorContain VISION."
+expect = "win(22, 40, 'japan') == win(22, 40, 'soviet') and rows[-1]['japan'] > rows[-2]['japan'] and rows[-1]['soviet'] >= 600"
 
 [[reading]]
 id = "spy_vision_probe_range_marker_seen_without_entry"
 scene = {build = "engine_infvis", check = "d", until = 36}
-bench = "A408 CampInfVisD (head d185110b): no enemy spy sent; enemy/ally/vision = 11100/11100/0 s1-s15, 11100/11100/1 s16-s36"
-proves = "a/b/c's near-marker discovery (s16-s19) is not InfiltratorContain VISION: with no entry it is seen at s16, a's own second"
-expect = "matches(sample(1, 15), [11100, 11100, 0]) and matches(sample(16, 36), [11100, 11100, 1])"
+bench = "A408 d, re-shot 12-03 after A465: no enemy spy sent; enemy/ally/vision = 11100/11100/0 s1-s36. Before A465 the marker was seen from s16."
+proves = "The 12-03 no-entry control leaves the near marker unseen. In A408's pre-A465 comparison, d's s16 discovery without entry also explained why a/b/c's s16-s19 discovery did not demonstrate InfiltratorContain VISION."
+expect = "matches(sample(1, 36), [11100, 11100, 0])"
 let = {sample = "lambda lo, hi: [v for t, v in zip(times, vals(rows)) if lo <= t <= hi]", matches = "lambda got, wanted: bool(got) and all(v == wanted for v in got)"}
-mismatch = "simulator: the near marker is never discovered without an entry (vision 0 to s36); bench 1 from s16"
 
 [[reading]]
 id = "spy_vision_markers_walk_off_unentered"
 scene = {build = "engine_infvis3", check = "c", until = 41}
-bench = "A410 CampInfVis3C (head ee15a009): no spy sent; moved 48050049 from s2 (each near marker off its 60-square after 48 / 50 / 49 passes); japan seen at pass 352 (s22), allied / soviet still counting at s41 (649)"
-proves = "the unentered Japan discovery comes with markers that walk off where they were placed within 3 s, not with VISION"
-expect = "rows[-1]['moved'] == 48050049 and win(22, 40, 'japan') == [352] * 19 and rows[-1]['allied'] > rows[-2]['allied']"
-mismatch = "simulator: the markers stand where placed (moved keeps counting) and the Japan marker is never discovered; bench walks them off by pass 50"
+bench = "A410 c, re-shot 12-03 after A465: no spy sent; all three stay in their 60-squares and unseen through s41 (649 each, moved 649649649). Before A465 they walked off after 48 / 50 / 49 passes and Japan was seen at pass 352."
+proves = "The 12-03 no-entry control matches the stationary-marker control d. In A410's pre-A465 run, the unentered Japan discovery came with the markers walking off within 3 s, without InfiltratorContain VISION."
+expect = "all(v[3] == v[0] * 1001001 for v in vals(rows)) and all(rows[-1][k] > rows[-2][k] for k in ('allied', 'soviet', 'japan'))"
 
 [[reading]]
 id = "spy_vision_spare_owner_markers_stay_unseen"

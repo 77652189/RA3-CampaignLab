@@ -5,20 +5,19 @@
 [[reading]]
 id = "spy_vehicle_direct_readback_as_on_the_bench"
 scene = {build = "engine_infveh", check = "b", until = 48}
-bench = "E194 b: s1-s15=11100/11100/0/0; s17=1100/11100/1/1; s18=1100/11100/0/0; s19-s21=1100/11100/1/1; s22=1100/11100/0/0; s23-s26=1100/11100/1/1; s27=1100/11100/0/0; s28-s47=1100/11100/1/1. No s16 sample."
+bench = "E194 b, re-shot 12-03 after A465: s1-s10=11100/11100/0/0; from s11 enemy/ally=1100/11100, raw/direct both 0 at s11, s13 and s15-s16, both 1 at s12, s14 and s17-s41."
 proves = "InfiltratorContain VISION_UNITS: raw and direct discovery readbacks agree on the same frame"
 let = {sample = "lambda lo, hi: [v for t, v in zip(times, vals(rows)) if lo <= t <= hi]", matches = "lambda got, wanted: bool(got) and all(v == wanted for v in got)"}
 expect = [
-    "matches(sample(1, 15), [11100, 11100, 0, 0])",
-    "matches(sample(17, 17), [1100, 11100, 1, 1])",
-    "matches(sample(18, 18), [1100, 11100, 0, 0])",
-    "matches(sample(19, 21), [1100, 11100, 1, 1])",
-    "matches(sample(22, 22), [1100, 11100, 0, 0])",
-    "matches(sample(23, 26), [1100, 11100, 1, 1])",
-    "matches(sample(27, 27), [1100, 11100, 0, 0])",
-    "matches(sample(28, 47), [1100, 11100, 1, 1])",
+    "matches(sample(1, 10), [11100, 11100, 0, 0])",
+    "matches(sample(11, 11), [1100, 11100, 0, 0])",
+    "matches(sample(12, 12), [1100, 11100, 1, 1])",
+    "matches(sample(13, 13), [1100, 11100, 0, 0])",
+    "matches(sample(14, 14), [1100, 11100, 1, 1])",
+    "matches(sample(15, 16), [1100, 11100, 0, 0])",
+    "matches(sample(17, 41), [1100, 11100, 1, 1])",
 ]
-mismatch = "E194 b: bench s13-s15 enemy=11100, raw/direct=0/0; simulator enemy=1100, raw/direct=1/1. The native direct bit also flickers 1/0 after entry; observer scheduling and entry timing remain unresolved."
+mismatch = "E194 b: bench entry is sampled at s11 and both bits still flicker (0/0 at s13 and s15-s16); simulator first enters at s13 and then reads 1/1 continuously. Observer scheduling and entry timing remain unresolved."
 
 [[reading]]
 id = "spy_vehicle_stationary_positions_as_on_the_bench"
@@ -30,22 +29,20 @@ expect = "bool(rows) and all(r['position'] == 111 for r in rows)"
 [[reading]]
 id = "spy_vehicle_stationary_discovery_as_on_the_bench"
 scene = {build = "engine_infveh", check = "c", until = 47}
-bench = "E194 c: position=111 in every sample; enemy/ally=1100/11100 from sampled s14 onward. Direct bit=0 at s1-s12, s18, s22, s29-s30, s35-s36, s45; 1 in the other samples. No s13/s23/s31 samples."
+bench = "E194 c, re-shot 12-03 after A465: position=111 throughout s1-s41; enemy/ally=1100/11100 from s11. Direct bit=0 at s1-s10, s22, s25, s28-s29 and s31-s32; 1 in the other samples."
 proves = "InfiltratorContain VISION_UNITS: direct vehicle discovery at the measured times with the markers stationary"
 let = {sample = "lambda lo, hi: [v for t, v in zip(times, vals(rows)) if lo <= t <= hi]", matches = "lambda got, wanted: bool(got) and all(v == wanted for v in got)"}
 expect = [
-    "matches(sample(1, 12), [11100, 11100, 0, 111])",
-    "matches(sample(14, 17), [1100, 11100, 1, 111])",
-    "matches(sample(18, 18), [1100, 11100, 0, 111])",
-    "matches(sample(19, 21), [1100, 11100, 1, 111])",
+    "matches(sample(1, 10), [11100, 11100, 0, 111])",
+    "matches(sample(11, 21), [1100, 11100, 1, 111])",
     "matches(sample(22, 22), [1100, 11100, 0, 111])",
-    "matches(sample(24, 28), [1100, 11100, 1, 111])",
-    "matches(sample(29, 30), [1100, 11100, 0, 111])",
-    "matches(sample(32, 34), [1100, 11100, 1, 111])",
-    "matches(sample(35, 36), [1100, 11100, 0, 111])",
-    "matches(sample(37, 44), [1100, 11100, 1, 111])",
-    "matches(sample(45, 45), [1100, 11100, 0, 111])",
-    "matches(sample(46, 46), [1100, 11100, 1, 111])",
+    "matches(sample(23, 24), [1100, 11100, 1, 111])",
+    "matches(sample(25, 25), [1100, 11100, 0, 111])",
+    "matches(sample(26, 27), [1100, 11100, 1, 111])",
+    "matches(sample(28, 29), [1100, 11100, 0, 111])",
+    "matches(sample(30, 30), [1100, 11100, 1, 111])",
+    "matches(sample(31, 32), [1100, 11100, 0, 111])",
+    "matches(sample(33, 41), [1100, 11100, 1, 111])",
 ]
 mismatch = "E194 c: with position=111, the bench direct bit flickers 1/0; at a sampled bench 0 the simulator still reads 1. Observer scheduling and lifetime remain unresolved."
 
