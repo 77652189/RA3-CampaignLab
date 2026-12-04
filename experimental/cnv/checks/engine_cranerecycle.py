@@ -73,6 +73,7 @@ RECYCLE_STATUS_SCENES = {
     'vw': ('UNSELECTABLE', False, ('on', 'off'), True),
     'vx': ('UNSELECTABLE', True, ('on', 'off'), True),
     'vy': ('UNSELECTABLE', True, ('on', 'off'), False),
+    'vz': ('UNSELECTABLE', True, (), True),
 }
 
 
