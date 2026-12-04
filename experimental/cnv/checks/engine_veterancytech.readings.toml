@@ -319,3 +319,18 @@ expect = [
     "vals(allies)[16:20] == [[3, 29, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 29, 0, 0]] * 4",
     "vals(allies)[29:34] == [[3, 29, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 29, 3, 21]] * 5",
 ]
+
+[[reading]]
+id = "four_academies_under_one_owner_share_with_outbound_friendship"
+scenes = {outbound = {build = "engine_veterancytech_share_quad", check = "c", until = 34}, inbound = {build = "engine_veterancytech_share_quad", check = "d", until = 34}}
+bench = """CampVetShare4C_mcp_1203_210736 / CampVetShare4D_mcp_1203_211025.
+From s10 through s23 the diplomacy masks were 9 and 6, academy ownership
+was 29, and no recruits or ranks were present. From s24 through s36 each
+yard contained one Peacekeeper, with rank masks 63 and 21."""
+proves = """With four active stock academies under one owner, that player's
+one-way friendship makes both fresh Peacekeepers heroic. When only the
+player without academies sets friendship, only the academy owner's recruit is heroic."""
+expect = [
+    "vals(outbound)[16:20] == [[9, 29, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 29, 0, 0]] * 4",
+    "vals(outbound)[29:34] == [[9, 29, 3, 63]] * 5 and vals(inbound)[29:34] == [[6, 29, 3, 21]] * 5",
+]

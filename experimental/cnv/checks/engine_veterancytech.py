@@ -20,6 +20,8 @@ share_triple:d, one-way friendship from recruit owner: 6/13/3/21.
 2026-12-03, 4+0 ownership, s24–36:
 share_quad:a, mutual allies: 3/29/3/63.
 share_quad:b, mutual enemies: 12/29/3/21.
+share_quad:c, academy owner sets friendship (s24–36): 9/29/3/63.
+share_quad:d, receiver sets friendship (s24–36): 6/29/3/21.
 """
 from math import pi
 from types import SimpleNamespace
@@ -380,8 +382,8 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=3, share_second_academy=False))
               for v, relations in SCENES.items()},
           'engine_veterancytech_share_quad': {
-              v: (lambda m, relations=SCENES[v]: sharing_check(m, *relations, split=4, share_second_academy=False))
-              for v in ('a', 'b')},
+              v: (lambda m, relations=relations: sharing_check(m, *relations, split=4, share_second_academy=False))
+              for v, relations in SCENES.items()},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
           'engine_veterancytech_queued': {'a': lambda m: queued_transfer_check(m, False),

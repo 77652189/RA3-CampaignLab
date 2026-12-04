@@ -206,7 +206,9 @@ class Production:
         X102: two matching active academies also stack for a player with no
         academy when only the academy owner sets friendship.
         X103: four matching active academies under one owner grant heroic rank
-        to a mutual ally without academies. One-way friendship at four is a gap.
+        to a mutual ally without academies.
+        X104: with four academies under one owner, friendship from that owner
+        alone also grants heroic rank to a recruit whose owner has no academy.
         INFERRED: sample friendship at first production progress (at exit for loaded
         jobs without a sample), check the living academy owner at exit, and translate
         each reached tier once. Exact sampling, other shared counts or configurations,
@@ -223,8 +225,7 @@ class Production:
                   and ((holder, owner) in friendships or (split_stack and (owner, holder) in friendships))]
         if not grants:
             same_owner_stack = (len(shared) == len(academies) and 2 <= len(shared) <= 4
-                                and all(academy == academies[0] for academy in academies)
-                                and (len(shared) < 4 or (owner, academies[0][0]) in friendships))
+                                and all(academy == academies[0] for academy in academies))
             if len(shared) != 1 and not same_owner_stack:
                 return
             grants = shared
