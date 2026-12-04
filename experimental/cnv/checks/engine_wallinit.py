@@ -25,6 +25,7 @@ wallinitall:g (2026-12-04): the spawned segment returns by s12.93; the spawned h
 wallinitnear:a (2026-12-04): after the spawned hub is killed, both owners count one segment from s12.8.
 wallinitnear:b (2026-12-04): after the spawned segment is killed, the hub survives and only the original owner counts a segment from s13.0.
 walljpnnear:a (2026-12-04): after the spawned Japanese hub is killed, both owners count one segment from s12.93.
+walljpnnear:b (2026-12-04): after the spawned Japanese segment is killed, the hub survives and only the original owner counts a segment from s12.93.
 wallsovnear:a (2026-12-04): after the spawned Soviet hub is killed, both owners count one segment from s13.0.
 wallsovnear:b (2026-12-04): after the spawned Soviet segment is killed, the hub survives and only the original owner counts a segment from s13.0.
 wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
@@ -488,7 +489,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                          adjacent_transfer(m, scene, spawn=True))
                      for v, key in variants.items()}
              for build, variants in {'wallinitnear': {'a': 'i', 'b': 'h'},
-                                     'walljpnnear': {'a': 'i'},
+                                     'walljpnnear': {'a': 'i', 'b': 'h'},
                                      'wallsovnear': {'a': 'i', 'b': 'h'}}.items()},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
