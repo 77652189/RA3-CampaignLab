@@ -46,6 +46,18 @@ expect = "any(77 <= r['Frame'] <= 84 and (r['State'], r['Wallet']) == (71, 0) fo
 mismatch = {xfail = "Replay samples 71/0 at f76 and f91 with no sample inside f77–84. Native HUD and replay sampling phases remain a gap (work/re/handoff-e-archive.md, E848)."}
 
 [[reading]]
+id = "named_entry_recycles_a_campaign_tesla_tank_that_sees_the_crane_as_hostile"
+scene = {build = "engine_cranerecycleapoc", check = "ul", until = 15.5}
+bench = "E849 CampRecycleApUl_mcp_1204_004125: State / Wallet / Ally Wallet f45–67 70/0/0, f76 and f82 75/0/0, f91 35/1650/0, f97–225 25/2400/0. The stock Tesla Tank accepts the order at f45, refunds at f90 and disappears at f91. The Hammer refunds at f91 and disappears at f92."
+proves = "When the Crane owner sees the Tesla Tank owner as friendly and the tank owner sees the Crane as hostile, the named order recycles the stock-lane tank for 1650. The module-off Tesla Tank stays outside the approach area and survives. Both refunds go to the vehicle owner."
+expect = [
+    "any(r['Frame'] == 76 and (r['State'], r['Wallet']) == (75, 0) for r in rows)",
+    "any(r['Frame'] == 91 and (r['State'], r['Wallet']) == (35, 1650) for r in rows)",
+    "(rows[-1]['Frame'], rows[-1]['State'], rows[-1]['Wallet']) == (225, 25, 2400)",
+    "all(r['Ally Wallet'] == 0 for r in rows)",
+]
+
+[[reading]]
 id = "right_click_recycles_a_campaign_tesla_tank_at_a_friendly_crane"
 scene = {build = "engine_cranerecycleapoc", check = "ua", until = 94.1, script = "37.8 回收 Tank apoc 去 Crane apoc"}
 bench = "E838 CampRecycleApUa_mcp_1203_230248: Frame / State / Wallet / Ally Wallet f44–67 70/0/0, f98–421 61/750/0, f627–1411 25/2400/0. The stock Tesla Tank takes the Crane-target order at f567, pays out 1650 at f612 and disappears at f613."
