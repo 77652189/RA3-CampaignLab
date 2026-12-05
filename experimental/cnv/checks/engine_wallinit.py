@@ -510,7 +510,7 @@ def one_cell_connection(m, count_segment_template=False, funds=10000, top_ups=()
                         preplaced_hub=preplaced_hub)
 
 
-def plug_scene(name='CampWallPlug', faction='Soviet', secondary=None):
+def plug_scene(name='CampWallPlug', faction='Soviet', secondary=None, secondary_status='WALL_SEGMENT'):
     from maps import festival
     from parts import Mission
 
@@ -524,7 +524,10 @@ def plug_scene(name='CampWallPlug', faction='Soviet', secondary=None):
         control = native(segment, 'Structures', 'CNVWallPlugMiddle')
         start = 'StartInSecondaryModel="true"'
         assert control.xml.count(start) == 1
-        control.xml = control.xml.replace(start, f'StartInSecondaryModel="{str(secondary).lower()}"')
+        startup = f'StartInSecondaryModel="{str(secondary).lower()}"'
+        if secondary_status != 'WALL_SEGMENT':
+            startup += f' SecondaryObjectStatus="{secondary_status}"'
+        control.xml = control.xml.replace(start, startup)
         m.units.append(control)
         middle = control.id
     for role, dy in [('gate_s', -45), ('gate', 0), ('gate_n', 45)]:
@@ -564,14 +567,15 @@ PLUG_SCENES = {
 }
 
 
-PLUG_START_SCENES = {  # build: (mod name, StartInSecondaryModel on the middle wall)
-    'wallstarton': ('CampWallStartY', True),
-    'wallstartoff': ('CampWallStartN', False),
+PLUG_START_SCENES = {  # build: (mod name, startup options on the middle wall)
+    'wallstarton': ('CampWallStartY', {'secondary': True}),
+    'wallstartoff': ('CampWallStartN', {'secondary': False}),
+    'wallstartnoc': ('CampWallStartC', {'secondary': True, 'secondary_status': 'NO_COLLISIONS'}),
 }
 
 
 def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, rebuild=False,
-         secondary=None):
+         secondary=None, secondary_status='WALL_SEGMENT'):
     """Compare routes past an intact, damaged, removed, or script-rebuilt middle wall."""
     wall_health = 300  # retail wall segments in all three factions
     survives_damage = 0 < damage < wall_health
@@ -615,8 +619,9 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
     for label, wall in [('Middle', gate), ('South', south), ('North', north)]:
         t.scripts.append(Script('Test - reset ' + label, [], [('SET_COUNTER', label, 0)], once=False))
         counted(label, label, t, health=wall)
-        if wall != gate or damage or rebuild or secondary is not None:  # percentage + 1000 if WALL_SEGMENT
-            t.scripts.append(Script('Test - status ' + label, [('UNIT_HAS_OBJECT_STATUS', wall, status('WALL_SEGMENT'))],
+        if wall != gate or damage or rebuild or secondary is not None:  # percentage + 1000 for the probed flag
+            flag = secondary_status if wall == gate else 'WALL_SEGMENT'
+            t.scripts.append(Script('Test - status ' + label, [('UNIT_HAS_OBJECT_STATUS', wall, status(flag))],
                                     [('INCREMENT_COUNTER', 1000, label)], once=False))
     t.counters.append(('Walker', 'Walker'))
     t.areas['Gate opening'] = square(*m.point('gate view'), 16)
@@ -632,13 +637,15 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
         walker_bits = 2  # The XML keeps the wall geometry and kind in both variants.
     t.expect = [(label, 15, '==', value) for label, value in
                 [('Middle', middle), ('South', flank), ('North', flank), ('Walker', walker_bits)]]
+    if secondary_status == 'NO_COLLISIONS':
+        t.expect[-1] = ('Walker', 15, '>=', 2)
     t.bench = [('bench_watch', dict(seconds=16, every=0.25, sheet=False, lines=4))]
     return t
 
 
 MISSION = {'wallinitplug': plug_scene,
-           **{build: (lambda name=name, secondary=secondary: plug_scene(name, 'Allied', secondary))
-              for build, (name, secondary) in PLUG_START_SCENES.items()},
+           **{build: (lambda name=name, options=options: plug_scene(name, 'Allied', **options))
+              for build, (name, options) in PLUG_START_SCENES.items()},
            'wallallplug': lambda: plug_scene('CampWallAllGap', 'Allied'),
            'walljpnplug': lambda: plug_scene('CampWallJpnGap', 'Japan'),
            'wallspawnhubs': lambda: retail_spawn_scene('CampWallHubs', 'Allied', 135, 'far hub', 'WallPiece'),
@@ -690,8 +697,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {v: (lambda m, options=options: plug(m, **options))
                            for v, options in PLUG_SCENES.items()},
-          **{build: {'a': (lambda m, secondary=secondary: plug(m, secondary=secondary))}
-             for build, (_, secondary) in PLUG_START_SCENES.items()},
+          **{build: {'a': (lambda m, options=options: plug(m, **options))}
+             for build, (_, options) in PLUG_START_SCENES.items()},
           **{build: {'a': lambda m: plug(m, **PLUG_SCENES['i'])}
              for build in ('wallallplug', 'walljpnplug')},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),

@@ -596,6 +596,14 @@ expect = ["[1100, 1100, 1100, 0] in vals(on) and [100, 1100, 1100, 0] in vals(of
           "vals(on)[-3:] == [[1100, 1100, 1100, 2]] * 3 and vals(off)[-3:] == [[100, 1100, 1100, 2]] * 3"]
 
 [[reading]]
+id = "secondary_no_collisions_leaves_the_intact_middle_wall_blocking_the_route"
+scene = {build = "wallstartnoc", check = "a", until = 18}
+bench = "E986 CampWallStartCA_mcp_1204_232040: Middle / South / North stay 1100 / 1100 / 1100 from logic s2.8 through s18.93. Walker reads 0 through s10.67 and 2 from s11.0. The move is accepted at f91 and the engineer crosses the wall axis between f131 and f132, 75 units north of centre, as in the E985 wallstarton control."
+proves = "WallBuilderBehavior applies SecondaryObjectStatus NO_COLLISIONS to the intact preplaced middle wall. In this layout the status does not open an infantry route through the middle."
+expect = ["[1100, 1100, 1100, 0] in vals(rows)",
+          "vals(rows)[-3:] == [[1100, 1100, 1100, 2]] * 3"]
+
+[[reading]]
 id = "deleting_the_soviet_wall_plug_flanks_at_middle_death_leaves_the_route_open"
 scene = {build = "wallinitplug", check = "b", until = 18, shot_clock = true}
 bench = "CampWallPlugB_mcp_1130_033948: Middle / South / North / Walker at s2.93–6.13 = 100 / 1100 / 1100 / 0, s6.47–8.07 = 60 / 1100 / 1100 / 0, s8.4–10.33 = 20 / 1100 / 1100 / 0. At f160 all three wall rows are zero, at f179 Walker reads 1, and from f208 it reads 3."
