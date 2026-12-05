@@ -81,8 +81,7 @@ class Life:
         else:
             self.leave(world, b, ocl, fight)
 
-    def _create_at_source(self, world, source, template, prefix, suffix):
-        name = simworld.free_name(world, prefix, f'{suffix} {source.name}')
+    def _create_at_source(self, world, source, template, name):
         return world.add(name, template, source.owner, source.x, source.y, by=source.name, at=world.t)
 
     def leave(self, world, b, ocl, fight=False):
@@ -98,7 +97,7 @@ class Life:
                                         if (not fight or 'INFANTRY' in simunits.resolve(t, own)['kinds'])
                                         and not (live and fight == module.PLAYER_GONE)]
         for tmpl, share in self.made_of[ocl, fight]:
-            n = self._create_at_source(world, b, tmpl, '#left', 'of')
+            n = self._create_at_source(world, b, tmpl, simworld.free_name(world, '#left', f'of {b.name}'))
             n.team, n.angle = b.team, b.angle
             if share < 1.0:
                 n.set_hp(n.max_hp * share)
@@ -193,7 +192,7 @@ class Life:
                                  dict(attach=area)))
         if attached and b.alive and at is None and links is not None:
             # X140/X169/X184: creation copies the owner's ID; later carrier transfers leave it alone.
-            child = self._create_at_source(world, b, attached, '#attached', 'to')
+            child = self._create_at_source(world, b, attached, simworld.free_name(world, '#attached', f'to {b.name}'))
             links[child.serial] = (child, b, {'ocl_source': True})
 
     def delete(self, world, b, why, named_observation=None):
