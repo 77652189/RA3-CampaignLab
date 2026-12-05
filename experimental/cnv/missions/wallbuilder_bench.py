@@ -126,7 +126,9 @@ def model_start(custom_model='SPECIALPOWER1_READY'):
     m = Mission(name=name, map=festival, units=list(controls.values()))
     m.ext = True
     for i, (role, unit) in enumerate(controls.items()):
-        m.put(unit.id, 'west field', 0, (i - 1) * 300, role=role, name='UNIT - Wall ' + role)
+        dy = (i - 1) * 300
+        m.put(unit.id, 'west field', 0, dy, role=role, name='UNIT - Wall ' + role)
+        m.waypoint('spawn ' + role, 'Test Wall Spawn ' + role, 'west field', 0, dy)
     return m
 
 

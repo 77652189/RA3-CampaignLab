@@ -34,6 +34,13 @@ proves = "Adding WALL_SEGMENT to the explicit secondary model conditions of the 
 expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2)] * 3"
 
 [[reading]]
+id = "named_secondary_wall_sets_both_explicit_model_conditions"
+scene = {build = "wallinitmix", check = "b", until = 13}
+bench = "E973 CampWallModMixB_mcp_1204_212716: Alive / Status / Default / Custom masks were 7 / 3 / 3 / 2 at logic s2.6–15.6."
+proves = "Named replacement walls created at the preplaced controls' positions have the same four masks, including both explicit model conditions on the custom wall."
+expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2)] * 3"
+
+[[reading]]
 id = "the_preplaced_secondary_wall_is_counted_by_player_status"
 scene = {build = "engine_wallinit", check = "a", until = 16}
 bench = "E338 CampWallInitA_mcp_1128_182150: hub / segment / no module / WallStatus 10 / 11 / 10 / 1 from s1 to s16."

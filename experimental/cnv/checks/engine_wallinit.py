@@ -178,18 +178,30 @@ MODEL_START_SCENES = {
 }
 
 
-def model_start(m, variant, default_model_mask=1):
+def model_start(m, variant, default_model_mask=1, spawn=False):
     from checks import engine_scripts8 as s8
 
     change_role, status_value, late_status = MODEL_START_SCENES[variant]
     roles = ('default', 'custom', 'disabled')
     t = Test()
+    names = {role: m.role(role).name for role in roles}
+    if spawn:
+        timer = 'Create replacement walls'
+        t.scripts.append(Script('Test - remove preplaced walls', [], [
+            *(('NAMED_DELETE', name) for name in names.values()),
+            ('SET_TIMER', timer, 30),
+        ]))
+        names = {role: name + ' spawned' for role, name in names.items()}
+        t.scripts.append(Script('Test - create replacement walls', [('TIMER_EXPIRED', timer)], [
+            ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', names[role], m.role(role).template,
+             m.team('p1'), m.mark('spawn ' + role)) for role in roles
+        ]))
     if change_role:
         timer = 'Change wall status'
         t.scripts += [
             Script('Test - arm wall status change', [], [('SET_TIMER', timer, 90)]),
             Script('Test - change wall status', [('TIMER_EXPIRED', timer)], [
-                ('UNIT_CHANGE_OBJECT_STATUS', m.role(change_role).name, 'WALL_SEGMENT', status_value)]),
+                ('UNIT_CHANGE_OBJECT_STATUS', names[change_role], 'WALL_SEGMENT', status_value)]),
         ]
     probes = (
         ('Alive', 'NAMED_NOT_DESTROYED', ()),
@@ -199,7 +211,7 @@ def model_start(m, variant, default_model_mask=1):
     )
     for label, action, args in probes:
         s8.total(t, 'Wall ' + label, label, [
-            (1 << bit, (action, m.role(role).name, *args)) for bit, role in enumerate(roles)])
+            (1 << bit, (action, names[role], *args)) for bit, role in enumerate(roles)])
     t.expect = [('Alive', 3, '==', 7), ('Default', 3, '==', default_model_mask), ('Custom', 3, '==', 2),
                 ('Status', 3, '==', 3, 5), ('Status', 8, '==', late_status)]
     s8.watch(t, 12)
@@ -635,7 +647,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
 
 CHECKS['wallinitmodel'] = {v: (lambda m, v=v: model_start(m, v)) for v in MODEL_START_SCENES}
-CHECKS['wallinitmix'] = {'a': lambda m: model_start(m, 'a', default_model_mask=3)}
+CHECKS['wallinitmix'] = {v: (lambda m, spawn=spawn: model_start(m, 'a', default_model_mask=3, spawn=spawn))
+                         for v, spawn in {'a': False, 'b': True}.items()}
 
 for (build, variant), flags in FLAG_SCENES.items():
     CHECKS.setdefault(build, {})[variant] = lambda m, flags=flags: check(m, secondary_status='NO_ATTACK', **flags)
