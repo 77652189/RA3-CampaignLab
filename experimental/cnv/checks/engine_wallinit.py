@@ -544,6 +544,7 @@ PLUG_SCENES = {
     'd': {'delete_middle': True, 'move_delay': 15}, 'e': {'delete_middle': True, 'move_delay': 1},
     'f': {'damage': 150, 'move_delay': 15},
     'g': {'delete_middle': True, 'move_delay': 15, 'rebuild': True},
+    'h': {'delete_middle': True, 'move_delay': 15, 'rebuild': True, 'delete_flanks': True},
 }
 
 
@@ -559,14 +560,15 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
         Script('Test - shoot gate', [('TIMER_EXPIRED', 'Gate fire')],
                [('NAMED_ATTACK_NAMED', m.role(r).name, gate) for r in ('gun south', 'gun north')]),
         Script('Test - gate destroyed', [('NAMED_DESTROYED', gate)],
-               death + [('SET_TIMER', 'Walker delay', move_delay) if move_delay else move]),
+               (death if not delete_middle else []) +
+               [('SET_TIMER', 'Walker delay', move_delay) if move_delay else move]),
     ]
     if move_delay:
         t.scripts.append(Script('Test - move walker after delay', [('TIMER_EXPIRED', 'Walker delay')], [move]))
     if delete_middle:
         m.ext_logs = ('units75to190',)
         t.scripts[1] = Script('Test - delete gate', [('TIMER_EXPIRED', 'Gate fire')],
-                              [('NAMED_DELETE', gate)])
+                              [('NAMED_DELETE', gate), *death])
     if damage:
         m.ext_logs = ('units75to260',)
         t.scripts[1:3] = [Script('Test - damage gate', [('TIMER_EXPIRED', 'Gate fire')],
@@ -591,7 +593,7 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
                                 [('INCREMENT_COUNTER', bit, 'Walker')]))
     flank = 0 if delete_flanks else 1100
     middle = 1100 - damage * 100 // 300 if damage or rebuild else 0  # retail Soviet wall: 300 HP
-    walker_bits = 2 if damage or rebuild or (delete_middle and not move_delay) else 3
+    walker_bits = 2 if damage or (rebuild and not delete_flanks) or (delete_middle and not move_delay) else 3
     t.expect = [(label, 15, '==', value) for label, value in
                 [('Middle', middle), ('South', flank), ('North', flank), ('Walker', walker_bits)]]
     t.bench = [('bench_watch', dict(seconds=16, every=0.25, sheet=False, lines=4))]

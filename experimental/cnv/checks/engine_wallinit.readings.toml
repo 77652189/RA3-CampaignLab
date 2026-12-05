@@ -625,6 +625,21 @@ expect = "rows[times.index(12)]['Walker'] == 2"
 mismatch = {xfail = "E976: Walker is 0 at s12 and first reads 2 at s13 in replay; see work/re/e976_wall_plug_rebuild.md"}
 
 [[reading]]
+id = "the_soviet_middle_wall_plug_rebuilds_without_its_flanks"
+scene = {build = "wallinitplug", check = "h", until = 18}
+bench = "E977 CampWallPlugH_mcp_1204_220617: Middle / South / North were 1100 / 1100 / 1100 before deletion, 0 / 0 / 0 at s6.13 and 1100 / 0 / 0 at s6.47–18.93."
+proves = "With all three walls deleted together, the rebuilt middle segment alone regains full health and WALL_SEGMENT."
+expect = "[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 9, 11, 17)] == [(1100, 1100, 1100)] + [(1100, 0, 0)] * 4"
+
+[[reading]]
+id = "the_engineer_passes_the_rebuilt_soviet_wall_plug_without_flanks"
+scene = {build = "wallinitplug", check = "h", until = 18}
+bench = "E977 CampWallPlugH_mcp_1204_220617: Walker was 0 at s7, 1 at s8.67–10.0 and 3 at s10.33–18.93. The engineer accepted the move at f106 and crossed the wall axis between f134 and f135 about 15 units south of centre."
+proves = "Deleting the flanks changes the route after the middle is rebuilt. The engineer visits the central area and the far side while the middle stays at full health with WALL_SEGMENT."
+expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 9, 11, 17)] == [0, 0, 1, 3, 3]"
+mismatch = {xfail = "E977: the replay bypasses the central area and reads Walker 2; see work/re/e977_wall_plug_without_flanks.md"}
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."
