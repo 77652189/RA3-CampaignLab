@@ -241,17 +241,17 @@ def test_infiltrator_residual_closure_preserves_each_configuration_gap(
     assert 'work/re/e142_infiltrator_closure.md' in why
 
 
-def test_infiltrator_reset_configuration_stays_guessed_until_cooldown_replays():
+def test_infiltrator_reset_configuration_is_benched_by_its_reading():
     if not Path(retailmodules.SAGEXML).is_dir() or not Path(retailmodules.RETAILREF).is_dir():
         pytest.skip('needs SDK and retail placement cache')
     assert contain_audit.infiltrator_reset_share() == {'campaign': 5, 'templates': 6}
     rows = _rows('InfiltratorContain')
     reset = next(r for r in rows if r['name'].endswith(':RESET'))
-    assert (reset['uses'], reset['all'], reset['state']) == (5, 6, inventory.GUESSED)
+    assert (reset['uses'], reset['all'], reset['state']) == (5, 6, inventory.BENCHED)
     assert (inventory.MODULE, reset['name']) not in inventory.BENCHED_TESTS
     assert sum(r['uses'] for r in rows) == 34
     assert sum(r['all'] for r in rows) == 38
-    assert 'strict xfail' in reset['why'] and 'work/re/e195_reset.md' in reset['why']
+    assert 'infreset_t_reset_restarts_the_chronosphere_timer' in reset['why']
 
 
 @pytest.mark.parametrize('form, share, uses, templates', [
@@ -386,9 +386,9 @@ def test_infiltrator_kill_complete_configuration_partition(monkeypatch):
     rows = [r for r in inventory.collect((inventory.MODULE,))
             if r['name'].startswith('Behaviors/InfiltratorContain')]
     form = next(r for r in rows if r['name'].endswith(':KILL'))
-    assert (form['uses'], form['all'], form['state']) == (1, 1, inventory.GUESSED)
+    assert (form['uses'], form['all'], form['state']) == (1, 1, inventory.BENCHED)
     assert (inventory.MODULE, form['name']) not in inventory.BENCHED_TESTS
-    assert '抛飞或死亡派发' in form['why'] and 'work/re/e205_kill.md' in form['why']
+    assert 'engine_infkill.readings.toml' in form['why']
     assert sum(r['uses'] for r in rows) == 34 and sum(r['all'] for r in rows) == 38
     import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
@@ -426,11 +426,13 @@ def test_attach_split_takes_only_the_whole_modelled_blocks(monkeypatch):
         pytest.skip('needs SDK and retail placement cache')
     rows = [r for r in _module_rows() if r['name'].split(':')[0] == 'Behaviors/AttachUpdate']
     assert {r['name']: r['uses'] for r in rows} == {'Behaviors/AttachUpdate:恐怖机器人': 1,
-                                                    'Behaviors/AttachUpdate:谭雅C4': 1, 'Behaviors/AttachUpdate': 1}
+                                                    'Behaviors/AttachUpdate:谭雅C4': 1,
+                                                    'Behaviors/AttachUpdate:爆破无人机': 1, 'Behaviors/AttachUpdate': 0}
     assert sum(r['all'] for r in rows) == retailmodules.module_census()['Behaviors', 'AttachUpdate']['templates']
     raw = contain_audit.engineer_audit.audit('AttachUpdate')
     monkeypatch.setattr(contain_audit.engineer_audit, 'audit', lambda kind: raw)
     for row in raw['rows']:
         for module in row['modules']:
             module['xml'] = module['xml'].replace('CloseEnoughRange="', 'CloseEnoughRange="9')
-    assert contain_audit.attach_share('TERROR') == contain_audit.attach_share('C4') == {'campaign': 0, 'templates': 0}
+    assert contain_audit.attach_share('TERROR') == contain_audit.attach_share('C4') == \
+        contain_audit.attach_share('DRONE') == {'campaign': 0, 'templates': 0}

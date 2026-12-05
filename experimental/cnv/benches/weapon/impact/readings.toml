@@ -181,7 +181,7 @@ id = "burst_drone_rides_its_parent_and_the_dummy_power_idles_it_where_it_lands"
 scene = {build = "engine_burst", check = "a", until = 27, shot_clock = true}
 bench = "CampBurstA_mcp_1128_181622: s26.4-s30.8 = 1013 / 11100 / 1013 / 11010 (work/logs/a441_burst_a.log)"
 proves = "the retail burst drone ordered onto a Hammer leaps on it: its warhead's AttachNugget links it (drone ATTACHED, parent VEHICLE_ATTACHED, the drone rides the parent's 400 drive); the nugget deleted, the dummy SpecialPowerNugget idles it where it landed; both deleted, it stays on its attack and follows"
-item = ["武器效果 AttachNugget:爆破无人机", "武器效果 SpecialPowerNugget:附着dummy消费者"]
+item = ["武器效果 AttachNugget:爆破无人机", "武器效果 SpecialPowerNugget:附着dummy消费者", "物体模块 Behaviors/AttachUpdate:爆破无人机"]
 expect = "vals(rows)[-1] == [1013, 11100, 1013, 11010]"
 
 [[reading]]

@@ -208,11 +208,12 @@ def infiltrator_reset_share(with_templates=False):
 
 
 def attach_share(shape, with_templates=False):
-    """Templates whose one AttachUpdate is engine/modules/attach.py's whole retail block `shape` ('TERROR', 'C4'),
+    """Templates whose one AttachUpdate is engine/modules/attach.py's whole retail block `shape` ('TERROR', 'C4', 'DRONE'),
     compared as the simulator does (its _native: Flags a set, C4's ForbiddenParentStatus free)."""
     from engine.modules import attach
     want, kids, keep = dict(TERROR=(attach.TERROR, attach.TERROR_KIDS, ()),
-                            C4=(attach.C4, attach.C4_KIDS, ('ForbiddenParentStatus',)))[shape]
+                            C4=(attach.C4, attach.C4_KIDS, ('ForbiddenParentStatus',)),
+                            DRONE=(attach.DRONE, attach.DRONE_KIDS, ()))[shape]
 
     def native(xml):
         el = rm.ET.fromstring(xml)
