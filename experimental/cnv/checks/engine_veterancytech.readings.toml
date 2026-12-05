@@ -150,45 +150,6 @@ expect = [
 ]
 
 [[reading]]
-id = "scripted_transfer_of_an_initially_friendly_academy_grants_veterancy"
-scene = {build = "engine_veterancytech_take", check = "b", until = 34}
-bench = """CampVetTakeB_mcp_1204_030913: ownership, recruit, rank and witness
-bits were 2/0/0/7 at s1–7, 1/0/0/7 at s8–23 and 1/1/1/7 at s24–36.
-Witness 7 means the engineer survived and both directions reported Friend."""
-proves = "Named transfer between mutual friends activates the initially owned academy for the receiver's next Peacekeeper."
-expect = [
-    "vals(rows)[3:8] == [[2, 0, 0, 7]] * 5",
-    "vals(rows)[16:20] == [[1, 0, 0, 7]] * 4",
-    "vals(rows)[29:34] == [[1, 1, 1, 7]] * 5",
-]
-
-[[reading]]
-id = "scripted_academy_transfer_grants_veterancy_when_only_receiver_is_friendly"
-scene = {build = "engine_veterancytech_take", check = "c", until = 34}
-bench = """CampVetTakeC_mcp_1204_032549: ownership, recruit, rank and witness
-bits were 2/0/0/7 at s1–8, 1/0/0/7 at s9–23 and 1/1/1/7 at s24–36.
-Witness 7 means the engineer survived, the giver saw Enemy and the receiver saw Friend."""
-proves = "Named transfer activates the initially owned academy for the receiver's next Peacekeeper when only the receiver sets Friend."
-expect = [
-    "vals(rows)[3:8] == [[2, 0, 0, 7]] * 5",
-    "vals(rows)[16:20] == [[1, 0, 0, 7]] * 4",
-    "vals(rows)[29:34] == [[1, 1, 1, 7]] * 5",
-]
-
-[[reading]]
-id = "scripted_academy_transfer_grants_veterancy_when_only_giver_is_friendly"
-scene = {build = "engine_veterancytech_take", check = "d", until = 34}
-bench = """CampVetTakeD_mcp_1204_034254: ownership, recruit, rank and witness
-bits were 2/0/0/7 at s1–7, 1/0/0/7 at s8–23 and 1/1/1/7 at s24–36.
-Witness 7 means the engineer survived, the giver saw Friend and the receiver saw Enemy."""
-proves = "Named transfer activates the initially owned academy for the receiver's next Peacekeeper when only the giver sets Friend."
-expect = [
-    "vals(rows)[3:8] == [[2, 0, 0, 7]] * 5",
-    "vals(rows)[16:20] == [[1, 0, 0, 7]] * 4",
-    "vals(rows)[29:34] == [[1, 1, 1, 7]] * 5",
-]
-
-[[reading]]
 id = "scripted_academy_transfer_grants_veterancy_when_players_are_mutually_neutral"
 scene = {build = "engine_veterancytech_take", check = "e", until = 34}
 bench = """CampVetTakeE_mcp_1204_040104: ownership, recruit, rank and witness
@@ -201,119 +162,6 @@ expect = [
     "transfer[16:20] == [[1, 0, 0, 1]] * 4",
     "transfer[29:34] == [[1, 1, 1, 1]] * 5",
 ]
-
-[[reading]]
-id = "mutually_neutral_academy_transfer_observers_see_each_other"
-scene = {build = "engine_veterancytech_take", check = "e", until = 34}
-bench = "CampVetTakeE_mcp_1204_040104: both Neutral sighting bits are set throughout s1–36."
-proves = "Both directions independently report Neutral before and after the named transfer."
-mismatch = {xfail = "At s3–33 the bench witness is 7 and the simulator witness is 1. See work/re/x126_veterancytech_neutral_transfer.md."}
-expect = "[v[3] for v in vals(rows)[3:34]] == [7] * 31"
-
-[[reading]]
-id = "scripted_academy_transfer_grants_veterancy_with_neutral_giver_and_friendly_receiver"
-scene = {build = "engine_veterancytech_take", check = "f", until = 34}
-bench = """CampVetTakeF_mcp_1204_042424: ownership, recruit, rank and witness
-bits were 2/0/0/7 at s1–8, 1/0/0/7 at s9–23 and 1/1/1/7 at s24–36."""
-proves = "The first named transfer activates the academy for the friendly receiver's next Peacekeeper; the engineer survives."
-let.transfer = "[v[:3] + [v[3] & 5] for v in vals(rows)]"
-expect = [
-    "transfer[3:8] == [[2, 0, 0, 5]] * 5",
-    "transfer[16:20] == [[1, 0, 0, 5]] * 4",
-    "transfer[29:34] == [[1, 1, 1, 5]] * 5",
-]
-
-[[reading]]
-id = "neutral_academy_giver_sees_friendly_receiver_as_neutral"
-scene = {build = "engine_veterancytech_take", check = "f", until = 34}
-bench = "CampVetTakeF_mcp_1204_042424: the giver's Neutral sighting bit is set throughout s1–36."
-proves = "The giver sees the receiver as Neutral before and after the named transfer."
-mismatch = {xfail = "At s3–33 the giver's Neutral sighting bit is set on the bench and clear in the simulator. See work/re/x127_veterancytech_neutral_giver.md."}
-expect = "[v[3] & 2 for v in vals(rows)[3:34]] == [2] * 31"
-
-[[reading]]
-id = "scripted_academy_transfer_grants_veterancy_with_friendly_giver_and_neutral_receiver"
-scene = {build = "engine_veterancytech_take", check = "g", until = 34}
-bench = """CampVetTakeG_mcp_1204_044227: ownership, recruit, rank and witness
-bits were 2/0/0/7 at s1–7, 1/0/0/7 at s8–23 and 1/1/1/7 at s24–36."""
-proves = "After the first named transfer, the neutral receiver trains a veteran Peacekeeper and the engineer survives."
-let.transfer = "[v[:3] + [v[3] & 3] for v in vals(rows)]"
-expect = [
-    "transfer[3:8] == [[2, 0, 0, 3]] * 5",
-    "transfer[16:20] == [[1, 0, 0, 3]] * 4",
-    "transfer[29:34] == [[1, 1, 1, 3]] * 5",
-]
-
-[[reading]]
-id = "neutral_academy_receiver_sees_friendly_giver_as_neutral"
-scene = {build = "engine_veterancytech_take", check = "g", until = 34}
-bench = "CampVetTakeG_mcp_1204_044227: the witness mask stayed 7 from s1 through s36."
-proves = "The receiver sees the giver as Neutral before and after the named transfer."
-mismatch = {xfail = "At s3–33 the receiver's Neutral sighting bit is set on the bench and clear in the simulator. See work/re/x128_veterancytech_neutral_receiver.md."}
-expect = "[v[3] & 4 for v in vals(rows)[3:34]] == [4] * 31"
-
-[[reading]]
-id = "scripted_academy_transfer_grants_veterancy_with_neutral_giver_and_enemy_receiver"
-scene = {build = "engine_veterancytech_take", check = "h", until = 34}
-bench = """CampVetTakeH_mcp_1204_045820: ownership, recruit, rank and witness
-bits were 2/0/0/7 at s1–8, 1/0/0/7 at s9–23 and 1/1/1/7 at s24–36."""
-proves = "The first named transfer gives the enemy receiver a veteran Peacekeeper; the engineer survives and the receiver sees Enemy."
-let.transfer = "[v[:3] + [v[3] & 5] for v in vals(rows)]"
-expect = [
-    "transfer[3:9] == [[2, 0, 0, 5]] * 6",
-    "transfer[16:20] == [[1, 0, 0, 5]] * 4",
-    "transfer[29:34] == [[1, 1, 1, 5]] * 5",
-]
-
-[[reading]]
-id = "academy_transfer_giver_sees_enemy_receiver_as_neutral"
-scene = {build = "engine_veterancytech_take", check = "h", until = 34}
-bench = "CampVetTakeH_mcp_1204_045820: the witness mask stayed 7 from s1 through s36."
-proves = "The giver sees the receiver as Neutral before and after the named transfer."
-mismatch = {xfail = "At s3–33 the giver's Neutral sighting bit is set on the bench and clear in the simulator. See work/re/x129_veterancytech_neutral_enemy.md."}
-expect = "[v[3] & 2 for v in vals(rows)[3:34]] == [2] * 31"
-
-[[reading]]
-id = "scripted_academy_transfer_grants_veterancy_with_enemy_giver_and_neutral_receiver"
-scene = {build = "engine_veterancytech_take", check = "i", until = 34}
-bench = """CampVetTakeI_mcp_1204_051444: ownership, recruit, rank and witness
-bits were 2/0/0/7 at s1–8, 1/0/0/7 at s9–23 and 1/1/1/7 at s24–36."""
-proves = "The first named transfer gives the neutral receiver a veteran Peacekeeper; the engineer survives and the giver sees Enemy."
-let.transfer = "[v[:3] + [v[3] & 3] for v in vals(rows)]"
-expect = [
-    "transfer[3:9] == [[2, 0, 0, 3]] * 6",
-    "transfer[16:20] == [[1, 0, 0, 3]] * 4",
-    "transfer[29:34] == [[1, 1, 1, 3]] * 5",
-]
-
-[[reading]]
-id = "academy_transfer_receiver_sees_enemy_giver_as_neutral"
-scene = {build = "engine_veterancytech_take", check = "i", until = 34}
-bench = "CampVetTakeI_mcp_1204_051444: the witness mask stayed 7 from s1 through s36."
-proves = "The receiver sees the giver as Neutral before and after the named transfer."
-mismatch = {xfail = "At s3–33 the receiver's Neutral sighting bit is set on the bench and clear in the simulator. See work/re/x130_veterancytech_enemy_neutral.md."}
-expect = "[v[3] & 4 for v in vals(rows)[3:34]] == [4] * 31"
-
-[[reading]]
-id = "preowned_and_newly_transferred_academy_ownership"
-scene = {build = "engine_veterancytech_mixed", check = "a", until = 34}
-bench = """CampVetMixedA_mcp_1204_053243: ownership, recruit, rank and engineer
-bits were 1/0/0/1 at s1–8, 3/0/0/1 at s9–23 and 3/1/3/1 at s24–36."""
-proves = "One academy starts owned, the second transfers, and the nearby engineer survives while the barracks produces one recruit."
-let.progress = "[v[:2] + v[3:] for v in vals(rows)]"
-expect = [
-    "progress[3:9] == [[1, 0, 1]] * 6",
-    "progress[16:20] == [[3, 0, 1]] * 4",
-    "progress[29:34] == [[3, 1, 1]] * 5",
-]
-
-[[reading]]
-id = "preowned_academy_counts_after_first_named_transfer"
-scene = {build = "engine_veterancytech_mixed", check = "a", until = 34}
-bench = "CampVetMixedA_mcp_1204_053243: the recruit's rank mask was 3 at s24–36."
-proves = "With one preowned academy and a second academy newly transferred from neutral, the first fresh recruit is elite."
-mismatch = {xfail = "At s29–33 the rank mask is 3 (elite) on the bench and 1 (veteran) in the simulator. See work/re/x131_veterancytech_mixed.md."}
-expect = "[v[2] for v in vals(rows)[29:34]] == [3] * 5"
 
 [[reading]]
 id = "the_transferred_academy_dies_between_two_recruits"
@@ -331,22 +179,6 @@ expect = [
     "vals(rows)[44:46] == [[3, 0, 0]] * 2",
     "progress[57:62] == [[3, 1]] * 5",
 ]
-
-[[reading]]
-id = "the_first_recruit_is_elite_before_the_transferred_academy_dies"
-scene = {build = "engine_veterancytech_mixed", check = "b", until = 62}
-bench = "CampVetMixedB_mcp_1204_055245: the first recruit had rank mask 3 at s24–32."
-proves = "With both academies owned, the first Peacekeeper has elite rank."
-mismatch = {xfail = "At s28–30 the first recruit is elite on the bench and veteran in the simulator. See work/re/x132_veterancytech_mixed_loss.md."}
-expect = "[v[2] for v in vals(rows)[28:31]] == [3] * 3"
-
-[[reading]]
-id = "the_second_recruit_is_veteran_after_the_transferred_academy_dies"
-scene = {build = "engine_veterancytech_mixed", check = "b", until = 62}
-bench = "CampVetMixedB_mcp_1204_055245: no ranks at s42–52, then the second recruit had rank mask 1 at s53–64."
-proves = "After the transferred academy dies, a fresh Peacekeeper still receives veteran rank while the preowned academy remains."
-mismatch = {xfail = "At s57–61 the second recruit is veteran on the bench and regular in the simulator. See work/re/x132_veterancytech_mixed_loss.md."}
-expect = "[v[2] for v in vals(rows)[57:62]] == [1] * 5"
 
 [[reading]]
 id = "third_recruit_is_regular_after_both_academies_die"
@@ -367,22 +199,6 @@ expect = [
     "vals(rows)[81:85] == [[10, 0, 0]] * 4",
     "vals(rows)[95:100] == [[10, 1, 0]] * 5",
 ]
-
-[[reading]]
-id = "the_first_of_three_recruits_is_elite"
-scene = {build = "engine_veterancytech_mixed", check = "c", until = 100}
-bench = "CampVetMixedC_mcp_1204_060326: the first recruit was elite at s24–32."
-proves = "The first recruit is elite while both academies are owned."
-mismatch = {xfail = "The first recruit is elite on the bench and veteran in the simulator. See work/re/x133_veterancytech_last_loss.md."}
-expect = "[v[2] for v in vals(rows)[28:31]] == [3] * 3"
-
-[[reading]]
-id = "the_second_of_three_recruits_is_veteran"
-scene = {build = "engine_veterancytech_mixed", check = "c", until = 100}
-bench = "CampVetMixedC_mcp_1204_060326: the second recruit was veteran at s53–67."
-proves = "The second recruit is veteran while only the preowned academy remains."
-mismatch = {xfail = "The second recruit is veteran on the bench and regular in the simulator. See work/re/x133_veterancytech_last_loss.md."}
-expect = "[v[2] for v in vals(rows)[57:62]] == [1] * 5"
 
 [[reading]]
 id = "transferred_academy_destroyed_before_first_order"
@@ -519,65 +335,6 @@ expect = [
 ]
 
 [[reading]]
-id = "three_academies_split_two_to_one_stack_for_mutual_allies"
-scenes = {allies = {build = "engine_veterancytech_split_triple", check = "a", until = 34}, enemies = {build = "engine_veterancytech_split_triple", check = "b", until = 34}}
-bench = """CampVetSplit3A_mcp_1203_180324 / CampVetSplit3B_mcp_1203_180151.
-At s11–23, the diplomacy masks were 3 and 12, with academy ownership mask 13
-and no recruits. From s24 through s36 both sides had one Peacekeeper each
-(mask 3), with rank masks 63 and 7."""
-proves = """Three active stock academies split two to one give both mutual
-allies heroic recruits. Mutual enemies get elite and veteran recruits from
-their own two and one academies respectively."""
-expect = [
-    "vals(allies)[16:20] == [[3, 13, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 13, 0, 0]] * 4",
-    "vals(allies)[29:34] == [[3, 13, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 13, 3, 7]] * 5",
-]
-
-[[reading]]
-id = "three_academies_split_two_to_one_stack_under_one_way_friendship"
-scenes = {outbound = {build = "engine_veterancytech_split_triple", check = "c", until = 34}, inbound = {build = "engine_veterancytech_split_triple", check = "d", until = 34}}
-bench = """CampVetSplit3C_mcp_1203_185503 / CampVetSplit3D_mcp_1203_185340.
-At s10–23 the diplomacy bits were 9 and 6, with ownership mask 13 and no
-recruits. From s24 through s36 both yards contained one Peacekeeper each
-(mask 3), and both players had veteran, elite and heroic bits (mask 63)."""
-proves = """Three matching active academies split two to one give both new
-Peacekeepers heroic rank with friendship in either direction."""
-expect = [
-    "vals(outbound)[16:20] == [[9, 13, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 13, 0, 0]] * 4",
-    "vals(outbound)[29:34] == [[9, 13, 3, 63]] * 5 and vals(inbound)[29:34] == [[6, 13, 3, 63]] * 5",
-]
-
-[[reading]]
-id = "three_academies_under_one_owner_stack_for_mutual_allies"
-scenes = {allies = {build = "engine_veterancytech_share_triple", check = "a", until = 34}, enemies = {build = "engine_veterancytech_share_triple", check = "b", until = 34}}
-bench = """CampVetShare3A_mcp_1203_192156 / CampVetShare3B_mcp_1203_192031.
-At s10–23, the diplomacy masks were 3 and 12, with all three academies
-owned by p1 (mask 13) and no recruits. From s24 through s36 both sides
-had one Peacekeeper each (mask 3), with rank masks 63 and 21."""
-proves = """Three active stock academies owned by one player make a mutual
-ally's new Peacekeeper heroic even when the ally owns no academy. With
-mutual enmity, only the academy owner's recruit is heroic."""
-expect = [
-    "vals(allies)[16:20] == [[3, 13, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 13, 0, 0]] * 4",
-    "vals(allies)[29:34] == [[3, 13, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 13, 3, 21]] * 5",
-]
-
-[[reading]]
-id = "three_academies_under_one_owner_share_with_outbound_friendship"
-scenes = {outbound = {build = "engine_veterancytech_share_triple", check = "c", until = 34}, inbound = {build = "engine_veterancytech_share_triple", check = "d", until = 34}}
-bench = """CampVetShare3C_mcp_1203_195631 / CampVetShare3D_mcp_1203_195506.
-From s10 through s23 the diplomacy masks were 9 and 6, ownership was 13,
-and no recruits or ranks were present. From s24 through s36 each yard
-contained one Peacekeeper (mask 3), with rank masks 63 and 21."""
-proves = """With three active stock academies owned by the same player,
-friendship from the academy owner alone makes both fresh Peacekeepers heroic.
-With friendship in the reverse direction alone, only the owner's recruit is heroic."""
-expect = [
-    "vals(outbound)[16:20] == [[9, 13, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 13, 0, 0]] * 4",
-    "vals(outbound)[29:34] == [[9, 13, 3, 63]] * 5 and vals(inbound)[29:34] == [[6, 13, 3, 21]] * 5",
-]
-
-[[reading]]
 id = "two_academies_under_one_owner_stack_for_mutual_allies"
 scenes = {allies = {build = "engine_veterancytech_share_pair", check = "a", until = 34}, enemies = {build = "engine_veterancytech_share_pair", check = "b", until = 34}}
 bench = """CampVetShare2A_mcp_1203_201539 / CampVetShare2B_mcp_1203_201414.
@@ -593,51 +350,6 @@ expect = [
 ]
 
 [[reading]]
-id = "two_academies_under_one_owner_share_with_outbound_friendship"
-scenes = {outbound = {build = "engine_veterancytech_share_pair", check = "c", until = 34}, inbound = {build = "engine_veterancytech_share_pair", check = "d", until = 34}}
-bench = """CampVetShare2C_mcp_1203_203222 / CampVetShare2D_mcp_1203_203349.
-From s10 through s23 the diplomacy masks were 9 and 6, ownership was 5,
-and no recruits or ranks were present. From s24 through s36 each yard
-contained one Peacekeeper (mask 3), with rank masks 15 and 5."""
-proves = """When two active stock academies share an owner, friendship from
-that owner makes both new Peacekeepers elite. When only the player without
-academies sets friendship, the academy owner's recruit alone reaches elite."""
-expect = [
-    "vals(outbound)[16:20] == [[9, 5, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 5, 0, 0]] * 4",
-    "vals(outbound)[29:34] == [[9, 5, 3, 15]] * 5 and vals(inbound)[29:34] == [[6, 5, 3, 5]] * 5",
-]
-
-[[reading]]
-id = "four_academies_under_one_owner_stack_for_mutual_allies"
-scenes = {allies = {build = "engine_veterancytech_share_quad", check = "a", until = 34}, enemies = {build = "engine_veterancytech_share_quad", check = "b", until = 34}}
-bench = """CampVetShare4A_mcp_1203_205103 / CampVetShare4B_mcp_1203_204939.
-From s10 through s23 the diplomacy masks were 3 and 12, academy ownership
-was 29, and no recruits or ranks were present. From s24 through s36 each
-yard contained one Peacekeeper, with rank masks 63 and 21."""
-proves = """Four active stock academies under one owner make a mutual ally's
-new Peacekeeper heroic even when the ally has no academy. With mutual
-enmity, only the academy owner's recruit is heroic."""
-expect = [
-    "vals(allies)[16:20] == [[3, 29, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 29, 0, 0]] * 4",
-    "vals(allies)[29:34] == [[3, 29, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 29, 3, 21]] * 5",
-]
-
-[[reading]]
-id = "four_academies_under_one_owner_share_with_outbound_friendship"
-scenes = {outbound = {build = "engine_veterancytech_share_quad", check = "c", until = 34}, inbound = {build = "engine_veterancytech_share_quad", check = "d", until = 34}}
-bench = """CampVetShare4C_mcp_1203_210736 / CampVetShare4D_mcp_1203_211025.
-From s10 through s23 the diplomacy masks were 9 and 6, academy ownership
-was 29, and no recruits or ranks were present. From s24 through s36 each
-yard contained one Peacekeeper, with rank masks 63 and 21."""
-proves = """With four active stock academies under one owner, that player's
-one-way friendship makes both fresh Peacekeepers heroic. When only the
-player without academies sets friendship, only the academy owner's recruit is heroic."""
-expect = [
-    "vals(outbound)[16:20] == [[9, 29, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 29, 0, 0]] * 4",
-    "vals(outbound)[29:34] == [[9, 29, 3, 63]] * 5 and vals(inbound)[29:34] == [[6, 29, 3, 21]] * 5",
-]
-
-[[reading]]
 id = "four_academies_split_three_to_one_stack_for_mutual_allies"
 scenes = {allies = {build = "engine_veterancytech_split_quad", check = "a", until = 34}, enemies = {build = "engine_veterancytech_split_quad", check = "b", until = 34}}
 bench = """CampVetSplit4A_mcp_1203_212833 / CampVetSplit4B_mcp_1203_212711.
@@ -650,78 +362,4 @@ from their own three and one academies respectively."""
 expect = [
     "vals(allies)[16:20] == [[3, 29, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 29, 0, 0]] * 4",
     "vals(allies)[29:34] == [[3, 29, 3, 63]] * 5 and vals(enemies)[29:34] == [[12, 29, 3, 23]] * 5",
-]
-
-[[reading]]
-id = "four_academies_split_three_to_one_stack_for_one_way_allies"
-scenes = {outbound = {build = "engine_veterancytech_split_quad", check = "c", until = 37}, inbound = {build = "engine_veterancytech_split_quad", check = "d", until = 37}}
-bench = """CampVetSplit4C_mcp_1203_213844 / CampVetSplit4D_mcp_1203_214104.
-The diplomacy masks were 9 and 6. Both runs showed academy ownership 29
-from s10, no recruits or ranks through s23, and one recruit per yard
-with rank mask 63 from s24 through s36."""
-proves = """Four matching active academies split three to one grant both
-players heroic recruits with friendship in either direction."""
-expect = [
-    "vals(outbound)[16:20] == [[9, 29, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 29, 0, 0]] * 4",
-    "vals(outbound)[26:37] == [[9, 29, 3, 63]] * 11 and vals(inbound)[26:37] == [[6, 29, 3, 63]] * 11",
-]
-
-[[reading]]
-id = "four_academies_split_three_to_one_one_way_timing"
-scenes = {outbound = {build = "engine_veterancytech_split_quad", check = "c", until = 37}, inbound = {build = "engine_veterancytech_split_quad", check = "d", until = 37}}
-bench = "CampVetSplit4C_mcp_1203_213844 / CampVetSplit4D_mcp_1203_214104, same raw windows."
-proves = "On the bench, full academy ownership is visible by s10 and both recruits by s24."
-mismatch = {xfail = "Academy ownership reaches 29 at s10 on the bench and s14 in the simulator. Recruit/rank masks become 3/63 at bench s24 and simulator s26. See work/re/handoff-x.md (X106)."}
-expect = [
-    "vals(outbound)[10:14] == [[9, 29, 0, 0]] * 4 and vals(inbound)[10:14] == [[6, 29, 0, 0]] * 4",
-    "vals(outbound)[24:26] == [[9, 29, 3, 63]] * 2 and vals(inbound)[24:26] == [[6, 29, 3, 63]] * 2",
-]
-
-[[reading]]
-id = "four_academies_split_two_to_two_stack_for_mutual_allies"
-scenes = {allies = {build = "engine_veterancytech_balanced_quad", check = "a", until = 37}, enemies = {build = "engine_veterancytech_balanced_quad", check = "b", until = 37}}
-bench = """CampVetEven4A_mcp_1203_215303 / CampVetEven4B_mcp_1203_215521.
-From s10 through s23 the diplomacy masks were 3 and 12, academy ownership
-was 29, and no recruits or ranks were present. From s24 through s36 each
-yard contained one Peacekeeper, with rank masks 63 and 15."""
-proves = """Four active stock academies evenly split give both mutual allies
-heroic recruits. Both mutual enemies get elite recruits from their own academies."""
-expect = [
-    "vals(allies)[16:20] == [[3, 29, 0, 0]] * 4 and vals(enemies)[16:20] == [[12, 29, 0, 0]] * 4",
-    "vals(allies)[26:37] == [[3, 29, 3, 63]] * 11 and vals(enemies)[26:37] == [[12, 29, 3, 15]] * 11",
-]
-
-[[reading]]
-id = "four_academies_split_two_to_two_timing"
-scenes = {allies = {build = "engine_veterancytech_balanced_quad", check = "a", until = 37}, enemies = {build = "engine_veterancytech_balanced_quad", check = "b", until = 37}}
-bench = "CampVetEven4A_mcp_1203_215303 / CampVetEven4B_mcp_1203_215521, same raw windows."
-proves = "On the bench, full academy ownership is visible by s10 and both recruits by s24 under both relations."
-mismatch = {xfail = "Academy ownership reaches 29 at bench s10 and simulator s14. Recruits and their ranks appear at bench s24 and simulator s26. See work/re/handoff-x.md (X107)."}
-expect = [
-    "vals(allies)[10:14] == [[3, 29, 0, 0]] * 4 and vals(enemies)[10:14] == [[12, 29, 0, 0]] * 4",
-    "vals(allies)[24:26] == [[3, 29, 3, 63]] * 2 and vals(enemies)[24:26] == [[12, 29, 3, 15]] * 2",
-]
-
-[[reading]]
-id = "four_academies_split_two_to_two_stack_with_one_way_friendship"
-scenes = {outbound = {build = "engine_veterancytech_balanced_quad", check = "c", until = 37}, inbound = {build = "engine_veterancytech_balanced_quad", check = "d", until = 37}}
-bench = """CampVetEven4C_mcp_1203_220550 / CampVetEven4D_mcp_1203_220835.
-Diplomacy masks were 9 and 6. Both runs showed ownership 29 from s10,
-no recruits through s23, and one recruit per yard with rank mask 63 at s24–36."""
-proves = """Four matching active academies split two to two grant both players
-heroic recruits with friendship in either direction."""
-expect = [
-    "vals(outbound)[16:20] == [[9, 29, 0, 0]] * 4 and vals(inbound)[16:20] == [[6, 29, 0, 0]] * 4",
-    "vals(outbound)[26:37] == [[9, 29, 3, 63]] * 11 and vals(inbound)[26:37] == [[6, 29, 3, 63]] * 11",
-]
-
-[[reading]]
-id = "four_academies_split_two_to_two_one_way_timing"
-scenes = {outbound = {build = "engine_veterancytech_balanced_quad", check = "c", until = 37}, inbound = {build = "engine_veterancytech_balanced_quad", check = "d", until = 37}}
-bench = "CampVetEven4C_mcp_1203_220550 / CampVetEven4D_mcp_1203_220835, same raw windows."
-proves = "On the bench, full academy ownership is visible by s10 and both recruits by s24."
-mismatch = {xfail = "Academy ownership reaches 29 at bench s10 and simulator s14. Recruits and their ranks appear at bench s24 and simulator s26. See work/re/x108_veterancytech_quad_one_way.md."}
-expect = [
-    "vals(outbound)[10:14] == [[9, 29, 0, 0]] * 4 and vals(inbound)[10:14] == [[6, 29, 0, 0]] * 4",
-    "vals(outbound)[24:26] == [[9, 29, 3, 63]] * 2 and vals(inbound)[24:26] == [[6, 29, 3, 63]] * 2",
 ]

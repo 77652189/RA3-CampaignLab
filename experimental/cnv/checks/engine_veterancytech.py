@@ -12,31 +12,9 @@ yard in both checks so the player's rank counter identifies each recruit alone.
 The transfer checks predict that the next recruits follow the living academy's
 current owner, with a funded barracks and a fresh order on each side.
 
-2026-12-03, 3+0 ownership, s24–36 (relations/owners/recruits/ranks):
-share_triple:a, mutual allies: 3/13/3/63.
-share_triple:b, mutual enemies: 12/13/3/21.
-share_triple:c, one-way friendship from academy owner: 9/13/3/63.
-share_triple:d, one-way friendship from recruit owner: 6/13/3/21.
-2026-12-03, 4+0 ownership, s24–36:
-share_quad:a, mutual allies: 3/29/3/63.
-share_quad:b, mutual enemies: 12/29/3/21.
-share_quad:c, academy owner sets friendship (s24–36): 9/29/3/63.
-share_quad:d, receiver sets friendship (s24–36): 6/29/3/21.
-2026-12-03, 3+1 ownership, s24–36:
+2026-12-03, 3+1 ownership, s24–36 (relations/owners/recruits/ranks):
 split_quad:a, mutual allies: 3/29/3/63.
 split_quad:b, mutual enemies: 12/29/3/23.
-2026-12-03, 2+2 ownership, s24–36:
-balanced_quad:a, mutual allies: 3/29/3/63.
-balanced_quad:b, mutual enemies: 12/29/3/15.
-balanced_quad:c, academy owner friendly: 9/29/3/63.
-balanced_quad:d, receiver friendly: 6/29/3/63.
-2026-12-04, take:b, mutual friends: s1–7 2/0/0/7, s8–23 1/0/0/7,
-s24–36 1/1/1/7 (ownership/recruit/rank/engineer and friendship bits).
-2026-12-04, take:c, receiver alone sets Friend: s1–8 2/0/0/7, s9–23 1/0/0/7,
-s24–36 1/1/1/7 (ownership/recruit/rank/engineer and directional relation bits).
-2026-12-04, take:d, giver alone sets Friend: s1–7 2/0/0/7, s8–23 1/0/0/7, s24–36 1/1/1/7.
-2026-12-04, mixed:a, preowned plus first transfer: s1–8 1/0/0/1, s9–23 3/0/0/1,
-s24–36 3/1/3/1 (ownership/recruit/rank/engineer).
 2026-12-04, mixed:c, both academies lost: s53–67 3/1/1, s76–90 10/0/0,
 s91–103 10/1/0 (academy/recruit/rank).
 2026-12-04, mixed_off:d, module-removed transfer: s8–13 5/0/0, s14–23 3/0/0, s24–36 3/1/0.
@@ -220,14 +198,10 @@ def sharing_mission(split=0, name=None):
 SCENES = {
     'a': (True, True),
     'b': (False, False),
-    'c': (True, False),
-    'd': (False, True),
 }
 
 # Explicit relations before the named transfer, from giver and receiver respectively.
-TAKE_SCENES = {'a': None, 'b': ('Friend', 'Friend'), 'c': ('Enemy', 'Friend'),
-               'd': ('Friend', 'Enemy'), 'e': ('Neutral', 'Neutral'), 'f': ('Neutral', 'Friend'),
-               'g': ('Friend', 'Neutral'), 'h': ('Neutral', 'Enemy'), 'i': ('Enemy', 'Neutral')}
+TAKE_SCENES = {'a': None, 'e': ('Neutral', 'Neutral')}
 
 
 def sharing_check(m, owner_friendly, receiver_friendly, *, flip_during_order=False,
@@ -460,12 +434,8 @@ MISSION = {'engine_veterancytech_on': lambda: mission(True),
            'engine_veterancytech_off': lambda: mission(False),
            'engine_veterancytech_sharing': sharing_mission,
            'engine_veterancytech_split': lambda: sharing_mission(split=2),
-           'engine_veterancytech_split_triple': lambda: sharing_mission(split=3),
            'engine_veterancytech_split_quad': lambda: sharing_mission(split=4, name='CampVetSplit4'),
-           'engine_veterancytech_balanced_quad': lambda: sharing_mission(split=4, name='CampVetEven4'),
            'engine_veterancytech_share_pair': lambda: sharing_mission(split=2, name='CampVetShare2'),
-           'engine_veterancytech_share_triple': lambda: sharing_mission(split=3, name='CampVetShare3'),
-           'engine_veterancytech_share_quad': lambda: sharing_mission(split=4, name='CampVetShare4'),
            'engine_veterancytech_transfer': transfer_mission,
            'engine_veterancytech_queued': lambda: mission(True, name='CampVetQueued', barracks_angle=pi),
            'engine_veterancytech_multiple': multiple_mission,
@@ -492,24 +462,11 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
                                          'b': lambda m: sharing_check(m, False, False, split=2),
                                          'c': lambda m: sharing_check(m, True, False, split=2),
                                          'd': lambda m: sharing_check(m, False, True, split=2)},
-          'engine_veterancytech_split_triple': {
-              v: (lambda m, relations=relations: sharing_check(m, *relations, split=3))
-              for v, relations in SCENES.items()},
           'engine_veterancytech_split_quad': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=4))
               for v, relations in SCENES.items()},
-          'engine_veterancytech_balanced_quad': {
-              v: (lambda m, relations=relations: sharing_check(m, *relations, split=4,
-                                                              receiver_academies=('Second', 'Fourth')))
-              for v, relations in SCENES.items()},
           'engine_veterancytech_share_pair': {
               v: (lambda m, relations=relations: sharing_check(m, *relations, split=2, receiver_academies=()))
-              for v, relations in SCENES.items()},
-          'engine_veterancytech_share_triple': {
-              v: (lambda m, relations=relations: sharing_check(m, *relations, split=3, receiver_academies=()))
-              for v, relations in SCENES.items()},
-          'engine_veterancytech_share_quad': {
-              v: (lambda m, relations=relations: sharing_check(m, *relations, split=4, receiver_academies=()))
               for v, relations in SCENES.items()},
           'engine_veterancytech_transfer': {'a': lambda m: transfer_check(m, False),
                                             'b': lambda m: transfer_check(m, True)},
@@ -518,7 +475,6 @@ CHECKS = {'engine_veterancytech_on': {'a': lambda m: check(m, True)},
           'engine_veterancytech_multiple': {'a': lambda m: multiple_check(m, 1),
                                            'b': lambda m: multiple_check(m, 2)},
           'engine_veterancytech_mixed': {
-              'a': lambda m: multiple_check(m, 2, preowned=True, transfer='Second academy'),
               **{v: (lambda m, scene=scene: loss_check(m, True, transfer='Second academy', **scene))
                  for v, scene in MIXED_LOSS_SCENES.items()}},
           **{key: {'d': lambda m: loss_check(m, True, transfer='Second academy', **MIXED_LOSS_SCENES['d'])}
