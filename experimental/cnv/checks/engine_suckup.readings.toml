@@ -20,3 +20,21 @@ bench = "X170 CampSuckUpB_mcp_1204_183647: the centred tank reached SUCKED_UP_HI
 proves = "The same stock template produces high lift and loss when centred on the other tank."
 expect = "[rows[-1]['升空帧'], rows[-1]['离场帧']] == [83, 107]"
 mismatch = {xfail = "X170: the sim spawns both beams and leaves the centred tank grounded and alive. See work/re/x170_suckup_radius.md."}
+
+[[reading]]
+id = "the_stock_beam_lifts_and_removes_a_tank_placed_25_units_away"
+scene = {build = "engine_suckup", check = "c", until = 15}
+item = "物体模块 Behaviors/SuckUpObjectsUpdate"
+bench = "X175 CampSuckUpC_mcp_1204_202135: offset flags 1 at logic s5.87–6.93 and 3 at s7.47–17.67; centred lift f83 and loss f107."
+proves = "At a 25-unit placement offset, the tank registers high lift and loss alongside the centred tank."
+expect = "vals(rows)[-1] == [2, 83, 107, 3]"
+mismatch = {xfail = "X175: both beams spawn in replay and both tanks stay alive and grounded. See work/re/x175_suckup_offsets.md."}
+
+[[reading]]
+id = "the_stock_beam_lifts_and_removes_a_tank_placed_35_units_away"
+scene = {build = "engine_suckup", check = "d", until = 15}
+item = "物体模块 Behaviors/SuckUpObjectsUpdate"
+bench = "X175 CampSuckUpD_mcp_1204_202511: offset flags 1 at logic s5.67–6.73 and 3 at s7.27–17.53; centred lift f83 and loss f107."
+proves = "At a 35-unit placement offset, the tank registers high lift and loss alongside the centred tank."
+expect = "vals(rows)[-1] == [2, 83, 107, 3]"
+mismatch = {xfail = "X175: both beams spawn in replay and both tanks stay alive and grounded. See work/re/x175_suckup_offsets.md."}
