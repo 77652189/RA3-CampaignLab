@@ -13,8 +13,8 @@ conditions, attachment_tick), the same-layer can_hit / shots_due, the host's own
 queue_projectile_hit (a test may intercept an arrival) and the fight state it shares (firing, volleys, the
 garrison, infiltrators, sweeps, attachments, player_ups, lift_timers, suppression_fields, death_blasts, chilling, the
 knock flights and holds, the EMP deadlines). This module never imports them.
-Fields it owns: incoming, projectile_hits, projectile_speeds, impact_body, knock_drowns, impact_delays, dots, cold_on, lift_modules,
-nugget_powers, hit_reaction_of, tracked, track_of.
+Fields it owns: incoming, projectile_hits, projectile_speeds, impact_body, knock_drowns, impact_delays,
+scatter_delays, dots, cold_on, lift_modules, nugget_powers, hit_reaction_of, tracked, track_of.
 """
 import math
 import re
@@ -193,13 +193,12 @@ def armor_scalar(victim, damage_type):
             simunits.percent(victim.armor, damage_type) / 100.0 * victim.taken)
 
 
-def mend(world, dt, fires):
+def mend(world, dt, fires, live):
     """A HEALING gun (ABD_RepairWeapon, the engineer's in a multigunner turret: Garrisons.secondary) mends the nearest
     hurt friendly ground vehicle in its reach by its rate x the armor's HEALING percent. Bench engine_secondrep_e r: a
     Guardian 40 off from 50 to 100 % in about 7 s (37.5 a second), one 150 off and an empty turret's do not.
     INFERRED: the nearest first, its AttributeModifier_UnderRepair, REPAIR_ALLIES_WHEN_IDLE (fights before mending?).
     A host that may not fire (`fires`, deal's test: NO_ATTACK, EMP, an infiltrator's block) mends nothing (review 109 #2)."""
-    live = world.living()
     for a in live:
         for w in a.weapons:
             if w.get('type') != 'HEALING' or not fires(a):
@@ -338,6 +337,7 @@ class Damage:
         self.impact_body = {}            # template -> (MetaImpact body height, ShockwaveResistance)
         self.knock_drowns = set()        # body.serial of knocked vehicles that drown where they land
         self.impact_delays = []          # (expiry frame, delayed MetaImpact effect, (centre, attacker)) to come
+        self.scatter_delays = []         # (frame, centre, primary serial, attacker, rule, shots)
         self.dots = []                   # running DOTNugget ticks
         self.cold_on = {}                # body.serial -> (body, last freezer): bodies with cold to melt
         self.lift_modules = {}           # caster template -> simunits.lift_module
@@ -455,6 +455,31 @@ class Damage:
         """Each knocked body one trajectory sample on (engine/combat/meta_impact.tick)."""
         meta_impact.tick(EffectHost(self, world, peers))
 
+    def scatter_due(self, world, living, can_hit, now, hurt, instant):
+        """Regular Mirage node (X168–X182): choose live secondaries when the delay elapses."""
+        pending = []
+        for event in self.scatter_delays:
+            frame, centre, primary, by, rule, shots = event
+            if frame > now:
+                pending.append(event)
+                continue
+            x, y = centre
+            # INFERRED: use the child weapon's range from the launch position and nearest-first order.
+            # INFERRED: use the centre for flanking and credit the shooter. Native node placement,
+            # exact radius, order among equals and line of sight are gaps.
+            candidates = [(math.hypot(t.x - x, t.y - y), t.serial, t) for t in living()
+                          if t.serial != primary and t.owner != by.owner
+                          and registry.standing(world, by.owner, t) in ('ENEMIES', 'NEUTRALS')
+                          and not t.kinds.intersection(rule['exclude']) and can_hit(rule, t)]
+            for distance, _, target in sorted(candidates)[:rule['amount']]:
+                if distance > rule['range']:
+                    break
+                flank = simunits.flank(target.armor, target.angle, x - target.x, y - target.y)
+                damage = shots * rule['dmg'] * armor_scalar(target, rule['type']) * flank
+                registry.accumulate(hurt, target, damage, by)[2] = by
+                instant[target.serial] = instant.get(target.serial, 0.0) + damage
+        self.scatter_delays[:] = pending
+
     def deal(self, world, dt, peers, *, stand, casts=None):
         """R6: `dt` seconds of the aimed fire (`fight`) from shooters and at targets still alive. With the engine model
         once a frame, after that frame's scripts (Generals GameLogic::update runs the script engine before the objects'
@@ -463,6 +488,7 @@ class Damage:
         tick that killed the trucks at 4:23). Bodies at 0 die, the last hit their killer's. `casts`: the Sim's list."""
         lifts, kernel = peers.lift_timers, world.world
         numbered, kill = kernel.numbered, kernel.kill
+        now, can_hit, living = world.frame_now(), peers.can_hit, world.living
         if lifts.remaining or lifts.landing:
             def fall(serial, z):
                 b = numbered.get(serial)
@@ -506,7 +532,7 @@ class Damage:
                                            speed=lambda p: self.projectile_speed(world, p), frames=simunits._frames,
                                            gap=gap, queue_hit=peers.queue_projectile_hit,
                                            detonate=peers.projectile_detonate, clear_notice=self.incoming_hit,
-                                           can_hit=peers.can_hit, held=peers.garrison.held, cold_of=peers.cold_of,
+                                           can_hit=can_hit, held=peers.garrison.held, cold_of=peers.cold_of,
                                            dots=self.dots, mark_cold=self.mark_cold,
                                            suppression_fields=peers.suppression_fields,
                                            emp_until=lambda: peers.emp_until, claims=leech_events, host=host,
@@ -526,6 +552,9 @@ class Damage:
                         if not projectile:
                             instant[victim.serial] = instant.get(victim.serial, 0.0) + h[1] - before
                     registry.run('effect', ctx)           # the lift, the attachment, the power, the modifier (registry.ORDER)
+                    if scatter := w.get('regular_scatter'):
+                        self.scatter_delays.append((now + scatter['delay'], (t.x, t.y),
+                                                    t.serial, by, scatter, n))
                     if w.get('weapon_key') == 'AlliedCommandoAttachWeapon':
                         chain = peers.attachments.get(by.serial)
                         if chain and chain[1] is t:
@@ -545,8 +574,9 @@ class Damage:
                     elif shocks and w.get('delayed_meta_impacts'):
                         # an instant hit's delayed shocks (Katana): centred on the target's half height (INFERRED)
                         meta_impact.detonate(host, dict(w, meta_impacts=[]), t, None, by)
+        if self.scatter_delays:
+            self.scatter_due(world, living, can_hit, now, hurt, instant)
         self.dots[:] = dot.tick(self.dots, world.frame_now(), hurt, armor_scalar, gap)    # the frame-end DOT ledger
-        now = world.frame_now()
         self.incoming_sweep(now)
         for t, dmg, by in hurt.values():
             if now < t.immune_until or t.shielded or t.indestructible:
@@ -562,7 +592,7 @@ class Damage:
                     world.first_death = (world.t, t, by)
                 kill(t, f'被 {world.label(by)} 打掉')
         self.chill(world, dt, peers)
-        mend(world, dt, fires)
+        mend(world, dt, fires, living())
 
     def mark_cold(self, target, by):
         """`by` is the one of record for the cold `target` took this frame (cold_on, read by chill;

@@ -1,167 +1,155 @@
 [[reading]]
 id = "mirage_splash_is_equal_at_retail_and_extended_laser_lifetimes"
-scene = {build = "engine_laserscatter", check = "a", until = 13}
+scene = {build = "engine_laserscatter", check = "a", until = 13, shot_clock = true}
 bench = "E354 CampLaserScatA_mcp_1129_065457: retail node count / splash HP and long node count / splash HP were 0/100/0/100 at logic s3.00–5.27 and 0/93/0/93 at s5.60–14.07."
 proves = "Both splash targets take the same measured damage when changing the source node's LaserLifetime from 0.5 s to 3 s. The INERT area counts remain zero while splash is seen."
 expect = "[(rows[times.index(s)]['retail nodes'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['long nodes'], rows[times.index(s)]['long splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
-mismatch = "Sim ends 0/100/0/100: the Mirage scatter path does not damage the secondary target in this replay. The counter is not a node-lifecycle probe; see work/re/e354_laserscatter.md."
 
 [[reading]]
 id = "mirage_splash_survives_removal_of_the_source_laser_scatter_module"
-scene = {build = "engine_laserscatter", check = "b", until = 13}
+scene = {build = "engine_laserscatter", check = "b", until = 13, shot_clock = true}
 bench = "E354 CampLaserScatB_mcp_1129_065802: retail node count / splash HP and off node count / splash HP were 0/100/0/100 at logic s3.00–5.27 and 0/93/0/93 at s5.53–14.07."
 proves = "Removing LaserScatterUpdate from the source node leaves the measured splash damage intact. The weapon retains its stock endpoint creation configuration."
 expect = "[(rows[times.index(s)]['retail nodes'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['off nodes'], rows[times.index(s)]['off splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
-mismatch = "Sim ends 0/100/0/100 across the two lanes, without the measured secondary-target damage; see work/re/e354_laserscatter.md."
 
 [[reading]]
 id = "mirage_splash_with_extended_endpoint_laser_lifetime"
-scene = {build = "engine_laserscatter", check = "c", until = 13}
+scene = {build = "engine_laserscatter", check = "c", until = 13, shot_clock = true}
 bench = "X167 CampLaserScatC_mcp_1204_163304: retail and extended endpoint counts and splash HP were 0/100/0/100 at logic s3.00–5.00 and 0/93/0/93 at s5.33–14.27."
 proves = "Both secondary targets take the same measured damage when only the endpoint LaserLifetime changes from 0.5 s to 3 s. The template-specific area counts do not resolve the endpoint object lifetime."
 expect = "[(rows[times.index(s)]['retail endpoints'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['end long endpoints'], rows[times.index(s)]['end long splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
-mismatch = {xfail = "Both secondary targets stay at 100% in the simulator. See work/re/x167_laserscatter_endpoint.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_splash_with_endpoint_laser_scatter_removed"
-scene = {build = "engine_laserscatter", check = "d", until = 13}
+scene = {build = "engine_laserscatter", check = "d", until = 13, shot_clock = true}
 bench = "X167 CampLaserScatD_mcp_1204_163428: retail and module-off endpoint counts and splash HP were 0/100/0/100 at logic s2.93–4.87 and 0/93/0/93 at s5.40–14.13."
 proves = "Both secondary targets take the same measured damage with the endpoint LaserScatterUpdate removed in one lane. At f81 the retail secondary beam is visible and the module-off lane shows the primary beam only."
 expect = "[(rows[times.index(s)]['retail endpoints'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['end off endpoints'], rows[times.index(s)]['end off splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
-mismatch = {xfail = "Both secondary targets stay at 100% in the simulator. See work/re/x167_laserscatter_endpoint.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_regular_node_weapon_dispatch_damages_the_secondary_target"
-scene = {build = "engine_laserscatter", check = "e", until = 13}
+scene = {build = "engine_laserscatter", check = "e", until = 13, shot_clock = true}
 bench = "X168 CampLaserScatE_mcp_1204_164642 and CampLaserScatE_mcp_1204_164751: primary/splash HP were 100/100 on both sides at logic s4, then 47/93 retail and 47/100 dispatch-off at s8 and s12 in both runs. The three damage events were recorded at f79."
 proves = "The Mirage's regular node needs its WeaponScatterEffectUpdate for secondary damage in this setup. Both primary targets still take 200 damage when the module is removed from one side."
 expect = "[(rows[times.index(s)]['retail primary HP'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['dispatch off primary HP'], rows[times.index(s)]['dispatch off splash HP']) for s in (4, 8, 12)] == [(100, 100, 100, 100), (47, 93, 47, 100), (47, 93, 47, 100)]"
-mismatch = {xfail = "Both primary targets end at 51% and both secondary targets stay at 100% in the simulator. See work/re/x168_weaponscatter_dispatch.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_both_primaries_are_hit_and_the_far_secondary_stays_at_full_health"
-scene = {build = "engine_laserscatter", check = "f", until = 13}
+scene = {build = "engine_laserscatter", check = "f", until = 13, shot_clock = true}
 bench = "X171 CampLaserScatF_mcp_1204_184716: both primaries fell to 47% and the 160-unit secondary stayed at 100% through logic s14.20."
 proves = "Both stock shots land, and the far secondary stays undamaged at this placement."
 expect = ["win(4, 12, 'far splash HP') == [100] * 9", "all(0 < hp < 100 for k in ('retail primary HP', 'far primary HP') for hp in win(8, 12, k))"]
 
 [[reading]]
 id = "mirage_near_secondary_is_hit_after_the_stock_shot"
-scene = {build = "engine_laserscatter", check = "f", until = 13}
+scene = {build = "engine_laserscatter", check = "f", until = 13, shot_clock = true}
 bench = "X171 CampLaserScatF_mcp_1204_184716: the 75-unit secondary was at 100% at s4 and 93% from s5.53 through s14.20 after a hit at f79."
 proves = "The near secondary takes damage at this placement."
 expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
-mismatch = {xfail = "The near secondary stays at 100% in the simulator; see work/re/x171_weaponscatter_distance.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_both_primaries_are_hit_and_the_far_secondary_stays_full_in_swapped_lanes"
-scene = {build = "engine_laserscatter", check = "g", until = 13}
+scene = {build = "engine_laserscatter", check = "g", until = 13, shot_clock = true}
 bench = "X171 CampLaserScatG_mcp_1204_185125: after swapping lanes, both primaries fell to 47% and the 160-unit secondary stayed at 100% through logic s14.13."
 proves = "Both stock shots land after the lane swap and the far secondary stays undamaged."
 expect = ["win(4, 12, 'far splash HP') == [100] * 9", "all(0 < hp < 100 for k in ('retail primary HP', 'far primary HP') for hp in win(8, 12, k))"]
 
 [[reading]]
 id = "mirage_near_secondary_is_hit_in_swapped_lanes"
-scene = {build = "engine_laserscatter", check = "g", until = 13}
+scene = {build = "engine_laserscatter", check = "g", until = 13, shot_clock = true}
 bench = "X171 CampLaserScatG_mcp_1204_185125: the 75-unit secondary was at 100% at s4 and 93% from s5.40 through s14.13 after a hit at f79."
 proves = "The near secondary takes damage after the lane swap."
 expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
-mismatch = {xfail = "The near secondary stays at 100% in the simulator with the lanes swapped; see work/re/x171_weaponscatter_distance.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_same_owner_secondary_stays_full_at_the_enemy_secondary_distance"
-scene = {build = "engine_laserscatter", check = "h", until = 13}
+scene = {build = "engine_laserscatter", check = "h", until = 13, shot_clock = true}
 bench = "X174 CampLaserScatH_mcp_1204_200710: primary/secondary health was 100/100 on both sides at s2.87–5.13, then 47/93 for the enemy lane and 47/100 for the same-owner lane at s5.53–13.93."
 proves = "Both primary shots land and the same-owner secondary stays at full health at the same 75-unit offset as the enemy secondary."
 expect = ["win(4, 12, 'same owner splash HP') == [100] * 9", "all(0 < hp < 100 for k in ('retail primary HP', 'same owner primary HP') for hp in win(8, 12, k))"]
 
 [[reading]]
 id = "mirage_enemy_secondary_is_hit_in_the_same_owner_control_scene"
-scene = {build = "engine_laserscatter", check = "h", until = 13}
+scene = {build = "engine_laserscatter", check = "h", until = 13, shot_clock = true}
 bench = "X174 CampLaserScatH_mcp_1204_200710: ua records both primary hits and one enemy secondary hit at f79; the secondary has 355/380 HP and stays at 93% through s13.93."
 proves = "The enemy secondary is damaged in the equal-distance ownership comparison."
 expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
-mismatch = {xfail = "The model leaves the enemy secondary at 100%, so matching the same-owner health does not validate target filtering. See work/re/x174_weaponscatter_owner.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_mutual_ally_secondary_stays_full_at_the_enemy_secondary_distance"
-scene = {build = "engine_laserscatter", check = "i", until = 13}
+scene = {build = "engine_laserscatter", check = "i", until = 13, shot_clock = true}
 bench = "X176 CampLaserScatI_mcp_1204_204242: primary/secondary health was 100/100 on both sides at logic s2.87–4.87, then 47/93 in the enemy lane and 47/100 in the mutual-ally lane at s5.67–14.33."
 proves = "Both primary shots land while the secondary owned by a mutual ally stays at full health at the same 75-unit offset."
 expect = ["win(4, 12, 'ally splash HP') == [100] * 9", "all(0 < hp < 100 for k in ('retail primary HP', 'ally primary HP') for hp in win(8, 12, k))"]
 
 [[reading]]
 id = "mirage_enemy_secondary_is_hit_in_the_mutual_ally_control_scene"
-scene = {build = "engine_laserscatter", check = "i", until = 13}
+scene = {build = "engine_laserscatter", check = "i", until = 13, shot_clock = true}
 bench = "X176 CampLaserScatI_mcp_1204_204242: ua records both primary hits and an enemy secondary hit at f79. The enemy secondary has 355/380 HP and stays at 93% through logic s14.33."
 proves = "The enemy secondary takes damage in the equal-distance diplomacy comparison."
 expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
-mismatch = {xfail = "The model leaves the enemy secondary at 100%. The matching ally health does not establish how the scatter filters allies; see work/re/x176_weaponscatter_ally.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_both_primary_shots_land_in_the_neutral_control_scene"
-scene = {build = "engine_laserscatter", check = "j", until = 13}
+scene = {build = "engine_laserscatter", check = "j", until = 13, shot_clock = true}
 bench = "X177 CampLaserScatJ_mcp_1204_205750: both primaries were at 100% through logic s5.13, then at 47% from s5.60 through s14.13."
 proves = "Both primary shots land while the second lane has a mutually neutral secondary target."
 expect = ["all(win(4, 4, k) == [100] and all(0 < hp < 100 for hp in win(8, 12, k)) for k in ('retail primary HP', 'neutral primary HP'))", "all(win(4, 4, k) == [100] for k in ('retail splash HP', 'neutral splash HP'))"]
 
 [[reading]]
 id = "mirage_enemy_secondary_is_hit_in_the_neutral_control_scene"
-scene = {build = "engine_laserscatter", check = "j", until = 13}
+scene = {build = "engine_laserscatter", check = "j", until = 13, shot_clock = true}
 bench = "X177 CampLaserScatJ_mcp_1204_205750: ua records the 75-unit enemy secondary at 355/380 HP at f79, and the counter stays at 93% from logic s5.60 through s14.13."
 proves = "The enemy secondary takes damage in the equal-distance comparison."
 expect = ["win(8, 12, 'retail splash HP') == [93] * 5"]
-mismatch = {xfail = "The enemy secondary stays at 100% in the simulator; see work/re/x177_weaponscatter_neutral.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_mutually_neutral_secondary_is_hit_at_the_enemy_secondary_distance"
-scene = {build = "engine_laserscatter", check = "j", until = 13}
+scene = {build = "engine_laserscatter", check = "j", until = 13, shot_clock = true}
 bench = "X177 CampLaserScatJ_mcp_1204_205750: ua records the 75-unit neutral secondary at 355/380 HP at f79, and the counter stays at 93% from logic s5.60 through s14.13."
 proves = "The mutually neutral secondary takes damage at the same offset as the enemy secondary."
 expect = ["win(8, 12, 'neutral splash HP') == [93] * 5"]
-mismatch = {xfail = "The neutral secondary stays at 100% in the simulator; see work/re/x177_weaponscatter_neutral.md and handoff-x.md."}
+mismatch = {xfail = "An explicit Neutral between two non-civilian players reads as ALLIES in the simulator, so the neutral secondary ends at 100% versus 93% on the bench. See work/re/x183_weaponscatter_replay.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_secondary_stays_full_when_the_shooter_sets_friend_and_the_target_sets_neutral"
-scene = {build = "engine_laserscatter", check = "k", until = 13}
+scene = {build = "engine_laserscatter", check = "k", until = 13, shot_clock = true}
 bench = "X178 CampLaserScatK_mcp_1204_211534: both primaries and both secondaries were at 100% at logic s4. From s5.67 through s14.07 the primaries were at 47%, the enemy secondary at 93%, and the other secondary at 100%."
 proves = "Both primaries are hit and the secondary stays undamaged in the lane scripted Friend from shooter to target owner and Neutral in reverse."
 expect = ["all(win(4, 4, k) == [100] and all(0 < hp < 100 for hp in win(8, 12, k)) for k in ('retail primary HP', 'outgoing friend primary HP'))", "win(4, 4, 'retail splash HP') == [100]", "win(4, 12, 'outgoing friend splash HP') == [100] * 9"]
 
 [[reading]]
 id = "mirage_enemy_secondary_is_hit_in_the_outgoing_friend_control_scene"
-scene = {build = "engine_laserscatter", check = "k", until = 13}
+scene = {build = "engine_laserscatter", check = "k", until = 13, shot_clock = true}
 bench = "X178 CampLaserScatK_mcp_1204_211534: ua records the enemy secondary taking 25 damage at f79, leaving 355/380 HP. The counter shows 93% through logic s14.07."
 proves = "Scatter damage reaches the enemy secondary at the same 75-unit offset."
 expect = ["win(8, 12, 'retail splash HP') == [93] * 5"]
-mismatch = {xfail = "The enemy secondary stays at 100% in the simulator; see work/re/x178_weaponscatter_oneway.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_both_primary_shots_land_when_the_secondary_owner_sets_friend"
-scene = {build = "engine_laserscatter", check = "l", until = 13}
+scene = {build = "engine_laserscatter", check = "l", until = 13, shot_clock = true}
 bench = "X178 CampLaserScatL_mcp_1204_212032: all four targets were at 100% at logic s4 and both primaries were at 47% from s5.33 through s14.00."
 proves = "Both primary shots land in the reversed one-way diplomacy scene."
 expect = ["all(win(4, 4, k) == [100] and all(0 < hp < 100 for hp in win(8, 12, k)) for k in ('retail primary HP', 'incoming friend primary HP'))", "all(win(4, 4, k) == [100] for k in ('retail splash HP', 'incoming friend splash HP'))"]
 
 [[reading]]
 id = "mirage_enemy_secondary_is_hit_in_the_incoming_friend_control_scene"
-scene = {build = "engine_laserscatter", check = "l", until = 13}
+scene = {build = "engine_laserscatter", check = "l", until = 13, shot_clock = true}
 bench = "X178 CampLaserScatL_mcp_1204_212032: ua records the enemy secondary at 355/380 HP at f79. Its counter shows 93% from logic s5.33 through s14.00."
 proves = "The enemy secondary takes scatter damage at the same 75-unit offset in the reversed scene."
 expect = ["win(8, 12, 'retail splash HP') == [93] * 5"]
-mismatch = {xfail = "The enemy secondary stays at 100% in the simulator; see work/re/x178_weaponscatter_oneway.md and handoff-x.md."}
 
 [[reading]]
 id = "mirage_secondary_is_hit_when_the_shooter_sets_neutral_and_the_target_sets_friend"
-scene = {build = "engine_laserscatter", check = "l", until = 13}
+scene = {build = "engine_laserscatter", check = "l", until = 13, shot_clock = true}
 bench = "X178 CampLaserScatL_mcp_1204_212032: ua records the second lane's secondary at 355/380 HP at f79. Its counter shows 93% from logic s5.33 through s14.00."
 proves = "The secondary takes scatter damage in the lane scripted Neutral from shooter to target owner and Friend in reverse."
 expect = ["win(8, 12, 'incoming friend splash HP') == [93] * 5"]
-mismatch = {xfail = "The incoming-Friend secondary stays at 100% in the simulator; see work/re/x178_weaponscatter_oneway.md and handoff-x.md."}
+mismatch = {xfail = "An outgoing explicit Neutral reads as ALLIES in the simulator, so the incoming-Friend secondary ends at 100% versus 93% on the bench. See work/re/x183_weaponscatter_replay.md and handoff-x.md."}
 
 [[reading]]
 id = "vehicle_filter_control_has_two_primary_hits_and_no_filtered_secondary_hit"
-scene = {build = "engine_laserscatter", check = "m", until = 13}
+scene = {build = "engine_laserscatter", check = "m", until = 13, shot_clock = true}
 bench = "X179 CampLaserScatM_mcp_1204_213816: the four targets were at 100% at s2.87–5.20. Both primary targets reached 47% while the filtered secondary stayed at 100% at s5.67–14.27."
 proves = "Both Mirage tanks hit their primary targets. Adding VEHICLE to the regular node's exclusion filter leaves its secondary vehicle unharmed in this layout."
 let = {primaries = "('retail primary HP', 'vehicle excluded primary HP')"}
@@ -170,15 +158,14 @@ expect = ["all(win(4, 4, k) == [100] for k in (*primaries, 'retail splash HP', '
 
 [[reading]]
 id = "stock_mirage_scatter_hits_the_secondary_vehicle_in_the_filter_control"
-scene = {build = "engine_laserscatter", check = "m", until = 13}
+scene = {build = "engine_laserscatter", check = "m", until = 13, shot_clock = true}
 bench = "X179 CampLaserScatM_mcp_1204_213816: at f79 the stock secondary vehicle lost 25 HP (355/380), then read 93% at s5.67–14.27."
 proves = "The production filter allows this secondary vehicle to take scatter damage at the same spacing where adding VEHICLE to the exclusion filter leaves it whole."
 expect = "win(8, 12, 'retail splash HP') == [93] * 5"
-mismatch = {xfail = "The stock secondary vehicle stays at 100% in the simulator. The filtered vehicle matching 100% alone cannot validate filtering; see work/re/x179_weaponscatter_vehicle_filter.md and handoff-x.md."}
 
 [[reading]]
 id = "both_mirage_primary_shots_land_in_the_scatter_amount_comparison"
-scene = {build = "engine_laserscatter", check = "n", until = 13}
+scene = {build = "engine_laserscatter", check = "n", until = 13, shot_clock = true}
 bench = "X180 CampLaserScatN_mcp_1204_215359: both primaries started at 100% and took 200 damage each at f79. Their counters held at 47% at logic s5.60–14.07."
 proves = "Both primary shots land with three same-type enemy secondary vehicles behind each primary."
 let = {primaries = "('retail primary HP', 'amount one primary HP')"}
@@ -187,15 +174,14 @@ expect = ["all(win(4, 4, k) == [100] and max(win(8, 12, k)) < 100 for k in prima
 
 [[reading]]
 id = "regular_mirage_node_scatter_amount_changes_the_number_of_secondary_hits"
-scene = {build = "engine_laserscatter", check = "n", until = 13}
+scene = {build = "engine_laserscatter", check = "n", until = 13, shot_clock = true}
 bench = "X180 CampLaserScatN_mcp_1204_215359: ua records three stock-lane secondaries and one amount-one secondary losing 25 HP each at f79. The distinct-hit counters stayed at 3 and 1 at logic s5.60–14.07."
 proves = "With three enemy secondary vehicles placed 75 units from each primary, changing the regular node's ScatterAmount from 5 to 1 changes the distinct secondary hit count from three to one."
 expect = ["win(8, 12, 'retail splash hits') == [3] * 5", "win(8, 12, 'amount one splash hits') == [1] * 5"]
-mismatch = {xfail = "Both secondary hit counters stay at zero in the simulator; see work/re/x180_weaponscatter_amount.md and handoff-x.md."}
 
 [[reading]]
 id = "both_mirage_primary_shots_land_in_the_scatter_delay_comparison"
-scene = {build = "engine_laserscatter", check = "o", until = 13}
+scene = {build = "engine_laserscatter", check = "o", until = 13, shot_clock = true}
 bench = "X181 CampLaserScatO_mcp_1204_220741: at f79 both primaries fell from 380 to 180 HP. HUD had 100/0/100/0 at logic s3.00–5.20 and both primaries held at 47% at s5.53–14.07."
 proves = "Both primary shots land when only the regular node's ScatterDelay is changed."
 let = {primaries = "('retail primary HP', 'half-second delay primary HP')"}
@@ -204,15 +190,14 @@ expect = ["all(win(4, 4, k) == [100] and max(win(8, 12, k)) < 100 for k in prima
 
 [[reading]]
 id = "regular_mirage_node_scatter_delay_postpones_three_secondary_hits"
-scene = {build = "engine_laserscatter", check = "o", until = 13}
+scene = {build = "engine_laserscatter", check = "o", until = 13, shot_clock = true}
 bench = "X181 CampLaserScatO_mcp_1204_220741: ua records three stock hits from object 22 at f79 and three 0.5s-delay hits from object 21 at f86, each for 25 HP. Both primary hits were at f79. HUD secondary totals were 3/0 at logic s5.53 and 3/3 from s5.87 to s14.07."
 proves = "With ScatterAmount=5 and three enemy secondaries 75 units from each primary, ScatterDelay=0.5s moves the secondary first damage from 0 to 7 frames after the primary hit; both lanes hit all three targets."
 expect = ["win(8, 12, 'retail splash hits') == [3] * 5", "win(8, 12, 'half-second delay splash hits') == [3] * 5"]
-mismatch = {xfail = "The simulator's secondary hit totals are 0/0 versus the bench's 3/3, so secondary hit timing also remains unmodeled; see work/re/x181_weaponscatter_delay.md and handoff-x.md."}
 
 [[reading]]
 id = "both_delayed_scatter_primaries_are_hit_and_the_replacement_is_present"
-scene = {build = "engine_laserscatter", check = "p", until = 13}
+scene = {build = "engine_laserscatter", check = "p", until = 13, shot_clock = true}
 bench = "X182 CampLaserScatP_mcp_1204_222114: the swap counter was 1 (original present) from logic s2.93 to s5.13. Both primaries lost 200 HP at f79. At s5.47, the swap counter was 300 (original gone, replacement present at 100% HP) and the untouched lane still showed zero secondary hits."
 proves = "Both primary shots land, and the same-template replacement is alive before the delayed secondary damage in this setup."
 expect = ["all(win(4, 4, k) == [100] and max(win(8, 12, k)) < 100 for k in ('retail primary HP', 'swap primary HP'))",
@@ -221,8 +206,7 @@ expect = ["all(win(4, 4, k) == [100] and max(win(8, 12, k)) < 100 for k in ('ret
 
 [[reading]]
 id = "mirage_delayed_scatter_hits_a_new_secondary_after_primary_impact"
-scene = {build = "engine_laserscatter", check = "p", until = 13}
+scene = {build = "engine_laserscatter", check = "p", until = 13, shot_clock = true}
 bench = "X182 CampLaserScatP_mcp_1204_221826 and CampLaserScatP_mcp_1204_222114: at f86 the untouched lane hit three secondaries from source 22, and the replacement (object 23 at 955,565) lost 25 HP from source 21. The confirm run's HUD held at three untouched-lane hits and 293 (replacement at 93% HP) from logic s5.80 to s14.00."
 proves = "With both regular nodes at ScatterDelay=0.5s, a same-template enemy spawned at the original secondary's position after the primary hit is eligible for the delayed scatter damage."
 expect = ["win(8, 12, 'retail splash hits') == [3] * 5", "win(8, 12, 'swap target') == [293] * 5"]
-mismatch = {xfail = "The simulator records zero untouched-lane hits and leaves the replacement at 100% HP; see work/re/x182_weaponscatter_replacement.md and handoff-x.md."}

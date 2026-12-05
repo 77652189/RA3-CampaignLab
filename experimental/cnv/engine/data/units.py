@@ -835,7 +835,7 @@ def _pre_per_clip(w, shots):
     return 0.0
 
 
-def _resolve(w, weapons):
+def _resolve(w, weapons, own=None):
     """A weapon's damage per second: its own damage, else its warhead's, else the round of the objects its OCL makes
     (ocl_round); one clip of `shots` (each after its pre-attack) then the reload."""
     dmg, typ = w['damage'], w['type']
@@ -857,10 +857,14 @@ def _resolve(w, weapons):
     sd = w.get('sd', 0.0)
     if not parts and dmg:
         parts = [(dmg, typ)]
+    scatter = None
+    if w.get('ocl') and w['damage'] and w['type'] == 'PRISM' and not w.get('projectile'):
+        scatter = _ModuleTemplates.regular_scatter(w['ocl'], weapons, own)
     return dict(range=w['range'], dps=round(dmg * shots / cycle, 2) if dmg else 0.0, type=typ, anti=w['anti'],
                 ai_parts=[(round(d * shots / cycle, 2), t) for d, t in parts],
                 los=w['los'], sd=sd, sdps=round(sd * shots / cycle, 2) if sd > 0 else 0.0,
                 dmg=dmg, cycle=cycle, sched=_shot_times(w, shots), projectile=w.get('projectile'),
+                **({'regular_scatter': scatter} if scatter else {}),
                 **({'death_type': w['death_type']} if w['damage'] and w.get('death_type') else {}),
                 suppression=w.get('suppression', weapons.get(w.get('warhead'), {}).get('suppression', [])),
                 hit_modifiers=w.get('hit_modifiers', weapons.get(w.get('warhead'), {}).get('hit_modifiers', [])),
@@ -1683,6 +1687,25 @@ class _ModuleTemplates:
             _reads[key] = cls._blocks(cls._effective(name, sources))
         return list(_reads[key].get(tag, ())) if tag else list(_reads[key])
 
+    @classmethod
+    def regular_scatter(cls, ocl, weapons, own):
+        """Fold the regular Mirage node's dispatch into a shot, excluding visual objects and veteran nodes."""
+        for template, _, _ in ocl_objects(ocl, own):
+            for head, body in cls.blocks(template, 'WeaponScatterEffectUpdate', own):
+                if _attr(head, 'id') != 'Regular_ScatterEffect':
+                    continue
+                child = weapons.get(_attr(head, 'WeaponTemplate'))
+                settings = next((h for h, _ in _blocks(body, 'ScatterSettings')), '')
+                filt = next((h for h, _ in _blocks(body, 'Filter')), '')
+                amount = int(_num(_attr(settings, 'ScatterAmount'), 0))
+                if not child or child['type'] != 'PRISM' or amount <= 0 or _attr(filt, 'Rule') != 'ALL':
+                    continue
+                # X181 measures 0 and 7 frames. Truncating other delays is INFERRED.
+                delay = int(_secs(_attr(settings, 'ScatterDelay', '0s')) * FPS)
+                return dict(amount=amount, delay=delay, exclude=_attr(filt, 'Exclude', '').split(),
+                            range=child['range'], dmg=child['damage'], type=child['type'], anti=child['anti'])
+        return None
+
 
 def module_blocks(template, tag, own=None):
     """[(attribute text, inner XML)] for this tag in the merged GameObject, in effective module order (tag None: the
@@ -1820,7 +1843,7 @@ def weapon_sets(template, own=None):
         return None
     if not any(d.conditioned() or any(len(s.lines) > 1 for s in d.slots) for d in datas):
         return None
-    return [[(set(x.need), set(x.forbidden), x.primary, _resolve(table[x.template], table) if x.template in table
+    return [[(set(x.need), set(x.forbidden), x.primary, _resolve(table[x.template], table, own) if x.template in table
               else None) for x in s.lines] for d in datas for s in d.slots]
 
 
@@ -1884,7 +1907,7 @@ def fight(template, own=None):
             datas = weaponset.read(module_blocks(template, 'WeaponSetUpdate', own))
         except ET.ParseError:
             return []
-        return [w for x in datas for n in x.picks() if n in table for w in (_resolve(table[n], table),)
+        return [w for x in datas for n in x.picks() if n in table for w in (_resolve(table[n], table, own),)
                 if weaponset.armed(w)]
     if own and template in own:
         f = read_fight(own[template], d['armors'], template, own)
