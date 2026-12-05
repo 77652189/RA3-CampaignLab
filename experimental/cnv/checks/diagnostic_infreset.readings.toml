@@ -34,6 +34,7 @@ id = "infreset_t_reset_restarts_the_chronosphere_timer"
 scene = {build = "engine_infreset_t", check = "a", until = 52}
 bench = "A543 CampInfRstT 12-04 (engine_infreset_t__a.json), 模型位 / 间谍位 / 逻辑帧: s1-s15 7 3 (f44-f256) | s16-s25 2 0 (f264-f408) | s26-s52 3 0 (f416-f807)"
 proves = "RESET (cursor Infiltrate_ResetTimer): the entered hosts' own SPECIALPOWER1_READY drops at entry; the Chronosphere's stays off to the end (ReloadTime 180 s); the untouched Iron Curtain's stays on"
+item = "物体模块 Behaviors/InfiltratorContain:RESET"
 expect = ["all(v[0] == 7 for v in vals(rows) if 40 <= v[2] <= 250)", "all(v[0] in (2, 3) and v[1] == 0 for v in vals(rows) if v[2] >= 275)", "any(v[0] == 2 for v in vals(rows))"]
 
 [[reading]]
