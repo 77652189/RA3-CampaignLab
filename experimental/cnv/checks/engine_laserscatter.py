@@ -16,6 +16,7 @@ The distance scenes fire two stock shots, then swap the lanes to check placement
 2026-12-04 j: Both primary targets reach 47% and the enemy and neutral secondary targets reach 93%.
 2026-12-04 k/l: The one-way Friend secondary stays at 100% when set by the shooter and reaches 93% in reverse.
 2026-12-04 m: Both primary targets reach 47%; the stock and vehicle-excluded secondary targets reach 93% and 100%.
+2026-12-04 n: Both primary targets reach 47%; stock amount 5 hits three secondaries and amount 1 hits one.
 """
 import re
 from pathlib import Path
@@ -49,6 +50,7 @@ SCENES = {
     'k': ('outgoing friend', None, False, False, None, 75, 155, 's2', ('Friend', 'Neutral'), False),
     'l': ('incoming friend', None, False, False, None, 75, 155, 's2', ('Neutral', 'Friend'), True),
     'm': ('vehicle excluded', 'CNV_ScatterNoVehicle', False, False, 'exclude vehicles', 75, 155, 's1', None, False),
+    'n': ('amount one', 'CNV_ScatterOne', False, False, 1, 75, 155, 's1', None, True),
 }
 
 
@@ -70,6 +72,9 @@ def clone(custom, remove, endpoint, scatter_edit):
     elif scatter_edit == 'exclude vehicles':
         assert node.count('Exclude="AIRCRAFT"') == 1
         node = node.replace('Exclude="AIRCRAFT"', 'Exclude="AIRCRAFT VEHICLE"')
+    elif isinstance(scatter_edit, int):
+        assert node.count('ScatterAmount="5"') == 1
+        node = node.replace('ScatterAmount="5"', f'ScatterAmount="{scatter_edit}"')
     elif remove:
         base, edits = re.subn(r'\s*<LaserScatterUpdate\b[^>]*/>', '', base)
         assert edits == 1
@@ -113,6 +118,7 @@ def check(m, scene):
     variant, custom, remove, endpoint, scatter_edit, offset, variant_dx, splash_owner, relation, splash_hit = SCENES[scene]
     if custom is not None:
         m.units.append(clone(custom, remove, endpoint, scatter_edit))
+    measure_amount = isinstance(scatter_edit, int)
     measure_primary = scatter_edit is not None or custom is None
     t = Test()
     p1 = m.player('p1')
@@ -148,14 +154,29 @@ def check(m, scene):
                 counted(counter, lane + ' endpoints', t, template=end, area=counter, player=p1, most=2)
             else:
                 counted(counter, lane + ' nodes', t, kind=kindof('INERT'), area=counter, player=p1, most=8)
-        counted(counter + ' HP', lane + ' splash HP', t, health=splash)
+        if not measure_amount:
+            counted(counter + ' HP', lane + ' splash HP', t, health=splash)
+        else:
+            # All three offsets are 75 from the primary and behind its line of fire.
+            secondaries = [splash]
+            for label, side_dx in (('west', -60), ('east', 60)):
+                name = f'{splash} {label}'
+                m.put(TARGET, 'base gun', dx + side_dx, 135, side=splash_side, role=name, name=name)
+                setup.append(('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1))
+                secondaries.append(name)
+            hits = counter + ' hits'
+            t.counters.append((hits, lane + ' splash hits'))
+            setup.append(('SET_COUNTER', hits, 0))
+            t.scripts.extend(Script(f'Test - hurt {name}', [('UNIT_HEALTH', name, 0, 100)],
+                                    [('INCREMENT_COUNTER', 1, hits)]) for name in secondaries)
     t.scripts[:0] = [Script('Test - scatter setup', [], setup),
                     Script('Test - scatter fire', [('TIMER_EXPIRED', 'Scatter fire')], fire),
                     Script('Test - scatter cease', [('TIMER_EXPIRED', 'Scatter cease')], cease)]
     if measure_primary:
         t.expect = [(lane + ' primary HP', 0, 'ever<=', 99, 11) for lane in ('retail', variant)]
-    op, hp = ('ever<=', 99) if splash_hit else ('==', 100)
-    t.expect += [('retail splash HP', 0, 'ever<=', 99, 11), (variant + ' splash HP', 0, op, hp, 11)]
+    if not measure_amount:
+        op, hp = ('ever<=', 99) if splash_hit else ('==', 100)
+        t.expect += [('retail splash HP', 0, 'ever<=', 99, 11), (variant + ' splash HP', 0, op, hp, 11)]
     t.bench = [('bench_watch', dict(seconds=11, every=.25, sheet=False, lines=len(t.counters)))]
     return t
 

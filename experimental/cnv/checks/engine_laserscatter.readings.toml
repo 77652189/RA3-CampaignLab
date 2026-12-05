@@ -175,3 +175,20 @@ bench = "X179 CampLaserScatM_mcp_1204_213816: at f79 the stock secondary vehicle
 proves = "The production filter allows this secondary vehicle to take scatter damage at the same spacing where adding VEHICLE to the exclusion filter leaves it whole."
 expect = "win(8, 12, 'retail splash HP') == [93] * 5"
 mismatch = {xfail = "The stock secondary vehicle stays at 100% in the simulator. The filtered vehicle matching 100% alone cannot validate filtering; see work/re/x179_weaponscatter_vehicle_filter.md and handoff-x.md."}
+
+[[reading]]
+id = "both_mirage_primary_shots_land_in_the_scatter_amount_comparison"
+scene = {build = "engine_laserscatter", check = "n", until = 13}
+bench = "X180 CampLaserScatN_mcp_1204_215359: both primaries started at 100% and took 200 damage each at f79. Their counters held at 47% at logic s5.60–14.07."
+proves = "Both primary shots land with three same-type enemy secondary vehicles behind each primary."
+let = {primaries = "('retail primary HP', 'amount one primary HP')"}
+expect = ["all(win(4, 4, k) == [100] and max(win(8, 12, k)) < 100 for k in primaries)",
+          "all(win(4, 4, k) == [0] for k in ('retail splash hits', 'amount one splash hits'))"]
+
+[[reading]]
+id = "regular_mirage_node_scatter_amount_changes_the_number_of_secondary_hits"
+scene = {build = "engine_laserscatter", check = "n", until = 13}
+bench = "X180 CampLaserScatN_mcp_1204_215359: ua records three stock-lane secondaries and one amount-one secondary losing 25 HP each at f79. The distinct-hit counters stayed at 3 and 1 at logic s5.60–14.07."
+proves = "With three enemy secondary vehicles placed 75 units from each primary, changing the regular node's ScatterAmount from 5 to 1 changes the distinct secondary hit count from three to one."
+expect = ["win(8, 12, 'retail splash hits') == [3] * 5", "win(8, 12, 'amount one splash hits') == [1] * 5"]
+mismatch = {xfail = "Both secondary hit counters stay at zero in the simulator; see work/re/x180_weaponscatter_amount.md and handoff-x.md."}
