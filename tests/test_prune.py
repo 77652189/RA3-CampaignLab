@@ -48,3 +48,37 @@ def test_only_bench_built_mods_count(tmp_path):
             (tmp_path / name / f).write_text('')
     assert sorted(n.name for n in tmp_path.iterdir() if prune.is_bench_mod(str(n))) == [
         'A1Old214Sight', 'CampPlan07Shots', 'MGTown150Walk']
+
+
+def test_folders_holding_a_junction_are_never_deleted(tmp_path):
+    import subprocess
+    (tmp_path / 'target').mkdir()
+    (tmp_path / 'run' / 'sub').mkdir(parents=True)
+    link = tmp_path / 'run' / 'sub' / 'work'
+    subprocess.run(['cmd', '/c', 'mklink', '/J', str(link), str(tmp_path / 'target')], check=True,
+                   capture_output=True)
+    try:
+        assert prune.has_link(str(tmp_path / 'run'))
+        assert not prune.has_link(str(tmp_path / 'target'))
+    finally:
+        os.rmdir(link)  # removes the junction only
+
+
+def test_bench_tool_prune_hook_names_only_defined_globals():
+    # 12-04: _prune_if_low used an undefined HERE; it only runs under 100 GB free, then every bench run crashed
+    import ast
+    src = (ROOT / 'experimental' / 'testbench' / 'bench_mcp.py').read_text(encoding='utf-8')
+    fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef) and n.name == '_prune_if_low')
+    import builtins
+    known = set(dir(builtins)) | {'__file__', '__name__'}
+    for n in ast.parse(src).body:
+        if isinstance(n, (ast.FunctionDef, ast.ClassDef)):
+            known.add(n.name)
+        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+            known |= {(a.asname or a.name).split('.')[0] for a in n.names}
+        elif isinstance(n, ast.Assign):
+            known |= {t.id for t in n.targets if isinstance(t, ast.Name)}
+    known |= {a.asname or a.name for n in ast.walk(fn) if isinstance(n, ast.Import) for a in n.names}
+    known |= {n.id for n in ast.walk(fn) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+    used = {n.id for n in ast.walk(fn) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    assert used <= known, used - known

@@ -40,6 +40,14 @@ def newest_and_size(path):
     return newest, size
 
 
+def has_link(path):
+    """A link or junction inside: rmtree could reach through it (AGENTS.md red line), so never delete."""
+    for root, dirs, _ in os.walk(path):
+        if any(os.path.islink(os.path.join(root, d)) or os.path.isjunction(os.path.join(root, d)) for d in dirs):
+            return True
+    return False
+
+
 def is_bench_mod(path):
     name = os.path.basename(path)
     if name.startswith(KEEP):
@@ -96,6 +104,8 @@ def main():
     apply = "--apply" in sys.argv
     n = total = failed = 0
     for p, size in candidates():
+        if has_link(p):
+            continue
         if apply:
             try:
                 shutil.rmtree(p)

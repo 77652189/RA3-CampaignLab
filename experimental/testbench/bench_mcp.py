@@ -615,7 +615,8 @@ def _prune_if_low():
     import shutil
     import subprocess
     if shutil.disk_usage(os.path.expanduser('~')).free < 100 * 2 ** 30:     # prune.MIN_FREE_GB
-        subprocess.Popen([sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'prune.py'), '--apply'],
+        prune = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prune.py')
+        subprocess.Popen([sys.executable, '-I', '-X', 'utf8', prune, '--apply'],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
