@@ -116,13 +116,14 @@ def construction(enabled=True, max_segments=None, exclude_template=None):
     return m
 
 
-def model_start():
+def model_start(custom_model='SPECIALPOWER1_READY'):
     controls = {
         'default': wall('segment'),
-        'custom': wall('segment', secondary_model='SPECIALPOWER1_READY'),
+        'custom': wall('segment', secondary_model=custom_model),
         'disabled': wall('hub', secondary_model='SPECIALPOWER1_READY'),
     }
-    m = Mission(name='CampWallModel', map=festival, units=list(controls.values()))
+    name = 'CampWallModel' if custom_model == 'SPECIALPOWER1_READY' else 'CampWallModMix'
+    m = Mission(name=name, map=festival, units=list(controls.values()))
     m.ext = True
     for i, (role, unit) in enumerate(controls.items()):
         m.put(unit.id, 'west field', 0, (i - 1) * 300, role=role, name='UNIT - Wall ' + role)
@@ -131,6 +132,7 @@ def model_start():
 
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitmodel': model_start,
+           'wallinitmix': lambda: model_start('WALL_SEGMENT SPECIALPOWER1_READY'),
            'wallinitnum': lambda: mission(numeric_start=True),
            'wallinitflags': lambda: mission(secondary_status='NO_ATTACK WALL_SEGMENT'),
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),

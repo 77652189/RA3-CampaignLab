@@ -7,6 +7,7 @@ The no-module control inherits BaseWallPiece, whose effective modules contain
 no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilter.
 
 wallinitmodel:a (2026-12-04): alive / WALL_SEGMENT status / WALL_SEGMENT model / SPECIALPOWER1_READY model masks stay 7/3/1/2 from logic s2.73 through s15.53.
+wallinitmix:a (2026-12-04): the two explicit startup model conditions give masks 7/3/3/2 from logic s2.87 through s15.8.
 wallhubadj:d (2026-12-03): a hub transferred by s7 leaves its adjacent segment with the original owner.
 wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count hold through s20.93.
 wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
@@ -177,7 +178,7 @@ MODEL_START_SCENES = {
 }
 
 
-def model_start(m, variant):
+def model_start(m, variant, default_model_mask=1):
     from checks import engine_scripts8 as s8
 
     change_role, status_value, late_status = MODEL_START_SCENES[variant]
@@ -199,7 +200,7 @@ def model_start(m, variant):
     for label, action, args in probes:
         s8.total(t, 'Wall ' + label, label, [
             (1 << bit, (action, m.role(role).name, *args)) for bit, role in enumerate(roles)])
-    t.expect = [('Alive', 3, '==', 7), ('Default', 3, '==', 1), ('Custom', 3, '==', 2),
+    t.expect = [('Alive', 3, '==', 7), ('Default', 3, '==', default_model_mask), ('Custom', 3, '==', 2),
                 ('Status', 3, '==', 3, 5), ('Status', 8, '==', late_status)]
     s8.watch(t, 12)
     return t
@@ -634,6 +635,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
 
 CHECKS['wallinitmodel'] = {v: (lambda m, v=v: model_start(m, v)) for v in MODEL_START_SCENES}
+CHECKS['wallinitmix'] = {'a': lambda m: model_start(m, 'a', default_model_mask=3)}
 
 for (build, variant), flags in FLAG_SCENES.items():
     CHECKS.setdefault(build, {})[variant] = lambda m, flags=flags: check(m, secondary_status='NO_ATTACK', **flags)
