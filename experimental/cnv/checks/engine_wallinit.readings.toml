@@ -1,4 +1,11 @@
 [[reading]]
+id = "secondary_model_conditions_start_independently_of_object_status"
+scene = {build = "wallinitmodel", check = "a", until = 13}
+bench = "E968 CampWallModelA_mcp_1204_201914: Alive / Status / Default / Custom masks were 7 / 3 / 1 / 2 at logic s2.73–15.53."
+proves = "For preplaced Allied walls, both enabled walls have WALL_SEGMENT object status. Only the default wall has WALL_SEGMENT model condition and only the explicit override has SPECIALPOWER1_READY. The disabled wall has neither model condition nor the object status."
+expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 1, 2)] * 3"
+
+[[reading]]
 id = "the_preplaced_secondary_wall_is_counted_by_player_status"
 scene = {build = "engine_wallinit", check = "a", until = 16}
 bench = "E338 CampWallInitA_mcp_1128_182150: hub / segment / no module / WallStatus 10 / 11 / 10 / 1 from s1 to s16."

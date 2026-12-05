@@ -7,8 +7,10 @@ from maps import festival, probe_range
 from parts import Mission, Unit
 
 
-def wall(mode, secondary_status=None, numeric_start=False):
+def wall(mode, secondary_status=None, numeric_start=False, secondary_model=None):
     name = 'CNVWall' + mode.title()
+    if secondary_model:
+        name += 'Model'
     with open(os.path.join(labpaths.SDK3, 'SageXML', 'Allied', 'Structures',
                            'AlliedWallPiece.xml'), encoding='utf-8-sig') as f:
         xml = f.read()
@@ -24,6 +26,8 @@ def wall(mode, secondary_status=None, numeric_start=False):
         attrs = f'MaxNumSegments="10" StartInSecondaryModel="{start_value}"'
         if secondary_status:
             attrs += f' SecondaryObjectStatus="{secondary_status}"'
+        if secondary_model:
+            attrs += f' SecondaryModelConditions="{secondary_model}"'
         replacement = module.replace('MaxNumSegments="10"', attrs)
     xml = re.sub(pattern, lambda _: replacement, xml, flags=re.S)
     return Unit(name, xml, what='WallBuilder initialization ' + mode)
@@ -112,7 +116,21 @@ def construction(enabled=True, max_segments=None, exclude_template=None):
     return m
 
 
+def model_start():
+    controls = {
+        'default': wall('segment'),
+        'custom': wall('segment', secondary_model='SPECIALPOWER1_READY'),
+        'disabled': wall('hub', secondary_model='SPECIALPOWER1_READY'),
+    }
+    m = Mission(name='CampWallModel', map=festival, units=list(controls.values()))
+    m.ext = True
+    for i, (role, unit) in enumerate(controls.items()):
+        m.put(unit.id, 'west field', 0, (i - 1) * 300, role=role, name='UNIT - Wall ' + role)
+    return m
+
+
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
+           'wallinitmodel': model_start,
            'wallinitnum': lambda: mission(numeric_start=True),
            'wallinitflags': lambda: mission(secondary_status='NO_ATTACK WALL_SEGMENT'),
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),

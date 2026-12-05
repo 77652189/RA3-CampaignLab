@@ -6,6 +6,7 @@ Named rows encode alive*10 + the checked status.
 The no-module control inherits BaseWallPiece, whose effective modules contain
 no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilter.
 
+wallinitmodel:a (2026-12-04): alive / WALL_SEGMENT status / WALL_SEGMENT model / SPECIALPOWER1_READY model masks stay 7/3/1/2 from logic s2.73 through s15.53.
 wallhubadj:d (2026-12-03): a hub transferred by s7 leaves its adjacent segment with the original owner.
 wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count hold through s20.93.
 wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
@@ -164,6 +165,31 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
         expected_wall_status = int(secondary_status == 'WALL_SEGMENT') if wall_status is None else wall_status
         t.expect.append(('WallStatus', 2, '==', expected_wall_status))
     t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=len(t.counters)))]
+    return t
+
+
+MODEL_START_SCENES = {
+    # (roles in bit order, alive mask, object status mask, default/custom model masks)
+    'a': (('default', 'custom', 'disabled'), (7, 3, 1, 2)),
+}
+
+
+def model_start(m, variant):
+    from checks import engine_scripts8 as s8
+
+    roles, expected = MODEL_START_SCENES[variant]
+    t = Test()
+    probes = (
+        ('Alive', 'NAMED_NOT_DESTROYED', ()),
+        ('Status', 'UNIT_HAS_OBJECT_STATUS', (status('WALL_SEGMENT'),)),
+        ('Default', 'UNIT_HAS_MODELCONDITION', ('WALL_SEGMENT',)),
+        ('Custom', 'UNIT_HAS_MODELCONDITION', ('SPECIALPOWER1_READY',)),
+    )
+    for label, action, args in probes:
+        s8.total(t, 'Wall ' + label, label, [
+            (1 << bit, (action, m.role(role).name, *args)) for bit, role in enumerate(roles)])
+    t.expect = [(label, 3, '==', value) for (_, label), value in zip(t.counters, expected)]
+    s8.watch(t, 12)
     return t
 
 
@@ -594,6 +620,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                        'j': lambda m: one_cell_connection(m, preplaced_hub=True)},
           'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
+
+CHECKS['wallinitmodel'] = {v: (lambda m, v=v: model_start(m, v)) for v in MODEL_START_SCENES}
 
 for (build, variant), flags in FLAG_SCENES.items():
     CHECKS.setdefault(build, {})[variant] = lambda m, flags=flags: check(m, secondary_status='NO_ATTACK', **flags)

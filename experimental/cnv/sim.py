@@ -830,13 +830,13 @@ class Sim:
         b.radius, b.sight = st.get('radius') or 0.0, st['vision'] or 0.0
         f = simunits.fight(template, self.own)
         proxy_hp = simbridge.proxy_health(self, template)   # the Body module's health is made below, once the modules are
-        wall_start = simunits.wall_builder_start(template, self.own)
-        if wall_start:
+        if wall_start := simunits.wall_builder_start(template, self.own):
             if wall_start['secondary']:
                 b.script_status.update(wall_start['status'])
                 b.status.update(wall_start['status'])
+                b.model_conditions.update(dict.fromkeys(wall_start['conditions']))
             self.gap('WallBuilderBehavior', template,
-                     '预摆、脚本具名和无名生成的默认WALL_SEGMENT，及预摆和具名生成时NO_ATTACK单独和与WALL_SEGMENT并用已量；其他状态、生成入口和继承覆盖INFERRED；建墙/连接/段数上限/生死联动、自定义模型条件未建模；脚本改位交互未测')
+                     '预摆、脚本具名和无名生成的默认WALL_SEGMENT对象状态、NO_ATTACK及并用对照已量；预摆默认与显式模型位已量；其他组合、生成入口和继承覆盖INFERRED；建墙/连接/段数上限/生死联动、脚本改位交互仍gap')
         b.armor, weapons = f['armor'], f['weapons']     # held by its WeaponSet module (step W2), armed below
         if template not in self.__dict__.setdefault('_wsets', {}):
             self._wsets[template] = simunits.weapon_sets(template, self.own)
