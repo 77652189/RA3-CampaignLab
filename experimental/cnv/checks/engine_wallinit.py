@@ -8,6 +8,7 @@ no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilt
 
 wallinitmodel:a (2026-12-04): alive / WALL_SEGMENT status / WALL_SEGMENT model / SPECIALPOWER1_READY model masks stay 7/3/1/2 from logic s2.73 through s15.53.
 wallinitmix:a (2026-12-04): the two explicit startup model conditions give masks 7/3/3/2 from logic s2.87 through s15.8.
+wallinitmix:c (2026-12-04): clearing object status on the named custom wall changes 7/3/3/2 to 7/1/3/2; both model conditions stay set.
 wallhubadj:d (2026-12-03): a hub transferred by s7 leaves its adjacent segment with the original owner.
 wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count hold through s20.93.
 wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
@@ -175,6 +176,11 @@ MODEL_START_SCENES = {
     'b': ('default', 0, 2),
     'c': ('disabled', 1, 7),
     'd': ('custom', 0, 1),
+}
+MODEL_MIX_SCENES = {  # (status scene, create named replacements)
+    'a': ('a', False),
+    'b': ('a', True),
+    'c': ('d', True),
 }
 
 
@@ -647,8 +653,9 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
 
 CHECKS['wallinitmodel'] = {v: (lambda m, v=v: model_start(m, v)) for v in MODEL_START_SCENES}
-CHECKS['wallinitmix'] = {v: (lambda m, spawn=spawn: model_start(m, 'a', default_model_mask=3, spawn=spawn))
-                         for v, spawn in {'a': False, 'b': True}.items()}
+CHECKS['wallinitmix'] = {v: (lambda m, variant=variant, spawn=spawn:
+                             model_start(m, variant, default_model_mask=3, spawn=spawn))
+                         for v, (variant, spawn) in MODEL_MIX_SCENES.items()}
 
 for (build, variant), flags in FLAG_SCENES.items():
     CHECKS.setdefault(build, {})[variant] = lambda m, flags=flags: check(m, secondary_status='NO_ATTACK', **flags)
