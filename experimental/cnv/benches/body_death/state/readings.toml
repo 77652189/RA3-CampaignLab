@@ -291,7 +291,8 @@ bench = """CampStoreStA_mcp_1124_133629: 5 % off a second in all three from s25 
 On back 83-97 frames (5 s kept), Long past the first hurt (12 s kept, TimeStepsBack 10 s: no cap), Short 38-52 (2 s)"""
 proves = """StoreCurrentStateUpdate keeps MaxTime and some more, the belt takes its thing back to the oldest kept state's \
 health whatever TimeStepsBack asks"""
-item = "物体模块 Behaviors/StoreCurrentStateUpdate"
+# the press is the script's NAMED_USE_COMMANDBUTTON_ABILITY on the retail Tanya (On arm): retail s09's one use (A552)
+item = ["物体模块 Behaviors/StoreCurrentStateUpdate", "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_TimeBeltSpecialPower"]
 expect = "vals(rows)[-1] == [70, 100, 55]"
 
 [[reading]]

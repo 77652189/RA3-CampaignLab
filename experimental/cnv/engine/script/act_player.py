@@ -16,7 +16,7 @@ import engine.world.handle as simworld
 # the skirmish AI's script switches, kept per player for simai (work/re l4_aiswitches.md; docs/engine/aiswitches.md)
 AI_SWITCHES = ('SKIRMISH_AI_USE_REPAIRS', 'SKIRMISH_AI_USE_REBUILD_SYSTEM')
 AI_NO_EFFECT = ('SKIRMISH_AI_CONSIDER_ALL_ENEMIES_WHEN_BUILDING', 'PLAYER_AI_CHANGEUNITBUILDER',      # skirmish_ai_no_effect
-                'PLAYER_AI_CHANGETEAMBUILDER', 'PLAYER_AI_CHANGE_ECONOMY_MANAGER')
+                'PLAYER_AI_CHANGETEAMBUILDER', 'PLAYER_AI_CHANGE_ECONOMY_MANAGER', 'PLAYER_AI_CHANGEBASEBUILDER')
 
 
 def player_transfer_ownership_player(sim, name, a, script):

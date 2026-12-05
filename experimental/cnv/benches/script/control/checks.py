@@ -905,7 +905,7 @@ def engine_aichange():
         return t
 
 
-    CHECKS = {name: {'a': a} for name in ('aiubon', 'aiuboff', 'aiubback', 'aitboff')}
+    CHECKS = {name: {'a': a} for name in ('aiubon', 'aiuboff', 'aiubback', 'aitboff', 'aibbon', 'aisuon')}
     return dict(CHECKS=CHECKS)
 
 

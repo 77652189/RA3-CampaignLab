@@ -135,6 +135,8 @@ def engine_aichange():
       aiuboff    PLAYER_AI_CHANGEUNITBUILDER 0
       aiubback   ... 0, then 1 at 40 s
       aitboff    PLAYER_AI_CHANGETEAMBUILDER 0 and PLAYER_AI_CHANGE_ECONOMY_MANAGER 0
+      aibbon     PLAYER_AI_CHANGEBASEBUILDER 1 (a05's use; A551)
+      aisuon     PLAYER_AI_CHANGESCIENCEUPGRADER 1 (a06's use; A551)
 
     Prediction (INFERRED, from the program; private work/re/a293_changebuilder.md): unit builder 0 turns off two of the
     AI's builders (both on by default) -- what they do is not read yet, so whether units stop is the question; team
@@ -148,7 +150,7 @@ def engine_aichange():
     BACK_AT = 40.
 
 
-    def mission(name, off=(), back=False):
+    def mission(name, off=(), back=False, value=0):
         m = allbuild(False)
         m.name = name
         for o in m.objects:     # s5's tanks 250 south: AllBuild's grid stands six on trees and fences (tests/test_maps.py)
@@ -156,7 +158,7 @@ def engine_aichange():
         m.scripts = [s for s in m.scripts if not s.name.startswith('CNV AllB')]      # no 70 s friendship
         ai = m.player('s1')
         m.facts['switched off'] = ' '.join(off) or 'none'
-        next(s for s in m.scripts if s.name == 'CNV AI - Wake').do += [(x, ai, 0) for x in off]
+        next(s for s in m.scripts if s.name == 'CNV AI - Wake').do += [(x, ai, value) for x in off]
         if back:
             m.facts['back on at'] = BACK_AT
             m.scripts += [Script('CNV AISw back timer', [], [('SET_MILLISECOND_TIMER', 'CNV AISw Back', BACK_AT)]),
@@ -167,7 +169,9 @@ def engine_aichange():
     MISSION = {'aiubon': lambda: mission('CampAISwOn'),
                'aiuboff': lambda: mission('CampAISwUOff', (UNIT,)),
                'aiubback': lambda: mission('CampAISwBack', (UNIT,), back=True),
-               'aitboff': lambda: mission('CampAISwTOff', (TEAM, ECONOMY))}
+               'aitboff': lambda: mission('CampAISwTOff', (TEAM, ECONOMY)),
+               'aibbon': lambda: mission('CampAISwBOn', ('PLAYER_AI_CHANGEBASEBUILDER',), value=1),
+               'aisuon': lambda: mission('CampAISwSOn', ('PLAYER_AI_CHANGESCIENCEUPGRADER',), value=1)}
     return dict(MISSION=MISSION)
 
 
