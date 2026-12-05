@@ -54,7 +54,7 @@ def test_folders_holding_a_junction_are_never_deleted(tmp_path):
     import subprocess
     (tmp_path / 'target').mkdir()
     (tmp_path / 'run' / 'sub').mkdir(parents=True)
-    link = tmp_path / 'run' / 'sub' / 'work'
+    link = tmp_path / 'run' / 'sub' / 'linked'
     subprocess.run(['cmd', '/c', 'mklink', '/J', str(link), str(tmp_path / 'target')], check=True,
                    capture_output=True)
     try:
