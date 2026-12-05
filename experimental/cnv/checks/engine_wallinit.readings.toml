@@ -497,6 +497,13 @@ proves = "Two same-owner retail AlliedWallPiece hubs preplaced on the same axis 
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'far hub', 'WallStatus', 'Middle')) for s in (4, 8, 14, 19)] == [(10, 10, 0, 0)] * 4"
 
 [[reading]]
+id = "spawning_a_far_allied_wall_hub_beside_a_preplaced_hub_leaves_the_middle_empty"
+scene = {build = "wallmixhubs", check = "a", until = 20}
+bench = "E966 CampWallMixHubA_mcp_1204_195828: near hub / far area / WallStatus / Middle = 10 / 0 / 0 / 0 at logic s2.67–5.6 and 10 / 1 / 0 / 0 at s6.67–22.93."
+proves = "With a retail AlliedWallPiece hub preplaced and the same-owner far hub spawned unnamed by script on the same axis 135 units away, the near hub survives and the far area gains one WALL_PIECE. The middle remains empty and the player counts no WALL_SEGMENT. Other spacing and paid connections remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'far hub', 'WallStatus', 'Middle')) for s in (4, 8, 14, 19)] == [(10, 0, 0, 0)] + [(10, 1, 0, 0)] * 3"
+
+[[reading]]
 id = "destroying_the_soviet_wall_plug_opens_the_middle_without_harming_the_flanks"
 scene = {build = "wallinitplug", check = "a", until = 18, shot_clock = true}
 bench = "CampWallPlugA_mcp_1130_034222: Middle / South / North / Walker = 100 / 1100 / 1100 / 0 at f44; Middle drops to 60 at f98, 20 at f126, 0 at f160. The flanks stay 1100. Walker reads 1 at f180 and 3 at f208. In the first run (CampWallPlugA_mcp_1130_033825), image 0033 shows the engineer past the middle with the collapse debris still visible."

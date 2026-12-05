@@ -36,6 +36,7 @@ wallinitagain:a (2026-12-04): NO_ATTACK holds at one through the child spawn, th
 wallinitnum:a (2026-12-04): numeric 0 / numeric 1 / no-module wall / WALL_SEGMENT count = 10 / 11 / 10 / 1.
 wallinitflags:b (2026-12-04): after named creation, hub / secondary / no module (alive*10 + NO_ATTACK) / total WALL_SEGMENT = 10 / 11 / 10 / 2.
 wallinitflags:c (2026-12-04): the two player-wide status counts reach one together after the unnamed secondary wall spawns.
+wallmixhubs:a (2026-12-04): the far area goes from zero to one after unnamed spawn; the near hub survives with no connecting wall.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -207,13 +208,26 @@ def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT'
     return t
 
 
-def wall_hubs(m, preplaced=False):
+HUB_SCENES = {'wallspawnhubs': 'scripted', 'wallmaphubs': 'preplaced', 'wallmixhubs': 'mixed'}
+
+
+def wall_hubs(m, placement):
     """Look for automatically filled cells between two retail hubs on the same axis."""
     roles = ('hub', 'far hub')
-    if preplaced:
-        t = check(m, roles=roles, wall_status=0, secondary_roles=())
-    else:
+    if placement == 'scripted':
         t = unnamed(m, roles=roles)
+    else:
+        t = check(m, roles=roles if placement == 'preplaced' else roles[:1], wall_status=0, secondary_roles=())
+    if placement == 'mixed':
+        spawn = 'spawn far hub'
+        t.scripts += [
+            Script('Test - arm far hub', [], [('SET_TIMER', spawn, 90)]),
+            Script('Test - spawn far hub', [('TIMER_EXPIRED', spawn)], [
+                ('CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT', m.role('hub').template, m.team('p1'), m.mark(spawn))]),
+        ]
+        t.areas[spawn] = square(*m.point(spawn), 35)
+        counted('Wall far hub', 'far hub', t, kind=kindof('WALL_PIECE'), area=spawn, player=m.player('p1'), most=2)
+        t.expect += [('far hub', 3, '==', 0, 5), ('far hub', 8, '==', 1)]
     x, y = m.point('spawn hub')
     _, far_y = m.point('spawn far hub')
     t.areas['Between hubs'] = square(x, (y + far_y) / 2, 45)
@@ -448,7 +462,7 @@ def plug_scene():
 
 
 def retail_spawn_scene(name, faction, separation=300, far_role='segment', far_suffix='WallSegmentPiece',
-                       *, spawn_separation=None, preplaced_at_spawn=False):
+                       *, spawn_separation=None, preplaced_at_spawn=False, spawn_only_far=False):
     from maps import festival
     from parts import Mission
 
@@ -456,7 +470,8 @@ def retail_spawn_scene(name, faction, separation=300, far_role='segment', far_su
     for role, suffix, dy in [('hub', 'WallPiece', -150), (far_role, far_suffix, -150 + separation)]:
         spawn_y = -150 + spawn_separation if role == far_role and spawn_separation is not None else dy
         x, y = (300, spawn_y) if preplaced_at_spawn else (0, dy)
-        m.put(faction + suffix, 'west field', x, y, role=role, name='Wall ' + role)
+        if role == 'hub' or not spawn_only_far:
+            m.put(faction + suffix, 'west field', x, y, role=role, name='Wall ' + role)
         m.waypoint('spawn ' + role, 'Wall Spawn ' + role, 'west field', 300, spawn_y)
     return m
 
@@ -504,6 +519,8 @@ MISSION = {'wallinitplug': plug_scene,
            'wallspawnhubs': lambda: retail_spawn_scene('CampWallHubs', 'Allied', 135, 'far hub', 'WallPiece'),
            'wallmaphubs': lambda: retail_spawn_scene('CampWallMapHub', 'Allied', 135, 'far hub', 'WallPiece',
                                                      preplaced_at_spawn=True),
+           'wallmixhubs': lambda: retail_spawn_scene('CampWallMixHub', 'Allied', 135, 'far hub', 'WallPiece',
+                                                     preplaced_at_spawn=True, spawn_only_far=True),
            'wallhubadj': lambda: retail_spawn_scene('CampWallHubAdj', 'Soviet', separation=45),
            'walljpnadj': lambda: retail_spawn_scene('CampWallJpnAdj', 'Japan', separation=45),
            'wallalladj': lambda: retail_spawn_scene('CampWallAllAdj', 'Allied', separation=45),
@@ -516,8 +533,8 @@ MISSION = {'wallinitplug': plug_scene,
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitnum': {'a': check},
-          'wallspawnhubs': {'a': wall_hubs},
-          'wallmaphubs': {'a': lambda m: wall_hubs(m, preplaced=True)},
+          **{build: {'a': lambda m, placement=placement: wall_hubs(m, placement)}
+             for build, placement in HUB_SCENES.items()},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
