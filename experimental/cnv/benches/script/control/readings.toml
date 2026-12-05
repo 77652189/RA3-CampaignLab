@@ -351,6 +351,16 @@ proves = "CLEAR_ENEMY_PLAYER_PRIORITY: that enemy's entry out, the others kept (
 let = {near = "first('到近厂')"}
 expect = "near is not None and abs(near - 14) <= 2 and first('到远厂') is None"
 
+[[reading]]
+bench_id = "engine_aifav"
+id = "automatic_scheme_lets_the_script_table_go"
+scene = {build = "aiprioauto", check = "a", until = 70.0}
+bench = "aiprioauto (Player_1 set 30, then USE_AUTOMATIC_ENEMY_PLAYER_PRIORITY_SCHEME NearestFirst_AllowTies; CampAIPrioAutoA_mcp_1204_182716, A550): 到近厂 4 @ s13, 4 s14-s20; 到远厂 0 to s24"
+proves = "USE_AUTOMATIC_ENEMY_PLAYER_PRIORITY_SCHEME: the script's table let go (Player_1's 30 no longer first), the nearest enemy first"
+item = ["脚本动作 SKIRMISH_AI_USE_AUTOMATIC_ENEMY_PLAYER_PRIORITY_SCHEME"]
+let = {near = "first('到近厂')"}
+expect = "near is not None and abs(near - 13) <= 2 and first('到远厂') is None"
+
 # A round 274 (11-17): benches/script/control/scenes.py#engine_aiflip, six runs; native picks in work/re/a274_flip_measured.json, the
 # counters in each run's cnv_result.txt (work/testbench/runs/CampAllF*A_mcp_1117_*). s5 (twenty tanks) is s1's friend
 # at the start; on / off / late turn it enemy at 5 s (on: the action at the 10 s wake, late: at 3 s), woff / won at

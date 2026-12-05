@@ -197,6 +197,11 @@ def skirmish_ai_set_favored_enemy(sim, name, a, script):
     _priority(sim, a[0], (None, 0), (a[1], 10))
 
 
+def skirmish_ai_use_automatic_enemy_player_priority_scheme(sim, name, a, script):
+    # (player, scheme): the script's table let go, that sort from now on (simai: 'enemy scheme'). Bench A550 aiprioauto
+    _priority(sim, a[0], ('scheme', str(a[1])))
+
+
 def skirmish_ai_clear_enemy_player_priority(sim, name, a, script):
     # CLEAR_ALL (player): the favored enemy's clear alone (program: the same call); CLEAR_ENEMY_PLAYER_PRIORITY
     # (player, enemy): that entry out, the re-sort off -- SET_ENEMY_PLAYER_PRIORITY's n 0. Bench A295 engine_aifav
@@ -275,6 +280,7 @@ ACTIONS = {
     'SKIRMISH_AI_SET_FAVORED_ENEMY': skirmish_ai_set_favored_enemy,
     'SKIRMISH_AI_CLEAR_ALL_ENEMY_PLAYERS_PRIORITIES': skirmish_ai_clear_enemy_player_priority,
     'SKIRMISH_AI_CLEAR_ENEMY_PLAYER_PRIORITY': skirmish_ai_clear_enemy_player_priority,
+    'SKIRMISH_AI_USE_AUTOMATIC_ENEMY_PLAYER_PRIORITY_SCHEME': skirmish_ai_use_automatic_enemy_player_priority_scheme,
     'SKIRMISH_AI_TRANSFER_ALL': skirmish_ai_transfer_all,
     'PLAYER_TOGGLE_SKIRMISH_AI': player_toggle_skirmish_ai,
     'UNIT_AI_TRANSFER_ALL': unit_ai_transfer_all,

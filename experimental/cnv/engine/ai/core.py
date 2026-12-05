@@ -567,6 +567,9 @@ class Brain:
             if enemy == '*':        # SET_ALL (act_player): the enemies when the action ran (review vv)
                 self.ai.tell(Command('enemy priorities', {'n': n, 'enemies': list(foes[0])}))
                 continue
+            if enemy == 'scheme':   # USE_AUTOMATIC_ENEMY_PLAYER_PRIORITY_SCHEME (act_player): n is the scheme's name
+                self.ai.tell(Command('enemy scheme', {'sorting': n}))
+                continue
             self.ai.tell(Command('enemy priority', {'player': enemy, 'n': n}))
         self._prio_seen = len(calls)
 

@@ -934,6 +934,8 @@ def engine_aifav():
       aiprioauto  AUTO NearestFirst_AllowTies              PASS CampAIPrioAutoA_mcp_1122_003641: 到近厂 s15, 到远厂 never --
                   the re-sort puts the nearer enemy a tier above (aipriodef alone: the far plant). The simulator does not
                   do it (no sort command in the model, asked of B) and takes the near plant by its one-tier rule: no reading.
+                  A550 (12-04): Player_1 set 30 first (as fav / clr1), so the action undone goes far. PASS
+                  CampAIPrioAutoA_mcp_1204_182716: 到近厂 s13, 到远厂 never; the model's 'enemy scheme' since.
     """
     import registry
     from checks import engine_aiprio as ap
@@ -948,7 +950,7 @@ def engine_aifav():
         'aipriofav': ('CampAIPrioFav', [(SET_ONE, 'p1', 30), (FAVORED, 's4')]),
         'aiprioclr': ('CampAIPrioClr', [(CLEAR_ALL,), (SET_ONE, 's4', 10)]),
         'aiprioclr1': ('CampAIPrioClr1', [(SET_ONE, 'p1', 30), (CLEAR_ONE, 'p1')]),
-        'aiprioauto': ('CampAIPrioAuto', [(AUTO, 'NearestFirst_AllowTies')]),
+        'aiprioauto': ('CampAIPrioAuto', [(SET_ONE, 'p1', 30), (AUTO, 'NearestFirst_AllowTies')]),
     }
 
 
