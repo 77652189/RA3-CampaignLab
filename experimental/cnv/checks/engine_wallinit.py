@@ -508,14 +508,14 @@ def one_cell_connection(m, count_segment_template=False, funds=10000, top_ups=()
                         preplaced_hub=preplaced_hub)
 
 
-def plug_scene():
+def plug_scene(name='CampWallPlug', faction='Soviet'):
     from maps import festival
     from parts import Mission
 
-    m = Mission(name='CampWallPlug', map=festival, ext=True)
+    m = Mission(name=name, map=festival, ext=True)
     site = 'west field'
     for role, dy in [('gate_s', -45), ('gate', 0), ('gate_n', 45)]:
-        m.put('SovietWallSegmentPiece', site, 0, dy, role=role, side='s1', name=role, angle=1.571)
+        m.put(faction + 'WallSegmentPiece', site, 0, dy, role=role, side='s1', name=role, angle=1.571)
     for role, dy in [('gun south', -27), ('gun north', 27)]:
         m.put('AlliedAntiVehicleVehicleTech1', site, -120, dy, role=role, name=role, angle=0)
     m.put('AlliedEngineer', site, -75, 0, role='walker', name='walker', angle=0)
@@ -552,7 +552,7 @@ PLUG_SCENES = {
 
 def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, rebuild=False):
     """Compare routes past a surviving, removed, or script-rebuilt middle wall."""
-    wall_health = 300  # retail Soviet wall
+    wall_health = 300  # retail Soviet and Allied walls
     survives_damage = 0 < damage < wall_health
     t = Test()
     gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
@@ -608,6 +608,7 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
 
 
 MISSION = {'wallinitplug': plug_scene,
+           'wallallplug': lambda: plug_scene('CampWallAllGap', 'Allied'),
            'wallspawnhubs': lambda: retail_spawn_scene('CampWallHubs', 'Allied', 135, 'far hub', 'WallPiece'),
            'wallmaphubs': lambda: retail_spawn_scene('CampWallMapHub', 'Allied', 135, 'far hub', 'WallPiece',
                                                      preplaced_at_spawn=True),
@@ -657,6 +658,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {v: (lambda m, options=options: plug(m, **options))
                            for v, options in PLUG_SCENES.items()},
+          'wallallplug': {'a': lambda m: plug(m, **PLUG_SCENES['i'])},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,

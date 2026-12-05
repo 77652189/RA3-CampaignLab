@@ -684,6 +684,20 @@ expect = "[rows[times.index(s)]['Middle'] for s in (7, 15, 17)] == [1001] * 3"
 mismatch = {xfail = "E982: the live wall reads 1001 on the bench and 1000 in replay; see work/re/e982_wall_plug_one_hp.md"}
 
 [[reading]]
+id = "lethal_script_damage_removes_only_the_allied_middle_wall"
+scene = {build = "wallallplug", check = "a", until = 19}
+bench = "E983 CampWallAllGapA_mcp_1204_225454: Middle / South / North were 1100 / 1100 / 1100 through s5.73, 1000 / 1100 / 1100 at s6.07, and 0 / 1100 / 1100 from s6.40. The damage log reports 0/300 HP for the middle at f91."
+proves = "300 points of scripted damage destroy the preplaced Allied middle segment, leaving both flanks at full health with WALL_SEGMENT. The transient status at zero health remains a gap."
+expect = "[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 9, 11, 17)] == [(1100, 1100, 1100)] + [(0, 1100, 1100)] * 4"
+
+[[reading]]
+id = "the_engineer_crosses_the_gap_in_the_allied_wall"
+scene = {build = "wallallplug", check = "a", until = 19}
+bench = "E983 CampWallAllGapA_mcp_1204_225454: Walker was 0 through s8.33, 1 from s8.67, and 3 from s10.27. The engineer took the move at f106 and crossed the axis between f134 and f135, within 3 units of the middle."
+proves = "With both flanks still in place, the engineer enters the central opening and reaches the far side when ordered to move after the destruction delay."
+expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 9, 11, 17)] == [0, 0, 1, 3, 3]"
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."
