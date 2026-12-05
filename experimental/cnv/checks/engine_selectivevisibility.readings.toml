@@ -203,3 +203,19 @@ bench = "X186 CampBcnBindDmgA_mcp_1204_233815: goal/host-and-control masks were 
 proves = "Both beacons are absent by the first HUD sample after the lethal damage."
 expect = "[rows[27]['终点信标'], rows[27]['宿主与对照']] == [0, 48]"
 mismatch = {xfail = "Default tick replay reads 3/48 at s27 and 0/48 at s28. Frame-clock replay clears by s27. See work/re/x186_selectivevisibility_carrier_damage.md and handoff-x.md."}
+
+[[reading]]
+id = "ocl_attached_beacons_clear_after_tank_fire_kills_their_carriers"
+scene = {build = "engine_selectivevisibility_lifecycle_weapon", check = "a", until = 55, shot_clock = true}
+bench = """X187 CampBcnBindGunA_mcp_1204_235114: both tanks hit their carriers at f432 (330/500 HP).
+Both attached beacons reach zero HP at f472. Goal/host-and-control masks are 3/63 at f366–469 and 0/48 at f474–836."""
+proves = "Ordinary tank fire kills both carriers and their attached beacons disappear while the preplaced control stays. Replay checks HUD windows; exact cleanup timing remains a gap."
+expect = "[[rows[t]['终点信标'], rows[t]['宿主与对照']] for t in (25, 30, 31, 32, 54)] == [[3, 63], [3, 63], [3, 63], [0, 48], [0, 48]]"
+
+[[reading]]
+id = "both_beacon_carriers_still_live_at_the_s31_hud_window"
+scene = {build = "engine_selectivevisibility_lifecycle_weapon", check = "a", until = 33}
+bench = "X187 CampBcnBindGunA_mcp_1204_235114: goal/host-and-control masks are 3/63 at both f464 and f469."
+proves = "The host bits and both attached beacons are still present around s31."
+expect = "[rows[31]['终点信标'], rows[31]['宿主与对照']] == [3, 63]"
+mismatch = {xfail = "Default tick replay reads 3/48 at s31. Frame-clock replay reads 3/63. See work/re/x187_selectivevisibility_carrier_weapon.md and handoff-x.md."}

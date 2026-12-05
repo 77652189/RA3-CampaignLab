@@ -5,6 +5,7 @@ the human after the map is revealed. Discovery is sampled separately
 because its latch may disagree with the current drawable visibility.
 
 X169 (12-04): attached stock first visible at f306 and hidden again at f384, while both beacons counted.
+X187 (12-04): both carriers take tank fire at f432, and the goal/host-and-control masks go from 3/63 to 0/48 between f469 and f474.
 """
 import re
 from functools import partial
@@ -175,6 +176,7 @@ def transfer_check(m, recipient_side, recipient_bit, relations):
 
 
 LIFECYCLE_ARMS = (('Stock', ATTACHED, -125, 1), ('Off', ATTACHED_OFF, 125, 2))
+CARRIER_ATTACKER = 'SovietAntiVehicleVehicleTech3'
 
 
 def beacon_carrier(lane, beacon):
@@ -203,11 +205,14 @@ def beacon_carrier(lane, beacon):
     return host
 
 
-def lifecycle_mission(name):
+def lifecycle_mission(name, weapon_attack=False):
     off = module_off('Neutral/Props/MultiplayerBeacon.xml', ATTACHED, ATTACHED_OFF)
     m = Mission(name=name, map=probe_range, units=[off])
     m.ext = True
     m.spawns.update((ATTACHED, ATTACHED_OFF))
+    if weapon_attack:
+        m.spawns.add(CARRIER_ATTACKER)
+        m.crew('BeaconAttackers', 's2')
     for lane, beacon, dx, _ in LIFECYCLE_ARMS:
         host = beacon_carrier(lane, beacon)
         m.units.append(host)
@@ -216,17 +221,18 @@ def lifecycle_mission(name):
     return m
 
 
-# Mod name, initial observer relation, switches, transfer frame, optional lethal damage.
+# Mod name, observer relation, switches, transfer frame, optional damage and weapon attack.
 LIFECYCLE_SCENES = {
-    'lifecycle': ('CampBcnBind', FRIEND, (), None),
+    'lifecycle': ('CampBcnBind', FRIEND, (), None, None, False),
     # Foreign stock beacons should draw only during the observer's Friend window.
-    'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL)), None),
-    'lifecycle_transfer': ('CampBcnBindOwn', ENEMY, (), 375),
-    'lifecycle_damage': ('CampBcnBindDmg', FRIEND, (), None, 5000),
+    'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL)), None, None, False),
+    'lifecycle_transfer': ('CampBcnBindOwn', ENEMY, (), 375, None, False),
+    'lifecycle_damage': ('CampBcnBindDmg', FRIEND, (), None, 5000, False),
+    'lifecycle_weapon': ('CampBcnBindGun', FRIEND, (), None, None, True),
 }
 
 
-def lifecycle_check(m, initial, switches, transfer, damage=None):
+def lifecycle_check(m, initial, switches, transfer, damage, weapon_attack):
     """Track both OCL beacons through movement and changes to the carrier or its owner."""
     t = Test()
     viewer, owner = m.player('p1'), m.player('s1')
@@ -240,7 +246,11 @@ def lifecycle_check(m, initial, switches, transfer, damage=None):
     t.areas['Control'] = square(x, y, 35)
     state = [(16, ('NAMED_NOT_DESTROYED', 'Preplaced control')),
              (32, (area_count, owner, 3, 1, ATTACHED, 'Control'))]
-    start, end, move, remove, capture = [], [], [], [], []
+    start, end, move, remove, capture, attack = [], [], [], [], [], []
+    if weapon_attack:
+        attacker = m.player('s2')
+        t.scripts[0].do += [('PLAYER_RELATES_PLAYER', attacker, owner, ENEMY),
+                            ('PLAYER_RELATES_PLAYER', owner, attacker, ENEMY)]
     for lane, beacon, dx, bit in LIFECYCLE_ARMS:
         host = lane + ' carrier'
         a, b = lane + ' start', lane + ' goal'
@@ -251,7 +261,13 @@ def lifecycle_check(m, initial, switches, transfer, damage=None):
         end.append((bit, (area_count, owner, 3, 1, beacon, b)))
         state += [(bit, ('NAMED_NOT_DESTROYED', host)), (4 * bit, ('NAMED_INSIDE_AREA', host, b))]
         move.append(('MOVE_NAMED_UNIT_TO', host, b))
-        remove.append(('NAMED_DELETE', host) if damage is None else ('NAMED_DAMAGE', host, damage))
+        if weapon_attack:
+            gun = lane + ' attacker'
+            t.waypoints[gun] = x + dx, y + 215
+            remove.append(('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', gun, CARRIER_ATTACKER, m.teams['BeaconAttackers'], gun))
+            attack.append(('NAMED_ATTACK_NAMED', gun, host))
+        else:
+            remove.append(('NAMED_DELETE', host) if damage is None else ('NAMED_DAMAGE', host, damage))
         if transfer is not None:
             end.append((4 * bit, (area_count, viewer, 3, 1, beacon, b)))
             state.append((64 * bit, ('NAMED_OWNED_BY_PLAYER', viewer, host)))
@@ -262,6 +278,8 @@ def lifecycle_check(m, initial, switches, transfer, damage=None):
     s8.frames(t, 'BeaconFrame', '逻辑帧', [])
     for frame, actions in ((325, move), (400, remove)):
         t.scripts.append(Script(f'Test - carrier phase {frame}', [('COUNTER', 'BeaconFrame', 3, frame)], actions))
+    if weapon_attack:
+        t.scripts.append(Script('Test - attack carriers', [('COUNTER', 'BeaconFrame', 3, 410)], attack))
     if transfer is not None:
         t.scripts.append(Script('Test - transfer carriers', [('COUNTER', 'BeaconFrame', 3, transfer)], capture))
     for frame, relation in switches:
@@ -269,11 +287,12 @@ def lifecycle_check(m, initial, switches, transfer, damage=None):
             ('PLAYER_RELATES_PLAYER', viewer, owner, relation),
         ]))
     s8.watch(t, 90, every=0.25)
-    t.bench[-1][1]['until'] = 'c4>=435'
+    t.bench[-1][1]['until'] = 'c4>=835' if weapon_attack else 'c4>=435'
     t.bench.insert(0, ('bench_camera', dict(x=x, y=y, look=False)))
+    after = 54 if weapon_attack else 27
     t.expect = [('起点信标', 0, 'ever==', 3), ('终点信标', 0, 'ever==', 3),
-                ('宿主与对照', 0, 'ever==', 63), ('宿主与对照', 27, '==', 48),
-                ('起点信标', 27, '==', 0), ('终点信标', 27, '==', 0)]
+                ('宿主与对照', 0, 'ever==', 63), ('宿主与对照', after, '==', 48),
+                ('起点信标', after, '==', 0), ('终点信标', after, '==', 0)]
     if transfer is not None:
         t.expect.append(('宿主与对照', 25.5, '==', 255, 26.3))
     return t
@@ -288,10 +307,10 @@ CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, FRI
 CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, ENEMY, ENEMY)
 CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_check(m, FRIEND, ENEMY)
 CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
-for scene, (name, *options) in LIFECYCLE_SCENES.items():
+for scene, (name, *options, weapon_attack) in LIFECYCLE_SCENES.items():
     key = 'engine_selectivevisibility_' + scene
-    MISSION[key] = partial(lifecycle_mission, name)
-    CHECKS[key] = {'a': lambda m, options=options: lifecycle_check(m, *options)}
+    MISSION[key] = partial(lifecycle_mission, name, weapon_attack=weapon_attack)
+    CHECKS[key] = {'a': lambda m, options=(*options, weapon_attack): lifecycle_check(m, *options)}
 SCENES = {
     'observer_switch': (partial(mission, name='CampBcnObsSw'), ARMS, True, (ENEMY, ENEMY), 0.5),
     'owner_switch': (partial(mission, name='CampBcnOwnSw'), ARMS, False, (ENEMY, ENEMY), 0.5),
