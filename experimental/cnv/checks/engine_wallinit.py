@@ -33,6 +33,7 @@ wallinitchild:a (2026-12-04): unnamed child / no-module / direct wall counts rea
 wallinitover:a (2026-12-04): the unnamed child adds one WALL_SEGMENT at s2.93; the direct wall adds one NO_ATTACK at s10.87.
 wallinitstop:a (2026-12-04): the parent adds one NO_ATTACK at s2.93; neither the no-module control nor the child adds another.
 wallinitagain:a (2026-12-04): NO_ATTACK holds at one through the child spawn, then rises to two at s10.93.
+wallinitnum:a (2026-12-04): numeric 0 / numeric 1 / no-module wall / WALL_SEGMENT count = 10 / 11 / 10 / 1.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -468,6 +469,7 @@ MISSION = {'wallinitplug': plug_scene,
            'wallinitjpn': lambda: retail_spawn_scene('CampWallJpn', 'Japan')}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
+          'wallinitnum': {'a': check},
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,

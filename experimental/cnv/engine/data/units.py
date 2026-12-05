@@ -1441,7 +1441,7 @@ def wall_builder_start(template, own=None):
     combinations are INFERRED. Construction, connections, limits and model flags are gaps.
     """
     for head, _ in module_blocks(template, 'WallBuilderBehavior', own):
-        return {'secondary': _attr(head, 'StartInSecondaryModel', 'false').lower() == 'true',
+        return {'secondary': _attr(head, 'StartInSecondaryModel', 'false').lower() in ('true', '1'),
                 'status': _attr(head, 'SecondaryObjectStatus', 'WALL_SEGMENT')}
     return None
 

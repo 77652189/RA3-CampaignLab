@@ -7,7 +7,7 @@ from maps import festival, probe_range
 from parts import Mission, Unit
 
 
-def wall(mode, secondary_status=None):
+def wall(mode, secondary_status=None, numeric_start=False):
     name = 'CNVWall' + mode.title()
     with open(os.path.join(labpaths.SDK3, 'SageXML', 'Allied', 'Structures',
                            'AlliedWallPiece.xml'), encoding='utf-8-sig') as f:
@@ -19,7 +19,9 @@ def wall(mode, secondary_status=None):
     if mode == 'none':
         replacement = ''
     else:
-        attrs = f'MaxNumSegments="10" StartInSecondaryModel="{str(mode == "segment").lower()}"'
+        starts_secondary = mode == 'segment'
+        start_value = str(int(starts_secondary)) if numeric_start else str(starts_secondary).lower()
+        attrs = f'MaxNumSegments="10" StartInSecondaryModel="{start_value}"'
         if secondary_status:
             attrs += f' SecondaryObjectStatus="{secondary_status}"'
         replacement = module.replace('MaxNumSegments="10"', attrs)
@@ -35,10 +37,12 @@ def inherit_wall(name, parent, override=''):
 
 
 def mission(secondary_status=None, inherited=False, child_status=None, child_starts_secondary=None,
-            grandchild=False, grandchild_starts_secondary=False):
+            grandchild=False, grandchild_starts_secondary=False, numeric_start=False):
     parent_mode = 'hub' if child_starts_secondary is True else 'segment'
-    units = [wall(mode, secondary_status) for mode in ('hub', parent_mode, 'none')]
+    units = [wall(mode, secondary_status, numeric_start) for mode in ('hub', parent_mode, 'none')]
     name = 'CampWallAlt' if secondary_status else 'CampWallInit'
+    if numeric_start:
+        name = 'CampWallNum'
     roles = ('hub', 'segment', 'none')
     if inherited:
         parent = units[1].id
@@ -107,6 +111,7 @@ def construction(enabled=True, max_segments=None, exclude_template=None):
 
 
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
+           'wallinitnum': lambda: mission(numeric_start=True),
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),
            'wallinitchild': lambda: mission(secondary_status='NO_ATTACK', inherited=True),
            'wallinitover': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_status='WALL_SEGMENT'),

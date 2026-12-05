@@ -6,6 +6,13 @@ proves = "The named preplaced secondary wall carries WALL_SEGMENT and the player
 expect = "all((r['hub'], r['segment'], r['none'], r['WallStatus']) == (10, 11, 10, 1) for r in rows[2:])"
 
 [[reading]]
+id = "numeric_secondary_start_enables_only_the_wall_configured_with_one"
+scene = {build = "wallinitnum", check = "a", until = 13}
+bench = "E953 CampWallNumA_mcp_1204_172438: hub / segment / no module / WallStatus = 10 / 11 / 10 / 1 at s1–13."
+proves = "For preplaced walls, numeric StartInSecondaryModel=1 sets WALL_SEGMENT. Numeric 0 and the no-module wall leave it clear."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (2, 6, 12)] == [(10, 11, 10, 1)] * 3"
+
+[[reading]]
 id = "script_created_wall_segment_starts_with_the_secondary_status"
 scene = {build = "engine_wallinit", check = "b", until = 12}
 bench = "E295 CampWallInitB_mcp_1127_084212: hub / segment / no module 10 / 11 / 10 at s1-s13"
