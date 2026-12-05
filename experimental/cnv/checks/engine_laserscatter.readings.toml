@@ -120,3 +120,41 @@ bench = "X177 CampLaserScatJ_mcp_1204_205750: ua records the 75-unit neutral sec
 proves = "The mutually neutral secondary takes damage at the same offset as the enemy secondary."
 expect = ["win(8, 12, 'neutral splash HP') == [93] * 5"]
 mismatch = {xfail = "The neutral secondary stays at 100% in the simulator; see work/re/x177_weaponscatter_neutral.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_secondary_stays_full_when_the_shooter_sets_friend_and_the_target_sets_neutral"
+scene = {build = "engine_laserscatter", check = "k", until = 13}
+bench = "X178 CampLaserScatK_mcp_1204_211534: both primaries and both secondaries were at 100% at logic s4. From s5.67 through s14.07 the primaries were at 47%, the enemy secondary at 93%, and the other secondary at 100%."
+proves = "Both primaries are hit and the secondary stays undamaged in the lane scripted Friend from shooter to target owner and Neutral in reverse."
+expect = ["all(win(4, 4, k) == [100] and all(0 < hp < 100 for hp in win(8, 12, k)) for k in ('retail primary HP', 'outgoing friend primary HP'))", "win(4, 4, 'retail splash HP') == [100]", "win(4, 12, 'outgoing friend splash HP') == [100] * 9"]
+
+[[reading]]
+id = "mirage_enemy_secondary_is_hit_in_the_outgoing_friend_control_scene"
+scene = {build = "engine_laserscatter", check = "k", until = 13}
+bench = "X178 CampLaserScatK_mcp_1204_211534: ua records the enemy secondary taking 25 damage at f79, leaving 355/380 HP. The counter shows 93% through logic s14.07."
+proves = "Scatter damage reaches the enemy secondary at the same 75-unit offset."
+expect = ["win(8, 12, 'retail splash HP') == [93] * 5"]
+mismatch = {xfail = "The enemy secondary stays at 100% in the simulator; see work/re/x178_weaponscatter_oneway.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_both_primary_shots_land_when_the_secondary_owner_sets_friend"
+scene = {build = "engine_laserscatter", check = "l", until = 13}
+bench = "X178 CampLaserScatL_mcp_1204_212032: all four targets were at 100% at logic s4 and both primaries were at 47% from s5.33 through s14.00."
+proves = "Both primary shots land in the reversed one-way diplomacy scene."
+expect = ["all(win(4, 4, k) == [100] and all(0 < hp < 100 for hp in win(8, 12, k)) for k in ('retail primary HP', 'incoming friend primary HP'))", "all(win(4, 4, k) == [100] for k in ('retail splash HP', 'incoming friend splash HP'))"]
+
+[[reading]]
+id = "mirage_enemy_secondary_is_hit_in_the_incoming_friend_control_scene"
+scene = {build = "engine_laserscatter", check = "l", until = 13}
+bench = "X178 CampLaserScatL_mcp_1204_212032: ua records the enemy secondary at 355/380 HP at f79. Its counter shows 93% from logic s5.33 through s14.00."
+proves = "The enemy secondary takes scatter damage at the same 75-unit offset in the reversed scene."
+expect = ["win(8, 12, 'retail splash HP') == [93] * 5"]
+mismatch = {xfail = "The enemy secondary stays at 100% in the simulator; see work/re/x178_weaponscatter_oneway.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_secondary_is_hit_when_the_shooter_sets_neutral_and_the_target_sets_friend"
+scene = {build = "engine_laserscatter", check = "l", until = 13}
+bench = "X178 CampLaserScatL_mcp_1204_212032: ua records the second lane's secondary at 355/380 HP at f79. Its counter shows 93% from logic s5.33 through s14.00."
+proves = "The secondary takes scatter damage in the lane scripted Neutral from shooter to target owner and Friend in reverse."
+expect = ["win(8, 12, 'incoming friend splash HP') == [93] * 5"]
+mismatch = {xfail = "The incoming-Friend secondary stays at 100% in the simulator; see work/re/x178_weaponscatter_oneway.md and handoff-x.md."}

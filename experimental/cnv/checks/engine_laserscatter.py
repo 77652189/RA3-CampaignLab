@@ -14,6 +14,7 @@ The distance scenes fire two stock shots, then swap the lanes to check placement
 2026-12-04 h: At equal offsets the enemy secondary reaches 93% and the shooter's own secondary stays at 100%.
 2026-12-04 i: At equal offsets the enemy secondary reaches 93% and the mutual ally stays at 100%.
 2026-12-04 j: Both primary targets reach 47% and the enemy and neutral secondary targets reach 93%.
+2026-12-04 k/l: The one-way Friend secondary stays at 100% when set by the shooter and reaches 93% in reverse.
 """
 import re
 from pathlib import Path
@@ -32,7 +33,7 @@ OCL = 'OCL_' + NODE
 TARGET = 'JapanAntiVehicleVehicleTech1'
 
 # Counter label, clone name, remove laser, edit endpoint, remove dispatch,
-# second lane's splash and x offsets, splash owner, mutual relation, and whether its splash takes damage.
+# second lane's splash and x offsets, splash owner, outgoing/incoming relations, and whether its splash takes damage.
 SCENES = {
     'a': ('long', 'CNV_LongScatter', False, False, False, 75, 155, 's1', None, True),
     'b': ('off', 'CNV_ModScatter', True, False, False, 75, 155, 's1', None, True),
@@ -42,8 +43,10 @@ SCENES = {
     'f': ('far', None, False, False, False, 160, 155, 's1', None, False),
     'g': ('far', None, False, False, False, 160, -155, 's1', None, False),
     'h': ('same owner', None, False, False, False, 75, 155, 'p1', None, False),
-    'i': ('ally', None, False, False, False, 75, 155, 's2', (2, 0.0, 'Friend'), False),
-    'j': ('neutral', None, False, False, False, 75, 155, 's2', (1, 0.0, 'Neutral'), True),
+    'i': ('ally', None, False, False, False, 75, 155, 's2', ('Friend', 'Friend'), False),
+    'j': ('neutral', None, False, False, False, 75, 155, 's2', ('Neutral', 'Neutral'), True),
+    'k': ('outgoing friend', None, False, False, False, 75, 155, 's2', ('Friend', 'Neutral'), False),
+    'l': ('incoming friend', None, False, False, False, 75, 155, 's2', ('Neutral', 'Friend'), True),
 }
 
 
@@ -114,8 +117,9 @@ def check(m, scene):
              ('SET_MILLISECOND_TIMER', 'Scatter fire', 5.0), ('SET_MILLISECOND_TIMER', 'Scatter cease', 6.5)]
     if relation is not None:
         other = m.player(splash_owner)
-        setup += [('PLAYER_RELATES_PLAYER', p1, other, relation),
-                  ('PLAYER_RELATES_PLAYER', other, p1, relation)]
+        values = {'Neutral': 1, 'Friend': 2}
+        for source, target, stance in zip((p1, other), (other, p1), relation):
+            setup.append(('PLAYER_RELATES_PLAYER', source, target, (values[stance], 0.0, stance)))
     fire, cease = [], []
     for lane, dx, attacker, gap, splash_side in (
             ('retail', -variant_dx, MIRAGE, 75, 's1'),
