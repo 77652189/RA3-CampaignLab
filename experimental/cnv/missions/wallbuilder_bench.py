@@ -116,20 +116,22 @@ def construction(enabled=True, max_segments=None, exclude_template=None):
     return m
 
 
-def model_start(custom_model='SPECIALPOWER1_READY', inherited=False):
+def model_start(custom_model='SPECIALPOWER1_READY', child_starts_secondary=None):
     controls = {
         'default': wall('segment'),
         'custom': wall('segment', secondary_model=custom_model),
         'disabled': wall('hub', secondary_model='SPECIALPOWER1_READY'),
     }
     name = 'CampWallModel' if custom_model == 'SPECIALPOWER1_READY' else 'CampWallModMix'
-    if inherited:
-        name = 'CampWallInMod'
-        controls['disabled'] = wall('hub', secondary_model=custom_model)
-        controls['custom'] = inherit_wall(
-            'CNVWallModelChild', controls['disabled'].id,
+    if child_starts_secondary is not None:
+        parent, child = ('disabled', 'custom') if child_starts_secondary else ('custom', 'disabled')
+        name = 'CampWallInMod' if child_starts_secondary else 'CampWallOffMod'
+        if child_starts_secondary:
+            controls[parent] = wall('hub', secondary_model=custom_model)
+        controls[child] = inherit_wall(
+            'CNVWallModelChild', controls[parent].id,
             '<Behaviors><WallBuilderBehavior id="ModuleTag_WallBuilder" '
-            'StartInSecondaryModel="true"/></Behaviors>')
+            f'StartInSecondaryModel="{str(child_starts_secondary).lower()}"/></Behaviors>')
     m = Mission(name=name, map=festival, units=list(controls.values()))
     m.ext = True
     for i, (role, unit) in enumerate(controls.items()):
@@ -142,7 +144,8 @@ def model_start(custom_model='SPECIALPOWER1_READY', inherited=False):
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitmodel': model_start,
            'wallinitmix': lambda: model_start('WALL_SEGMENT SPECIALPOWER1_READY'),
-           'wallinitimod': lambda: model_start('WALL_SEGMENT SPECIALPOWER1_READY', inherited=True),
+           'wallinitimod': lambda: model_start('WALL_SEGMENT SPECIALPOWER1_READY', child_starts_secondary=True),
+           'wallinitoffmod': lambda: model_start('WALL_SEGMENT SPECIALPOWER1_READY', child_starts_secondary=False),
            'wallinitnum': lambda: mission(numeric_start=True),
            'wallinitflags': lambda: mission(secondary_status='NO_ATTACK WALL_SEGMENT'),
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),
