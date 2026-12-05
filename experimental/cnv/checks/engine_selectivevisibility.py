@@ -222,16 +222,17 @@ def lifecycle_mission(name, attackers=()):
     return m
 
 
-# Mod name, observer relation, switches, transfer frame, optional damage, early loss and tank attack lanes.
+# Mod name, observer relation, switches, transfer (frame, lanes), damage, early loss and tank attack lanes.
 LIFECYCLE_SCENES = {
     'lifecycle': ('CampBcnBind', FRIEND, (), None, None, None, ()),
     # Foreign stock beacons should draw only during the observer's Friend window.
     'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL)), None, None, None, ()),
-    'lifecycle_transfer': ('CampBcnBindOwn', ENEMY, (), 375, None, None, ()),
+    'lifecycle_transfer': ('CampBcnBindOwn', ENEMY, (), (375, ('Stock', 'Off')), None, None, ()),
     'lifecycle_damage': ('CampBcnBindDmg', FRIEND, (), None, 5000, None, ()),
     'lifecycle_weapon': ('CampBcnBindGun', FRIEND, (), None, None, None, ('Stock', 'Off')),
     'lifecycle_weapon_single': ('CampBcnBindOne', FRIEND, (), None, None, None, ('Stock',)),
     'lifecycle_early_loss': ('CampBcnEarly', FRIEND, (), None, 5000, 'Stock', ()),
+    'lifecycle_early_transfer': ('CampBcnPreOwn', ENEMY, (), (255, ('Stock',)), None, None, ()),
 }
 
 
@@ -250,6 +251,7 @@ def lifecycle_check(m, initial, switches, transfer, damage, early_loss, attacker
     state = [(16, ('NAMED_NOT_DESTROYED', 'Preplaced control')),
              (32, (area_count, owner, 3, 1, ATTACHED, 'Control'))]
     start, end, move, remove, capture, attack = [], [], [], [], [], []
+    transfer_frame, transfer_lanes = transfer or (None, ())
     if attackers:
         attacker = m.player('s2')
         t.scripts[0].do += [('PLAYER_RELATES_PLAYER', attacker, owner, ENEMY),
@@ -272,9 +274,11 @@ def lifecycle_check(m, initial, switches, transfer, damage, early_loss, attacker
         elif not attackers and (early_loss is None or lane == early_loss):
             remove.append(('NAMED_DELETE', host) if damage is None else ('NAMED_DAMAGE', host, damage))
         if transfer is not None:
+            start.append((4 * bit, (area_count, viewer, 3, 1, beacon, a)))
             end.append((4 * bit, (area_count, viewer, 3, 1, beacon, b)))
             state.append((64 * bit, ('NAMED_OWNED_BY_PLAYER', viewer, host)))
-            capture.append(('NAMED_TRANSFER_OWNERSHIP_PLAYER', host, viewer))
+            if lane in transfer_lanes:
+                capture.append(('NAMED_TRANSFER_OWNERSHIP_PLAYER', host, viewer))
     s8.total(t, 'BeaconStart', '起点信标', start)
     s8.total(t, 'BeaconGoal', '终点信标', end)
     s8.total(t, 'BeaconState', '宿主与对照', state)
@@ -285,7 +289,7 @@ def lifecycle_check(m, initial, switches, transfer, damage, early_loss, attacker
     if attackers:
         t.scripts.append(Script('Test - attack carriers', [('COUNTER', 'BeaconFrame', 3, 410)], attack))
     if transfer is not None:
-        t.scripts.append(Script('Test - transfer carriers', [('COUNTER', 'BeaconFrame', 3, transfer)], capture))
+        t.scripts.append(Script('Test - transfer carriers', [('COUNTER', 'BeaconFrame', 3, transfer_frame)], capture))
     for frame, relation in switches:
         t.scripts.append(Script(f'Test - observer relation {frame}', [('COUNTER', 'BeaconFrame', 3, frame)], [
             ('PLAYER_RELATES_PLAYER', viewer, owner, relation),
@@ -302,6 +306,11 @@ def lifecycle_check(m, initial, switches, transfer, damage, early_loss, attacker
     after = 54 if attackers else 27
     survivors = sum(bit for lane, _, _, bit in LIFECYCLE_ARMS if attackers and lane not in attackers)
     final_state = 48 + survivors + 4 * survivors  # preplaced control, live carriers, carriers at goal
+    if transfer_frame == 255:
+        t.expect = [('宿主与对照', 16, '==', 51, 16.8), ('宿主与对照', 17.5, '==', 115, 18.4),
+                    ('起点信标', 17.5, '==', 0, 18.4), ('宿主与对照', 25, '==', 127, 26),
+                    ('宿主与对照', 27, '==', final_state), ('终点信标', 27, '==', 0)]
+        return t
     t.expect = [('起点信标', 0, 'ever==', 3), ('终点信标', 0, 'ever==', 3),
                 ('宿主与对照', 0, 'ever==', 63), ('宿主与对照', after, '==', final_state),
                 ('起点信标', after, '==', 0), ('终点信标', after, '==', survivors)]
