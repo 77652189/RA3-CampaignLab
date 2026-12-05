@@ -488,7 +488,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           **{build: {v: (lambda m, scene=SPAWNED_TRANSFER_SCENES[key]:
                          adjacent_transfer(m, scene, spawn=True))
                      for v, key in variants.items()}
-             for build, variants in {'wallinitnear': {'a': 'i', 'b': 'h', 'c': 'g'},
+             for build, variants in {'wallinitnear': {'a': 'i', 'b': 'h', 'c': 'g', 'd': 'f'},
                                      'walljpnnear': {'a': 'i', 'b': 'h'},
                                      'wallsovnear': {'a': 'i', 'b': 'h'}}.items()},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
