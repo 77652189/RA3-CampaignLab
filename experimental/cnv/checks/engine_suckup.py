@@ -1,8 +1,8 @@
 """Compare two rank-three magnetic beams at the m3 probe's tank positions.
 
-Predict that only the beam with SuckUpObjectsUpdate lifts and removes its
-target. Count each beam's creation and latch the first high lift and loss of
-each named target in script frames.
+In scene a (12-02), only the centred stock beam lifts at f83 and loses its tank at f107.
+In scene b (12-04), the centred stock beam repeats f83/f107. The tank 45 units away survives.
+The preliminary 45/60 probe also observed no lift or loss at either offset.
 """
 import registry
 from parts import Script, Test, Unit
@@ -10,7 +10,11 @@ from parts import Script, Test, Unit
 
 STOCK = 'MagneticSatelliteEffectLvl3'
 OFF = 'CNVXSuckOff'
-ARMS = (('on', STOCK, 'foe 0', 0), ('off', OFF, 'foe 150', 150))
+# Each arm specifies the beam template and its x offset from the protocol spot.
+SCENES = {
+    'a': ((STOCK, 0), (OFF, 150)),
+    'b': ((STOCK, 0), (STOCK, 105)),
+}
 SPAWN = 75
 
 
@@ -30,7 +34,7 @@ def mission():
     return m
 
 
-def check(m):
+def check(m, variant):
     t = Test()
     frame, effects, off = 'X61 Frame', 'X61 Effects', 'X61 Off'
     t.counters += [(effects, '光束数'), ('X61 on lift', '升空帧'), ('X61 on gone', '离场帧'), (off, '对照位')]
@@ -39,7 +43,7 @@ def check(m):
     setup = [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
     setup += [('NAMED_DELETE', obj.name) for role, obj in m.cast.items() if role not in keep and obj.name]
     spawn = []
-    for arm, template, role, dx in ARMS:
+    for (arm, role), (template, dx) in zip((('on', 'foe 0'), ('off', 'foe 150')), SCENES[variant]):
         effect, lift, gone = (f'X61 {arm} {label}' for label in ('beam', 'lift', 'gone'))
         target = m.role(role).name
         setup.append(('UNIT_CHANGE_OBJECT_STATUS', target, 'NO_ATTACK', 1))
@@ -68,4 +72,4 @@ def check(m):
 
 
 MISSION = {'engine_suckup': mission}
-CHECKS = {'engine_suckup': {'a': check}}
+CHECKS = {'engine_suckup': {v: (lambda m, v=v: check(m, v)) for v in SCENES}}

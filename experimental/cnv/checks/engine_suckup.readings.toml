@@ -5,3 +5,18 @@ bench = """CampSuckUpA_mcp_1202_200228: beams 2; retained module shows SUCKED_UP
 proves = "for two same-owner tanks at the beam centres, only the rank-three beam with SuckUpObjectsUpdate produces high lift and loss"
 expect = "vals(rows)[-1] == [2, 83, 107, 4]"
 mismatch = {xfail = "X61: both beams spawn in the sim, but the stock tank stays grounded and alive; see work/re/handoff-x.md and x61_suckup.md"}
+
+[[reading]]
+id = "the_offset_tank_survives_while_both_stock_beams_spawn"
+scene = {build = "engine_suckup", check = "b", until = 15}
+bench = "X170 CampSuckUpB_mcp_1204_183647: two beams seen, control bits 4 throughout s11–16."
+proves = "With a stock rank-three beam placed 45 units from the control tank, the tank survived through script frame 180 and registered neither high lift nor loss during the watch."
+expect = "[[row['光束数'], row['对照位']] for row in rows[-2:]] == [[2, 4], [2, 4]]"
+
+[[reading]]
+id = "the_centred_tank_lifts_and_is_removed"
+scene = {build = "engine_suckup", check = "b", until = 15}
+bench = "X170 CampSuckUpB_mcp_1204_183647: the centred tank reached SUCKED_UP_HIGH at f83 and first reported NAMED_DESTROYED at f107."
+proves = "The same stock template produces high lift and loss when centred on the other tank."
+expect = "[rows[-1]['升空帧'], rows[-1]['离场帧']] == [83, 107]"
+mismatch = {xfail = "X170: the sim spawns both beams and leaves the centred tank grounded and alive. See work/re/x170_suckup_radius.md."}
