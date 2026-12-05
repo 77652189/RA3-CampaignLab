@@ -1,14 +1,16 @@
-"""Compare one retail Mirage shot with a shot from a modified scatter node.
+"""Compare Mirage scatter across node configurations and target placements.
 
 The laser lifetime and removal scenes keep the scatter damage configuration
-identical. The dispatch scene removes the regular node's weapon scatter module
-and measures both the primary and secondary targets.
+identical. The dispatch scene removes the regular node's weapon scatter module.
+The distance scenes fire two stock shots, then swap the lanes to check placement.
 
 2026-11-29 a: Both secondary targets reach 93%; both sampled node counts stay zero.
 2026-11-29 b: Both secondary targets reach 93%; both sampled node counts stay zero.
 2026-12-04 c: Both secondary targets reach 93%; secondary beam visible in both lanes at f80.
 2026-12-04 d: Both secondary targets reach 93%; only the retail secondary beam is visible at f81.
 2026-12-04 e: Both primary targets reach 47%; retail and dispatch-off secondary targets reach 93% and 100%.
+2026-12-04 f: Both primary targets reach 47%; the 75- and 160-unit secondary targets reach 93% and 100%.
+2026-12-04 g: Swapping the lanes gives the same 47/93/47/100 health readings.
 """
 import re
 from pathlib import Path
@@ -26,13 +28,15 @@ END = MIRAGE + 'CannonNodeEnd'
 OCL = 'OCL_' + NODE
 TARGET = 'JapanAntiVehicleVehicleTech1'
 
-# Counter label, clone name, laser module removed, edit endpoint, remove weapon dispatch.
+# Counter label, clone name, remove laser, edit endpoint, remove dispatch, second lane's splash and x offsets.
 SCENES = {
-    'a': ('long', 'CNV_LongScatter', False, False, False),
-    'b': ('off', 'CNV_ModScatter', True, False, False),
-    'c': ('end long', 'CNV_LongScatterEnd', False, True, False),
-    'd': ('end off', 'CNV_ModScatterEnd', True, True, False),
-    'e': ('dispatch off', 'CNV_NoScatterDispatch', False, False, True),
+    'a': ('long', 'CNV_LongScatter', False, False, False, 75, 155),
+    'b': ('off', 'CNV_ModScatter', True, False, False, 75, 155),
+    'c': ('end long', 'CNV_LongScatterEnd', False, True, False, 75, 155),
+    'd': ('end off', 'CNV_ModScatterEnd', True, True, False, 75, 155),
+    'e': ('dispatch off', 'CNV_NoScatterDispatch', False, False, True, 75, 155),
+    'f': ('far', None, False, False, False, 160, 155),
+    'g': ('far', None, False, False, False, 160, -155),
 }
 
 
@@ -91,9 +95,10 @@ def mission():
 
 def check(m, scene):
     m.ext = True
-    variant, custom, remove, endpoint, dispatch_off = SCENES[scene]
-    modified = clone(custom, remove, endpoint, dispatch_off)
-    m.units.append(modified)
+    variant, custom, remove, endpoint, dispatch_off, offset, variant_dx = SCENES[scene]
+    if custom is not None:
+        m.units.append(clone(custom, remove, endpoint, dispatch_off))
+    measure_primary = dispatch_off or custom is None
     t = Test()
     p1 = m.player('p1')
     x, y = m.site('base gun')
@@ -101,18 +106,20 @@ def check(m, scene):
     setup = [('MAP_REVEAL_ALL_PERM', p1), ('MOVE_CAMERA_TO', 'Scatter view', 0.5, 0.0, 1.0, 1.0),
              ('SET_MILLISECOND_TIMER', 'Scatter fire', 5.0), ('SET_MILLISECOND_TIMER', 'Scatter cease', 6.5)]
     fire, cease = [], []
-    for lane, dx, attacker, node, end in (('retail', -155, MIRAGE, NODE, END),
-                                          (variant, 155, custom, custom + 'Node', custom + 'End')):
+    for lane, dx, attacker, gap in (('retail', -variant_dx, MIRAGE, 75),
+                                    (variant, variant_dx, custom or MIRAGE, offset)):
+        node = NODE if attacker == MIRAGE else attacker + 'Node'
+        end = END if attacker == MIRAGE else attacker + 'End'
         gun, aim, splash = (f'UNIT - Scatter {lane} {role}' for role in ('gun', 'aim', 'splash'))
         for key, name, dy, side in ((attacker, gun, 0, 'p1'), (TARGET, aim, 90, 's1'),
-                                    (TARGET, splash, 165, 's1')):
+                                    (TARGET, splash, 90 + gap, 's1')):
             m.put(key, 'base gun', dx, dy, side=side, role=name, name=name)
             setup.append(('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1))
         fire += [('UNIT_CHANGE_OBJECT_STATUS', gun, 'NO_ATTACK', 0), ('NAMED_ATTACK_NAMED', gun, aim)]
         cease.append(('UNIT_CHANGE_OBJECT_STATUS', gun, 'NO_ATTACK', 1))
         counter = 'Scatter ' + lane
         m.spawns.add(end if endpoint else node)
-        if dispatch_off:
+        if measure_primary:
             counted(counter + ' primary', lane + ' primary HP', t, health=aim)
         else:
             t.areas[counter] = square(x + dx, y + 125, 95)
@@ -124,7 +131,7 @@ def check(m, scene):
     t.scripts[:0] = [Script('Test - scatter setup', [], setup),
                     Script('Test - scatter fire', [('TIMER_EXPIRED', 'Scatter fire')], fire),
                     Script('Test - scatter cease', [('TIMER_EXPIRED', 'Scatter cease')], cease)]
-    if dispatch_off:
+    if measure_primary:
         t.expect = [(lane + ' primary HP', 0, 'ever<=', 99, 11) for lane in ('retail', variant)]
         t.expect += [('retail splash HP', 0, 'ever<=', 99, 11), (variant + ' splash HP', 0, '==', 100, 11)]
     else:

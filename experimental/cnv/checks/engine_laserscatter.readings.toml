@@ -37,3 +37,33 @@ bench = "X168 CampLaserScatE_mcp_1204_164642 and CampLaserScatE_mcp_1204_164751:
 proves = "The Mirage's regular node needs its WeaponScatterEffectUpdate for secondary damage in this setup. Both primary targets still take 200 damage when the module is removed from one side."
 expect = "[(rows[times.index(s)]['retail primary HP'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['dispatch off primary HP'], rows[times.index(s)]['dispatch off splash HP']) for s in (4, 8, 12)] == [(100, 100, 100, 100), (47, 93, 47, 100), (47, 93, 47, 100)]"
 mismatch = {xfail = "Both primary targets end at 51% and both secondary targets stay at 100% in the simulator. See work/re/x168_weaponscatter_dispatch.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_both_primaries_are_hit_and_the_far_secondary_stays_at_full_health"
+scene = {build = "engine_laserscatter", check = "f", until = 13}
+bench = "X171 CampLaserScatF_mcp_1204_184716: both primaries fell to 47% and the 160-unit secondary stayed at 100% through logic s14.20."
+proves = "Both stock shots land, and the far secondary stays undamaged at this placement."
+expect = ["win(4, 12, 'far splash HP') == [100] * 9", "all(0 < hp < 100 for k in ('retail primary HP', 'far primary HP') for hp in win(8, 12, k))"]
+
+[[reading]]
+id = "mirage_near_secondary_is_hit_after_the_stock_shot"
+scene = {build = "engine_laserscatter", check = "f", until = 13}
+bench = "X171 CampLaserScatF_mcp_1204_184716: the 75-unit secondary was at 100% at s4 and 93% from s5.53 through s14.20 after a hit at f79."
+proves = "The near secondary takes damage at this placement."
+expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
+mismatch = {xfail = "The near secondary stays at 100% in the simulator; see work/re/x171_weaponscatter_distance.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_both_primaries_are_hit_and_the_far_secondary_stays_full_in_swapped_lanes"
+scene = {build = "engine_laserscatter", check = "g", until = 13}
+bench = "X171 CampLaserScatG_mcp_1204_185125: after swapping lanes, both primaries fell to 47% and the 160-unit secondary stayed at 100% through logic s14.13."
+proves = "Both stock shots land after the lane swap and the far secondary stays undamaged."
+expect = ["win(4, 12, 'far splash HP') == [100] * 9", "all(0 < hp < 100 for k in ('retail primary HP', 'far primary HP') for hp in win(8, 12, k))"]
+
+[[reading]]
+id = "mirage_near_secondary_is_hit_in_swapped_lanes"
+scene = {build = "engine_laserscatter", check = "g", until = 13}
+bench = "X171 CampLaserScatG_mcp_1204_185125: the 75-unit secondary was at 100% at s4 and 93% from s5.40 through s14.13 after a hit at f79."
+proves = "The near secondary takes damage after the lane swap."
+expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
+mismatch = {xfail = "The near secondary stays at 100% in the simulator with the lanes swapped; see work/re/x171_weaponscatter_distance.md and handoff-x.md."}
