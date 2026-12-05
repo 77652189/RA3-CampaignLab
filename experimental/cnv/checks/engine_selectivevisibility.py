@@ -216,17 +216,18 @@ def lifecycle_mission(name):
     return m
 
 
-# Mod name, observer's initial relation to the owner, observer switches, optional carrier transfer frame.
+# Mod name, initial observer relation, switches, transfer frame, optional lethal damage.
 LIFECYCLE_SCENES = {
     'lifecycle': ('CampBcnBind', FRIEND, (), None),
     # Foreign stock beacons should draw only during the observer's Friend window.
     'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL)), None),
     'lifecycle_transfer': ('CampBcnBindOwn', ENEMY, (), 375),
+    'lifecycle_damage': ('CampBcnBindDmg', FRIEND, (), None, 5000),
 }
 
 
-def lifecycle_check(m, initial, switches, transfer):
-    """Track both OCL beacons through movement, observer relation changes or carrier capture."""
+def lifecycle_check(m, initial, switches, transfer, damage=None):
+    """Track both OCL beacons through movement and changes to the carrier or its owner."""
     t = Test()
     viewer, owner = m.player('p1'), m.player('s1')
     t.scripts.append(Script('Test - reveal allied beacons', [], [
@@ -250,7 +251,7 @@ def lifecycle_check(m, initial, switches, transfer):
         end.append((bit, (area_count, owner, 3, 1, beacon, b)))
         state += [(bit, ('NAMED_NOT_DESTROYED', host)), (4 * bit, ('NAMED_INSIDE_AREA', host, b))]
         move.append(('MOVE_NAMED_UNIT_TO', host, b))
-        remove.append(('NAMED_DELETE', host))
+        remove.append(('NAMED_DELETE', host) if damage is None else ('NAMED_DAMAGE', host, damage))
         if transfer is not None:
             end.append((4 * bit, (area_count, viewer, 3, 1, beacon, b)))
             state.append((64 * bit, ('NAMED_OWNED_BY_PLAYER', viewer, host)))
@@ -287,10 +288,10 @@ CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, FRI
 CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, ENEMY, ENEMY)
 CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_check(m, FRIEND, ENEMY)
 CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
-for scene, (name, initial, switches, transfer) in LIFECYCLE_SCENES.items():
+for scene, (name, *options) in LIFECYCLE_SCENES.items():
     key = 'engine_selectivevisibility_' + scene
     MISSION[key] = partial(lifecycle_mission, name)
-    CHECKS[key] = {'a': partial(lifecycle_check, initial=initial, switches=switches, transfer=transfer)}
+    CHECKS[key] = {'a': lambda m, options=options: lifecycle_check(m, *options)}
 SCENES = {
     'observer_switch': (partial(mission, name='CampBcnObsSw'), ARMS, True, (ENEMY, ENEMY), 0.5),
     'owner_switch': (partial(mission, name='CampBcnOwnSw'), ARMS, False, (ENEMY, ENEMY), 0.5),

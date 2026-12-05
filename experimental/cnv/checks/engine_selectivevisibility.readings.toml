@@ -187,3 +187,19 @@ with both original-owner bits and neither viewer bit, then cleared at f404.
 The stock beacon was hidden and the module-off beacon visible before and after the carrier transfer."""
 proves = "The carrier transfer leaves both attached beacons with the original owner. Drawing is checked against the archived f370, f380 and f399 frames."
 expect = "[rows[t]['终点信标'] for t in (25, 26, 28)] == [3, 3, 0]"
+
+[[reading]]
+id = "ocl_attached_beacons_clear_after_lethal_damage_to_their_carriers"
+scene = {build = "engine_selectivevisibility_lifecycle_damage", check = "a", until = 29, shot_clock = true}
+bench = """X186 CampBcnBindDmgA_mcp_1204_233815: goal/host-and-control masks were 3/63 at f362–398
+and 0/48 at f404–435. The four f400 damage records show both carriers and both attached beacons at 0 HP."""
+proves = "Both attached beacons leave after lethal scripted damage to the carriers. The preplaced beacon stays. Replay checks the HUD windows."
+expect = "[[rows[t]['终点信标'], rows[t]['宿主与对照']] for t in (25, 26, 27, 28)] == [[3, 63], [3, 63], [0, 48], [0, 48]]"
+
+[[reading]]
+id = "lethal_beacon_cleanup_is_visible_at_the_first_post_damage_hud_window"
+scene = {build = "engine_selectivevisibility_lifecycle_damage", check = "a", until = 29}
+bench = "X186 CampBcnBindDmgA_mcp_1204_233815: goal/host-and-control masks were already 0/48 at f404, s26.93."
+proves = "Both beacons are absent by the first HUD sample after the lethal damage."
+expect = "[rows[27]['终点信标'], rows[27]['宿主与对照']] == [0, 48]"
+mismatch = {xfail = "Default tick replay reads 3/48 at s27 and 0/48 at s28. Frame-clock replay clears by s27. See work/re/x186_selectivevisibility_carrier_damage.md and handoff-x.md."}

@@ -7,7 +7,7 @@ from engine.kernel import interfaces
 
 
 def follow_source(world, links, key, child, parent):
-    """X140: an OCL child follows its source and is removed with it. Lethal cleanup is INFERRED."""
+    """X140/X186: attached beacons follow the carrier and clear after deletion or lethal script damage."""
     if child.alive and parent.alive:
         child.x, child.y, child.path = parent.x, parent.y, []
         return
