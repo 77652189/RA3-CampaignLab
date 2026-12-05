@@ -489,7 +489,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                      for v, scene in variants.items()}
              for build, variants in {'wallinitnear': {'a': 'm', 'b': 'p', 'c': 'r', 'd': 's'},
                                      'walljpnnear': {'a': 'm', 'b': 'p', 'c': 'r', 'd': 's', 'e': 'q'},
-                                     'wallsovnear': {'a': 'm', 'b': 'p', 'c': 's', 'd': 'r'}}.items()},
+                                     'wallsovnear': {'a': 'm', 'b': 'p', 'c': 's', 'd': 'r', 'e': 'q'}}.items()},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_delays=(180,)),
