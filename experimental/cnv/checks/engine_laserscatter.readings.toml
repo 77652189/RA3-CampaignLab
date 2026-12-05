@@ -29,3 +29,11 @@ bench = "X167 CampLaserScatD_mcp_1204_163428: retail and module-off endpoint cou
 proves = "Both secondary targets take the same measured damage with the endpoint LaserScatterUpdate removed in one lane. At f81 the retail secondary beam is visible and the module-off lane shows the primary beam only."
 expect = "[(rows[times.index(s)]['retail endpoints'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['end off endpoints'], rows[times.index(s)]['end off splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
 mismatch = {xfail = "Both secondary targets stay at 100% in the simulator. See work/re/x167_laserscatter_endpoint.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_regular_node_weapon_dispatch_damages_the_secondary_target"
+scene = {build = "engine_laserscatter", check = "e", until = 13}
+bench = "X168 CampLaserScatE_mcp_1204_164642 and CampLaserScatE_mcp_1204_164751: primary/splash HP were 100/100 on both sides at logic s4, then 47/93 retail and 47/100 dispatch-off at s8 and s12 in both runs. The three damage events were recorded at f79."
+proves = "The Mirage's regular node needs its WeaponScatterEffectUpdate for secondary damage in this setup. Both primary targets still take 200 damage when the module is removed from one side."
+expect = "[(rows[times.index(s)]['retail primary HP'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['dispatch off primary HP'], rows[times.index(s)]['dispatch off splash HP']) for s in (4, 8, 12)] == [(100, 100, 100, 100), (47, 93, 47, 100), (47, 93, 47, 100)]"
+mismatch = {xfail = "Both primary targets end at 51% and both secondary targets stay at 100% in the simulator. See work/re/x168_weaponscatter_dispatch.md and handoff-x.md."}

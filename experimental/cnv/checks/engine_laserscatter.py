@@ -1,13 +1,14 @@
 """Compare one retail Mirage shot with a shot from a modified scatter node.
 
-The scatter damage configuration is identical in both lanes. Compare beam
-frames and node counts independently: the same splash HP can accompany either
-a longer beam or no beam from the edited module.
+The laser lifetime and removal scenes keep the scatter damage configuration
+identical. The dispatch scene removes the regular node's weapon scatter module
+and measures both the primary and secondary targets.
 
 2026-11-29 a: Both secondary targets reach 93%; both sampled node counts stay zero.
 2026-11-29 b: Both secondary targets reach 93%; both sampled node counts stay zero.
 2026-12-04 c: Both secondary targets reach 93%; secondary beam visible in both lanes at f80.
 2026-12-04 d: Both secondary targets reach 93%; only the retail secondary beam is visible at f81.
+2026-12-04 e: Both primary targets reach 47%; retail and dispatch-off secondary targets reach 93% and 100%.
 """
 import re
 from pathlib import Path
@@ -25,12 +26,13 @@ END = MIRAGE + 'CannonNodeEnd'
 OCL = 'OCL_' + NODE
 TARGET = 'JapanAntiVehicleVehicleTech1'
 
-# Counter label, clone name, module removed, edit the endpoint instead of the source.
+# Counter label, clone name, laser module removed, edit endpoint, remove weapon dispatch.
 SCENES = {
-    'a': ('long', 'CNV_LongScatter', False, False),
-    'b': ('off', 'CNV_ModScatter', True, False),
-    'c': ('end long', 'CNV_LongScatterEnd', False, True),
-    'd': ('end off', 'CNV_ModScatterEnd', True, True),
+    'a': ('long', 'CNV_LongScatter', False, False, False),
+    'b': ('off', 'CNV_ModScatter', True, False, False),
+    'c': ('end long', 'CNV_LongScatterEnd', False, True, False),
+    'd': ('end off', 'CNV_ModScatterEnd', True, True, False),
+    'e': ('dispatch off', 'CNV_NoScatterDispatch', False, False, True),
 }
 
 
@@ -38,7 +40,7 @@ def asset(source, tag, key):
     return re.search(rf'<{tag}\s+id="{key}".*?</{tag}>', source, re.S).group()
 
 
-def clone(custom, remove, endpoint):
+def clone(custom, remove, endpoint, dispatch_off):
     sage = Path(labpaths.SDK3) / 'SageXML'
     xml = (sage / 'Allied/Units' / (MIRAGE + '.xml')).read_text(encoding='utf-8')
     xml = xml.replace(f'"{MIRAGE}"', f'"{custom}"').replace(f'"{CANNON}"', f'"{custom}Weapon"')
@@ -46,7 +48,10 @@ def clone(custom, remove, endpoint):
     base, node = (asset(source, 'GameObject', key) for key in (BASE, NODE))
     base = base.replace(BASE, custom + 'Base')
     original_base = base
-    if remove:
+    if dispatch_off:
+        node, edits = re.subn(r'\s*<WeaponScatterEffectUpdate\b.*?</WeaponScatterEffectUpdate>', '', node, flags=re.S)
+        assert edits == 1
+    elif remove:
         base, edits = re.subn(r'\s*<LaserScatterUpdate\b[^>]*/>', '', base)
         assert edits == 1
     else:
@@ -86,8 +91,8 @@ def mission():
 
 def check(m, scene):
     m.ext = True
-    variant, custom, remove, endpoint = SCENES[scene]
-    modified = clone(custom, remove, endpoint)
+    variant, custom, remove, endpoint, dispatch_off = SCENES[scene]
+    modified = clone(custom, remove, endpoint, dispatch_off)
     m.units.append(modified)
     t = Test()
     p1 = m.player('p1')
@@ -107,16 +112,23 @@ def check(m, scene):
         cease.append(('UNIT_CHANGE_OBJECT_STATUS', gun, 'NO_ATTACK', 1))
         counter = 'Scatter ' + lane
         m.spawns.add(end if endpoint else node)
-        t.areas[counter] = square(x + dx, y + 125, 95)
-        if endpoint:
-            counted(counter, lane + ' endpoints', t, template=end, area=counter, player=p1, most=2)
+        if dispatch_off:
+            counted(counter + ' primary', lane + ' primary HP', t, health=aim)
         else:
-            counted(counter, lane + ' nodes', t, kind=kindof('INERT'), area=counter, player=p1, most=8)
+            t.areas[counter] = square(x + dx, y + 125, 95)
+            if endpoint:
+                counted(counter, lane + ' endpoints', t, template=end, area=counter, player=p1, most=2)
+            else:
+                counted(counter, lane + ' nodes', t, kind=kindof('INERT'), area=counter, player=p1, most=8)
         counted(counter + ' HP', lane + ' splash HP', t, health=splash)
     t.scripts[:0] = [Script('Test - scatter setup', [], setup),
                     Script('Test - scatter fire', [('TIMER_EXPIRED', 'Scatter fire')], fire),
                     Script('Test - scatter cease', [('TIMER_EXPIRED', 'Scatter cease')], cease)]
-    t.expect = [(lane + ' splash HP', 0, 'ever<=', 99, 11) for lane in ('retail', variant)]
+    if dispatch_off:
+        t.expect = [(lane + ' primary HP', 0, 'ever<=', 99, 11) for lane in ('retail', variant)]
+        t.expect += [('retail splash HP', 0, 'ever<=', 99, 11), (variant + ' splash HP', 0, '==', 100, 11)]
+    else:
+        t.expect = [(lane + ' splash HP', 0, 'ever<=', 99, 11) for lane in ('retail', variant)]
     t.bench = [('bench_watch', dict(seconds=11, every=.25, sheet=False, lines=len(t.counters)))]
     return t
 
