@@ -207,15 +207,20 @@ def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT'
     return t
 
 
-def spawned_hubs(m):
-    """Spawn two retail hubs on the same axis and look for automatically filled cells."""
-    t = unnamed(m, roles=('hub', 'far hub'))
+def wall_hubs(m, preplaced=False):
+    """Look for automatically filled cells between two retail hubs on the same axis."""
+    roles = ('hub', 'far hub')
+    if preplaced:
+        t = check(m, roles=roles, wall_status=0, secondary_roles=())
+    else:
+        t = unnamed(m, roles=roles)
     x, y = m.point('spawn hub')
     _, far_y = m.point('spawn far hub')
     t.areas['Between hubs'] = square(x, (y + far_y) / 2, 45)
     counted('Wall middle', 'Middle', t, kind=kindof('WALL_PIECE'), area='Between hubs', player=m.player('p1'), most=4)
     t.expect.append(('Middle', 14, '==', 0))
     t.bench[0][1]['lines'] = len(t.counters)
+    t.bench[0][1]['seconds'] = 20
     return t
 
 
@@ -443,14 +448,15 @@ def plug_scene():
 
 
 def retail_spawn_scene(name, faction, separation=300, far_role='segment', far_suffix='WallSegmentPiece',
-                       *, spawn_separation=None):
+                       *, spawn_separation=None, preplaced_at_spawn=False):
     from maps import festival
     from parts import Mission
 
     m = Mission(name=name, map=festival, ext=True)
     for role, suffix, dy in [('hub', 'WallPiece', -150), (far_role, far_suffix, -150 + separation)]:
-        m.put(faction + suffix, 'west field', 0, dy, role=role, name='Wall ' + role)
         spawn_y = -150 + spawn_separation if role == far_role and spawn_separation is not None else dy
+        x, y = (300, spawn_y) if preplaced_at_spawn else (0, dy)
+        m.put(faction + suffix, 'west field', x, y, role=role, name='Wall ' + role)
         m.waypoint('spawn ' + role, 'Wall Spawn ' + role, 'west field', 300, spawn_y)
     return m
 
@@ -496,6 +502,8 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0):
 
 MISSION = {'wallinitplug': plug_scene,
            'wallspawnhubs': lambda: retail_spawn_scene('CampWallHubs', 'Allied', 135, 'far hub', 'WallPiece'),
+           'wallmaphubs': lambda: retail_spawn_scene('CampWallMapHub', 'Allied', 135, 'far hub', 'WallPiece',
+                                                     preplaced_at_spawn=True),
            'wallhubadj': lambda: retail_spawn_scene('CampWallHubAdj', 'Soviet', separation=45),
            'walljpnadj': lambda: retail_spawn_scene('CampWallJpnAdj', 'Japan', separation=45),
            'wallalladj': lambda: retail_spawn_scene('CampWallAllAdj', 'Allied', separation=45),
@@ -508,7 +516,8 @@ MISSION = {'wallinitplug': plug_scene,
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitnum': {'a': check},
-          'wallspawnhubs': {'a': spawned_hubs},
+          'wallspawnhubs': {'a': wall_hubs},
+          'wallmaphubs': {'a': lambda m: wall_hubs(m, preplaced=True)},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
