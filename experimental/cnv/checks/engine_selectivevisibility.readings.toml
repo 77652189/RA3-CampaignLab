@@ -173,3 +173,20 @@ proves = """With the owner direction fixed at Friend, changing the observer dire
 both attached beacons remain present. The expression tracks area counts; drawing is observed in the archived frames."""
 expect = "[[rows[t]['起点信标'], rows[t]['终点信标']] for t in (20, 21, 25, 26, 28)] == [[3, 0], [3, 0], [0, 3], [0, 3], [0, 0]]"
 mismatch = {xfail = "X169: the simulator reads 0/0 throughout because the OCL attachment path does not create these beacons. See work/re/x169_selectivevisibility_attached_switch.md and the X handoff."}
+
+[[reading]]
+id = "both_carriers_change_owner_before_they_are_removed"
+scene = {build = "engine_selectivevisibility_lifecycle_transfer", check = "a", until = 29}
+bench = "X184 CampBcnBindOwnA_mcp_1204_225328: host and control mask was 63 at f365–375, 255 at f380–399, and 48 at f404–438."
+proves = "Both carriers enter the goal, transfer to the viewer and are deleted. The preplaced control remains with the original owner."
+expect = "[rows[t]['宿主与对照'] for t in (26, 28)] == [255, 48]"
+
+[[reading]]
+id = "attached_beacons_keep_their_owner_when_the_carriers_change_owner"
+scene = {build = "engine_selectivevisibility_lifecycle_transfer", check = "a", until = 29}
+bench = """X184 CampBcnBindOwnA_mcp_1204_225328: goal mask stayed 3 from f365–399,
+with both original-owner bits and neither viewer bit, then cleared at f404.
+The stock beacon was hidden and the module-off beacon visible before and after the carrier transfer."""
+proves = "The carrier transfer leaves both attached beacons with the original owner. Drawing is checked against the archived f370, f380 and f399 frames."
+expect = "[rows[t]['终点信标'] for t in (25, 26, 28)] == [3, 3, 0]"
+mismatch = {xfail = "X184: the simulator does not create the OCL-attached beacons, so the goal count stays zero. See work/re/x184_selectivevisibility_carrier_transfer.md and the X handoff."}

@@ -216,16 +216,17 @@ def lifecycle_mission(name):
     return m
 
 
-# Mod name, observer's initial relation to the owner, observer-only switches.
+# Mod name, observer's initial relation to the owner, observer switches, optional carrier transfer frame.
 LIFECYCLE_SCENES = {
-    'lifecycle': ('CampBcnBind', FRIEND, ()),
+    'lifecycle': ('CampBcnBind', FRIEND, (), None),
     # Foreign stock beacons should draw only during the observer's Friend window.
-    'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL))),
+    'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL)), None),
+    'lifecycle_transfer': ('CampBcnBindOwn', ENEMY, (), 375),
 }
 
 
-def lifecycle_check(m, initial, switches):
-    """Track both OCL beacons through movement, with an optional observer-only relation switch."""
+def lifecycle_check(m, initial, switches, transfer):
+    """Track both OCL beacons through movement, observer relation changes or carrier capture."""
     t = Test()
     viewer, owner = m.player('p1'), m.player('s1')
     t.scripts.append(Script('Test - reveal allied beacons', [], [
@@ -238,7 +239,7 @@ def lifecycle_check(m, initial, switches):
     t.areas['Control'] = square(x, y, 35)
     state = [(16, ('NAMED_NOT_DESTROYED', 'Preplaced control')),
              (32, (area_count, owner, 3, 1, ATTACHED, 'Control'))]
-    start, end, move, remove = [], [], [], []
+    start, end, move, remove, capture = [], [], [], [], []
     for lane, beacon, dx, bit in LIFECYCLE_ARMS:
         host = lane + ' carrier'
         a, b = lane + ' start', lane + ' goal'
@@ -250,12 +251,18 @@ def lifecycle_check(m, initial, switches):
         state += [(bit, ('NAMED_NOT_DESTROYED', host)), (4 * bit, ('NAMED_INSIDE_AREA', host, b))]
         move.append(('MOVE_NAMED_UNIT_TO', host, b))
         remove.append(('NAMED_DELETE', host))
+        if transfer is not None:
+            end.append((4 * bit, (area_count, viewer, 3, 1, beacon, b)))
+            state.append((64 * bit, ('NAMED_OWNED_BY_PLAYER', viewer, host)))
+            capture.append(('NAMED_TRANSFER_OWNERSHIP_PLAYER', host, viewer))
     s8.total(t, 'BeaconStart', '起点信标', start)
     s8.total(t, 'BeaconGoal', '终点信标', end)
     s8.total(t, 'BeaconState', '宿主与对照', state)
     s8.frames(t, 'BeaconFrame', '逻辑帧', [])
     for frame, actions in ((325, move), (400, remove)):
         t.scripts.append(Script(f'Test - carrier phase {frame}', [('COUNTER', 'BeaconFrame', 3, frame)], actions))
+    if transfer is not None:
+        t.scripts.append(Script('Test - transfer carriers', [('COUNTER', 'BeaconFrame', 3, transfer)], capture))
     for frame, relation in switches:
         t.scripts.append(Script(f'Test - observer relation {frame}', [('COUNTER', 'BeaconFrame', 3, frame)], [
             ('PLAYER_RELATES_PLAYER', viewer, owner, relation),
@@ -266,6 +273,8 @@ def lifecycle_check(m, initial, switches):
     t.expect = [('起点信标', 0, 'ever==', 3), ('终点信标', 0, 'ever==', 3),
                 ('宿主与对照', 0, 'ever==', 63), ('宿主与对照', 27, '==', 48),
                 ('起点信标', 27, '==', 0), ('终点信标', 27, '==', 0)]
+    if transfer is not None:
+        t.expect.append(('宿主与对照', 25.5, '==', 255, 26.3))
     return t
 
 
@@ -278,10 +287,10 @@ CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, FRI
 CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, ENEMY, ENEMY)
 CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_check(m, FRIEND, ENEMY)
 CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
-for scene, (name, initial, switches) in LIFECYCLE_SCENES.items():
+for scene, (name, initial, switches, transfer) in LIFECYCLE_SCENES.items():
     key = 'engine_selectivevisibility_' + scene
     MISSION[key] = partial(lifecycle_mission, name)
-    CHECKS[key] = {'a': partial(lifecycle_check, initial=initial, switches=switches)}
+    CHECKS[key] = {'a': partial(lifecycle_check, initial=initial, switches=switches, transfer=transfer)}
 SCENES = {
     'observer_switch': (partial(mission, name='CampBcnObsSw'), ARMS, True, (ENEMY, ENEMY), 0.5),
     'owner_switch': (partial(mission, name='CampBcnOwnSw'), ARMS, False, (ENEMY, ENEMY), 0.5),
