@@ -485,12 +485,11 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'e': lambda m: transferred(m, spawn=True, return_delays=(180,)),
                           **{v: (lambda m, scene=scene: adjacent_transfer(m, scene, spawn=True))
                              for v, scene in SPAWNED_TRANSFER_SCENES.items()}},
-          **{build: {v: (lambda m, scene=SPAWNED_TRANSFER_SCENES[key]:
-                         adjacent_transfer(m, scene, spawn=True))
-                     for v, key in variants.items()}
-             for build, variants in {'wallinitnear': {'a': 'i', 'b': 'h', 'c': 'g', 'd': 'f'},
-                                     'walljpnnear': {'a': 'i', 'b': 'h', 'c': 'g', 'd': 'f'},
-                                     'wallsovnear': {'a': 'i', 'b': 'h', 'c': 'f', 'd': 'g'}}.items()},
+          **{build: {v: (lambda m, scene=scene: adjacent_transfer(m, scene, spawn=True))
+                     for v, scene in variants.items()}
+             for build, variants in {'wallinitnear': {'a': 'm', 'b': 'p', 'c': 'r', 'd': 's'},
+                                     'walljpnnear': {'a': 'm', 'b': 'p', 'c': 'r', 'd': 's', 'e': 'q'},
+                                     'wallsovnear': {'a': 'm', 'b': 'p', 'c': 's', 'd': 'r'}}.items()},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
                           'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
                           'c': lambda m: transferred(m, return_delays=(180,)),
