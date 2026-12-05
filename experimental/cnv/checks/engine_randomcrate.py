@@ -10,6 +10,7 @@ Heal d (12-04, s40.53–63.4): same-owner Guardians at 70/95/105 read 100/50/50%
 Heal e (12-04, s40.67–63.8): moving the 95 Guardian toward the approach changes its reading to 100%.
 Veterancy d (12-04, s40.47–63.2): 40 promotes, east 45 and south 55 stay veterans.
 Veterancy e (12-04, s40.73–63.53): the 45 witness promotes when placed on the approach side.
+Veterancy g (12-04, s40.27–62.93): both one-way friends stay veterans; the same-owner witness promotes.
 """
 from parts import Script, counted, kindof, square
 from checks import engine_healcrate as crates
@@ -29,12 +30,15 @@ HEAL_SCENES = {
     'e': ((('Heal distance 95', 'p1', -76, -57), ('Heal distance 105', 'p1', 0, -105)), False),
 }
 VETERANCY = 'CNVXRandomVet'
-# Extra witnesses (name, owner, offset from crate), and the expected rank mask.
+# Extra witnesses (name, owner, offset from crate), rank mask, and directed relations.
 VET_SCENES = {
-    'a': ((), 3),
-    'd': ((('Vet distance 45', 'p1', 45, 0), ('Vet distance 55', 'p1', 0, -55)), 163),
-    'e': ((('Vet distance 45', 'p1', -36, -27), ('Vet distance 55', 'p1', 0, -55)), 147),
-    'f': ((('Vet friend', 's1', -32, 24), ('Vet enemy', 's2', -32, -24)), 163),
+    'a': ((), 3, ()),
+    'd': ((('Vet distance 45', 'p1', 45, 0), ('Vet distance 55', 'p1', 0, -55)), 163, ()),
+    'e': ((('Vet distance 45', 'p1', -36, -27), ('Vet distance 55', 'p1', 0, -55)), 147, ()),
+    'f': ((('Vet friend', 's1', -32, 24), ('Vet enemy', 's2', -32, -24)), 163,
+          (('Friend', 'Friend'), ('Enemy', 'Enemy'))),
+    'g': ((('Vet outgoing friend', 's1', -32, 24), ('Vet incoming friend', 's2', -32, -24)), 163,
+          (('Friend', 'Neutral'), ('Neutral', 'Friend'))),
 }
 BOMB = 'CNVXRandomBomb'
 SHROUD = 'CNVXRandomShroud'
@@ -131,25 +135,26 @@ def healing(m, variant):
 def veterancy(m, variant):
     """Compare distance or owner while keeping a same-owner witness 40 units from the crate.
 
-    In f the same-owner veteran should promote and the two other owners' veterans
-    should stay at 80%. Check both directions of each scripted relation in the HUD.
+    In f and g the same-owner veteran should promote while the other owners'
+    veterans stay at 80%. Check each directed relation separately in the HUD.
     """
-    witnesses, ranks = VET_SCENES[variant]
+    witnesses, ranks, relations = VET_SCENES[variant]
     for name, side, dx, dy in witnesses:
         m.put(crates.MAN, 'switch gun', dx, dy, side=side, role=name, name=name)
     names = [name for name, *_ in witnesses]
-    if variant != 'f':
+    if not relations:
         return crates.veterancy_pickup(m, names, expected_ranks=ranks)
 
     collector = m.role('switch man').name
     p1 = m.player('p1')
     setup, controls = [], []
-    for index, ((name, side, *_), relation, value) in enumerate(zip(witnesses, ('Friend', 'Enemy'), (2, 0))):
+    relation_values = {'Enemy': 0, 'Neutral': 1, 'Friend': 2}
+    for index, ((name, side, *_), (outgoing, incoming)) in enumerate(zip(witnesses, relations)):
         other = m.player(side)
-        setup += [('PLAYER_RELATES_PLAYER', p1, other, (value, 0., relation)),
-                  ('PLAYER_RELATES_PLAYER', other, p1, (value, 0., relation))]
-        controls += [(256 << (2 * index), ('ENEMY_SIGHTED', collector, relation, other)),
-                     (512 << (2 * index), ('ENEMY_SIGHTED', name, relation, p1))]
+        setup += [('PLAYER_RELATES_PLAYER', p1, other, (relation_values[outgoing], 0., outgoing)),
+                  ('PLAYER_RELATES_PLAYER', other, p1, (relation_values[incoming], 0., incoming))]
+        controls += [(256 << (2 * index), ('ENEMY_SIGHTED', collector, outgoing, other)),
+                     (512 << (2 * index), ('ENEMY_SIGHTED', name, incoming, p1))]
     setup += [('UNIT_CHANGE_OBJECT_STATUS', m.role(role).name, 'NO_ATTACK', 1)
               for role in ('switch man', 'low man', 'near', *names)]
     relation_mask = sum(bit for bit, _ in controls)

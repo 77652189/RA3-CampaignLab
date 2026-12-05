@@ -209,6 +209,21 @@ proves = "With four directed sight checks confirming mutual Friend and Enemy res
 expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 3840 for r in rows) and vals(rows)[-1] == [2, 1, 84, 4003]"
 
 [[reading]]
+id = "the_random_veterancy_crate_leaves_one_way_friends_at_veteran"
+scene = {build = "engine_randomcrate_vet", check = "g", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandVetG_mcp_1204_162054, s4.87–26.53: 3/1/?/3840; s40.27–62.93: 2/1/84/4003. Frame 578 ua: collector and same-owner witness 157.5/187.5 HP; walker and both other owners 120/150 HP."
+proves = "Both other owners' veterans at distance 40 remain veterans, regardless of which direction is Friend. The collector and same-owner witness promote, and the walker leaves its crate standing."
+expect = "any(r['箱位'] == 3 and r['过点'] == 1 and (r['旁证'] & 2304) == 2304 for r in rows) and vals(rows)[-1][:3] == [2, 1, 84] and (vals(rows)[-1][3] & 255) == 163"
+
+[[reading]]
+id = "both_neutral_reverse_relations_are_sighted_in_the_one_way_friend_scene"
+scene = {build = "engine_randomcrate_vet", check = "g", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandVetG_mcp_1204_162054: the witness mask is 3840 before pickup at s4.87–26.53 and 4003 after at s40.27–62.93."
+proves = "The two Neutral sight checks (512 and 1024) light alongside the two Friend checks (256 and 2048) before and after pickup."
+expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 3840 for r in rows) and vals(rows)[-1][3] == 4003"
+mismatch = {xfail = "The simulator treats directed Neutral between these players as allied for sight, leaving both Neutral bits clear (2304 before pickup and 2467 after). Rank bits agree. See work/re/x166_randomcrate_vet_oneway.md."}
+
+[[reading]]
 id = "the_forced_random_bomb_hits_the_collector_and_nearby_units"
 scene = {build = "engine_randomcrate_bomb", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
 bench = """CampRandBombA_mcp_1204_140135, counters (箱位, 过点, 拾取血量, 旁证):
