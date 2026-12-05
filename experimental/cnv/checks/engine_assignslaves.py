@@ -7,6 +7,7 @@ BOOBY_TRAPPED/TARGETED_FOR_REPAIR/UNDERGOING_REPAIR bits as well as health.
 Only one friendly damaged vehicle per build; no general slave-system claim.
 E990 repaircut:a (2026-12-05): after Friend changes to Neutral at f165, both lanes stay in repair and reach 70% at f318.
 E991 repaircut:b (2026-12-05): f125 captures targeted only before Neutral; both lanes are repairing by f133.
+E992 repaircut:c (2026-12-05): both lanes keep healing after the attached target becomes Enemy at f165.
 """
 import os
 import re
@@ -349,14 +350,15 @@ REPAIR_CUT = (
     ('切换中立', 'base gun', 's1', 'Friend', 'Neutral'),
 )
 
-REPAIR_CUT_SCENES = {  # switch frame, capture pre-switch status
-    'a': (165, False),
-    'b': (125, True),
+REPAIR_CUT_SCENES = {  # switch frame, relation, lane label, capture pre-switch status
+    'a': (165, (1, 0.0, 'Neutral'), '切换中立', False),
+    'b': (125, (1, 0.0, 'Neutral'), '切换中立', True),
+    'c': (165, (0, 0.0, 'Enemy'), '切换敌对', False),
 }
 
 
 def repair_diplomacy_cut_check(m, v):
-    cut, capture = REPAIR_CUT_SCENES[v]
+    cut, relation, changed_label, capture = REPAIR_CUT_SCENES[v]
     frame, mask = 'RepairCutFrame', 'RepairCutMask'
     t = Test(counters=[(frame, '脚本帧'), (mask, '维修状态')])
     p = m.player('p1')
@@ -372,7 +374,7 @@ def repair_diplomacy_cut_check(m, v):
                       ('PLAYER_RELATES_PLAYER', other, p, (1, 0.0, inbound)),
                       ('UNIT_CHANGE_OBJECT_STATUS', target, 'NO_ATTACK', 1)])
         damage.append(('UNIT_SET_HEALTH', target, 20.0))
-        counted(f'RepairCutHP{i}', label, t, health=target)
+        counted(f'RepairCutHP{i}', changed_label if i else label, t, health=target)
         status.append(Script(f'Test - repair lane {i}', [('UNIT_HAS_OBJECT_STATUS', target, 'UNDERGOING_REPAIR')],
                              [('INCREMENT_COUNTER', 1 << i, mask)], once=False))
     cut_at = [('COUNTER', frame, 2, cut)]
@@ -386,8 +388,8 @@ def repair_diplomacy_cut_check(m, v):
         Script('Test - start', [], start),
         Script('Test - damage', [('COUNTER', frame, 2, 120)], damage),
         *snapshot,
-        Script('Test - neutral', cut_at,
-               [('PLAYER_RELATES_PLAYER', p, m.player(REPAIR_CUT[1][2]), (1, 0.0, 'Neutral'))]),
+        Script('Test - change relation', cut_at,
+               [('PLAYER_RELATES_PLAYER', p, m.player(REPAIR_CUT[1][2]), relation)]),
         *status,
     ]
     t.expect = ([('持续友好', 15, '>', 20)] if capture else [('维修状态', 1, 'ever==', 3)])
