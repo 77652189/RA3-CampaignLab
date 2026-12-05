@@ -12,11 +12,12 @@ through the body's attachment_rules forward; the attachments themselves: Sim.att
 One more shape, the retail repair drone's (BaseRepairDrone, REPAIR: the whole block compared), is an update of its own
 (E66 / E181, checks/engine_assignslaves.py): a drone holding none takes the nearest hurt vehicle / aircraft of its
 owner or a friendly player within Range of its slaver that no other drone or AssignSlaves dispatch mends (BOOBY_TRAPPED ones first), marks
-it TARGETED_FOR_REPAIR, after InitialAttachDelay plus the straight flight at SPEED attaches (the
+it TARGETED_FOR_REPAIR, after InitialAttachDelay plus the straight flight to the geometry-adjusted CloseEnoughRange attaches (the
 parent UNDERGOING_REPAIR, the drone ATTACHED, riding it), mends it its PassiveAreaEffectBehavior's
 HealingPointsPerSecond once a SurveyDelayFrames (20: 26.7 HP a pulse, E235 d) and lets go -- both statuses cleared -- once it is whole, dead, ineligible or out of Range
-of the slaver. An AssignSlaves press sends an idle one the same way (send). The flight (no acceleration), a scan every frame,
-nearest as the best parent and requiring mutual Friend for ALLIES are INFERRED (E987 tested mutual diplomacy)."""
+of the slaver. An AssignSlaves press sends an idle one the same way (send). Constant flight speed, planar
+geometry and acquisition from the simulator's idle position are INFERRED (E988 observed approach from patrol).
+A scan every frame, nearest as the best parent and mutual Friend for ALLIES are INFERRED (E987 tested mutual diplomacy)."""
 import math
 import re
 import xml.etree.ElementTree as ET
@@ -92,11 +93,11 @@ def _native(head, inner, want, kids, keep=()):
 
 
 def _repair(head, inner):
-    """The retail repair drone's block: {range, delay (frames)}; None for any other."""
+    """The retail repair drone's block: {range, close, delay (frames)}; None for any other."""
     attrs = _native(head, inner, REPAIR, REPAIR_KIDS, keep=('Range',))
     if attrs is None:
         return None
-    return dict(range=templates.num(attrs['Range']),
+    return dict(range=templates.num(attrs['Range']), close=templates.num(attrs['CloseEnoughRange']),
                 delay=math.ceil(templates.secs(REPAIR['InitialAttachDelay']) * FPS - 1e-6))
 
 
@@ -104,7 +105,7 @@ class AttachData(module.ModuleData):
     def __init__(self, id=None, rule=False, repair=None):
         self.id = id                    # its module id (what an AttachNugget names)
         self.rule = rule                # {flags, range, child, parent}, or False: a shape not modelled
-        self.repair = repair            # REPAIR's {range, delay}; None: not the drone's block
+        self.repair = repair            # REPAIR's {range, close, delay}; None: not the drone's block
 
     @classmethod
     def parse(cls, head, inner):
@@ -155,8 +156,8 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
     PHASE = 'assignments'
     STATE = ('held', 'due', 'on')
     RECORDED = ()
-    ALIGN = {'drone repair': '部分对齐：原版修理无人机自动贴上受损的同主及双向友好车辆（E66 / E181 / E987）；'
-                             '飞行时间、每帧扫描、最近即最佳及友好须双向为 INFERRED'}
+    ALIGN = {'drone repair': '部分对齐：自动贴上受损的同主及双向友好车辆（E66 / E181 / E987）；'
+                             'E988 实机在抵达车心前贴附，平面距离估算、每帧扫描、最近即最佳及友好须双向为 INFERRED'}
     held, due, on = None, 0, False
 
     def module_id(self):
@@ -224,7 +225,9 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
                 return 1
             self.send(p)
         if self.due is None:
-            self.due = frame + rule['delay'] + math.ceil(math.hypot(p.x - d.x, p.y - d.y) / SPEED * FPS)
+            # E988 / E987: the target enters repair before the drone reaches its centre. Planar radii are INFERRED.
+            travel = max(0.0, math.hypot(p.x - d.x, p.y - d.y) - p.radius - d.radius - rule['close'])
+            self.due = frame + rule['delay'] + math.ceil(travel / SPEED * FPS)
         if not self.on:
             if frame < self.due:
                 return 1

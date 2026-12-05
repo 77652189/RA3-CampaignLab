@@ -70,7 +70,7 @@ each = [{build = "engine_assignon", wait = 16}, {build = "engine_assignoff", wai
 bench = "E235 (same runs): 等待帧 on 16 / off 18; E245 off pressing too (CampAssignOffC_mcp_1125_182008): 18, 47, 92 as before"
 proves = "AttachUpdate (BaseRepairDrone): frames from the damage (and press) until the target reads UNDERGOING_REPAIR"
 expect = "counter('E235Wait') == wait"
-mismatch = "sim on 23 / off 23: the drone attaches 5-7 frames late (hypothesis 3 in handoff-e: InitialAttachDelay or the flight speed)"
+mismatch = "sim on/off 19/19 after the E988 planar approach estimate (work/re/e988_repair_approach.md)"
 
 [[reading]]
 id = "the_drone_mends_once_a_survey"
@@ -95,3 +95,18 @@ proves = "With no repair command, retail bay drones select hurt vehicles of thei
 expect = ["win(10, 20, '曾进入维修') == [3] * 11",
           "all(hp > 20 for role in ('同主', '友军') for hp in win(11, 20, role))",
           "win(10, 20, '敌军') == [20] * 11"]
+
+[[reading]]
+id = "nearby_repair_starts_before_distant_repair"
+scene = {build = "engine_repairdist", check = "a", until = 16}
+bench = "E988 CampRepairDistA_mcp_1204_234133: both targets damaged at f120; first repair near f122 and far f131."
+proves = "AttachUpdate: the nearer target reads UNDERGOING_REPAIR nine frames earlier in this setup."
+expect = "counter('RepairNear') > 120 and counter('RepairFar') - counter('RepairNear') == 9"
+
+[[reading]]
+id = "exact_automatic_repair_frames"
+scene = {build = "engine_repairdist", check = "a", until = 16}
+bench = "E988: UNDERGOING_REPAIR reads at f122 / f131. Both drones get a target point on f122 and the approach command is visible on f123."
+proves = "E988: the same damage event can lead to different attach frames despite the same approach command frame."
+expect = "(counter('RepairNear'), counter('RepairFar')) == (122, 131)"
+mismatch = {xfail = "E988: simulator f129/f138, both seven frames late; the approach starts at the bay. See work/re/e988_repair_approach.md."}

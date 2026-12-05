@@ -277,3 +277,40 @@ def repair_relations_check(m):
 
 MISSION['engine_repairrel'] = repair_relations_scene
 CHECKS['engine_repairrel'] = {'a': repair_relations_check}
+
+
+def repair_distance_scene():
+    m = mission(False)
+    m.name = 'CampRepairDist'
+    m.ext = True
+    m.ext_logs = ('units105to175',)
+    m.put(m.role('bay').template, 'base gun', role='near bay', name='Near Repair Bay')
+    m.put(m.role('target').template, 'base gun', 0, 85, role='near', name='Near Repair Target')
+    return m
+
+
+def repair_distance_check(m):
+    """E988: damage two same-owner targets 85 and 170 from their respective bays.
+
+    Predict the near arm latches first. Record each first repair frame independently
+    of the capture clock and use the drone tracks to identify the approach.
+    """
+    t = Test()
+    t.counters = [('RepairFrame', '脚本帧'), ('RepairNear', '近道贴附帧'), ('RepairFar', '远道贴附帧')]
+    t.scripts = [Script('Test - frame', [], [('INCREMENT_COUNTER', 1, 'RepairFrame')], once=False)]
+    targets = [(m.role(role).name, counter) for role, counter in
+               [('near', 'RepairNear'), ('target', 'RepairFar')]]
+    t.scripts.append(Script('Test - damage', [('COUNTER', 'RepairFrame', 2, 120)],
+                            [('UNIT_SET_HEALTH', target, 20.0) for target, _ in targets]))
+    for target, counter in targets:
+        t.scripts.append(Script('Test - first repair ' + counter, [
+            ('COUNTER', 'RepairFrame', 3, 120),
+            ('UNIT_HAS_OBJECT_STATUS', target, 'UNDERGOING_REPAIR')],
+            [('SET_COUNTER_TO_COUNTER', counter, 'RepairFrame')]))
+    t.expect = [('近道贴附帧', 10, '>', 120, 15), ('远道贴附帧', 10, '>', 120, 15)]
+    t.bench = [('bench_watch', dict(seconds=16, every=1, sheet=False, lines=3))]
+    return t
+
+
+MISSION['engine_repairdist'] = repair_distance_scene
+CHECKS['engine_repairdist'] = {'a': repair_distance_check}
