@@ -661,6 +661,13 @@ expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 9, 11, 17)] == [0, 0, 
 mismatch = {xfail = "E977: the replay bypasses the central area and reads Walker 2; see work/re/e977_wall_plug_without_flanks.md"}
 
 [[reading]]
+id = "lethal_script_damage_to_the_soviet_wall_plug_opens_the_middle"
+scene = {build = "wallinitplug", check = "i", until = 19}
+bench = "E981 CampWallPlugI_mcp_1204_223620: Middle / South / North / Walker read 1100 / 1100 / 1100 / 0 through s6.0. From s6.33 the wall rows were 0 / 1100 / 1100. Walker first read 1 at s8.67 and 3 at s10.27. The engineer took the move at f106 and crossed the wall axis between f134 and f135."
+proves = "300 points of scripted damage destroy the preplaced Soviet middle segment. Both flank segments retain full health and WALL_SEGMENT. After a move order delayed until 15 frames after the script detects the destruction, the engineer enters the gap and reaches the far side."
+expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 9, 11, 17)] == [(1100, 1100, 1100, 0), (0, 1100, 1100, 0), (0, 1100, 1100, 1)] + [(0, 1100, 1100, 3)] * 2"
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."

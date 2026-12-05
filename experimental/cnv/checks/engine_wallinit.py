@@ -545,11 +545,14 @@ PLUG_SCENES = {
     'f': {'damage': 150, 'move_delay': 15},
     'g': {'delete_middle': True, 'move_delay': 15, 'rebuild': True},
     'h': {'delete_middle': True, 'move_delay': 15, 'rebuild': True, 'delete_flanks': True},
+    'i': {'damage': 300, 'move_delay': 15},
 }
 
 
 def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, rebuild=False):
     """Compare routes past a surviving, removed, or script-rebuilt middle wall."""
+    wall_health = 300  # retail Soviet wall
+    survives_damage = 0 < damage < wall_health
     t = Test()
     gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
     death = [('NAMED_DELETE', wall) for wall in (south, north)] if delete_flanks else []
@@ -571,8 +574,11 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
                               [('NAMED_DELETE', gate), *death])
     if damage:
         m.ext_logs = ('units75to260',)
-        t.scripts[1:3] = [Script('Test - damage gate', [('TIMER_EXPIRED', 'Gate fire')],
-                                 [('NAMED_DAMAGE', gate, damage), ('SET_TIMER', 'Walker delay', move_delay)])]
+        damage_actions = [('NAMED_DAMAGE', gate, damage)]
+        if survives_damage:
+            damage_actions.append(('SET_TIMER', 'Walker delay', move_delay))
+            del t.scripts[2]
+        t.scripts[1] = Script('Test - damage gate', [('TIMER_EXPIRED', 'Gate fire')], damage_actions)
     if rebuild:
         m.ext_logs = ('units75to260',)
         t.scripts[1].do.append(('SET_TIMER', 'Gate rebuild', 5))
@@ -592,8 +598,8 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
         t.scripts.append(Script('Test - walker at ' + area, [('NAMED_INSIDE_AREA', walker, area)],
                                 [('INCREMENT_COUNTER', bit, 'Walker')]))
     flank = 0 if delete_flanks else 1100
-    middle = 1100 - damage * 100 // 300 if damage or rebuild else 0  # retail Soviet wall: 300 HP
-    walker_bits = 2 if damage or (rebuild and not delete_flanks) or (delete_middle and not move_delay) else 3
+    middle = 1100 - damage * 100 // wall_health if survives_damage or rebuild else 0
+    walker_bits = 2 if survives_damage or (rebuild and not delete_flanks) or (delete_middle and not move_delay) else 3
     t.expect = [(label, 15, '==', value) for label, value in
                 [('Middle', middle), ('South', flank), ('North', flank), ('Walker', walker_bits)]]
     t.bench = [('bench_watch', dict(seconds=16, every=0.25, sheet=False, lines=4))]
