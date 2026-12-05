@@ -20,7 +20,7 @@ expect = [
 
 # Bench readings of engine_joypad in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).
 # Script markers only: no Joypad element's enabled state or input acceptance is published (the bench has no controller
-# input), so DISABLE_JOYPAD_COMMANDBAR_BUTTON stays 未做 (work/re/c_joypad_report.md).
+# input); DISABLE_JOYPAD_COMMANDBAR_BUTTON is 不涉及: it gates the joypad command bar only (A549).
 
 [[reading]]
 bench_id = "engine_joypad"
