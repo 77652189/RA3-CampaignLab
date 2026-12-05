@@ -41,6 +41,13 @@ proves = "The unnamed child inherits WALL_SEGMENT and NO_ATTACK from its parent'
 expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 11), (1, 1, 0, 11), (1, 1, 1, 22)]"
 
 [[reading]]
+id = "preplaced_child_inherits_both_wall_startup_status_bits"
+scene = {build = "wallinitinherit", check = "b", until = 13}
+bench = "E958 CampWallInhrB_mcp_1204_183934: child / no module / direct (alive*10 + NO_ATTACK) / WallStatus = 11 / 10 / 11 / 2 at logic s2.93–15.87."
+proves = "The preplaced child and direct secondary wall survive with NO_ATTACK, while the no-module control survives without it. Two walls count toward the player's WALL_SEGMENT total."
+expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 11, 2)] * 3"
+
+[[reading]]
 id = "script_created_wall_segment_starts_with_the_secondary_status"
 scene = {build = "engine_wallinit", check = "b", until = 12}
 bench = "E295 CampWallInitB_mcp_1127_084212: hub / segment / no module 10 / 11 / 10 at s1-s13"

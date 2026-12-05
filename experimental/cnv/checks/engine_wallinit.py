@@ -68,7 +68,12 @@ def adjacent_transfer(m, scene, spawn=False):
 
 
 STATUS_SCENES = {'t': None, 'u': 75}
-FLAG_SCENES = {'a': (False, 1), 'b': (True, 2)}  # Named spawn and total WALL_SEGMENT count.
+FLAG_SCENES = {
+    ('wallinitflags', 'a'): dict(wall_status=1),
+    ('wallinitflags', 'b'): dict(spawn=True, wall_status=2),
+    ('wallinitinherit', 'b'): dict(roles=('child', 'none', 'segment'),
+                                  secondary_roles=('child', 'segment'), wall_status=2),
+}
 
 
 def segment_status_override(m, transfer_at):
@@ -120,7 +125,8 @@ UNNAMED_ALT_SCENES = {  # Spawn order, NO_ATTACK roles, measure the child's alte
 }
 
 
-def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT', wall_status=None):
+def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT', wall_status=None,
+          secondary_roles=('segment',)):
     t = Test()
     t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
     for role in roles:
@@ -138,7 +144,7 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
                    [('INCREMENT_COUNTER', 10, counter)], once=False),
             Script('Test - segment ' + role, [('UNIT_HAS_OBJECT_STATUS', name, status(secondary_status))],
                    [('INCREMENT_COUNTER', 1, counter)], once=False)]
-    t.expect = [(role, 2, '==', 11 if role == 'segment' else 10) for role in roles]
+    t.expect = [(role, 2, '==', 10 + int(role in secondary_roles)) for role in roles]
     if not spawn or secondary_status != 'WALL_SEGMENT':
         counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
         expected_wall_status = int(secondary_status == 'WALL_SEGMENT') if wall_status is None else wall_status
@@ -489,9 +495,6 @@ MISSION = {'wallinitplug': plug_scene,
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitnum': {'a': check},
-          'wallinitflags': {v: (lambda m, spawn=spawn, count=count:
-                               check(m, spawn=spawn, secondary_status='NO_ATTACK', wall_status=count))
-                            for v, (spawn, count) in FLAG_SCENES.items()},
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
@@ -545,6 +548,9 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                        'j': lambda m: one_cell_connection(m, preplaced_hub=True)},
           'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
+
+for (build, variant), flags in FLAG_SCENES.items():
+    CHECKS.setdefault(build, {})[variant] = lambda m, flags=flags: check(m, secondary_status='NO_ATTACK', **flags)
 
 for (build, variant), (roles, secondary_roles, *options) in UNNAMED_ALT_SCENES.items():
     CHECKS.setdefault(build, {})[variant] = (
