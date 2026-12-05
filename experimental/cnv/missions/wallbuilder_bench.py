@@ -58,7 +58,7 @@ def mission(secondary_status=None, inherited=False, child_status=None, child_sta
         override = module.format(attrs) if attrs else ''
         units[0] = inherit_wall(child, parent, override)
         if child_starts_secondary is None:
-            name = 'CampWallChild'
+            name = 'CampWallInhr' if secondary_status == 'NO_ATTACK WALL_SEGMENT' else 'CampWallChild'
             roles = ('child', 'segment', 'none')
         else:
             name = 'CampWallStart' if child_starts_secondary else 'CampWallStop'
@@ -117,6 +117,7 @@ MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitflags': lambda: mission(secondary_status='NO_ATTACK WALL_SEGMENT'),
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),
            'wallinitchild': lambda: mission(secondary_status='NO_ATTACK', inherited=True),
+           'wallinitinherit': lambda: mission(secondary_status='NO_ATTACK WALL_SEGMENT', inherited=True),
            'wallinitover': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_status='WALL_SEGMENT'),
            'wallinitstart': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_starts_secondary=True),
            'wallinitstop': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_starts_secondary=False),

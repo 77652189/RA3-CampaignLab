@@ -34,6 +34,13 @@ proves = "Each unnamed wall appears in its own area. The player-wide WALL_SEGMEN
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 11)]"
 
 [[reading]]
+id = "unnamed_child_inherits_both_wall_startup_status_bits"
+scene = {build = "wallinitinherit", check = "a", until = 16}
+bench = "E957 CampWallInhrA_mcp_1204_183014: child / no module / direct / WallStatus at logic s2.93–5.93: 1 / 0 / 0 / 11; s6.4–10.0: 1 / 1 / 0 / 11; s10.47–23.07: 1 / 1 / 1 / 22."
+proves = "The unnamed child inherits WALL_SEGMENT and NO_ATTACK from its parent's secondary startup configuration. Adding the no-module wall leaves both counts unchanged, and adding a directly configured wall raises each count to two."
+expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 11), (1, 1, 0, 11), (1, 1, 1, 22)]"
+
+[[reading]]
 id = "script_created_wall_segment_starts_with_the_secondary_status"
 scene = {build = "engine_wallinit", check = "b", until = 12}
 bench = "E295 CampWallInitB_mcp_1127_084212: hub / segment / no module 10 / 11 / 10 at s1-s13"

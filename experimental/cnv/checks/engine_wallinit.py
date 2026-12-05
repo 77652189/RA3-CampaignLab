@@ -111,6 +111,7 @@ UNNAMED_ALT_SCENES = {  # Spawn order, NO_ATTACK roles, measure the child's alte
     ('wallinitalt', 'c'): (('hub', 'none', 'segment'), ('segment',), False),
     ('wallinitflags', 'c'): (('hub', 'none', 'segment'), ('segment',), False, ('segment',)),
     ('wallinitchild', 'a'): (('child', 'none', 'segment'), ('child', 'segment'), False),
+    ('wallinitinherit', 'a'): (('child', 'none', 'segment'), ('child', 'segment'), False, ('child', 'segment')),
     ('wallinitover', 'a'): (('child', 'none', 'segment'), ('segment',), True),
     ('wallinitstart', 'a'): (('parent', 'none', 'child'), ('child',), False),
     ('wallinitstop', 'a'): (('parent', 'none', 'child'), ('parent',), False),
