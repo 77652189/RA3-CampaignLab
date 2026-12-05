@@ -99,6 +99,11 @@ class Observe:
         (own_defenses), else the other garrisons (Garrisons.places)."""
         return self._w.garrison.places(thing, own_defenses)
 
+    def team(self, name):
+        """The living members of the team a script finds by this name, in member order (Sim.members: a map team,
+        else an AI's; [] for none)."""
+        return list(self._w.members(name))
+
     def inside(self, thing):
         """The garrison or transport a unit is inside now, None when it is in none."""
         return self._w.garrison.where.get(thing.serial)

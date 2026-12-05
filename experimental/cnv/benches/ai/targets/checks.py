@@ -1109,6 +1109,23 @@ def engine_aiunderattack_gate_c():
     return dict(CHECKS=CHECKS)
 
 
+def engine_aiteam():
+    """B 12-04 Team targets (scenes.aiteam_bench): the mission times the gates and the delete; the readings are the
+    lanes' slot targets (teams = true). The team's tanks are kept at full health so only the delete changes it."""
+    from parts import Script, Test
+
+    def a(m):
+        t = Test()
+        for k in (2, 3):
+            t.scripts.append(Script(f'Team keep {k}', [], [('UNIT_SET_HEALTH', m.role(f'team tgt {k}').name, 100.0)],
+                                    once=False))
+        t.bench = [('bench_watch', dict(seconds=20, every=10, sheet=False, lines=4))]
+        return t
+
+    CHECKS = {'aiteam': {'a': a}}
+    return dict(CHECKS=CHECKS)
+
+
 def engine_aiunderattackby():
     """UnderAttackBy diagnostic: read tgt candidates together with ua hit sources.
 
@@ -1259,7 +1276,7 @@ BENCHES = (
     engine_aifrdistance, engine_aifriendly, engine_aihusk, engine_ailocation,
     engine_aimindist, engine_aiminvalue, engine_ainamed, engine_aipoint,
     engine_aiprio, engine_aisearch, engine_aishore, engine_aistate,
-    engine_aitarget, engine_aitargetpick, engine_aitoponly, engine_aiunderattack,
+    engine_aitarget, engine_aitargetpick, engine_aiteam, engine_aitoponly, engine_aiunderattack,
     engine_aiunderattack_gate_c, engine_aiunderattackby, engine_aivital, engine_aiwake,
     engine_aiwater,
 )

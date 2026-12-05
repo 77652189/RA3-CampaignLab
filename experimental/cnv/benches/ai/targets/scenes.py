@@ -1670,6 +1670,50 @@ def aiunderattack_gate_c():
     return dict(MISSION=MISSION)
 
 
+def aiteam_bench():
+    """B 12-04 HeuristicType=Team (work/re b1204_team.md): aiclosest's four lanes gated by flags. A player script team
+    of three tanks, put down far / middle / near the AI base in that order. Lane 0 Team woken 3 s; member 1 deleted at
+    6 s, lane 1 the same heuristic woken 9 s; lane 2 a team nobody is (3 s); lane 3 Team with Location Water (3 s).
+    Predicted (the first member in order that passes Location, no sort): 0 member 1, 1 member 2, 2 and 3 nothing."""
+    import re
+    closest = aiclosestenemy_bench()["shared"].mission
+    from parts import Script
+
+    def mission():
+        m = closest()
+        m.name = 'CampTeamTgt'
+        team = m.crew('TeamTgt')
+        heuristics = (f'CNVTeam" HeuristicType="Team" Name="{team}', f'CNVTeam" HeuristicType="Team" Name="{team}',
+                      f'CNVTeamNone" HeuristicType="Team" Name="{team}Nobody',
+                      f'CNVTeamWater" HeuristicType="Team" Location="Water" Name="{team}')
+        filename, xml, asset = m.assets[0]
+        xml = xml.replace('<AIStrategicStateDefinition ', ''.join(
+            f'<AITargetingHeuristic id="{h}"/>\n  ' for h in dict.fromkeys(heuristics)) + '<AIStrategicStateDefinition ', 1)
+        for i, h in enumerate(heuristics):
+            pattern = rf'(<AIStrategicStateDefinition id="CNVClosest{i}".*?</AIStrategicStateDefinition>)'
+            def change(match, i=i, h=h):
+                state = match[0].replace('<ConstantHeuristic/>', f'<ScriptedFlagHeuristic FlagName="CNV Team {i}"/>')
+                return re.sub(r'TargetHeuristic="[^"]+"', 'TargetHeuristic="' + h.split('"')[0] + '"', state)
+            xml, n = re.subn(pattern, change, xml, flags=re.S)
+            assert n == 1
+        m.assets[0] = filename, xml, asset
+        for k, (dx, dy) in enumerate(((1100, 300), (700, 300), (300, 300)), 1):
+            m.put('SovietAntiVehicleVehicleTech1', 'carrier home', dx, dy, name=f'UNIT - Team Tgt {k}',
+                  role=f'team tgt {k}', props={'originalOwner': team})
+        start = next(s for s in m.scripts if s.name == 'CNV AI - Start')
+        for i, at in enumerate((3.0, 9.0, 3.0, 3.0)):
+            timer = f'CNV Team Gate {i}'
+            start.do.append(('SET_MILLISECOND_TIMER', timer, at))
+            m.scripts.append(Script(timer, [('TIMER_EXPIRED', timer)], [('SET_FLAG', f'/CNV Team {i}', 1)]))
+        start.do.append(('SET_MILLISECOND_TIMER', 'CNV Team Delete', 6.0))
+        m.scripts.append(Script('CNV Team Delete', [('TIMER_EXPIRED', 'CNV Team Delete')],
+                                [('NAMED_DELETE', 'UNIT - Team Tgt 1')]))
+        return m
+
+    MISSION = {'aiteam': mission}
+    return dict(MISSION=MISSION)
+
+
 def aiunderattackby_bench():
     """UnderAttackBy land/water contrast after a real hit on the aiunderatk plant.
 
@@ -1890,7 +1934,7 @@ BENCHES = (
     aifrdistance_bench, aifriendly_bench, aihusk_bench, ailocation_bench,
     aimindist_bench, aiminvalue_bench, ainamed_bench, aipoint_bench,
     aiprio_bench, aisearch_bench, aishore_bench, aistate_bench,
-    aitarget_bench, aitargetpick_bench, aitoponly_bench, aiunderattack_bench,
+    aitarget_bench, aitargetpick_bench, aiteam_bench, aitoponly_bench, aiunderattack_bench,
     aiunderattack_gate_c, aiunderattackby_bench, aivital_bench, aiwake_bench,
     aiwater_bench,
 )

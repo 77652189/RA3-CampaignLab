@@ -398,6 +398,9 @@ class Brain:
                             # INFERRED at shorelines, bridges and for airborne targets.
                             water_at=lambda x, y: (g := self.world.ground).z(x, y) < g.water,
                             point_search=self.point_search,
+                            # Team: the script's team lookup, members in a garrison or transport left out (INFERRED)
+                            team_members=lambda name: [self.tid(b) for b in self.observe.team(name)
+                                                       if self.observe.inside(b) is None],
                             expansion_candidates=(self.expansion_candidates
                                                   if (self.settings.facts.get('dual bases')
                                                       or self.settings.facts.get('expansion')) else None))

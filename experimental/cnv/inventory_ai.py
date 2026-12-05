@@ -145,11 +145,6 @@ NOTES = {
         'tests/test_crate_target_c.py按名回放并断言原生Crate槽与独立NamedObject槽的选择/对象/坐标。'
         '真实箱子阳性、普通中立物阴性；只验恒定状态下选择，原版CratePickup的29秒间隔、'
         '捡取/治疗/撤销、多箱排序、所有权与范围仍gap；原始证据见work/re/c_crate_report.md'),
-    '目标/AITargetingHeuristic.HeuristicType=Team': (TODO,
-        'C核对SDK两原名宿主AITarget_S01_Warriors/Attackers，编译状态AIState_S01_KillWarriors01引用两者；'
-        '按真实队伍全名选择，不能以单对象或NamedObject替代。'
-        '当前目标View没有队伍候选提供者，target_picks公开接口未提供队伍目标身份/同帧成员资格；'
-        '缺B/D事实入口，0局，暂停且不晋升；见work/re/c_team_gate_report.md'),
     '目标/AITargetingHeuristic.HeuristicType=Bridge': (TODO,
         'C engine_aibridge aibridgeon/off:a原生700长桥/普通中立电厂两局PASS；'
         '桥部件编码322/33与111/11，起终点存活1/0与1/1。'

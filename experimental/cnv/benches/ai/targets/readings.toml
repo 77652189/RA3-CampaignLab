@@ -886,3 +886,16 @@ proves = "simai targets: FriendlyUnit honours UnderAttack (the friendly filter's
 item = "AI 目标/AITargetingHeuristic.UnderAttack"
 let = {lane = "lambda k: [r for r in teams() if r['state_key'] == k and r['target']]"}
 expect = ["lane('CNVClosest0') and lane('CNVClosest0')[0]['frame'] < 60", "not lane('CNVClosest1')", "lane('CNVClosest2')", "lane('CNVClosest3')"]
+
+# B 12-04 aiteam (scenes.aiteam_bench): HeuristicType=Team lanes; the player team's tanks put down far / middle / near,
+# member 1 deleted at 6 s. Lane 0 Team (3 s), lane 1 the same (9 s), lane 2 a team nobody is, lane 3 Location Water.
+
+[[reading]]
+bench_id = "engine_aiteam"
+id = "a_team_target_is_the_first_member_in_order_not_the_nearest"
+scene = {build = "aiteam", check = "a", until = 15, teams = true}
+bench = "B 12-05 CampTeamTgtA_mcp_1205_032922: the Team slots (kind 15) f49 lane 0 found 3185 (member 1, the far tank), f139 lane 1 found 3186 (member 2, after member 1's delete); the nobody-team lane and the Water lane found=0"
+proves = "simai targets: Team takes the named team's first member in member order that passes Location (no sort); none when no team goes by the name"
+item = "AI 目标/AITargetingHeuristic.HeuristicType=Team"
+let = {lane = "lambda k: [r for r in teams() if r['state_key'] == k and r['target']]"}
+expect = ["lane('CNVClosest0')[0]['target'] == 'UNIT - Team Tgt 1' and lane('CNVClosest0')[0]['frame'] < 60", "lane('CNVClosest1')[0]['target'] == 'UNIT - Team Tgt 2'", "not lane('CNVClosest2')", "not lane('CNVClosest3')"]
