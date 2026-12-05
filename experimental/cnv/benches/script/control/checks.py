@@ -4363,8 +4363,56 @@ def engine_team_distance():
                 CHECKS={'engine_team_distance': {'a': check}})
 
 
+def engine_threatxp():
+    """A553: kill experience under the threat level, and REDALERT_DISABLE_THREAT_LEVEL_BONUS (private
+    work/re/a436_threat_flag.md: the level hangs an EXPERIENCE modifier 100 / 150 / 200 % on its player's units, which
+    multiplies kill experience only; the action takes the level's modifier off for good).
+
+    p1's Peacekeeper (rank 2 at 600) is sent at s3 and s9 at one of two hold-fire Javelins (ExperienceAward 400 each).
+    a: p1 loses ten Apocalypses by script at s0.5 (death threat 3 x cost: clamped 50000, red) -> 800 at the first kill.
+    b: the same, p1's bonus disabled at s0 -> 400, veteran at the second kill. c: no losses (yellow) -> as b.
+    Predicted (INFERRED): a veteran after the first kill, b and c after the second; the simulator before A553: never.
+    """
+    from checks import engine_scripts8 as s8
+    from maps import probe_border
+    from parts import Mission, Script, Test
+
+    PK, JAV, APOC = 'AlliedAntiInfantryInfantry', 'AlliedAntiVehicleInfantry', 'SovietAntiVehicleVehicleTech3'
+
+    def mission():
+        m = Mission(name='CampThreatXp', map=probe_border, units=[], facts={})
+        m.put(PK, 'stop row', -500, 0, name='CNV TX pk')
+        for k, (dx, dy) in enumerate(((-250, -100), (-250, 100))):
+            m.put(JAV, 'stop row', dx, dy, side='s1', name=f'CNV TX jav {k}')
+        for k in range(10):
+            m.put(APOC, 'stop row', k * 120 - 600, 600, name=f'CNV TX apoc {k}')
+        return m
+
+    def check(m, lose=True, disable=False):
+        p = m.player()
+        t = Test()
+        setup = [('MAP_REVEAL_ALL_PERM', p)]
+        setup += [('UNIT_SET_STANCE', n, 3) for n in ('CNV TX pk', 'CNV TX jav 0', 'CNV TX jav 1')]
+        t.scripts.append(Script('Test - TX setup', [], setup + ([('REDALERT_DISABLE_THREAT_LEVEL_BONUS', p)]
+                                                                 if disable else [])))
+        if lose:
+            s8.at(t, 'TX loss', .5, [('NAMED_KILL', f'CNV TX apoc {k}') for k in range(10)])
+        s8.at(t, 'TX shot 0', 3., [('NAMED_ATTACK_NAMED', 'CNV TX pk', 'CNV TX jav 0')])
+        t.scripts.append(Script('Test - TX shot 1', [('NAMED_DESTROYED', 'CNV TX jav 0')],
+                                [('NAMED_ATTACK_NAMED', 'CNV TX pk', 'CNV TX jav 1')]))
+        s8.total(t, 'CNV_TX_Rank', '老兵', [(1, ('PLAYER_HAS_NUM_UNITS_WITH_UPGRADE', p, 1, 'Upgrade_Veterancy_VETERAN'))])
+        s8.total(t, 'CNV_TX_Jav', '标枪', [(1, ('NAMED_NOT_DESTROYED', f'CNV TX jav {k}')) for k in range(2)])
+        s8.total(t, 'CNV_TX_Apoc', '天启', [(1, ('NAMED_NOT_DESTROYED', f'CNV TX apoc {k}')) for k in range(10)])
+        s8.watch(t, 24., 1.)
+        return t
+
+    return dict(MISSION={'threatxp': mission},
+                CHECKS={'threatxp': {'a': check, 'b': lambda m: check(m, disable=True),
+                                     'c': lambda m: check(m, lose=False)}})
+
+
 BENCHES = (
-    engine_acts2, engine_acts5, engine_acts6, engine_acts7,
+    engine_threatxp, engine_acts2, engine_acts5, engine_acts6, engine_acts7,
     engine_acts8, engine_acts9, engine_aichange, engine_aifav,
     engine_aiflip, engine_aistart, engine_aixfer, engine_basegate,
     engine_conds, drive, engine_killcount, engine_kind,

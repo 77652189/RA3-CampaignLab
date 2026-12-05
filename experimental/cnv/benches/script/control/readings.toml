@@ -312,11 +312,11 @@ expect = [
 [[reading]]
 bench_id = "engine_aichange"
 id = "the_ai_builder_switches_change_nothing_built"
-scenes = {on = {build = "aiubon", check = "a", until = 45}, off = {build = "aiuboff", check = "a", until = 45}, back = {build = "aiubback", check = "a", until = 45}, tb = {build = "aitboff", check = "a", until = 45}, bb = {build = "aibbon", check = "a", until = 45}}
-bench = "维和/标枪/警犬 by logical frame, all four alike to f603 (~40 s): dogs f344 / f376 (+-1), Javelins f428-431 / f460-463 / f515 / f548 / f601-603, no Peacekeeper; on, back and tb row for row, off missed the f515 sample (3 -> 4 by f576) and ends 0/5/2 at f603 as the others. Again 11-22 with s5's tanks 250 south (off the scenery; CampAISw*A_mcp_1122_0623-0627): all four dogs f343-345 / f374-375, Javelins f428-430 / f460-462 / f514-516 / f548-549 / f600-602. A551 12-04 bb (PLAYER_AI_CHANGEBASEBUILDER 1, a05 use; CampAISwBOnA_mcp_1204_184551) against on (CampAISwOnA_mcp_1204_185417): dogs f342 / f374 vs f343 / f377, Javelins f430 / f460 / f514 / f549 / f601 vs f428 / f461 / f517 / f547 / f603"
-proves = "script actions PLAYER_AI_CHANGEUNITBUILDER (0, and 1 again), PLAYER_AI_CHANGETEAMBUILDER 0, PLAYER_AI_CHANGE_ECONOMY_MANAGER 0, PLAYER_AI_CHANGEBASEBUILDER 1: no effect on what the AI builds or when (act_player)"
-item = ["脚本动作 PLAYER_AI_CHANGEUNITBUILDER", "脚本动作 PLAYER_AI_CHANGETEAMBUILDER", "脚本动作 PLAYER_AI_CHANGE_ECONOMY_MANAGER", "脚本动作 PLAYER_AI_CHANGEBASEBUILDER"]
-expect = ["off == on and back == on and tb == on and bb == on", "off[-1]['标枪'] >= 1"]
+scenes = {on = {build = "aiubon", check = "a", until = 45}, off = {build = "aiuboff", check = "a", until = 45}, back = {build = "aiubback", check = "a", until = 45}, tb = {build = "aitboff", check = "a", until = 45}, bb = {build = "aibbon", check = "a", until = 45}, su = {build = "aisuon", check = "a", until = 45}}
+bench = "维和/标枪/警犬 by logical frame, all four alike to f603 (~40 s): dogs f344 / f376 (+-1), Javelins f428-431 / f460-463 / f515 / f548 / f601-603, no Peacekeeper; on, back and tb row for row, off missed the f515 sample (3 -> 4 by f576) and ends 0/5/2 at f603 as the others. Again 11-22 with s5's tanks 250 south (off the scenery; CampAISw*A_mcp_1122_0623-0627): all four dogs f343-345 / f374-375, Javelins f428-430 / f460-462 / f514-516 / f548-549 / f600-602. A551 12-04 bb (PLAYER_AI_CHANGEBASEBUILDER 1, a05 use; CampAISwBOnA_mcp_1204_184551) against on (CampAISwOnA_mcp_1204_185417): dogs f342 / f374 vs f343 / f377, Javelins f430 / f460 / f514 / f549 / f601 vs f428 / f461 / f517 / f547 / f603. A554 su (PLAYER_AI_CHANGESCIENCEUPGRADER 1, a06 use; CampAISwSOnA_mcp_1204_193714, capture ended f547): dogs f342 / f376, Javelins f430 / f461 / f514 / f547"
+proves = "script actions PLAYER_AI_CHANGEUNITBUILDER (0, and 1 again), PLAYER_AI_CHANGETEAMBUILDER 0, PLAYER_AI_CHANGE_ECONOMY_MANAGER 0, PLAYER_AI_CHANGEBASEBUILDER 1, PLAYER_AI_CHANGESCIENCEUPGRADER 1: no effect on what the AI builds or when (act_player)"
+item = ["脚本动作 PLAYER_AI_CHANGEUNITBUILDER", "脚本动作 PLAYER_AI_CHANGETEAMBUILDER", "脚本动作 PLAYER_AI_CHANGE_ECONOMY_MANAGER", "脚本动作 PLAYER_AI_CHANGEBASEBUILDER", "脚本动作 PLAYER_AI_CHANGESCIENCEUPGRADER"]
+expect = ["off == on and back == on and tb == on and bb == on and su == on", "off[-1]['标枪'] >= 1"]
 
 # Bench readings of benches/script/control/checks.py#engine_aifav (format: experimental/cnv/readings.py; runner: tests/conformance).
 # The enemy table emptied by script (program: work/re a219_skirmish_transfer.md 2, a295_clear_priorities.md), each after aipriodef's
@@ -1248,3 +1248,22 @@ bench = 'CampObjDistA, s1–3 / s4–5 / s6–11: 比较/对照 = 14/3, 0/2, 0/1
 proves = 'At a 180/240 offset, only <=, == and >= hold at 300. Reversing the objects still gives 300, the anchor compared with itself gives zero, and both reference comparisons stay false until binding. Deleting the target clears its comparison bits.'
 let = {samples = "vals(rows)[1:]"}
 expect = "[r for i, r in enumerate(samples) if i == 0 or r != samples[i - 1]] == [[14, 3], [0, 2], [0, 14]]"
+
+# A553 (12-04): benches/script/control/checks.py#engine_threatxp, kill experience under the threat level (private
+# work/re/a436_threat_flag.md). Each scene: the step a kill brings the Peacekeeper to veteran (600) is the one where a
+# Javelin (ExperienceAward 400) dies; `kill(n, s)` the row where n Javelins are left.
+
+[[reading]]
+bench_id = "engine_threatxp"
+id = "red_threat_doubles_kill_experience_until_disabled"
+scenes = {a = {build = "threatxp", check = "a", until = 24}, b = {build = "threatxp", check = "b", until = 24}, c = {build = "threatxp", check = "c", until = 24}}
+bench = "老兵 / 标枪 / 天启: a (ten Apocalypses killed by script at s0.5, red) s1-s6 0 2 0 | s7-s10 1 1 0 | s13-s40 1 0 0 (CampThreatXpA_mcp_1204_195206); b (the same, p1's bonus disabled at s0) s1-s5 0 2 0 | s8-s11 0 1 0 | s12-s44 1 0 0 (CampThreatXpB_mcp_1204_194828); c (no losses) s1-s6 0 2 10 | s7-s11 0 1 10 | s12-s30 1 0 10 (CampThreatXpC_mcp_1204_195544)"
+proves = "kill experience: the victim's ExperienceAward to the killer, adding up (two 400 = veteran at 600); the red threat level (own losses x 3 cost) doubles it; REDALERT_DISABLE_THREAT_LEVEL_BONUS takes the doubling off"
+item = "脚本动作 REDALERT_DISABLE_THREAT_LEVEL_BONUS"
+let = {kill = "lambda n, s: first('标枪', lambda v: v <= n, rows=s)", vet = "lambda s: first('老兵', rows=s)"}
+expect = [
+    "kill(1, a) is not None and vet(a) == kill(1, a)",
+    "kill(0, b) is not None and vet(b) == kill(0, b) and kill(1, b) < kill(0, b)",
+    "kill(0, c) is not None and vet(c) == kill(0, c) and kill(1, c) < kill(0, c)",
+]
+mismatch = "sim: no kill experience yet (engine/objects/level.py give_xp: ExperienceAward a gap) nor threat level, 老兵 0 in all three"
