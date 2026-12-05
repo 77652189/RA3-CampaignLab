@@ -219,3 +219,19 @@ bench = "X187 CampBcnBindGunA_mcp_1204_235114: goal/host-and-control masks are 3
 proves = "The host bits and both attached beacons are still present around s31."
 expect = "[rows[31]['终点信标'], rows[31]['宿主与对照']] == [3, 63]"
 mismatch = {xfail = "Default tick replay reads 3/48 at s31. Frame-clock replay reads 3/63. See work/re/x187_selectivevisibility_carrier_weapon.md and handoff-x.md."}
+
+[[reading]]
+id = "tank_fire_clears_only_the_beacon_attached_to_the_destroyed_carrier"
+scene = {build = "engine_selectivevisibility_lifecycle_weapon_single", check = "a", until = 55, shot_clock = true}
+bench = """X188 CampBcnBindOneA_mcp_1205_000551: tank 16 hits the stock carrier at f432 (330/500 HP).
+The west beacon reaches 0/100 HP at f472. Goal/host-and-control masks are 3/63 at f366–468 and 2/58 at f474–838."""
+proves = "The stock carrier and its attached beacon disappear. The module-off carrier stays at its goal with its own attached beacon, and the preplaced beacon stays alive in its own area. The exact carrier death and beacon removal frames are unmeasured."
+expect = "[[rows[t]['终点信标'], rows[t]['宿主与对照']] for t in (25, 30, 31, 32, 54)] == [[3, 63], [3, 63], [3, 63], [2, 58], [2, 58]]"
+
+[[reading]]
+id = "the_targeted_beacon_carrier_still_lives_at_the_s31_hud_window"
+scene = {build = "engine_selectivevisibility_lifecycle_weapon_single", check = "a", until = 33}
+bench = "X188 CampBcnBindOneA_mcp_1205_000551: both carriers and beacons are still counted at f468 (s31.20), with goal/host-and-control masks 3/63."
+proves = "The HUD still counts the targeted carrier and both attached beacons around s31."
+expect = "[rows[31]['终点信标'], rows[31]['宿主与对照']] == [3, 63]"
+mismatch = {xfail = "Default tick replay reads 3/58 at s31. Frame-clock replay reads 3/63. See work/re/x188_selectivevisibility_single_carrier.md and handoff-x.md."}
