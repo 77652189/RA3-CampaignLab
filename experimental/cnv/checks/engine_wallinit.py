@@ -169,16 +169,25 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
 
 
 MODEL_START_SCENES = {
-    # (roles in bit order, alive mask, object status mask, default/custom model masks)
-    'a': (('default', 'custom', 'disabled'), (7, 3, 1, 2)),
+    # (role whose status is cleared at s6, late object status mask)
+    'a': (None, 3),
+    'b': ('default', 2),
 }
 
 
 def model_start(m, variant):
     from checks import engine_scripts8 as s8
 
-    roles, expected = MODEL_START_SCENES[variant]
+    clear_role, late_status = MODEL_START_SCENES[variant]
+    roles = ('default', 'custom', 'disabled')
     t = Test()
+    if clear_role:
+        timer = 'Clear wall status'
+        t.scripts += [
+            Script('Test - arm wall status clear', [], [('SET_TIMER', timer, 90)]),
+            Script('Test - clear wall status', [('TIMER_EXPIRED', timer)], [
+                ('UNIT_CHANGE_OBJECT_STATUS', m.role(clear_role).name, 'WALL_SEGMENT', 0)]),
+        ]
     probes = (
         ('Alive', 'NAMED_NOT_DESTROYED', ()),
         ('Status', 'UNIT_HAS_OBJECT_STATUS', (status('WALL_SEGMENT'),)),
@@ -188,7 +197,8 @@ def model_start(m, variant):
     for label, action, args in probes:
         s8.total(t, 'Wall ' + label, label, [
             (1 << bit, (action, m.role(role).name, *args)) for bit, role in enumerate(roles)])
-    t.expect = [(label, 3, '==', value) for (_, label), value in zip(t.counters, expected)]
+    t.expect = [('Alive', 3, '==', 7), ('Default', 3, '==', 1), ('Custom', 3, '==', 2),
+                ('Status', 3, '==', 3, 5), ('Status', 8, '==', late_status)]
     s8.watch(t, 12)
     return t
 
