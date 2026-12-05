@@ -575,6 +575,13 @@ proves = "The child's same-id WallBuilderBehavior declaration enables StartInSec
 expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 1)]"
 
 [[reading]]
+id = "named_child_enables_secondary_start_with_the_inherited_status"
+scene = {build = "wallinitstart", check = "b", until = 13}
+bench = "E964 CampWallStartB_mcp_1204_193321: named parent / no module / child (alive*10 + NO_ATTACK) / WallStatus = 10 / 10 / 11 / 0 at logic s2.67–14.73."
+proves = "The named child enables secondary startup and applies the parent's NO_ATTACK even though the parent's startup is disabled. All three survive, and the player has no WALL_SEGMENT objects."
+expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(10, 10, 11, 0)] * 3"
+
+[[reading]]
 id = "unnamed_child_disables_inherited_secondary_start"
 scene = {build = "wallinitstop", check = "a", until = 16}
 bench = "E938 CampWallStopA_mcp_1204_144855: parent / no-module / child / NO_ATTACK at logic s2.93–5.87: 1 / 0 / 0 / 1; s6.87–9.93: 1 / 1 / 0 / 1; s10.93–23.0: 1 / 1 / 1 / 1."

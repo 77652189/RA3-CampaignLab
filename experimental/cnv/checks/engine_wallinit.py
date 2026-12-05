@@ -76,6 +76,8 @@ FLAG_SCENES = {
     ('wallinitinherit', 'c'): dict(spawn=True, roles=('child', 'none', 'segment'),
                                   secondary_roles=('child', 'segment'), wall_status=4),
     ('wallinitover', 'b'): dict(spawn=True, roles=('child', 'none', 'segment'), wall_status=2),
+    ('wallinitstart', 'b'): dict(spawn=True, roles=('parent', 'none', 'child'),
+                                secondary_roles=('child',), wall_status=0),
     ('wallinitstop', 'b'): dict(spawn=True, roles=('parent', 'none', 'child'),
                                secondary_roles=('parent',), wall_status=0),
     ('wallinitgrand', 'b'): dict(spawn=True, roles=('parent', 'child', 'grandchild'),
