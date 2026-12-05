@@ -155,3 +155,21 @@ proves = """Both versions follow a carrier through OCL attachment while the obse
 The exact attachment and removal frames, object IDs and native multiplayer placement are unmeasured."""
 expect = "[[rows[t]['起点信标'], rows[t]['终点信标']] for t in (17, 19, 25, 28)] == [[0, 0], [3, 0], [0, 3], [0, 0]]"
 mismatch = {xfail = "X140: the simulator reads 0/0 at s17, 19, 25 and 28 because this OCL attachment path is not modelled. See work/re/x140_selectivevisibility_lifecycle.md and the X handoff."}
+
+[[reading]]
+id = "relation_switch_preserves_carrier_progress_and_the_preplaced_control"
+scene = {build = "engine_selectivevisibility_lifecycle_switch", check = "a", until = 29}
+bench = "X169 CampBcnBindSwA_mcp_1204_180242: host and control mask 51 through f359, 63 at f364–398, 48 at f403–437."
+proves = "Both carriers reach the goal and are deleted after the directed relation switches. The preplaced control stays alive in its area."
+expect = "[rows[t]['宿主与对照'] for t in (20, 21, 25, 26, 28)] == [51, 51, 63, 63, 48]"
+
+[[reading]]
+id = "relation_switch_does_not_remove_the_attached_beacons"
+scene = {build = "engine_selectivevisibility_lifecycle_switch", check = "a", until = 29}
+bench = """X169 CampBcnBindSwA_mcp_1204_180242: both beacons counted at the start f282–340 and at the goal
+f364–398. The stock attached beacon was hidden at f301, visible by f306, still visible at f379, and hidden
+by f384. The module-off beacon drew throughout these samples. Both goal counts disappeared at f403."""
+proves = """With the owner direction fixed at Friend, changing the observer direction changes drawing while
+both attached beacons remain present. The expression tracks area counts; drawing is observed in the archived frames."""
+expect = "[[rows[t]['起点信标'], rows[t]['终点信标']] for t in (20, 21, 25, 26, 28)] == [[3, 0], [3, 0], [0, 3], [0, 3], [0, 0]]"
+mismatch = {xfail = "X169: the simulator reads 0/0 throughout because the OCL attachment path does not create these beacons. See work/re/x169_selectivevisibility_attached_switch.md and the X handoff."}

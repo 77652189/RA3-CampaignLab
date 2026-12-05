@@ -3,6 +3,8 @@
 Predict four live objects, with only the hostile stock beacon hidden from
 the human after the map is revealed. Discovery is sampled separately
 because its latch may disagree with the current drawable visibility.
+
+X169 (12-04): attached stock first visible at f306 and hidden again at f384, while both beacons counted.
 """
 import re
 from functools import partial
@@ -201,9 +203,9 @@ def beacon_carrier(lane, beacon):
     return host
 
 
-def lifecycle_mission():
+def lifecycle_mission(name):
     off = module_off('Neutral/Props/MultiplayerBeacon.xml', ATTACHED, ATTACHED_OFF)
-    m = Mission(name='CampBcnBind', map=probe_range, units=[off])
+    m = Mission(name=name, map=probe_range, units=[off])
     m.ext = True
     m.spawns.update((ATTACHED, ATTACHED_OFF))
     for lane, beacon, dx, _ in LIFECYCLE_ARMS:
@@ -214,13 +216,21 @@ def lifecycle_mission():
     return m
 
 
-def lifecycle_check(m):
-    """Predict start -> goal -> gone for both OCL beacons, with the preplaced beacon still live."""
+# Mod name, observer's initial relation to the owner, observer-only switches.
+LIFECYCLE_SCENES = {
+    'lifecycle': ('CampBcnBind', FRIEND, ()),
+    # Foreign stock beacons should draw only during the observer's Friend window.
+    'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL))),
+}
+
+
+def lifecycle_check(m, initial, switches):
+    """Track both OCL beacons through movement, with an optional observer-only relation switch."""
     t = Test()
     viewer, owner = m.player('p1'), m.player('s1')
     t.scripts.append(Script('Test - reveal allied beacons', [], [
         ('MAP_REVEAL_ALL_PERM', viewer),
-        ('PLAYER_RELATES_PLAYER', viewer, owner, FRIEND),
+        ('PLAYER_RELATES_PLAYER', viewer, owner, initial),
         ('PLAYER_RELATES_PLAYER', owner, viewer, FRIEND),
     ]))
     x, y = m.site('pace goal')
@@ -246,6 +256,10 @@ def lifecycle_check(m):
     s8.frames(t, 'BeaconFrame', '逻辑帧', [])
     for frame, actions in ((325, move), (400, remove)):
         t.scripts.append(Script(f'Test - carrier phase {frame}', [('COUNTER', 'BeaconFrame', 3, frame)], actions))
+    for frame, relation in switches:
+        t.scripts.append(Script(f'Test - observer relation {frame}', [('COUNTER', 'BeaconFrame', 3, frame)], [
+            ('PLAYER_RELATES_PLAYER', viewer, owner, relation),
+        ]))
     s8.watch(t, 90, every=0.25)
     t.bench[-1][1]['until'] = 'c4>=435'
     t.bench.insert(0, ('bench_camera', dict(x=x, y=y, look=False)))
@@ -264,8 +278,10 @@ CHECKS['engine_selectivevisibility_ally']['a'] = lambda m: relation_check(m, FRI
 CHECKS['engine_selectivevisibility_foe']['a'] = lambda m: relation_check(m, ENEMY, ENEMY)
 CHECKS['engine_selectivevisibility_observer_friend']['a'] = lambda m: relation_check(m, FRIEND, ENEMY)
 CHECKS['engine_selectivevisibility_owner_friend']['a'] = lambda m: relation_check(m, ENEMY, FRIEND)
-MISSION['engine_selectivevisibility_lifecycle'] = lifecycle_mission
-CHECKS['engine_selectivevisibility_lifecycle'] = {'a': lifecycle_check}
+for scene, (name, initial, switches) in LIFECYCLE_SCENES.items():
+    key = 'engine_selectivevisibility_' + scene
+    MISSION[key] = partial(lifecycle_mission, name)
+    CHECKS[key] = {'a': partial(lifecycle_check, initial=initial, switches=switches)}
 SCENES = {
     'observer_switch': (partial(mission, name='CampBcnObsSw'), ARMS, True, (ENEMY, ENEMY), 0.5),
     'owner_switch': (partial(mission, name='CampBcnOwnSw'), ARMS, False, (ENEMY, ENEMY), 0.5),
