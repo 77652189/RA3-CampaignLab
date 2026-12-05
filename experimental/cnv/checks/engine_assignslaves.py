@@ -5,6 +5,7 @@ spawned drones may also acquire a damaged vehicle autonomously. Consequently
 healing alone cannot establish assignment. Read the cast event and target's
 BOOBY_TRAPPED/TARGETED_FOR_REPAIR/UNDERGOING_REPAIR bits as well as health.
 Only one friendly damaged vehicle per build; no general slave-system claim.
+E990 repaircut:a (2026-12-05): after Friend changes to Neutral at f165, both lanes stay in repair and reach 70% at f318.
 """
 import os
 import re
@@ -286,13 +287,13 @@ REPAIR_DIPLOMACY = (  # label, pad, vehicle owner, bay owner's view, vehicle own
 )
 
 
-def repair_diplomacy_scene():
-    m = mission(False, target_side=REPAIR_DIPLOMACY[0][2])
-    m.name = 'CampRepairDip'
+def repair_diplomacy_scene(name='CampRepairDip', lanes=REPAIR_DIPLOMACY):
+    m = mission(False, target_side=lanes[0][2])
+    m.name = name
     m.ext = True
     m.ext_logs = ('units105to300',)
     bay, vehicle = m.role('bay').template, m.role('target').template
-    for i, (_, site, side, _, _) in enumerate(REPAIR_DIPLOMACY[1:], 1):
+    for i, (_, site, side, _, _) in enumerate(lanes[1:], 1):
         m.put(bay, site, name=f'Diplomacy Bay {i}')
         m.put(vehicle, site, 0, 170, side=side, role=f'car{i}', name=f'Diplomacy Car {i}')
     return m
@@ -340,6 +341,46 @@ def repair_diplomacy_check(m):
 
 MISSION['repairdip'] = repair_diplomacy_scene
 CHECKS['repairdip'] = {'a': repair_diplomacy_check}
+
+
+REPAIR_CUT = (
+    ('持续友好', 'order gun', 's2', 'Friend', 'Neutral'),
+    ('切换中立', 'base gun', 's1', 'Friend', 'Neutral'),
+)
+
+
+def repair_diplomacy_cut_check(m):
+    frame, mask = 'RepairCutFrame', 'RepairCutMask'
+    t = Test(counters=[(frame, '脚本帧'), (mask, '维修状态')])
+    p = m.player('p1')
+    start = [('MAP_REVEAL_ALL_PERM', p)]
+    damage = []
+    status = [Script('Test - clear repair mask', [], [('SET_COUNTER', mask, 0)], once=False)]
+    for i, (label, _, side, outbound, inbound) in enumerate(REPAIR_CUT):
+        target = m.role('car1' if i else 'target').name
+        other = m.player(side)
+        start.extend([('PLAYER_RELATES_PLAYER', p, other, (2, 0.0, outbound)),
+                      ('PLAYER_RELATES_PLAYER', other, p, (1, 0.0, inbound)),
+                      ('UNIT_CHANGE_OBJECT_STATUS', target, 'NO_ATTACK', 1)])
+        damage.append(('UNIT_SET_HEALTH', target, 20.0))
+        counted(f'RepairCutHP{i}', label, t, health=target)
+        status.append(Script(f'Test - repair lane {i}', [('UNIT_HAS_OBJECT_STATUS', target, 'UNDERGOING_REPAIR')],
+                             [('INCREMENT_COUNTER', 1 << i, mask)], once=False))
+    t.scripts[:0] = [
+        Script('Test - frame', [], [('INCREMENT_COUNTER', 1, frame)], once=False),
+        Script('Test - start', [], start),
+        Script('Test - damage', [('COUNTER', frame, 2, 120)], damage),
+        Script('Test - neutral', [('COUNTER', frame, 2, 165)],
+               [('PLAYER_RELATES_PLAYER', p, m.player(REPAIR_CUT[1][2]), (1, 0.0, 'Neutral'))]),
+        *status,
+    ]
+    t.expect = [('维修状态', 1, 'ever==', 3), ('脚本帧', 0, 'ever>=', 240)]
+    t.bench = [('bench_watch', dict(seconds=18, every=0.5, sheet=False, lines=4))]
+    return t
+
+
+MISSION['repaircut'] = lambda: repair_diplomacy_scene('CampRepairCut', REPAIR_CUT)
+CHECKS['repaircut'] = {'a': repair_diplomacy_cut_check}
 
 
 def repair_distance_scene():

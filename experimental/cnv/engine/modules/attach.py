@@ -17,7 +17,9 @@ parent UNDERGOING_REPAIR, the drone ATTACHED, riding it), mends it its PassiveAr
 HealingPointsPerSecond once a SurveyDelayFrames (20: 26.7 HP a pulse, E235 d) and lets go -- both statuses cleared -- once it is whole, dead, ineligible or out of Range
 of the slaver. An AssignSlaves press sends an idle one the same way (send). Constant flight speed, planar
 geometry and acquisition from the simulator's idle position are INFERRED (E988 observed approach from patrol).
-A scan every frame, nearest as the best parent and mutual Friend for ALLIES are INFERRED (E987 tested mutual diplomacy)."""
+E989 measured the repair owner's Friend check at acquisition. E990 observed continued repair after Friend became
+Neutral during healing. Scanning every frame, nearest as best, and diplomacy changes before attachment or to Enemy
+are INFERRED."""
 import math
 import re
 import xml.etree.ElementTree as ET
@@ -157,7 +159,8 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
     STATE = ('held', 'due', 'on')
     RECORDED = ()
     ALIGN = {'drone repair': '部分对齐：自动贴上受损的同主及维修方视为友好的车辆（E66 / E181 / E987 / E989）；'
-                             'E988 实机在抵达车心前贴附，平面距离估算、每帧扫描、最近即最佳及途中变更外交为 INFERRED'}
+                             'E988 抵达车心前贴附，E990 维修中转中立仍回血；平面距离估算、每帧扫描、最近即最佳、'
+                             '贴附前变更外交和转敌对为 INFERRED'}
     held, due, on = None, 0, False
 
     def module_id(self):
@@ -169,11 +172,12 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
     def repairing(self):
         return self.held
 
-    def _fits(self, p, home):
+    def _fits(self, p, home, *, attached=False):
         owner = self.thing.owner
-        # E989: acquisition uses the repair owner's view. Rechecking that relation in flight is INFERRED.
-        friendly = p.owner == owner or self.world.player_relation(owner, p.owner) == 'Friend'
-        return (p.alive and not p.deleted and friendly and p.kinds & PARENT_KINDS
+        relation = self.world.player_relation(owner, p.owner)
+        # E990: a change to Neutral leaves an attached drone healing. The in-flight gate is INFERRED.
+        allowed = p.owner == owner or relation == 'Friend' or (attached and relation == 'Neutral')
+        return (p.alive and not p.deleted and allowed and p.kinds & PARENT_KINDS
                 and 'NOT_IN_WORLD' not in p.status
                 and math.hypot(p.x - home.x, p.y - home.y) - p.radius <= self.data.repair['range'])
 
@@ -215,7 +219,8 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
             if self.held is not None:
                 self._let_go()
             return interfaces.SLEEP
-        if self.held is not None and (not self._fits(self.held, home) or self.held.hp >= self.held.max_hp):
+        if self.held is not None and (not self._fits(self.held, home, attached=self.on)
+                                      or self.held.hp >= self.held.max_hp):
             self._let_go()
         p = self.held
         if p is None:
