@@ -97,3 +97,26 @@ bench = "X176 CampLaserScatI_mcp_1204_204242: ua records both primary hits and a
 proves = "The enemy secondary takes damage in the equal-distance diplomacy comparison."
 expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
 mismatch = {xfail = "The model leaves the enemy secondary at 100%. The matching ally health does not establish how the scatter filters allies; see work/re/x176_weaponscatter_ally.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_both_primary_shots_land_in_the_neutral_control_scene"
+scene = {build = "engine_laserscatter", check = "j", until = 13}
+bench = "X177 CampLaserScatJ_mcp_1204_205750: both primaries were at 100% through logic s5.13, then at 47% from s5.60 through s14.13."
+proves = "Both primary shots land while the second lane has a mutually neutral secondary target."
+expect = ["all(win(4, 4, k) == [100] and all(0 < hp < 100 for hp in win(8, 12, k)) for k in ('retail primary HP', 'neutral primary HP'))", "all(win(4, 4, k) == [100] for k in ('retail splash HP', 'neutral splash HP'))"]
+
+[[reading]]
+id = "mirage_enemy_secondary_is_hit_in_the_neutral_control_scene"
+scene = {build = "engine_laserscatter", check = "j", until = 13}
+bench = "X177 CampLaserScatJ_mcp_1204_205750: ua records the 75-unit enemy secondary at 355/380 HP at f79, and the counter stays at 93% from logic s5.60 through s14.13."
+proves = "The enemy secondary takes damage in the equal-distance comparison."
+expect = ["win(8, 12, 'retail splash HP') == [93] * 5"]
+mismatch = {xfail = "The enemy secondary stays at 100% in the simulator; see work/re/x177_weaponscatter_neutral.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_mutually_neutral_secondary_is_hit_at_the_enemy_secondary_distance"
+scene = {build = "engine_laserscatter", check = "j", until = 13}
+bench = "X177 CampLaserScatJ_mcp_1204_205750: ua records the 75-unit neutral secondary at 355/380 HP at f79, and the counter stays at 93% from logic s5.60 through s14.13."
+proves = "The mutually neutral secondary takes damage at the same offset as the enemy secondary."
+expect = ["win(8, 12, 'neutral splash HP') == [93] * 5"]
+mismatch = {xfail = "The neutral secondary stays at 100% in the simulator; see work/re/x177_weaponscatter_neutral.md and handoff-x.md."}
