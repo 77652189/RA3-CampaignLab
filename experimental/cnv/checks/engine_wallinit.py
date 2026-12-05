@@ -546,6 +546,7 @@ PLUG_SCENES = {
     'g': {'delete_middle': True, 'move_delay': 15, 'rebuild': True},
     'h': {'delete_middle': True, 'move_delay': 15, 'rebuild': True, 'delete_flanks': True},
     'i': {'damage': 300, 'move_delay': 15},
+    'j': {'damage': 299, 'move_delay': 15},
 }
 
 
@@ -598,7 +599,7 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
         t.scripts.append(Script('Test - walker at ' + area, [('NAMED_INSIDE_AREA', walker, area)],
                                 [('INCREMENT_COUNTER', bit, 'Walker')]))
     flank = 0 if delete_flanks else 1100
-    middle = 1100 - damage * 100 // wall_health if survives_damage or rebuild else 0
+    middle = 1000 + max(1, (wall_health - damage) * 100 // wall_health) if survives_damage or rebuild else 0
     walker_bits = 2 if survives_damage or (rebuild and not delete_flanks) or (delete_middle and not move_delay) else 3
     t.expect = [(label, 15, '==', value) for label, value in
                 [('Middle', middle), ('South', flank), ('North', flank), ('Walker', walker_bits)]]

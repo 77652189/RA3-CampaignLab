@@ -668,6 +668,22 @@ proves = "300 points of scripted damage destroy the preplaced Soviet middle segm
 expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 9, 11, 17)] == [(1100, 1100, 1100, 0), (0, 1100, 1100, 0), (0, 1100, 1100, 1)] + [(0, 1100, 1100, 3)] * 2"
 
 [[reading]]
+id = "the_soviet_wall_plug_still_blocks_the_middle_at_one_hit_point"
+scene = {build = "wallinitplug", check = "j", until = 19}
+bench = "E982 CampWallPlugJ_mcp_1204_224332: Middle / South / North / Walker read 1100 / 1100 / 1100 / 0 before damage and 1001 / 1100 / 1100 / 2 from s11.87. The damage log at f91 has 1/300 HP; the walker took the order at f106 and crossed the wall axis at f147, 75 units north of centre."
+proves = "At 1 HP the middle still has WALL_SEGMENT and blocks the central route, while both flanks stay at full health."
+expect = ["[tuple(rows[times.index(s)][k] for k in ('South', 'North', 'Walker')) for s in (4, 7, 15, 17)] == [(1100, 1100, 0)] * 2 + [(1100, 1100, 2)] * 2",
+          "[rows[times.index(s)]['Middle'] // 1000 for s in (4, 7, 15, 17)] == [1] * 4"]
+
+[[reading]]
+id = "the_soviet_wall_plug_displays_one_percent_at_one_hit_point"
+scene = {build = "wallinitplug", check = "j", until = 19}
+bench = "E982: after f91 the middle reads 1001, including its 1000 WALL_SEGMENT bit."
+proves = "The named health counter reads 1 percent for this surviving wall at 1/300 HP."
+expect = "[rows[times.index(s)]['Middle'] for s in (7, 15, 17)] == [1001] * 3"
+mismatch = {xfail = "E982: the live wall reads 1001 on the bench and 1000 in replay; see work/re/e982_wall_plug_one_hp.md"}
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."
