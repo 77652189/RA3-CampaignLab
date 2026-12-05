@@ -582,6 +582,13 @@ proves = "The parent starts with NO_ATTACK. The child's same-id WallBuilderBehav
 expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 1, 0, 1), (1, 1, 1, 1)]"
 
 [[reading]]
+id = "named_child_disables_inherited_secondary_start"
+scene = {build = "wallinitstop", check = "b", until = 13}
+bench = "E961 CampWallStopB_mcp_1204_190918: named parent / no module / child (alive*10 + NO_ATTACK) / WallStatus = 11 / 10 / 10 / 0 at logic s2.67–21.93."
+proves = "The named child survives without NO_ATTACK when its same-ID WallBuilderBehavior explicitly disables secondary startup. The parent has NO_ATTACK, and the player has no WALL_SEGMENT objects."
+expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 10, 0)] * 3"
+
+[[reading]]
 id = "unnamed_grandchild_inherits_disabled_secondary_start"
 scene = {build = "wallinitgrand", check = "a", until = 16}
 bench = "E939 CampWallGrandA_mcp_1204_150303: parent / child / grandchild / NO_ATTACK at logic s2.93–5.8: 1 / 0 / 0 / 1; s6.8–9.8: 1 / 1 / 0 / 1; s10.87–22.93: 1 / 1 / 1 / 1."
