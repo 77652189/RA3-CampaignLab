@@ -80,6 +80,8 @@ FLAG_SCENES = {
                                secondary_roles=('parent',), wall_status=0),
     ('wallinitgrand', 'b'): dict(spawn=True, roles=('parent', 'child', 'grandchild'),
                                 secondary_roles=('parent',), wall_status=0),
+    ('wallinitagain', 'b'): dict(spawn=True, roles=('parent', 'child', 'grandchild'),
+                                secondary_roles=('parent', 'grandchild'), wall_status=0),
 }
 
 

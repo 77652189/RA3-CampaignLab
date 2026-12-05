@@ -610,6 +610,13 @@ proves = "The grandchild declares only StartInSecondaryModel=true with the same 
 expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'child', 'grandchild', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 1, 0, 1), (1, 1, 1, 2)]"
 
 [[reading]]
+id = "named_grandchild_reenables_secondary_start_with_the_inherited_status"
+scene = {build = "wallinitagain", check = "b", until = 13}
+bench = "E963 CampWallAgainB_mcp_1204_192512: named parent / child / grandchild (alive*10 + NO_ATTACK) / WallStatus = 11 / 10 / 11 / 0 at logic s2.93–14.93."
+proves = "The named grandchild re-enables secondary startup and inherits the parent's NO_ATTACK through the child that disabled startup. All three survive, and the player has no WALL_SEGMENT objects."
+expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'child', 'grandchild', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 11, 0)] * 3"
+
+[[reading]]
 id = "named_spawn_sets_wall_segment_on_the_retail_soviet_segment"
 scene = {build = "wallinitsov", check = "a", until = 13}
 bench = "E526 CampWallSovA_mcp_1201_151502: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–15.0."
