@@ -698,6 +698,20 @@ proves = "With both flanks still in place, the engineer enters the central openi
 expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 9, 11, 17)] == [0, 0, 1, 3, 3]"
 
 [[reading]]
+id = "lethal_script_damage_removes_only_the_japanese_middle_wall"
+scene = {build = "walljpnplug", check = "a", until = 19}
+bench = "E984 CampWallJpnGapA_mcp_1204_230209: Middle / South / North were 1100 / 1100 / 1100 through s5.73, 1000 / 1100 / 1100 at s6.07, and 0 / 1100 / 1100 from s6.40. The damage log reports 0/300 HP for the middle at f91."
+proves = "300 points of scripted damage destroy the preplaced Japanese middle segment, leaving both flanks at full health with WALL_SEGMENT. The transient status at zero health remains a gap."
+expect = "[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 9, 11, 17)] == [(1100, 1100, 1100)] + [(0, 1100, 1100)] * 4"
+
+[[reading]]
+id = "the_engineer_crosses_the_gap_in_the_japanese_wall"
+scene = {build = "walljpnplug", check = "a", until = 19}
+bench = "E984 CampWallJpnGapA_mcp_1204_230209: Walker was 0 through s8.27, 1 from s8.60, and 3 from s10.53. The engineer took the move at f106 and crossed the axis between f134 and f135, within 3 units of the middle."
+proves = "With both flanks still in place, the engineer enters the central opening and reaches the far side when ordered to move after the destruction delay."
+expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 9, 11, 17)] == [0, 0, 1, 3, 3]"
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."

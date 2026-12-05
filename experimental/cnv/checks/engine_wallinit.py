@@ -552,7 +552,7 @@ PLUG_SCENES = {
 
 def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, rebuild=False):
     """Compare routes past a surviving, removed, or script-rebuilt middle wall."""
-    wall_health = 300  # retail Soviet and Allied walls
+    wall_health = 300  # retail wall segments in all three factions
     survives_damage = 0 < damage < wall_health
     t = Test()
     gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
@@ -609,6 +609,7 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
 
 MISSION = {'wallinitplug': plug_scene,
            'wallallplug': lambda: plug_scene('CampWallAllGap', 'Allied'),
+           'walljpnplug': lambda: plug_scene('CampWallJpnGap', 'Japan'),
            'wallspawnhubs': lambda: retail_spawn_scene('CampWallHubs', 'Allied', 135, 'far hub', 'WallPiece'),
            'wallmaphubs': lambda: retail_spawn_scene('CampWallMapHub', 'Allied', 135, 'far hub', 'WallPiece',
                                                      preplaced_at_spawn=True),
@@ -658,7 +659,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {v: (lambda m, options=options: plug(m, **options))
                            for v, options in PLUG_SCENES.items()},
-          'wallallplug': {'a': lambda m: plug(m, **PLUG_SCENES['i'])},
+          **{build: {'a': lambda m: plug(m, **PLUG_SCENES['i'])}
+             for build in ('wallallplug', 'walljpnplug')},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
                           'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
                           'f': connection_status,
