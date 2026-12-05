@@ -603,6 +603,13 @@ proves = "On this layout one logic frame of delay suffices to switch from the im
 expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 8, 10, 18)] == [(100, 1100, 1100, 0), (0, 1100, 1100, 0), (0, 1100, 1100, 1), (0, 1100, 1100, 3), (0, 1100, 1100, 3)]"
 
 [[reading]]
+id = "a_half_health_soviet_wall_plug_stays_marked_and_blocks_the_center"
+scene = {build = "wallinitplug", check = "f", until = 18}
+bench = "E975 CampWallPlugF_mcp_1204_214615: Middle / South / North / Walker were 1100 / 1100 / 1100 / 0 at s2.67–6.0, 1050 / 1100 / 1100 / 0 at s6.4–11.6, and 1050 / 1100 / 1100 / 2 at s12.0–18.87. Damage landed at f91, the walker took the order at f106 and crossed the wall axis 75 units from the centre at f147."
+proves = "The preplaced Soviet middle segment retains WALL_SEGMENT and blocks the centre at half health. Both flanks stay at full health and the engineer reaches the far side without visiting the centre."
+expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 12, 17)] == [(1100, 1100, 1100, 0), (1050, 1100, 1100, 0)] + [(1050, 1100, 1100, 2)] * 2"
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."
