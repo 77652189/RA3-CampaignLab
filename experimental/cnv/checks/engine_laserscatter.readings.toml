@@ -67,3 +67,18 @@ bench = "X171 CampLaserScatG_mcp_1204_185125: the 75-unit secondary was at 100% 
 proves = "The near secondary takes damage after the lane swap."
 expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
 mismatch = {xfail = "The near secondary stays at 100% in the simulator with the lanes swapped; see work/re/x171_weaponscatter_distance.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_same_owner_secondary_stays_full_at_the_enemy_secondary_distance"
+scene = {build = "engine_laserscatter", check = "h", until = 13}
+bench = "X174 CampLaserScatH_mcp_1204_200710: primary/secondary health was 100/100 on both sides at s2.87–5.13, then 47/93 for the enemy lane and 47/100 for the same-owner lane at s5.53–13.93."
+proves = "Both primary shots land and the same-owner secondary stays at full health at the same 75-unit offset as the enemy secondary."
+expect = ["win(4, 12, 'same owner splash HP') == [100] * 9", "all(0 < hp < 100 for k in ('retail primary HP', 'same owner primary HP') for hp in win(8, 12, k))"]
+
+[[reading]]
+id = "mirage_enemy_secondary_is_hit_in_the_same_owner_control_scene"
+scene = {build = "engine_laserscatter", check = "h", until = 13}
+bench = "X174 CampLaserScatH_mcp_1204_200710: ua records both primary hits and one enemy secondary hit at f79; the secondary has 355/380 HP and stays at 93% through s13.93."
+proves = "The enemy secondary is damaged in the equal-distance ownership comparison."
+expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
+mismatch = {xfail = "The model leaves the enemy secondary at 100%, so matching the same-owner health does not validate target filtering. See work/re/x174_weaponscatter_owner.md and handoff-x.md."}
