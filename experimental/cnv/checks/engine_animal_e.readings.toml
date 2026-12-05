@@ -22,3 +22,17 @@ bench = "E192 live 7 at the end of the firing control: gate 7, the shots have no
 proves = "AnimalAIUpdate: shots at a named civilian animal are not legal hits (live stays 7)"
 expect = "rows[-1]['live'] == 7"
 mismatch = "sim live 63 (the simulator accepts firing, gate 63); bench 7 (gate 7, no legal hits)"
+
+[[reading]]
+id = "test_animal_named_bench[engine_animalciv_e]"
+scene = {build = "engine_animalciv_e", check = "a", until = 20}
+bench = "A546 frame 240, left 0, hurt 0, live 15: conscripts ordered onto p1's / PlyrCivilian's civilians never hurt one (work/re/a546_animal.md)"
+proves = "KindOf UNATTACKABLE (BaseCivilian): NAMED_ATTACK_NAMED on a civilian is turned down; ownership alone scares none"
+expect = "list(rows[-1].values()) == [240, 0, 0, 15]"
+
+[[reading]]
+id = "test_animal_named_bench[engine_animaldmg_e]"
+scene = {build = "engine_animaldmg_e", check = "a", until = 20}
+bench = "A546 frame 240, left 0, hurt 19, live 31: NAMED_DAMAGE 50 and an enemy walking onto it scare no civilian (work/re/a546_animal.md)"
+proves = "AnimalAIUpdate: script damage (p1's or PlyrCivilian's) and a moving enemy beside it start no flee"
+expect = "list(rows[-1].values()) == [240, 0, 19, 31]"
