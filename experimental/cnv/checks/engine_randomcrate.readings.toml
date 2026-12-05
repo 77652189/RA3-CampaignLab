@@ -202,6 +202,13 @@ proves = "Moving only the 45 witness to the approach side lets it promote. The c
 expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 0 for r in rows) and vals(rows)[-1] == [2, 1, 84, 147]"
 
 [[reading]]
+id = "the_random_veterancy_crate_leaves_other_owners_at_veteran"
+scene = {build = "engine_randomcrate_vet", check = "f", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandVetF_mcp_1204_161207, s4.47–27.07: 3/1/?/3840; s40.67–63.53: 2/1/84/4003. Frame 585 ua: collector and same-owner witness 157.5/187.5 HP; walker, Friend and Enemy witnesses 120/150 HP."
+proves = "With four directed sight checks confirming mutual Friend and Enemy respectively, the two veterans at 40 belonging to other players stay at veteran. The collector and the same-owner witness at 40 promote, and the scripted walker remains veteran and leaves its crate standing."
+expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 3840 for r in rows) and vals(rows)[-1] == [2, 1, 84, 4003]"
+
+[[reading]]
 id = "the_forced_random_bomb_hits_the_collector_and_nearby_units"
 scene = {build = "engine_randomcrate_bomb", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
 bench = """CampRandBombA_mcp_1204_140135, counters (箱位, 过点, 拾取血量, 旁证):

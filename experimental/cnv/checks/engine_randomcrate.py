@@ -29,8 +29,13 @@ HEAL_SCENES = {
     'e': ((('Heal distance 95', 'p1', -76, -57), ('Heal distance 105', 'p1', 0, -105)), False),
 }
 VETERANCY = 'CNVXRandomVet'
-# Extra offsets at 45 and 55 from the crate, and the bench rank mask.
-VET_SCENES = {'a': ((), 3), 'd': (((45, 0), (0, -55)), 163), 'e': (((-36, -27), (0, -55)), 147)}
+# Extra witnesses (name, owner, offset from crate), and the expected rank mask.
+VET_SCENES = {
+    'a': ((), 3),
+    'd': ((('Vet distance 45', 'p1', 45, 0), ('Vet distance 55', 'p1', 0, -55)), 163),
+    'e': ((('Vet distance 45', 'p1', -36, -27), ('Vet distance 55', 'p1', 0, -55)), 147),
+    'f': ((('Vet friend', 's1', -32, 24), ('Vet enemy', 's2', -32, -24)), 163),
+}
 BOMB = 'CNVXRandomBomb'
 SHROUD = 'CNVXRandomShroud'
 ATTRIBUTE_SCENES = {
@@ -124,14 +129,34 @@ def healing(m, variant):
 
 
 def veterancy(m, variant):
-    """Compare placed distances around the inferred 50-unit radius, with the 40-unit control intact."""
-    offsets, ranks = VET_SCENES[variant]
-    witnesses = []
-    for distance, (dx, dy) in zip((45, 55), offsets):
-        name = f'Vet distance {distance}'
-        m.put(crates.MAN, 'switch gun', dx, dy, side='p1', role=name, name=name)
-        witnesses.append(name)
-    return crates.veterancy_pickup(m, witnesses, expected_ranks=ranks)
+    """Compare distance or owner while keeping a same-owner witness 40 units from the crate.
+
+    In f the same-owner veteran should promote and the two other owners' veterans
+    should stay at 80%. Check both directions of each scripted relation in the HUD.
+    """
+    witnesses, ranks = VET_SCENES[variant]
+    for name, side, dx, dy in witnesses:
+        m.put(crates.MAN, 'switch gun', dx, dy, side=side, role=name, name=name)
+    names = [name for name, *_ in witnesses]
+    if variant != 'f':
+        return crates.veterancy_pickup(m, names, expected_ranks=ranks)
+
+    collector = m.role('switch man').name
+    p1 = m.player('p1')
+    setup, controls = [], []
+    for index, ((name, side, *_), relation, value) in enumerate(zip(witnesses, ('Friend', 'Enemy'), (2, 0))):
+        other = m.player(side)
+        setup += [('PLAYER_RELATES_PLAYER', p1, other, (value, 0., relation)),
+                  ('PLAYER_RELATES_PLAYER', other, p1, (value, 0., relation))]
+        controls += [(256 << (2 * index), ('ENEMY_SIGHTED', collector, relation, other)),
+                     (512 << (2 * index), ('ENEMY_SIGHTED', name, relation, p1))]
+    setup += [('UNIT_CHANGE_OBJECT_STATUS', m.role(role).name, 'NO_ATTACK', 1)
+              for role in ('switch man', 'low man', 'near', *names)]
+    relation_mask = sum(bit for bit, _ in controls)
+    t = crates.veterancy_pickup(m, names, expected_ranks=ranks + relation_mask, controls=controls)
+    t.scripts[0].do.extend(setup)
+    t.expect.append(('旁证', 0, 'ever==', relation_mask))
+    return t
 
 
 def bomb(m):

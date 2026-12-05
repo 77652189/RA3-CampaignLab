@@ -356,7 +356,7 @@ def pickup_view(m, t):
                ('bench_watch', dict(watch, seconds=14.0))]
 
 
-def veterancy_pickup(m, witnesses=(), *, expected_ranks=3):
+def veterancy_pickup(m, witnesses=(), *, expected_ranks=3, controls=()):
     """Predict one rank on pickup for the veteran collector and the ally within RangeOfEffect=50.
     A veteran with 150 HP reads 80% after 30 script damage; an elite with 187.5 HP reads 84%.
     The scripted walker crosses its crate and remains a veteran."""
@@ -375,7 +375,7 @@ def veterancy_pickup(m, witnesses=(), *, expected_ranks=3):
     for index, role in enumerate(witnesses):
         ranks.extend((1 << (4 + 2 * index + offset), ('COUNTER', role, 2, health))
                      for offset, health in enumerate((84, 80)))
-    s8.total(t, 'Other ranks', '旁证', ranks)
+    s8.total(t, 'Other ranks', '旁证', [*ranks, *controls])
     t.expect += [('拾取血量', 0, 'ever==', 84), ('旁证', 0, 'ever==', expected_ranks)]
     pickup_view(m, t)
     return t
