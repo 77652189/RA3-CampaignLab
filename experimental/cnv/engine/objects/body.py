@@ -13,6 +13,7 @@ Two entries for the skirmish AI, which writes no body field itself: `last_until`
 `fill` (the stats of a body simunits does not know, from the model's library).
 """
 import math
+import re
 
 import engine.data.units as simunits
 import engine.world.handle as simworld
@@ -21,6 +22,23 @@ from engine.modules import locomotor
 
 SELL_PERCENT = 0.5              # SellPercentage (SDK default); SellTime: engine/modules/sell.py
 HOVER_DRIFT = 0.2               # a frame: a hovering plane's velocity (air_crash)
+
+
+def _attached_object(ocl, own):
+    """X140: one ground-aligned object made with IGNORE_ALL_OBJECTS and ATTACH_TO_SOURCE."""
+    got = simunits._ocl(ocl, own) if ocl else None
+    if not got or simunits._attr(got[0], 'Flags'):
+        return None
+    match = re.fullmatch(r'\s*<CreateObject\b([^<>]*)>\s*<CreateObject>(\w+)</CreateObject>'
+                         r'\s*</CreateObject>\s*', got[1])
+    if not match:
+        return None
+    head, template = match.groups()
+    attrs = dict(re.findall(r'(\w+)="([^"]*)"', head))
+    if (attrs.keys() == {'Options', 'Disposition'} and attrs['Disposition'] == 'ON_GROUND_ALIGNED'
+            and set(attrs['Options'].split()) == {'IGNORE_ALL_OBJECTS', 'ATTACH_TO_SOURCE'}):
+        return template
+    return None
 
 
 def top(ground_z, own, b):
@@ -61,6 +79,10 @@ class Life:
         else:
             self.leave(world, b, ocl, fight)
 
+    def _create_at_source(self, world, source, template, prefix, suffix):
+        name = simworld.free_name(world, prefix, f'{suffix} {source.name}')
+        return world.add(name, template, source.owner, source.x, source.y, by=source.name, at=world.t)
+
     def leave(self, world, b, ocl, fight=False):
         """What a death of age leaves (b killed, NAMED_DESTROYED, gone from areas at once -- bench 2026-11-07
         engine_life, no body lingers): each object its ObjectCreationList lists made where it stood, that frame, its
@@ -74,8 +96,7 @@ class Life:
                                         if (not fight or 'INFANTRY' in simunits.resolve(t, own)['kinds'])
                                         and not (live and fight == module.PLAYER_GONE)]
         for tmpl, share in self.made_of[ocl, fight]:
-            n = world.add(simworld.free_name(world, '#left', f'of {b.name}'), tmpl, b.owner, b.x, b.y,
-                          by=b.name, at=world.t)
+            n = self._create_at_source(world, b, tmpl, '#left', 'of')
             n.team, n.angle = b.team, b.angle
             if share < 1.0:
                 n.set_hp(n.max_hp * share)
@@ -140,7 +161,7 @@ class Life:
             b.status = b.status | {'NO_COLLISIONS'}
         self._gone(world, b, why, False)
 
-    def fire(self, world, b, weapon, death_blasts, at=None, ups=frozenset()):
+    def fire(self, world, b, weapon, death_blasts, at=None, ups=frozenset(), links=None):
         """The kernel's fire (World.fire) for a FireWeaponWhenDead (engine/modules/fireweaponwhendead.py, step B5c;
         bench 11-05 engine_spawn_refill): each DamageNugget of the WeaponTemplate `weapon` (simunits.weapon_blasts)
         queued to go off where b died (or at `at`), its delay after, as b's (simdamage.death_blast_due); each EMP
@@ -148,7 +169,7 @@ class Life:
         nugget's Required / ForbiddenUpgrade read against `ups` (World.upgrades: b's and its player's; review 1125 G:
         the harpoon's crush leeches with the Crush Puppies power, else kills plain)."""
         (x, y), now = at or (b.x, b.y), world.frame_now()
-        blasts, pulses, powers, texts, area = self._weapon(world, weapon)
+        blasts, pulses, powers, texts, area, attached = self._weapon(world, weapon)
         for dmg, typ, reach, after, affects, ally, (need, ban, leech) in blasts:
             if need <= ups and not ban & ups:
                 world.used.add('death weapon')
@@ -168,6 +189,10 @@ class Life:
         if area:    # an AttachNugget with a Radius (the magnetic mine's): chained there at once (combat/attach.around)
             death_blasts.append((now, x, y, 0.0, 'ATTACH', 0.0, frozenset(), b.owner, b, 1.0, False, None, 1.0,
                                  dict(attach=area)))
+        if attached and b.alive and at is None and links is not None:
+            # X140/X169/X184: creation copies the owner's ID; later carrier transfers leave it alone.
+            child = self._create_at_source(world, b, attached, '#attached', 'to')
+            links[child.serial] = (child, b, {'ocl_source': True})
 
     def delete(self, world, b, why, named_observation=None):
         """The one deletion entry (World.remove, step B4b): b taken out, no death -- no lethal damage, no death weapon,
@@ -268,7 +293,7 @@ class Life:
 
     def _weapon(self, world, weapon):
         """(its DamageNuggets, its EMP ParalyzeNuggets: simunits.special_weapon, its SpecialPowerNuggets' powers, the
-        mission's own XML texts, its AttachNuggets with a Radius over 1), read once a world."""
+        mission's own XML texts, its AttachNuggets with a Radius over 1, its attached OCL object), read once a world."""
         if weapon not in self.blasts_of:
             own = world.own
             w = simunits.weapon_table(own).get(weapon, {})
@@ -276,7 +301,8 @@ class Life:
                                       [p for p in simunits.special_weapon(weapon, own)['paralyze'] if p['kind'] == 'EMP'],
                                       [p['power'] for p in w.get('special_powers', ())],
                                       tuple((own or {}).values()),
-                                      [a for a in w.get('attach', ()) if a.get('radius', 0) > 1])
+                                      [a for a in w.get('attach', ()) if a.get('radius', 0) > 1],
+                                      _attached_object(w.get('ocl'), own))
         return self.blasts_of[weapon]
 
     def wreck_blasts(self, world, template):

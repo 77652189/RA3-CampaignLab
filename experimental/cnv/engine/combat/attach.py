@@ -6,6 +6,16 @@ from engine.combat.registry import nugget, standing
 from engine.kernel import interfaces
 
 
+def follow_source(world, links, key, child, parent):
+    """X140: an OCL child follows its source and is removed with it. Lethal cleanup is INFERRED."""
+    if child.alive and parent.alive:
+        child.x, child.y, child.path = parent.x, parent.y, []
+        return
+    del links[key]
+    if child.alive:
+        world.remove(child, 'OCL 附着源离场')
+
+
 def cancel_interrupted_c4(child, parent, rule):
     """E274: an interrupted charge cannot arm the next one. The death-source check is INFERRED."""
     if (not child.alive or 'MARCH_OF_DEATH' not in rule['parent']

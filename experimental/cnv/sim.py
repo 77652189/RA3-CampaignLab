@@ -602,7 +602,8 @@ class Sim:
                                         create=lambda b, ocl, air, fight: self._life().create(
                                             self, b, ocl, air, self.death_blasts,
                                             lambda x, y: simdamage.impact_ground_z(self, x, y), fight),
-                                        fire=lambda b, weapon, at, ups: self._life().fire(self, b, weapon, self.death_blasts, at, ups),
+                                        fire=lambda b, weapon, at, ups: self._life().fire(
+                                            self, b, weapon, self.death_blasts, at, ups, links=self.attachments),
                                         remove=lambda b, why, named_dying=False: self._life().delete(
                                             self, b, why, (self.frame_now(), self.cond_memory) if named_dying else None), modify=lambda b: simmodifier.modify(self, b),
                                         pay=lambda b, amount: self.wallet.deposit(b.owner, amount), upgrades=lambda b: {u.lower() for u in {*b.upgrades, *self.player_ups.get(b.owner, ())}},
@@ -1954,18 +1955,17 @@ class Sim:
     def attachment_tick(self):
         """engine_attach a: teleport the child and keep it with its moving parent.
 
-        engine_attach_parent a: a script-killed simple parent leaves its child alive, the link cleared (the retail
-        Terror Drone's dies with it: engine_attachterror a). engine_attach_child a / _child_delete a: killing or
-        deleting the simple child clears VEHICLE_ATTACHED on its living parent; engine_attach_parent_delete a: the
-        surviving child of a deleted parent clears ATTACHED/ENCLOSED/UNATTACKABLE. Other status combinations,
-        deletion without a survivor, detach/leech/repair are gaps; other lethal causes INFERRED. AttachedObjectStatus
-        never gives NO_COLLISIONS (engine_attach_nocoll n). Attachment status has its own owner so ordinary
-        modifier recalculation cannot erase it or pollute script-set bits.
+        Script-killed simple parents leave the child alive (engine_attach_parent a); the retail Terror Drone dies
+        with its parent (engine_attachterror a). Single-end removal clears link status on the survivor (engine_attach
+        child/parent delete probes). Other status combinations, detach/leech/repair and other lethal causes are gaps.
         """
         if not self.attachments and not self._attachment_marked:
             return
         bits = {}
         for key, (child, parent, rule) in list(self.attachments.items()):
+            if rule.get('ocl_source'):
+                simattach.follow_source(self.world, self.attachments, key, child, parent)
+                continue
             if simattach.ends_gone(self.world, child, parent, rule):
                 del self.attachments[key]
                 simattach.cancel_interrupted_c4(child, parent, rule)

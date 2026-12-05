@@ -104,29 +104,43 @@ def _toggled(b):
 
 
 class FireWeaponUpdateData(module.ModuleData):
-    def __init__(self, weapons=(), frames=1, required=frozenset()):
-        self.weapons = weapons      # each FireWeaponNugget's WeaponName
+    def __init__(self, weapons=(), frames=1, required=frozenset(), one_shots=()):
+        self.weapons = weapons      # repeating FireWeaponNuggets
         self.frames = frames        # FireInterval, whole frames rounded up (at least 1)
         self.required = required    # ObjectStatusValidation RequiredStatus: every bit
+        self.one_shots = one_shots  # (delay in frames, weapon)
 
     @classmethod
     def parse(cls, head, inner):
-        return cls(tuple(templates.attr(h, 'WeaponName', '') for h, _ in templates.blocks(inner, 'FireWeaponNugget')),
+        repeat, once = [], []
+        for h, _ in templates.blocks(inner, 'FireWeaponNugget'):
+            weapon = templates.attr(h, 'WeaponName', '')
+            if templates.attr(h, 'OneShot', '').lower() == 'true':
+                once.append((max(0, math.ceil(templates.secs(templates.attr(h, 'FireDelay')) * 15 - 1e-6)), weapon))
+            else:
+                repeat.append(weapon)
+        return cls(tuple(repeat),
                    max(1, math.ceil(templates.secs(templates.attr(head, 'FireInterval')) * 15 - 1e-6)),
-                   templates.words(templates.child(inner, 'ObjectStatusValidation'), 'RequiredStatus'))
+                   templates.words(templates.child(inner, 'ObjectStatusValidation'), 'RequiredStatus'), tuple(once))
 
 
 @factory.module('FireWeaponUpdate')
 class FireWeaponUpdate(module.Module, interfaces.Update):
     """FireWeaponUpdate (E218, benches/weapon/firing/readings.toml#engine_fwupdate): while its thing holds the RequiredStatus (its
     toggles' counted: the Tesla trooper's short circuit), fires each weapon where it stands (World.fire) every
-    FireInterval, from the frame the status is first seen. Not modelled: OneShot, ActiveWhenDisabled (the trooper's
-    HELD), a dead thing's (no retail AliveOnly false among the 27 missions' templates); the Athena cannon's effect is
-    no thing (simunits.ocl_round folds its weapon into the strike)."""
+    FireInterval, from the frame the status is first seen. X140/X169/X184 also cover a delayed OneShot on a living
+    carrier. Delay rounding and a status-gated OneShot's clock are INFERRED. ActiveWhenDisabled, repeating FireDelay
+    and firing from dead objects remain gaps. The Athena cannon's effect is folded into the strike by ocl_round."""
     DATA = FireWeaponUpdateData
     PHASE = 'toggles'
     ORDER = 1                   # after the toggles' own cell runs: a press's state is seen the same frame
-    STATE = ()
+    STATE = ('pending', 'repeat_at')
+    RECORDED = ()
+
+    def __init__(self, thing, data, world=None):
+        super().__init__(thing, data, world)
+        self.pending = None
+        self.repeat_at = 0
 
     def update(self, frame):
         b, d = self.thing, self.data
@@ -134,6 +148,21 @@ class FireWeaponUpdate(module.Module, interfaces.Update):
             return interfaces.SLEEP
         if not d.required <= _toggled(b):
             return 1
-        for w in d.weapons:
-            self.world.fire(b, w)
-        return d.frames
+        if not d.one_shots:
+            for w in d.weapons:
+                self.world.fire(b, w)
+            return d.frames
+        if d.weapons and frame >= self.repeat_at:
+            for w in d.weapons:
+                self.world.fire(b, w)
+            self.repeat_at = frame + d.frames
+        if self.pending is None:
+            self.pending = tuple((frame + delay, w) for delay, w in d.one_shots)
+        for due, w in self.pending:
+            if due <= frame:
+                self.world.fire(b, w)
+        self.pending = tuple((due, w) for due, w in self.pending if due > frame)
+        wakes = [due for due, _ in self.pending]
+        if d.weapons:
+            wakes.append(self.repeat_at)
+        return min(wakes) - frame if wakes else interfaces.SLEEP
