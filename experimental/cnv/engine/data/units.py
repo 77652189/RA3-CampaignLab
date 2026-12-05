@@ -1443,8 +1443,8 @@ def wall_builder_start(template, own=None):
 
     WALL_SEGMENT and NO_ATTACK statuses are measured alone and together.
     wallinitmodel:a measured default and overridden model conditions on preplaced
-    walls. wallinitimod:a and wallinitoffmod:a measured named spawn with same-id
-    overrides that enable and disable both inherited model conditions. Other flags,
+    walls. wallinitoffmod:a measured named spawn with a same-id override that
+    disables both inherited model conditions. Other flags,
     combinations and creation paths are INFERRED. Construction, connections and
     limits are gaps.
     """

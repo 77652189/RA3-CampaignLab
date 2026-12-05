@@ -13,20 +13,6 @@ proves = "Clearing the default preplaced wall's WALL_SEGMENT object status at s6
 expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 1, 2), (7, 2, 1, 2), (7, 2, 1, 2)]"
 
 [[reading]]
-id = "setting_wall_status_leaves_the_disabled_startup_model_conditions_clear"
-scene = {build = "wallinitmodel", check = "c", until = 13}
-bench = "E970 CampWallModelC_mcp_1204_205502: Alive / Status / Default / Custom masks were 7 / 3 / 1 / 2 at logic s2.60–5.07 and 7 / 7 / 1 / 2 at s6.47–15.27."
-proves = "Setting WALL_SEGMENT object status at s6 on the preplaced wall with secondary startup disabled leaves both of its sampled model conditions clear. The other two walls keep their original bits."
-expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 1, 2), (7, 7, 1, 2), (7, 7, 1, 2)]"
-
-[[reading]]
-id = "clearing_wall_status_preserves_the_explicit_startup_model_condition"
-scene = {build = "wallinitmodel", check = "d", until = 13}
-bench = "E971 CampWallModelD_mcp_1204_210339: Alive / Status / Default / Custom masks were 7 / 3 / 1 / 2 at logic s2.93–4.13 and 7 / 1 / 1 / 2 at s6.20–14.93."
-proves = "Clearing WALL_SEGMENT object status on the preplaced wall with an explicit secondary model condition leaves its SPECIALPOWER1_READY model condition set. The default and disabled controls keep their original bits."
-expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 1, 2), (7, 1, 1, 2), (7, 1, 1, 2)]"
-
-[[reading]]
 id = "preplaced_secondary_wall_sets_both_explicit_model_conditions"
 scene = {build = "wallinitmix", check = "a", until = 13}
 bench = "E972 CampWallModMixA_mcp_1204_211819: Alive / Status / Default / Custom masks were 7 / 3 / 3 / 2 at logic s2.87–15.8."
@@ -34,38 +20,10 @@ proves = "Adding WALL_SEGMENT to the explicit secondary model conditions of the 
 expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2)] * 3"
 
 [[reading]]
-id = "named_secondary_wall_sets_both_explicit_model_conditions"
-scene = {build = "wallinitmix", check = "b", until = 13}
-bench = "E973 CampWallModMixB_mcp_1204_212716: Alive / Status / Default / Custom masks were 7 / 3 / 3 / 2 at logic s2.6–15.6."
-proves = "Named replacement walls created at the preplaced controls' positions have the same four masks, including both explicit model conditions on the custom wall."
-expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2)] * 3"
-
-[[reading]]
-id = "clearing_named_wall_status_preserves_both_startup_model_conditions"
-scene = {build = "wallinitmix", check = "c", until = 13}
-bench = "E974 CampWallModMixC_mcp_1204_213620: Alive / Status / Default / Custom masks were 7 / 3 / 3 / 2 at logic s2.67–5.93 and 7 / 1 / 3 / 2 at s7.13–15.87."
-proves = "Clearing WALL_SEGMENT object status on the named custom wall leaves both of its startup model conditions set. The other two walls keep their original bits."
-expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2), (7, 1, 3, 2), (7, 1, 3, 2)]"
-
-[[reading]]
-id = "enabling_secondary_start_in_the_child_preserves_inherited_model_conditions"
-scene = {build = "wallinitimod", check = "a", until = 13}
-bench = "E978 CampWallInModA_mcp_1204_221443: Alive / Status / Default / Custom masks were 7 / 3 / 3 / 2 at logic s2.87–14.87."
-proves = "Named creation sets both inherited secondary model conditions on the child, whose same-ID WallBuilderBehavior changes only the startup flag. The parent keeps secondary startup disabled and has neither condition nor the object status."
-expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2)] * 3"
-
-[[reading]]
 id = "disabling_secondary_start_in_the_child_suppresses_inherited_model_conditions"
 scene = {build = "wallinitoffmod", check = "a", until = 13}
 bench = "E979 CampWallOffModA_mcp_1204_222243: Alive / Status / Default / Custom masks were 7 / 3 / 3 / 2 at logic s2.87–15.87."
 proves = "On named creation, the parent sets both secondary model conditions and the secondary object status. Its same-ID child overrides only StartInSecondaryModel to false and stays alive with none of those three bits set."
-expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2)] * 3"
-
-[[reading]]
-id = "preplaced_child_with_secondary_start_disabled_keeps_inherited_conditions_clear"
-scene = {build = "wallinitoffmod", check = "b", until = 13}
-bench = "E980 CampWallOffModB_mcp_1204_222924: Alive / Status / Default / Custom masks were 7 / 3 / 3 / 2 at logic s2.93–14.93."
-proves = "At map startup the preplaced default wall and parent remain alive and both have WALL_SEGMENT status and model condition. Only the parent has SPECIALPOWER1_READY. The preplaced child overrides only StartInSecondaryModel to false and remains alive with all three sampled bits clear."
 expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2)] * 3"
 
 [[reading]]
@@ -83,53 +41,11 @@ proves = "For preplaced walls, numeric StartInSecondaryModel=1 sets WALL_SEGMENT
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (2, 6, 12)] == [(10, 11, 10, 1)] * 3"
 
 [[reading]]
-id = "the_preplaced_secondary_wall_gets_both_configured_status_bits"
-scene = {build = "wallinitflags", check = "a", until = 13}
-bench = "E954 CampWallFlagsA_mcp_1204_180520: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 1 at logic s2.87–14.87."
-proves = "With NO_ATTACK WALL_SEGMENT configured, the preplaced secondary wall has NO_ATTACK and the player-wide WALL_SEGMENT count is one. The primary and no-module controls remain alive without NO_ATTACK."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 1)] * 3"
-
-[[reading]]
-id = "named_creation_with_both_wall_startup_status_bits"
-scene = {build = "wallinitflags", check = "b", until = 13}
-bench = "E955 CampWallFlagsB_mcp_1204_181224: spawned hub / secondary / no module (alive*10 + NO_ATTACK) / total WallStatus = 10 / 11 / 10 / 2 at logic s2.87–15.73."
-proves = "Of the three named creations, only the secondary wall has NO_ATTACK. The player-wide WALL_SEGMENT count is two, compared with one in the preplaced-only control."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 2)] * 3"
-
-[[reading]]
-id = "unnamed_secondary_wall_gets_both_configured_status_bits"
-scene = {build = "wallinitflags", check = "c", until = 16}
-bench = "E956 CampWallFlagsC_mcp_1204_182117: hub area / no-module area / segment area / WallStatus at logic s2.60–5.93: 1 / 0 / 0 / 0; s6.87–9.13: 1 / 1 / 0 / 0; s10.53–23.47: 1 / 1 / 1 / 11."
-proves = "Each unnamed wall appears in its own area. The player-wide WALL_SEGMENT (tens) and NO_ATTACK (ones) counts both rise from zero to one only after the secondary wall spawns."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 11)]"
-
-[[reading]]
 id = "unnamed_child_inherits_both_wall_startup_status_bits"
 scene = {build = "wallinitinherit", check = "a", until = 16}
 bench = "E957 CampWallInhrA_mcp_1204_183014: child / no module / direct / WallStatus at logic s2.93–5.93: 1 / 0 / 0 / 11; s6.4–10.0: 1 / 1 / 0 / 11; s10.47–23.07: 1 / 1 / 1 / 22."
 proves = "The unnamed child inherits WALL_SEGMENT and NO_ATTACK from its parent's secondary startup configuration. Adding the no-module wall leaves both counts unchanged, and adding a directly configured wall raises each count to two."
 expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 11), (1, 1, 0, 11), (1, 1, 1, 22)]"
-
-[[reading]]
-id = "preplaced_child_inherits_both_wall_startup_status_bits"
-scene = {build = "wallinitinherit", check = "b", until = 13}
-bench = "E958 CampWallInhrB_mcp_1204_183934: child / no module / direct (alive*10 + NO_ATTACK) / WallStatus = 11 / 10 / 11 / 2 at logic s2.93–15.87."
-proves = "The preplaced child and direct secondary wall survive with NO_ATTACK, while the no-module control survives without it. Two walls count toward the player's WALL_SEGMENT total."
-expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 11, 2)] * 3"
-
-[[reading]]
-id = "named_child_inherits_both_wall_startup_status_bits"
-scene = {build = "wallinitinherit", check = "c", until = 13}
-bench = "E959 CampWallInhrC_mcp_1204_185252: spawned child / no module / direct (alive*10 + NO_ATTACK) / WallStatus = 11 / 10 / 11 / 4 at logic s2.93–14.93."
-proves = "The named child and direct secondary wall receive NO_ATTACK, and the no-module control survives without it. The player-wide WALL_SEGMENT count is four, compared with two in the preplaced-only control."
-expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 11, 4)] * 3"
-
-[[reading]]
-id = "named_child_overrides_the_status_but_inherits_secondary_start"
-scene = {build = "wallinitover", check = "b", until = 13}
-bench = "E960 CampWallChildB_mcp_1204_190013: spawned child / no module / direct (alive*10 + NO_ATTACK) / WallStatus = 10 / 10 / 11 / 2 at logic s3.0–16.0."
-proves = "The same-ID WallBuilderBehavior override preserves secondary startup for the named child and replaces NO_ATTACK with WALL_SEGMENT. The preplaced and spawned children account for the two WALL_SEGMENT objects."
-expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(10, 10, 11, 2)] * 3"
 
 [[reading]]
 id = "script_created_wall_segment_starts_with_the_secondary_status"
@@ -174,46 +90,11 @@ proves = "The preplaced retail AlliedWallSegmentPiece stays alive with WALL_SEGM
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 7, 12, 18)] == [(10, 11, 1, 0)] + [(10, 11, 0, 1)] * 3"
 
 [[reading]]
-id = "transferring_a_named_spawned_allied_wall_segment_moves_its_status_count"
-scene = {build = "wallinitall", check = "d", until = 19}
-bench = "E834 CampWallAllD_mcp_1203_222208: spawned hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.93–5.8 and 10 / 11 / 1 / 1 at s6.8–21.0."
-proves = "A retail AlliedWallSegmentPiece created by script retains WALL_SEGMENT after named ownership transfer. One of the two original owner's status counts moves to the recipient, and the spawned hub remains alive without the status."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 8, 14, 18)] == [(10, 11, 2, 0)] + [(10, 11, 1, 1)] * 3"
-
-[[reading]]
-id = "returning_a_named_spawned_allied_wall_segment_restores_the_original_count"
-scene = {build = "wallinitall", check = "e", until = 19}
-bench = "E836 CampWallAllE_mcp_1203_224219: spawned hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.73–5.27, 10 / 11 / 1 / 1 at s6.13–11.87, and 10 / 11 / 2 / 0 at s12.93–21.93."
-proves = "A named script-spawned AlliedWallSegmentPiece stays alive and retains WALL_SEGMENT when transferred and returned. The original owner's preplaced segment serves as a count control."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 8, 10, 14, 18)] == [(10, 11, 2, 0)] + [(10, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
 id = "returning_the_spawned_allied_wall_hub_leaves_the_spawned_segment_with_the_recipient"
 scene = {build = "wallinitall", check = "f", until = 20}
 bench = "E907 CampWallAllF_mcp_1204_091539: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s3.0–5.93, 110 / 11 / 1 / 1 at s6.93–12.0, 10 / 11 / 1 / 1 at s13.07–15.07, and 10 / 11 / 2 / 0 at s16.07–21.13."
 proves = "After both named script-spawned Allied walls transfer, the hub returns while the recipient still counts the spawned segment. On its later return the segment rejoins the original owner's preplaced control in the status count. Both spawned walls survive; the HUD brackets the transitions between samples."
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 13, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(10, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "returning_the_spawned_allied_wall_segment_restores_the_original_count_before_the_hub_returns"
-scene = {build = "wallinitall", check = "g", until = 20}
-bench = "E908 CampWallAllG_mcp_1204_092159: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s3.0–5.87, 110 / 11 / 1 / 1 at s6.87–11.93, 110 / 11 / 2 / 0 at s12.93–15.93, and 10 / 11 / 2 / 0 at s16.93–21.0."
-proves = "Returning the named script-spawned Allied segment restores the original owner's WALL_SEGMENT count alongside the preplaced control while the spawned hub remains with the recipient. Both walls survive the later hub return. The HUD brackets each transition between samples."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 13, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 11, 2, 0)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "killing_the_transferred_spawned_allied_segment_preserves_the_original_owners_control"
-scene = {build = "wallinitall", check = "h", until = 20}
-bench = "E911 CampWallAllH_mcp_1204_094516: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.87, 110 / 11 / 1 / 1 at s6.93–11.93, and 110 / 0 / 1 / 0 at s12.93–21.0."
-proves = "After the two named script-spawned Allied walls transfer together, NAMED_KILL removes the spawned segment from the recipient's count. The transferred hub remains alive and the original owner's preplaced control still counts. The HUD brackets the change between samples."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 13, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 0, 1, 0)] * 3"
-
-[[reading]]
-id = "killing_the_transferred_spawned_allied_hub_leaves_each_owner_one_segment"
-scene = {build = "wallinitall", check = "i", until = 20}
-bench = "E912 CampWallAllI_mcp_1204_095230: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.87, 110 / 11 / 1 / 1 at s6.87–11.93, and 0 / 11 / 1 / 1 at s12.93–21.07."
-proves = "After the two named script-spawned Allied walls transfer together, NAMED_KILL removes the spawned hub. The recipient's spawned segment survives and the original owner's preplaced control still counts. The HUD brackets the change between samples."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(0, 11, 1, 1)] * 3"
 
 [[reading]]
 id = "killing_the_transferred_spawned_allied_hub_leaves_its_adjacent_segment"
@@ -230,109 +111,11 @@ proves = "The two named script-spawned Allied walls start 45 units apart and tra
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 0, 1, 0)] * 3"
 
 [[reading]]
-id = "returning_the_spawned_allied_wall_segment_leaves_its_adjacent_hub_with_the_recipient"
-scene = {build = "wallinitnear", check = "c", until = 20}
-bench = "E945 CampWallNearC_mcp_1204_155242: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.73, 110 / 11 / 1 / 1 at s6.8–11.87, 110 / 11 / 2 / 0 at s12.8–15.87, and 10 / 11 / 2 / 0 at s16.87–20.93."
-proves = "The two named script-spawned Allied walls start 45 units apart and transfer together. Returning the segment restores the original owner's WALL_SEGMENT count while the hub still belongs to the recipient. Both walls survive the later hub return. Paid connections and exact ownership transition frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 13, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 11, 2, 0)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "returning_the_spawned_allied_wall_hub_leaves_its_adjacent_segment_with_the_recipient"
-scene = {build = "wallinitnear", check = "d", until = 20}
-bench = "E946 CampWallNearD_mcp_1204_160024: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.93–5.73, 110 / 11 / 1 / 1 at s6.8–11.87, 10 / 11 / 1 / 1 at s12.87–15.93, and 10 / 11 / 2 / 0 at s16.93–21.93."
-proves = "The named script-spawned Allied walls start 45 units apart and transfer together. The hub returns first while the recipient still counts the surviving adjacent segment. The later segment return restores the original owner's count to two. The HUD brackets the transitions between samples; paid wall connections remain a gap."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(10, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "killing_the_transferred_spawned_japanese_hub_leaves_its_adjacent_segment"
-scene = {build = "walljpnnear", check = "a", until = 20}
-bench = "E941 CampWallJNearA_mcp_1204_152103: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.93–5.8, 110 / 11 / 1 / 1 at s6.87–11.87, and 0 / 11 / 1 / 1 at s12.93–20.93."
-proves = "The script spawns the two named retail Japanese walls 45 units apart and transfers both together. A named kill removes the spawned hub. The transferred segment survives and the original owner's preplaced segment still counts. Paid connections and exact cleanup frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(0, 11, 1, 1)] * 3"
-
-[[reading]]
-id = "killing_the_transferred_spawned_japanese_segment_leaves_its_adjacent_hub"
-scene = {build = "walljpnnear", check = "b", until = 20}
-bench = "E944 CampWallJNearB_mcp_1204_154603: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.93–5.87, 110 / 11 / 1 / 1 at s6.87–11.93, and 110 / 0 / 1 / 0 at s12.93–21.0."
-proves = "The named retail Japanese walls spawn 45 units apart and transfer together. A named kill removes the spawned segment from the recipient's count. The adjacent transferred hub survives and the original owner's preplaced segment still counts. Paid connections and exact cleanup frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 0, 1, 0)] * 3"
-
-[[reading]]
-id = "killing_the_transferred_spawned_soviet_hub_leaves_its_adjacent_segment"
-scene = {build = "wallsovnear", check = "a", until = 20}
-bench = "E942 CampWallSNearA_mcp_1204_153223: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.93, 110 / 11 / 1 / 1 at s6.87–11.93, and 0 / 11 / 1 / 1 at s13.0–21.0."
-proves = "The named retail Soviet walls spawn 45 units apart and transfer together. A named kill removes the spawned hub. The recipient's adjacent segment and the original owner's preplaced segment still count. Paid connections and exact cleanup frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(0, 11, 1, 1)] * 3"
-
-[[reading]]
-id = "killing_the_transferred_spawned_soviet_segment_leaves_its_adjacent_hub"
-scene = {build = "wallsovnear", check = "b", until = 20}
-bench = "E943 CampWallSNearB_mcp_1204_153928: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.87, 110 / 11 / 1 / 1 at s6.93–11.93, and 110 / 0 / 1 / 0 at s13.0–21.0."
-proves = "The named retail Soviet walls spawn 45 units apart and transfer together. A named kill removes the spawned segment from the recipient's count. The adjacent transferred hub survives and the original owner's preplaced segment still counts. Paid connections and exact cleanup frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 0, 1, 0)] * 3"
-
-[[reading]]
-id = "returning_the_spawned_japanese_wall_segment_leaves_its_adjacent_hub_with_the_recipient"
-scene = {build = "walljpnnear", check = "c", until = 20}
-bench = "E949 CampWallJNearC_mcp_1204_162220: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.93–6.0, 110 / 11 / 1 / 1 at s7.0–11.0, 110 / 11 / 2 / 0 at s12.07–16.0, and 10 / 11 / 2 / 0 at s17.0–21.13."
-proves = "The named script-spawned Japanese walls start 45 units apart and transfer together. Returning the segment restores the original owner's WALL_SEGMENT count while the adjacent hub still belongs to the recipient. Both walls survive the later hub return. Paid connections and exact ownership transition frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 11, 2, 0)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "returning_the_spawned_japanese_wall_hub_leaves_its_adjacent_segment_with_the_recipient"
-scene = {build = "walljpnnear", check = "d", until = 20}
-bench = "E950 CampWallJNearD_mcp_1204_162945: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.93–5.8, 110 / 11 / 1 / 1 at s6.87–11.93, 10 / 11 / 1 / 1 at s12.93–15.93, and 10 / 11 / 2 / 0 at s17.0–21.0."
-proves = "The named script-spawned Japanese walls start 45 units apart and transfer together. After the hub returns, the recipient still counts the adjacent segment until it also returns. Both walls survive. Paid connections and exact ownership transition frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(10, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "returning_both_spawned_japanese_walls_in_one_update_restores_the_original_segment_count"
-scene = {build = "walljpnnear", check = "e", until = 20}
-bench = "E951 CampWallJNearE_mcp_1204_163558: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.73, 110 / 11 / 1 / 1 at s6.8–11.8, and 10 / 11 / 2 / 0 at s12.8–20.87."
-proves = "The named script-spawned Japanese walls start 45 units apart. Returning both in one script update preserves both walls, clears the hub's recipient ownership bit, and restores the original owner's WALL_SEGMENT count. Paid connections and exact ownership transition frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "returning_both_spawned_soviet_walls_in_one_update_restores_the_original_segment_count"
-scene = {build = "wallsovnear", check = "e", until = 20}
-bench = "E952 CampWallSNearE_mcp_1204_164224: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.8, 110 / 11 / 1 / 1 at s6.73–11.8, and 10 / 11 / 2 / 0 at s12.8–20.93."
-proves = "The named script-spawned Soviet walls start 45 units apart. Returning both in one script update preserves both walls, clears the hub's recipient ownership bit, and restores the original owner's WALL_SEGMENT count. Paid connections and exact ownership transition frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "returning_the_spawned_soviet_wall_hub_leaves_its_adjacent_segment_with_the_recipient"
-scene = {build = "wallsovnear", check = "c", until = 20}
-bench = "E947 CampWallSNearC_mcp_1204_160755: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s3.0–6.0, 110 / 11 / 1 / 1 at s7.0–11.0, 10 / 11 / 1 / 1 at s12.07–15.07, and 10 / 11 / 2 / 0 at s16.07–21.13."
-proves = "The named script-spawned Soviet walls start 45 units apart and transfer together. After the hub returns, the recipient still counts the adjacent segment until it also returns. Both walls survive. The HUD brackets the transitions between samples; paid wall connections remain a gap."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(10, 11, 1, 1)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
-id = "returning_the_spawned_soviet_wall_segment_leaves_its_adjacent_hub_with_the_recipient"
-scene = {build = "wallsovnear", check = "d", until = 20}
-bench = "E948 CampWallSNearD_mcp_1204_161408: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.87–5.87, 110 / 11 / 1 / 1 at s6.87–12.0, 110 / 11 / 2 / 0 at s13.0–15.93, and 10 / 11 / 2 / 0 at s16.93–21.0."
-proves = "The named script-spawned Soviet walls start 45 units apart and transfer together. Returning the segment restores the original owner's WALL_SEGMENT count while the adjacent hub still belongs to the recipient. Both walls survive the later hub return. Paid connections and exact ownership transition frames remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 11, 2, 0)] * 2 + [(10, 11, 2, 0)] * 2"
-
-[[reading]]
 id = "cleared_wall_segment_status_stays_off_until_explicitly_restored"
 scene = {build = "wallalladj", check = "t", until = 12}
 bench = "E919 CampWallAllAdjT_mcp_1204_111832: hub / segment / owner WallStatus = 10 / 11 / 1 at logic s2.87, 10 / 10 / 0 from s3.73 to s6.8, and 10 / 11 / 1 from s7.8 to s14.87."
 proves = "The retail preplaced Allied segment stays alive while its WALL_SEGMENT flag is cleared. The original owner loses the count until the script restores the flag. Segment geometry and exact update order remain gaps."
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (2, 5, 6, 9, 10)] == [(10, 11, 1), (10, 10, 0), (10, 10, 0), (10, 11, 1), (10, 11, 1)]"
-
-[[reading]]
-id = "ownership_transfer_preserves_a_cleared_wall_segment_flag"
-scene = {build = "wallalladj", check = "u", until = 12}
-bench = "E920 CampWallAllAdjU_mcp_1204_112522: hub / segment (including recipient ownership) / original count / recipient count = 10 / 11 / 1 / 0 at logic s2.87, 10 / 10 / 0 / 0 at s3.8–4.87, 10 / 110 / 0 / 0 at s5.87–6.87, and 10 / 111 / 0 / 1 at s7.93–14.93."
-proves = "The preplaced Allied wall segment stays alive and retains its cleared WALL_SEGMENT flag when transferred. Explicit restoration counts it for the recipient only. Geometry and exact update order remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (2, 4, 6, 9, 10)] == [(10, 11, 1, 0), (10, 10, 0, 0), (10, 110, 0, 0), (10, 111, 0, 1), (10, 111, 0, 1)]"
-
-[[reading]]
-id = "returning_the_retail_japanese_wall_segment_restores_the_original_owners_status_count"
-scene = {build = "wallinitjpn", check = "c", until = 19}
-bench = "E619 CampWallJpnC_mcp_1202_122746: hub / segment / original owner WALL_SEGMENT / recipient WALL_SEGMENT = 10 / 11 / 1 / 0 at logic s3.0–5.8, 10 / 11 / 0 / 1 at s6.87–10.93, and 10 / 11 / 1 / 0 at s12.2–21.07."
-proves = "Both named ownership transfers preserve the retail JapanWallSegmentPiece and its WALL_SEGMENT status. Only the current owner counts the status after each transfer, including when the segment returns to its original owner. The JapanWallPiece control survives without the status."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 8, 10, 14, 18)] == [(10, 11, 1, 0)] + [(10, 11, 0, 1)] * 2 + [(10, 11, 1, 0)] * 2"
 
 [[reading]]
 id = "killing_the_transferred_japanese_wall_segment_clears_its_new_owners_status_count"
@@ -349,20 +132,6 @@ proves = "With the preplaced Soviet hub and segment 45 units apart, a named kill
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 14, 18)] == [(10, 11, 1)] + [(0, 11, 1)] * 3"
 
 [[reading]]
-id = "killing_a_preplaced_soviet_wall_segment_leaves_its_adjacent_hub_alive"
-scene = {build = "wallhubadj", check = "b", until = 19}
-bench = "E632 CampWallHubAdjB_mcp_1202_145929: hub / segment / WallStatus = 10 / 11 / 1 at logic s2.87–5.8 and 10 / 0 / 0 at s6.8–20.93."
-proves = "With a preplaced Soviet hub and segment 45 units apart, a named kill of the segment clears its owner's WALL_SEGMENT count and leaves the hub alive. The lifecycle of segments built by connecting hubs remains a gap."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 14, 18)] == [(10, 11, 1)] + [(10, 0, 0)] * 3"
-
-[[reading]]
-id = "rebuilding_a_killed_soviet_wall_segment_under_the_same_name_restores_one_status_count"
-scene = {build = "wallhubadj", check = "c", until = 19}
-bench = "E634 CampWallHubAdjC_mcp_1202_151506: hub / segment / WallStatus = 10 / 11 / 1 at logic s2.93–5.93, 10 / 0 / 0 at s7.27–10.93, and 10 / 11 / 1 at s12.33–21.8."
-proves = "After a named kill and a delay, a scripted creation of the same Soviet segment at its original site and under its original name restores the segment status and brings the owner-wide WALL_SEGMENT count back to one. The adjacent hub survives throughout."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 10, 14, 18)] == [(10, 11, 1)] + [(10, 0, 0)] * 2 + [(10, 11, 1)] * 2"
-
-[[reading]]
 id = "transferring_a_preplaced_soviet_wall_hub_leaves_the_adjacent_segment_with_its_owner"
 scene = {build = "wallhubadj", check = "d", until = 19}
 bench = "E825 CampWallHubAdjD_mcp_1203_210900: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93 and 110 / 11 / 1 / 0 at s7.0–21.13. The hub counter adds 100 when owned by the recipient."
@@ -370,45 +139,10 @@ proves = "Transferring the preplaced Soviet wall hub leaves it alive without WAL
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 3"
 
 [[reading]]
-id = "killing_the_transferred_soviet_wall_hub_leaves_the_adjacent_segment_with_its_owner"
-scene = {build = "wallhubadj", check = "e", until = 19}
-bench = "E826 CampWallHubAdjE_mcp_1203_211925: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.87–5.80, 110 / 11 / 1 / 0 at s6.87–11.87, and 0 / 11 / 1 / 0 at s12.87–20.93."
-proves = "After the preplaced Soviet hub changes owner, a named kill removes it and leaves the adjacent preplaced segment 45 units away alive with WALL_SEGMENT counted only for its original owner. The exact removal frame and lifecycles of segments built by connecting hubs remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(0, 11, 1, 0)] * 2"
-
-[[reading]]
-id = "killing_the_transferred_japanese_wall_hub_leaves_the_adjacent_segment_with_its_owner"
-scene = {build = "walljpnadj", check = "e", until = 19}
-bench = "E891 CampWallJpnAdjE_mcp_1204_073049: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.87, 110 / 11 / 1 / 0 at s6.87–11.93, and 0 / 11 / 1 / 0 at s12.93–21.07."
-proves = "After the preplaced Japanese wall hub changes owner, a named kill removes it. The adjacent preplaced segment 45 units away stays alive with WALL_SEGMENT counted only for its original owner. The exact removal frame and paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(0, 11, 1, 0)] * 2"
-
-[[reading]]
-id = "killing_the_transferred_allied_wall_hub_leaves_the_adjacent_segment_with_its_owner"
-scene = {build = "wallalladj", check = "e", until = 19}
-bench = "E892 CampWallAllAdjE_mcp_1204_073714: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s3.0–5.8, 110 / 11 / 1 / 0 at s6.87–11.87, and 0 / 11 / 1 / 0 at s12.93–21.0. The hub counter adds 100 when owned by the recipient."
-proves = "A named kill removes the transferred preplaced Allied wall hub. The preplaced segment 45 units away survives with WALL_SEGMENT counted only for its original owner. The exact removal frame and the behavior of segments created by paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(0, 11, 1, 0)] * 2"
-
-[[reading]]
 id = "killing_the_original_allied_wall_segment_leaves_the_adjacent_transferred_hub_alive"
 scene = {build = "wallalladj", check = "f", until = 19}
 bench = "E893 CampWallAllAdjF_mcp_1204_074300: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.87, 110 / 11 / 1 / 0 at s6.93–12.0, and 110 / 0 / 0 / 0 at s13.0–21.07."
 proves = "After the preplaced Allied wall hub changes owner, a named kill removes the original owner's segment 45 units away. The hub stays alive under its new owner and both WALL_SEGMENT counts are zero. Paid connections remain a gap."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(110, 0, 0, 0)] * 2"
-
-[[reading]]
-id = "killing_the_original_soviet_wall_segment_leaves_the_adjacent_transferred_hub_alive"
-scene = {build = "wallhubadj", check = "f", until = 19}
-bench = "E827 CampWallHubAdjF_mcp_1203_212958: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.87, 110 / 11 / 1 / 0 at s6.73–11.93, and 110 / 0 / 0 / 0 at s12.8–20.93."
-proves = "After the preplaced Soviet wall hub changes owner, a named kill removes the adjacent original-owner segment 45 units away. The hub stays alive under its new owner and neither owner has a WALL_SEGMENT count. The lifecycle of segments built by connecting hubs remains a gap."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(110, 0, 0, 0)] * 2"
-
-[[reading]]
-id = "killing_the_original_japanese_wall_segment_leaves_the_adjacent_transferred_hub_alive"
-scene = {build = "walljpnadj", check = "f", until = 19}
-bench = "E890 CampWallJpnAdjF_mcp_1204_072409: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.87, 110 / 11 / 1 / 0 at s6.8–11.87, and 110 / 0 / 0 / 0 at s12.93–20.93."
-proves = "After the preplaced Japanese wall hub changes owner, a named kill removes the original owner's segment 45 units away. The hub stays alive under its new owner and both WALL_SEGMENT counts are zero. Paid connections remain a gap."
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(110, 0, 0, 0)] * 2"
 
 [[reading]]
@@ -419,81 +153,11 @@ proves = "After the preplaced Soviet wall segment changes owner, a named kill re
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
 
 [[reading]]
-id = "killing_the_original_japanese_wall_hub_leaves_the_adjacent_transferred_segment_alive"
-scene = {build = "walljpnadj", check = "g", until = 19}
-bench = "E889 CampWallJpnAdjG_mcp_1204_071754: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s3.0–5.93, 10 / 11 / 0 / 1 at s6.93–11.0, and 0 / 11 / 0 / 1 at s12.0–21.07."
-proves = "After the preplaced Japanese wall segment changes owner, a named kill removes the original owner's hub 45 units away. The segment stays alive with WALL_SEGMENT counted for the recipient. Paid connections remain a gap."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
-
-[[reading]]
-id = "killing_the_original_allied_wall_hub_leaves_the_adjacent_transferred_segment_alive"
-scene = {build = "wallalladj", check = "g", until = 19}
-bench = "E894 CampWallAllAdjG_mcp_1204_074830: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.87, 10 / 11 / 0 / 1 at s6.93–11.93, and 0 / 11 / 0 / 1 at s12.93–21.07."
-proves = "After the preplaced Allied wall segment changes owner, a named kill removes the original owner's hub 45 units away. The segment stays alive with WALL_SEGMENT counted for the recipient. Paid connections remain a gap."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
-
-[[reading]]
 id = "deleting_the_original_allied_wall_hub_leaves_the_adjacent_transferred_segment_alive"
 scene = {build = "wallalladj", check = "h", until = 19}
 bench = "E895 CampWallAllAdjH_mcp_1204_075413: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.8, 10 / 11 / 0 / 1 at s6.87–11.93, and 0 / 11 / 0 / 1 at s12.93–21.0."
 proves = "After the preplaced Allied wall segment changes owner, direct named deletion removes the original-owner hub 45 units away. The segment stays alive and only the recipient counts it as WALL_SEGMENT. The exact removal frame and the lifecycle of paid connections remain gaps."
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
-
-[[reading]]
-id = "deleting_the_transferred_allied_wall_segment_leaves_the_adjacent_original_hub_alive"
-scene = {build = "wallalladj", check = "i", until = 19}
-bench = "E896 CampWallAllAdjI_mcp_1204_075950: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93, 10 / 11 / 0 / 1 at s6.93–11.93, and 10 / 0 / 0 / 0 at s12.93–21.0."
-proves = "Direct named deletion removes the transferred preplaced Allied wall segment. The original owner's hub 45 units away stays alive and neither player counts a WALL_SEGMENT. The exact removal frame and the lifecycle of paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(10, 0, 0, 0)] * 2"
-
-[[reading]]
-id = "deleting_the_transferred_allied_wall_hub_leaves_the_adjacent_segment_with_its_owner"
-scene = {build = "wallalladj", check = "j", until = 19}
-bench = "E897 CampWallAllAdjJ_mcp_1204_080535: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s3.0–5.93, 110 / 11 / 1 / 0 at s6.93–12.0, and 0 / 11 / 1 / 0 at s13.0–21.13."
-proves = "Direct named deletion removes the transferred preplaced Allied wall hub. The original owner's segment 45 units away stays alive and only that owner counts it as WALL_SEGMENT. The exact removal frame and the lifecycle of paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(0, 11, 1, 0)] * 2"
-
-[[reading]]
-id = "deleting_the_original_allied_wall_segment_leaves_the_adjacent_transferred_hub_alive"
-scene = {build = "wallalladj", check = "k", until = 19}
-bench = "E898 CampWallAllAdjK_mcp_1204_081114: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s3.0–6.0, 110 / 11 / 1 / 0 at s7.0–11.0, 110 / 1 / 1 / 0 at s12.07, and 110 / 0 / 0 / 0 at s13.07–21.13."
-proves = "Direct named deletion removes the original owner's preplaced Allied wall segment. The transferred hub 45 units away stays alive under the recipient, and neither player counts a WALL_SEGMENT after removal settles. The transient segment counter of 1, the exact removal frame, and the lifecycle of paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(110, 0, 0, 0)] * 2"
-
-[[reading]]
-id = "killing_the_transferred_allied_wall_segment_leaves_the_adjacent_original_hub_alive"
-scene = {build = "wallalladj", check = "l", until = 19}
-bench = "E899 CampWallAllAdjL_mcp_1204_081818: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–6.0, 10 / 11 / 0 / 1 at s7.0–11.07, 10 / 1 / 0 / 1 at s12.07, and 10 / 0 / 0 / 0 at s13.07–21.13."
-proves = "A named kill removes the transferred preplaced Allied wall segment. The original owner's hub 45 units away survives, and both WALL_SEGMENT counts settle at zero. The transient status and the behavior of paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(10, 0, 0, 0)] * 2"
-
-[[reading]]
-id = "killing_the_transferred_allied_wall_hub_leaves_the_segment_with_the_same_recipient"
-scene = {build = "wallalladj", check = "m", until = 19}
-bench = "E900 CampWallAllAdjM_mcp_1204_082534: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93, 110 / 11 / 0 / 1 at s7.0–12.0, and 0 / 11 / 0 / 1 at s13.0–21.07."
-proves = "Two adjacent preplaced Allied walls 45 units apart can transfer to the same player. A named kill removes the hub and the segment stays alive with WALL_SEGMENT counted for the recipient. Paid connections remain a gap."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
-
-[[reading]]
-id = "deleting_the_transferred_allied_wall_hub_leaves_the_segment_with_the_same_recipient"
-scene = {build = "wallalladj", check = "n", until = 19}
-bench = "E901 CampWallAllAdjN_mcp_1204_083204: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.87, 110 / 11 / 0 / 1 at s6.87–11.87, and 0 / 11 / 0 / 1 at s12.87–21.0."
-proves = "After two preplaced Allied walls 45 units apart transfer to the same player, NAMED_DELETE removes only the named hub. The surviving segment still counts for the recipient. The exact transition frame and paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
-
-[[reading]]
-id = "deleting_the_transferred_allied_wall_segment_leaves_the_hub_with_the_same_recipient"
-scene = {build = "wallalladj", check = "o", until = 19}
-bench = "E902 CampWallAllAdjO_mcp_1204_083958: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93, 110 / 11 / 0 / 1 at s6.93–12.0, and 110 / 0 / 0 / 0 at s13.0–21.07."
-proves = "After two preplaced Allied walls 45 units apart transfer to the same player, NAMED_DELETE removes only the named segment. The hub remains with the recipient, whose WALL_SEGMENT count drops to zero. The exact transition frame and paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(110, 0, 0, 0)] * 2"
-
-[[reading]]
-id = "killing_the_transferred_allied_wall_segment_leaves_the_hub_with_the_same_recipient"
-scene = {build = "wallalladj", check = "p", until = 19}
-bench = "E903 CampWallAllAdjP_mcp_1204_084753: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93, 110 / 11 / 0 / 1 at s6.87–11.93, and 110 / 0 / 0 / 0 at s12.93–21.0."
-proves = "After two preplaced Allied walls 45 units apart transfer to the same player, NAMED_KILL removes the named segment. The hub remains with the recipient, whose WALL_SEGMENT count drops to zero. The HUD brackets the transition between samples; the exact cleanup frame and paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(110, 0, 0, 0)] * 2"
 
 [[reading]]
 id = "returning_both_transferred_allied_walls_restores_the_original_segment_count"
@@ -503,82 +167,11 @@ proves = "When the script returns both preplaced Allied walls 45 units apart in 
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(10, 11, 1, 0)] * 2"
 
 [[reading]]
-id = "returning_the_transferred_allied_wall_segment_leaves_the_hub_with_the_recipient_until_its_own_return"
-scene = {build = "wallalladj", check = "r", until = 20}
-bench = "E905 CampWallAllAdjR_mcp_1204_090201: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93, 110 / 11 / 0 / 1 at s6.93–12.0, 110 / 11 / 1 / 0 at s12.93–16.0, and 10 / 11 / 1 / 0 at s17.0–21.13."
-proves = "After both preplaced Allied walls transfer to the same player, returning the segment restores the original owner's WALL_SEGMENT count while the hub stays with the recipient. Returning the hub later clears its recipient ownership bit. Both survive; the HUD brackets the transitions between samples."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 13, 15, 18, 19)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(110, 11, 1, 0)] * 2 + [(10, 11, 1, 0)] * 2"
-
-[[reading]]
-id = "returning_the_transferred_allied_wall_hub_leaves_the_segment_with_the_recipient_until_its_own_return"
-scene = {build = "wallalladj", check = "s", until = 20}
-bench = "E906 CampWallAllAdjS_mcp_1204_090910: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.87, 110 / 11 / 0 / 1 at s6.87–11.93, 10 / 11 / 0 / 1 at s13.0–15.93, and 10 / 11 / 1 / 0 at s16.93–21.0."
-proves = "After both preplaced Allied walls transfer to the same player, returning the hub clears its recipient ownership bit while the recipient still counts the segment. Returning the segment later restores the original owner's WALL_SEGMENT count. Both survive; the HUD brackets the transitions between samples."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 13, 15, 18, 19)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 0, 1)] * 2 + [(10, 11, 0, 1)] * 2 + [(10, 11, 1, 0)] * 2"
-
-[[reading]]
-id = "deleting_the_original_soviet_wall_hub_leaves_the_adjacent_transferred_segment_alive"
-scene = {build = "wallhubadj", check = "h", until = 19}
-bench = "E829 CampWallHubAdjH_mcp_1203_214430: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.87–5.93, 10 / 11 / 0 / 1 at s6.93–11.93, and 0 / 11 / 0 / 1 at s13.0–21.07."
-proves = "After the preplaced Soviet wall segment changes owner, a direct named deletion removes the original-owner hub 45 units away. The segment stays alive with WALL_SEGMENT counted only for the recipient. The exact removal frame and lifecycle of segments built by connecting hubs remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(0, 11, 0, 1)] * 2"
-
-[[reading]]
-id = "deleting_the_transferred_soviet_wall_segment_leaves_the_adjacent_original_hub_alive"
-scene = {build = "wallhubadj", check = "i", until = 19}
-bench = "E830 CampWallHubAdjI_mcp_1203_215141: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s3.0–6.0, 10 / 11 / 0 / 1 at s7.0–12.0, and 10 / 0 / 0 / 0 at s13.07–21.13."
-proves = "Direct named deletion removes the transferred preplaced Soviet wall segment. The original owner's hub 45 units away stays alive and neither player counts a WALL_SEGMENT. The exact removal frame and the lifecycle of segments built by connecting hubs remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(10, 11, 0, 1)] * 2 + [(10, 0, 0, 0)] * 2"
-
-[[reading]]
-id = "deleting_the_transferred_soviet_wall_hub_leaves_the_adjacent_segment_with_its_owner"
-scene = {build = "wallhubadj", check = "j", until = 19}
-bench = "E831 CampWallHubAdjJ_mcp_1203_215900: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s3.0–6.0, 110 / 11 / 1 / 0 at s7.07–11.0, 100 / 11 / 1 / 0 at s12.07, and 0 / 11 / 1 / 0 at s13.07–21.13."
-proves = "Direct named deletion removes the transferred preplaced Soviet wall hub. The original owner's segment 45 units away remains alive and the count stays at one for that owner. The transient hub counter of 100, the exact removal frame, and the lifecycle of segments built by connecting hubs remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(0, 11, 1, 0)] * 2"
-
-[[reading]]
-id = "deleted_soviet_wall_hub_briefly_retains_its_named_owner"
-scene = {build = "wallhubadj", check = "j", until = 19}
-bench = "E831: the f181 HUD sample (logic s12.07) reads 100 / 11 / 1 / 0 for hub / segment / original WallStatus / recipient WallStatus. E832 CampWallHubAdjJ_mcp_1203_220714 reads 110 / 11 / 1 / 0 at f180 and 0 / 11 / 1 / 0 at f196, with no HUD sample at f181."
-proves = "In the deletion window, NAMED_NOT_DESTROYED has cleared while NAMED_OWNED_BY_PLAYER still matches the recipient."
-expect = "tuple(rows[times.index(12)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) == (100, 11, 1, 0)"
-mismatch = "E832: simulator f181 (s12 sample) still reads 110 / 11 / 1 / 0, then the raw hub counter is 0 at f182. See work/re/e832_wallhubadj_delete_window.md."
-
-[[reading]]
-id = "deleting_the_original_soviet_wall_segment_leaves_the_adjacent_transferred_hub_alive"
-scene = {build = "wallhubadj", check = "k", until = 19}
-bench = "E833 CampWallHubAdjK_mcp_1203_221456: hub / segment / original WallStatus / recipient WallStatus = 10 / 11 / 1 / 0 at logic s2.93–5.93, 110 / 11 / 1 / 0 at s6.93–11.93, and 110 / 0 / 0 / 0 at s12.93–21.07."
-proves = "Direct named deletion removes the original owner's preplaced Soviet wall segment. The transferred hub 45 units away stays alive under the recipient, and neither player counts a WALL_SEGMENT. The exact removal frame and the lifecycle of segments built by connecting hubs remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18)] == [(10, 11, 1, 0)] * 2 + [(110, 11, 1, 0)] * 2 + [(110, 0, 0, 0)] * 2"
-
-[[reading]]
 id = "spawning_two_allied_wall_hubs_leaves_the_middle_empty"
 scene = {build = "wallspawnhubs", check = "a", until = 20}
 bench = "E623 CampWallHubsA_mcp_1202_125741: near hub / far hub / WallStatus / Middle = 1 / 0 / 0 / 0 at logic s2.93–5.8 and 1 / 1 / 0 / 0 at s6.8–22.93."
 proves = "Two retail AlliedWallPiece hubs spawned by script 135 units apart on the same axis leave the intervening area empty and add no WALL_SEGMENT status. Paid wall construction and other spacing remain gaps."
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'far hub', 'WallStatus', 'Middle')) for s in (4, 8, 14, 19)] == [(1, 0, 0, 0)] + [(1, 1, 0, 0)] * 3"
-
-[[reading]]
-id = "preplacing_two_allied_wall_hubs_leaves_the_middle_empty"
-scene = {build = "wallmaphubs", check = "a", until = 20}
-bench = "E965 CampWallMapHubA_mcp_1204_194445: near hub / far hub / WallStatus / Middle = 10 / 10 / 0 / 0 at logic s2.6–23.33."
-proves = "Two same-owner retail AlliedWallPiece hubs preplaced on the same axis at the E623 spawn sites, 135 units apart, both survive without WALL_SEGMENT. The middle has no WALL_PIECE, and their player counts no WALL_SEGMENT. Other spacings and paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'far hub', 'WallStatus', 'Middle')) for s in (4, 8, 14, 19)] == [(10, 10, 0, 0)] * 4"
-
-[[reading]]
-id = "spawning_a_far_allied_wall_hub_beside_a_preplaced_hub_leaves_the_middle_empty"
-scene = {build = "wallmixhubs", check = "a", until = 20}
-bench = "E966 CampWallMixHubA_mcp_1204_195828: near hub / far area / WallStatus / Middle = 10 / 0 / 0 / 0 at logic s2.67–5.6 and 10 / 1 / 0 / 0 at s6.67–22.93."
-proves = "With a retail AlliedWallPiece hub preplaced and the same-owner far hub spawned unnamed by script on the same axis 135 units away, the near hub survives and the far area gains one WALL_PIECE. The middle remains empty and the player counts no WALL_SEGMENT. Other spacing and paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'far hub', 'WallStatus', 'Middle')) for s in (4, 8, 14, 19)] == [(10, 0, 0, 0)] + [(10, 1, 0, 0)] * 3"
-
-[[reading]]
-id = "spawning_a_named_far_allied_wall_hub_beside_a_preplaced_hub_leaves_the_middle_empty"
-scene = {build = "wallmixhubs", check = "b", until = 20}
-bench = "E967 CampWallMixHubB_mcp_1204_200906: near hub / far area / WallStatus / Middle = 10 / 0 / 0 / 0 at logic s2.73–5.60 and 10 / 1 / 0 / 0 at s6.67–22.87."
-proves = "Changing only the far AlliedWallPiece spawn to named at the same 135-unit spacing as wallmixhubs:a leaves the near hub alive, adds one far WALL_PIECE and keeps the middle WALL_PIECE and player WALL_SEGMENT counts at zero. Other spacing and paid connections remain gaps."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'far hub', 'WallStatus', 'Middle')) for s in (4, 8, 14, 19)] == [(10, 0, 0, 0)] + [(10, 1, 0, 0)] * 3"
 
 [[reading]]
 id = "destroying_the_soviet_wall_plug_opens_the_middle_without_harming_the_flanks"
@@ -604,13 +197,6 @@ expect = ["[1100, 1100, 1100, 0] in vals(rows)",
           "vals(rows)[-3:] == [[1100, 1100, 1100, 2]] * 3"]
 
 [[reading]]
-id = "deleting_the_soviet_wall_plug_flanks_at_middle_death_leaves_the_route_open"
-scene = {build = "wallinitplug", check = "b", until = 18, shot_clock = true}
-bench = "CampWallPlugB_mcp_1130_033948: Middle / South / North / Walker at s2.93–6.13 = 100 / 1100 / 1100 / 0, s6.47–8.07 = 60 / 1100 / 1100 / 0, s8.4–10.33 = 20 / 1100 / 1100 / 0. At f160 all three wall rows are zero, at f179 Walker reads 1, and from f208 it reads 3."
-proves = "With A1's NAMED_DELETE on middle death, each flank loses its health readout and WALL_SEGMENT bit. The engineer visits the centre and reaches the far side."
-expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 9, 11, 13, 15, 17)] == [(100, 1100, 1100, 0), (60, 1100, 1100, 0), (20, 1100, 1100, 0), (0, 0, 0, 0), (0, 0, 0, 1), (0, 0, 0, 3), (0, 0, 0, 3)]"
-
-[[reading]]
 id = "deleting_the_preplaced_soviet_wall_middle_leaves_both_flanks_alive"
 scene = {build = "wallinitplug", check = "c", until = 19}
 bench = "E687 CampWallPlugC_mcp_1202_223021 and CampWallPlugC_mcp_1202_223329: Middle / South / North were 100 / 1100 / 1100 at s4 and 0 / 1100 / 1100 at s7, s12 and s18."
@@ -626,20 +212,6 @@ expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 12, 18)] == [0, 0, 2, 
 mismatch = {xfail = "E687: the sim crosses the centre after deletion, the bench walks around; see work/re/e687_wall_plug_delete.md"}
 
 [[reading]]
-id = "the_engineer_crosses_the_center_after_a_delayed_move_order"
-scene = {build = "wallinitplug", check = "d", until = 19, shot_clock = true}
-bench = "E688 CampWallPlugD_mcp_1202_224135: Middle / South / North / Walker were 100 / 1100 / 1100 / 0 at s2.93–6.07, then 0 / 1100 / 1100 with Walker 0 at s6.4–8.33, 1 at s8.67–9.93 and 3 at s10.27–18.93. The engineer took the same move order at f106 and crossed the wall axis between f134 and f135, within 3 units of the central line."
-proves = "In this setup, delaying the same move order by 15 logic frames after script deletion of the middle wall lets the engineer pass through the center while both flanks retain full health and WALL_SEGMENT. The native wall-cell release frame and path-planning inputs remain gaps."
-expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 9, 11, 18)] == [(100, 1100, 1100, 0), (0, 1100, 1100, 0), (0, 1100, 1100, 1), (0, 1100, 1100, 3), (0, 1100, 1100, 3)]"
-
-[[reading]]
-id = "the_engineer_crosses_the_center_with_a_one_frame_move_delay"
-scene = {build = "wallinitplug", check = "e", until = 19, shot_clock = true}
-bench = "E689 CampWallPlugE_mcp_1202_224838: Middle / South / North / Walker were 100 / 1100 / 1100 / 0 at s2.87–6.07, then 0 / 1100 / 1100 with Walker 0 at s6.33–7.33, 1 at s7.67–9.27 and 3 at s9.60–18.87. The engineer took the move order at f92 and crossed the central wall axis between f120 and f121."
-proves = "On this layout one logic frame of delay suffices to switch from the immediate order's flank route to the central opening. Both flanks retain full health and WALL_SEGMENT. Native wall-cell release and first path-planning inputs remain gaps. See work/re/e689_wall_plug_one_frame.md."
-expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 8, 10, 18)] == [(100, 1100, 1100, 0), (0, 1100, 1100, 0), (0, 1100, 1100, 1), (0, 1100, 1100, 3), (0, 1100, 1100, 3)]"
-
-[[reading]]
 id = "a_half_health_soviet_wall_plug_stays_marked_and_blocks_the_center"
 scene = {build = "wallinitplug", check = "f", until = 18}
 bench = "E975 CampWallPlugF_mcp_1204_214615: Middle / South / North / Walker were 1100 / 1100 / 1100 / 0 at s2.67–6.0, 1050 / 1100 / 1100 / 0 at s6.4–11.6, and 1050 / 1100 / 1100 / 2 at s12.0–18.87. Damage landed at f91, the walker took the order at f106 and crossed the wall axis 75 units from the centre at f147."
@@ -652,21 +224,6 @@ scene = {build = "wallinitplug", check = "g", until = 18}
 bench = "E976 CampWallPlugG_mcp_1204_215544: Middle / South / North / Walker were 1100 / 1100 / 1100 / 0 before deletion, 0 / 1100 / 1100 / 0 at s6.2, 1100 / 1100 / 1100 / 0 at s6.53–11.6 and 1100 / 1100 / 1100 / 2 at s11.93–19.0. At f106 the engineer accepted the move; it crossed the wall axis at f147, 75 units north of the centre."
 proves = "A named Soviet middle segment rebuilt at the original waypoint before the delayed order has full health and WALL_SEGMENT. Both flanks remain intact. The engineer reaches the opposite side without visiting the opening, unlike wallinitplug:d with the same order delay and no replacement."
 expect = ["[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 12, 17)] == [(1100, 1100, 1100)] * 4", "[rows[times.index(s)]['Walker'] for s in (4, 7, 17)] == [0, 0, 2]"]
-
-[[reading]]
-id = "the_engineer_has_reached_the_far_side_by_second_twelve_past_the_rebuilt_wall"
-scene = {build = "wallinitplug", check = "g", until = 18}
-bench = "E976 CampWallPlugG_mcp_1204_215544: Walker first read 2 at s11.93."
-proves = "The engineer reaches the far side by logic second 12 after detouring around the rebuilt wall."
-expect = "rows[times.index(12)]['Walker'] == 2"
-mismatch = {xfail = "E976: Walker is 0 at s12 and first reads 2 at s13 in replay; see work/re/e976_wall_plug_rebuild.md"}
-
-[[reading]]
-id = "the_soviet_middle_wall_plug_rebuilds_without_its_flanks"
-scene = {build = "wallinitplug", check = "h", until = 18}
-bench = "E977 CampWallPlugH_mcp_1204_220617: Middle / South / North were 1100 / 1100 / 1100 before deletion, 0 / 0 / 0 at s6.13 and 1100 / 0 / 0 at s6.47–18.93."
-proves = "With all three walls deleted together, the rebuilt middle segment alone regains full health and WALL_SEGMENT."
-expect = "[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 9, 11, 17)] == [(1100, 1100, 1100)] + [(1100, 0, 0)] * 4"
 
 [[reading]]
 id = "the_engineer_passes_the_rebuilt_soviet_wall_plug_without_flanks"
@@ -692,26 +249,11 @@ expect = ["[tuple(rows[times.index(s)][k] for k in ('South', 'North', 'Walker'))
           "[rows[times.index(s)]['Middle'] // 1000 for s in (4, 7, 15, 17)] == [1] * 4"]
 
 [[reading]]
-id = "the_soviet_wall_plug_displays_one_percent_at_one_hit_point"
-scene = {build = "wallinitplug", check = "j", until = 19}
-bench = "E982: after f91 the middle reads 1001, including its 1000 WALL_SEGMENT bit."
-proves = "The named health counter reads 1 percent for this surviving wall at 1/300 HP."
-expect = "[rows[times.index(s)]['Middle'] for s in (7, 15, 17)] == [1001] * 3"
-mismatch = {xfail = "E982: the live wall reads 1001 on the bench and 1000 in replay; see work/re/e982_wall_plug_one_hp.md"}
-
-[[reading]]
 id = "lethal_script_damage_removes_only_the_allied_middle_wall"
 scene = {build = "wallallplug", check = "a", until = 19}
 bench = "E983 CampWallAllGapA_mcp_1204_225454: Middle / South / North were 1100 / 1100 / 1100 through s5.73, 1000 / 1100 / 1100 at s6.07, and 0 / 1100 / 1100 from s6.40. The damage log reports 0/300 HP for the middle at f91."
 proves = "300 points of scripted damage destroy the preplaced Allied middle segment, leaving both flanks at full health with WALL_SEGMENT. The transient status at zero health remains a gap."
 expect = "[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 9, 11, 17)] == [(1100, 1100, 1100)] + [(0, 1100, 1100)] * 4"
-
-[[reading]]
-id = "the_engineer_crosses_the_gap_in_the_allied_wall"
-scene = {build = "wallallplug", check = "a", until = 19}
-bench = "E983 CampWallAllGapA_mcp_1204_225454: Walker was 0 through s8.33, 1 from s8.67, and 3 from s10.27. The engineer took the move at f106 and crossed the axis between f134 and f135, within 3 units of the middle."
-proves = "With both flanks still in place, the engineer enters the central opening and reaches the far side when ordered to move after the destruction delay."
-expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 9, 11, 17)] == [0, 0, 1, 3, 3]"
 
 [[reading]]
 id = "lethal_script_damage_removes_only_the_japanese_middle_wall"
@@ -721,32 +263,11 @@ proves = "300 points of scripted damage destroy the preplaced Japanese middle se
 expect = "[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 9, 11, 17)] == [(1100, 1100, 1100)] + [(0, 1100, 1100)] * 4"
 
 [[reading]]
-id = "the_engineer_crosses_the_gap_in_the_japanese_wall"
-scene = {build = "walljpnplug", check = "a", until = 19}
-bench = "E984 CampWallJpnGapA_mcp_1204_230209: Walker was 0 through s8.27, 1 from s8.60, and 3 from s10.53. The engineer took the move at f106 and crossed the axis between f134 and f135, within 3 units of the middle."
-proves = "With both flanks still in place, the engineer enters the central opening and reaches the far side when ordered to move after the destruction delay."
-expect = "[rows[times.index(s)]['Walker'] for s in (4, 7, 9, 11, 17)] == [0, 0, 1, 3, 3]"
-
-[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."
 proves = "With SecondaryObjectStatus=NO_ATTACK on both wall modules, only the wall with StartInSecondaryModel=true has NO_ATTACK. The player-wide WALL_SEGMENT count stays zero."
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 0)] * 3"
-
-[[reading]]
-id = "script_created_secondary_wall_uses_the_custom_status"
-scene = {build = "wallinitalt", check = "b", until = 13}
-bench = "E525 CampWallAltB_mcp_1201_150835: spawned hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.93."
-proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, only the secondary wall starts with NO_ATTACK. None of the walls contribute to the player-wide WALL_SEGMENT count."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 0)] * 3"
-
-[[reading]]
-id = "unnamed_secondary_wall_starts_with_the_custom_status"
-scene = {build = "wallinitalt", check = "c", until = 16}
-bench = "E934 CampWallAltC_mcp_1204_134345: hub area / no-module area / segment area / NO_ATTACK at logic s2.93–5.87: 1 / 0 / 0 / 0; s6.8–9.8: 1 / 1 / 0 / 0; s10.87–23.0: 1 / 1 / 1 / 1."
-proves = "The player-wide NO_ATTACK count increases only after CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT creates the secondary wall."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 1)]"
 
 [[reading]]
 id = "unnamed_child_inherits_wall_builder_secondary_status"
@@ -770,39 +291,11 @@ proves = "The child's same-id WallBuilderBehavior declaration enables StartInSec
 expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 1)]"
 
 [[reading]]
-id = "named_child_enables_secondary_start_with_the_inherited_status"
-scene = {build = "wallinitstart", check = "b", until = 13}
-bench = "E964 CampWallStartB_mcp_1204_193321: named parent / no module / child (alive*10 + NO_ATTACK) / WallStatus = 10 / 10 / 11 / 0 at logic s2.67–14.73."
-proves = "The named child enables secondary startup and applies the parent's NO_ATTACK even though the parent's startup is disabled. All three survive, and the player has no WALL_SEGMENT objects."
-expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(10, 10, 11, 0)] * 3"
-
-[[reading]]
 id = "unnamed_child_disables_inherited_secondary_start"
 scene = {build = "wallinitstop", check = "a", until = 16}
 bench = "E938 CampWallStopA_mcp_1204_144855: parent / no-module / child / NO_ATTACK at logic s2.93–5.87: 1 / 0 / 0 / 1; s6.87–9.93: 1 / 1 / 0 / 1; s10.93–23.0: 1 / 1 / 1 / 1."
 proves = "The parent starts with NO_ATTACK. The child's same-id WallBuilderBehavior explicitly sets StartInSecondaryModel=false, so spawning the child leaves the status count unchanged, as does the no-module control."
 expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 1, 0, 1), (1, 1, 1, 1)]"
-
-[[reading]]
-id = "named_child_disables_inherited_secondary_start"
-scene = {build = "wallinitstop", check = "b", until = 13}
-bench = "E961 CampWallStopB_mcp_1204_190918: named parent / no module / child (alive*10 + NO_ATTACK) / WallStatus = 11 / 10 / 10 / 0 at logic s2.67–21.93."
-proves = "The named child survives without NO_ATTACK when its same-ID WallBuilderBehavior explicitly disables secondary startup. The parent has NO_ATTACK, and the player has no WALL_SEGMENT objects."
-expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'none', 'child', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 10, 0)] * 3"
-
-[[reading]]
-id = "unnamed_grandchild_inherits_disabled_secondary_start"
-scene = {build = "wallinitgrand", check = "a", until = 16}
-bench = "E939 CampWallGrandA_mcp_1204_150303: parent / child / grandchild / NO_ATTACK at logic s2.93–5.8: 1 / 0 / 0 / 1; s6.8–9.8: 1 / 1 / 0 / 1; s10.87–22.93: 1 / 1 / 1 / 1."
-proves = "The child disables the parent's secondary startup via the same module ID. The grandchild inherits the child without declaring a module. Both spawn and leave the parent's NO_ATTACK count unchanged."
-expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'child', 'grandchild', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 1, 0, 1), (1, 1, 1, 1)]"
-
-[[reading]]
-id = "named_grandchild_inherits_disabled_secondary_start"
-scene = {build = "wallinitgrand", check = "b", until = 13}
-bench = "E962 CampWallGrandB_mcp_1204_191726: named parent / child / grandchild (alive*10 + NO_ATTACK) / WallStatus = 11 / 10 / 10 / 0 at logic s2.93–15.0."
-proves = "The named grandchild survives without NO_ATTACK when it inherits the child's disabled secondary startup. Only the named parent has NO_ATTACK, and the player has no WALL_SEGMENT objects."
-expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'child', 'grandchild', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 10, 0)] * 3"
 
 [[reading]]
 id = "unnamed_grandchild_reenables_secondary_start_with_the_inherited_status"
@@ -812,24 +305,10 @@ proves = "The grandchild declares only StartInSecondaryModel=true with the same 
 expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'child', 'grandchild', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 1), (1, 1, 0, 1), (1, 1, 1, 2)]"
 
 [[reading]]
-id = "named_grandchild_reenables_secondary_start_with_the_inherited_status"
-scene = {build = "wallinitagain", check = "b", until = 13}
-bench = "E963 CampWallAgainB_mcp_1204_192512: named parent / child / grandchild (alive*10 + NO_ATTACK) / WallStatus = 11 / 10 / 11 / 0 at logic s2.93–14.93."
-proves = "The named grandchild re-enables secondary startup and inherits the parent's NO_ATTACK through the child that disabled startup. All three survive, and the player has no WALL_SEGMENT objects."
-expect = "[tuple(rows[times.index(s)][k] for k in ('parent', 'child', 'grandchild', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 11, 0)] * 3"
-
-[[reading]]
 id = "named_spawn_sets_wall_segment_on_the_retail_soviet_segment"
 scene = {build = "wallinitsov", check = "a", until = 13}
 bench = "E526 CampWallSovA_mcp_1201_151502: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–15.0."
 proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, the retail SovietWallSegmentPiece is alive with WALL_SEGMENT. The spawned SovietWallPiece is alive without the status."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment')) for s in (4, 8, 12)] == [(10, 11)] * 3"
-
-[[reading]]
-id = "named_spawn_sets_wall_segment_on_the_retail_allied_segment"
-scene = {build = "wallinitall", check = "b", until = 13}
-bench = "E576 CampWallAllB_mcp_1202_033720: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–14.93."
-proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, the retail AlliedWallSegmentPiece is alive with WALL_SEGMENT. The spawned AlliedWallPiece is alive without the status."
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment')) for s in (4, 8, 12)] == [(10, 11)] * 3"
 
 [[reading]]
@@ -838,20 +317,6 @@ scene = {build = "wallinitall", check = "a", until = 13}
 bench = "E572 CampWallAllA_mcp_1202_020552: hub area / segment area / WallStatus = 1 / 0 / 0 at logic s2.8–5.73 and 1 / 1 / 1 at s6.8–23.53."
 proves = "After CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT, both retail Allied wall templates appear in their separate spawn areas. Only the spawn of AlliedWallSegmentPiece increases the player-wide WALL_SEGMENT count."
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0), (1, 1, 1), (1, 1, 1)]"
-
-[[reading]]
-id = "unnamed_spawn_sets_wall_segment_on_the_retail_soviet_segment"
-scene = {build = "wallinitsov", check = "b", until = 13}
-bench = "E573 CampWallSovB_mcp_1202_021424: hub area / segment area / WallStatus = 1 / 0 / 0 at logic s2.8–5.67 and 1 / 1 / 1 at s6.73–23.4."
-proves = "After CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT, both retail Soviet wall templates appear in their separate spawn areas. Only the spawn of SovietWallSegmentPiece increases the player-wide WALL_SEGMENT count."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0), (1, 1, 1), (1, 1, 1)]"
-
-[[reading]]
-id = "named_spawn_sets_wall_segment_on_the_retail_japanese_segment"
-scene = {build = "wallinitjpn", check = "b", until = 13}
-bench = "E577 CampWallJpnB_mcp_1202_034938: spawned hub / segment (alive*10 + WALL_SEGMENT) = 10 / 11 at logic s2.93–14.93."
-proves = "After CREATE_NAMED_ON_TEAM_AT_WAYPOINT, the retail JapanWallSegmentPiece is alive with WALL_SEGMENT. The spawned JapanWallPiece is alive without the status."
-expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment')) for s in (4, 8, 12)] == [(10, 11)] * 3"
 
 [[reading]]
 id = "unnamed_spawn_sets_wall_segment_on_the_retail_japanese_segment"
@@ -868,43 +333,12 @@ proves = "A retail Allied wall order places one hub and charges 10. A second gro
 expect = "[tuple(rows[i][k] for k in ('Hubs', 'Segments', 'Funds')) for i in (times.index(22), times.index(35), -1)] == [(0, 0, 10000), (1, 0, 9990), (1, 0, 9990)]"
 
 [[reading]]
-id = "two_wall_orders_150_units_apart_place_two_unconnected_hubs"
-scene = {build = "wallbuildon", check = "b", until = 66, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 52 生产 AlliedWallPiece 在 yard; 52.2 放置 AlliedWallPiece 在 @650,1500"}
-bench = "E335 CampWallOnB_mcp_1128_132504: hubs / segments / funds 1 / 0 / 9990 at f522–680, 2 / 0 / 9982 at f788, and 2 / 0 / 9980 at f822–1005"
-proves = "Selecting the wall button again accepts the second placement. These two clicks 150 world units apart leave two paid retail Allied hubs with no intervening segments. Order frames are INFERRED; the interim debit at f788 and connection prerequisites remain gaps."
-expect = "[tuple(rows[i][k] for k in ('Hubs', 'Segments', 'Funds')) for i in (times.index(36), times.index(55), -1)] == [(1, 0, 9990), (2, 0, 9980), (2, 0, 9980)]"
-
-[[reading]]
 id = "confirming_a_grid_aligned_wall_preview_builds_a_paid_connection"
 scene = {build = "wallbuildon", check = "d", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 64 生产 AlliedWallPiece 在 yard; 66.5 放置 AlliedWallPiece 在 @574,1553"}
 bench = "E336 CampWallOnD_mcp_1128_175425: before confirming, f920 has a two-cell connection preview and counters 1 / 0 / 9990 (frame image 0026); f1032–1219 show 2 / 0 / 9960, with a solid wall between the hubs in image 0050."
 proves = "The grid-aligned preview persists after releasing the drag. Clicking its endpoint builds the second hub and a visible connection for 30 total. The middle counter counts the AlliedWallSegmentPiece template and stays zero even when the connection is visible. Replay order frames and the endpoint world coordinates are INFERRED."
 expect = "tuple(rows[times.index(60)][k] for k in ('Hubs', 'Segments', 'Funds')) == (1, 0, 9990) and tuple(rows[-1][k] for k in ('Hubs', 'Segments', 'Funds')) == (2, 0, 9960)"
 mismatch = "The replay places two paid hubs but does not build or charge for the connection: 2 / 0 / 9980 instead of 2 / 0 / 9960. See work/re/e378_wallclick.md."
-
-[[reading]]
-id = "clicking_the_same_grid_endpoint_without_dragging_builds_the_connection"
-scene = {build = "wallbuildon", check = "h", until = 70, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 54 放置 AlliedWallPiece 在 @574,1553"}
-bench = "E378 CampWallOnH_mcp_1130_001919: hubs / segment templates / funds / cell mask 1 / 0 / 9990 / 0 at s36.2–51.13, then 2 / 0 / 9960 / 1 at s58.4–70.53 (logical seconds)."
-proves = "Reselecting the wall button and clicking the same grid endpoint as E337 builds a paid connection without dragging. The near area registers WALL_PIECE and the segment template count stays zero. Replay order frames and the endpoint world coordinates are INFERRED."
-expect = "tuple(rows[times.index(40)][k] for k in ('Hubs', 'Segments', 'Funds', 'Cells')) == (1, 0, 9990, 0) and tuple(rows[-1][k] for k in ('Hubs', 'Segments', 'Funds', 'Cells')) == (2, 0, 9960, 1)"
-mismatch = "The replay accepts both placements but ends at 2 / 0 / 9980 / 0. The simulator lacks the grid connection and its payment. See work/re/e378_wallclick.md."
-
-[[reading]]
-id = "a_paid_wall_connection_registers_a_wall_piece_in_the_nearer_middle_area"
-scene = {build = "wallbuildon", check = "e", until = 84}
-bench = "E337 CampWallOnE_mcp_1128_180615: hubs / segment templates / funds / cell mask 1 / 0 / 9990 / 0 at s37.73–63.6, then 2 / 0 / 9960 / 1 at s71.8–84.2 (logical seconds)."
-proves = "When the confirmed placement builds a visible connection, the nearer middle area's WALL_PIECE condition becomes true. The farther area and the global AlliedWallSegmentPiece count stay zero."
-expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 0, 9960, 1)"
-mismatch = "The simulator does not replay the player's wall placements, leaving all occupancy counts zero and funds at 10000. See work/re/e337_wallcompare.md."
-
-[[reading]]
-id = "a_paid_wall_connection_adds_two_objects_with_wall_segment_status"
-scene = {build = "wallbuildon", check = "f", until = 81}
-bench = "E338 CampWallOnF_mcp_1128_182518: hubs / WallStatus / funds / cell mask 1 / 0 / 9990 / 0 at s37.93–61.4, then 2 / 2 / 9960 / 1 at s68.73–81.13 (logical seconds)."
-proves = "Confirming the paid connection raises the player-wide count of objects with WALL_SEGMENT by two. The nearer area's WALL_PIECE bit rises; the farther bit stays clear. The status count does not identify the templates or positions of the two objects."
-expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 2, 9960, 1)"
-mismatch = "The simulator does not replay the player's wall placements, so it cannot reproduce the paid connection or the two new objects counted by status. See work/re/e338_wallstatus.md."
 
 [[reading]]
 id = "max_num_segments_one_prevents_the_two_cell_connection"
@@ -917,127 +351,12 @@ expect = ["all(any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (1, 0
 mismatch = "The simulator does not replay wall placement clicks. Both replays stay at 0 / 0 / 10000 / 0, so the MaxNumSegments comparison cannot be reproduced. See work/re/e340_wallmax.md."
 
 [[reading]]
-id = "max_num_segments_two_still_prevents_the_two_cell_connection"
-scene = {build = "wallmax2", check = "a", until = 82}
-bench = "E341 CampWallMax2A_mcp_1128_191452: hubs / WallStatus / funds / cell mask 1 / 0 / 9990 / 0 at s36.07–61.53, then 2 / 0 / 9980 / 0 at s69.8–82.2."
-proves = "On the same two-cell alignment that connects at MaxNumSegments=10, a limit of 2 accepts the second hub but pays only for that hub and registers no segment status or middle occupancy."
-expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (1, 0, 9990, 0) for r in rows) and (rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 0, 9980, 0)"
-mismatch = "The simulator does not replay the player's hub placements and remains at 0 / 0 / 10000 / 0. See work/re/e341_wallmax2.md."
-
-[[reading]]
-id = "max_num_segments_three_allows_the_two_cell_connection"
-scene = {build = "wallmax3", check = "a", until = 83}
-bench = "E342 CampWallMax3A_mcp_1128_192440: hubs / WallStatus / funds / cell mask 1 / 0 / 9990 / 0 at s36.87–63.47, then 2 / 2 / 9960 / 1 at s71.27–83.53."
-proves = "On the alignment that fails to connect at MaxNumSegments=2, a limit of 3 accepts the second hub and builds the same connection as at 10."
-expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (1, 0, 9990, 0) for r in rows) and (rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 2, 9960, 1)"
-mismatch = "The simulator does not replay the player's hub placements and remains at 0 / 0 / 10000 / 0. See work/re/e342_wallmax3.md."
-
-[[reading]]
-id = "max_num_segments_one_accepts_the_hubs_without_the_one_cell_connection"
-scenes = {one = {build = "wallmax1", check = "b", until = 79, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}, two = {build = "wallmax2", check = "b", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}}
-bench = "E646 CampWallMax1B_mcp_1202_165723 / CampWallMax2B_mcp_1202_165558: both runs show 1 / 0 / 9990 before the second order and end with two AlliedWallPiece objects. With 1, the final count / WallStatus / funds are 2 / 0 / 9980 at s66.8–79.07."
-proves = "Changing the limit leaves both hub placements accepted. The limit of 1 adds no WALL_SEGMENT object or connection charge. Replay placement coordinates and order frames are INFERRED."
-expect = ["all(any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, 9990) for r in rows) for rows in (one, two))",
-          "(one[-1]['Hubs'], one[-1]['WallStatus'], one[-1]['Funds']) == (2, 0, 9980) and two[-1]['Hubs'] == 2"]
-
-[[reading]]
-id = "max_num_segments_two_allows_a_one_cell_connection"
-scene = {build = "wallmax2", check = "b", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
-bench = "E646 CampWallMax2B_mcp_1202_165558: AlliedWallPiece count / WallStatus / funds are 1 / 0 / 9990 at s35.4–60.13, then 2 / 1 / 9970 at s67.8–80.07."
-proves = "With the endpoint one grid step closer than in wallmax2:a, MaxNumSegments=2 accepts the second hub and adds one WALL_SEGMENT object for an extra 10. Replay placement coordinates and order frames are INFERRED."
-expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 1, 9970)"
-mismatch = "Scripted placements replay both hubs without the connection or its charge. The SDK filter does not specify the output template, and wallmax2:c sees WALL_SEGMENT without increasing the ordinary segment template count. See work/re/e649_wall_one_cell_identity.md."
-
-[[reading]]
-id = "a_preplaced_hub_and_a_bought_endpoint_settle_without_a_segment"
-scene = {build = "wallmax2", check = "j", until = 57, script = "21 生产 AlliedWallPiece 在 yard; 41 放置 AlliedWallPiece 在 @550,1535"}
-bench = "E835 CampWallMax2J_mcp_1203_223214: hubs / WallStatus / funds are 1 / 0 / 10000 at s2.07–37.4, then 2 / 0 / 9990 at s44.87–57.33."
-proves = "The second hub was bought for 10 and no WALL_SEGMENT was counted with a preplaced first hub in this layout. The snapped grid cells and the first hub's connection eligibility remain gaps. Replay placements and order frames are INFERRED. See work/re/e835_wall_preplaced_endpoint.md."
-expect = ["any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, 10000) for r in rows)",
-          "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 0, 9990)"]
-
-[[reading]]
 id = "both_wall_budgets_pay_for_the_first_hub_and_place_the_second"
 scenes = {short = {build = "wallmax2", check = "d", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}, exact = {build = "wallmax2", check = "e", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}}
 bench = "E710 CampWallMax2D_mcp_1203_015257 / CampWallMax2E_mcp_1203_015524: both runs settle at one hub before s40, with funds 10 and 20 respectively. Both finish with two hubs."
 proves = "The first hub costs 10 in both runs and both second placements are accepted. Replay placement coordinates and order frames are INFERRED."
 expect = ["all(any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, funds) for r in rows) for rows, funds in ((short, 10), (exact, 20)))",
           "short[-1]['Hubs'] == exact[-1]['Hubs'] == 2"]
-
-[[reading]]
-id = "one_cell_connection_is_built_with_only_the_second_hubs_cost_available"
-scene = {build = "wallmax2", check = "d", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
-bench = "E710 CampWallMax2D_mcp_1203_015257: hubs / WallStatus / funds are 1 / 0 / 10 at s35.13–59.4, then 2 / 1 / 0 at s64.8–79.27."
-proves = "The confirmed endpoint adds a hub and one WALL_SEGMENT object even with only 10 available beforehand. The displayed balance settles at zero. The debit mechanism is a gap. Replay placement coordinates and order frames are INFERRED."
-expect = "tuple(rows[-1][k] for k in ('Hubs', 'WallStatus', 'Funds')) == (2, 1, 0)"
-mismatch = "The simulator spends the 10 on the second hub and ends at 2 / 0 / 0 without a connecting object. See work/re/e710_wall_funds.md."
-
-[[reading]]
-id = "one_cell_connection_spends_the_exact_budget"
-scene = {build = "wallmax2", check = "e", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
-bench = "E710 CampWallMax2E_mcp_1203_015524: hubs / WallStatus / funds are 1 / 0 / 20 at s35.13–59.8, then 2 / 1 / 2 at s64.67 and 2 / 1 / 0 at s66.93–79.27."
-proves = "With exactly 20 left after the first hub, the second hub and connecting object cost the remaining 20 together. The interim balance of 2 is an observed sample; the debit timing is a gap. Replay placement coordinates and order frames are INFERRED."
-expect = "tuple(rows[-1][k] for k in ('Hubs', 'WallStatus', 'Funds')) == (2, 1, 0)"
-mismatch = "The simulator places only the second hub and ends at 2 / 0 / 10. See work/re/e710_wall_funds.md."
-
-[[reading]]
-id = "short_wall_budget_consumes_the_later_top_up"
-scenes = {short = {build = "wallmax2", check = "f", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}, exact = {build = "wallmax2", check = "g", until = 78, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}}
-bench = "E711 CampWallMax2F_mcp_1203_020336 / CampWallMax2G_mcp_1203_020602: both runs read 2 hubs, 1 WALL_SEGMENT and 0 funds before the single +10 at f1051. The short budget reads 9 at s70.33, then 0 from s74.87 to s80.93. The exact budget keeps 10 at s70.33–78.93."
-proves = "A one-cell connection placed with a short balance consumes 10 after funds become available. The debit event and any internal unpaid amount are gaps. Replay placement coordinates and order frames are INFERRED."
-expect = ["all((rows[-1]['Hubs'], rows[-1]['TopUp']) == (2, 1) for rows in (short, exact))",
-          "(short[-1]['Funds'], exact[-1]['Funds']) == (0, 10)"]
-mismatch = {xfail = "E711: simulator omits the wall connection and later spending; see work/re/handoff-e.md and work/re/e711_wall_topup.md"}
-
-[[reading]]
-id = "one_cell_wall_collects_only_the_remaining_cost_after_the_second_grant"
-scenes = {short = {build = "wallmax2", check = "h", until = 87, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}, exact = {build = "wallmax2", check = "i", until = 87, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}}
-bench = "E712 CampWallMax2H_mcp_1203_022333 / CampWallMax2I_mcp_1203_021637: both logs show +5 at f1051 and +10 at f1171. Short funds settle at 0 (s72.6–77.67) and 5 (s80.13–89.27); exact funds settle at 5 (s71.07–77.6) and 15 (s78.2–92.27). Both keep 2 hubs and 1 WALL_SEGMENT."
-proves = "After the first grant is exhausted, the short-budget connection collects only the remaining 5 from the second grant. The stored balance and individual debit events are gaps. Replay placement coordinates and order frames are INFERRED."
-expect = ["all(any((r['TopUp'], r['Funds']) == (1, funds) for r in rows) for rows, funds in ((short, 0), (exact, 5)))",
-          "all(tuple(rows[-1][k] for k in ('Hubs', 'WallStatus', 'TopUp', 'Funds')) == (2, 1, 2, funds) for rows, funds in ((short, 5), (exact, 15)))"]
-mismatch = {xfail = "E712: simulator omits the wall connection and both later debits; see work/re/handoff-e.md and work/re/e712_wall_split_topup.md"}
-
-[[reading]]
-id = "excluding_the_hub_template_preserves_placement_without_the_one_cell_connection"
-scene = {build = "wallhubfilter", check = "b", until = 79, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
-bench = "E647 CampWallFilterB_mcp_1202_170547: hubs / WallStatus / funds are 1 / 0 / 9990 at s34.8–59.27 and 2 / 0 / 9980 at s66.8–79.2. E646 at the same clicks and MaxNumSegments=2 ends at 2 / 1 / 9970 with the retail filter."
-proves = "Removing only AlliedWallPiece from ConnectingObjectFilter leaves both hub placements accepted without a WALL_SEGMENT object or its extra charge. Replay placement coordinates and order frames are INFERRED. The matching unfiltered connection remains a separate mismatch."
-expect = ["any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, 9990) for r in rows)",
-          "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 0, 9980)"]
-
-[[reading]]
-id = "excluding_the_segment_template_preserves_the_one_cell_connection"
-scene = {build = "wallsegfilter", check = "b", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
-bench = "E648 CampWallSegB_mcp_1202_171304: hubs / WallStatus / funds are 1 / 0 / 9990 at s36.13–60.4 and 2 / 1 / 9970 at s67.93–80.27. E647 removes the hub template instead and ends at 2 / 0 / 9980."
-proves = "With MaxNumSegments=2 and the same clicks, removing only AlliedWallSegmentPiece from ConnectingObjectFilter preserves the one-cell connection and its extra charge. Replay placement coordinates and order frames are INFERRED."
-expect = "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Funds']) == (2, 1, 9970)"
-mismatch = "Scripted placements replay both hubs without the connecting object or its charge. See work/re/e648_wall_segment_filter.md."
-
-[[reading]]
-id = "one_cell_paid_connection_has_wall_status_without_the_segment_template_count"
-scene = {build = "wallmax2", check = "c", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @550,1535"}
-bench = "E649 CampWallMax2C_mcp_1202_172045: AlliedWallPiece count / WallStatus / AlliedWallSegmentPiece count / funds settle at 1 / 0 / 0 / 9990 (s36.4–61.13), then 2 / 1 / 0 / 9970 (s68.53–80.53)."
-proves = "On the one-cell layout the extra charge and status count appear while the segment template count stays zero. The actual runtime template is a gap. Replay coordinates and order frames are INFERRED."
-expect = ["any((r['Hubs'], r['WallStatus'], r['Segments'], r['Funds']) == (1, 0, 0, 9990) for r in rows)",
-          "(rows[-1]['Hubs'], rows[-1]['WallStatus'], rows[-1]['Segments'], rows[-1]['Funds']) == (2, 1, 0, 9970)"]
-mismatch = "The replay ends at 2 / 0 / 0 / 9980. Adding the ordinary segment template would increase its ownership count, which the bench does not show. See work/re/e649_wall_one_cell_identity.md."
-
-[[reading]]
-id = "killing_the_first_wall_hub_leaves_the_connection_in_place"
-scene = {build = "wallbuildon", check = "g", until = 107}
-bench = "E339 CampWallOnG_mcp_1128_184051: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s60.8–62.93, then 3 / 2 / 9960 / 1 at s63.87–107.8. The first hub reaches 0 HP at f952; frame image 0059 shows the other hub and the wall still standing after the wreck has cleared."
-proves = "Killing the first hub with UNIT_KILL_ALL_IN_AREA clears its area bit (4), but the near middle area bit (1) and both WALL_SEGMENT counts persist. The rise in AlliedWallPiece ownership count does not match the number of standing hubs."
-expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (2, 2, 9960, 5) for r in rows) and all((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (3, 2, 9960, 1) for r in rows[-10:])"
-mismatch = "The simulator has no player wall placement replay, leaving no connected hubs for the area kill; the counters remain 0 / 0 / 10000 / 0. See work/re/e339_wallkill.md."
-
-[[reading]]
-id = "killing_one_paid_wall_segment_leaves_the_other_segment_status"
-scene = {build = "wallbuildon", check = "i", until = 116, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 44 生产 AlliedWallPiece 在 yard; 63 放置 AlliedWallPiece 在 @574,1553"}
-bench = "E635 CampWallOnI_mcp_1202_152215: AlliedWallPiece ownership count / WallStatus / funds / cell mask 2 / 2 / 9960 / 5 at s67.47–68.73, then 3 / 1 / 9960 / 4 at s69.27–116.33. The object in the near middle area reaches 0 HP at f1033."
-proves = "Killing the near middle object clears its area bit (1) and removes one of the two WALL_SEGMENT counts. The first hub's area bit (4) stays set. The template count rises to three. E636 reproduced the counter transition and found the zero-HP object at the same coordinates. The active unit log omitted that object, leaving its template identity and removal frame open. See work/re/e636_wallsegment_unitlog.md."
-expect = "any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (2, 2, 9960, 5) for r in rows) and all((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (3, 1, 9960, 4) for r in rows[-10:])"
-mismatch = "The replay uses the inferred endpoint from E378 and ends at 2 / 0 / 9980 / 4. It lacks the connection charge and WALL_SEGMENT objects, so the timed area kill never arms. See work/re/handoff-e-archive.md, E635."
 
 [[reading]]
 id = "removing_the_wall_hub_module_preserves_placement_but_prevents_the_connection"

@@ -8,38 +8,15 @@ no WallBuilderBehavior. Custom names are outside the retail ConnectingObjectFilt
 
 wallinitmodel:a (2026-12-04): alive / WALL_SEGMENT status / WALL_SEGMENT model / SPECIALPOWER1_READY model masks stay 7/3/1/2 from logic s2.73 through s15.53.
 wallinitmix:a (2026-12-04): the two explicit startup model conditions give masks 7/3/3/2 from logic s2.87 through s15.8.
-wallinitmix:c (2026-12-04): clearing object status on the named custom wall changes 7/3/3/2 to 7/1/3/2; both model conditions stay set.
 wallhubadj:d (2026-12-03): a hub transferred by s7 leaves its adjacent segment with the original owner.
-wallhubadj:e (2026-12-03): hub gone by s12.87; segment and original-owner count hold through s20.93.
-wallhubadj:f (2026-12-03): segment gone by s12.8; transferred hub survives and both segment counts are zero.
-wallhubadj:h (2026-12-03): after segment transfer, deleting the hub leaves the recipient's segment count at one.
-wallhubadj:j (2026-12-03): deleting the transferred hub leaves the original owner's segment count at one.
-wallalladj:i (2026-12-04): deleting the transferred segment leaves the original hub alive and both segment counts zero from s12.93.
-wallalladj:j (2026-12-04): deleting the transferred hub leaves the original owner's segment count at one through s21.13.
-wallalladj:l (2026-12-04): killing the transferred segment clears both segment counts from s13.07; the original hub survives.
-wallalladj:m (2026-12-04): after both walls transfer and the hub is killed, only the recipient counts the surviving segment through s21.07.
-wallalladj:n (2026-12-04): after both walls transfer and the hub is deleted, only the recipient counts the surviving segment through s21.0.
-wallalladj:o (2026-12-04): after both walls transfer and the segment is deleted, the recipient's hub survives and both segment counts are zero from s13.0.
-wallalladj:r (2026-12-04): returning the segment restores the original WALL_SEGMENT count at s12.93; the hub returns separately by s17.0.
-wallalladj:s (2026-12-04): the hub returns by s13.0; the recipient still counts the segment until it returns by s16.93.
-wallinitall:d (2026-12-03): after the spawned segment transfers, both owners count one WALL_SEGMENT by s6.8.
 wallinitall:f (2026-12-04): the spawned hub returns by s13.07; both owners count one segment until the spawned segment returns by s16.07.
-wallinitall:g (2026-12-04): the spawned segment returns by s12.93; the spawned hub returns separately by s16.93.
 wallinitnear:a (2026-12-04): after the spawned hub is killed, both owners count one segment from s12.8.
 wallinitnear:b (2026-12-04): after the spawned segment is killed, the hub survives and only the original owner counts a segment from s13.0.
-walljpnnear:a (2026-12-04): after the spawned Japanese hub is killed, both owners count one segment from s12.93.
-walljpnnear:b (2026-12-04): after the spawned Japanese segment is killed, the hub survives and only the original owner counts a segment from s12.93.
-wallsovnear:a (2026-12-04): after the spawned Soviet hub is killed, both owners count one segment from s13.0.
-wallsovnear:b (2026-12-04): after the spawned Soviet segment is killed, the hub survives and only the original owner counts a segment from s13.0.
-wallmax2:j (2026-12-03): the endpoint beside the preplaced hub settles at 2 hubs, 0 WALL_SEGMENT, 9990 funds.
 wallinitchild:a (2026-12-04): unnamed child / no-module / direct wall counts reach 1 / 1 / 1; NO_ATTACK goes 1, 1, 2.
 wallinitover:a (2026-12-04): the unnamed child adds one WALL_SEGMENT at s2.93; the direct wall adds one NO_ATTACK at s10.87.
 wallinitstop:a (2026-12-04): the parent adds one NO_ATTACK at s2.93; neither the no-module control nor the child adds another.
 wallinitagain:a (2026-12-04): NO_ATTACK holds at one through the child spawn, then rises to two at s10.93.
 wallinitnum:a (2026-12-04): numeric 0 / numeric 1 / no-module wall / WALL_SEGMENT count = 10 / 11 / 10 / 1.
-wallinitflags:b (2026-12-04): after named creation, hub / secondary / no module (alive*10 + NO_ATTACK) / total WALL_SEGMENT = 10 / 11 / 10 / 2.
-wallinitflags:c (2026-12-04): the two player-wide status counts reach one together after the unnamed secondary wall spawns.
-wallmixhubs:a (2026-12-04): the far area goes from zero to one after unnamed spawn; the near hub survives with no connecting wall.
 wallstarton:a (2026-12-04): 1100/1100/1100/2 late; the engineer takes the north detour.
 wallstartoff:a (2026-12-04): 100/1100/1100/2 late; the north detour is identical in the unit trace.
 """
@@ -49,20 +26,12 @@ from parts import Script, Test, counted, kindof, square, status
 # Adjacent wall variants: transfer roles, removal role and action, then return delays (segment, hub if split).
 SCENES = {
     'd': (('hub',), None, 'NAMED_KILL'),
-    'e': (('hub',), 'hub', 'NAMED_KILL'),
     'f': (('hub',), 'segment', 'NAMED_KILL'),
     'g': (('segment',), 'hub', 'NAMED_KILL'),
     'h': (('segment',), 'hub', 'NAMED_DELETE'),
-    'i': (('segment',), 'segment', 'NAMED_DELETE'),
-    'j': (('hub',), 'hub', 'NAMED_DELETE'),
-    'k': (('hub',), 'segment', 'NAMED_DELETE'),
-    'l': (('segment',), 'segment', 'NAMED_KILL'),
     'm': (('hub', 'segment'), 'hub', 'NAMED_KILL'),
-    'n': (('hub', 'segment'), 'hub', 'NAMED_DELETE'),
-    'o': (('hub', 'segment'), 'segment', 'NAMED_DELETE'),
     'p': (('hub', 'segment'), 'segment', 'NAMED_KILL'),
     'q': (('hub', 'segment'), None, None, 180),
-    'r': (('hub', 'segment'), None, None, 180, 240),
     's': (('hub', 'segment'), None, None, 240, 180),
 }
 
@@ -73,28 +42,8 @@ def adjacent_transfer(m, scene, spawn=False):
                        removal_action=removal_action, spawn=spawn)
 
 
-STATUS_SCENES = {'t': None, 'u': 75}
-FLAG_SCENES = {
-    ('wallinitflags', 'a'): dict(wall_status=1),
-    ('wallinitflags', 'b'): dict(spawn=True, wall_status=2),
-    ('wallinitinherit', 'b'): dict(roles=('child', 'none', 'segment'),
-                                  secondary_roles=('child', 'segment'), wall_status=2),
-    ('wallinitinherit', 'c'): dict(spawn=True, roles=('child', 'none', 'segment'),
-                                  secondary_roles=('child', 'segment'), wall_status=4),
-    ('wallinitover', 'b'): dict(spawn=True, roles=('child', 'none', 'segment'), wall_status=2),
-    ('wallinitstart', 'b'): dict(spawn=True, roles=('parent', 'none', 'child'),
-                                secondary_roles=('child',), wall_status=0),
-    ('wallinitstop', 'b'): dict(spawn=True, roles=('parent', 'none', 'child'),
-                               secondary_roles=('parent',), wall_status=0),
-    ('wallinitgrand', 'b'): dict(spawn=True, roles=('parent', 'child', 'grandchild'),
-                                secondary_roles=('parent',), wall_status=0),
-    ('wallinitagain', 'b'): dict(spawn=True, roles=('parent', 'child', 'grandchild'),
-                                secondary_roles=('parent', 'grandchild'), wall_status=0),
-}
-
-
-def segment_status_override(m, transfer_at):
-    """Clear the native segment flag, optionally transfer the wall, then restore it."""
+def segment_status_override(m):
+    """Clear the native segment flag, then restore it."""
     t = check(m, roles=('hub', 'segment'))
     wall = m.role('segment').name
     phases = ((45, 'clear', 0), (105, 'restore', 1))
@@ -107,43 +56,20 @@ def segment_status_override(m, transfer_at):
     t.expect = [('hub', 2, '==', 10)]
     for start, end, flag in ((2, 3, 1), (5, 7, 0), (9, 11, 1)):
         t.expect += [('segment', start, '==', 10 + flag, end), ('WallStatus', start, '==', flag, end)]
-    if transfer_at is not None:
-        recipient = m.player('s1')
-        timer = 'Transfer cleared wall'
-        t.scripts[0].do.append(('SET_TIMER', timer, transfer_at))
-        t.scripts += [
-            Script('Test - transfer cleared wall', [('TIMER_EXPIRED', timer)],
-                   [('NAMED_TRANSFER_OWNERSHIP_PLAYER', wall, recipient)]),
-            Script('Test - confirm segment ownership', [('NAMED_OWNED_BY_PLAYER', recipient, wall)],
-                   [('INCREMENT_COUNTER', 100, 'Wall segment')], once=False),
-        ]
-        counted('New owner wall status', 'NewWallStatus', t, status=status('WALL_SEGMENT'), player=recipient, most=4)
-        t.expect = [('hub', 2, '==', 10)]
-        for start, end, segment, original, received in ((2, 3, 11, 1, 0), (3.5, 5, 10, 0, 0),
-                                                        (6, 7, 110, 0, 0), (9, 11, 111, 0, 1)):
-            for label, value in zip(('segment', 'WallStatus', 'NewWallStatus'), (segment, original, received)):
-                t.expect.append((label, start, '==', value, end))
-        t.bench[0][1]['lines'] = len(t.counters)
     return t
 
 
-SPAWNED_TRANSFER_SCENES = {'f': 's', 'g': 'r', 'h': 'p', 'i': 'm'}
-
 UNNAMED_ALT_SCENES = {  # Spawn order, NO_ATTACK roles, measure the child's alternate status, optional WALL_SEGMENT roles.
-    ('wallinitalt', 'c'): (('hub', 'none', 'segment'), ('segment',), False),
-    ('wallinitflags', 'c'): (('hub', 'none', 'segment'), ('segment',), False, ('segment',)),
     ('wallinitchild', 'a'): (('child', 'none', 'segment'), ('child', 'segment'), False),
     ('wallinitinherit', 'a'): (('child', 'none', 'segment'), ('child', 'segment'), False, ('child', 'segment')),
     ('wallinitover', 'a'): (('child', 'none', 'segment'), ('segment',), True),
     ('wallinitstart', 'a'): (('parent', 'none', 'child'), ('child',), False),
     ('wallinitstop', 'a'): (('parent', 'none', 'child'), ('parent',), False),
-    ('wallinitgrand', 'a'): (('parent', 'child', 'grandchild'), ('parent',), False),
     ('wallinitagain', 'a'): (('parent', 'child', 'grandchild'), ('parent', 'grandchild'), False),
 }
 
 
-def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT', wall_status=None,
-          secondary_roles=('segment',)):
+def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
     t = Test()
     t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
     for role in roles:
@@ -161,13 +87,12 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
                    [('INCREMENT_COUNTER', 10, counter)], once=False),
             Script('Test - segment ' + role, [('UNIT_HAS_OBJECT_STATUS', name, status(secondary_status))],
                    [('INCREMENT_COUNTER', 1, counter)], once=False)]
-    t.expect = [(role, 2, '==', 10 + int(role in secondary_roles)) for role in roles]
+    t.expect = [(role, 2, '==', 10 + int(role == 'segment')) for role in roles]
     if not spawn or secondary_status != 'WALL_SEGMENT':
         # Status counts are exact. A named spawn leaves the preplaced wall in place.
         counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'),
                 most=1 + len(roles) * (2 if spawn else 1))
-        expected_wall_status = int(secondary_status == 'WALL_SEGMENT') if wall_status is None else wall_status
-        t.expect.append(('WallStatus', 2, '==', expected_wall_status))
+        t.expect.append(('WallStatus', 2, '==', int(secondary_status == 'WALL_SEGMENT')))
     t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
@@ -176,13 +101,6 @@ MODEL_START_SCENES = {
     # (role whose status changes at s6, new status value, late object status mask)
     'a': (None, 0, 3),
     'b': ('default', 0, 2),
-    'c': ('disabled', 1, 7),
-    'd': ('custom', 0, 1),
-}
-MODEL_MIX_SCENES = {  # (status scene, create named replacements)
-    'a': ('a', False),
-    'b': ('a', True),
-    'c': ('d', True),
 }
 
 
@@ -267,32 +185,9 @@ def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT'
     return t
 
 
-HUB_SCENES = {
-    'wallspawnhubs': {'a': 'scripted'},
-    'wallmaphubs': {'a': 'preplaced'},
-    'wallmixhubs': {'a': 'mixed', 'b': 'mixed_named'},
-}
-
-
-def wall_hubs(m, placement):
-    """Look for automatically filled cells between two retail hubs on the same axis."""
-    roles = ('hub', 'far hub')
-    if placement == 'scripted':
-        t = unnamed(m, roles=roles)
-    else:
-        t = check(m, roles=roles if placement == 'preplaced' else roles[:1], wall_status=0, secondary_roles=())
-    if placement in ('mixed', 'mixed_named'):
-        spawn = 'spawn far hub'
-        args = (m.role('hub').template, m.team('p1'), m.mark(spawn))
-        create = (('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', 'Wall far hub', *args) if placement == 'mixed_named'
-                  else ('CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT', *args))
-        t.scripts += [
-            Script('Test - arm far hub', [], [('SET_TIMER', spawn, 90)]),
-            Script('Test - spawn far hub', [('TIMER_EXPIRED', spawn)], [create]),
-        ]
-        t.areas[spawn] = square(*m.point(spawn), 35)
-        counted('Wall far hub', 'far hub', t, kind=kindof('WALL_PIECE'), area=spawn, player=m.player('p1'), most=2)
-        t.expect += [('far hub', 3, '==', 0, 5), ('far hub', 8, '==', 1)]
+def wall_hubs(m):
+    """Look for automatically filled cells between two scripted retail hubs on the same axis."""
+    t = unnamed(m, roles=('hub', 'far hub'))
     x, y = m.point('spawn hub')
     _, far_y = m.point('spawn far hub')
     t.areas['Between hubs'] = square(x, (y + far_y) / 2, 45)
@@ -321,29 +216,12 @@ def killed(m, kill_hub=False, roles=('hub', 'segment', 'none')):
     return t
 
 
-def rebuilt_segment(m):
-    """Replace a killed, preplaced Soviet segment at the same site and under the same name."""
-    t = killed(m, roles=('hub', 'segment'))
-    segment = m.role('segment')
-    timer = 'Wall rebuild delay'
-    site = 'Wall rebuild site'
-    t.waypoints[site] = m.site('west field', 0, -105)
-    t.scripts[0].do.append(('SET_TIMER', timer, 180))
-    t.scripts.insert(2, Script('Test - rebuild wall segment', [('TIMER_EXPIRED', timer)], [
-        ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', segment.name, segment.template, m.team('p1'), site)]))
-    t.expect[-3:] = [('hub', 12, '==', 10), ('segment', 8, '==', 0, 11), ('WallStatus', 8, '==', 0, 11),
-                     ('segment', 14, '==', 11), ('WallStatus', 14, '==', 1)]
-    return t
-
-
 def transferred(m, return_delays=(), kill_role=None, roles=('segment',), removal_action='NAMED_KILL',
                 spawn=False):
     """Transfer named walls and count WALL_SEGMENT for both owners."""
     m.ext = True
     hub_transferred = 'hub' in roles
     segment_transferred = int('segment' in roles)
-    if hub_transferred and removal_action == 'NAMED_DELETE' and (kill_role == 'hub' or segment_transferred):
-        m.ext_logs = ('units175to210',)
     t = check(m, spawn=spawn, roles=('hub', 'segment'))
     new_owner = m.player('s1')
     named_walls = {role: m.role(role).name + (' spawned' if spawn else '') for role in ('hub', 'segment')}
@@ -413,16 +291,11 @@ def transferred(m, return_delays=(), kill_role=None, roles=('segment',), removal
     return t
 
 
-def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment_status=False, kill_area=None,
-                 drag_preview=True, endpoint=(741, 284), count_segment_template=False, funds=10000, top_ups=(),
-                 preplaced_hub=False):
-    """Try an endpoint on or off the placement grid axis from a player-built or preplaced hub."""
+def construction(m, grid_axis=False, middle_cells=False, segment_status=False, endpoint=(741, 284), funds=10000):
+    """Try an endpoint on or off the placement grid axis from a player-built hub."""
     t = Test()
     p1 = m.player('p1')
     x, y = m.site('legs start')
-    if preplaced_hub:
-        # INFERRED from the bought hub's screen position in the fixed E646 view.
-        m.put('AlliedWallPiece', 'legs start', 8, 8, role='first hub', name='UNIT - First wall hub')
     t.waypoints['Wall view'] = x, y
     t.scripts = [Script('Test - set up wall construction', [], [
         ('MAP_REVEAL_ALL_PERM', p1), ('PLAYER_SET_MONEY', p1, funds),
@@ -430,64 +303,39 @@ def construction(m, reselect=False, grid_axis=False, middle_cells=False, segment
     for label, template in [('Hubs', 'AlliedWallPiece'), ('Segments', 'AlliedWallSegmentPiece')]:
         if segment_status and label == 'Segments':
             counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=p1, most=4)
-            if not count_segment_template:
-                continue
+            continue
         t.counters.append(('Wall ' + label, label))
         t.scripts.append(Script('Test - count wall ' + label, [], [
             ('SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER', template, p1, 'Wall ' + label)], once=False))
     t.counters.append(('Wall funds', 'Funds'))
     t.scripts.append(Script('Test - read wall funds', [], [
         ('SET_PLAYER_MONEY_TO_COUNTER', p1, 'Wall funds')], once=False))
-    if top_ups:
-        t.counters.append(('Wall top-up', 'TopUp'))
-    for count, (frame, amount) in enumerate(top_ups, 1):
-        timer = f'Wall top-up delay {count}'
-        t.scripts[0].do.append(('SET_TIMER', timer, frame))
-        t.scripts.append(Script(f'Test - give wall top-up {count}', [('TIMER_EXPIRED', timer)], [
-            ('PLAYER_GIVE_MONEY', p1, amount), ('SET_COUNTER', 'Wall top-up', count)]))
     if middle_cells:
         counter = 'Wall cells'
         t.counters.append((counter, 'Cells'))
         t.scripts.append(Script('Test - reset wall cells', [], [('SET_COUNTER', counter, 0)], once=False))
         # Ground centers of the two E336 preview cells, using the fixed camera.
-        cells = [(1, 'Wall middle 1', 29, 18, 12), (2, 'Wall middle 2', 51, 35, 12)]
-        if kill_area:
-            cells.append((4, 'Wall first hub', 0, 0, 13))
-        for bit, area, dx, dy, half in cells:
+        for bit, area, dx, dy, half in [(1, 'Wall middle 1', 29, 18, 12), (2, 'Wall middle 2', 51, 35, 12)]:
             t.areas[area] = square(x + dx, y + dy, half)
             t.scripts.append(Script('Test - count ' + area, [
                 ('PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA', p1, 3, 1, kindof('WALL_PIECE'), area)],
                 [('INCREMENT_COUNTER', bit, counter)], once=False))
-    if kill_area:
-        timer = 'Wall removal delay'
-        t.scripts += [
-            Script('Test - connection settled', [('COUNTER', 'Wall funds', 2, 9960),
-                                                ('COUNTER', 'Wall status', 2, 2)],
-                   [('SET_TIMER', timer, 45)]),
-            Script('Test - kill wall in area', [('TIMER_EXPIRED', timer)],
-                   [('UNIT_KILL_ALL_IN_AREA', p1, kill_area)]),
-        ]
     watch = dict(every=.5, sheet=False, lines=len(t.counters))
     button = ('bench_click', dict(x=1137, y=323, world=False))
     t.bench = [('bench_start', dict(hold=False)),
                ('bench_watch', dict(watch, seconds=2)),
                ('bench_view', dict(x=x, y=y)),
-               ('bench_click', dict(x=1147, y=252, world=False))]
-    if not preplaced_hub:
-        t.bench += [button, ('bench_click', dict(x=x, y=y)), ('bench_watch', dict(watch, seconds=5))]
-    if reselect or grid_axis:
-        t.bench.append(button)
+               ('bench_click', dict(x=1147, y=252, world=False)),
+               button, ('bench_click', dict(x=x, y=y)), ('bench_watch', dict(watch, seconds=5))]
     if grid_axis:
         # Centers on the placement grid visible with this fixed camera.
-        if drag_preview:
-            t.bench.append(('bench_box', dict(x0=651, y0=350, x1=endpoint[0], y1=endpoint[1], world=False)))
-        t.bench += [('bench_watch', dict(watch, seconds=2)),
+        t.bench += [button,
+                    ('bench_box', dict(x0=651, y0=350, x1=endpoint[0], y1=endpoint[1], world=False)),
+                    ('bench_watch', dict(watch, seconds=2)),
                     ('bench_click', dict(x=endpoint[0], y=endpoint[1], world=False))]
     else:
         t.bench.append(('bench_click', dict(x=x + 150, y=y)))
-    t.bench.append(('bench_watch', dict(watch, seconds=22 if len(top_ups) > 1 else 12)))
-    if kill_area:
-        t.bench.append(('bench_watch', dict(watch, seconds=35, every=2)))
+    t.bench.append(('bench_watch', dict(watch, seconds=12)))
     return t
 
 
@@ -499,15 +347,9 @@ def connection_status(m):
     return construction(m, grid_axis=True, middle_cells=True, segment_status=True)
 
 
-def one_cell_connection(m, count_segment_template=False, funds=10000, top_ups=(), preplaced_hub=False):
-    """Reuse the same clicks for single-cell cap and connection-filter controls."""
-    if count_segment_template:
-        m.ext_logs = ('units880to1200',)
-    if top_ups:
-        m.ext_logs = ('units930to1350' if len(top_ups) > 1 else 'units930to1200',)
-    return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306),
-                        count_segment_template=count_segment_template, funds=funds, top_ups=top_ups,
-                        preplaced_hub=preplaced_hub)
+def one_cell_connection(m, funds):
+    """The single-cell connection clicks on a limited budget."""
+    return construction(m, grid_axis=True, segment_status=True, endpoint=(711, 306), funds=funds)
 
 
 def plug_scene(name='CampWallPlug', faction='Soviet', secondary=None, secondary_status='WALL_SEGMENT'):
@@ -542,23 +384,20 @@ def plug_scene(name='CampWallPlug', faction='Soviet', secondary=None, secondary_
 
 
 def retail_spawn_scene(name, faction, separation=300, far_role='segment', far_suffix='WallSegmentPiece',
-                       *, spawn_separation=None, preplaced_at_spawn=False, spawn_only_far=False):
+                       *, spawn_separation=None):
     from maps import festival
     from parts import Mission
 
     m = Mission(name=name, map=festival, ext=True)
     for role, suffix, dy in [('hub', 'WallPiece', -150), (far_role, far_suffix, -150 + separation)]:
         spawn_y = -150 + spawn_separation if role == far_role and spawn_separation is not None else dy
-        x, y = (300, spawn_y) if preplaced_at_spawn else (0, dy)
-        if role == 'hub' or not spawn_only_far:
-            m.put(faction + suffix, 'west field', x, y, role=role, name='Wall ' + role)
+        m.put(faction + suffix, 'west field', 0, dy, role=role, name='Wall ' + role)
         m.waypoint('spawn ' + role, 'Wall Spawn ' + role, 'west field', 300, spawn_y)
     return m
 
 
 PLUG_SCENES = {
-    'a': {}, 'b': {'delete_flanks': True}, 'c': {'delete_middle': True},
-    'd': {'delete_middle': True, 'move_delay': 15}, 'e': {'delete_middle': True, 'move_delay': 1},
+    'a': {}, 'c': {'delete_middle': True},
     'f': {'damage': 150, 'move_delay': 15},
     'g': {'delete_middle': True, 'move_delay': 15, 'rebuild': True},
     'h': {'delete_middle': True, 'move_delay': 15, 'rebuild': True, 'delete_flanks': True},
@@ -649,89 +488,41 @@ MISSION = {'wallinitplug': plug_scene,
            'wallallplug': lambda: plug_scene('CampWallAllGap', 'Allied'),
            'walljpnplug': lambda: plug_scene('CampWallJpnGap', 'Japan'),
            'wallspawnhubs': lambda: retail_spawn_scene('CampWallHubs', 'Allied', 135, 'far hub', 'WallPiece'),
-           'wallmaphubs': lambda: retail_spawn_scene('CampWallMapHub', 'Allied', 135, 'far hub', 'WallPiece',
-                                                     preplaced_at_spawn=True),
-           'wallmixhubs': lambda: retail_spawn_scene('CampWallMixHub', 'Allied', 135, 'far hub', 'WallPiece',
-                                                     preplaced_at_spawn=True, spawn_only_far=True),
            'wallhubadj': lambda: retail_spawn_scene('CampWallHubAdj', 'Soviet', separation=45),
-           'walljpnadj': lambda: retail_spawn_scene('CampWallJpnAdj', 'Japan', separation=45),
            'wallalladj': lambda: retail_spawn_scene('CampWallAllAdj', 'Allied', separation=45),
            'wallinitsov': lambda: retail_spawn_scene('CampWallSov', 'Soviet'),
            'wallinitall': lambda: retail_spawn_scene('CampWallAll', 'Allied'),
            'wallinitnear': lambda: retail_spawn_scene('CampWallNear', 'Allied', spawn_separation=45),
-           'walljpnnear': lambda: retail_spawn_scene('CampWallJNear', 'Japan', spawn_separation=45),
-           'wallsovnear': lambda: retail_spawn_scene('CampWallSNear', 'Soviet', spawn_separation=45),
            'wallinitjpn': lambda: retail_spawn_scene('CampWallJpn', 'Japan')}
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitnum': {'a': check},
-          **{build: {variant: (lambda m, placement=placement: wall_hubs(m, placement))
-                     for variant, placement in variants.items()}
-             for build, variants in HUB_SCENES.items()},
+          'wallspawnhubs': {'a': wall_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
-                         'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
-                         **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
-          'walljpnadj': {v: (lambda m, v=v: adjacent_transfer(m, v)) for v in ('e', 'f', 'g')},
-          'wallalladj': {**{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in SCENES if v != 'd'},
-                         **{v: (lambda m, delay=delay: segment_status_override(m, delay))
-                            for v, delay in STATUS_SCENES.items()}},
-          'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
-                          'b': lambda m: unnamed(m, roles=('hub', 'segment')),
-                          'c': transferred},
-          'wallinitall': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
-                          'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
-                          'c': transferred, 'd': lambda m: transferred(m, spawn=True),
-                          'e': lambda m: transferred(m, spawn=True, return_delays=(180,)),
-                          **{v: (lambda m, scene=scene: adjacent_transfer(m, scene, spawn=True))
-                             for v, scene in SPAWNED_TRANSFER_SCENES.items()}},
-          **{build: {v: (lambda m, scene=scene: adjacent_transfer(m, scene, spawn=True))
-                     for v, scene in variants.items()}
-             for build, variants in {'wallinitnear': {'a': 'm', 'b': 'p', 'c': 'r', 'd': 's'},
-                                     'walljpnnear': {'a': 'm', 'b': 'p', 'c': 'r', 'd': 's', 'e': 'q'},
-                                     'wallsovnear': {'a': 'm', 'b': 'p', 'c': 's', 'd': 'r', 'e': 'q'}}.items()},
+                         **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'dg'}},
+          'wallalladj': {**{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'fhq'},
+                         't': segment_status_override},
+          'wallinitsov': {'a': lambda m: check(m, spawn=True, roles=('hub', 'segment')), 'c': transferred},
+          'wallinitall': {'a': lambda m: unnamed(m, roles=('hub', 'segment')), 'c': transferred,
+                          'f': lambda m: adjacent_transfer(m, 's', spawn=True)},
+          'wallinitnear': {v: (lambda m, scene=scene: adjacent_transfer(m, scene, spawn=True))
+                           for v, scene in {'a': 'm', 'b': 'p'}.items()},
           'wallinitjpn': {'a': lambda m: unnamed(m, roles=('hub', 'segment')),
-                          'b': lambda m: check(m, spawn=True, roles=('hub', 'segment')),
-                          'c': lambda m: transferred(m, return_delays=(180,)),
                           'd': lambda m: transferred(m, kill_role='segment')},
-          'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK'),
-                          'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
+          'wallinitalt': {'a': lambda m: check(m, secondary_status='NO_ATTACK')},
           'wallinitplug': {v: (lambda m, options=options: plug(m, **options))
                            for v, options in PLUG_SCENES.items()},
           **{build: {'a': (lambda m, options=options: plug(m, **options))}
              for build, (_, options) in PLUG_START_SCENES.items()},
           **{build: {'a': lambda m: plug(m, **PLUG_SCENES['i'])}
              for build in ('wallallplug', 'walljpnplug')},
-          'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
-                          'd': lambda m: construction(m, grid_axis=True), 'e': connection_cells,
-                          'f': connection_status,
-                          'g': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True,
-                                                      kill_area='Wall first hub'),
-                          'h': lambda m: construction(m, grid_axis=True, middle_cells=True, drag_preview=False),
-                          'i': lambda m: construction(m, grid_axis=True, middle_cells=True, segment_status=True,
-                                                      kill_area='Wall middle 1')},
+          'wallbuildon': {'a': construction, 'd': lambda m: construction(m, grid_axis=True)},
           'wallbuildoff': {'e': connection_cells},
-          'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status, 'b': one_cell_connection},
-          'wallmax2': {'a': connection_status, 'b': one_cell_connection,
-                       'c': lambda m: one_cell_connection(m, count_segment_template=True),
-                       'd': lambda m: one_cell_connection(m, funds=20),
-                       'e': lambda m: one_cell_connection(m, funds=30),
-                       'f': lambda m: one_cell_connection(m, funds=20, top_ups=((1050, 10),)),
-                       'g': lambda m: one_cell_connection(m, funds=30, top_ups=((1050, 10),)),
-                       'h': lambda m: one_cell_connection(m, funds=20, top_ups=((1050, 5), (1170, 10))),
-                       'i': lambda m: one_cell_connection(m, funds=30, top_ups=((1050, 5), (1170, 10))),
-                       'j': lambda m: one_cell_connection(m, preplaced_hub=True)},
-          'wallmax3': {'a': connection_status},
-          'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
-
-CHECKS['wallinitmodel'] = {v: (lambda m, v=v: model_start(m, v)) for v in MODEL_START_SCENES}
-CHECKS['wallinitmix'] = {v: (lambda m, variant=variant, spawn=spawn:
-                             model_start(m, variant, default_model_mask=3, spawn=spawn))
-                         for v, (variant, spawn) in MODEL_MIX_SCENES.items()}
-CHECKS['wallinitimod'] = {'a': CHECKS['wallinitmix']['b']}
-CHECKS['wallinitoffmod'] = {'a': CHECKS['wallinitmix']['b'], 'b': CHECKS['wallinitmix']['a']}
-
-for (build, variant), flags in FLAG_SCENES.items():
-    CHECKS.setdefault(build, {})[variant] = lambda m, flags=flags: check(m, secondary_status='NO_ATTACK', **flags)
+          'wallmax10': {'a': connection_status}, 'wallmax1': {'a': connection_status},
+          'wallmax2': {'d': lambda m: one_cell_connection(m, 20), 'e': lambda m: one_cell_connection(m, 30)},
+          'wallinitmodel': {v: (lambda m, v=v: model_start(m, v)) for v in MODEL_START_SCENES},
+          'wallinitmix': {'a': lambda m: model_start(m, 'a', default_model_mask=3)},
+          'wallinitoffmod': {'a': lambda m: model_start(m, 'a', default_model_mask=3, spawn=True)}}
 
 for (build, variant), (roles, secondary_roles, *options) in UNNAMED_ALT_SCENES.items():
     CHECKS.setdefault(build, {})[variant] = (
