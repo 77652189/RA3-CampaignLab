@@ -55,6 +55,13 @@ proves = "The named child and direct secondary wall receive NO_ATTACK, and the n
 expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(11, 10, 11, 4)] * 3"
 
 [[reading]]
+id = "named_child_overrides_the_status_but_inherits_secondary_start"
+scene = {build = "wallinitover", check = "b", until = 13}
+bench = "E960 CampWallChildB_mcp_1204_190013: spawned child / no module / direct (alive*10 + NO_ATTACK) / WallStatus = 10 / 10 / 11 / 2 at logic s3.0–16.0."
+proves = "The same-ID WallBuilderBehavior override preserves secondary startup for the named child and replaces NO_ATTACK with WALL_SEGMENT. The preplaced and spawned children account for the two WALL_SEGMENT objects."
+expect = "[tuple(rows[times.index(s)][k] for k in ('child', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(10, 10, 11, 2)] * 3"
+
+[[reading]]
 id = "script_created_wall_segment_starts_with_the_secondary_status"
 scene = {build = "engine_wallinit", check = "b", until = 12}
 bench = "E295 CampWallInitB_mcp_1127_084212: hub / segment / no module 10 / 11 / 10 at s1-s13"
