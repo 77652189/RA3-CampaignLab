@@ -192,3 +192,20 @@ bench = "X180 CampLaserScatN_mcp_1204_215359: ua records three stock-lane second
 proves = "With three enemy secondary vehicles placed 75 units from each primary, changing the regular node's ScatterAmount from 5 to 1 changes the distinct secondary hit count from three to one."
 expect = ["win(8, 12, 'retail splash hits') == [3] * 5", "win(8, 12, 'amount one splash hits') == [1] * 5"]
 mismatch = {xfail = "Both secondary hit counters stay at zero in the simulator; see work/re/x180_weaponscatter_amount.md and handoff-x.md."}
+
+[[reading]]
+id = "both_mirage_primary_shots_land_in_the_scatter_delay_comparison"
+scene = {build = "engine_laserscatter", check = "o", until = 13}
+bench = "X181 CampLaserScatO_mcp_1204_220741: at f79 both primaries fell from 380 to 180 HP. HUD had 100/0/100/0 at logic s3.00–5.20 and both primaries held at 47% at s5.53–14.07."
+proves = "Both primary shots land when only the regular node's ScatterDelay is changed."
+let = {primaries = "('retail primary HP', 'half-second delay primary HP')"}
+expect = ["all(win(4, 4, k) == [100] and max(win(8, 12, k)) < 100 for k in primaries)",
+          "all(win(4, 4, k) == [0] for k in ('retail splash hits', 'half-second delay splash hits'))"]
+
+[[reading]]
+id = "regular_mirage_node_scatter_delay_postpones_three_secondary_hits"
+scene = {build = "engine_laserscatter", check = "o", until = 13}
+bench = "X181 CampLaserScatO_mcp_1204_220741: ua records three stock hits from object 22 at f79 and three 0.5s-delay hits from object 21 at f86, each for 25 HP. Both primary hits were at f79. HUD secondary totals were 3/0 at logic s5.53 and 3/3 from s5.87 to s14.07."
+proves = "With ScatterAmount=5 and three enemy secondaries 75 units from each primary, ScatterDelay=0.5s moves the secondary first damage from 0 to 7 frames after the primary hit; both lanes hit all three targets."
+expect = ["win(8, 12, 'retail splash hits') == [3] * 5", "win(8, 12, 'half-second delay splash hits') == [3] * 5"]
+mismatch = {xfail = "The simulator's secondary hit totals are 0/0 versus the bench's 3/3, so secondary hit timing also remains unmodeled; see work/re/x181_weaponscatter_delay.md and handoff-x.md."}
