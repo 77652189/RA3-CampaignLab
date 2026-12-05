@@ -13,3 +13,19 @@ bench = "E354 CampLaserScatB_mcp_1129_065802: retail node count / splash HP and 
 proves = "Removing LaserScatterUpdate from the source node leaves the measured splash damage intact. The weapon retains its stock endpoint creation configuration."
 expect = "[(rows[times.index(s)]['retail nodes'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['off nodes'], rows[times.index(s)]['off splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
 mismatch = "Sim ends 0/100/0/100 across the two lanes, without the measured secondary-target damage; see work/re/e354_laserscatter.md."
+
+[[reading]]
+id = "mirage_splash_with_extended_endpoint_laser_lifetime"
+scene = {build = "engine_laserscatter", check = "c", until = 13}
+bench = "X167 CampLaserScatC_mcp_1204_163304: retail and extended endpoint counts and splash HP were 0/100/0/100 at logic s3.00–5.00 and 0/93/0/93 at s5.33–14.27."
+proves = "Both secondary targets take the same measured damage when only the endpoint LaserLifetime changes from 0.5 s to 3 s. The template-specific area counts do not resolve the endpoint object lifetime."
+expect = "[(rows[times.index(s)]['retail endpoints'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['end long endpoints'], rows[times.index(s)]['end long splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
+mismatch = {xfail = "Both secondary targets stay at 100% in the simulator. See work/re/x167_laserscatter_endpoint.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_splash_with_endpoint_laser_scatter_removed"
+scene = {build = "engine_laserscatter", check = "d", until = 13}
+bench = "X167 CampLaserScatD_mcp_1204_163428: retail and module-off endpoint counts and splash HP were 0/100/0/100 at logic s2.93–4.87 and 0/93/0/93 at s5.40–14.13."
+proves = "Both secondary targets take the same measured damage with the endpoint LaserScatterUpdate removed in one lane. At f81 the retail secondary beam is visible and the module-off lane shows the primary beam only."
+expect = "[(rows[times.index(s)]['retail endpoints'], rows[times.index(s)]['retail splash HP'], rows[times.index(s)]['end off endpoints'], rows[times.index(s)]['end off splash HP']) for s in (4, 8, 12)] == [(0, 100, 0, 100), (0, 93, 0, 93), (0, 93, 0, 93)]"
+mismatch = {xfail = "Both secondary targets stay at 100% in the simulator. See work/re/x167_laserscatter_endpoint.md and handoff-x.md."}

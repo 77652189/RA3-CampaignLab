@@ -1,9 +1,13 @@
 """Compare one retail Mirage shot with a shot from a modified scatter node.
 
-The node's WeaponScatterEffectUpdate and cannon are identical in both lanes.
-Prediction from the XML: splash HP agrees, but a scatter beam on the modified
-node outlasts the retail beam (a, 3 s vs 0.5 s), or disappears when the module
-is removed (b). Count nodes to distinguish a visual timeout from object removal.
+The scatter damage configuration is identical in both lanes. Compare beam
+frames and node counts independently: the same splash HP can accompany either
+a longer beam or no beam from the edited module.
+
+2026-11-29 a: Both secondary targets reach 93%; both sampled node counts stay zero.
+2026-11-29 b: Both secondary targets reach 93%; both sampled node counts stay zero.
+2026-12-04 c: Both secondary targets reach 93%; secondary beam visible in both lanes at f80.
+2026-12-04 d: Both secondary targets reach 93%; only the retail secondary beam is visible at f81.
 """
 import re
 from pathlib import Path
@@ -17,44 +21,73 @@ MIRAGE = 'AlliedAntiVehicleVehicleTech3'
 CANNON = MIRAGE + 'PrismCannon'
 BASE = MIRAGE + 'CannonNodeBase'
 NODE = MIRAGE + 'CannonNodeRegular'
+END = MIRAGE + 'CannonNodeEnd'
 OCL = 'OCL_' + NODE
 TARGET = 'JapanAntiVehicleVehicleTech1'
 
+# Counter label, clone name, module removed, edit the endpoint instead of the source.
+SCENES = {
+    'a': ('long', 'CNV_LongScatter', False, False),
+    'b': ('off', 'CNV_ModScatter', True, False),
+    'c': ('end long', 'CNV_LongScatterEnd', False, True),
+    'd': ('end off', 'CNV_ModScatterEnd', True, True),
+}
 
-def clone(remove):
-    custom = 'CNV_ModScatter' if remove else 'CNV_LongScatter'
+
+def asset(source, tag, key):
+    return re.search(rf'<{tag}\s+id="{key}".*?</{tag}>', source, re.S).group()
+
+
+def clone(custom, remove, endpoint):
     sage = Path(labpaths.SDK3) / 'SageXML'
     xml = (sage / 'Allied/Units' / (MIRAGE + '.xml')).read_text(encoding='utf-8')
     xml = xml.replace(f'"{MIRAGE}"', f'"{custom}"').replace(f'"{CANNON}"', f'"{custom}Weapon"')
     source = (sage / 'Allied/Props' / (MIRAGE + 'CannonNode.xml')).read_text(encoding='utf-8')
-    base, node = (re.search(rf'<GameObject\s+id="{key}".*?</GameObject>', source, re.S).group()
-                  for key in (BASE, NODE))
+    base, node = (asset(source, 'GameObject', key) for key in (BASE, NODE))
     base = base.replace(BASE, custom + 'Base')
+    original_base = base
     if remove:
         base, edits = re.subn(r'\s*<LaserScatterUpdate\b[^>]*/>', '', base)
         assert edits == 1
     else:
         assert base.count('LaserLifetime="0.5s"') == 1
         base = base.replace('LaserLifetime="0.5s"', 'LaserLifetime="3s"')
-    node = node.replace(BASE, custom + 'Base').replace(NODE, custom + 'Node')
-    source = (sage / 'GlobalData/Weapon.xml').read_text(encoding='utf-8')
-    weapon = re.search(rf'<WeaponTemplate\s+id="{CANNON}".*?</WeaponTemplate>', source, re.S).group()
+    node = node.replace(NODE, custom + 'Node')
+    extra, links = (), []
+    weapons = (sage / 'GlobalData/Weapon.xml').read_text(encoding='utf-8')
+    ocls = (sage / 'GlobalData/ObjectCreationLists.xml').read_text(encoding='utf-8')
+    if endpoint:
+        scatter = MIRAGE + 'CannonNode'
+        end_ocl = 'OCL_' + END
+        end = asset(source, 'GameObject', END).replace(END, custom + 'End').replace(BASE, custom + 'Base')
+        scatter_weapon = (asset(weapons, 'WeaponTemplate', scatter)
+                          .replace(end_ocl, custom + 'EndOCL').replace(scatter, custom + 'Scatter'))
+        end_spawn = (asset(ocls, 'ObjectCreationList', end_ocl)
+                     .replace(end_ocl, custom + 'EndOCL').replace(END, custom + 'End'))
+        node = (node.replace(BASE, custom + 'SourceBase')
+                .replace(f'WeaponTemplate="{scatter}"', f'WeaponTemplate="{custom}Scatter"'))
+        extra = (original_base.replace(custom + 'Base', custom + 'SourceBase'), end, scatter_weapon, end_spawn)
+        links = [f'GameObject:{custom}End', f'WeaponTemplate:{custom}Scatter',
+                 f'ObjectCreationList:{custom}EndOCL']
+    else:
+        node = node.replace(BASE, custom + 'Base')
+    weapon = asset(weapons, 'WeaponTemplate', CANNON)
     weapon = weapon.replace(CANNON, custom + 'Weapon').replace(OCL, custom + 'OCL')
-    source = (sage / 'GlobalData/ObjectCreationLists.xml').read_text(encoding='utf-8')
-    ocl = re.search(rf'<ObjectCreationList\s+id="{OCL}".*?</ObjectCreationList>', source, re.S).group()
+    ocl = asset(ocls, 'ObjectCreationList', OCL)
     ocl = ocl.replace(OCL, custom + 'OCL').replace(NODE, custom + 'Node')
-    xml = xml.replace('</AssetDeclaration>', '\n'.join((base, node, weapon, ocl, '</AssetDeclaration>')))
+    xml = xml.replace('</AssetDeclaration>', '\n'.join((base, node, weapon, ocl, *extra, '</AssetDeclaration>')))
     return Unit(custom, xml, link=[f'WeaponTemplate:{custom}Weapon', f'ObjectCreationList:{custom}OCL',
-                                   f'GameObject:{custom}Node'])
+                                   f'GameObject:{custom}Node', *links])
 
 
 def mission():
     return Mission(name='CampLaserScat', map=probe_range, units=[], facts={})
 
 
-def check(m, remove=False):
+def check(m, scene):
     m.ext = True
-    modified = clone(remove)
+    variant, custom, remove, endpoint = SCENES[scene]
+    modified = clone(custom, remove, endpoint)
     m.units.append(modified)
     t = Test()
     p1 = m.player('p1')
@@ -63,9 +96,8 @@ def check(m, remove=False):
     setup = [('MAP_REVEAL_ALL_PERM', p1), ('MOVE_CAMERA_TO', 'Scatter view', 0.5, 0.0, 1.0, 1.0),
              ('SET_MILLISECOND_TIMER', 'Scatter fire', 5.0), ('SET_MILLISECOND_TIMER', 'Scatter cease', 6.5)]
     fire, cease = [], []
-    variant = 'off' if remove else 'long'
-    for lane, dx, attacker, node in (('retail', -155, MIRAGE, NODE),
-                                     (variant, 155, modified.id, modified.id + 'Node')):
+    for lane, dx, attacker, node, end in (('retail', -155, MIRAGE, NODE, END),
+                                          (variant, 155, custom, custom + 'Node', custom + 'End')):
         gun, aim, splash = (f'UNIT - Scatter {lane} {role}' for role in ('gun', 'aim', 'splash'))
         for key, name, dy, side in ((attacker, gun, 0, 'p1'), (TARGET, aim, 90, 's1'),
                                     (TARGET, splash, 165, 's1')):
@@ -74,9 +106,12 @@ def check(m, remove=False):
         fire += [('UNIT_CHANGE_OBJECT_STATUS', gun, 'NO_ATTACK', 0), ('NAMED_ATTACK_NAMED', gun, aim)]
         cease.append(('UNIT_CHANGE_OBJECT_STATUS', gun, 'NO_ATTACK', 1))
         counter = 'Scatter ' + lane
-        m.spawns.add(node)
+        m.spawns.add(end if endpoint else node)
         t.areas[counter] = square(x + dx, y + 125, 95)
-        counted(counter, lane + ' nodes', t, kind=kindof('INERT'), area=counter, player=p1, most=8)
+        if endpoint:
+            counted(counter, lane + ' endpoints', t, template=end, area=counter, player=p1, most=2)
+        else:
+            counted(counter, lane + ' nodes', t, kind=kindof('INERT'), area=counter, player=p1, most=8)
         counted(counter + ' HP', lane + ' splash HP', t, health=splash)
     t.scripts[:0] = [Script('Test - scatter setup', [], setup),
                     Script('Test - scatter fire', [('TIMER_EXPIRED', 'Scatter fire')], fire),
@@ -87,4 +122,4 @@ def check(m, remove=False):
 
 
 MISSION = {'engine_laserscatter': mission}
-CHECKS = {'engine_laserscatter': {'a': check, 'b': lambda m: check(m, remove=True)}}
+CHECKS = {'engine_laserscatter': {v: (lambda m, v=v: check(m, v)) for v in SCENES}}
