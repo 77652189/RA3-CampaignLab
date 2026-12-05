@@ -610,6 +610,21 @@ proves = "The preplaced Soviet middle segment retains WALL_SEGMENT and blocks th
 expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 12, 17)] == [(1100, 1100, 1100, 0), (1050, 1100, 1100, 0)] + [(1050, 1100, 1100, 2)] * 2"
 
 [[reading]]
+id = "rebuilding_the_soviet_wall_plug_closes_the_central_route_again"
+scene = {build = "wallinitplug", check = "g", until = 18}
+bench = "E976 CampWallPlugG_mcp_1204_215544: Middle / South / North / Walker were 1100 / 1100 / 1100 / 0 before deletion, 0 / 1100 / 1100 / 0 at s6.2, 1100 / 1100 / 1100 / 0 at s6.53–11.6 and 1100 / 1100 / 1100 / 2 at s11.93–19.0. At f106 the engineer accepted the move; it crossed the wall axis at f147, 75 units north of the centre."
+proves = "A named Soviet middle segment rebuilt at the original waypoint before the delayed order has full health and WALL_SEGMENT. Both flanks remain intact. The engineer reaches the opposite side without visiting the opening, unlike wallinitplug:d with the same order delay and no replacement."
+expect = ["[tuple(rows[times.index(s)][k] for k in ('Middle', 'South', 'North')) for s in (4, 7, 12, 17)] == [(1100, 1100, 1100)] * 4", "[rows[times.index(s)]['Walker'] for s in (4, 7, 17)] == [0, 0, 2]"]
+
+[[reading]]
+id = "the_engineer_has_reached_the_far_side_by_second_twelve_past_the_rebuilt_wall"
+scene = {build = "wallinitplug", check = "g", until = 18}
+bench = "E976 CampWallPlugG_mcp_1204_215544: Walker first read 2 at s11.93."
+proves = "The engineer reaches the far side by logic second 12 after detouring around the rebuilt wall."
+expect = "rows[times.index(12)]['Walker'] == 2"
+mismatch = {xfail = "E976: Walker is 0 at s12 and first reads 2 at s13 in replay; see work/re/e976_wall_plug_rebuild.md"}
+
+[[reading]]
 id = "the_custom_secondary_status_replaces_wall_segment_at_startup"
 scene = {build = "wallinitalt", check = "a", until = 13}
 bench = "E375 CampWallAltA_mcp_1129_223109: hub / segment / no module (alive*10 + NO_ATTACK) / WallStatus = 10 / 11 / 10 / 0 at logic s2.87–14.87."

@@ -543,11 +543,12 @@ PLUG_SCENES = {
     'a': {}, 'b': {'delete_flanks': True}, 'c': {'delete_middle': True},
     'd': {'delete_middle': True, 'move_delay': 15}, 'e': {'delete_middle': True, 'move_delay': 1},
     'f': {'damage': 150, 'move_delay': 15},
+    'g': {'delete_middle': True, 'move_delay': 15, 'rebuild': True},
 }
 
 
-def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0):
-    """Compare a surviving, destroyed, or directly removed preplaced middle wall."""
+def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, rebuild=False):
+    """Compare routes past a surviving, removed, or script-rebuilt middle wall."""
     t = Test()
     gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
     death = [('NAMED_DELETE', wall) for wall in (south, north)] if delete_flanks else []
@@ -570,10 +571,16 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0):
         m.ext_logs = ('units75to260',)
         t.scripts[1:3] = [Script('Test - damage gate', [('TIMER_EXPIRED', 'Gate fire')],
                                  [('NAMED_DAMAGE', gate, damage), ('SET_TIMER', 'Walker delay', move_delay)])]
+    if rebuild:
+        m.ext_logs = ('units75to260',)
+        t.scripts[1].do.append(('SET_TIMER', 'Gate rebuild', 5))
+        t.scripts.insert(3, Script('Test - rebuild gate', [('TIMER_EXPIRED', 'Gate rebuild')], [
+            ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', gate, m.role('gate').template,
+             m.team('s1'), m.mark('gate view'))]))
     for label, wall in [('Middle', gate), ('South', south), ('North', north)]:
         t.scripts.append(Script('Test - reset ' + label, [], [('SET_COUNTER', label, 0)], once=False))
         counted(label, label, t, health=wall)
-        if wall != gate or damage:  # percentage + 1000 if WALL_SEGMENT
+        if wall != gate or damage or rebuild:  # percentage + 1000 if WALL_SEGMENT
             t.scripts.append(Script('Test - status ' + label, [('UNIT_HAS_OBJECT_STATUS', wall, status('WALL_SEGMENT'))],
                                     [('INCREMENT_COUNTER', 1000, label)], once=False))
     t.counters.append(('Walker', 'Walker'))
@@ -583,8 +590,8 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0):
         t.scripts.append(Script('Test - walker at ' + area, [('NAMED_INSIDE_AREA', walker, area)],
                                 [('INCREMENT_COUNTER', bit, 'Walker')]))
     flank = 0 if delete_flanks else 1100
-    middle = 1100 - damage * 100 // 300 if damage else 0  # retail Soviet wall: 300 HP
-    walker_bits = 2 if damage or (delete_middle and not move_delay) else 3
+    middle = 1100 - damage * 100 // 300 if damage or rebuild else 0  # retail Soviet wall: 300 HP
+    walker_bits = 2 if damage or rebuild or (delete_middle and not move_delay) else 3
     t.expect = [(label, 15, '==', value) for label, value in
                 [('Middle', middle), ('South', flank), ('North', flank), ('Walker', walker_bits)]]
     t.bench = [('bench_watch', dict(seconds=16, every=0.25, sheet=False, lines=4))]
