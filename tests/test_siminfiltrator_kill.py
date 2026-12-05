@@ -11,36 +11,6 @@ _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
-def test_kill_crane_entry_as_on_the_bench():
-    """E138 a: s1..10=11100/11100; s11..31=1100/11100.
-
-    Compare stable counters, not exact entry or fling distance.
-    Original evidence: work/re/e138_infiltrator_kill.md.
-    """
-    import build
-    import sim
-    import engine.objects.infiltrator as siminfiltrator
-    m, t, mod = build.resolve('engine_infkill', 'a')
-    assert len(mod) <= 15 and '_' not in mod
-    s = sim.Sim(m, t)
-    for role in ('enemy', 'ally'):
-        host = s.body(m.role(role).name)
-        assert host.template == 'SovietCrane'
-        rule = siminfiltrator.spec(host.template)
-        assert {k: v for k, v in rule.items() if k not in ('id', 'xmlns')} == {
-            'Effect': 'KILL', 'Amount': '1.5', 'EvaEventForInfiltratedPlayer': ''}
-        assert s.infiltrators.kill_rule(host, rule)
-    s.run(30)
-    for start, end, wanted in [(1, 7, [11100, 11100]),
-                               (18, 30, [1100, 11100])]:
-        rows = [values for second, values in s.series if start <= second <= end]
-        assert rows and all(values == wanted for values in rows), rows
-    assert not s.body(m.role('enemy spy').name).alive
-    assert s.body(m.role('ally spy').name).alive
-    gap = s.unmodeled['InfiltratorContain', 'SovietCrane']
-    assert '抛飞/死亡模块派发未对拍' in gap['what']
-
-
 def test_kill_unmeasured_configuration_stays_a_gap():
     """No fling scaling, extra fields or other spy templates gain acceptance."""
     import build
@@ -98,20 +68,6 @@ def test_kill_phase_probe_contract():
         for condition in script.when:
             if condition[0] == 'NAMED_INSIDE_AREA':
                 assert condition[1] in names and condition[2] in t.areas
-
-
-def test_kill_owner_credit_as_on_the_bench():
-    """c measured s46..52=1100/11100/1/111; assert the independent credit.
-
-    Original early-window/phase readings are retained separately below.
-    Named killer identity, fling and death-module dispatch were not observed.
-    """
-    import build
-    import sim
-    m, t, _ = build.resolve('engine_infkill', 'c')
-    s = sim.Sim(m, t).run(52)
-    rows = [values for second, values in s.series if 46 <= second <= 52]
-    assert rows and all(values[:3] == [1100, 11100, 1] for values in rows), rows
 
 
 @pytest.mark.xfail(strict=True, reason='E205 c派发到s36、消失到s46，原18..30窗口仍未闭合；不拟合墙钟，见 work/re/e205_kill.md')

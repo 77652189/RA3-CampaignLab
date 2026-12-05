@@ -1,0 +1,17 @@
+# A544 实机 12-04（work/bench_results/engine_infkill__d.json）。
+# 计数器顺序：间谍位（敌 1 / 友 2）、距离位（敌间谍在起重机 250 / 500 / 1000 方内 1 / 2 / 4）、状态位（敌间谍 DYING 1 / s1 记击杀 2）、逻辑帧。
+
+[[reading]]
+id = "kill_takes_the_hostile_spy_at_entry_and_credits_the_crane"
+scene = {build = "engine_infkill", check = "d", until = 30}
+bench = "A544 CampInfKillD 12-04: f44-f67 3 7 0 | f74 2 7 3 起 | f135-f499 2 0 2"
+proves = "InfiltratorContain KILL (SovietCrane): the hostile spy is destroyed at entry and the crane owner credited at once; the friendly spy is refused and lives"
+item = "物体模块 Behaviors/InfiltratorContain:KILL"
+expect = ["all(v[0] == 3 and v[2] == 0 for v in vals(rows) if v[3] <= 60)", "all(v[0] == 2 and v[2] & 2 for v in vals(rows) if v[3] >= 80)", "any(v[3] >= 80 for v in vals(rows))"]
+
+[[reading]]
+id = "kill_leaves_the_spy_dying_where_it_fell"
+scene = {build = "engine_infkill", check = "d", until = 30}
+bench = "A544 as above: f74-f128 DYING, inside the 250 square (距离位 7); f135 on gone (0 / no DYING)"
+proves = "KILL is an ordinary death: the spy's SlowDeath linger (~60 frames) where it entered, DYING, not flung past 250 (Amount 1.5 'augments the fling distance': any fling stays inside 250)"
+expect = ["all(v[1] == 7 and v[2] & 1 for v in vals(rows) if 80 <= v[3] <= 125)", "all(v[1] == 0 and not v[2] & 1 for v in vals(rows) if v[3] >= 140)", "any(80 <= v[3] <= 125 for v in vals(rows))"]

@@ -86,4 +86,33 @@ def phase_check(m):
     return t
 
 
-CHECKS = {'engine_infkill': {'a': check, 'b': credit_check, 'c': phase_check}}
+def frame_check(m):
+    """A544: what KILL does to the spy, every frame. Enter order at 2 s. Rows: 间谍位 enemy spy alive 1 / ally spy 2,
+    距离位 enemy spy inside squares 250 1 / 500 2 / 1000 4 round the crane, 状态位 enemy spy DYING 1 / s1 credited 2,
+    逻辑帧. Prediction (sim: removed at entry, the crane owner credited): 间谍位 3 -> 2 at entry with 距离位 7 -> 0 and
+    状态位 0 -> 2 the same frame. A fling (Amount 1.5 'augments the fling distance') would show the spy alive or
+    DYING outside 250 after entry; a slow death, DYING frames before it goes.
+    MEASURED 12-04: f74 3 -> 2, 状态位 3 (DYING, credited) inside 250 to f128; f135 on 距离位 0, 状态位 2 (readings)."""
+    from checks import engine_scripts8 as s8
+    t = check(m)
+    t.scripts[0].do.remove(('SET_MILLISECOND_TIMER', 'Kill enter', 10.0))
+    t.scripts[0].do.append(('SET_MILLISECOND_TIMER', 'Kill enter', 2.0))
+    t.counters, t.expect = [], []
+    t.scripts = t.scripts[:2]
+    crane, spy = m.role('enemy').name, m.role('enemy spy').name
+    placed = next(obj for obj in m.objects if obj.name == crane)
+    for r in (250, 500, 1000):
+        t.areas[f'Kill ring {r}'] = square(placed.x, placed.y, r)
+    s8.total(t, 'KillT Spy', '间谍位', [(1, ('NAMED_NOT_DESTROYED', spy)),
+                                       (2, ('NAMED_NOT_DESTROYED', m.role('ally spy').name))])
+    s8.total(t, 'KillT Ring', '距离位', [(2 ** k, ('NAMED_INSIDE_AREA', spy, f'Kill ring {r}'))
+                                        for k, r in enumerate((250, 500, 1000))])
+    s8.total(t, 'KillT State', '状态位', [(1, ('UNIT_HAS_MODELCONDITION', spy, 'DYING')),
+                                         (2, ('PLAYER_HAS_KILLED_NAMED_UNIT', m.player('s1'), spy))])
+    s8.frames(t, 'KillT Frame', '逻辑帧', [])
+    s8.watch(t, 30., .5)
+    t.expect = [('间谍位', 3, '==', 3)]
+    return t
+
+
+CHECKS = {'engine_infkill': {'a': check, 'b': credit_check, 'c': phase_check, 'd': frame_check}}

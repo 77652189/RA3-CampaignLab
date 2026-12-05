@@ -2063,7 +2063,7 @@ class Sim:
                                          if seconds and seconds > 0 else None)
 
     def has_model_condition(self, b, condition):
-        return self.present(b) and has_model_condition(b, condition, self.frame_now())
+        return self.present(b) and (has_model_condition(b, condition, self.frame_now()) or condition == 'DYING' and self.dying(b))  # A544 infkill d: DYING its whole linger
 
     def frame_now(self):
         return self.clock.frame

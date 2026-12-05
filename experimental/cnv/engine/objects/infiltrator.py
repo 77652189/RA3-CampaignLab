@@ -7,8 +7,8 @@ VISION's observer sees the yard's ShroudClearingRange (1000) from the entry pass
 (A430 engine_infvis3 h: Soviet_4 markers 900 north seen, 1100 not, Allied / Soviet / Japan); outposts' 750 and
 parent-death cleanup are INFERRED.
 Observer lifetime, other templates/players/spies and repeated entry remain gaps.
-E138/E205 KILL removes the hostile Allied spy and credits the crane owner;
-fling distance, exact entry clock and death-module dispatch remain gaps.
+KILL (A544 engine_infkill d): the hostile Allied spy dies at entry (f74), the crane owner credited; it lies DYING
+within 250 of the crane its slow-death linger (gone f135) -- no fling past 250. The entry clock is INFERRED.
 VISION_UNITS (E199/E200, A411/A412 engine_infunit): any host whose UnitFilter is a KindOf include watches its owner's
 units of those kinds at entry: each shows 0/1/1/1/1 for UnitDuration, then every pass for 10 s, nothing while walking;
 units around it are seen every pass. Units made after entry and repeated entry are unmeasured.
@@ -26,6 +26,7 @@ import re
 
 import engine.data.units as simunits
 import engine.objects.locomotion as simlocomotion
+import engine.objects.power as simpower
 from engine.kernel import factory, interfaces
 
 
@@ -185,7 +186,7 @@ class Infiltrators:
                                'UnitFilter': 'InfiltrationParalyzeObjectFilter'})
 
     def kill_rule(self, target, rule):
-        """E205 complete signature; survival/player credit, not fling/death dispatch."""
+        """E205 complete signature."""
         config = {key: value for key, value in rule.items() if key not in ('xmlns', 'id')}
         return (target.template == 'SovietCrane'
                 and config == {'Effect': 'KILL', 'Amount': '1.5',
@@ -305,6 +306,7 @@ class Infiltrators:
 
     def tick(self):
         world = self.world
+        now = world.frame_now()
         for key, (spy, target) in list(self.going.items()):
             if not spy.alive or not target.alive or spy.mode != 'infiltrate' or spy.goal is not target:
                 self.going.pop(key)
@@ -326,7 +328,6 @@ class Infiltrators:
                 if not self.port_entry_measured(spy):
                     world.gap('InfiltratorContain', target.template, '港口入楼时资格变化未对拍')
                     continue
-                now = world.frame_now()
                 if now < self.module(target).blocked_until():
                     continue
                 # INFERRED: XML duration beyond the measured second-entry window;
@@ -334,7 +335,7 @@ class Infiltrators:
                 self.module(target).block(now + simunits._frames(simunits._secs(rule['BlockedDuration'])))
                 # INFERRED: attach local sight at accepted entry; exact activation
                 # phase/observer identity were not measured. Keep ordinary yards' delay.
-                self.observers.append((spy.owner, target, world.frame_now()))
+                self.observers.append((spy.owner, target, now))
                 world.gap('InfiltratorContain', target.template,
                       '港口精确入楼/观察者/死亡清理/阻断到期未对拍，见 work/re/e201_port.md')
                 world.world.remove(spy, '进港渗透')
@@ -360,19 +361,13 @@ class Infiltrators:
                 self.mark(target, 'reset_repeat' if self.entered(target, 'reset') else 'reset')
                 # A543 engine_infreset_t: the host's own SPECIALPOWER1_READY drops at entry and comes back one
                 # ReloadTime later (Chronosphere off past 35 s; the curtain back in ~150 frames, its known charge).
-                now = world.frame_now()
                 for m in target.find(interfaces.SpecialPower) if target.modules else ():
-                    rules = simunits.power_rules(target.template, m.power(), world.own)
-                    m.set_ready_at(now + (rules['reload'] if rules else 0))
+                    m.set_ready_at(now + simpower.reload_frames(world, target, m))
                 world.world.remove(spy, '进楼渗透')
                 world.change()
                 continue
             if self.kill_rule(target, rule):
-                # INFERRED: ordinary lethal cleanup; E138 only observes survival,
-                # not the fling trajectory, death animation or death-module dispatch.
-                self.mark(target, 'kill')
-                world.gap('InfiltratorContain', target.template,
-                      'KILL存活及玩家击杀归属已接，抛飞/死亡模块派发未对拍，见 work/re/e205_kill.md')
+                self.mark(target, 'kill')     # an ordinary kill: the spy's SlowDeath linger (A544 engine_infkill d)
                 prior_attacker = spy.last_by is not None
                 world.world.kill(spy, '起重机拒绝渗透')
                 if not spy.alive and not prior_attacker:

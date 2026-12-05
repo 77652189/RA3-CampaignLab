@@ -6,6 +6,12 @@ import engine.data.units as simunits
 from engine.kernel import interfaces
 
 
+def reload_frames(world, b, m):
+    """b's SpecialPower module m: its power's ReloadTime in frames (none known: 0)."""
+    rules = simunits.power_rules(b.template, m.power(), world.own)
+    return rules['reload'] if rules else 0
+
+
 def charge_due(world, frame, unpowered):
     """The first charge of a SpecialPower module with AvailableAtStart false, kept on the module (first_charge): over
     ReloadTime after the frame its thing was made (made_frame; review 141 A388: a script's at frame 19 is ready at
@@ -18,8 +24,7 @@ def charge_due(world, frame, unpowered):
                 continue
             at = m.first_charge()
             if at is None:
-                rules = simunits.power_rules(b.template, m.power(), world.own)
-                m.set_first_charge(m.made_frame() + (rules['reload'] if rules else 0))
+                m.set_first_charge(m.made_frame() + reload_frames(world, b, m))
             elif frame < at and 'POWERED' in b.kinds and unpowered(b):
                 m.set_first_charge(at + 1)
 
