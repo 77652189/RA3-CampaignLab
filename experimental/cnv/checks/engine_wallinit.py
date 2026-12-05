@@ -73,6 +73,8 @@ FLAG_SCENES = {
     ('wallinitflags', 'b'): dict(spawn=True, wall_status=2),
     ('wallinitinherit', 'b'): dict(roles=('child', 'none', 'segment'),
                                   secondary_roles=('child', 'segment'), wall_status=2),
+    ('wallinitinherit', 'c'): dict(spawn=True, roles=('child', 'none', 'segment'),
+                                  secondary_roles=('child', 'segment'), wall_status=4),
 }
 
 
@@ -146,7 +148,9 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
                    [('INCREMENT_COUNTER', 1, counter)], once=False)]
     t.expect = [(role, 2, '==', 10 + int(role in secondary_roles)) for role in roles]
     if not spawn or secondary_status != 'WALL_SEGMENT':
-        counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
+        # Status counts are exact. A named spawn leaves the preplaced wall in place.
+        counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'),
+                most=1 + len(roles) * (2 if spawn else 1))
         expected_wall_status = int(secondary_status == 'WALL_SEGMENT') if wall_status is None else wall_status
         t.expect.append(('WallStatus', 2, '==', expected_wall_status))
     t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=len(t.counters)))]
