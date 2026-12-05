@@ -173,6 +173,7 @@ MODEL_START_SCENES = {
     'a': (None, 0, 3),
     'b': ('default', 0, 2),
     'c': ('disabled', 1, 7),
+    'd': ('custom', 0, 1),
 }
 
 
