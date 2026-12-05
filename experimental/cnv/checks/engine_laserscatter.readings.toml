@@ -158,3 +158,20 @@ bench = "X178 CampLaserScatL_mcp_1204_212032: ua records the second lane's secon
 proves = "The secondary takes scatter damage in the lane scripted Neutral from shooter to target owner and Friend in reverse."
 expect = ["win(8, 12, 'incoming friend splash HP') == [93] * 5"]
 mismatch = {xfail = "The incoming-Friend secondary stays at 100% in the simulator; see work/re/x178_weaponscatter_oneway.md and handoff-x.md."}
+
+[[reading]]
+id = "vehicle_filter_control_has_two_primary_hits_and_no_filtered_secondary_hit"
+scene = {build = "engine_laserscatter", check = "m", until = 13}
+bench = "X179 CampLaserScatM_mcp_1204_213816: the four targets were at 100% at s2.87–5.20. Both primary targets reached 47% while the filtered secondary stayed at 100% at s5.67–14.27."
+proves = "Both Mirage tanks hit their primary targets. Adding VEHICLE to the regular node's exclusion filter leaves its secondary vehicle unharmed in this layout."
+let = {primaries = "('retail primary HP', 'vehicle excluded primary HP')"}
+expect = ["all(win(4, 4, k) == [100] for k in (*primaries, 'retail splash HP', 'vehicle excluded splash HP'))",
+          "all(max(win(8, 12, k)) < 100 for k in primaries)", "win(8, 12, 'vehicle excluded splash HP') == [100] * 5"]
+
+[[reading]]
+id = "stock_mirage_scatter_hits_the_secondary_vehicle_in_the_filter_control"
+scene = {build = "engine_laserscatter", check = "m", until = 13}
+bench = "X179 CampLaserScatM_mcp_1204_213816: at f79 the stock secondary vehicle lost 25 HP (355/380), then read 93% at s5.67–14.27."
+proves = "The production filter allows this secondary vehicle to take scatter damage at the same spacing where adding VEHICLE to the exclusion filter leaves it whole."
+expect = "win(8, 12, 'retail splash HP') == [93] * 5"
+mismatch = {xfail = "The stock secondary vehicle stays at 100% in the simulator. The filtered vehicle matching 100% alone cannot validate filtering; see work/re/x179_weaponscatter_vehicle_filter.md and handoff-x.md."}

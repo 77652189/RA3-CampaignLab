@@ -15,6 +15,7 @@ The distance scenes fire two stock shots, then swap the lanes to check placement
 2026-12-04 i: At equal offsets the enemy secondary reaches 93% and the mutual ally stays at 100%.
 2026-12-04 j: Both primary targets reach 47% and the enemy and neutral secondary targets reach 93%.
 2026-12-04 k/l: The one-way Friend secondary stays at 100% when set by the shooter and reaches 93% in reverse.
+2026-12-04 m: Both primary targets reach 47%; the stock and vehicle-excluded secondary targets reach 93% and 100%.
 """
 import re
 from pathlib import Path
@@ -32,21 +33,22 @@ END = MIRAGE + 'CannonNodeEnd'
 OCL = 'OCL_' + NODE
 TARGET = 'JapanAntiVehicleVehicleTech1'
 
-# Counter label, clone name, remove laser, edit endpoint, remove dispatch,
+# Counter label, clone name, remove laser, edit endpoint, scatter edit,
 # second lane's splash and x offsets, splash owner, outgoing/incoming relations, and whether its splash takes damage.
 SCENES = {
-    'a': ('long', 'CNV_LongScatter', False, False, False, 75, 155, 's1', None, True),
-    'b': ('off', 'CNV_ModScatter', True, False, False, 75, 155, 's1', None, True),
-    'c': ('end long', 'CNV_LongScatterEnd', False, True, False, 75, 155, 's1', None, True),
-    'd': ('end off', 'CNV_ModScatterEnd', True, True, False, 75, 155, 's1', None, True),
-    'e': ('dispatch off', 'CNV_NoScatterDispatch', False, False, True, 75, 155, 's1', None, False),
-    'f': ('far', None, False, False, False, 160, 155, 's1', None, False),
-    'g': ('far', None, False, False, False, 160, -155, 's1', None, False),
-    'h': ('same owner', None, False, False, False, 75, 155, 'p1', None, False),
-    'i': ('ally', None, False, False, False, 75, 155, 's2', ('Friend', 'Friend'), False),
-    'j': ('neutral', None, False, False, False, 75, 155, 's2', ('Neutral', 'Neutral'), True),
-    'k': ('outgoing friend', None, False, False, False, 75, 155, 's2', ('Friend', 'Neutral'), False),
-    'l': ('incoming friend', None, False, False, False, 75, 155, 's2', ('Neutral', 'Friend'), True),
+    'a': ('long', 'CNV_LongScatter', False, False, None, 75, 155, 's1', None, True),
+    'b': ('off', 'CNV_ModScatter', True, False, None, 75, 155, 's1', None, True),
+    'c': ('end long', 'CNV_LongScatterEnd', False, True, None, 75, 155, 's1', None, True),
+    'd': ('end off', 'CNV_ModScatterEnd', True, True, None, 75, 155, 's1', None, True),
+    'e': ('dispatch off', 'CNV_NoScatterDispatch', False, False, 'remove', 75, 155, 's1', None, False),
+    'f': ('far', None, False, False, None, 160, 155, 's1', None, False),
+    'g': ('far', None, False, False, None, 160, -155, 's1', None, False),
+    'h': ('same owner', None, False, False, None, 75, 155, 'p1', None, False),
+    'i': ('ally', None, False, False, None, 75, 155, 's2', ('Friend', 'Friend'), False),
+    'j': ('neutral', None, False, False, None, 75, 155, 's2', ('Neutral', 'Neutral'), True),
+    'k': ('outgoing friend', None, False, False, None, 75, 155, 's2', ('Friend', 'Neutral'), False),
+    'l': ('incoming friend', None, False, False, None, 75, 155, 's2', ('Neutral', 'Friend'), True),
+    'm': ('vehicle excluded', 'CNV_ScatterNoVehicle', False, False, 'exclude vehicles', 75, 155, 's1', None, False),
 }
 
 
@@ -54,7 +56,7 @@ def asset(source, tag, key):
     return re.search(rf'<{tag}\s+id="{key}".*?</{tag}>', source, re.S).group()
 
 
-def clone(custom, remove, endpoint, dispatch_off):
+def clone(custom, remove, endpoint, scatter_edit):
     sage = Path(labpaths.SDK3) / 'SageXML'
     xml = (sage / 'Allied/Units' / (MIRAGE + '.xml')).read_text(encoding='utf-8')
     xml = xml.replace(f'"{MIRAGE}"', f'"{custom}"').replace(f'"{CANNON}"', f'"{custom}Weapon"')
@@ -62,9 +64,12 @@ def clone(custom, remove, endpoint, dispatch_off):
     base, node = (asset(source, 'GameObject', key) for key in (BASE, NODE))
     base = base.replace(BASE, custom + 'Base')
     original_base = base
-    if dispatch_off:
+    if scatter_edit == 'remove':
         node, edits = re.subn(r'\s*<WeaponScatterEffectUpdate\b.*?</WeaponScatterEffectUpdate>', '', node, flags=re.S)
         assert edits == 1
+    elif scatter_edit == 'exclude vehicles':
+        assert node.count('Exclude="AIRCRAFT"') == 1
+        node = node.replace('Exclude="AIRCRAFT"', 'Exclude="AIRCRAFT VEHICLE"')
     elif remove:
         base, edits = re.subn(r'\s*<LaserScatterUpdate\b[^>]*/>', '', base)
         assert edits == 1
@@ -105,10 +110,10 @@ def mission():
 
 def check(m, scene):
     m.ext = True
-    variant, custom, remove, endpoint, dispatch_off, offset, variant_dx, splash_owner, relation, splash_hit = SCENES[scene]
+    variant, custom, remove, endpoint, scatter_edit, offset, variant_dx, splash_owner, relation, splash_hit = SCENES[scene]
     if custom is not None:
-        m.units.append(clone(custom, remove, endpoint, dispatch_off))
-    measure_primary = dispatch_off or custom is None
+        m.units.append(clone(custom, remove, endpoint, scatter_edit))
+    measure_primary = scatter_edit is not None or custom is None
     t = Test()
     p1 = m.player('p1')
     x, y = m.site('base gun')
