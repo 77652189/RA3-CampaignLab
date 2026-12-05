@@ -597,7 +597,7 @@ def engine_ainodesfull():
 
     CHECKS = {k: {'a': a} for k in ('ainf0', 'ainf1', 'ainf2', 'ainf3', 'ainf4', 'ainf5', 'aiopn1900', 'aiopn2250',
                                     'ains1', 'ains2', 'ains2l', 'ains2a', 'ains2b', 'ains2c', 'ains2d', 'ains2n',
-                                    'aiinca', 'aiincb', 'aiincc', 'aicbl', 'aicbw', 'aicbn', 'aicbm', 'aicbx', 'aicby')}
+                                    'aiinca', 'aiincb', 'aiincc', 'aicbl', 'aicbw', 'aicbn', 'aicbm', 'aicbx', 'aicby', 'aicbz', 'aicbv')}
     return dict(CHECKS=CHECKS)
 
 

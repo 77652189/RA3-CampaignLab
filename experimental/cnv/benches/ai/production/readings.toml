@@ -432,6 +432,28 @@ at 875 and has 291 cells by 1000)"""
 proves = "simai Brain.placeable_cells: no wider area for the water cells"
 expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 10, [4] * 10]"
 
+[[reading]]
+bench_id = "engine_ainodesfull"
+id = "water_cells_at_the_east_base_are_at_least_40"
+scene = {build = "aicbz", check = "a", until = 70.0}
+bench = """\
+B 12-04 (CampCanBuildZ, run_queue): WATER DEEP_WATER Min 10 / Min 40 both out (0 / 0 from s32) -- with aicby the \
+engine counts 40..99 water cells at the east base"""
+proves = "simai Brain.placeable_cells for WATER: the count of the water cells"
+expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[0] * 10, [0] * 10]"
+mismatch = "sim 4 / 4 (no water cell within 600 of the yard); 40..99 fits 30-unit cells out to ~1050, not the build radius 600 (work/re/b1127_cbbos.md H8)"
+
+[[reading]]
+bench_id = "engine_ainodesfull"
+id = "water_cells_at_the_east_base_are_not_the_ore_nodes"
+scene = {build = "aicbv", check = "a", until = 70.0}
+bench = """\
+B 12-04 (CampCanBuildV, run_queue): aicbw with the two ore nodes 525 from the yard (and their pad) taken off: still \
+4 / 0 from s41 -- what the engine counts as water there is not the cells under the ore nodes"""
+proves = "simai Brain.placeable_cells for WATER: obstacles' cells are not what passes the water bits"
+expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 10, [0] * 10]"
+mismatch = "sim 0 / 4 as aicbw (no water cell within 600 of the yard)"
+
 # Bench readings of benches/ai/production/checks.py#engine_aiomove (format: experimental/cnv/readings.py; runner: tests/conformance).
 # What an OpeningMove line builds (bench 2026-11-09, rounds 83-90).
 

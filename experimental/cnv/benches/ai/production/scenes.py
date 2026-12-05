@@ -629,7 +629,8 @@ def ainodesfull_bench():
     aicb* (B 11-27, CanBuildBuildingsOnSurfaceHeuristic on both states, SURFACES; work/re b1127_cbbos.md): Min <= the
     AI's placeable cells of the Surfaces <= Max. aicbl LAND any / none, aicbw the retail NavalBase form (WATER none) /
     WATER any, aicbn LAND at least 2000 / 30000 cells (the scale: the yard's radius 600 holds ~11300 cells), aicbx
-    WATER / DEEP_WATER at least 2000 (11-28: both false, the land cells are not counted as water).
+    WATER / DEEP_WATER at least 2000 (11-28: both false, the land cells are not counted as water), aicbz WATER at least
+    10 / 40, aicbv aicbw with the two ore nodes 525 from the yard taken off (H7: what the "water" count is).
     """
     import math
 
@@ -649,9 +650,11 @@ def ainodesfull_bench():
                 'aicbx': ('Surfaces="WATER" MinPlacementGridCells="2000"',
                           'Surfaces="DEEP_WATER" MinPlacementGridCells="2000"'),
                 'aicby': ('Surfaces="WATER DEEP_WATER" MinPlacementGridCells="100"',
-                          'Surfaces="WATER DEEP_WATER" MinPlacementGridCells="1000"')}
+                          'Surfaces="WATER DEEP_WATER" MinPlacementGridCells="1000"'),
+                'aicbz': ('Surfaces="WATER DEEP_WATER" MinPlacementGridCells="10"',
+                          'Surfaces="WATER DEEP_WATER" MinPlacementGridCells="40"')}
 
-    def mission(name, refineries, miners=0, open_node=None, share=None, extra=False, income=None, surface=None):
+    def mission(name, refineries, miners=0, open_node=None, share=None, extra=False, income=None, surface=None, bare=False):
         m = setup.mission(name, near=True)
         filename, xml, asset = m.assets[0]
         states = [setup._state('CNVNodesFull', '', setup.INF, gate='const').replace(
@@ -716,6 +719,15 @@ def ainodesfull_bench():
             layout.OBJECTS = list(m.map.OBJECTS) + new
             layout.SCENERY = [o for o in m.map.SCENERY if all(math.dist((o.x, o.y), (d.x, d.y)) >= 300 for d in new)]
             m.map = layout
+        if bare:                     # aicbv: the two ore nodes inside the AI yard's build radius taken off
+            import types
+            yard = m.map.SITES['east base']
+            layout = types.ModuleType(m.map.__name__)
+            layout.__dict__.update(vars(m.map))
+            layout.OBJECTS = [o for o in m.map.OBJECTS
+                              if o.template != 'OreNode' or math.dist((o.x, o.y), (yard.x, yard.y)) > 700]
+            layout.SITES = {k: v for k, v in m.map.SITES.items() if k != 'east refinery'}   # their pad goes too
+            m.map = layout
         return m
 
 
@@ -738,7 +750,8 @@ def ainodesfull_bench():
                'aiinca': lambda: mission('CampIncomeA', 0, income=('true', (0.5, 1.5), 150.0)),
                'aiincb': lambda: mission('CampIncomeB', 0, income=('false', (0.5, 1.5), None)),
                'aiincc': lambda: mission('CampIncomeC', 2, income=('true', (0.5, 3.0), None)),
-               **{b: (lambda b=b: mission(f'CampCanBuild{b[-1].upper()}', 0, surface=SURFACES[b])) for b in SURFACES}}
+               **{b: (lambda b=b: mission(f'CampCanBuild{b[-1].upper()}', 0, surface=SURFACES[b])) for b in SURFACES},
+               'aicbv': lambda: mission('CampCanBuildV', 0, surface=SURFACES['aicbw'], bare=True)}
     return dict(MISSION=MISSION)
 
 
