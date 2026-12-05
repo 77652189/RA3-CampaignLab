@@ -146,6 +146,13 @@ proves = "The named retail Soviet walls spawn 45 units apart and transfer togeth
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 0, 1, 0)] * 3"
 
 [[reading]]
+id = "returning_the_spawned_japanese_wall_segment_leaves_its_adjacent_hub_with_the_recipient"
+scene = {build = "walljpnnear", check = "c", until = 20}
+bench = "E949 CampWallJNearC_mcp_1204_162220: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s2.93–6.0, 110 / 11 / 1 / 1 at s7.0–11.0, 110 / 11 / 2 / 0 at s12.07–16.0, and 10 / 11 / 2 / 0 at s17.0–21.13."
+proves = "The named script-spawned Japanese walls start 45 units apart and transfer together. Returning the segment restores the original owner's WALL_SEGMENT count while the adjacent hub still belongs to the recipient. Both walls survive the later hub return. Paid connections and exact ownership transition frames remain gaps."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'WallStatus', 'NewWallStatus')) for s in (4, 5, 8, 10, 14, 15, 18, 19)] == [(10, 11, 2, 0)] * 2 + [(110, 11, 1, 1)] * 2 + [(110, 11, 2, 0)] * 2 + [(10, 11, 2, 0)] * 2"
+
+[[reading]]
 id = "returning_the_spawned_soviet_wall_hub_leaves_its_adjacent_segment_with_the_recipient"
 scene = {build = "wallsovnear", check = "c", until = 20}
 bench = "E947 CampWallSNearC_mcp_1204_160755: spawned hub / spawned segment / original WallStatus / recipient WallStatus = 10 / 11 / 2 / 0 at logic s3.0–6.0, 110 / 11 / 1 / 1 at s7.0–11.0, 10 / 11 / 1 / 1 at s12.07–15.07, and 10 / 11 / 2 / 0 at s16.07–21.13."
