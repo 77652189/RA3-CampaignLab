@@ -608,10 +608,10 @@ class Sim:
                                             self, b, why, (self.frame_now(), self.cond_memory) if named_dying else None), modify=lambda b: simmodifier.modify(self, b),
                                         pay=lambda b, amount: self.wallet.deposit(b.owner, amount), upgrades=lambda b: {u.lower() for u in {*b.upgrades, *self.player_ups.get(b.owner, ())}},
                                         toggled=lambda b, m: simtoggle.entered(self, b, m, self.world.modify),
-                                        suppression_at=lambda b, f: simdamage.suppression_at(
-                                            self.suppression_fields, b, f),
+                                        suppression_at=lambda b, f: simdamage.suppression_at(self.suppression_fields, b, f),
                                         spawn=lambda b, m, template: self.spawn_child(b, m, template, self.t), make=lambda b, tm, x, y: self.add(simworld.free_name(self, '#made', f'of {b.name}'), tm, b.owner, x, y, by=b.name, at=self.t),
                                         reveal_map=lambda owner: self.act('MAP_REVEAL_ALL_PERM', (owner,), None),
+                                        player_relation=lambda owner, other: self.relations.get((owner, other)),
                                         vacate=lambda b, delete: self.garrison.died(b, delete), living=self.living, holds=self.emp_book)
         self.used = self.world.used         # ALIGN keys the run leaned on
         self.unknown = {}                   # condition / action names the simulator does not know: count

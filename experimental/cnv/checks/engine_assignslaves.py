@@ -230,3 +230,50 @@ def frame_check(m):
 
 CHECKS['engine_assignrace']['b'] = frame_check
 CONTROLS = {'engine_assignoff': 'engine_assignon'}
+
+
+def repair_relations_scene():
+    m = mission(False)
+    m.name = 'CampRepairRel'
+    m.ext = True
+    m.ext_logs = ('units105to300',)
+    for role, site, side in [('friend', 'base gun', 's2'), ('enemy', 'high gun', 's1')]:
+        m.put(m.role('bay').template, site, role=role + ' bay', name='Repair Bay ' + role)
+        m.put(m.role('target').template, site, 0, 170, side=side, role=role, name='Repair ' + role)
+    return m
+
+
+def repair_relations_check(m):
+    """E987: the same damaged vehicle 170 from a bay, owned by self, friend or enemy.
+
+    E987: the owner and mutual friend both get UNDERGOING_REPAIR and heal.
+    Enemy health stays at 20 percent (engine_assignslaves.readings.toml).
+    """
+    t = Test()
+    p, ally = m.player('p1'), m.player('s2')
+    targets = [(m.role(role).name, label, weight) for role, label, weight in
+               [('target', '同主', 1), ('friend', '友军', 2), ('enemy', '敌军', 4)]]
+    t.scripts = [
+        Script('Test - start', [], [
+            ('MAP_REVEAL_ALL_PERM', p),
+            ('PLAYER_RELATES_PLAYER', p, ally, (2, 0.0, 'Friend')),
+            ('PLAYER_RELATES_PLAYER', ally, p, (2, 0.0, 'Friend')),
+            ('SET_MILLISECOND_TIMER', 'Repair damage', 8.0),
+            *[('UNIT_CHANGE_OBJECT_STATUS', target, 'NO_ATTACK', 1) for target, _, _ in targets]]),
+        Script('Test - damage', [('TIMER_EXPIRED', 'Repair damage')],
+               [('UNIT_SET_HEALTH', target, 20.0) for target, _, _ in targets]),
+    ]
+    t.counters.append(('RepairSeen', '曾进入维修'))
+    for target, label, weight in targets:
+        counted(f'RepairHP{weight}', label, t, health=target)
+        t.scripts.append(Script(f'Test - repair seen {weight}', [
+            ('UNIT_HAS_OBJECT_STATUS', target, 'UNDERGOING_REPAIR')],
+            [('INCREMENT_COUNTER', weight, 'RepairSeen')]))
+    t.expect = [('曾进入维修', 10, '==', 3, 19), ('同主', 15, '>', 20, 19),
+                ('友军', 15, '>', 20, 19), ('敌军', 10, '==', 20, 19)]
+    t.bench = [('bench_watch', dict(seconds=22, every=1, sheet=False, lines=4))]
+    return t
+
+
+MISSION['engine_repairrel'] = repair_relations_scene
+CHECKS['engine_repairrel'] = {'a': repair_relations_check}

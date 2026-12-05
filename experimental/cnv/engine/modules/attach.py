@@ -11,12 +11,12 @@ through the body's attachment_rules forward; the attachments themselves: Sim.att
 
 One more shape, the retail repair drone's (BaseRepairDrone, REPAIR: the whole block compared), is an update of its own
 (E66 / E181, checks/engine_assignslaves.py): a drone holding none takes the nearest hurt vehicle / aircraft of its
-owner within Range of its slaver that no other drone or AssignSlaves dispatch mends (BOOBY_TRAPPED ones first), marks
+owner or a friendly player within Range of its slaver that no other drone or AssignSlaves dispatch mends (BOOBY_TRAPPED ones first), marks
 it TARGETED_FOR_REPAIR, after InitialAttachDelay plus the straight flight at SPEED attaches (the
 parent UNDERGOING_REPAIR, the drone ATTACHED, riding it), mends it its PassiveAreaEffectBehavior's
-HealingPointsPerSecond once a SurveyDelayFrames (20: 26.7 HP a pulse, E235 d) and lets go -- both statuses cleared -- once it is whole, dead, another owner's or out of Range
-of the slaver. An AssignSlaves press sends an idle one the same way (send). The flight (no acceleration), a scan every frame, nearest as the best parent and the owner alone for
-ALLIES are INFERRED."""
+HealingPointsPerSecond once a SurveyDelayFrames (20: 26.7 HP a pulse, E235 d) and lets go -- both statuses cleared -- once it is whole, dead, ineligible or out of Range
+of the slaver. An AssignSlaves press sends an idle one the same way (send). The flight (no acceleration), a scan every frame,
+nearest as the best parent and requiring mutual Friend for ALLIES are INFERRED (E987 tested mutual diplomacy)."""
 import math
 import re
 import xml.etree.ElementTree as ET
@@ -155,8 +155,8 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
     PHASE = 'assignments'
     STATE = ('held', 'due', 'on')
     RECORDED = ()
-    ALIGN = {'drone repair': '部分对齐：原版修理无人机自己找最近的受损己方车辆贴上去修（E66 / E181）；'
-                             '飞行时间、每帧扫描、最近即最佳、ALLIES 只认同一玩家为 INFERRED'}
+    ALIGN = {'drone repair': '部分对齐：原版修理无人机自动贴上受损的同主及双向友好车辆（E66 / E181 / E987）；'
+                             '飞行时间、每帧扫描、最近即最佳及友好须双向为 INFERRED'}
     held, due, on = None, 0, False
 
     def module_id(self):
@@ -169,7 +169,11 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
         return self.held
 
     def _fits(self, p, home):
-        return (p.alive and not p.deleted and p.owner == self.thing.owner and p.kinds & PARENT_KINDS
+        owner = self.thing.owner
+        # E987: mutual Friend is eligible. Requiring both directions is INFERRED.
+        friendly = p.owner == owner or (
+            self.world.player_relation(owner, p.owner) == self.world.player_relation(p.owner, owner) == 'Friend')
+        return (p.alive and not p.deleted and friendly and p.kinds & PARENT_KINDS
                 and 'NOT_IN_WORLD' not in p.status
                 and math.hypot(p.x - home.x, p.y - home.y) - p.radius <= self.data.repair['range'])
 

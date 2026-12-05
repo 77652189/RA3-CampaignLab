@@ -13,7 +13,7 @@ def no_blocks(template, tag):
 class World:
     def __init__(self, blocks=no_blocks, tags=factory.TAGS, kill=None, remove=None, pay=None, toggled=None,
                  modify=None, suppression_at=None, spawn=None, vacate=None, create=None, fire=None, upgrades=None,
-                 living=None, holds=None, make=None, reveal_map=None):
+                 living=None, holds=None, make=None, reveal_map=None, player_relation=None):
         """blocks(template, tag) -> [(head, inner)]: the template data port; tags: the factory's registry;
         kill(thing, why, death, cause): the host's death of a thing (World.kill); create(thing, ocl, airborne): the
         host's making of what a thing's death lists (World.create); fire(thing, weapon): the host's firing of a
@@ -31,6 +31,7 @@ class World:
         self._spawn, self._vacate, self._create, self._fire, self._upgrades = spawn, vacate, create, fire, upgrades
         self._living, self._holds, self._make = living, holds, make
         self._reveal_map = reveal_map
+        self._player_relation = player_relation
         self.schedule = schedule.Schedule()
         self.data = {}          # (template, tag, index) -> ModuleData, parsed once a world
         self.block_lists = {}   # (template, tag) -> the port's blocks, asked once a world
@@ -166,6 +167,10 @@ class World:
         if self._reveal_map is None:
             raise RuntimeError(f'World.reveal_map({owner!r}): this world has no host to reveal with')
         self._reveal_map(owner)
+
+    def player_relation(self, owner, other):
+        """The host's explicit directional diplomacy (Friend, Enemy, Neutral, or None)."""
+        return self._player_relation(owner, other) if self._player_relation else None
 
     def toggled(self, thing, module):
         """A toggle module entered its next ToggleState (ToggleStatusSpecialAbilityUpdate): the host re-sets what the

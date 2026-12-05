@@ -86,3 +86,12 @@ bench = "E235 d (CampAssignOnD_mcp_1125_052018): the same 15 steps of 480/18 fro
 proves = "AssignSlavesTargetObjectSpecialPower: the commanded target is mended by a drone like the uncommanded one"
 item = "物体模块 Behaviors/AssignSlavesTargetObjectSpecialPower"
 expect = "sorted(set(r['血量'] for r in rows)) == [20, 25, 31, 36, 42, 47, 53, 58, 64, 70, 75, 81, 86, 92, 97, 100]"
+
+[[reading]]
+id = "repair_drones_auto_attach_to_same_owner_and_mutual_friends"
+scene = {build = "engine_repairrel", check = "a", until = 22}
+bench = "E987 CampRepairRelA_mcp_1204_233022: at logic s8.67 the three targets are at 20%. The UNDERGOING_REPAIR latch reads 3 at s9.67 (self=1, friend=2, enemy=4) and stays there. HP self/friend/enemy is 25/25/20 at s10.73, 47/47/20 at s15.73, and 70/70/20 at s20.8."
+proves = "With no repair command, retail bay drones select hurt vehicles of their owner and of a mutual Friend. The enemy control stays at its damaged health. One-way diplomacy and mid-repair diplomacy changes remain gaps."
+expect = ["win(10, 20, '曾进入维修') == [3] * 11",
+          "all(hp > 20 for role in ('同主', '友军') for hp in win(11, 20, role))",
+          "win(10, 20, '敌军') == [20] * 11"]
