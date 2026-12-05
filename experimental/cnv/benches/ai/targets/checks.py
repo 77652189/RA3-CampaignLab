@@ -1095,7 +1095,17 @@ def engine_aiunderattack_gate_c():
     """Read delayed UnderAttack / ordinary friendly gates; no episode is a gate reading."""
     a = engine_aiunderattack()["shared"].a
 
-    CHECKS = {'aiuagate': {'a': a}}
+
+    def u(m):   # aiuaunit: the same fight on the AI's tank 'ua mark' instead of its plant
+        t = a(m)
+        plant, mark = m.role('closest plant').name, m.role('ua mark').name
+        for s in t.scripts:
+            s.do = [tuple(mark if x == plant else x for x in act) for act in s.do]
+        t.bench = [('bench_watch', dict(seconds=40, every=10, sheet=False, lines=4))]
+        return t
+
+
+    CHECKS = {'aiuagate': {'a': a}, 'aiuaunit': {'a': u}}
     return dict(CHECKS=CHECKS)
 
 

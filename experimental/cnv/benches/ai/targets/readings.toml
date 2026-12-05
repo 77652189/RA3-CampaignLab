@@ -873,3 +873,16 @@ bench = "C 11-15 CampUAByWA_mcp_1115_180416: CNVClosest0 (UnderAttackByWaterEnem
 proves = "simai targets: UnderAttackBy's Location rules a land source out of the Water slot"
 item = "AI 目标/AITargetingHeuristic.HeuristicType=UnderAttackBy"
 expect = "not [r for r in teams() if r['state_key'] == 'CNVClosest0' and r['target']]"
+
+# B 12-04 aiuaunit (scenes.aiunderattack_gate_c unit): FriendlyUnit UnderAttack lanes woken at 3 s / 15 s, controls
+# without UnderAttack at the same times; the Hammer fires at the AI's units from f18 and is deleted at 3 s.
+
+[[reading]]
+bench_id = "engine_aiunderattack_gate_c"
+id = "the_underattack_lane_takes_a_unit_only_inside_five_seconds_of_its_hit"
+scene = {build = "aiuaunit", check = "a", until = 22, teams = true}
+bench = "B 12-04 CampUAUnitA_mcp_1204_191933: CNVClosest0 (3 s) f49 found 3188, the one candidate whose gate is true (last hit f33, the Hammer's); CNVClosest1 (15 s) f229 found=0, every gate false; controls CNVClosest2 f49 and CNVClosest3 f229 both take a unit. The game's Hammer hit the unit by the plant, the simulator's the mark: which unit is hit is not compared"
+proves = "simai targets: FriendlyUnit honours UnderAttack (the friendly filter's gate), the window last hit + 5 s"
+item = "AI 目标/AITargetingHeuristic.UnderAttack"
+let = {lane = "lambda k: [r for r in teams() if r['state_key'] == k and r['target']]"}
+expect = ["lane('CNVClosest0') and lane('CNVClosest0')[0]['frame'] < 60", "not lane('CNVClosest1')", "lane('CNVClosest2')", "lane('CNVClosest3')"]

@@ -899,7 +899,9 @@ class Brain:
         # UnderAttackBy's candidates: the last sources of my objects still under attack (D161's window, last hit + 5 s);
         # bench aiuabl: the tank hits the plant f18, the slot picks it f19. Allies' objects and the source's record
         # once the window shuts INFERRED (work/re/c_underattackby_resume_report.md)
-        by = {s for i, s in self.hurt_by.items() if frame - self.hurt_at[i] <= 5 * FPS}
+        # UnderAttack="true" (friendly heuristics) reads the same record and window (D161; bench aiuaunit, B 12-04)
+        hurt = {i for i, at in self.hurt_at.items() if frame - at <= 5 * FPS}
+        by = {s for i, s in self.hurt_by.items() if i in hurt}
         things = []
         for b, i in seen:
             owner = b.owner if b.owner != simworld.CIV else ''
@@ -908,7 +910,7 @@ class Brain:
                                    water=b.surface == 'water', value=float(self.host.cost(b.template)),
                                    shore=world.ground.shore(b.x, b.y, self.view.water_at(b.x, b.y)),
                                    hits=simrange.hits(b.weapons) if b.weapons else frozenset(),
-                                   under_attack=frame - self.hurt_at.get(i, -10 ** 9) <= 2 * FPS,
+                                   under_attack=i in hurt,
                                    attacking_us=b.serial in by, name=b.name))                    # script name (NamedObject)
         self.view.things = things
         if 'targets' in self.host.blocks:

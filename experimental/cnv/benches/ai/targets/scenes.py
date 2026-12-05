@@ -1635,7 +1635,38 @@ def aiunderattack_gate_c():
         return m
 
 
-    MISSION = {'aiuagate': mission}
+    def unit():
+        """B 12-04 aiuaunit: the gate on the AI's own unit (retail's one UnderAttack use is FriendlyUnit). Hammer A
+        shoots the AI's tank 'ua mark' from 2 s and is deleted at 3 s; lanes 0 / 1 FriendlyUnit UnderAttack woken at
+        3 s / 15 s, lanes 2 / 3 the same without UnderAttack. Predicted (D161: last hit + 75 frames): lane 0 takes the
+        mark, lane 1 does not, the controls take a unit."""
+        m = original()
+        m.name = 'CampUAUnit'
+        filename, xml, asset = m.assets[0]
+        xml = xml.replace('<AIStrategicStateDefinition ',
+            '<AITargetingHeuristic id="CNVUAUnit" HeuristicType="FriendlyUnit" Relationship="SAME_PLAYER" UnderAttack="true"/>'
+            '\n  <AITargetingHeuristic id="CNVUAUnitCtl" HeuristicType="FriendlyUnit" Relationship="SAME_PLAYER"/>'
+            '\n  <AIStrategicStateDefinition ', 1)
+        for i in range(4):
+            pattern = rf'(<AIStrategicStateDefinition id="CNVClosest{i}".*?</AIStrategicStateDefinition>)'
+            def change(match, i=i):
+                state = match[0].replace('<ConstantHeuristic/>', f'<ScriptedFlagHeuristic FlagName="CNV UA {i}"/>')
+                return re.sub(r'TargetHeuristic="[^"]+"',
+                              'TargetHeuristic="' + ('CNVUAUnit' if i < 2 else 'CNVUAUnitCtl') + '"', state)
+            xml, n = re.subn(pattern, change, xml, flags=re.S)
+            assert n == 1
+        m.assets[0] = filename, xml, asset
+        m.put('AlliedAntiVehicleVehicleTech1', 'carrier home', 300, 300, side='s1', name='UNIT - UA Mark', role='ua mark')
+        start = next(s for s in m.scripts if s.name == 'CNV AI - Start')
+        for i in range(4):
+            timer = f'CNV UA Gate {i}'
+            start.do.append(('SET_MILLISECOND_TIMER', timer, 3.0 if i % 2 == 0 else 15.0))
+            m.scripts.append(Script(timer, [('TIMER_EXPIRED', timer)], [('SET_FLAG', f'/CNV UA {i}', 1)]))
+        m.facts['stop at'] = 3.0
+        return m
+
+
+    MISSION = {'aiuagate': mission, 'aiuaunit': unit}
     return dict(MISSION=MISSION)
 
 

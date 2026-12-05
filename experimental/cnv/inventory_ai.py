@@ -158,15 +158,6 @@ NOTES = {
         '模型仍选真桥终点且保留已消失终点，两strict xfail。'
         '缺桥登记/资格/状态及登记后求值与端点生命周期事实，不据空列表改模型；'
         '两局耗完，不晋升，见work/re/c_bridge_report.md'),
-    '目标/AITargetingHeuristic.UnderAttack': (GUESSED,
-        'C重开复用D164：满血电厂f5记录、f16门true并选中；last33/clear109来源活，'
-        '另一对象last146/clear222来源已删，clr不等于同帧门。新aiuagate两局，'
-        '修正旗标空作用域后普通对照f49/f139选建筑，UnderAttack两路无目标；'
-        '受伤电厂已不在候选，仅另三座last=-1的f49门false，缺该对象后命中/清除门。'
-        'tests/test_underattack_gate_c.py断言原始读数、实际消费者和具名aiunderatk回放；'
-        '三strict xfail：后命中门证据、FriendlyStructure绕过布尔、具名选择差异。'
-        '世界层缺真实受伤时钟，HP差两秒不能替代；两局耗完、暂停不晋升；'
-        '见work/re/c_underattack_reopen_report.md；27关范围仍见c_underattack_scope.json'),
     '目标/AITargetingHeuristic.SortType=ClosestToEnemy': (BENCHED,
         'C aiclosest:a：D158 target_picks同帧f16四槽按过滤分组选择塔/塔/电厂/电厂，'
         'tests/test_closest_enemy_c.py按名回放目标选择并断言实机候选/forbid/最近敌距；'

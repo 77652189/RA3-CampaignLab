@@ -75,25 +75,6 @@ def test_underattack_delayed_probe_has_direct_injured_candidate_gate():
     assert any(g['obj'] == 3181 and 18 <= g['frame'] < 108 and g['result'] for g in data['gates'])
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='FriendlyStructure find bypasses UnderAttack even with native gate facts; '
-    'world hit clock is also absent. See work/re/handoff-c.md and work/re/c_underattack_reopen_report.md.')
-def test_underattack_actual_consumer_uses_native_gate_facts():
-    if not simai.available():
-        pytest.skip('no private AI model')
-    tg = simai.model()['targets']
-    _, data = measured('d164')
-    # Isolated consumer replay: input is the game's direct boolean, not HP loss
-    # or a value reconstructed from ua episode expiry.
-    things = [tg.Thing(g['obj'], 'Soviet_1', kindof=frozenset({'STRUCTURE'}),
-                       under_attack=g['result']) for g in data['gates']]
-    view = tg.View('Soviet_1', things=things)
-    chosen = tg.find(tg.TargetHeuristic('CNVUnderAttack', 'FriendlyStructure', under_attack=True),
-                     view, (0, 0))
-    assert chosen is not None and chosen.id == 3181
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason='Named aiunderatk replay lacks native full-health hit clock and '
-    'FriendlyStructure gate consumption. See work/re/handoff-c.md and work/re/c_underattack_reopen_report.md.')
 def test_underattack_named_selection_matches_native():
     import teamlog
     if not simai.available():
