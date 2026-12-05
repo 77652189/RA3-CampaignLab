@@ -115,7 +115,7 @@ UNNAMED_ALT_SCENES = {  # Spawn order, NO_ATTACK roles, measure the child's alte
 }
 
 
-def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT'):
+def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WALL_SEGMENT', wall_status=None):
     t = Test()
     t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
     for role in roles:
@@ -136,7 +136,8 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
     t.expect = [(role, 2, '==', 11 if role == 'segment' else 10) for role in roles]
     if not spawn or secondary_status != 'WALL_SEGMENT':
         counted('Wall status', 'WallStatus', t, status=status('WALL_SEGMENT'), player=m.player('p1'), most=4)
-        t.expect.append(('WallStatus', 2, '==', int(secondary_status == 'WALL_SEGMENT')))
+        expected_wall_status = int(secondary_status == 'WALL_SEGMENT') if wall_status is None else wall_status
+        t.expect.append(('WallStatus', 2, '==', expected_wall_status))
     t.bench = [('bench_watch', dict(seconds=12, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
@@ -470,6 +471,7 @@ MISSION = {'wallinitplug': plug_scene,
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitnum': {'a': check},
+          'wallinitflags': {'a': lambda m: check(m, secondary_status='NO_ATTACK', wall_status=1)},
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,

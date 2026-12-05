@@ -1437,12 +1437,13 @@ def manager_proxy_health(template, own=None):
 def wall_builder_start(template, own=None):
     """Startup only: wallinitover:a observed a same-id status override retaining the inherited startup flag.
 
-    WALL_SEGMENT and NO_ATTACK startup are measured; other statuses and override
-    combinations are INFERRED. Construction, connections, limits and model flags are gaps.
+    WALL_SEGMENT and NO_ATTACK startup are measured alone and together; other
+    statuses and override combinations are INFERRED. Construction, connections,
+    limits and model flags are gaps.
     """
     for head, _ in module_blocks(template, 'WallBuilderBehavior', own):
         return {'secondary': _attr(head, 'StartInSecondaryModel', 'false').lower() in ('true', '1'),
-                'status': _attr(head, 'SecondaryObjectStatus', 'WALL_SEGMENT')}
+                'status': frozenset(_attr(head, 'SecondaryObjectStatus', 'WALL_SEGMENT').split())}
     return None
 
 

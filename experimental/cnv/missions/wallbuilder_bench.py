@@ -41,6 +41,8 @@ def mission(secondary_status=None, inherited=False, child_status=None, child_sta
     parent_mode = 'hub' if child_starts_secondary is True else 'segment'
     units = [wall(mode, secondary_status, numeric_start) for mode in ('hub', parent_mode, 'none')]
     name = 'CampWallAlt' if secondary_status else 'CampWallInit'
+    if secondary_status == 'NO_ATTACK WALL_SEGMENT':
+        name = 'CampWallFlags'
     if numeric_start:
         name = 'CampWallNum'
     roles = ('hub', 'segment', 'none')
@@ -112,6 +114,7 @@ def construction(enabled=True, max_segments=None, exclude_template=None):
 
 MISSION = {'engine_wallinit': mission, 'wallbuildon': construction,
            'wallinitnum': lambda: mission(numeric_start=True),
+           'wallinitflags': lambda: mission(secondary_status='NO_ATTACK WALL_SEGMENT'),
            'wallinitalt': lambda: mission(secondary_status='NO_ATTACK'),
            'wallinitchild': lambda: mission(secondary_status='NO_ATTACK', inherited=True),
            'wallinitover': lambda: mission(secondary_status='NO_ATTACK', inherited=True, child_status='WALL_SEGMENT'),
