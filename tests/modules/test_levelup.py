@@ -88,3 +88,18 @@ def test_script_points_add_up_to_the_retail_table_ranks():
     s.add('copy', 'CNV_TestVet', 'Player_1', 200.0, 100.0)
     simlevel.give_xp(s, s.bodies['copy'], 10800)
     assert s.bodies['copy'].level_rank == 1
+
+
+def test_threat_is_capped_decays_by_level_and_the_bonus_can_be_taken_off():
+    """simtech.Book's red alert (engine_threatxp; RedAlerts.xml): capped at 50000, red 2x; a second at red takes 300;
+    under the orange threshold it is yellow 1x; REDALERT_DISABLE_THREAT_LEVEL_BONUS (bonus_off) 1x at red."""
+    import engine.players.tech as simtech
+    book = simtech.Book('Allies')
+    assert book.threat_level(0, 60000) == (50000, 2) and book.experience_bonus(0) == 2.0
+    assert book.threat_level(15) == (49700, 2)
+    book.threat_level(15, -37000)
+    assert book.experience_bonus(15) == 1.5 and book.threat_level(30) == (12550, 1)
+    assert book.threat_level(45) == (12400, 0) and book.experience_bonus(45) == 1.0
+    book.threat_level(45, 40000)
+    book.bonus_off = True
+    assert book.experience_bonus(45) == 1.0

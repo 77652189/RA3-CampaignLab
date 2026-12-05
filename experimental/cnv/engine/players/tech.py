@@ -34,8 +34,13 @@ middle (INFERRED for other missions: the stream's position at frame 10 is their 
 showed what its AI bought pins its own (Mission.draw): Allied AIs on CoopBase personalities (buyable at frame 10
 AirPower 1, PrecisionStrike 2, CryoSatellite 3) bought 8 / 13 / 26 across the bench's missions, a family of alike
 missions the same one (B 11-23, every ext log's cmd 24e).
-Not modelled: experience from kills (not found in the program), the red alert's multiplier (1.0 / 1.5 / 2.0 at
-yellow / orange / red; the simulator has no red alert), what a protocol does once held.
+The book also holds the player's threat (the game's red alert, made for the same three factions; private work/re
+a436_threat_flag.md): a death adds 3 x its cost to its owner's, a kill 0.75 x the victim's cost to the killer's
+(INFERRED which multiplier is which: bench threatxp a cannot tell), at most 50000; every second it falls by 50 / 150 /
+300 at yellow / orange / red (orange from 12500, red from 37500: GlobalData/RedAlerts.xml). The level's EXPERIENCE
+modifier (100 / 150 / 200 %) multiplies kill experience; REDALERT_DISABLE_THREAT_LEVEL_BONUS takes it off for good
+(bench engine_threatxp a/b/c). Not modelled: the red alert's protocol multiplier (C's engine_threatbonus b), what a
+protocol does once held.
 """
 import functools
 import os
@@ -68,6 +73,30 @@ def ranks():
                                            int(simunits._num(simunits._attr(head, 'TechPointsGranted'), 0)),
                                            tuple(_texts(inner, 'TechGranted')))
     return out
+
+
+@functools.lru_cache(maxsize=None)
+def red_alert():
+    """BaseRedAlert (GlobalData/RedAlerts.xml): thresholds, cap, kill / death multipliers, decay a second by level."""
+    head = next(simunits._blocks(_xml('GlobalData', 'RedAlerts.xml'), 'RedAlertTemplate'))[0]
+    n = lambda k: simunits._num(simunits._attr(head, k), 0.0)
+    return dict(orange=n('OrangeAreaThreatThreshold'), red=n('RedAreaThreatThreshold'), max=n('MaxAllowedThreat'),
+                kill=n('KillThreatMultiplier'), death=n('DeathThreatMultiplier'),
+                decay=tuple(n(c + 'AreaThreatDecayPerSecond') for c in ('Yellow', 'Orange', 'Red')))
+
+
+def on_death(books, victim, killer, frame, own):
+    """A death's threat (kernel World.death_threat; bench engine_threatxp): the victim's owner's up by the death
+    multiplier x its cost, the killer's (or None) player's by the kill multiplier; back that player's experience bonus
+    (no book: 1)."""
+    r, cost = red_alert(), simunits.production(victim.template, own)[0]
+    if victim.owner in books:
+        books[victim.owner].threat_level(frame, cost * r['death'])
+    book = books.get(killer.owner) if killer is not None else None
+    if book is None:
+        return 1.0
+    book.threat_level(frame, cost * r['kill'])
+    return book.experience_bonus(frame)
 
 
 @functools.lru_cache(maxsize=None)
@@ -233,6 +262,7 @@ class Book:
         self.owned = {f['default'].lower()} if f['default'] else set()
         self.locked = set()
         self.log = []                       # (frame, what): ranks reached, points given, bought
+        self.threat, self.threat_at, self.bonus_off = 0.0, 0, False     # the red alert (threat_level)
         self.owned |= {p.lower() for p in ranks()[self.rank_ids[0]][2]} if self.rank_ids else set()
 
     # ---- the scripts
@@ -295,6 +325,24 @@ class Book:
         self.earned += pts
         self.owned |= {p.lower() for p in gives}
         self.log.append((frame, f'军衔 {self.rank + 1}' + (f'，协议点 +{pts}' if pts else '')))
+
+    # ---- the red alert
+    def threat_level(self, frame, add=0.0):
+        """(threat, level 0 / 1 / 2 = yellow / orange / red) at `frame`, `add` added after its decay up to then
+        (INFERRED: one decay each whole second of the run, at the level of that moment)."""
+        r = red_alert()
+        while self.threat_at + self.fps <= frame:
+            self.threat_at += self.fps
+            self.threat = max(0.0, self.threat - r['decay'][self._level()])
+        self.threat = min(r['max'], self.threat + add)
+        return self.threat, self._level()
+
+    def _level(self):
+        r = red_alert()
+        return 2 if self.threat >= r['red'] else 1 if self.threat >= r['orange'] else 0
+
+    def experience_bonus(self, frame):
+        return 1.0 if self.bonus_off else (1.0, 1.5, 2.0)[self.threat_level(frame)[1]]
 
     # ---- the player
     def can_buy(self, name):

@@ -16,6 +16,8 @@ import math
 import re
 
 import engine.data.units as simunits
+import engine.objects.level as simlevel
+import engine.objects.modifier as simmodifier
 import engine.world.handle as simworld
 from engine.kernel import interfaces, module
 from engine.modules import locomotor
@@ -228,6 +230,12 @@ class Life:
         if not delete and b.last_by is not None and b.last_hit is not None:
             world.kills.append((b.last_hit, b.last_by, b.template, b.name))     # cond_retail: who killed what
         if not delete:
+            body = b.find(interfaces.Body)      # the players' threat, the killer's experience (engine_threatxp)
+            killer = body and body.last_attacker()
+            killer = killer if killer and killer.alive and killer.owner != b.owner else None
+            bonus = body.world.death_threat(b, killer) if body and body.world else 1.0
+            if killer and simlevel.kill_xp(world, killer, b, bonus):
+                simmodifier.modify(world, killer)
             info = module.Death(world.frame_now(), why, death, cause, module.status_now(b))
             for m in b.find(interfaces.SlowDeath):      # its lie first: every Die module reads it (B5 review e #7)
                 m.begin(info)

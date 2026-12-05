@@ -49,11 +49,12 @@ class Body(module.Module, interfaces.Body):
     template has no Body block gets an ActiveBody attached (Sim.add, World.attach: made by __init__, no on_create)."""
     DATA = BodyData
     RECORDED = ('hp', 'max_hp', 'health_floor', 'last_hit', 'last_by', 'indestructible', 'read_until')
-    STATE = RECORDED + ('immortal', 'prop', 'attacker_serial', 'hit_frame')  # make() sets these after it is made: the
-                                                    # snapshot's only; attacker_serial: the last damage's object's
+    STATE = RECORDED + ('immortal', 'prop', 'attacker_serial', 'hit_frame', 'xp')  # make() sets these after it is made:
+                                    # the snapshot's only; attacker_serial: the last damage's object's; xp: simlevel's
     IMMORTAL = False            # health changes cannot take it below its floor
     PROP = False                # no health: takes no damage, its percent reads 0 (engine_propbody a)
     hp = max_hp = 100.0
+    xp = 0.0                    # experience points (the Object's ExperienceTracker; simlevel.give_xp adds them)
 
     def __init__(self, thing, data, world=None):
         super().__init__(thing, data, world)

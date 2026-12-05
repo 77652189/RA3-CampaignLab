@@ -141,8 +141,8 @@ LAG = simloop.LAG               # the readings' clock (simloop.LAG)
 ALIGN = {**kernel_factory.align(), **simheal.ALIGN,     # the kernel modules' own lines, the area heal's
     'levelup': '部分对齐：创建升级触发升阶、移除重给、等级伤害/血量、英雄射程RANGE125%及幻影英雄离散射速120%有效周期25→20帧（engine_levelup a/b/c、engine_leveldamage a、engine_levelhealth a/b、engine_levelrange a、engine_levelrate a）；其他武器射速、计时分段、其余等级属性与经验成长未模拟',
     'protocols': '未对齐: protocol points as the program keeps them (simtech.py: rank experience 1 a second, 360 a '
-                 'rank, the cap, the set-points rule; bench 11-08 engine_protocol pts / ailock); no experience from '
-                 'kills, no red alert multiplier; a computer player spends its points at once on a protocol of its '
+                 'rank, the cap, the set-points rule; bench 11-08 engine_protocol pts / ailock); kill experience x the '
+                 'red alert multiplier (engine_threatxp); a computer player spends its points at once on a protocol of its '
                  'faction, which one a guess (its personality\'s choice: engine line B)',
     'timer unset': 'TIMER_EXPIRED of a timer never set: false (源码 3)',
     'destroyed unborn': 'NAMED_DESTROYED / NAMED_NOT_DESTROYED of a named object never made: both false (源码 4.2)',
@@ -610,7 +610,7 @@ class Sim:
                                         toggled=lambda b, m: simtoggle.entered(self, b, m, self.world.modify),
                                         suppression_at=lambda b, f: simdamage.suppression_at(self.suppression_fields, b, f),
                                         spawn=lambda b, m, template: self.spawn_child(b, m, template, self.t), make=lambda b, tm, x, y: self.add(simworld.free_name(self, '#made', f'of {b.name}'), tm, b.owner, x, y, by=b.name, at=self.t),
-                                        reveal_map=lambda owner: self.act('MAP_REVEAL_ALL_PERM', (owner,), None),
+                                        reveal_map=lambda owner: self.act('MAP_REVEAL_ALL_PERM', (owner,), None), death_threat=lambda b, k: simtech.on_death(self.books, b, k, self.frame_now(), self.own),
                                         player_relation=lambda owner, other: self.relations.get((owner, other)),
                                         vacate=lambda b, delete: self.garrison.died(b, delete), living=self.living, holds=self.emp_book)
         self.used = self.world.used         # ALIGN keys the run leaned on

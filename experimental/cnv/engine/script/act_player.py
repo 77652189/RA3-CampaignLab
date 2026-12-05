@@ -156,6 +156,8 @@ def player_set_max_player_power_points(sim, name, a, script):
             book.set_cap(a[1])
         elif name == 'PLAYER_SET_PLAYER_POWER_POINTS':
             book.set_points(a[1])
+        elif name == 'REDALERT_DISABLE_THREAT_LEVEL_BONUS':     # (player): the threat's experience bonus off for good
+            book.bonus_off = True                               # (engine_threatxp b; simtech.Book.experience_bonus)
         elif not book.lock(str(a[1]), bool(int(a[2]))):
             sim.gap(GAP_ACTION, name, f'{a[1]} 不是协议：游戏也不管')
 
@@ -176,6 +178,7 @@ def skirmish_ai_set_all_enemy_players_priorities(sim, name, a, script):
     # the table; review vv: a player turned enemy after it, or back to neutral, in the same frame changes nothing)
     foes = tuple(sorted(p for p in {*sim.players.values(), *simworld.OBJECTLESS} if p != a[0] and sim.enemy(a[0], p)))
     _priority(sim, a[0], ('*', int(a[1]), foes))
+
 
 
 def skirmish_ai_no_effect(sim, name, a, script):
@@ -274,6 +277,7 @@ ACTIONS = {
     'PLAYER_SET_MAX_PLAYER_POWER_POINTS': player_set_max_player_power_points,
     'PLAYER_SET_PLAYER_POWER_POINTS': player_set_max_player_power_points,
     'PLAYER_LOCK_PLAYER_TECH': player_set_max_player_power_points,
+    'REDALERT_DISABLE_THREAT_LEVEL_BONUS': player_set_max_player_power_points,
     **dict.fromkeys(AI_SWITCHES, skirmish_ai_switch),
     'SKIRMISH_AI_SET_ALL_ENEMY_PLAYERS_PRIORITIES': skirmish_ai_set_all_enemy_players_priorities,
     'SKIRMISH_AI_SET_ENEMY_PLAYER_PRIORITY': skirmish_ai_set_enemy_player_priority,

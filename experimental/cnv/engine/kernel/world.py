@@ -13,7 +13,7 @@ def no_blocks(template, tag):
 class World:
     def __init__(self, blocks=no_blocks, tags=factory.TAGS, kill=None, remove=None, pay=None, toggled=None,
                  modify=None, suppression_at=None, spawn=None, vacate=None, create=None, fire=None, upgrades=None,
-                 living=None, holds=None, make=None, reveal_map=None, player_relation=None):
+                 living=None, holds=None, make=None, reveal_map=None, player_relation=None, death_threat=None):
         """blocks(template, tag) -> [(head, inner)]: the template data port; tags: the factory's registry;
         kill(thing, why, death, cause): the host's death of a thing (World.kill); create(thing, ocl, airborne): the
         host's making of what a thing's death lists (World.create); fire(thing, weapon): the host's firing of a
@@ -25,12 +25,13 @@ class World:
         spawn(thing, module, template): the host's making of a thing a Spawn module of `thing` makes (World.spawn);
         vacate(thing, delete): the host's emptying of a Contain module's thing that died or was deleted
         (World.vacate); living(): the host's living things (World.living); holds(): the host's book of who stands
-        still till when (World.hold); make(thing, template, x, y): the host's making of a thing (World.make)."""
+        still till when (World.hold); make(thing, template, x, y): the host's making of a thing (World.make);
+        death_threat(thing, killer): the host's players told of a death (World.death_threat)."""
         self.blocks, self.tags, self._kill, self._remove, self._pay = blocks, tags, kill, remove, pay
         self._toggled, self._modify, self._suppression_at = toggled, modify, suppression_at
         self._spawn, self._vacate, self._create, self._fire, self._upgrades = spawn, vacate, create, fire, upgrades
         self._living, self._holds, self._make = living, holds, make
-        self._reveal_map = reveal_map
+        self._reveal_map, self._death_threat = reveal_map, death_threat
         self._player_relation = player_relation
         self.schedule = schedule.Schedule()
         self.data = {}          # (template, tag, index) -> ModuleData, parsed once a world
@@ -108,6 +109,12 @@ class World:
         if self._kill is None:
             raise RuntimeError(f'World.kill({thing.name!r}): this world has no host to kill with')
         self._kill(thing, why, death, cause)
+
+    def death_threat(self, thing, killer):
+        """A thing died (simbody.Life._out), `killer` its last attacker (living, another player's) or None: the host's
+        players told (today simtech.on_death: the red alert's threat), back the killer's player's kill experience
+        multiplier. A world with no host: 1."""
+        return self._death_threat(thing, killer) if self._death_threat else 1.0
 
     def living(self):
         """The host's living things (today Sim.living): for a module acting on the things round a point (the

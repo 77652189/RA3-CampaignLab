@@ -1266,4 +1266,3 @@ expect = [
     "kill(0, b) is not None and vet(b) == kill(0, b) and kill(1, b) < kill(0, b)",
     "kill(0, c) is not None and vet(c) == kill(0, c) and kill(1, c) < kill(0, c)",
 ]
-mismatch = "sim: no kill experience yet (engine/objects/level.py give_xp: ExperienceAward a gap) nor threat level, 老兵 0 in all three"
