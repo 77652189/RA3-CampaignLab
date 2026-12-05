@@ -28,3 +28,18 @@ scene = {build = "engine_infreset_a1_enemy", check = "d", until = 16}
 bench = "d：s1–2 两名存活（9），s3–10 仅第二名存活（8），s11–14 两名消耗（0）；原主 1、血量 100。初判 s10 已消耗第二名，实测该样仍为 8。"
 proves = "同一座敌方超时空传送仪在 f30 与 f150 分别收到具名渗透命令，依次消耗两名玩家间谍。精确入楼帧、其他间隔和实际冷却仍未对拍。"
 expect = ["rows[0]['间谍'] == 9", "any(row['间谍'] == 8 for row in rows)", "vals(rows[-3:]) == [[150, 0, 1, 100]] * 3", "all(row['原主'] == 1 and row['血量'] == 100 for row in rows)"]
+
+[[reading]]
+id = "infreset_t_reset_restarts_the_chronosphere_timer"
+scene = {build = "engine_infreset_t", check = "a", until = 52}
+bench = "A543 CampInfRstT 12-04 (engine_infreset_t__a.json), 模型位 / 间谍位 / 逻辑帧: s1-s15 7 3 (f44-f256) | s16-s25 2 0 (f264-f408) | s26-s52 3 0 (f416-f807)"
+proves = "RESET (cursor Infiltrate_ResetTimer): the entered hosts' own SPECIALPOWER1_READY drops at entry; the Chronosphere's stays off to the end (ReloadTime 180 s); the untouched Iron Curtain's stays on"
+expect = ["all(v[0] == 7 for v in vals(rows) if 40 <= v[2] <= 250)", "all(v[0] in (2, 3) and v[1] == 0 for v in vals(rows) if v[2] >= 275)", "any(v[0] == 2 for v in vals(rows))"]
+
+[[reading]]
+id = "infreset_t_the_entered_curtain_is_back_in_ten_seconds"
+scene = {build = "engine_infreset_t", check = "a", until = 52}
+bench = "A543 as above: the entered Iron Curtain back from f416 (off f264-f408, ~150 frames)"
+proves = "the curtain recharges after a RESET as fast as its first charge (namedcount_b_iron_curtains_charge_in_ten_seconds), not its ReloadTime 180 s"
+expect = "all(v[0] == 3 for v in vals(rows) if v[2] >= 420)"
+mismatch = "sim: the curtain stays off (its 2700-frame reload), as in namedcount_b_iron_curtains_charge_in_ten_seconds"

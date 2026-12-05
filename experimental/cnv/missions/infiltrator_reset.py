@@ -29,5 +29,17 @@ def prototype(enemy=False):
     return m
 
 
-MISSION = {'engine_infreset': mission, 'engine_infreset_a1': prototype,
+def timers():
+    """A543: enemy Iron Curtain (spy), untouched Iron Curtain, enemy Chronosphere (spy), each powered."""
+    m = Mission(name='CampInfRstT', map=probe_range, units=[])
+    for role, lane, template, spy in (('ic', 'base', 'SovietSuperWeapon', True), ('still', 'high', 'SovietSuperWeapon', False),
+                                      ('chrono', 'order', 'AlliedSuperWeapon', True)):
+        m.put(template, lane + ' gun', side='s1', role=role, name='Reset host ' + role)
+        m.put('SovietPowerPlant', lane + ' gun', 350, 0, side='s1', role=role + ' plant', name='Reset plant ' + role)
+        if spy:
+            m.put('AlliedInfiltrationInfantry', lane + ' gun', 0, -180, role=role + ' spy', name='Reset spy ' + role)
+    return m
+
+
+MISSION = {'engine_infreset_t': timers, 'engine_infreset': mission, 'engine_infreset_a1': prototype,
            'engine_infreset_a1_enemy': lambda: prototype(enemy=True)}

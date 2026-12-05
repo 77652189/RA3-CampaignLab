@@ -15,7 +15,7 @@ units around it are seen every pass. Units made after entry and repeated entry a
 E201 port VISION measures local same/third-owner sight and a blocked second spy.
 Exact activation and the XML blocking expiry remain INFERRED.
 RESET first entry consumes the hostile spy at a Soviet Iron Curtain (E195) or
-Allied Chronosphere (engine_infreset_a1_enemy:c); readiness and actual cooldown remain unresolved.
+Allied Chronosphere (engine_infreset_a1_enemy:c) and restarts the host's power timers (A543 engine_infreset_t).
 Entry reach/clock remain INFERRED; the discovery trace uses an entry-relative clock.
 L2 (ADR 0029, docs/engine/sim-layers.md): the world is reached only through simworld.WORLD_API (`world`), the host's
 other parts through `peers` (Peers: the names in PEERS, read when used; a body's end is the kernel World's), the money through simmoney.Money (`wallet`:
@@ -358,10 +358,12 @@ class Infiltrators:
                     world.gap('InfiltratorContain', target.template, 'RESET入楼时资格变化未对拍')
                     continue
                 self.mark(target, 'reset_repeat' if self.entered(target, 'reset') else 'reset')
-                # E61 observes entry, not an independent remaining cooldown.
-                # Never interpret the short ready interruption as a reload time.
-                world.gap('InfiltratorContain', target.template,
-                      'RESET真实冷却与就绪条件未闭环，见 work/re/e195_reset.md')
+                # A543 engine_infreset_t: the host's own SPECIALPOWER1_READY drops at entry and comes back one
+                # ReloadTime later (Chronosphere off past 35 s; the curtain back in ~150 frames, its known charge).
+                now = world.frame_now()
+                for m in target.find(interfaces.SpecialPower) if target.modules else ():
+                    rules = simunits.power_rules(target.template, m.power(), world.own)
+                    m.set_ready_at(now + (rules['reload'] if rules else 0))
                 world.world.remove(spy, '进楼渗透')
                 world.change()
                 continue

@@ -222,7 +222,6 @@ def test_spy_superweapon_reset_entry_as_on_the_bench(check, until, entered):
         assert s.body(m.role(role + ' spy').name).alive == alive
         assert target.owner == m.player(side) and target.hp == target.max_hp
         assert not s.short_of_power(target.owner)
-    assert ('InfiltratorContain', 'SovietSuperWeapon') in s.unmodeled
 
 
 @pytest.mark.parametrize('variant', ['config', 'host', 'spy', 'player', 'repeat'])

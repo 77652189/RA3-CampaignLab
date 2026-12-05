@@ -114,6 +114,30 @@ def check_prototype_repeat(m):
     return t
 
 
-CHECKS = {'engine_infreset': {'a': check, 'b': lambda m: check(m, late=True)},
+def check_timers(m):
+    """A543: the hosts' own SPECIALPOWER1_READY every frame (not SKIRMISH_SPECIAL_POWER_READY, which holds a false
+    read 150 frames, A434). Countdowns 0 at 1 s, both spies sent at 15 s. Rows: 模型位 ic 1 / still 2 / chrono 4,
+    间谍位 ic 1 / chrono 2, 逻辑帧. Prediction (RESET = the host's timer restarts, cursor Infiltrate_ResetTimer):
+    7 from ~f15; at entry ic and chrono drop; chrono stays off to the end (180 s); ic back after its own first charge
+    (~150 frames, namedcount b) if that is what the curtain's charge is, still stays on."""
+    from checks import engine_scripts8 as s8
+    t = Test()
+    hosts = (('ic', 'SpecialPowerIronCurtain'), ('still', 'SpecialPowerIronCurtain'),
+             ('chrono', 'SpecialPowerChronosphereObjectSelect'))
+    t.scripts = [Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))])]
+    s8.at(t, 'zero', 1., [('NAMED_SET_SPECIAL_POWER_COUNTDOWN', m.role(r).name, p, 0) for r, p in hosts])
+    s8.at(t, 'enter', 15., [('NAMED_GARRISON_SPECIFIC_BUILDING', m.role(r + ' spy').name, m.role(r).name)
+                            for r in ('ic', 'chrono')])
+    s8.total(t, 'ResetT Model', '模型位', [(2 ** k, ('UNIT_HAS_MODELCONDITION', m.role(r).name, 'SPECIALPOWER1_READY'))
+                                         for k, (r, _) in enumerate(hosts)])
+    s8.total(t, 'ResetT Spy', '间谍位', [(2 ** k, ('NAMED_NOT_DESTROYED', m.role(r + ' spy').name))
+                                       for k, r in enumerate(('ic', 'chrono'))])
+    s8.frames(t, 'ResetT Frame', '逻辑帧', [])
+    s8.watch(t, 50., .5)
+    t.expect = [('模型位', 3, '==', 7), ('间谍位', 3, '==', 3)]
+    return t
+
+
+CHECKS = {'engine_infreset_t': {'a': check_timers}, 'engine_infreset': {'a': check, 'b': lambda m: check(m, late=True)},
           'engine_infreset_a1': {'a': check_prototype, 'b': lambda m: check_prototype(m, click=True)},
           'engine_infreset_a1_enemy': {'c': check_prototype, 'd': check_prototype_repeat}}
