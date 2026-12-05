@@ -676,6 +676,7 @@ CHECKS['wallinitmodel'] = {v: (lambda m, v=v: model_start(m, v)) for v in MODEL_
 CHECKS['wallinitmix'] = {v: (lambda m, variant=variant, spawn=spawn:
                              model_start(m, variant, default_model_mask=3, spawn=spawn))
                          for v, (variant, spawn) in MODEL_MIX_SCENES.items()}
+CHECKS['wallinitimod'] = {'a': CHECKS['wallinitmix']['b']}
 
 for (build, variant), flags in FLAG_SCENES.items():
     CHECKS.setdefault(build, {})[variant] = lambda m, flags=flags: check(m, secondary_status='NO_ATTACK', **flags)

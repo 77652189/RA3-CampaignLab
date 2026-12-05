@@ -48,6 +48,13 @@ proves = "Clearing WALL_SEGMENT object status on the named custom wall leaves bo
 expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2), (7, 1, 3, 2), (7, 1, 3, 2)]"
 
 [[reading]]
+id = "enabling_secondary_start_in_the_child_preserves_inherited_model_conditions"
+scene = {build = "wallinitimod", check = "a", until = 13}
+bench = "E978 CampWallInModA_mcp_1204_221443: Alive / Status / Default / Custom masks were 7 / 3 / 3 / 2 at logic s2.87–14.87."
+proves = "Named creation sets both inherited secondary model conditions on the child, whose same-ID WallBuilderBehavior changes only the startup flag. The parent keeps secondary startup disabled and has neither condition nor the object status."
+expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 3, 2)] * 3"
+
+[[reading]]
 id = "the_preplaced_secondary_wall_is_counted_by_player_status"
 scene = {build = "engine_wallinit", check = "a", until = 16}
 bench = "E338 CampWallInitA_mcp_1128_182150: hub / segment / no module / WallStatus 10 / 11 / 10 / 1 from s1 to s16."

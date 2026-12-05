@@ -1439,8 +1439,10 @@ def wall_builder_start(template, own=None):
 
     WALL_SEGMENT and NO_ATTACK statuses are measured alone and together.
     wallinitmodel:a measured default and overridden model conditions on preplaced
-    walls. Other flags, combinations and creation paths are INFERRED. Construction,
-    connections and limits are gaps.
+    walls. wallinitimod:a measured both inherited model conditions on a named
+    spawn whose same-id override enables secondary startup. Other flags,
+    combinations and creation paths are INFERRED. Construction, connections and
+    limits are gaps.
     """
     for head, _ in module_blocks(template, 'WallBuilderBehavior', own):
         return {'secondary': _attr(head, 'StartInSecondaryModel', 'false').lower() in ('true', '1'),
