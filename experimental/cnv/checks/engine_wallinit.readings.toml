@@ -27,6 +27,13 @@ proves = "Of the three named creations, only the secondary wall has NO_ATTACK. T
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 2)] * 3"
 
 [[reading]]
+id = "unnamed_secondary_wall_gets_both_configured_status_bits"
+scene = {build = "wallinitflags", check = "c", until = 16}
+bench = "E956 CampWallFlagsC_mcp_1204_182117: hub area / no-module area / segment area / WallStatus at logic s2.60–5.93: 1 / 0 / 0 / 0; s6.87–9.13: 1 / 1 / 0 / 0; s10.53–23.47: 1 / 1 / 1 / 11."
+proves = "Each unnamed wall appears in its own area. The player-wide WALL_SEGMENT (tens) and NO_ATTACK (ones) counts both rise from zero to one only after the secondary wall spawns."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'none', 'segment', 'WallStatus')) for s in (4, 8, 12)] == [(1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 11)]"
+
+[[reading]]
 id = "script_created_wall_segment_starts_with_the_secondary_status"
 scene = {build = "engine_wallinit", check = "b", until = 12}
 bench = "E295 CampWallInitB_mcp_1127_084212: hub / segment / no module 10 / 11 / 10 at s1-s13"

@@ -35,6 +35,7 @@ wallinitstop:a (2026-12-04): the parent adds one NO_ATTACK at s2.93; neither the
 wallinitagain:a (2026-12-04): NO_ATTACK holds at one through the child spawn, then rises to two at s10.93.
 wallinitnum:a (2026-12-04): numeric 0 / numeric 1 / no-module wall / WALL_SEGMENT count = 10 / 11 / 10 / 1.
 wallinitflags:b (2026-12-04): after named creation, hub / secondary / no module (alive*10 + NO_ATTACK) / total WALL_SEGMENT = 10 / 11 / 10 / 2.
+wallinitflags:c (2026-12-04): the two player-wide status counts reach one together after the unnamed secondary wall spawns.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -106,8 +107,9 @@ def segment_status_override(m, transfer_at):
 
 SPAWNED_TRANSFER_SCENES = {'f': 's', 'g': 'r', 'h': 'p', 'i': 'm'}
 
-UNNAMED_ALT_SCENES = {  # Spawn order, NO_ATTACK roles, measure the child's alternate status.
+UNNAMED_ALT_SCENES = {  # Spawn order, NO_ATTACK roles, measure the child's alternate status, optional WALL_SEGMENT roles.
     ('wallinitalt', 'c'): (('hub', 'none', 'segment'), ('segment',), False),
+    ('wallinitflags', 'c'): (('hub', 'none', 'segment'), ('segment',), False, ('segment',)),
     ('wallinitchild', 'a'): (('child', 'none', 'segment'), ('child', 'segment'), False),
     ('wallinitover', 'a'): (('child', 'none', 'segment'), ('segment',), True),
     ('wallinitstart', 'a'): (('parent', 'none', 'child'), ('child',), False),
@@ -145,7 +147,7 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
 
 
 def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT',
-            secondary_roles=('segment',), observe_override=False):
+            secondary_roles=('segment',), observe_override=False, wall_segment_roles=()):
     """Spawn the controls in sequence and count each change in the configured status."""
     m.ext = True
     t = Test()
@@ -162,13 +164,26 @@ def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT'
             counted('Wall ' + role, role, t, kind=kindof('WALL_PIECE'), area=spawn, player=p1, most=2)
             t.expect.append((role, 14, '==', 1))
     counted('Wall status', 'WallStatus', t, status=status(secondary_status), player=p1, most=4)
-    t.expect.append(('WallStatus', 14, '==', sum(role in secondary_roles for role in roles)))
-    if secondary_status != 'WALL_SEGMENT':
-        t.expect.append(('WallStatus', 6, '==', sum(role in secondary_roles for role in roles[:2]), 9))
+    if wall_segment_roles:
+        # Four HUD lines: keep the three area counts and put WALL_SEGMENT in the tens digit.
+        segment_status = status('WALL_SEGMENT')
+        for i in range(1, len(roles) + 1):
+            t.scripts.append(Script(f'Test - add wall segment {i}',
+                                    [('PLAYER_HAS_NUMBER_OBJECTS_WITH_OBJECT_STATUS', p1, 3, i, segment_status)],
+                                    [('INCREMENT_COUNTER', 10, 'Wall status')], once=False))
+            spawned = roles[:i]
+            expected = sum(role in secondary_roles for role in spawned)
+            expected += 10 * sum(role in wall_segment_roles for role in spawned)
+            t.expect.append(('WallStatus', 4 * i, '==', expected, 4 * i + 1))
+    else:
+        t.expect.append(('WallStatus', 14, '==', sum(role in secondary_roles for role in roles)))
+        if secondary_status != 'WALL_SEGMENT':
+            t.expect.append(('WallStatus', 6, '==', sum(role in secondary_roles for role in roles[:2]), 9))
     if observe_override:
         counted('Override status', 'Override', t, status=status('WALL_SEGMENT'), player=p1, most=4)
         t.expect.append(('Override', 6, '==', 1, 15))
-    t.bench = [('bench_watch', dict(seconds=20, every=1, sheet=False, lines=len(t.counters)))]
+    t.bench = [('bench_watch', dict(seconds=20, every=0.5 if wall_segment_roles else 1,
+                                  sheet=False, lines=len(t.counters)))]
     return t
 
 
@@ -530,7 +545,7 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
           'wallmax3': {'a': connection_status},
           'wallhubfilter': {'b': one_cell_connection}, 'wallsegfilter': {'b': one_cell_connection}}
 
-for (build, variant), (roles, secondary_roles, observe_override) in UNNAMED_ALT_SCENES.items():
+for (build, variant), (roles, secondary_roles, *options) in UNNAMED_ALT_SCENES.items():
     CHECKS.setdefault(build, {})[variant] = (
-        lambda m, roles=roles, secondary_roles=secondary_roles, observe_override=observe_override:
-        unnamed(m, roles, 'NO_ATTACK', secondary_roles, observe_override))
+        lambda m, roles=roles, secondary_roles=secondary_roles, options=options:
+        unnamed(m, roles, 'NO_ATTACK', secondary_roles, *options))
