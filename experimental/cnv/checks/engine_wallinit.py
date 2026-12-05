@@ -208,7 +208,11 @@ def unnamed(m, roles=('hub', 'none', 'segment'), secondary_status='WALL_SEGMENT'
     return t
 
 
-HUB_SCENES = {'wallspawnhubs': 'scripted', 'wallmaphubs': 'preplaced', 'wallmixhubs': 'mixed'}
+HUB_SCENES = {
+    'wallspawnhubs': {'a': 'scripted'},
+    'wallmaphubs': {'a': 'preplaced'},
+    'wallmixhubs': {'a': 'mixed', 'b': 'mixed_named'},
+}
 
 
 def wall_hubs(m, placement):
@@ -218,12 +222,14 @@ def wall_hubs(m, placement):
         t = unnamed(m, roles=roles)
     else:
         t = check(m, roles=roles if placement == 'preplaced' else roles[:1], wall_status=0, secondary_roles=())
-    if placement == 'mixed':
+    if placement in ('mixed', 'mixed_named'):
         spawn = 'spawn far hub'
+        args = (m.role('hub').template, m.team('p1'), m.mark(spawn))
+        create = (('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', 'Wall far hub', *args) if placement == 'mixed_named'
+                  else ('CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT', *args))
         t.scripts += [
             Script('Test - arm far hub', [], [('SET_TIMER', spawn, 90)]),
-            Script('Test - spawn far hub', [('TIMER_EXPIRED', spawn)], [
-                ('CREATE_UNNAMED_ON_TEAM_AT_WAYPOINT', m.role('hub').template, m.team('p1'), m.mark(spawn))]),
+            Script('Test - spawn far hub', [('TIMER_EXPIRED', spawn)], [create]),
         ]
         t.areas[spawn] = square(*m.point(spawn), 35)
         counted('Wall far hub', 'far hub', t, kind=kindof('WALL_PIECE'), area=spawn, player=m.player('p1'), most=2)
@@ -533,8 +539,9 @@ MISSION = {'wallinitplug': plug_scene,
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitnum': {'a': check},
-          **{build: {'a': lambda m, placement=placement: wall_hubs(m, placement)}
-             for build, placement in HUB_SCENES.items()},
+          **{build: {variant: (lambda m, placement=placement: wall_hubs(m, placement))
+                     for variant, placement in variants.items()}
+             for build, variants in HUB_SCENES.items()},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,
                          **{v: (lambda m, v=v: adjacent_transfer(m, v)) for v in 'defghijk'}},
