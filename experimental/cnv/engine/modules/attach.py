@@ -159,8 +159,8 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
     STATE = ('held', 'due', 'on')
     RECORDED = ()
     ALIGN = {'drone repair': '部分对齐：自动贴上受损的同主及维修方视为友好的车辆（E66 / E181 / E987 / E989）；'
-                             'E988 抵达车心前贴附，E990 维修中转中立仍回血；平面距离估算、每帧扫描、最近即最佳、'
-                             '贴附前变更外交和转敌对为 INFERRED'}
+                             'E988 抵达车心前贴附，E990–E993 接近或贴附中转中立或敌对均继续维修；'
+                             '平面距离估算、每帧扫描、最近即最佳为 INFERRED'}
     held, due, on = None, 0, False
 
     def module_id(self):
@@ -175,9 +175,8 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
     def _fits(self, p, home, *, keeping=False):
         owner = self.thing.owner
         relation = self.world.player_relation(owner, p.owner)
-        # E990/E992: a relation change does not interrupt an attached repair.
-        # E991: Neutral also preserves approach. Cancelling approach on Enemy is INFERRED.
-        allowed = p.owner == owner or relation == 'Friend' or (keeping and (self.on or relation == 'Neutral'))
+        # E990–E993: the repair owner's switch to Neutral or Enemy preserves an accepted job.
+        allowed = p.owner == owner or relation == 'Friend' or (keeping and (self.on or relation in ('Neutral', 'Enemy')))
         return (p.alive and not p.deleted and allowed and p.kinds & PARENT_KINDS
                 and 'NOT_IN_WORLD' not in p.status
                 and math.hypot(p.x - home.x, p.y - home.y) - p.radius <= self.data.repair['range'])

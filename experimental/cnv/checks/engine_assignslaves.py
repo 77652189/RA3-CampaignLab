@@ -354,6 +354,7 @@ REPAIR_CUT_SCENES = {  # switch frame, relation, lane label, capture pre-switch 
     'a': (165, (1, 0.0, 'Neutral'), '切换中立', False),
     'b': (125, (1, 0.0, 'Neutral'), '切换中立', True),
     'c': (165, (0, 0.0, 'Enemy'), '切换敌对', False),
+    'd': (125, (0, 0.0, 'Enemy'), '切换敌对', True),
 }
 
 
