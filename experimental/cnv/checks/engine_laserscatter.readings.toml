@@ -209,3 +209,20 @@ bench = "X181 CampLaserScatO_mcp_1204_220741: ua records three stock hits from o
 proves = "With ScatterAmount=5 and three enemy secondaries 75 units from each primary, ScatterDelay=0.5s moves the secondary first damage from 0 to 7 frames after the primary hit; both lanes hit all three targets."
 expect = ["win(8, 12, 'retail splash hits') == [3] * 5", "win(8, 12, 'half-second delay splash hits') == [3] * 5"]
 mismatch = {xfail = "The simulator's secondary hit totals are 0/0 versus the bench's 3/3, so secondary hit timing also remains unmodeled; see work/re/x181_weaponscatter_delay.md and handoff-x.md."}
+
+[[reading]]
+id = "both_delayed_scatter_primaries_are_hit_and_the_replacement_is_present"
+scene = {build = "engine_laserscatter", check = "p", until = 13}
+bench = "X182 CampLaserScatP_mcp_1204_222114: the swap counter was 1 (original present) from logic s2.93 to s5.13. Both primaries lost 200 HP at f79. At s5.47, the swap counter was 300 (original gone, replacement present at 100% HP) and the untouched lane still showed zero secondary hits."
+proves = "Both primary shots land, and the same-template replacement is alive before the delayed secondary damage in this setup."
+expect = ["all(win(4, 4, k) == [100] and max(win(8, 12, k)) < 100 for k in ('retail primary HP', 'swap primary HP'))",
+          "win(4, 4, 'swap target') == [1]",
+          "all(v >= 200 for v in win(8, 12, 'swap target'))"]
+
+[[reading]]
+id = "mirage_delayed_scatter_hits_a_new_secondary_after_primary_impact"
+scene = {build = "engine_laserscatter", check = "p", until = 13}
+bench = "X182 CampLaserScatP_mcp_1204_221826 and CampLaserScatP_mcp_1204_222114: at f86 the untouched lane hit three secondaries from source 22, and the replacement (object 23 at 955,565) lost 25 HP from source 21. The confirm run's HUD held at three untouched-lane hits and 293 (replacement at 93% HP) from logic s5.80 to s14.00."
+proves = "With both regular nodes at ScatterDelay=0.5s, a same-template enemy spawned at the original secondary's position after the primary hit is eligible for the delayed scatter damage."
+expect = ["win(8, 12, 'retail splash hits') == [3] * 5", "win(8, 12, 'swap target') == [293] * 5"]
+mismatch = {xfail = "The simulator records zero untouched-lane hits and leaves the replacement at 100% HP; see work/re/x182_weaponscatter_replacement.md and handoff-x.md."}

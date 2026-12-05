@@ -18,6 +18,7 @@ The distance scenes fire two stock shots, then swap the lanes to check placement
 2026-12-04 m: Both primary targets reach 47%; the stock and vehicle-excluded secondary targets reach 93% and 100%.
 2026-12-04 n: Both primary targets reach 47%; stock amount 5 hits three secondaries and amount 1 hits one.
 2026-12-04 o: Both primaries and the stock secondaries are hit at f79; a 0.5s delay moves all three edited secondary hits to f86.
+2026-12-04 p: Both primaries are hit at f79; the full-health replacement appears by s5.47 and takes 25 damage at f86.
 """
 import re
 from pathlib import Path
@@ -37,6 +38,7 @@ TARGET = 'JapanAntiVehicleVehicleTech1'
 
 # Counter label, clone name, remove laser, edit endpoint, scatter edit,
 # second lane's splash and x offsets, splash owner, outgoing/incoming relations, and whether its splash takes damage.
+# Optional last value: earliest time to replace the center secondary in the second lane.
 SCENES = {
     'a': ('long', 'CNV_LongScatter', False, False, None, 75, 155, 's1', None, True),
     'b': ('off', 'CNV_ModScatter', True, False, None, 75, 155, 's1', None, True),
@@ -53,6 +55,7 @@ SCENES = {
     'm': ('vehicle excluded', 'CNV_ScatterNoVehicle', False, False, 'exclude vehicles', 75, 155, 's1', None, False),
     'n': ('amount one', 'CNV_ScatterOne', False, False, 1, 75, 155, 's1', None, True),
     'o': ('half-second delay', 'CNV_ScatterDelay', False, False, 'delay', 75, 155, 's1', None, True),
+    'p': ('swap', 'CNV_ScatterDelay', False, False, 'delay', 75, 155, 's1', None, True, 5.4),
 }
 
 
@@ -121,7 +124,8 @@ def mission():
 
 def check(m, scene):
     m.ext = True
-    variant, custom, remove, endpoint, scatter_edit, offset, variant_dx, splash_owner, relation, splash_hit = SCENES[scene]
+    (variant, custom, remove, endpoint, scatter_edit, offset, variant_dx, splash_owner,
+     relation, splash_hit, *swap_at) = SCENES[scene]
     if custom is not None:
         m.units.append(clone(custom, remove, endpoint, scatter_edit))
     count_secondary_hits = isinstance(scatter_edit, int) or scatter_edit == 'delay'
@@ -132,14 +136,17 @@ def check(m, scene):
     t.waypoints['Scatter view'] = x, y + 85
     setup = [('MAP_REVEAL_ALL_PERM', p1), ('MOVE_CAMERA_TO', 'Scatter view', 0.5, 0.0, 1.0, 1.0),
              ('SET_MILLISECOND_TIMER', 'Scatter fire', 5.0), ('SET_MILLISECOND_TIMER', 'Scatter cease', 6.5)]
+    if swap_at:
+        setup.append(('SET_MILLISECOND_TIMER', 'Scatter swap', swap_at[0]))
     if relation is not None:
         other = m.player(splash_owner)
         values = {'Neutral': 1, 'Friend': 2}
         for source, target, stance in zip((p1, other), (other, p1), relation):
             setup.append(('PLAYER_RELATES_PLAYER', source, target, (values[stance], 0.0, stance)))
     fire, cease = [], []
+    # The swap scene uses the same delayed clone in both lanes.
     for lane, dx, attacker, gap, splash_side in (
-            ('retail', -variant_dx, MIRAGE, 75, 's1'),
+            ('retail', -variant_dx, custom if swap_at else MIRAGE, 75, 's1'),
             (variant, variant_dx, custom or MIRAGE, offset, splash_owner)):
         node = NODE if attacker == MIRAGE else attacker + 'Node'
         end = END if attacker == MIRAGE else attacker + 'End'
@@ -170,6 +177,26 @@ def check(m, scene):
                 m.put(TARGET, 'base gun', dx + side_dx, 135, side=splash_side, role=name, name=name)
                 setup.append(('UNIT_CHANGE_OBJECT_STATUS', name, 'NO_ATTACK', 1))
                 secondaries.append(name)
+            if swap_at and lane == variant:
+                replacement = splash + ' replacement'
+                t.waypoints[replacement] = x + dx, y + 90 + gap
+                # 1: original present; 200 + HP: replacement present and original gone.
+                t.counters.append(('Scatter swap target', 'swap target'))
+                t.scripts += [
+                    Script('Test - original present', [('NAMED_NOT_DESTROYED', splash)],
+                           [('SET_COUNTER', 'Scatter swap target', 1)]),
+                    Script('Test - replace untouched secondary', [('TIMER_EXPIRED', 'Scatter swap'),
+                           ('UNIT_HEALTH', aim, 0, 100), ('NAMED_NOT_DESTROYED', splash),
+                           *(('UNIT_HEALTH', name, 2, 100) for name in secondaries)], [
+                           ('NAMED_DELETE', splash),
+                           ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', replacement, TARGET, m.team(splash_side), replacement),
+                           ('UNIT_CHANGE_OBJECT_STATUS', replacement, 'NO_ATTACK', 1)]),
+                    Script('Test - replacement present', [('NAMED_DESTROYED', splash),
+                           ('NAMED_NOT_DESTROYED', replacement)], [
+                           ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', replacement, 'Scatter swap target'),
+                           ('INCREMENT_COUNTER', 200, 'Scatter swap target')], once=False),
+                ]
+                continue
             hits = counter + ' hits'
             t.counters.append((hits, lane + ' splash hits'))
             setup.append(('SET_COUNTER', hits, 0))
@@ -183,7 +210,9 @@ def check(m, scene):
     if not count_secondary_hits:
         op, hp = ('ever<=', 99) if splash_hit else ('==', 100)
         t.expect += [('retail splash HP', 0, 'ever<=', 99, 11), (variant + ' splash HP', 0, op, hp, 11)]
-    t.bench = [('bench_watch', dict(seconds=11, every=.25, sheet=False, lines=len(t.counters)))]
+    if swap_at:
+        t.expect.append(('swap target', 0, 'ever>=', 200, 11))
+    t.bench = [('bench_watch', dict(seconds=11, every=.15 if swap_at else .25, sheet=False, lines=len(t.counters)))]
     return t
 
 
