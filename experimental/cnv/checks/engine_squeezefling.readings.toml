@@ -17,7 +17,7 @@ expect = [
     "any(v[:3] == [1202, 1123, 27] for v in vals(rows) if 510 <= v[3] <= 570)",
     "any(v[:3] == [160, 99, 63] for v in vals(rows) if 615 <= v[3] <= 660)",
 ]
-mismatch = {xfail = "X70: simulator omits the singularity kill, gather and expiration; see work/re/handoff-x.md and work/re/x70_squeezefling.md"}
+mismatch = {xfail = "X70/X173: vehicle gathering is approximated; the simulator still omits infantry death and effect expiry. See work/re/x70_squeezefling.md."}
 
 [[reading]]
 id = "distance_controls_spawn_and_stay_in_place"
@@ -34,14 +34,21 @@ expect = [
 [[reading]]
 id = "stock_singularity_pulls_the_170_unit_tank_but_leaves_the_240_unit_tank"
 scene = {build = "engine_squeezedist", check = "pair", until = 45}
-bench = "CampSqDistPair_mcp_1204_080355: Stock reported 1059 at f492–506 (near tank left its start), 1187 at f511–598 (near tank alive at centre), and 163 at f602–944 (effect gone, tank still there). Far tank alive and at start in each window."
-proves = "for identical stationary enemy tanks, the stock singularity pulled the 170-unit target and left the 240-unit target in place; the near tank stayed in the centre after expiry"
+bench = "CampSqDistPair_mcp_1204_080355: Stock held 1187 at f511–598 (near tank alive at centre and far tank alive at start)."
+proves = "for identical stationary enemy tanks, the stock singularity pulled the 170-unit target to the centre while the effect was alive and left the 240-unit target in place"
+let = {active = "[v for v in vals(rows) if 511 <= v[3] <= 598]"}
+expect = "active and all(v[0] == 1187 for v in active)"
+
+[[reading]]
+id = "distance_scene_transit_and_stock_effect_expiry"
+scene = {build = "engine_squeezedist", check = "pair", until = 45}
+bench = "CampSqDistPair_mcp_1204_080355: Stock reported 1059 at f492–506 and 163 at f602–944."
+proves = "the near tank was sampled between the start and centre and remained at the centre after the effect expired"
 expect = [
     "any(v[0] == 1059 for v in vals(rows) if 492 <= v[3] <= 506)",
-    "any(v[0] == 1187 for v in vals(rows) if 511 <= v[3] <= 598)",
     "any(v[0] == 163 for v in vals(rows) if 602 <= v[3] <= 660)",
 ]
-mismatch = {xfail = "X141: native stock mask changes from 1123 to 1059, 1187 and 163; simulator stays at 1123 without gathering or expiry. See work/re/x141_squeezefling_distance.md."}
+mismatch = {xfail = "X141/X173: native stock mask shows transit (1059) and expiry (163); simulator represents only the settled gather (1187). See work/re/x173_squeezefling_replay.md."}
 
 [[reading]]
 id = "iron_curtain_target_and_module_removal_controls_stay_in_place"
@@ -62,4 +69,3 @@ bench = "X172 CampSqIronPair_mcp_1204_190144: Stock / Removed / Outer read 3107 
 proves = "At the sampled 170-unit placements, the stock singularity pulls the unprotected Apocalypse tank and leaves the iron-curtained one in place."
 let = {active = "[v for v in vals(rows) if 520 <= v[3] <= 560]"}
 expect = "active and all(v[0] == 3235 for v in active)"
-mismatch = {xfail = "X172: the simulator leaves the unprotected stock tank at its start while the game pulls it to the centre. See work/re/x172_squeezefling_iron.md and handoff-x.md."}

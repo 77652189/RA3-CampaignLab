@@ -398,6 +398,9 @@ NOTES = {
     (MODULE, 'Behaviors/InvalidTargetsDeathUpdate'): (
         TODO, 'X56：原版轰炸信标本体设失效位后仍与删模块对照一同活到寿命结束；移植模块的坦克也在攻击目标设位后存活。'
         '两局稳定窗已回放，缺原生监视器绑定或释放读数，见 work/re/x56_invalidtargets.md。'),
+    (MODULE, 'Behaviors/SqueezeFlingUpdate'): (
+        GUESSED, 'X173：170 单位普通车进束心，等距铁幕车、240 单位普通车及删模块对照留原位，稳定窗回放吻合。'
+        '单次移位及调度为 INFERRED，精确边界、轨迹、步兵击杀及效果到期仍 gap，见 work/re/x173_squeezefling_replay.md。'),
     (MODULE, 'Behaviors/ParabolicCurveUpdate'): (
         TODO, 'X57 原版一级毁灭空袭伤车，飞机所有权及近区计数为 0。X82 原版首伤第 222 帧，'
         '移镜头后第 247–637 帧两块跨阵营航空区均为 0，血量 94%→4%；删模块局第 150 帧开始报异常，'
