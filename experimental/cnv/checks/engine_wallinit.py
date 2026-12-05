@@ -34,6 +34,7 @@ wallinitover:a (2026-12-04): the unnamed child adds one WALL_SEGMENT at s2.93; t
 wallinitstop:a (2026-12-04): the parent adds one NO_ATTACK at s2.93; neither the no-module control nor the child adds another.
 wallinitagain:a (2026-12-04): NO_ATTACK holds at one through the child spawn, then rises to two at s10.93.
 wallinitnum:a (2026-12-04): numeric 0 / numeric 1 / no-module wall / WALL_SEGMENT count = 10 / 11 / 10 / 1.
+wallinitflags:b (2026-12-04): after named creation, hub / secondary / no module (alive*10 + NO_ATTACK) / total WALL_SEGMENT = 10 / 11 / 10 / 2.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -66,6 +67,7 @@ def adjacent_transfer(m, scene, spawn=False):
 
 
 STATUS_SCENES = {'t': None, 'u': 75}
+FLAG_SCENES = {'a': (False, 1), 'b': (True, 2)}  # Named spawn and total WALL_SEGMENT count.
 
 
 def segment_status_override(m, transfer_at):
@@ -471,7 +473,9 @@ MISSION = {'wallinitplug': plug_scene,
 CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), 'c': unnamed, 'd': killed,
                              'e': transferred},
           'wallinitnum': {'a': check},
-          'wallinitflags': {'a': lambda m: check(m, secondary_status='NO_ATTACK', wall_status=1)},
+          'wallinitflags': {v: (lambda m, spawn=spawn, count=count:
+                               check(m, spawn=spawn, secondary_status='NO_ATTACK', wall_status=count))
+                            for v, (spawn, count) in FLAG_SCENES.items()},
           'wallspawnhubs': {'a': spawned_hubs},
           'wallhubadj': {'a': lambda m: killed(m, kill_hub=True, roles=('hub', 'segment')),
                          'b': lambda m: killed(m, roles=('hub', 'segment')), 'c': rebuilt_segment,

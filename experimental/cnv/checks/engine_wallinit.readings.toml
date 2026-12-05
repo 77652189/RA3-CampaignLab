@@ -20,6 +20,13 @@ proves = "With NO_ATTACK WALL_SEGMENT configured, the preplaced secondary wall h
 expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 1)] * 3"
 
 [[reading]]
+id = "named_creation_with_both_wall_startup_status_bits"
+scene = {build = "wallinitflags", check = "b", until = 13}
+bench = "E955 CampWallFlagsB_mcp_1204_181224: spawned hub / secondary / no module (alive*10 + NO_ATTACK) / total WallStatus = 10 / 11 / 10 / 2 at logic s2.87–15.73."
+proves = "Of the three named creations, only the secondary wall has NO_ATTACK. The player-wide WALL_SEGMENT count is two, compared with one in the preplaced-only control."
+expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'segment', 'none', 'WallStatus')) for s in (4, 8, 12)] == [(10, 11, 10, 2)] * 3"
+
+[[reading]]
 id = "script_created_wall_segment_starts_with_the_secondary_status"
 scene = {build = "engine_wallinit", check = "b", until = 12}
 bench = "E295 CampWallInitB_mcp_1127_084212: hub / segment / no module 10 / 11 / 10 at s1-s13"
