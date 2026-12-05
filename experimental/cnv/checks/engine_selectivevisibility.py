@@ -222,19 +222,20 @@ def lifecycle_mission(name, attackers=()):
     return m
 
 
-# Mod name, observer relation, switches, transfer frame, optional damage and lanes attacked by a tank.
+# Mod name, observer relation, switches, transfer frame, optional damage, early loss and tank attack lanes.
 LIFECYCLE_SCENES = {
-    'lifecycle': ('CampBcnBind', FRIEND, (), None, None, ()),
+    'lifecycle': ('CampBcnBind', FRIEND, (), None, None, None, ()),
     # Foreign stock beacons should draw only during the observer's Friend window.
-    'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL)), None, None, ()),
-    'lifecycle_transfer': ('CampBcnBindOwn', ENEMY, (), 375, None, ()),
-    'lifecycle_damage': ('CampBcnBindDmg', FRIEND, (), None, 5000, ()),
-    'lifecycle_weapon': ('CampBcnBindGun', FRIEND, (), None, None, ('Stock', 'Off')),
-    'lifecycle_weapon_single': ('CampBcnBindOne', FRIEND, (), None, None, ('Stock',)),
+    'lifecycle_switch': ('CampBcnBindSw', NEUTRAL, ((305, FRIEND), (380, NEUTRAL)), None, None, None, ()),
+    'lifecycle_transfer': ('CampBcnBindOwn', ENEMY, (), 375, None, None, ()),
+    'lifecycle_damage': ('CampBcnBindDmg', FRIEND, (), None, 5000, None, ()),
+    'lifecycle_weapon': ('CampBcnBindGun', FRIEND, (), None, None, None, ('Stock', 'Off')),
+    'lifecycle_weapon_single': ('CampBcnBindOne', FRIEND, (), None, None, None, ('Stock',)),
+    'lifecycle_early_loss': ('CampBcnEarly', FRIEND, (), None, 5000, 'Stock', ()),
 }
 
 
-def lifecycle_check(m, initial, switches, transfer, damage, attackers):
+def lifecycle_check(m, initial, switches, transfer, damage, early_loss, attackers):
     """Track both OCL beacons through movement and changes to the carrier or its owner."""
     t = Test()
     viewer, owner = m.player('p1'), m.player('s1')
@@ -268,7 +269,7 @@ def lifecycle_check(m, initial, switches, transfer, damage, attackers):
             t.waypoints[gun] = x + dx, y + 215
             remove.append(('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', gun, CARRIER_ATTACKER, m.teams['BeaconAttackers'], gun))
             attack.append(('NAMED_ATTACK_NAMED', gun, host))
-        elif not attackers:
+        elif not attackers and (early_loss is None or lane == early_loss):
             remove.append(('NAMED_DELETE', host) if damage is None else ('NAMED_DAMAGE', host, damage))
         if transfer is not None:
             end.append((4 * bit, (area_count, viewer, 3, 1, beacon, b)))
@@ -278,7 +279,8 @@ def lifecycle_check(m, initial, switches, transfer, damage, attackers):
     s8.total(t, 'BeaconGoal', '终点信标', end)
     s8.total(t, 'BeaconState', '宿主与对照', state)
     s8.frames(t, 'BeaconFrame', '逻辑帧', [])
-    for frame, actions in ((325, move), (400, remove)):
+    phases = ((255, remove), (325, move)) if early_loss else ((325, move), (400, remove))
+    for frame, actions in phases:
         t.scripts.append(Script(f'Test - carrier phase {frame}', [('COUNTER', 'BeaconFrame', 3, frame)], actions))
     if attackers:
         t.scripts.append(Script('Test - attack carriers', [('COUNTER', 'BeaconFrame', 3, 410)], attack))
@@ -291,6 +293,12 @@ def lifecycle_check(m, initial, switches, transfer, damage, attackers):
     s8.watch(t, 90, every=0.25)
     t.bench[-1][1]['until'] = 'c4>=835' if attackers else 'c4>=435'
     t.bench.insert(0, ('bench_camera', dict(x=x, y=y, look=False)))
+    if early_loss:
+        survivors = sum(bit for lane, _, _, bit in LIFECYCLE_ARMS if lane != early_loss)
+        t.expect = [('宿主与对照', 0, 'ever==', 51), ('宿主与对照', 17.5, '==', 48 + survivors, 18.4),
+                    ('起点信标', 18.7, '==', survivors, 21.4), ('终点信标', 24.6, '==', survivors),
+                    ('宿主与对照', 24.6, '==', 48 + 5 * survivors), ('起点信标', 24.6, '==', 0)]
+        return t
     after = 54 if attackers else 27
     survivors = sum(bit for lane, _, _, bit in LIFECYCLE_ARMS if attackers and lane not in attackers)
     final_state = 48 + survivors + 4 * survivors  # preplaced control, live carriers, carriers at goal

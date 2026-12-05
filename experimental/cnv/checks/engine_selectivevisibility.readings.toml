@@ -235,3 +235,15 @@ bench = "X188 CampBcnBindOneA_mcp_1205_000551: both carriers and beacons are sti
 proves = "The HUD still counts the targeted carrier and both attached beacons around s31."
 expect = "[rows[31]['终点信标'], rows[31]['宿主与对照']] == [3, 63]"
 mismatch = {xfail = "Default tick replay reads 3/58 at s31. Frame-clock replay reads 3/63. See work/re/x188_selectivevisibility_single_carrier.md and handoff-x.md."}
+
+[[reading]]
+id = "the_stock_beacon_stays_absent_when_its_carrier_dies_before_ocl_fire"
+scene = {build = "engine_selectivevisibility_lifecycle_early_loss", check = "a", until = 29, shot_clock = true}
+bench = """X189 CampBcnEarlyA_mcp_1205_001826: west carrier 11 reaches 0/500 HP at f255.
+Start/goal/host-and-control are 0/0/51 at f245–253, 0/0/50 at f258–274, 2/0/50 at f279–340,
+and 0/2/58 at f365–438. Neither area ever counts the west beacon in the sampled window."""
+proves = "The stock beacon stays absent from both regions after the pre-fire scripted kill. The east beacon spawns and follows its carrier to the goal. The independent preplaced stock beacon survives. Object creation between HUD samples is unmeasured."
+expect = ["[rows[t]['宿主与对照'] for t in (16, 18, 20, 25, 28)] == [51, 50, 50, 58, 58]",
+          "[rows[t]['起点信标'] for t in (18, 19, 20, 21, 25, 28)] == [0, 2, 2, 2, 0, 0]",
+          "all(r['终点信标'] == 2 for r in rows[25:29])",
+          "all((r['起点信标'] | r['终点信标']) & 1 == 0 for r in rows[16:29])"]
