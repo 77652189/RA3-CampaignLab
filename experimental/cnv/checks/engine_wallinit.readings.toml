@@ -13,6 +13,13 @@ proves = "Clearing the default preplaced wall's WALL_SEGMENT object status at s6
 expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 1, 2), (7, 2, 1, 2), (7, 2, 1, 2)]"
 
 [[reading]]
+id = "setting_wall_status_leaves_the_disabled_startup_model_conditions_clear"
+scene = {build = "wallinitmodel", check = "c", until = 13}
+bench = "E970 CampWallModelC_mcp_1204_205502: Alive / Status / Default / Custom masks were 7 / 3 / 1 / 2 at logic s2.60–5.07 and 7 / 7 / 1 / 2 at s6.47–15.27."
+proves = "Setting WALL_SEGMENT object status at s6 on the preplaced wall with secondary startup disabled leaves both of its sampled model conditions clear. The other two walls keep their original bits."
+expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default', 'Custom')) for s in (4, 8, 12)] == [(7, 3, 1, 2), (7, 7, 1, 2), (7, 7, 1, 2)]"
+
+[[reading]]
 id = "the_preplaced_secondary_wall_is_counted_by_player_status"
 scene = {build = "engine_wallinit", check = "a", until = 16}
 bench = "E338 CampWallInitA_mcp_1128_182150: hub / segment / no module / WallStatus 10 / 11 / 10 / 1 from s1 to s16."

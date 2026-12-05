@@ -169,24 +169,25 @@ def check(m, spawn=False, roles=('hub', 'segment', 'none'), secondary_status='WA
 
 
 MODEL_START_SCENES = {
-    # (role whose status is cleared at s6, late object status mask)
-    'a': (None, 3),
-    'b': ('default', 2),
+    # (role whose status changes at s6, new status value, late object status mask)
+    'a': (None, 0, 3),
+    'b': ('default', 0, 2),
+    'c': ('disabled', 1, 7),
 }
 
 
 def model_start(m, variant):
     from checks import engine_scripts8 as s8
 
-    clear_role, late_status = MODEL_START_SCENES[variant]
+    change_role, status_value, late_status = MODEL_START_SCENES[variant]
     roles = ('default', 'custom', 'disabled')
     t = Test()
-    if clear_role:
-        timer = 'Clear wall status'
+    if change_role:
+        timer = 'Change wall status'
         t.scripts += [
-            Script('Test - arm wall status clear', [], [('SET_TIMER', timer, 90)]),
-            Script('Test - clear wall status', [('TIMER_EXPIRED', timer)], [
-                ('UNIT_CHANGE_OBJECT_STATUS', m.role(clear_role).name, 'WALL_SEGMENT', 0)]),
+            Script('Test - arm wall status change', [], [('SET_TIMER', timer, 90)]),
+            Script('Test - change wall status', [('TIMER_EXPIRED', timer)], [
+                ('UNIT_CHANGE_OBJECT_STATUS', m.role(change_role).name, 'WALL_SEGMENT', status_value)]),
         ]
     probes = (
         ('Alive', 'NAMED_NOT_DESTROYED', ()),
