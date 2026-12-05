@@ -82,3 +82,18 @@ bench = "X174 CampLaserScatH_mcp_1204_200710: ua records both primary hits and o
 proves = "The enemy secondary is damaged in the equal-distance ownership comparison."
 expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
 mismatch = {xfail = "The model leaves the enemy secondary at 100%, so matching the same-owner health does not validate target filtering. See work/re/x174_weaponscatter_owner.md and handoff-x.md."}
+
+[[reading]]
+id = "mirage_mutual_ally_secondary_stays_full_at_the_enemy_secondary_distance"
+scene = {build = "engine_laserscatter", check = "i", until = 13}
+bench = "X176 CampLaserScatI_mcp_1204_204242: primary/secondary health was 100/100 on both sides at logic s2.87–4.87, then 47/93 in the enemy lane and 47/100 in the mutual-ally lane at s5.67–14.33."
+proves = "Both primary shots land while the secondary owned by a mutual ally stays at full health at the same 75-unit offset."
+expect = ["win(4, 12, 'ally splash HP') == [100] * 9", "all(0 < hp < 100 for k in ('retail primary HP', 'ally primary HP') for hp in win(8, 12, k))"]
+
+[[reading]]
+id = "mirage_enemy_secondary_is_hit_in_the_mutual_ally_control_scene"
+scene = {build = "engine_laserscatter", check = "i", until = 13}
+bench = "X176 CampLaserScatI_mcp_1204_204242: ua records both primary hits and an enemy secondary hit at f79. The enemy secondary has 355/380 HP and stays at 93% through logic s14.33."
+proves = "The enemy secondary takes damage in the equal-distance diplomacy comparison."
+expect = ["win(4, 4, 'retail splash HP') == [100]", "win(8, 12, 'retail splash HP') == [93] * 5"]
+mismatch = {xfail = "The model leaves the enemy secondary at 100%. The matching ally health does not establish how the scatter filters allies; see work/re/x176_weaponscatter_ally.md and handoff-x.md."}

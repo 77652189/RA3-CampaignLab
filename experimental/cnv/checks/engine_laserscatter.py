@@ -12,6 +12,7 @@ The distance scenes fire two stock shots, then swap the lanes to check placement
 2026-12-04 f: Both primary targets reach 47%; the 75- and 160-unit secondary targets reach 93% and 100%.
 2026-12-04 g: Swapping the lanes gives the same 47/93/47/100 health readings.
 2026-12-04 h: At equal offsets the enemy secondary reaches 93% and the shooter's own secondary stays at 100%.
+2026-12-04 i: At equal offsets the enemy secondary reaches 93% and the mutual ally stays at 100%.
 """
 import re
 from pathlib import Path
@@ -40,6 +41,7 @@ SCENES = {
     'f': ('far', None, False, False, False, 160, 155, 's1'),
     'g': ('far', None, False, False, False, 160, -155, 's1'),
     'h': ('same owner', None, False, False, False, 75, 155, 'p1'),
+    'i': ('ally', None, False, False, False, 75, 155, 's2'),
 }
 
 
@@ -108,6 +110,11 @@ def check(m, scene):
     t.waypoints['Scatter view'] = x, y + 85
     setup = [('MAP_REVEAL_ALL_PERM', p1), ('MOVE_CAMERA_TO', 'Scatter view', 0.5, 0.0, 1.0, 1.0),
              ('SET_MILLISECOND_TIMER', 'Scatter fire', 5.0), ('SET_MILLISECOND_TIMER', 'Scatter cease', 6.5)]
+    if splash_owner == 's2':
+        ally = m.player(splash_owner)
+        friend = (2, 0.0, 'Friend')
+        setup += [('PLAYER_RELATES_PLAYER', p1, ally, friend),
+                  ('PLAYER_RELATES_PLAYER', ally, p1, friend)]
     fire, cease = [], []
     for lane, dx, attacker, gap, splash_side in (
             ('retail', -variant_dx, MIRAGE, 75, 's1'),
