@@ -156,8 +156,8 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
     PHASE = 'assignments'
     STATE = ('held', 'due', 'on')
     RECORDED = ()
-    ALIGN = {'drone repair': '部分对齐：自动贴上受损的同主及双向友好车辆（E66 / E181 / E987）；'
-                             'E988 实机在抵达车心前贴附，平面距离估算、每帧扫描、最近即最佳及友好须双向为 INFERRED'}
+    ALIGN = {'drone repair': '部分对齐：自动贴上受损的同主及维修方视为友好的车辆（E66 / E181 / E987 / E989）；'
+                             'E988 实机在抵达车心前贴附，平面距离估算、每帧扫描、最近即最佳及途中变更外交为 INFERRED'}
     held, due, on = None, 0, False
 
     def module_id(self):
@@ -171,9 +171,8 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
 
     def _fits(self, p, home):
         owner = self.thing.owner
-        # E987: mutual Friend is eligible. Requiring both directions is INFERRED.
-        friendly = p.owner == owner or (
-            self.world.player_relation(owner, p.owner) == self.world.player_relation(p.owner, owner) == 'Friend')
+        # E989: acquisition uses the repair owner's view. Rechecking that relation in flight is INFERRED.
+        friendly = p.owner == owner or self.world.player_relation(owner, p.owner) == 'Friend'
         return (p.alive and not p.deleted and friendly and p.kinds & PARENT_KINDS
                 and 'NOT_IN_WORLD' not in p.status
                 and math.hypot(p.x - home.x, p.y - home.y) - p.radius <= self.data.repair['range'])

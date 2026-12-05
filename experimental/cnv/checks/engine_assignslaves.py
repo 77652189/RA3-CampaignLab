@@ -16,7 +16,7 @@ from parts import Mission, Script, Test, Unit, counted
 POWER = 'SpecialPower_TargetedRepairVehicle'
 
 
-def mission(enabled):
+def mission(enabled, target_side='p1'):
     tag = 'On' if enabled else 'Off'
     m = Mission(name='CampAssign' + tag, map=probe_range, units=[])
     path = os.path.join(labpaths.SDK3, 'SageXML', 'Allied', 'Structures',
@@ -33,7 +33,7 @@ def mission(enabled):
                         what='repair target assignment module control'))
     m.put(ident, 'order gun', role='bay', name='Assign Bay')
     m.put('AlliedAntiVehicleVehicleTech1', 'order gun', 0, 170,
-          role='target', name='Assign Target')
+          side=target_side, role='target', name='Assign Target')
     m.spawns.add('AlliedWarFactoryRepairDrone')
     return m
 
@@ -277,6 +277,69 @@ def repair_relations_check(m):
 
 MISSION['engine_repairrel'] = repair_relations_scene
 CHECKS['engine_repairrel'] = {'a': repair_relations_check}
+
+
+REPAIR_DIPLOMACY = (  # label, pad, vehicle owner, bay owner's view, vehicle owner's view
+    ('双向', 'order gun', 's2', 'Friend', 'Friend'),
+    ('维修方', 'base gun', 's1', 'Friend', 'Neutral'),
+    ('车主方', 'high gun', 's3', 'Neutral', 'Friend'),
+)
+
+
+def repair_diplomacy_scene():
+    m = mission(False, target_side=REPAIR_DIPLOMACY[0][2])
+    m.name = 'CampRepairDip'
+    m.ext = True
+    m.ext_logs = ('units105to300',)
+    bay, vehicle = m.role('bay').template, m.role('target').template
+    for i, (_, site, side, _, _) in enumerate(REPAIR_DIPLOMACY[1:], 1):
+        m.put(bay, site, name=f'Diplomacy Bay {i}')
+        m.put(vehicle, site, 0, 170, side=side, role=f'car{i}', name=f'Diplomacy Car {i}')
+    return m
+
+
+def repair_diplomacy_check(m):
+    """E989: independent bays 170 from each target, without manual repair orders."""
+    t = Test()
+    frame = 'RepairDipFrame'
+    t.counters.append((frame, '脚本帧'))
+    relations = {'Friend': (2, 0.0, 'Friend'), 'Neutral': (1, 0.0, 'Neutral')}
+    p = m.player('p1')
+    start = [('MAP_REVEAL_ALL_PERM', p)]
+    damage = []
+    latches = []
+    display_frames = []
+    for i, (label, _, side, outbound, inbound) in enumerate(REPAIR_DIPLOMACY):
+        target = m.role(f'car{i}' if i else 'target').name
+        other = m.player(side)
+        start += [('PLAYER_RELATES_PLAYER', p, other, relations[outbound]),
+                  ('PLAYER_RELATES_PLAYER', other, p, relations[inbound]),
+                  ('UNIT_CHANGE_OBJECT_STATUS', target, 'NO_ATTACK', 1)]
+        damage.append(('UNIT_SET_HEALTH', target, 20.0))
+        seen = f'RepairDipSeen{i}'
+        display = f'RepairDipDisplay{i}'
+        start.append(('SET_COUNTER', seen, 0))
+        counted(display, label, t, health=target)
+        latches.append(Script('Test - first repair ' + seen, [
+            ('COUNTER', frame, 3, 120),
+            ('UNIT_HAS_OBJECT_STATUS', target, 'UNDERGOING_REPAIR')],
+            [('SET_COUNTER_TO_COUNTER', seen, frame)]))
+        display_frames.append(('SET_COUNTER_TO_COUNTER', display, seen))
+    t.scripts.extend([Script('Test - frame', [], [('INCREMENT_COUNTER', 1, frame)], once=False),
+                      Script('Test - start', [], start),
+                      Script('Test - damage', [('COUNTER', frame, 2, 120)], damage), *latches,
+                      # The HUD has four lines. Display HP until f300, then the latched first frame.
+                      Script('Test - show repair frames', [('COUNTER', frame, 3, 299)],
+                             display_frames, once=False)])
+    t.expect = [('双向', 15, '>', 20, 19), ('维修方', 15, '>', 20, 19),
+                ('车主方', 10, '==', 20, 19), ('双向', 21, '>', 120, 22),
+                ('维修方', 21, '>', 120, 22), ('车主方', 21, '==', 0, 22)]
+    t.bench = [('bench_watch', dict(seconds=23, every=1, sheet=False, lines=4))]
+    return t
+
+
+MISSION['repairdip'] = repair_diplomacy_scene
+CHECKS['repairdip'] = {'a': repair_diplomacy_check}
 
 
 def repair_distance_scene():

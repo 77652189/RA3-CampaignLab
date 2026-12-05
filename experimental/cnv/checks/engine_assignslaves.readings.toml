@@ -91,10 +91,20 @@ expect = "sorted(set(r['血量'] for r in rows)) == [20, 25, 31, 36, 42, 47, 53,
 id = "repair_drones_auto_attach_to_same_owner_and_mutual_friends"
 scene = {build = "engine_repairrel", check = "a", until = 22}
 bench = "E987 CampRepairRelA_mcp_1204_233022: at logic s8.67 the three targets are at 20%. The UNDERGOING_REPAIR latch reads 3 at s9.67 (self=1, friend=2, enemy=4) and stays there. HP self/friend/enemy is 25/25/20 at s10.73, 47/47/20 at s15.73, and 70/70/20 at s20.8."
-proves = "With no repair command, retail bay drones select hurt vehicles of their owner and of a mutual Friend. The enemy control stays at its damaged health. One-way diplomacy and mid-repair diplomacy changes remain gaps."
+proves = "With no repair command, retail bay drones select hurt vehicles of their owner and of a mutual Friend. The enemy control stays at its damaged health. E989 tests one-way diplomacy separately."
 expect = ["win(10, 20, '曾进入维修') == [3] * 11",
           "all(hp > 20 for role in ('同主', '友军') for hp in win(11, 20, role))",
           "win(10, 20, '敌军') == [20] * 11"]
+
+[[reading]]
+id = "repair_acquisition_uses_the_repair_owners_view_of_the_vehicle_owner"
+scene = {build = "repairdip", check = "a", until = 23}
+bench = "E989 CampRepairDipA_mcp_1204_235306: all three targets read 20% after f120 damage. First UNDERGOING_REPAIR is f137 for mutual Friend and f136 for repair owner -> vehicle owner Friend only. At f237 HP is 47/47/20; the reverse-only lane's first-frame latch is still 0 at f397."
+proves = "For initial automatic selection a repair bay accepts a vehicle whose owner it regards as Friend, even when the vehicle owner regards it as Neutral. The reverse-only lane is ineligible. Changing diplomacy after acquisition remains a gap."
+expect = ["all(120 < counter(f'RepairDipSeen{i}') < 300 for i in (0, 1))",
+          "counter('RepairDipSeen2') == 0",
+          "all(hp > 20 for label in ('双向', '维修方') for hp in win(11, 19, label))",
+          "win(10, 19, '车主方') == [20] * 10"]
 
 [[reading]]
 id = "nearby_repair_starts_before_distant_repair"
