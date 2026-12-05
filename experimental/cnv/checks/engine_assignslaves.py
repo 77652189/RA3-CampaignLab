@@ -6,6 +6,7 @@ healing alone cannot establish assignment. Read the cast event and target's
 BOOBY_TRAPPED/TARGETED_FOR_REPAIR/UNDERGOING_REPAIR bits as well as health.
 Only one friendly damaged vehicle per build; no general slave-system claim.
 E990 repaircut:a (2026-12-05): after Friend changes to Neutral at f165, both lanes stay in repair and reach 70% at f318.
+E991 repaircut:b (2026-12-05): f125 captures targeted only before Neutral; both lanes are repairing by f133.
 """
 import os
 import re
@@ -348,14 +349,22 @@ REPAIR_CUT = (
     ('切换中立', 'base gun', 's1', 'Friend', 'Neutral'),
 )
 
+REPAIR_CUT_SCENES = {  # switch frame, capture pre-switch status
+    'a': (165, False),
+    'b': (125, True),
+}
 
-def repair_diplomacy_cut_check(m):
+
+def repair_diplomacy_cut_check(m, v):
+    cut, capture = REPAIR_CUT_SCENES[v]
     frame, mask = 'RepairCutFrame', 'RepairCutMask'
     t = Test(counters=[(frame, '脚本帧'), (mask, '维修状态')])
     p = m.player('p1')
     start = [('MAP_REVEAL_ALL_PERM', p)]
     damage = []
-    status = [Script('Test - clear repair mask', [], [('SET_COUNTER', mask, 0)], once=False)]
+    before = 'RepairCutBefore'
+    reset = ('SET_COUNTER_TO_COUNTER', mask, before) if capture else ('SET_COUNTER', mask, 0)
+    status = [Script('Test - clear repair mask', [], [reset], once=False)]
     for i, (label, _, side, outbound, inbound) in enumerate(REPAIR_CUT):
         target = m.role('car1' if i else 'target').name
         other = m.player(side)
@@ -366,21 +375,29 @@ def repair_diplomacy_cut_check(m):
         counted(f'RepairCutHP{i}', label, t, health=target)
         status.append(Script(f'Test - repair lane {i}', [('UNIT_HAS_OBJECT_STATUS', target, 'UNDERGOING_REPAIR')],
                              [('INCREMENT_COUNTER', 1 << i, mask)], once=False))
+    cut_at = [('COUNTER', frame, 2, cut)]
+    # Bits 4/8 retain the switched vehicle's targeted/active states just before the change.
+    snapshot = [Script(f'Test - before neutral {state}',
+                       [*cut_at, ('UNIT_HAS_OBJECT_STATUS', m.role('car1').name, state)],
+                       [('INCREMENT_COUNTER', bit, before)])
+                for state, bit in [('TARGETED_FOR_REPAIR', 4), ('UNDERGOING_REPAIR', 8)]] if capture else []
     t.scripts[:0] = [
         Script('Test - frame', [], [('INCREMENT_COUNTER', 1, frame)], once=False),
         Script('Test - start', [], start),
         Script('Test - damage', [('COUNTER', frame, 2, 120)], damage),
-        Script('Test - neutral', [('COUNTER', frame, 2, 165)],
+        *snapshot,
+        Script('Test - neutral', cut_at,
                [('PLAYER_RELATES_PLAYER', p, m.player(REPAIR_CUT[1][2]), (1, 0.0, 'Neutral'))]),
         *status,
     ]
-    t.expect = [('维修状态', 1, 'ever==', 3), ('脚本帧', 0, 'ever>=', 240)]
+    t.expect = ([('持续友好', 15, '>', 20)] if capture else [('维修状态', 1, 'ever==', 3)])
+    t.expect.append(('脚本帧', 0, 'ever>=', 240))
     t.bench = [('bench_watch', dict(seconds=18, every=0.5, sheet=False, lines=4))]
     return t
 
 
 MISSION['repaircut'] = lambda: repair_diplomacy_scene('CampRepairCut', REPAIR_CUT)
-CHECKS['repaircut'] = {'a': repair_diplomacy_cut_check}
+CHECKS['repaircut'] = {v: (lambda m, v=v: repair_diplomacy_cut_check(m, v)) for v in REPAIR_CUT_SCENES}
 
 
 def repair_distance_scene():

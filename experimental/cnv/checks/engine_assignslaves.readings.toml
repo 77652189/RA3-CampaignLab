@@ -110,10 +110,18 @@ expect = ["all(120 < counter(f'RepairDipSeen{i}') < 300 for i in (0, 1))",
 id = "changing_to_neutral_while_attached_keeps_both_vehicles_healing"
 scene = {build = "repaircut", check = "a", until = 19}
 bench = "E990 CampRepairCutA_mcp_1205_000336: both UNDERGOING_REPAIR bits are set from sampled f133 through f318. HP is 25/25 at f155 before the one-way switch to Neutral at f165, then 31/31 at f179, 47/47 at f240, 58/58 at f270, and 70/70 at f318."
-proves = "With the vehicle owner already Neutral toward the repair owner, changing the repair owner's Friend relation to Neutral during healing leaves the drone repairing across multiple healing pulses. Changes before attachment or to Enemy remain gaps."
+proves = "With the vehicle owner already Neutral toward the repair owner, changing the repair owner's Friend relation to Neutral during healing leaves the drone repairing across multiple healing pulses. Changes to Enemy remain a gap."
 expect = ["win(10, 10, '维修状态') == [3] and win(12, 18, '维修状态') == [3] * 7",
           "all(20 < win(10, 10, label)[0] < win(12, 12, label)[0] < win(15, 15, label)[0] for label in ('持续友好', '切换中立'))",
           "all(win(18, 18, label) == [58] for label in ('持续友好', '切换中立'))"]
+
+[[reading]]
+id = "changing_to_neutral_while_approaching_preserves_the_repair_target"
+scene = {build = "repaircut", check = "b", until = 19}
+bench = "E991 CampRepairCutB_mcp_1205_001344: the f125 pre-switch mask is 4 (targeted, not undergoing repair); the drone has been moving toward its vehicle since the f121 command. The mask is 7 from sampled f133 through f318. Both lanes read 25% at f156, 31% at f179 and 58% at f271."
+proves = "An automatically acquired repair target in this approach remains eligible through a one-way Friend-to-Neutral change, attaches and heals across multiple pulses."
+expect = ["counter('RepairCutBefore') == 4 and win(10, 18, '维修状态') == [7] * 9",
+          "all([win(s, s, label)[0] for s in (10, 12, 18)] == [25, 31, 58] for label in ('持续友好', '切换中立'))"]
 
 [[reading]]
 id = "nearby_repair_starts_before_distant_repair"

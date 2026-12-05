@@ -172,11 +172,12 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
     def repairing(self):
         return self.held
 
-    def _fits(self, p, home, *, attached=False):
+    def _fits(self, p, home, *, keeping=False):
         owner = self.thing.owner
         relation = self.world.player_relation(owner, p.owner)
-        # E990: a change to Neutral leaves an attached drone healing. The in-flight gate is INFERRED.
-        allowed = p.owner == owner or relation == 'Friend' or (attached and relation == 'Neutral')
+        # E990/E991: Neutral preserves an accepted repair during approach and healing.
+        # Cancellation on a change to Enemy remains INFERRED.
+        allowed = p.owner == owner or relation == 'Friend' or (keeping and relation == 'Neutral')
         return (p.alive and not p.deleted and allowed and p.kinds & PARENT_KINDS
                 and 'NOT_IN_WORLD' not in p.status
                 and math.hypot(p.x - home.x, p.y - home.y) - p.radius <= self.data.repair['range'])
@@ -219,7 +220,7 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
             if self.held is not None:
                 self._let_go()
             return interfaces.SLEEP
-        if self.held is not None and (not self._fits(self.held, home, attached=self.on)
+        if self.held is not None and (not self._fits(self.held, home, keeping=True)
                                       or self.held.hp >= self.held.max_hp):
             self._let_go()
         p = self.held
