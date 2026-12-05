@@ -588,6 +588,14 @@ proves = "Two Guardians fire at the middle of three preplaced SovietWallSegmentP
 expect = "[tuple(rows[times.index(s)].values()) for s in (4, 7, 9, 11, 13, 15, 17)] == [(100, 1100, 1100, 0), (60, 1100, 1100, 0), (20, 1100, 1100, 0), (0, 1100, 1100, 0), (0, 1100, 1100, 1), (0, 1100, 1100, 3), (0, 1100, 1100, 3)]"
 
 [[reading]]
+id = "secondary_start_changes_the_live_middle_wall_status_but_keeps_the_detour"
+scenes = {on = {build = "wallstarton", check = "a", until = 18}, off = {build = "wallstartoff", check = "a", until = 18}}
+bench = "E985 CampWallStartYA_mcp_1204_231246 / CampWallStartNA_mcp_1204_231117: Middle / South / North start and stay 1100 / 1100 / 1100 with secondary start and 100 / 1100 / 1100 without it. Walker reaches 2 at logic s10.80 / s10.87 and holds through s18.8 / s19.2. Both engineers accept the move at f91 and cross the axis between f131 and f132, 75 units north of centre."
+proves = "With all three preplaced Allied walls alive, toggling only the middle wall's StartInSecondaryModel changes its WALL_SEGMENT status while the engineer still bypasses the central area and reaches the far side."
+expect = ["[1100, 1100, 1100, 0] in vals(on) and [100, 1100, 1100, 0] in vals(off)",
+          "vals(on)[-3:] == [[1100, 1100, 1100, 2]] * 3 and vals(off)[-3:] == [[100, 1100, 1100, 2]] * 3"]
+
+[[reading]]
 id = "deleting_the_soviet_wall_plug_flanks_at_middle_death_leaves_the_route_open"
 scene = {build = "wallinitplug", check = "b", until = 18, shot_clock = true}
 bench = "CampWallPlugB_mcp_1130_033948: Middle / South / North / Walker at s2.93–6.13 = 100 / 1100 / 1100 / 0, s6.47–8.07 = 60 / 1100 / 1100 / 0, s8.4–10.33 = 20 / 1100 / 1100 / 0. At f160 all three wall rows are zero, at f179 Walker reads 1, and from f208 it reads 3."

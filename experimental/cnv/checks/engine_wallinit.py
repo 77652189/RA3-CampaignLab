@@ -40,6 +40,8 @@ wallinitnum:a (2026-12-04): numeric 0 / numeric 1 / no-module wall / WALL_SEGMEN
 wallinitflags:b (2026-12-04): after named creation, hub / secondary / no module (alive*10 + NO_ATTACK) / total WALL_SEGMENT = 10 / 11 / 10 / 2.
 wallinitflags:c (2026-12-04): the two player-wide status counts reach one together after the unnamed secondary wall spawns.
 wallmixhubs:a (2026-12-04): the far area goes from zero to one after unnamed spawn; the near hub survives with no connecting wall.
+wallstarton:a (2026-12-04): 1100/1100/1100/2 late; the engineer takes the north detour.
+wallstartoff:a (2026-12-04): 100/1100/1100/2 late; the north detour is identical in the unit trace.
 """
 from parts import Script, Test, counted, kindof, square, status
 
@@ -508,16 +510,28 @@ def one_cell_connection(m, count_segment_template=False, funds=10000, top_ups=()
                         preplaced_hub=preplaced_hub)
 
 
-def plug_scene(name='CampWallPlug', faction='Soviet'):
+def plug_scene(name='CampWallPlug', faction='Soviet', secondary=None):
     from maps import festival
     from parts import Mission
 
     m = Mission(name=name, map=festival, ext=True)
     site = 'west field'
+    segment = faction + 'WallSegmentPiece'
+    middle = segment
+    if secondary is not None:
+        from checks.engine_modulebatch import native
+
+        control = native(segment, 'Structures', 'CNVWallPlugMiddle')
+        start = 'StartInSecondaryModel="true"'
+        assert control.xml.count(start) == 1
+        control.xml = control.xml.replace(start, f'StartInSecondaryModel="{str(secondary).lower()}"')
+        m.units.append(control)
+        middle = control.id
     for role, dy in [('gate_s', -45), ('gate', 0), ('gate_n', 45)]:
-        m.put(faction + 'WallSegmentPiece', site, 0, dy, role=role, side='s1', name=role, angle=1.571)
-    for role, dy in [('gun south', -27), ('gun north', 27)]:
-        m.put('AlliedAntiVehicleVehicleTech1', site, -120, dy, role=role, name=role, angle=0)
+        m.put(segment if dy else middle, site, 0, dy, role=role, side='s1', name=role, angle=1.571)
+    if secondary is None:
+        for role, dy in [('gun south', -27), ('gun north', 27)]:
+            m.put('AlliedAntiVehicleVehicleTech1', site, -120, dy, role=role, name=role, angle=0)
     m.put('AlliedEngineer', site, -75, 0, role='walker', name='walker', angle=0)
     m.waypoint('gate view', 'Gate view', site)
     m.waypoint('far side', 'Far side', site, 75, 0)
@@ -550,23 +564,35 @@ PLUG_SCENES = {
 }
 
 
-def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, rebuild=False):
-    """Compare routes past a surviving, removed, or script-rebuilt middle wall."""
+PLUG_START_SCENES = {  # build: (mod name, StartInSecondaryModel on the middle wall)
+    'wallstarton': ('CampWallStartY', True),
+    'wallstartoff': ('CampWallStartN', False),
+}
+
+
+def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, rebuild=False,
+         secondary=None):
+    """Compare routes past an intact, damaged, removed, or script-rebuilt middle wall."""
     wall_health = 300  # retail wall segments in all three factions
     survives_damage = 0 < damage < wall_health
     t = Test()
     gate, south, north, walker = (m.role(r).name for r in ('gate', 'gate_s', 'gate_n', 'walker'))
     death = [('NAMED_DELETE', wall) for wall in (south, north)] if delete_flanks else []
     move = ('MOVE_NAMED_UNIT_TO', walker, m.mark('far side'))
-    t.scripts = [
-        Script('Test - show gate', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_TIMER', 'Gate fire', 90),
-                                       ('MOVE_CAMERA_TO', m.mark('gate view'), 0.5, 0.0, 1.0, 1.0)]),
-        Script('Test - shoot gate', [('TIMER_EXPIRED', 'Gate fire')],
-               [('NAMED_ATTACK_NAMED', m.role(r).name, gate) for r in ('gun south', 'gun north')]),
-        Script('Test - gate destroyed', [('NAMED_DESTROYED', gate)],
-               (death if not delete_middle else []) +
-               [('SET_TIMER', 'Walker delay', move_delay) if move_delay else move]),
-    ]
+    show = Script('Test - show gate', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_TIMER', 'Gate fire', 90),
+                                          ('MOVE_CAMERA_TO', m.mark('gate view'), 0.5, 0.0, 1.0, 1.0)])
+    if secondary is not None:
+        m.ext_logs = ('units75to260',)
+        t.scripts = [show, Script('Test - walk past intact gate', [('TIMER_EXPIRED', 'Gate fire')], [move])]
+    else:
+        t.scripts = [
+            show,
+            Script('Test - shoot gate', [('TIMER_EXPIRED', 'Gate fire')],
+                   [('NAMED_ATTACK_NAMED', m.role(r).name, gate) for r in ('gun south', 'gun north')]),
+            Script('Test - gate destroyed', [('NAMED_DESTROYED', gate)],
+                   (death if not delete_middle else []) +
+                   [('SET_TIMER', 'Walker delay', move_delay) if move_delay else move]),
+        ]
     if move_delay:
         t.scripts.append(Script('Test - move walker after delay', [('TIMER_EXPIRED', 'Walker delay')], [move]))
     if delete_middle:
@@ -589,7 +615,7 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
     for label, wall in [('Middle', gate), ('South', south), ('North', north)]:
         t.scripts.append(Script('Test - reset ' + label, [], [('SET_COUNTER', label, 0)], once=False))
         counted(label, label, t, health=wall)
-        if wall != gate or damage or rebuild:  # percentage + 1000 if WALL_SEGMENT
+        if wall != gate or damage or rebuild or secondary is not None:  # percentage + 1000 if WALL_SEGMENT
             t.scripts.append(Script('Test - status ' + label, [('UNIT_HAS_OBJECT_STATUS', wall, status('WALL_SEGMENT'))],
                                     [('INCREMENT_COUNTER', 1000, label)], once=False))
     t.counters.append(('Walker', 'Walker'))
@@ -601,6 +627,9 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
     flank = 0 if delete_flanks else 1100
     middle = 1000 + max(1, (wall_health - damage) * 100 // wall_health) if survives_damage or rebuild else 0
     walker_bits = 2 if survives_damage or (rebuild and not delete_flanks) or (delete_middle and not move_delay) else 3
+    if secondary is not None:
+        middle = 1100 if secondary else 100
+        walker_bits = 2  # The XML keeps the wall geometry and kind in both variants.
     t.expect = [(label, 15, '==', value) for label, value in
                 [('Middle', middle), ('South', flank), ('North', flank), ('Walker', walker_bits)]]
     t.bench = [('bench_watch', dict(seconds=16, every=0.25, sheet=False, lines=4))]
@@ -608,6 +637,8 @@ def plug(m, delete_flanks=False, delete_middle=False, move_delay=0, damage=0, re
 
 
 MISSION = {'wallinitplug': plug_scene,
+           **{build: (lambda name=name, secondary=secondary: plug_scene(name, 'Allied', secondary))
+              for build, (name, secondary) in PLUG_START_SCENES.items()},
            'wallallplug': lambda: plug_scene('CampWallAllGap', 'Allied'),
            'walljpnplug': lambda: plug_scene('CampWallJpnGap', 'Japan'),
            'wallspawnhubs': lambda: retail_spawn_scene('CampWallHubs', 'Allied', 135, 'far hub', 'WallPiece'),
@@ -659,6 +690,8 @@ CHECKS = {'engine_wallinit': {'a': check, 'b': lambda m: check(m, spawn=True), '
                           'b': lambda m: check(m, spawn=True, secondary_status='NO_ATTACK')},
           'wallinitplug': {v: (lambda m, options=options: plug(m, **options))
                            for v, options in PLUG_SCENES.items()},
+          **{build: {'a': (lambda m, secondary=secondary: plug(m, secondary=secondary))}
+             for build, (_, secondary) in PLUG_START_SCENES.items()},
           **{build: {'a': lambda m: plug(m, **PLUG_SCENES['i'])}
              for build in ('wallallplug', 'walljpnplug')},
           'wallbuildon': {'a': construction, 'b': lambda m: construction(m, reselect=True),
