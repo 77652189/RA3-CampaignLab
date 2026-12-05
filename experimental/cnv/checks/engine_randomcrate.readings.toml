@@ -180,6 +180,28 @@ proves = "With only VeterancyCrateChance=100, the right-clicked crate is consume
 expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 0 for r in rows) and vals(rows)[-1] == [2, 1, 84, 3]"
 
 [[reading]]
+id = "the_random_veterancy_east_scene_preserves_the_pickup_and_rank_controls"
+scene = {build = "engine_randomcrate_vet", check = "d", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandVetD_mcp_1204_155859, s5.0–26.73: 3/1/?/0; s40.47–63.2: 2/1/84/163. Frame 581 ua: the collector and 40 witness read 157.5/187.5 HP; the walker and 55 witness read 120/150 HP."
+proves = "At pickup the collector and 40 witness become elite, the scripted walker and 55 witness remain veterans, and the walker leaves its crate standing."
+expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 0 for r in rows) and vals(rows)[-1][:3] == [2, 1, 84] and (vals(rows)[-1][3] & 207) == 131"
+
+[[reading]]
+id = "the_random_veterancy_east_witness_stays_veteran_at_45"
+scene = {build = "engine_randomcrate_vet", check = "d", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandVetD_mcp_1204_155859, s40.47–63.2: witness mask 163; frame 581 ua: the 45 witness at (2345, 3300) reads 120/150 HP."
+proves = "The witness 45 east of the placed crate is still a veteran when the collector promotes."
+expect = "(vals(rows)[-1][3] & 48) == 32"
+mismatch = {xfail = "The east witness at 45 stays veteran on the bench; the inferred crate-centred query promotes it on replay. See work/re/x164_randomcrate_vet_distance.md."}
+
+[[reading]]
+id = "the_random_veterancy_approach_witness_promotes_at_45"
+scene = {build = "engine_randomcrate_vet", check = "e", until = 16, script = "6 拾取 switch man 去 switch cash"}
+bench = "CampRandVetE_mcp_1204_160146, s4.53–27.13: 3/1/?/0; s40.73–63.53: 2/1/84/147. Frame 586 ua: the 45 witness at (2264, 3273) reads 157.5/187.5 HP."
+proves = "Moving only the 45 witness to the approach side lets it promote. The collector, 40 and 55 witnesses and scripted walker retain their outcomes."
+expect = "any(r['箱位'] == 3 and r['过点'] == 1 and r['旁证'] == 0 for r in rows) and vals(rows)[-1] == [2, 1, 84, 147]"
+
+[[reading]]
 id = "the_forced_random_bomb_hits_the_collector_and_nearby_units"
 scene = {build = "engine_randomcrate_bomb", check = "a", until = 16, script = "6 拾取 switch man 去 switch cash"}
 bench = """CampRandBombA_mcp_1204_140135, counters (箱位, 过点, 拾取血量, 旁证):

@@ -8,6 +8,8 @@ Heal a (12-04, s40.13–63.33): the collector and same-owner Guardian fill;
 the mutually allied and hostile Guardians at 70 stay at half health.
 Heal d (12-04, s40.53–63.4): same-owner Guardians at 70/95/105 read 100/50/50%.
 Heal e (12-04, s40.67–63.8): moving the 95 Guardian toward the approach changes its reading to 100%.
+Veterancy d (12-04, s40.47–63.2): 40 promotes, east 45 and south 55 stay veterans.
+Veterancy e (12-04, s40.73–63.53): the 45 witness promotes when placed on the approach side.
 """
 from parts import Script, counted, kindof, square
 from checks import engine_healcrate as crates
@@ -27,6 +29,8 @@ HEAL_SCENES = {
     'e': ((('Heal distance 95', 'p1', -76, -57), ('Heal distance 105', 'p1', 0, -105)), False),
 }
 VETERANCY = 'CNVXRandomVet'
+# Extra offsets at 45 and 55 from the crate, and the bench rank mask.
+VET_SCENES = {'a': ((), 3), 'd': (((45, 0), (0, -55)), 163), 'e': (((-36, -27), (0, -55)), 147)}
 BOMB = 'CNVXRandomBomb'
 SHROUD = 'CNVXRandomShroud'
 ATTRIBUTE_SCENES = {
@@ -117,6 +121,17 @@ def healing(m, variant):
         t.expect.append(('旁证', 0, 'ever==', 977))
     crates.pickup_view(m, t)
     return t
+
+
+def veterancy(m, variant):
+    """Compare placed distances around the inferred 50-unit radius, with the 40-unit control intact."""
+    offsets, ranks = VET_SCENES[variant]
+    witnesses = []
+    for distance, (dx, dy) in zip((45, 55), offsets):
+        name = f'Vet distance {distance}'
+        m.put(crates.MAN, 'switch gun', dx, dy, side='p1', role=name, name=name)
+        witnesses.append(name)
+    return crates.veterancy_pickup(m, witnesses, expected_ranks=ranks)
 
 
 def bomb(m):
@@ -320,7 +335,7 @@ CHECKS = {build: {'a': check, **{v: (lambda m, v=v: reward(m, v)) for v in SCENE
 CHECKS['engine_randomcrate_unit'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
 CHECKS['engine_randomcrate_zero'] = {v: (lambda m, v=v: reward(m, v)) for v in ('j', 'r', 'v')}
 CHECKS['engine_randomcrate_heal'] = {v: (lambda m, v=v: healing(m, v)) for v in HEAL_SCENES}
-CHECKS['engine_randomcrate_vet'] = {'a': crates.veterancy_pickup}
+CHECKS['engine_randomcrate_vet'] = {v: (lambda m, v=v: veterancy(m, v)) for v in VET_SCENES}
 CHECKS['engine_randomcrate_bomb'] = {'a': bomb}
 CHECKS['engine_randomcrate_shroud'] = {'a': shroud}
 CHECKS.update({f'engine_randomcrate_attr_{v}': {v: (lambda m, v=v: attribute(m, v))} for v in ATTRIBUTE_SCENES})

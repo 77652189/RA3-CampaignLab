@@ -356,23 +356,27 @@ def pickup_view(m, t):
                ('bench_watch', dict(watch, seconds=14.0))]
 
 
-def veterancy_pickup(m):
+def veterancy_pickup(m, witnesses=(), *, expected_ranks=3):
     """Predict one rank on pickup for the veteran collector and the ally within RangeOfEffect=50.
     A veteran with 150 HP reads 80% after 30 script damage; an elite with 187.5 HP reads 84%.
     The scripted walker crosses its crate and remains a veteran."""
     t = pickup(m)
     start, damage = [], []
-    for role in ('switch man', 'near', 'low man'):
+    for role in ('switch man', 'near', 'low man', *witnesses):
         unit = m.role(role).name
         start += [('UNIT_GIVE_EXPERIENCE_POINTS', unit, 600), ('SET_COUNTER', role, -1)]
         damage += [('NAMED_DAMAGE', unit, 30), ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', unit, role)]
     t.counters.append(('switch man', '拾取血量'))
     t.scripts += [Script('Test - start veteran', [], start),
                   Script('Test - measure rank', [('NAMED_DESTROYED', m.role('switch cash').name)], damage)]
-    # Four HUD lines fit. Encode the near ally and walker separately in one line.
-    s8.total(t, 'Other ranks', '旁证', [(1, ('COUNTER', 'near', 2, 84)), (2, ('COUNTER', 'low man', 2, 80)),
-                                    (4, ('COUNTER', 'near', 2, 80)), (8, ('COUNTER', 'low man', 2, 84))])
-    t.expect += [('拾取血量', 0, 'ever==', 84), ('旁证', 0, 'ever==', 3)]
+    # Four HUD lines fit. Give each witness separate elite and veteran bits in one line.
+    ranks = [(1, ('COUNTER', 'near', 2, 84)), (2, ('COUNTER', 'low man', 2, 80)),
+             (4, ('COUNTER', 'near', 2, 80)), (8, ('COUNTER', 'low man', 2, 84))]
+    for index, role in enumerate(witnesses):
+        ranks.extend((1 << (4 + 2 * index + offset), ('COUNTER', role, 2, health))
+                     for offset, health in enumerate((84, 80)))
+    s8.total(t, 'Other ranks', '旁证', ranks)
+    t.expect += [('拾取血量', 0, 'ever==', 84), ('旁证', 0, 'ever==', expected_ranks)]
     pickup_view(m, t)
     return t
 
