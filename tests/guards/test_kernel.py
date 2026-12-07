@@ -430,7 +430,7 @@ CONTAINERS = {'dict', 'list', 'set', 'defaultdict', 'OrderedDict', 'Counter', 'd
 # today's process caches of read-only retail data (and the private model's loaders): only shrinks; a line goes when
 # its cache moves into the template data port's instance
 PROCESS_CACHES = {
-    ('sim', '_MODEL'), ('engine.ai.core', '_AI'), ('engine.objects.garrison', '_memo'), ('engine.combat.sweeps', '_weapon_blocks'),
+    ('sim', '_MODEL'), ('engine.ai.consts', '_AI'), ('engine.objects.garrison', '_memo'), ('engine.combat.sweeps', '_weapon_blocks'),
     ('engine.data.source', '_reads'),     # T9 (11-18, coordinator's order): the SDK text / template reads, read-only data
     *(('engine.data.source', n) for n in ('_all_defines', '_equivalent', '_globals', '_index', '_retail_files')),
     *(('engine.data.weapons', n) for n in ('_fight', '_own_weapons', '_weapon_blocks')),
@@ -657,9 +657,14 @@ PRIVATE_NAMES = ('RA3-EngineModel', 'ra3model', 'labpaths', 'modelpin', 'engine_
                  'inventory_model', 'work/re', 'work\\re')
 
 
+# the skirmish AI's files, listed ahead of the split (B 12-07: Brain's mixins, work/re/sim_split/center_split_plan.md
+# 二): host files, and `self.hp` in them is the AI's own hp table, not a body's health
+AI_BRAIN = tuple('ai.' + n for n in ('core', 'consts', 'record', 'spots', 'reach', 'micro', 'build', 'hunt',
+                                     'orders', 'recruit', 'facts', 'look'))
+AI_FILES = {f'engine/{n.replace(".", "/")}.py' for n in AI_BRAIN}
 # the host's files (ADR 0036): a kernel file imports none of them
 HOST_MODULES = {'engine.' + n for n in (
-    'ai.core', 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.armor', 'data.merge', 'data.modifiers', 'data.module_reads', 'data.ocl', 'data.powers', 'data.production', 'data.source', 'data.stats', 'data.units', 'data.weapons', 'loop.frame',
+    *AI_BRAIN, 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.armor', 'data.merge', 'data.modifiers', 'data.module_reads', 'data.ocl', 'data.powers', 'data.production', 'data.source', 'data.stats', 'data.units', 'data.weapons', 'loop.frame',
     'objects.assign', 'objects.body', 'objects.bridge', 'objects.crush', 'objects.garrison', 'objects.heal', 'objects.infiltrator',
     'objects.jet', 'objects.knock', 'objects.level', 'objects.locomotion', 'objects.mine', 'objects.modifier', 'objects.path',
     'objects.power', 'objects.repair', 'objects.special', 'objects.status', 'objects.toggle', 'objects.topple',
@@ -785,7 +790,7 @@ def health_writes(sources=None):
             writes = [t for st in ast.walk(fn) if id(st) not in inner and isinstance(st, (ast.Assign, ast.AugAssign))
                       for t in (st.targets if isinstance(st, ast.Assign) else [st.target]) for x in ast.walk(t)
                       if isinstance(x, ast.Attribute) and x.attr in ('hp', 'max_hp') and isinstance(x.ctx, ast.Store)
-                      and not (name == 'engine/ai/core.py' and isinstance(x.value, ast.Name) and x.value.id == 'self')]
+                      and not (name in AI_FILES and isinstance(x.value, ast.Name) and x.value.id == 'self')]
             if writes:
                 found[(name, qual)] = any(isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) and
                                           c.func.attr == 'health_moved' for c in ast.walk(fn))

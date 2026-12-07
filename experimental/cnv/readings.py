@@ -295,7 +295,7 @@ def label(key):
 Run = collections.namedtuple('Run', 'times rows counters verdicts teams orders headings')
 
 
-FPS = 15     # simai.FPS (checked by tests/tools/test_readings_format.py against the simulator's)
+FPS = 15     # engine/ai/consts.py FPS (checked by tests/tools/test_readings_format.py against the simulator's)
 
 
 def namespace(reading, runs):

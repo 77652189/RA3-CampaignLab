@@ -362,14 +362,14 @@ def test_the_repository_readings_load_and_sit_beside_their_bench(monkeypatch):
             assert path.with_name(f'{bench}.py').is_file() or any(bench in sources for sources in merged.values()), p
 
 
-def _simai_constant(name):
-    tree = ast.parse((ROOT / 'experimental' / 'cnv' / 'engine/ai/core.py').read_text(encoding='utf-8'))
+def _simai_constant(name, file='core'):
+    tree = ast.parse((ROOT / 'experimental' / 'cnv' / f'engine/ai/{file}.py').read_text(encoding='utf-8'))
     return [ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and
             any(getattr(t, 'id', None) == name for t in n.targets)]
 
 
 def test_the_runner_steps_at_the_simulators_frame_rate():
-    assert _simai_constant('FPS') == [rd.FPS]
+    assert _simai_constant('FPS', 'consts') == [rd.FPS]
 
 
 def test_the_default_blocks_are_the_simulators():

@@ -22,6 +22,10 @@ _ef_spec.loader.exec_module(enginefiles)
 # what _load runs imports `engine.x`: sim.py, loaded by file, puts its folder on the path (G4; alone it failed, A538)
 _sim_spec = importlib.util.spec_from_file_location('sim_for_layers', CNV / 'sim.py')
 _sim_spec.loader.exec_module(importlib.util.module_from_spec(_sim_spec))
+# the skirmish AI's own files (B 12-07: Brain's mixins in engine/ai/, work/re/sim_split/center_split_plan.md 二),
+# read off the folder: a file split out of core.py is held by every AI rule here at once (pullback: apart, below)
+AI_BRAIN = tuple(sorted(n for n in map(enginefiles.name_of, enginefiles.files())
+                        if n.startswith('engine.ai.') and n != 'engine.ai.pullback'))
 
 # module -> layer (0 world, 1 data, 2 object modules, 3 combat, 4 player systems, 5 unit orders, 6 scripts,
 # 7 frame loop, 8 skirmish AI, 9 report)
@@ -62,13 +66,13 @@ LAYER_OF = {
     'engine.combat.sweeps': 3,
     'engine.objects.infiltrator': 2, 'engine.objects.repair': 2, 'engine.objects.bridge': 2,
     'engine.orders.micro': 5, 'engine.ai.pullback': 8,
-    'engine.ai.core': 8,             # the skirmish AI (R3 13f-2d: it names no Sim; its run is simai_run.py, an entry point)
+    **{m: 8 for m in AI_BRAIN},      # the skirmish AI (R3 13f-2d: it names no Sim; its run is simai_run.py, an entry point)
     'engine.ports.scripts': 0, 'engine.ports.command': 0, 'engine.script': 6, 'engine.script.executor': 6, 'engine.script.lists': 6, 'engine.script.host': 6,   # P1 the script port, Z its lists
 }
 # the skirmish AI's side (step 9d): simai and the parts only it imports. The inventory counts the player's run
 # (simcoverage.sim_files walks down from sim and simproxy, never into simai; inventory_ai counts the AI apart), so
 # test_simcoverage_files leaves these out; no other simulator module imports them (test_nothing_else_imports_the_ai).
-AI_SIDE = {'engine.ai.core', 'engine.ai.pullback'}   # (engine.orders.micro: a command port rule since B3)
+AI_SIDE = {*AI_BRAIN, 'engine.ai.pullback'}   # (engine.orders.micro: a command port rule since B3)
 # tools over a whole run (step S's snapshot): layered for the import rule (never import sim), not a part of the
 # simulator, so the inventory does not count their strings (tests/test_simcoverage_files.py)
 OVER_THE_RUN = {'engine.state.snapshot', 'engine.state.ai_snapshot', 'engine.state.battlefield'}
@@ -97,14 +101,14 @@ WORLD_TAKERS = {'engine.objects.heal', 'engine.objects.mine', 'engine.players.mo
                 'engine.combat.host',
                 'engine.objects.level', 'engine.ai.pullback', 'engine.combat.sweeps',
                 'engine.objects.garrison', 'engine.objects.infiltrator', 'engine.objects.repair', 'engine.objects.bridge',
-                'engine.ai.core',
+                *AI_BRAIN,
                 'simproxy', 'engine.players.production'}
 # (simpullback, L8 -- the AI tactics' pullback adapter -- is not in LAYER_OF for simmicro's reason: only simai imports it)
 
 # modules that reach their host beyond the world through a Peers loan: every `peers.X` they read is in their PEERS
 PEER_TAKERS = {'engine.orders.order', 'engine.orders.ability', 'engine.orders.hunt', 'engine.orders.seq', 'engine.combat.host',
                'engine.ai.pullback', 'engine.combat.sweeps', 'engine.objects.infiltrator',
-               'engine.ai.core',
+               *AI_BRAIN,
                'simproxy', 'engine.players.production'}
 # (simai, step 9d-2: a world and peers taker holding them as self.world / self.peers; since R3 13f-2d it names no
 # sim -- a target object is a kernel Thing, the run is simai_run.py)
@@ -151,6 +155,11 @@ def _load(name):
 
 def _tree(name):
     return enginefiles.parse(name)
+
+
+def _ai_tree():
+    """AI_BRAIN's files as one tree: a guard over "the AI" reads every part of it."""
+    return ast.Module(body=[n for m in AI_BRAIN for n in _tree(m).body], type_ignores=[])
 
 
 # The Sim and its parts (work/re/sim_split/a_sim_split_plan.md: mixins in experimental/cnv/simparts/): module -> class.
@@ -265,7 +274,7 @@ def test_import_guard_bites():
     """Mutation check: a layer that imported one above it, or sim, would be caught."""
     assert ('engine.players.tech', 'engine.data.units', 'L4 imports L5') in import_breaks({**LAYER_OF, 'engine.data.units': 5})
     assert any(b[0] == 'engine.objects.jet' and b[1] == 'engine.objects.topple' for b in import_breaks({**LAYER_OF, 'engine.objects.topple': 3}))
-    assert ('engine.ai.core', 'modelpin', 'not layered') in import_breaks(boundary=BOUNDARY - {'modelpin'})
+    assert ('engine.ai.consts', 'modelpin', 'not layered') in import_breaks(boundary=BOUNDARY - {'modelpin'})
     assert ('engine.ports.observe', 'engine.kernel.module', 'L0 imports L3') in \
         import_breaks({**LAYER_OF, 'engine.kernel.module': 3})
 
@@ -484,7 +493,7 @@ def test_move_tail_guard_bites():
 
 # the skirmish AI and the player proxy (L8, step 9d): they play the Sim through its methods; a field of it they
 # changed would bypass the field's owner (simmoney's wallet, the team registry, the AI's personalities, the sight)
-HOST_USERS = ('engine.ai.core', 'simproxy')
+HOST_USERS = (*AI_BRAIN, 'simproxy')
 MUTATORS = {'append', 'pop', 'update', 'add', 'setdefault', 'remove', 'discard', 'clear', 'extend', 'insert'}
 # what the two hold of the Sim: itself, the world API, the Peers loan, and the AI port's Settings (R3 13f-2a: the
 # mission's AI settings, read through; its two writes are its methods) and PlayerSystems (13f-2c: the production
@@ -557,7 +566,7 @@ def _ai_port():
 def settings_breaks(source=None):
     """(line, name) for each `settings.X` in simai that the AI port's Settings does not have."""
     names = {n for n in vars(_ai_port().Settings) if not n.startswith('_')}
-    tree = ast.parse(source) if source is not None else _tree('engine.ai.core')
+    tree = ast.parse(source) if source is not None else _ai_tree()
     return [(n.lineno, n.attr) for n in ast.walk(tree) if isinstance(n, ast.Attribute) and _held(n.value, 'settings')
             and n.attr not in names]
 
@@ -587,7 +596,7 @@ def _defs(path, cls=None):
 def observe_breaks(source=None):
     """(line, name) for each `observe.X` in simai that Observe does not have."""
     names = _defs(CNV / 'engine' / 'ports' / 'observe.py', 'Observe')
-    tree = ast.parse(source) if source is not None else _tree('engine.ai.core')
+    tree = ast.parse(source) if source is not None else _ai_tree()
     read = [n for n in ast.walk(tree) if isinstance(n, ast.Attribute) and _held(n.value, 'observe')]
     return [(n.lineno, n.attr) for n in read if n.attr not in names]
 
@@ -612,7 +621,7 @@ def test_observe_guard_bites():
 def systems_breaks(source=None):
     """(line, name) for each `systems.X` in simai that PlayerSystems does not have."""
     names = {n for n in vars(_ai_port().PlayerSystems) if not n.startswith('_')}
-    tree = ast.parse(source) if source is not None else _tree('engine.ai.core')
+    tree = ast.parse(source) if source is not None else _ai_tree()
     return [(n.lineno, n.attr) for n in ast.walk(tree) if isinstance(n, ast.Attribute) and _held(n.value, 'systems')
             and n.attr not in names]
 
@@ -640,9 +649,9 @@ AI_RAW_SIM = {'SimAI.__init__', 'run', 'main'}
 PROXY_RAW_SIM = {'SimWorld.__init__', 'play', 'main'}
 
 
-def ai_sim_breaks(source=None, mod='engine.ai.core', raw=AI_RAW_SIM):
+def ai_sim_breaks(source=None, mod=None, raw=AI_RAW_SIM):
     """(function, line) for each `<x>.sim` in simai (or `mod`) outside AI_RAW_SIM (or `raw`)."""
-    tree = ast.parse(source) if source is not None else _tree(mod)
+    tree = ast.parse(source) if source is not None else _tree(mod) if mod else _ai_tree()
     out = []
     for top in tree.body:
         fns = [(top.name, top)] if isinstance(top, ast.FunctionDef) else \
@@ -694,7 +703,7 @@ def test_ai_read_guard_bites():
 
 
 # ADR 0037 phase 1: the AI (engine/ai) reaches only its AI_WORLD of the world API (step 4 took the last name beyond it)
-AI_PACKAGE = ('engine.ai.core', 'engine.ai.pullback')
+AI_PACKAGE = (*AI_BRAIN, 'engine.ai.pullback')
 
 
 def _ai_world(source=None):
@@ -738,7 +747,7 @@ HOOK_RECORDS = {'Brain.hook': {'model'}}
 def ai_object_write_breaks(source=None):
     """(function, line, target) for each write in simai on an attribute of anything but itself and AI_RECORDS: an
     assignment, augmented assignment or item set, a mutating call (append, add, ...) or a setattr."""
-    tree = ast.parse(source) if source is not None else _tree('engine.ai.core')
+    tree = ast.parse(source) if source is not None else _ai_tree()
     out = []
 
     def outside(e, q):

@@ -399,7 +399,7 @@ ORDER_FIELDS = {'goal', 'path', 'dest', 'move_to', 'mode', 'stance', 'hold_fire'
 MUTATORS = {'clear', 'append', 'extend', 'pop', 'popitem', 'insert', 'remove', 'update', 'setdefault', 'sort',
             'reverse', 'add', 'discard', '__setitem__', '__delitem__', '__iadd__'}
 GIVERS = [AUTOPLAY / 'autoplay.py', AUTOPLAY / 'players.py', CNV / 'simproxy.py',   # simproxy: R3 13e
-          CNV / 'engine/ai/core.py', CNV / 'engine/ai/pullback.py']                                 # the skirmish AI: R3 13f-1
+          *(CNV / 'engine' / 'ai' / f"{m.split('.')[-1]}.py" for m in _layers.AI_PACKAGE)]      # the skirmish AI: R3 13f-1
 
 
 def _receiver(call):

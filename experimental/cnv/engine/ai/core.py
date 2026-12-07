@@ -64,7 +64,6 @@ HOOKS (what this file would rather have from sim.py; for A through the coordinat
 """
 from collections import Counter
 import functools
-import importlib
 import math
 import os
 import random
@@ -78,7 +77,6 @@ HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path[:0] = [p for p in (HERE, os.path.join(os.path.dirname(HERE), 'campaign')) if p not in sys.path]
 
 import labpaths  # noqa: E402
-import modelpin  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 import engine.orders.micro as simmicro  # noqa: E402
 import engine.world.handle as simworld  # noqa: E402
@@ -89,6 +87,7 @@ import engine.combat.range as simrange  # noqa: E402
 import engine.objects.path as simpath  # noqa: E402
 from engine.kernel.module import status_now  # noqa: E402
 from engine.kernel import interfaces as kernel_interfaces  # noqa: E402
+from engine.ai.consts import FPS, MODULES, _AI, model, reaches  # noqa: E402, F401  (the AI files' shared leaf)
 
 # The skirmish AI borrows nothing on its host (the Sim) beyond the world (simworld.WORLD_API) and the ports: its
 # orders, its micro's charge too (`power` via 'micro', B3), through the command port (`commands`, R3 13f-1); the
@@ -101,7 +100,6 @@ AI_WORLD = frozenset({'bodies', 'blocks', 'enemy', 'frame_now', 'ground', 'human
                       'players', 'relation', 'relations', 't', 'waypoints', 'who', 'xml_of'})
 
 
-FPS = 15
 INCOME_WINDOW = 90.0    # s: IncomeAdvantage's deposit window (read 11-25, the tracker's constant; game speed 1)
 # the game's own AI data in SDK form (retailref.py cache-ai-states): the model takes what the SDK lacks from it -- a
 # map container's campaign personality and its states (bench engine_inform_ai, B E238); not there = SDK only
@@ -151,38 +149,14 @@ BLOCKS = ('targets', 'defense', 'micro', 'specials')
 PATH_EVERY = 10 * FPS               # INFERRED: a PathToTargetHeuristic answer is kept 10 s (the engine asks every
                                     # evaluation; here a route costs a whole-grid search)
 SCRIPT_SCOPE = 'the list owner'     # the scope of a bare flag name (the script list's player; INFERRED: its name)
-MODULES = ('data','player', 'opening', 'states', 'teams', 'targets', 'tactics', 'defense', 'micro', 'specials')
-_AI = {}
 
 
 def _walks(b):                      # a unit that can walk: speed, not IMMOBILE (UseTransports' riders, review ww #2)
     return b.speed > 0 and 'IMMOBILE' not in b.status
 
 
-def model():
-    """The engine model's ra3model.ai modules as a dict, or None (modelpin.package loads the package by file)."""
-    if 'got' not in _AI:
-        root = labpaths.ENGINE_MODEL
-        got = None
-        if os.path.isfile(os.path.join(root, 'ra3model', 'ai', 'player.py')):
-            try:
-                modelpin.package(os.path.join(root, 'ra3model'))
-                got = {k: importlib.import_module(f'ra3model.ai.{k}') for k in MODULES}
-                got['xmldata'] = importlib.import_module('ra3model.objects.xmldata')
-            except ImportError:
-                got = None
-        _AI['got'] = got
-    return _AI['got']
-
-
 def available():
     return model() is not None
-
-
-def reaches(observe, a, t):
-    """Whether one of `a`'s weapons that can hit `t` reaches it (Sim.can_hit, then the range): a Bullfrog's flak does
-    not reach a Peacekeeper however near (review 134 P2)."""
-    return any(observe.can_hit(w, t) and simrange.in_range(a, t, w) for w in a.weapons)
 
 
 class NoModel(RuntimeError):
