@@ -271,7 +271,7 @@ def test_module_guard_bites():
 
 # --- 2. the centre only shrinks -----------------------------------------------------------------------------------
 
-CENTER = {'sim.py lines': 2463, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 99,
+CENTER = {'sim.py lines': 2362, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 99,
           'cells with old code': 31}
 
 
@@ -332,7 +332,8 @@ def test_the_centre_only_shrinks():
 
 def test_centre_guard_bites():
     now = center()
-    sim_src = (CNV / 'sim.py').read_text(encoding='utf-8').replace('class Sim:\n', 'class Sim:\n    def extra(self):\n        pass\n', 1)
+    sim_src = re.sub(r'^class Sim\b.*:\n', lambda m: m[0] + '    def extra(self):\n        pass\n',
+                     (CNV / 'sim.py').read_text(encoding='utf-8'), count=1, flags=re.M)
     assert grown(center(sim_src=sim_src))['Sim methods'] == (now['Sim methods'] + 1, CENTER['Sim methods'])
     part = 'class XPart:\n    def extra(self):\n        self.zz = 1\n'       # a part's method / field: the Sim's
     assert center(part_srcs=[part])['Sim methods'] == center(part_srcs=[])['Sim methods'] + 1

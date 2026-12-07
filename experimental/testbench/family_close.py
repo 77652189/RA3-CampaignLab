@@ -22,6 +22,7 @@ allowed); 1 = something to fix.
 import argparse
 import ast
 import datetime
+import glob
 import importlib.util
 import os
 import re
@@ -33,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 KERNEL_GUARD = 'tests/guards/test_kernel.py'
 CENTER_SOURCES = {'sim_src': 'experimental/cnv/sim.py', 'units_src': 'experimental/cnv/engine/data/units.py',
                   'loop_src': 'experimental/cnv/engine/loop/frame.py'}
+PARTS = 'experimental/cnv/simparts'      # the Sim's mixins: their methods and fields count as the Sim's
 WORKERS = 2          # until the CPU token pool (handoff-r2 T5) says how many
 
 _cpu_spec = importlib.util.spec_from_file_location('_cpupool_for_family_close', os.path.join(HERE, 'cpupool.py'))
@@ -87,8 +89,11 @@ def centre_line(before, now, table):
 def centre(root, base):
     with open(os.path.join(root, KERNEL_GUARD), encoding='utf-8') as f:
         table, count = centre_tools(f.read())
-    now = count(**{k: open(os.path.join(root, p), encoding='utf-8').read() for k, p in CENTER_SOURCES.items()})
+    now = count(**{k: open(os.path.join(root, p), encoding='utf-8').read() for k, p in CENTER_SOURCES.items()},
+                part_srcs=[open(p, encoding='utf-8').read() for p in sorted(glob.glob(os.path.join(root, PARTS, '*.py')))])
     olds = {k: git(root, 'show', f'{base}:{p}') for k, p in CENTER_SOURCES.items()}
+    olds['part_srcs'] = [git(root, 'show', f'{base}:{p}') for p in
+                         (git(root, 'ls-tree', '--name-only', base, PARTS + '/') or '').split() if p.endswith('.py')]
     before = count(**olds) if all(v is not None for v in olds.values()) else None
     return centre_line(before, now, table)
 
