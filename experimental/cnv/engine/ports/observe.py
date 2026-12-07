@@ -14,7 +14,8 @@ Three groups and an internal door:
   `ending()`, `money()`, `income()`, `sciences(player)`, `player_upgrades(player)`, `power(player)`, `markers()`,
   `countdowns()`, `waypoints()`, `banned()`;
 - a run's outcome (what a report reads once the run is over: simbench, simchecks, playcheck, mappage): `ending()`,
-  `log()`, `series()`, `unknown()`, `ending_line()`;
+  `log()`, `series()`, `unknown()`, `ending_line()`, `first('threat' / 'death')`, `known_at()`, `stalled(quiet)`;
+  stepping it is the run's own (sim.Sim `run(until, each)`, `advance(frames)`), never a reader's;
 - players and sight: `human`, `foe`, `relations()`, `enemy(a, b)`, `sees(x, y)`, `side_sees(side, thing)`,
   `looks(viewer, x, y)`, `can_hit(weapon, thing)`, `ground_z(x, y)`;
 - internal (the simulator's own bookkeeping, which a game adapter does not have): `state(thing)` (every field a
@@ -292,6 +293,15 @@ class Observe:
         none of that name (a field since removed reads None, as the record always wrote it)."""
         return view(getattr(self._w, name, None))
 
+    def first(self, what):
+        """The run's first 'threat' (second, the enemy unit first near the player) or 'death' (second, body, killer);
+        None before."""
+        return {'threat': self._w.first_threat, 'death': self._w.first_death}[what]
+
+    def known_at(self):
+        """The map the player has seen: (second, km2 known) each whole second."""
+        return view(self._w.known_at)
+
     def log_since(self, n):
         """The timeline's lines from the n-th on, and how many there are now."""
         log = self._w.log
@@ -356,6 +366,10 @@ class Observe:
     def pending(self):
         """Whether the run still waits on something (a timer, a move, a script event): the loop's quiet check."""
         return self._w.pending()
+
+    def stalled(self, quiet):
+        """The loop's quiet stop (quiet: sim.QUIET): nothing pending and nothing changed for `quiet` seconds."""
+        return not self._w.pending() and self._w.t - self._w.last_change >= quiet
 
     def fresh_sight(self):
         """Forget this tick's sight (side_sees' cache), so the next side_sees reads where things are now (a player's

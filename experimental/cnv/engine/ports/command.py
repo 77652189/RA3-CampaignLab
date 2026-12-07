@@ -331,7 +331,7 @@ class Commands:
             except ValueError as err:
                 ok, why = False, str(err)
         if ok:
-            self._queue(queued(cmd, at))
+            self.queue(queued(cmd, at))
         self._issued.append((self._w.frame_now(), cmd, ok, why or 'posted'))
         return ok, why
 
@@ -345,7 +345,7 @@ class Commands:
         if one and len(events) != 1:
             raise ValueError(f'{line!r}: {len(events)} events, not one')
         for e in events:
-            self._queue(e)
+            self.queue(e)
             cmd = self.command(e, 'player')
             if cmd is not None:
                 self._issued.append((self._w.frame_now(), cmd, True, 'posted'))
@@ -356,7 +356,8 @@ class Commands:
         self._w.events.clear()
         self._w.anchored.clear()
 
-    def _queue(self, e):
+    def queue(self, e):
+        """Queue a script event as it is (a Sim.events tuple: a run's recorded events fed to a fresh run replay it)."""
         w = self._w
         if isinstance(e[0], tuple):
             w.anchored.append(e)

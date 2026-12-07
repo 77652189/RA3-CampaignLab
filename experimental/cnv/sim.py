@@ -2249,9 +2249,10 @@ class Sim:
             any(b.path or b.building or b.life_end is not None or b.topple_end is not None for b in self.living()) or \
             (self.tech_read and any(b.grows() for b in self.books.values()))
 
-    def run(self, until=UNTIL):
+    def run(self, until=UNTIL, each=None):     # each(): before every tick (autoplay's player deciding)
         self.used |= {'engine model' if self.model_scripts else 'frame rate', 'difficulty side'}
         while self.t <= until and self.ending is None:
+            each is None or each()
             self.step()
             if abs(self.t - round(self.t)) < 1e-6:
                 self.sample()
@@ -2264,9 +2265,8 @@ class Sim:
         return self
 
     def advance(self, frames):
-        """The mission `frames` frames on, for a caller that plays it a slice at a time (simproxy's player gives its
-        orders between slices): run's DT ticks (step, each whole second's sample) up to the first tick at or past them,
-        stopping at the mission's end. No quiet check and no end-of-run counters (run's). Returns self."""
+        """The mission `frames` frames on (advance(1): one DT tick), stopping at its end: run's ticks, no quiet check and
+        no end-of-run counters. For a caller that plays it a slice at a time (simproxy, simui). Returns self."""
         target = round(self.t + frames / self.fps, 6)
         while self.t < target - 1e-9 and self.ending is None:
             self.step()

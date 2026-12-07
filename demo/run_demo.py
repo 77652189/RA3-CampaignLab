@@ -69,30 +69,28 @@ def play(job):
     import offline
     import plan
     import sim
+    from engine.ports.observe import Observe
     t0 = time.time()
     c = compiler()
     m = c.compile()
     s = sim.Sim(m, script=offline.anchored(script, c))
+    obs = Observe(s)
     phases = {}
-    step = s.step
 
     def watch():
-        step()
         for ph in c.phases:
-            if ph.name not in phases and s.flags.get(ph.flag) == 1:
-                phases[ph.name] = s.t
-    s.step = watch
+            if ph.name not in phases and obs.flags().get(ph.flag) == 1:
+                phases[ph.name] = obs.t
+    obs.on_tick(watch)
     s.run(UNTIL if 'only' not in label else 420.0)
     kinds = {}
-    for _, k, _x in s.log:
+    for _, k, _x in obs.log():
         kinds[k] = kinds.get(k, 0) + 1
-    ending = None
-    if s.ending:
-        ending = (ENDINGS.get(s.ending[0], s.ending[0]), s.ending[1])
-    return dict(label=label, ending=ending, t=s.t, wall=time.time() - t0, phases=phases, kinds=kinds,
-                threat=(s.first_threat[0], s.first_threat[1].template) if s.first_threat else None,
-                death=(s.first_death[0], s.first_death[1].template) if s.first_death else None,
-                objectives=[t for t, k, x in s.log if k == '目标'], known=s.known_at[-1][1] if s.known_at else 0)
+    end, threat, death, known = obs.ending(), obs.first('threat'), obs.first('death'), obs.known_at()
+    return dict(label=label, ending=end and (ENDINGS.get(end[0], end[0]), end[1]), t=obs.t,
+                wall=time.time() - t0, phases=phases, kinds=kinds,
+                threat=threat and (threat[0], threat[1].template), death=death and (death[0], death[1].template),
+                objectives=[t for t, k, x in obs.log() if k == '目标'], known=known[-1][1] if known else 0)
 
 
 def analyse():

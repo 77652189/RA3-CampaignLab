@@ -111,7 +111,6 @@ EXEMPT = [
     (CNV / 'simshow.py', 'main', '命令行：造局'),
     (AUTOPLAY / 'autoplay.py', 'load', '造局'),
     (AUTOPLAY / 'autoplay.py', 'attach', '唯一拿世界的：View / Orders 从这里拿 Observe / Commands'),
-    (AUTOPLAY / 'autoplay.py', 'tick', '驱动一局'),
     (AUTOPLAY / 'autoplay.py', 'play', '造局并驱动'),
     (AUTOPLAY / 'autoplay.py', 'replay', '造局并驱动'),
     (AUTOPLAY / 'autoplay.py', 'main', '命令行：造局'),
@@ -123,8 +122,8 @@ EXEMPT = [
     (CNV / 'graybox_cards.py', 'main', '命令行：造局'),
     (CNV / 'simbench.py', 'play', '造局、摆路点（derrick 的 Derrick k），返回 Observe'),
     (CNV / 'simchecks.py', 'play', '造局，返回 Observe'),
-    (GAME, None, 'Session 跑 tick、跳阶段（驱动；下令经命令端口，GIVER_PARTS 守）；replay 给新的一局喂回放记录；'
-                 '读者是 Play / Picture / phase_flags / key_times'),
+    (GAME, None, 'Session 造局、一拍一拍 Sim.advance(1)（驱动；读经 Observe，下令经命令端口，GIVER_PARTS 守）；replay 经命令端口'
+                 '给新的一局喂回放记录；读者是 Play / Picture / phase_flags / key_times'),
     (PLAYCHECK, 'read', '造局，返回 Observe'),
     (PLAYCHECK, 'Compiler.play', '只用 sim.parse_script 解析打法的写法'),
     (MAPPAGE, 'simulate', '造局，返回 Observe'),
@@ -501,7 +500,7 @@ def test_planted_orders_in_a_giver_part_are_found():
     src = part_src(GAME, 'Session')
     for old, new in (('self.commands.drop_pending()', 's.events.clear()'),
                      ('got = self.commands.post_line(text)', 'got = sim.parse_script(text)'),
-                     ('self.commands.post(cmd, s.t)', 'self.s.order_move(cmd, cmd.place, True)')):
+                     ('self.commands.post(cmd, obs.t)', 'self.s.order_move(cmd, cmd.place, True)')):
         planted = src.replace(old, new)
         assert planted != src and giver_breaks(planted, set())
     src = part_src(CNV / 'sim.py', 'Sim.happen')
@@ -524,7 +523,7 @@ def test_planted_orders_round_the_port_are_found():
                     src.replace("        self.memo[b.name] = key\n",
                                 "        self.memo[b.name] = key\n        b.goal = None\n")):
         assert planted != src and giver_breaks(planted, harness(f))
-    assert not giver_breaks(src + '\ndef tick(s):\n    s.events.sort()\n', harness(f))
+    assert not giver_breaks(src + '\ndef load(s):\n    s.events.sort()\n', harness(f))
     # in place (review 11-19 d #9): each of these clears / changes a unit's order field without a store of it
     key = '        self.memo[b.name] = key\n'
     for line in ('b.path.clear()', 'b.path.append((1, 2))', "b.follow.update(offset=0)", 'b.path[0] = (1, 2)',

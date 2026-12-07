@@ -283,18 +283,6 @@ def attach(world, brief):
     return view, Orders(view, world.commands, sim.seconds)
 
 
-def tick(s):
-    """One step of sim.Sim.run's loop: step, the whole second's sample, the quiet check, the clock. False: stop."""
-    s.step()
-    if abs(s.t - round(s.t)) < 1e-6:
-        s.sample()
-    if not s.pending() and s.t - s.last_change >= sim.QUIET:
-        s.note('卡住', f'{sim.QUIET:g} 秒没有任何变化，也没有在等的计时、移动和剧本事件')
-        return False
-    s.t = round(s.t + sim.DT, 3)
-    return True
-
-
 def play(level, personality, seed, difficulty="normal", until=None, style=None):
     """One run of `personality` on `level`, seeded: a Run (its script in .lines)."""
     import build
@@ -306,15 +294,14 @@ def play(level, personality, seed, difficulty="normal", until=None, style=None):
     rng = random.Random(f'{level}/{personality}/{seed}')
     me = players.make(personality, rng, brief, style)
     me.start(view.obs, out)
-    s.used |= {'engine model' if s.model_scripts else 'frame rate', 'difficulty side'}
-    next_at = 0.0
-    while s.t <= until and s.ending is None:
-        if s.t >= next_at and view.control():
+    next_at = [0.0]
+
+    def decide():
+        if view.obs.t >= next_at[0] and view.control():
             view.refresh()
             me.decide(view, out)
-            next_at = s.t + me.interval()
-        if not tick(s):
-            break
+            next_at[0] = view.obs.t + me.interval()
+    s.run(until, decide)
     return finish(view.obs, level, personality, seed, out.lines, out.skipped, brief), s
 
 
@@ -323,8 +310,10 @@ def replay(level, lines, difficulty='normal', until=None):
     import build
     brief = levels.brief(level)
     m, t, _ = build.resolve(level, '')
-    s = sim.Sim(m, t, difficulty, '\n'.join(lines)).run(brief.until if until is None else until)
-    return (ENDINGS.get(s.ending[0], 'lose'), s.ending[1]) if s.ending else ('none', s.t)
+    from engine.ports.observe import Observe
+    obs = Observe(sim.Sim(m, t, difficulty, '\n'.join(lines)).run(brief.until if until is None else until))
+    end = obs.ending()
+    return (ENDINGS.get(end[0], 'lose'), end[1]) if end else ('none', obs.t)
 
 
 def main():

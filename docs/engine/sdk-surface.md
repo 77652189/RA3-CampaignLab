@@ -8,9 +8,9 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 
 | 入口 | 谁在用 | 现状 |
 |---|---|---|
-| `engine.ports.observe.Observe`（查询） | cnv 顶层工具、autoplay、simui | 约 70 个只读方法，返回只读视图。最接近 SDK 的查询面 |
-| `engine.ports.command`（`Command`、`queued`、`split`、`RunSwitch`） | simui、autoplay、cnv 顶层 | 命令面 |
-| `sim.Sim(...)` + `.run(until)`，常量 `DT`、`UNTIL`、`QUIET`、`mmss` | demo、offline、playcheck、autoplay、simui、graybox_cards | 跑局入口；常量散在 `sim` 模块上 |
+| `engine.ports.observe.Observe`（查询） | cnv 顶层工具、autoplay、simui、demo | 约 75 个只读方法，返回只读视图。最接近 SDK 的查询面 |
+| `engine.ports.command`（`Command`、`queued`、`split`、`RunSwitch`；每局一个 `Commands`，含 `post` / `queue`） | simui、autoplay、cnv 顶层 | 命令面 |
+| `sim.Sim(...)` + `.run(until, each)` / `.advance(frames)`，常量 `DT`、`UNTIL`、`QUIET`、`mmss` | demo、offline、playcheck、autoplay、simui、simproxy、graybox_cards | 跑局入口（推进只经这两个；`advance(1)` = 一拍）；常量散在 `sim` 模块上 |
 | `engine.data.units` | cnv 顶层、proxy、mappage、autoplay、simui、docs 脚本 | 模板数据的实际入口。上层用公开的：`xml_chain`（沿继承链取 XML）、`module_blocks`（合并后的模块块）和各模板查询；读块的属性和子块用 `engine.ports.templates` 的 `blocks`、`attr`、`num`（`units` 里的 `_blocks` 等只是它们的内部别名）。12-06 上层已不调 `units` 的私有函数 |
 
 声明式检查（`cnv/checks` 共 253 个文件）、`mapgen`、`campaign` 基本不直接碰内核：checks 只有 3 处，mapgen 和 campaign 是 0 处。它们走 `parts.Mission` 这种描述，由 `simchecks` 驱动。这正是 0045 想要的形状。
@@ -19,9 +19,7 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 
 | 上层 | 碰了什么 | 约几处 | 该走的接口 |
 |---|---|---:|---|
-| `simui/game.py` | 直接读 `Sim` 实例的 `t`、`bodies`、`flags`、`input`、`ending`；直接写 `s.t`、`s.events` | 45 | 读用 `Observe`；推进时钟和事件只能经跑局接口，不许上层写 |
-| `demo/run_demo.py` | `s.log`、`s.known_at`、`s.first_threat`、`s.first_death`、`s.do` | 26 | `Observe` 补"事件记录 / 首次发生"查询 |
-| `autoplay/autoplay.py` | `s.t`、`s.ending`、`s.used`、`s.note`、`s.model_scripts`、`s.step()` | 21 | 同上；单步推进做成跑局接口的一部分 |
+| ~~`simui/game.py`、`demo/run_demo.py`、`autoplay/autoplay.py`~~ | 12-06 收完：读全走 `Observe`（新增 `first('threat'/'death')`、`known_at()`、`stalled(quiet)`），推进走跑局接口 `run(until, each)` / `advance(1)`，回放经命令端口 `Commands.queue`；三处只剩造局、`run` / `advance` 和 `commands` | 0 | — |
 | 经 `Observe` 拿到物体后读字段（offline、graybox_cards、autoplay） | `b.owner`、`hp`、`x`、`y`、`template`、`weapons`、`alive` 等 | 几十 | 物体视图定一组公开字段，其余算内部 |
 | `mappage/garrison_cover.py`、`cnv/plan.py` | `units._blocks`、`_attr`、`_chain`、`_xml`（私有） | 0（12-06 收完，原 4） | 已改走 `units.xml_chain` 和 `engine.ports.templates` |
 | `cnv/contain_audit.py` | `attach._native` 和 `TERROR`、`C4`、`DRONE` 等常量 | 0（12-06 收完，原 7） | 已改走 `attach.retail_shape(head, inner)`：答这块是哪种已建模的原版附着块 |
@@ -43,5 +41,5 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 ## 四、建议的先后
 
 1. 新代码起就守 0045 第 2 条；改到上表里的文件时顺手收。
-2. 最先收的两处：`Observe` 补事件记录和单步推进的查询；`units` 分出公开的模板查询。收完 simui、demo、autoplay 的大头就能改过去，约 90 处。
+2. 最先收的两处：`Observe` 补事件记录和单步推进（12-06 已收，simui、demo、autoplay 改过去）；`units` 分出公开的模板查询（B 在做）。
 3. 能力表等引擎缺口收完、第一个"原版没有"的功能要上的时候再建，用那个功能当第一个注册样例。

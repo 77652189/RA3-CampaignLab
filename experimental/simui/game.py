@@ -345,20 +345,17 @@ class Session:
     def tick(self):
         """One DT, as Sim.run does it (no quiet stop)."""
         with self.lock:
-            s = self.s
-            if s.ending is not None:
+            obs, t = self.obs, self.obs.t
+            if obs.ending() is not None:
                 return False
-            s.step()
-            if abs(s.t - round(s.t)) < 1e-6:
-                s.sample()
+            self.s.advance(1)                       # one DT tick
             for f in self.stages:
-                if f not in self.stage_times and s.flags.get(f) == 1:
-                    self.stage_times[f] = s.t
-            s.t = round(s.t + sim.DT, 3)
+                if f not in self.stage_times and obs.flags().get(f) == 1:
+                    self.stage_times[f] = t
             return True
 
     def run_to(self, until):
-        while self.s.t <= until and self.s.ending is None:
+        while self.obs.t <= until and self.obs.ending() is None:
             self.tick()
         return self.s
 
@@ -374,18 +371,18 @@ class Session:
           line text                                                 (a play script's line, its time or 'now')
         Returns (ok, why)."""
         with self.lock:
-            s = self.s
-            if s.ending is not None:
+            obs = self.obs
+            if obs.ending() is not None:
                 return False, '已经结束'
             verb = c.get('verb')
             if verb == 'line':
                 return self._line(c.get('text', ''))
-            if not s.input and not c.get('force'):
+            if not obs.input() and not c.get('force'):
                 return self._refuse('过场中，操作锁住')
             # the objects clicked, given by serial beside their names (`unit_serials` / `target_serial`): by name
             # alone the port reads a role keyed so first, and another unit took the order (review 1119z P2 #1)
-            picked = [s.bodies[n] for n in c.get('units', []) if n in s.bodies and s.bodies[n].alive
-                      and s.bodies[n].owner == s.human]
+            picked = [b for b in map(obs.thing, c.get('units', [])) if b is not None and b.alive
+                      and b.owner == obs.human]
             where = c.get('to')
             if isinstance(where, (list, tuple)):
                 where = at(*where)
@@ -398,15 +395,15 @@ class Session:
                 cmds = [Command(kind, units=(b.name,), place=where, args=pin(b)) for b in picked if b.speed > 0]
             elif verb in ('攻击', '占领'):
                 kind = 'attack' if verb == '攻击' else 'capture'
-                t = s.bodies.get(c.get('target', ''))
+                t = obs.thing(c.get('target', ''))
                 cmds = [Command(kind, units=(b.name,), target=t.name, args=pin(b, ('target_serial', t.serial)))
                         for b in picked] if t is not None else []
             elif verb == '放':
                 cmds = [Command('power', units=(b.name,), power=c['ability'], place=where, args=pin(b))
                         for b in picked]
             elif verb == '生产':
-                f = s.bodies.get(c.get('factory', ''))
-                if f is None or f.owner != s.human:
+                f = obs.thing(c.get('factory', ''))
+                if f is None or f.owner != obs.human:
                     return self._refuse('没有这个工厂')
                 cmds = [Command('build', template=c['template'], target=f.name, args=(('target_serial', f.serial),))]
             else:
@@ -414,33 +411,33 @@ class Session:
             if not cmds:
                 return self._refuse('没有能执行这个命令的单位')
             for cmd in cmds:                        # queued at this tick: run by the events cell as its script line
-                self.commands.post(cmd, s.t)
-                self.orders.append((s.t, command_port.queued(cmd, s.t)))
+                self.commands.post(cmd, obs.t)
+                self.orders.append((obs.t, command_port.queued(cmd, obs.t)))
             return True, ''
 
     def _refuse(self, why):
-        self.refused.append((self.s.t, why))
+        self.refused.append((self.obs.t, why))
         return False, why
 
     def _line(self, text):
         """A play script's line: 't verb ...' (t: seconds, m:ss, '<flag>+<delta>' or 'now')."""
         text = text.strip()
         if text.startswith('now '):
-            text = f'{self.s.t} {text[4:]}'
+            text = f'{self.obs.t} {text[4:]}'
         try:
             got = self.commands.post_line(text)
         except command_port.RunSwitch:
             return self._refuse('全局开关（自动打掉、不打、高地不挡）只能在开局给')
         except ValueError as err:
             return self._refuse(str(err))
-        self.orders += [(self.s.t, e) for e in got if not isinstance(e[0], tuple)]
+        self.orders += [(self.obs.t, e) for e in got if not isinstance(e[0], tuple)]
         return True, ''
 
     # ---- saving time ------------------------------------------------------------------------------------------
     def skip_scene(self):
         """As fast as it goes until the player has the input (and no letterbox)."""
         with self.lock:
-            if self.s.input and not self.show.state_at(self.show.bars, self.s.t):
+            if self.obs.input() and not self.show.state_at(self.show.bars, self.obs.t):
                 return False, '现在不在过场里'
             self.busy, self.target = '跳过场', ('input', None)
             return True, ''
@@ -464,25 +461,25 @@ class Session:
             return True, ''
 
     def busy_done(self):
-        s = self.s
+        obs = self.obs
         kind, v = self.target
-        if s.ending is not None:
+        if obs.ending() is not None:
             return True
         if kind == 'input':
-            return s.input and not self.show.state_at(self.show.bars, s.t)
+            return obs.input() and not self.show.state_at(self.show.bars, obs.t)
         if kind == 'flag':
-            if s.flags.get(v) == 1:
+            if obs.flags().get(v) == 1:
                 self.commands.drop_pending()        # the play script hands over: its orders still to come are dropped
                 return True
-            if not self.commands.pending() and not s.pending() and s.t - s.last_change >= sim.QUIET:
-                self.refused.append((s.t, f'全程脚本没打到 {v}，停在这里交给玩家'))
+            if not self.commands.pending() and obs.stalled(sim.QUIET):
+                self.refused.append((obs.t, f'全程脚本没打到 {v}，停在这里交给玩家'))
                 return True
         return False
 
     def work(self, budget=TICK_BUDGET):
         """One turn of the worker: ticks as the speed asks (or as fast as it goes while busy). Returns the sim
         seconds it ran."""
-        t0 = self.s.t
+        t0 = self.obs.t
         if self.busy:
             end = time.time() + budget
             with self.lock:
@@ -491,16 +488,16 @@ class Session:
                         self.busy, self.target = '', None
                         break
                     self.tick()
-            return self.s.t - t0
-        if self.speed == 0 or self.s.ending is not None:
+            return self.obs.t - t0
+        if self.speed == 0 or self.obs.ending() is not None:
             return 0.0
         if self.speed < 0:
             end = time.time() + budget
             while time.time() < end and self.tick():
                 pass
-            return self.s.t - t0
+            return self.obs.t - t0
         self.tick()
-        return self.s.t - t0
+        return self.obs.t - t0
 
     def loop(self, stop):
         """The worker thread: real time x speed (a tick is DT sim seconds)."""
@@ -542,7 +539,8 @@ def replay(level, events, difficulty='normal', until=sim.UNTIL):
     import build
     m, t, _ = build.resolve(level, '')
     s, _, _ = play_sim(m, t, difficulty, '')
-    s.events = sorted(events, key=lambda e: e[0])
+    for e in sorted(events, key=lambda e: e[0]):
+        s.commands.queue(e)
     return s.run(until)
 
 
