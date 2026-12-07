@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 
 import engine.data.units as simunits
 import engine.orders.micro as simmicro
+from engine.ports import templates
 from engine.ai.consts import reaches
 
 
@@ -56,9 +57,9 @@ class Micro:
                      None)
             own = self.world.own
             power = c and simunits.command_power(c, own)
-            blocks = list(simunits._blocks(self.world.xml_of(b.template), 'ToggleStatusSpecialAbilityUpdate'))
+            blocks = list(templates.blocks(self.world.xml_of(b.template), 'ToggleStatusSpecialAbilityUpdate'))
             for i, (h, inner) in enumerate(blocks):
-                if power and simunits._attr(h, 'SpecialPowerTemplate') == power:
+                if power and templates.attr(h, 'SpecialPowerTemplate') == power:
                     rules, table = mc.parse_toggle(ET.fromstring('<update>' + inner + '</update>')), simunits.weapon_table(own)
                     # each state's StateWeapon resolved (LockView: TOGGLE_LOCKDOWN rates them)
                     cache[b.template] = i, rules, {r.weapon: simunits._resolve(table[r.weapon], table)

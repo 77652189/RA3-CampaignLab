@@ -20,6 +20,7 @@ import engine.objects.garrison as simgarrison
 import engine.data.units as simunits
 from engine.kernel import interfaces
 from engine.ports.command import Command
+from engine.ports import templates
 
 PEERS = frozenset({'commands'})
 # the ArmyDefinition repair facilities a mover of this surface looks for (work/re b1126_armydef, the game's pull-back)
@@ -66,8 +67,8 @@ class Pullbacks:
     def _filter(self, template):
         if template not in self.filters:
             def read(xml):
-                for _, inner in simunits._blocks(xml, 'SlaughterHordeContain'):
-                    for head, body in simunits._blocks(inner, 'CanAlwaysEnterObjectFilter'):
+                for _, inner in templates.blocks(xml, 'SlaughterHordeContain'):
+                    for head, body in templates.blocks(inner, 'CanAlwaysEnterObjectFilter'):
                         return head, body
                 return None
             world = self.world
@@ -86,15 +87,15 @@ class Pullbacks:
             return False
         head, body = flt
         # Only the measured allied vehicle entry filter is supported here.
-        if simunits._attr(head, 'Relationship') != 'ALLIES':
+        if templates.attr(head, 'Relationship') != 'ALLIES':
             return False
         kinds = set(u.kinds)
-        include = set((simunits._attr(head, 'Include') or '').split())
-        exclude = set((simunits._attr(head, 'Exclude') or '').split())
+        include = set((templates.attr(head, 'Include') or '').split())
+        exclude = set((templates.attr(head, 'Exclude') or '').split())
         status = set(u.status) | u.script_status
-        no_status = set((simunits._attr(head, 'StatusBitFlagsExclude') or '').split())
-        yes_status = set((simunits._attr(head, 'StatusBitFlags') or '').split())
-        rule = simunits._attr(head, 'Rule') or 'ANY'
+        no_status = set((templates.attr(head, 'StatusBitFlagsExclude') or '').split())
+        yes_status = set((templates.attr(head, 'StatusBitFlags') or '').split())
+        rule = templates.attr(head, 'Rule') or 'ANY'
         if rule != 'ANY' or yes_status:
             return False               # other filters have not been measured
         named = f'<IncludeThing>{u.template}</IncludeThing>' in body
