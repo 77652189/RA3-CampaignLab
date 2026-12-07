@@ -1,8 +1,8 @@
-"""PostToolUse hook: tell a session when its context passes the hand-over line (CLAUDE.md: 15 万).
+"""PostToolUse hook: tell a session when its context passes the hand-over line (CLAUDE.md: 22 万).
 
 A session cannot see its own context size without calling get_usage, and lines kept running to 23-35 万 before
 handing over (2026-11-08). This reads the latest assistant turn's usage from the transcript and, once the context
-passes 150k, adds one line to the conversation; again every further 25k. Silent otherwise (costs no context).
+passes 220k, adds one line to the conversation; again every further 25k. Silent otherwise (costs no context).
 State per transcript in the temp dir, so a cleared session starts over.
 """
 import hashlib
@@ -11,7 +11,7 @@ import os
 import sys
 import tempfile
 
-FIRST = 150_000
+FIRST = 220_000
 STEP = 25_000
 TAIL = 400_000          # bytes read from the end of the transcript
 
@@ -55,7 +55,7 @@ def main():
             return
         with open(key, 'w', encoding='ascii') as f:
             f.write(str(level))
-        msg = (f'上下文约 {n // 10000} 万，已过 15 万交接线（CLAUDE.md）。线会话：做完手头这件能提交的事就交接'
+        msg = (f'上下文约 {n // 10000} 万，已过 22 万交接线（CLAUDE.md）。线会话：做完手头这件能提交的事就交接'
                f'（停掉后台任务，汇报末行写"可以清空：……"），改代码最多到 25 万。')
         sys.stdout.reconfigure(encoding='utf-8')        # piped stdout on Windows is the ANSI code page otherwise
         print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': msg}},
