@@ -538,9 +538,9 @@ def test_planted_orders_round_the_port_are_found():
 def test_planted_orders_in_the_ai_are_found():
     """simai / simpullback (R3 13f-1): the AI's orders go through the port; an order call, a target dropped by hand or
     a structure set down by hand is red; the tactics block's stand and the pullbacks' send are not Sim's."""
-    for part, old, new in (('core', "            self.give('attack_move', b, pos=(t.x, t.y), args=(('drop_target', True),))\n",
+    for part, old, new in (('orders', "            self.give('attack_move', b, pos=(t.x, t.y), args=(('drop_target', True),))\n",
                             "            self.peers.order_move(b, (t.x, t.y), True)\n"),
-                           ('core', "        face = float(arg[2]) if len(arg) > 2 and arg[2] is not None else None\n",
+                           ('orders', "        face = float(arg[2]) if len(arg) > 2 and arg[2] is not None else None\n",
                             "        b.goal = None\n        face = float(arg[2]) if len(arg) > 2 and arg[2] is not None else None\n"),
                            ('build', "        self.commands.do(Command('place', ",       # Brain's parts (center_split_plan.md 二)
                             "        world.add(name, template, self.player, x, y)\n        self.commands.do(Command('place', "),
