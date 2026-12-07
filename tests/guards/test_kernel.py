@@ -1022,7 +1022,7 @@ def test_end_broadcast_guard_bites():
 # id() calls left, by the function they are in, with why -- only shrinks.
 ID_CALLS = {
     ('engine/orders/order.py', 'follow_due'): 2,                  # `done`: one call's set of follow dicts, by identity
-    ('engine/ai/core.py', 'Brain.team_named'): 2,                # `held`: one call's set of wrappers, by identity
+    ('engine/ai/look.py', 'Look.team_named'): 2,                 # `held`: one call's set of wrappers, by identity
     ('simcoverage.py', 'code_strings'): 2,              # an AST walk's own nodes (a tool, no state of a run)
     ('engine/data/merge.py', '_ModuleTemplates._effective'): 1,  # the template port's inheritance trail (one lookup's cycle check)
     ('engine/ai/orders.py', 'Orders.stand'): 1,                  # tactics.runs: the private model's own key, changed on its side
