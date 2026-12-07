@@ -14,11 +14,13 @@ import os
 
 CNV = os.path.dirname(os.path.abspath(__file__))
 PACKAGE = 'engine'          # the package the simulator's parts move into (step 10); not there yet is fine
+PARTS = 'simparts'          # the Sim's mixins (work/re/sim_split/a_sim_split_plan.md); not there yet is fine
 
 
 def is_engine_rel(rel):
     """Is this path (relative to experimental/cnv, '/' separated) one of the simulator's files?"""
-    return rel.endswith('.py') and (('/' not in rel and rel.startswith('sim')) or rel.startswith(PACKAGE + '/'))
+    return rel.endswith('.py') and (('/' not in rel and rel.startswith('sim')) or rel.startswith(PACKAGE + '/')
+                                    or rel.startswith(PARTS + '/'))
 
 
 def file_of(dotted, cnv=CNV):
@@ -43,9 +45,10 @@ def name_of(path, cnv=CNV):
 def files(cnv=CNV):
     """Every file of the simulator's source (sim*.py at the top, everything under engine/), sorted."""
     out = [os.path.join(cnv, f) for f in os.listdir(cnv) if is_engine_rel(f)]
-    for d, dirs, fs in os.walk(os.path.join(cnv, PACKAGE)):
-        dirs[:] = sorted(x for x in dirs if x != '__pycache__')
-        out += [os.path.join(d, f) for f in fs if f.endswith('.py')]
+    for top in (PACKAGE, PARTS):
+        for d, dirs, fs in os.walk(os.path.join(cnv, top)):
+            dirs[:] = sorted(x for x in dirs if x != '__pycache__')
+            out += [os.path.join(d, f) for f in fs if f.endswith('.py')]
     return sorted(out)
 
 

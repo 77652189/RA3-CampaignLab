@@ -155,15 +155,21 @@ def block_functions():
     return out
 
 
-def forwarders(source=None, modules=None, functions=None):
-    """Sim method -> the call it forwards to (its body, the docstring aside, is one call into a moved block)."""
+def forwarders(source=None, modules=None, functions=None, sources=None, parts=None):
+    """Sim method -> the call it forwards to (its body, the docstring aside, is one call into a moved block).
+    sources / parts: test_sim_layers.sim_classes' (the self-test's parts)."""
     functions = functions if functions is not None else block_functions()
-    tree = ast.parse(source if source is not None else _src('sim'))
-    if modules is None:          # the names sim.py holds the moved blocks by: simX, or `from engine.L import x as simX`
-        engine = {enginefiles.name_of(p) for p in enginefiles.files()}
+    out = {}
+    engine = {enginefiles.name_of(p) for p in enginefiles.files()}
+    for tree, cls in _layers.sim_classes(source, sources, parts):   # the Sim and its parts, each file's own imports
+        out.update(_forwarders_of(tree, cls, modules, functions, engine))
+    return out
+
+
+def _forwarders_of(tree, cls, modules, functions, engine):
+    if modules is None:          # the names the file holds the moved blocks by: simX, or `from engine.L import x as simX`
         modules = {m for m in engine if '.' not in m} | \
             {local for local, m in enginefiles.bindings(tree).items() if m in engine}
-    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'Sim')
     out = {}
     for fn in cls.body:
         if not isinstance(fn, ast.FunctionDef):
@@ -232,6 +238,9 @@ def test_forwarder_guard_bites():
                "    def two(self, b):\n        x = 1\n        return simhop.hop(self, b)\n")
     fw = forwarders(sim_src, modules={'simhop'}, functions={'hop', 'earn', 'get'})
     assert set(fw) == {'hop', 'wallet_earn'}
+    part = "import engine.world.handle as simhop2\nclass HopPart:\n    def hop2(self, b):\n        return simhop2.free_name(self, b)\n"
+    assert set(forwarders(sim_src, functions=set(), sources={'simparts.hop': part},     # one moved into a part, by
+                          parts={'sim': 'Sim', 'simparts.hop': 'HopPart'})) >= {'hop2'}  # that file's own import name
     layer = ("import simhop\n"
              "def f(world, peers):\n    world.hop(1)\n    peers.hop(2)\n    simhop.hop(3)\n    self.x.hop\n"
              "class C:\n    def g(self):\n        self.world.hop(4)\n        self.hop(5)\n")

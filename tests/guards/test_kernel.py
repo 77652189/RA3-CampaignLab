@@ -283,29 +283,35 @@ def _old_code(fn):
     return bool(body)
 
 
-def _sim_fields(cls):
-    """The names the Sim stores on self or sets in its body, its methods aside (test_sim_layers.sim_members)."""
-    methods = {n.name for n in cls.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
-    stored = {t.attr for t in ast.walk(cls) if isinstance(t, ast.Attribute) and isinstance(t.ctx, ast.Store)
-              and isinstance(t.value, ast.Name) and t.value.id == 'self'}
-    stored |= {t.id for n in cls.body if isinstance(n, (ast.Assign, ast.AnnAssign))
+def _sim_fields(classes):
+    """The names the Sim and its parts store on self or set in their bodies, methods aside (test_sim_layers.sim_members)."""
+    methods = {n.name for c in classes for n in c.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    stored = {t.attr for c in classes for t in ast.walk(c) if isinstance(t, ast.Attribute)
+              and isinstance(t.ctx, ast.Store) and isinstance(t.value, ast.Name) and t.value.id == 'self'}
+    stored |= {t.id for c in classes for n in c.body if isinstance(n, (ast.Assign, ast.AnnAssign))
                for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) if isinstance(t, ast.Name)}
     return len(stored - methods)
 
 
-def center(sim_src=None, units_src=None, loop_src=None):
+def center(sim_src=None, units_src=None, loop_src=None, part_srcs=None):
+    """part_srcs: the texts of experimental/cnv/simparts/*.py (the Sim's mixins, a_sim_split_plan): their *Part
+    classes' methods and fields are the Sim's -- a move out does not lower the counts, only 'sim.py lines'."""
     sim_src = sim_src if sim_src is not None else (CNV / 'sim.py').read_text(encoding='utf-8')
+    if part_srcs is None:
+        part_srcs = [p.read_text(encoding='utf-8') for p in sorted((CNV / 'simparts').glob('*.py'))] if CNV else []
     units_src = units_src if units_src is not None else (CNV / 'engine/data/units.py').read_text(encoding='utf-8')
     loop_src = loop_src if loop_src is not None else (CNV / 'engine/loop/frame.py').read_text(encoding='utf-8')
     tree = ast.parse(sim_src)
     cls = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+    sim = [cls['Sim']] + [n for src in part_srcs for n in ast.parse(src).body
+                          if isinstance(n, ast.ClassDef) and n.name.endswith('Part')]
     loop = ast.parse(loop_src)
     frame = next(ast.literal_eval(n.value) for n in loop.body
                  if isinstance(n, ast.Assign) and any(getattr(t, 'id', '') == 'FRAME' for t in n.targets))
     cells = {n.name: n for n in loop.body if isinstance(n, ast.FunctionDef)}
     return {'sim.py lines': len(sim_src.splitlines()),
-            'Sim methods': sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in cls['Sim'].body),
-            'Sim fields': _sim_fields(cls['Sim']),
+            'Sim methods': sum(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) for c in sim for n in c.body),
+            'Sim fields': _sim_fields(sim),
             'Body fields': sum(isinstance(n, ast.AnnAssign) for n in cls['Body'].body),
             'simunits defs': sum(isinstance(n, ast.FunctionDef) for n in ast.parse(units_src).body),
             'cells with old code': sum(c not in cells or _old_code(cells[c]) for c in frame)}
@@ -321,12 +327,16 @@ def test_the_centre_only_shrinks():
     assert not grown(now), f'the centre grew: {grown(now)}'
     assert now == CENTER, f'the centre shrank: lower CENTER to {now}'
     assert now['Sim fields'] == len(_layers.sim_members()[1])      # one rule with SIM_SURFACE's names
+    assert now['Sim methods'] == len(_layers.sim_members()[0])     # every simparts/*Part is in SIM_PARTS
 
 
 def test_centre_guard_bites():
     now = center()
     sim_src = (CNV / 'sim.py').read_text(encoding='utf-8').replace('class Sim:\n', 'class Sim:\n    def extra(self):\n        pass\n', 1)
     assert grown(center(sim_src=sim_src))['Sim methods'] == (now['Sim methods'] + 1, CENTER['Sim methods'])
+    part = 'class XPart:\n    def extra(self):\n        self.zz = 1\n'       # a part's method / field: the Sim's
+    assert center(part_srcs=[part])['Sim methods'] == center(part_srcs=[])['Sim methods'] + 1
+    assert center(part_srcs=[part])['Sim fields'] == center(part_srcs=[])['Sim fields'] + 1
     loop_src = (CNV / 'engine/loop/frame.py').read_text(encoding='utf-8')
     emptied = loop_src.replace("def passive_area_heal(s, frame, tick):\n    s.heal.passive_area_heal(s)\n",
                                "def passive_area_heal(s, frame, tick):\n    \"\"\"Its modules only.\"\"\"\n", 1)
@@ -743,6 +753,7 @@ HEALTH_WRITES = {('engine/modules/body.py', 'Body.set_health')}     # the Body m
 def health_sources():
     """{file: source}: experimental/cnv/sim*.py by name, the engine package by path under experimental/cnv."""
     return {**{p.name: p.read_text(encoding='utf-8') for p in sorted(CNV.glob('sim*.py'))},
+            **{p.relative_to(CNV).as_posix(): p.read_text(encoding='utf-8') for p in sorted(CNV.glob('simparts/*.py'))},
             **{p.relative_to(CNV).as_posix(): p.read_text(encoding='utf-8') for p in sorted(ENGINE.rglob('*.py'))}}
 
 

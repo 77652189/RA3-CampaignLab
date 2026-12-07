@@ -82,7 +82,7 @@ BOUNDARY = {'engine.ports.ai', 'engine.ports.observe', 'engine.ports.readonly', 
 
 def ai_import_breaks(mods=None, source=None):
     """(module, imported) for each simulator module outside AI_SIDE that imports one inside it (lazily too)."""
-    mods = sorted((set(LAYER_OF) | {'sim', 'simproxy'}) - AI_SIDE) if mods is None else mods
+    mods = sorted((set(LAYER_OF) | set(SIM_PARTS) | {'simproxy'}) - AI_SIDE) if mods is None else mods
     return [(m, n) for m in mods for n in _imports(ast.parse(source) if source is not None else _tree(m))
             if n in AI_SIDE]
 
@@ -153,16 +153,42 @@ def _tree(name):
     return enginefiles.parse(name)
 
 
-def sim_members(source=None):
-    """(methods, fields) of the Sim class: its defs, and the names it stores on self or sets in its body (ADR 0037)."""
-    tree = ast.parse(source) if source is not None else _tree('sim')
-    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'Sim')
-    methods = {n.name for n in cls.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
-    stored = {t.attr for t in ast.walk(cls) if isinstance(t, ast.Attribute) and isinstance(t.ctx, ast.Store)
-              and isinstance(t.value, ast.Name) and t.value.id == 'self'}
-    stored |= {t.id for n in cls.body if isinstance(n, (ast.Assign, ast.AnnAssign))
-               for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) if isinstance(t, ast.Name)}
+# The Sim and its parts (work/re/sim_split/a_sim_split_plan.md: mixins in experimental/cnv/simparts/): module -> class.
+# A cluster moved out adds its part here; every guard that reads "the Sim class" reads them all (sim_classes), so a
+# method moved out is still counted, and still seen.
+SIM_PARTS = {'sim': 'Sim'}
+
+
+def sim_classes(source=None, sources=None, parts=None):
+    """[(tree, ClassDef)] of the Sim and its parts. source: sim.py's text; sources: {module: text}; both in place of
+    the files (the self-tests); parts in place of SIM_PARTS."""
+    sources = dict(sources or {}, **({'sim': source} if source is not None else {}))
+    out = []
+    for mod, name in (parts or SIM_PARTS).items():
+        tree = ast.parse(sources[mod]) if mod in sources else _tree(mod)
+        out.append((tree, next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)))
+    return out
+
+
+def sim_members(source=None, sources=None, parts=None):
+    """(methods, fields) of the Sim and its parts: their defs, and the names they store on self or set in their
+    bodies (ADR 0037)."""
+    methods, stored = set(), set()
+    for _, cls in sim_classes(source, sources, parts):
+        methods |= {n.name for n in cls.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        stored |= {t.attr for t in ast.walk(cls) if isinstance(t, ast.Attribute) and isinstance(t.ctx, ast.Store)
+                   and isinstance(t.value, ast.Name) and t.value.id == 'self'}
+        stored |= {t.id for n in cls.body if isinstance(n, (ast.Assign, ast.AnnAssign))
+                   for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) if isinstance(t, ast.Name)}
     return methods, stored - methods
+
+
+def test_a_part_moved_out_is_still_the_sim():
+    """Mutation check: a method / field in a part counts as the Sim's (else moving it would loosen every guard)."""
+    part = 'class XPart:\n    def extra(self):\n        self.zz = 1\n'
+    methods, fields = sim_members(sources={'simparts.x': part}, parts={**SIM_PARTS, 'simparts.x': 'XPart'})
+    assert 'extra' in methods and 'zz' in fields
+    assert {'extra', 'zz'}.isdisjoint(set().union(*sim_members()))
 
 
 def _imports(tree):
@@ -288,10 +314,8 @@ def test_peer_guard_bites():
 def chain_names(source=None, method='act'):
     """The names Sim.act's (or Sim.cond's and its old tail cond_retail*'s) own chain still tests for (`name == 'X'`,
     `name in (...)`)."""
-    tree = ast.parse(source if source is not None else (CNV / 'sim.py').read_text(encoding='utf-8'))
-    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'Sim')
     out = set()
-    for node in (x for fn in cls.body if isinstance(fn, ast.FunctionDef)
+    for node in (x for _, cls in sim_classes(source) for fn in cls.body if isinstance(fn, ast.FunctionDef)
                  and (fn.name == method or fn.name.startswith(method + '_retail')) for x in ast.walk(fn)):
         if isinstance(node, ast.Compare) and isinstance(node.left, ast.Name) and node.left.id == 'name':
             for c in node.comparators:
@@ -434,9 +458,8 @@ def move_tail_breaks(frame, source=None):
     i = frame.index('shot_clock') + 1
     if tuple(frame[i:i + len(MOVE_TAIL)]) != MOVE_TAIL:
         out.append(('order', 'shot_clock'))
-    tree = ast.parse(source if source is not None else (CNV / 'sim.py').read_text(encoding='utf-8'))
-    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'Sim')
-    move = next(fn for fn in cls.body if isinstance(fn, ast.FunctionDef) and fn.name == 'move')
+    move = next(fn for _, cls in sim_classes(source) for fn in cls.body
+                if isinstance(fn, ast.FunctionDef) and fn.name == 'move')
     out += [('move calls', n.func.attr) for n in ast.walk(move) if isinstance(n, ast.Call)
             and isinstance(n.func, ast.Attribute) and n.func.attr in MOVE_TAIL_CALLS]
     return out
