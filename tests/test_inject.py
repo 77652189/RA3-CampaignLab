@@ -119,12 +119,12 @@ def test_entry_word_turns_on_the_private_entry_set(tmp_path, monkeypatch):
     spec.loader.exec_module(harness)
     table = tmp_path / 'entries.json'
     table.write_text('{"_": "x", "one": "SPEC1", "two": "SPEC2"}', encoding='utf-8')
-    monkeypatch.setattr(harness, 'ENTRIES', str(table))
+    monkeypatch.setattr(harness.gamecmd, 'ENTRIES', str(table))
     (tmp_path / 'ra3ext.allow').write_text('dock\nentryone\nentrytwo\nentrynone\n', encoding='ascii')
     args = ['game.exe', '-modConfig', str(tmp_path / 'x.skudef')]
     assert harness.ext_logs(args) == {'RA3EXT_DOCK': '1', 'RA3EXT_ENTRY': 'SPEC1,SPEC2'}
     (tmp_path / 'ra3ext.allow').write_text('entrynone\n', encoding='ascii')
     assert harness.ext_logs(args) == {}
-    monkeypatch.setattr(harness, 'ENTRIES', str(tmp_path / 'missing.json'))
-    assert harness.entry_spec('one') is None
+    monkeypatch.setattr(harness.gamecmd, 'ENTRIES', str(tmp_path / 'missing.json'))
+    assert harness.gamecmd.entry_spec('one') is None
 

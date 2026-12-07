@@ -19,6 +19,7 @@ inspects on demand, notes outside the context). The pieces are run_bench.ps1's, 
 import ctypes
 import ctypes.wintypes as wt
 import datetime
+import importlib.util
 import json
 import os
 import re
@@ -49,9 +50,14 @@ RUNS = os.path.join(labpaths.WORK, 'testbench', 'runs')
 LOCK = slots.lock_path(1)
 MODS = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods')
 # engine line D (ADR 0027/0028): a mod whose folder holds ra3ext.allow (a mission with ext=True writes it) starts
-# through this launcher, which injects ra3ext.dll; every other start is the plain Popen, as before
-EXT_LAUNCH = os.environ.get('RA3EXT_LAUNCH') or os.path.join(labpaths.WORK, 're', 'ext', 'ra3ext', 'bin',
-                                                             'ra3ext_launch.exe')
+# through this launcher, which injects ra3ext.dll; every other start is the plain Popen, as before. The command line
+# and the ra3ext words are the player's launcher's too (experimental/cnv/gamecmd.py, launcher.md R1)
+_gs = importlib.util.spec_from_file_location('gamecmd', os.path.join(HERE, '..', 'cnv', 'gamecmd.py'))
+gamecmd = sys.modules.setdefault('gamecmd', importlib.util.module_from_spec(_gs))
+if not hasattr(gamecmd, 'caps'):
+    _gs.loader.exec_module(gamecmd)
+EXT_LAUNCH = gamecmd.EXT_LAUNCH
+ext_wanted, ext_logs, parse_launch, EXT_LOGS = gamecmd.ext_wanted, gamecmd.ext_logs, gamecmd.parse_launch, gamecmd.EXT_LOGS
 W, H = 1280, 720
 AIR_LIFT = 170              # a hovering aircraft is drawn ~170 px above its ground point (select it there)
 CAPTION_BOX = (340, 125, 840, 185)     # the military caption (SHOW_MILITARY_CAPTION): where scripts report signals
@@ -333,49 +339,6 @@ class BenchError(RuntimeError):
     pass
 
 
-def ext_wanted(args):
-    """True when the game args carry -modConfig <skudef> and that skudef's folder holds ra3ext.allow (engine line D,
-    ADR 0028: the same rule ra3ext_launch injects by). Off for every mod that does not write the file."""
-    if '-modConfig' not in args or args.index('-modConfig') + 1 >= len(args):
-        return False
-    return os.path.isfile(os.path.join(os.path.dirname(args[args.index('-modConfig') + 1]), 'ra3ext.allow'))
-
-
-EXT_LOGS = {'dock': 'RA3EXT_DOCK',      # ra3ext.allow word -> the variable the dll turns that log on by (D173)
-            'target': 'RA3EXT_TARGET'}  # D174: the tgt: hooks cut aiexpb50 from f2078 to ~f830; Mission.ext_logs
-
-
-ENTRIES = os.path.join(labpaths.WORK, 're', 'inject_entries.json')   # private: entry set name -> RA3EXT_ENTRY spec
-
-
-def entry_spec(name, path=None):
-    """The RA3EXT_ENTRY spec of the entry set `name` (D179: ra3ext logs each hit of those program entries, `ent:`
-    lines, inject.py kind 'entry'), from the private table; None without it (the addresses stay out of public files)."""
-    path = path or ENTRIES
-    if not os.path.isfile(path):
-        return None
-    with open(path, encoding='utf-8') as f:
-        spec = json.load(f).get(name)
-    return spec if isinstance(spec, str) and spec else None
-
-
-def ext_logs(args):
-    """{variable: value} for each costly ra3ext log the mod's ra3ext.allow names (package.mark_ext), else {}. A word
-    entry<name> (Mission.ext_logs) turns the entry-hit log on for the private entry set <name> (entry_spec)."""
-    path = os.path.join(os.path.dirname(args[args.index('-modConfig') + 1]), 'ra3ext.allow')
-    with open(path, encoding='ascii', errors='replace') as f:
-        words = f.read().split()
-    out = {EXT_LOGS[w]: '1' for w in words if w in EXT_LOGS}
-    units = [re.fullmatch(r'units(?:(\d+)to(\d+))?', w) for w in words]
-    units = [u for u in units if u]
-    if units:   # A496: the per-frame unit log (unit: / ucmd: / money: lines, teamlog.units); units<F>to<T> = frames
-        out['RA3EXT_UNITS'] = '-'.join(units[0].groups()) if units[0].group(1) else '1'
-    specs = [entry_spec(w[len('entry'):]) for w in words if w.startswith('entry') and len(w) > len('entry')]
-    if any(specs):
-        out['RA3EXT_ENTRY'] = ','.join(x for x in specs if x)
-    return out
-
-
 def hand_plan(args, run_dir):
     """The mod's ra3ext plan ("注入摆": ra3ext_plan.txt next to the skudef, written by the build) copied into the run
     folder as ra3ext_cmd.txt, where the map's CNVCmd host reads it on its first update. True when there was one."""
@@ -388,13 +351,7 @@ def hand_plan(args, run_dir):
 
 def ext_command(args, log):
     """The launcher's command line for the game command `args`: ra3ext_launch [opts] -- <game> <args...>."""
-    return [EXT_LAUNCH, '--log', log, '--cwd', BENCH, '--verify-ms', '15000', '--'] + list(args)
-
-
-def parse_launch(text):
-    """{pid, inject, reason, dll_loaded} from the launcher's one line 'pid=<n> inject=<yes|no> reason=<...> ...'."""
-    line = next((x for x in text.splitlines() if x.startswith('pid=')), '')
-    return dict(m.groups() for m in re.finditer(r'(\w+)=(.*?)(?= \w+=|$)', line))
+    return gamecmd.launch_command(args, log, BENCH, EXT_LAUNCH)
 
 
 def ext_summary(path):
@@ -402,7 +359,7 @@ def ext_summary(path):
     if not path or not os.path.isfile(path):
         return None
     lines = open(path, encoding='utf-8', errors='replace').read().splitlines()
-    status = next((x.split(': ', 1)[-1] for x in lines if x.startswith('ra3ext loaded')), 'no load line')
+    status = gamecmd.caps('\n'.join(lines)).get('modules', ('', 'no modules line'))[1]
     creates = sum(x.startswith('create ') for x in lines)
     updates = sum(x.startswith('update ') for x in lines)
     sweeps = sum(x.startswith('sweep ') for x in lines)
@@ -548,8 +505,7 @@ class Session:
         self.borders = map_borders(sku, chapter) if mod else retail_borders(self.map_name)
         self.last_border = self.borders[0] if self.borders else None
         self.hold, self.paused, self.game_s, self.run_from, self.rate = hold, False, 0.0, None, 1.0
-        args = [os.path.join(BENCH, 'Data', 'RA3_1.13.game'), '-config', os.path.join(BENCH, 'RA3_chinese_t_1.13.SkuDef'),
-                '-runver', '1.13', '-win', '-xres', str(W), '-yres', str(H)] + (['-modConfig', sku] if mod else [])
+        args = gamecmd.game_args(BENCH, sku if mod else None, (W, H))
         try:
             self._launch(args)
             self._walk_menus(visible, timeout, steps, menu_frames)

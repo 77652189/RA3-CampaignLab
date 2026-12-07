@@ -1,38 +1,68 @@
-"""The launcher's front (docs/engine/launcher.md; ADR 0028). Step 1: is the installed campaign the newest build?
+"""The launcher's front (docs/engine/launcher.md; ADR 0028): is the installed campaign the newest build, start it
+through the injector, bring the run's log home.
 
   python -I -X utf8 experimental/cnv/play.py status [--lang zh|intl] [--json]
+  python -I -X utf8 experimental/cnv/play.py run [<mod>] --game bench|steam [--seconds N] [--no-inject] [--json]
+  python -I -X utf8 experimental/cnv/play.py update [campaign|<build>] [--lang zh|intl] [--json]
+  pythonw experimental/cnv/play.py gui [--game bench|steam]          the player's window (tkinter)
 
-Recomputes the campaign's fingerprints from the missions (buildstamp.py: no SDK, no compile, a few seconds) and
-compares them with the cnv_build.json the build wrote into the mod folder. Exit 0 fresh, 1 stale, 2 unknown (no stamp,
-or one from another fingerprint version). Checks once when asked: nothing polls, nothing stays running.
+status recomputes the campaign's fingerprints from the missions (buildstamp.py: no SDK, a few seconds) against the
+cnv_build.json the build wrote; exit 0 fresh, 1 stale, 2 unknown. run starts <game>\\Data\\RA3_1.13.game directly
+through ra3ext_launch (gamecmd.py: the bench's command line too) and waits for the game to exit (or kills it after
+--seconds); the run folder work/playtest/<time>-<mod>/ holds ra3ext.log and meta.json; one line of JSON with --json.
+The Steam game takes no injection until the coordinator says so (section 6, before step 4): run --game steam
+refuses to inject. Nothing polls and nothing stays running once the game is gone.
 """
 import argparse
 import contextlib
+import datetime
 import importlib.util
 import io
 import json
 import os
+import subprocess
 import sys
+import time
 
-_spec = importlib.util.spec_from_file_location('build', os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                                                     'build.py'))
-build = importlib.util.module_from_spec(_spec)  # by its path (G4); it puts this folder and experimental/campaign on
-sys.modules['build'] = build                    # the path for its own imports, which these two ride on
-_spec.loader.exec_module(build)
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _load(name, path):
+    """A module by its path (G4)."""
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, path)
+        sys.modules[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[name])
+    return sys.modules[name]
+
+
+build = _load('build', os.path.join(HERE, 'build.py'))     # it puts this folder and experimental/campaign on the path
+slots = _load('slots', os.path.join(HERE, '..', 'testbench', 'slots.py'))
 import buildstamp                               # noqa: E402
+import gamecmd                                  # noqa: E402
+import labpaths                                 # noqa: E402
 import langs                                    # noqa: E402
+import package                                  # noqa: E402
 
 MODS = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods')
+GAMES = {'bench': slots.BENCH, 'steam': labpaths.GAME}
+RUNS = os.path.join(labpaths.WORK, 'playtest')          # one folder a run; in no repository
+SETTINGS = os.path.join(MODS, 'CampShell', 'launcher_settings.json')   # options only: no paths, no user names
+STEAM_INJECT = False                    # flips at step 4, once the coordinator has said yes (launcher.md section 6)
+
+
+def shell_mod(lang):
+    import shell
+    return shell.NAME + langs.edition(lang)['suffix']
 
 
 def update_command(lang):
-    return 'python -I -X utf8 experimental/cnv/build.py campaign --shell' + ('' if lang == 'zh' else f' --lang {lang}')
+    return 'python -I -X utf8 experimental/cnv/play.py update' + ('' if lang == 'zh' else f' --lang {lang}')
 
 
 def status(lang='zh'):
     """{'state': fresh|stale|unknown, 'mod', 'changes': {slot: [kind]}, 'update'}"""
-    import shell
-    mod = shell.NAME + langs.edition(lang)['suffix']
+    mod = shell_mod(lang)
     with contextlib.redirect_stdout(io.StringIO()):         # the levels' MISSING lines: the build's business
         levels, _ = build.campaign_levels(lang)
     now = buildstamp.stamp(mod, levels, build.DLL)
@@ -50,15 +80,261 @@ def text(st):
     return '\n'.join([head] + rows + ['交给 agent 的更新命令：', '  ' + st['update']])
 
 
+def skudef(mod):
+    return os.path.join(MODS, mod, f'{mod}_1.0.skudef')
+
+
+def preflight(mod, game, inject=True):
+    """Why this start cannot inject (launcher.md R1 step 4), each a line for the player; [] = all clear. A missing
+    mod or a running game stops the start itself: those come back as ('stop', why)."""
+    root = GAMES[game]
+    if not os.path.isfile(skudef(mod)):
+        return [('stop', f'没有装 {mod}（{update_command("zh")}）')]
+    if not os.path.isfile(gamecmd.game_file(root)):
+        return [('stop', '找不到游戏程序 Data\\RA3_1.13.game')]
+    if game == 'steam' and package.game_running():
+        return [('stop', '红警3 已经开着（先关掉再开）')]
+    if not inject:
+        return []
+    why = []
+    if game == 'steam' and not STEAM_INJECT:
+        why.append('真游戏还没放开注入（启动器第 4 步之前）')
+    if not gamecmd.game_known(gamecmd.game_sha(root)):
+        why.append('游戏程序不是认得的那份（本体 + 大内存补丁）')
+    if not (os.path.isfile(gamecmd.DLL) and os.path.isfile(gamecmd.EXT_LAUNCH)):
+        why.append('注入程序没编（work/re/ext/ra3ext/build.bat）')
+    return [('noinject', w) for w in why]
+
+
+def _kill(pid):
+    subprocess.run(['taskkill', '/PID', str(pid), '/F'], capture_output=True)
+
+
+def run(mod, game='bench', seconds=None, inject=True, win=None):
+    """Start `mod` on `game` and wait for it to exit (killed after `seconds`); the run's JSON (launcher.md R1)."""
+    t0 = time.monotonic()
+    root = GAMES[game]
+    checks = preflight(mod, game, inject)
+    stop = [w for k, w in checks if k == 'stop']
+    if stop:
+        return {'exit': None, 'inject': 'no', 'reason': stop[0], 'caps': {}, 'seconds': 0, 'run_dir': None}
+    inject = inject and not checks
+    began = datetime.datetime.now()
+    args = gamecmd.game_args(root, skudef(mod), win or ((1280, 720) if game == 'bench' else None))
+    env = {k: v for k, v in os.environ.items() if not k.startswith('RA3EXT_')}
+    slot = None
+    if game == 'bench':                                 # the bench copy: one slot of its queue (slots.py)
+        slot = slots.take_waiting('play.py', note=skudef(mod))
+        if slot is None:
+            return {'exit': None, 'inject': 'no', 'reason': 'bench busy (no slot, or another game is up)', 'caps': {},
+                    'seconds': round(time.monotonic() - t0, 1), 'run_dir': None}
+        env['CNV_SHOT_DIR'] = slots.shots_dir(slot)
+    run_dir = os.path.join(RUNS, began.strftime('%Y%m%d-%H%M%S') + '-' + mod)
+    os.makedirs(run_dir, exist_ok=True)
+    log = os.path.join(run_dir, 'ra3ext.log')
+    if inject and gamecmd.ext_wanted(args):
+        env.update(gamecmd.ext_logs(args))
+    cmd = gamecmd.launch_command(args, log, root, wait=True)
+    if not inject:
+        cmd.insert(1, '--no-inject')
+    try:
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace',
+                             env=env)
+        first = p.stdout.readline()
+        got = gamecmd.parse_launch(first)
+        if slot and 'pid' in got:
+            slots.note_game(slot, int(got['pid']))
+            for _ in range(60):                         # its one-copy mutex: the next bench game can start
+                if slots.free_instance(int(got['pid'])) or p.poll() is not None:
+                    break
+                time.sleep(0.5)
+        try:
+            rest = p.communicate(timeout=seconds)[0]
+            killed = False
+        except subprocess.TimeoutExpired:
+            if got.get('pid'):
+                _kill(got['pid'])
+            p.kill()                                    # the launcher too, should it hang on its own
+            rest = p.communicate()[0]
+            killed = True
+        got.update(gamecmd.parse_launch(rest))
+    finally:
+        if slot:
+            slots.release(slot)
+    logtext = open(log, encoding='utf-8', errors='replace').read() if os.path.isfile(log) else ''
+    caps = {k: s for k, (s, _) in gamecmd.caps(logtext).items()}
+    out = {'exit': None if killed else int(got['exit']) if got.get('exit', '').lstrip('-').isdigit() else None,
+           'killed': killed, 'inject': got.get('inject', 'no'), 'reason': got.get('reason') or first.strip()[:200],
+           'dll_loaded': got.get('dll_loaded'), 'caps': caps, 'seconds': round(time.monotonic() - t0, 1),
+           'run_dir': run_dir, 'noinject': [w for _, w in checks]}
+    stamp = buildstamp.read(os.path.join(MODS, mod)) or {}
+    meta = dict(out, build=mod, game=game, game_sha=gamecmd.game_sha(root), dll=buildstamp._file_sha(gamecmd.DLL),
+                stamp=stamp.get('spec'), began=began.isoformat(timespec='seconds'),
+                ended=datetime.datetime.now().isoformat(timespec='seconds'))
+    meta.pop('run_dir')
+    with open(os.path.join(run_dir, 'meta.json'), 'w', encoding='utf-8') as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    return out
+
+
+def update(target='campaign', lang='zh'):
+    """Build the campaign (or one build) with build.py, the one way builds are made; it lands in Mods, or in
+    work/staging while the game is up (package.mod_folder). {'ok', 'where', 'seconds', 'tail'}"""
+    t0 = time.monotonic()
+    argv = [sys.executable, '-I', '-X', 'utf8', os.path.join(HERE, 'build.py'), target] + \
+        (['--shell'] if target == build.CAMPAIGN else []) + ([] if lang == 'zh' else ['--lang', lang])
+    r = subprocess.run(argv, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    tail = (r.stdout + r.stderr).strip().splitlines()[-3:]
+    where = 'staging' if package.game_running() else 'mods'
+    return {'ok': r.returncode == 0, 'where': where, 'seconds': round(time.monotonic() - t0, 1), 'tail': tail}
+
+
+# ---- the player's window ---------------------------------------------------------------------------------------
+
+def load_settings():
+    try:
+        with open(SETTINGS, encoding='utf-8') as f:
+            got = json.load(f)
+        return {'lang': got['lang'] if got.get('lang') in langs.EDITIONS else 'zh'}
+    except (OSError, ValueError, AttributeError):
+        return {'lang': 'zh'}
+
+
+def save_settings(st):
+    try:
+        os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
+        with open(SETTINGS, 'w', encoding='utf-8') as f:
+            json.dump({'lang': st['lang']}, f)
+    except OSError:
+        pass
+
+
+def gui(game='steam'):
+    """A dark window: our icon and name, one big 开始 button, a 设置 page with the edition (the voice and subtitles
+    follow it). On 开始: the freshness check once, the preflight, the run; the window waits and says where the log is."""
+    import threading
+    import tkinter as tk
+    from tkinter import messagebox
+    BG, PANEL, FG, DIM, RED, RED2 = '#14161a', '#1f2228', '#efe6d0', '#8c8a84', '#b3221c', '#d8352a'
+    st = load_settings()
+    root = tk.Tk()
+    root.title('红警3 · 战役实验室')
+    root.configure(bg=BG)
+    root.resizable(False, False)
+    ico = os.path.join(MODS, 'CampShell', 'CampShell.ico')
+    if os.path.isfile(ico):
+        root.iconbitmap(ico)
+    try:
+        from PIL import Image, ImageTk
+        import launcher
+        star = ImageTk.PhotoImage(launcher.draw_icon(256).resize((132, 132), Image.LANCZOS))
+    except Exception:                                   # no PIL: the window goes without the star
+        star = None
+    font = ('Microsoft YaHei UI', 11)
+    home, page = tk.Frame(root, bg=BG), tk.Frame(root, bg=BG)
+    if star:
+        tk.Label(home, image=star, bg=BG).pack(pady=(26, 6))
+    tk.Label(home, text='红警3 · 战役实验室', fg=FG, bg=BG, font=('Microsoft YaHei UI', 20, 'bold')).pack()
+    edition = tk.StringVar()
+    tk.Label(home, textvariable=edition, fg=DIM, bg=BG, font=font).pack(pady=(2, 18))
+    say = tk.StringVar(value='')
+    go = tk.Button(home, text='开  始', font=('Microsoft YaHei UI', 16, 'bold'), fg='white', bg=RED, bd=0, width=14,
+                   activebackground=RED2, activeforeground='white', cursor='hand2', relief='flat')
+    go.pack(ipady=8)
+    tk.Label(home, textvariable=say, fg=DIM, bg=BG, font=('Microsoft YaHei UI', 9), wraplength=360).pack(pady=(10, 0))
+
+    def link(parent, label, cmd):
+        b = tk.Label(parent, text=label, fg=DIM, bg=BG, font=font, cursor='hand2')
+        b.bind('<Button-1>', lambda e: cmd())
+        b.bind('<Enter>', lambda e: b.config(fg=FG))
+        b.bind('<Leave>', lambda e: b.config(fg=DIM))
+        return b
+    link(home, '设置', lambda: (home.pack_forget(), page.pack(fill='both', expand=True))).pack(pady=(14, 18))
+
+    tk.Label(page, text='设置', fg=FG, bg=BG, font=('Microsoft YaHei UI', 16, 'bold')).pack(pady=(28, 14))
+    box = tk.Frame(page, bg=PANEL, padx=22, pady=16)
+    box.pack(padx=30, fill='x')
+    tk.Label(box, text='界面语言（配音和字幕跟着它）', fg=FG, bg=PANEL, font=font).pack(anchor='w')
+    lang = tk.StringVar(value=st['lang'])
+    for code, label in (('zh', '中文版'), ('intl', '国际版')):
+        tk.Radiobutton(box, text=label, value=code, variable=lang, fg=FG, bg=PANEL, selectcolor=BG, font=font,
+                       activebackground=PANEL, activeforeground=FG).pack(anchor='w', padx=8)
+    tk.Label(box, text='音量：在游戏里的"选项"调（启动器不改原版设置）', fg=DIM, bg=PANEL,
+             font=('Microsoft YaHei UI', 9)).pack(anchor='w', pady=(12, 0))
+
+    def back():
+        st['lang'] = lang.get()
+        save_settings(st)
+        show()
+        page.pack_forget()
+        home.pack(fill='both', expand=True)
+    link(page, '返回', back).pack(pady=18)
+
+    def show():
+        edition.set(('中文版' if st['lang'] == 'zh' else '国际版') + ('  ·  测试台' if game == 'bench' else ''))
+
+    def ask(title, body):
+        return messagebox.askyesno(title, body, parent=root)
+
+    def start():
+        go.config(state='disabled')
+        say.set('正在检查是不是最新构建…')
+        threading.Thread(target=lambda: root.after(0, decide, status(st['lang'])), daemon=True).start()
+
+    def decide(fresh):
+        if fresh['state'] != 'fresh' and not ask('该更新了', text(fresh) + '\n\n照旧开始？'):
+            return done('')
+        mod = fresh['mod']
+        checks = preflight(mod, game)
+        stop = [w for k, w in checks if k == 'stop']
+        if stop:
+            messagebox.showwarning('开不了', stop[0], parent=root)
+            return done('')
+        inject = not checks
+        if checks and not ask('不带注入', '\n'.join(w for _, w in checks) + '\n\n不带注入开始？（注入做的功能这局用不了）'):
+            return done('')
+        say.set('游戏开着；关掉游戏后这里会写本局日志在哪')
+        root.withdraw()
+        threading.Thread(target=lambda: root.after(0, finished, run(mod, game, inject=inject)), daemon=True).start()
+
+    def finished(out):
+        root.deiconify()
+        done(f"本局日志在 {out['run_dir']}" if out.get('run_dir') else out.get('reason', ''))
+
+    def done(msg):
+        say.set(msg)
+        go.config(state='normal')
+    go.config(command=start)
+    show()
+    home.pack(fill='both', expand=True)
+    root.geometry('420x470')
+    root.mainloop()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['status'])
-    ap.add_argument('--lang', default='zh', choices=sorted(langs.EDITIONS))
+    ap.add_argument('what', choices=['status', 'run', 'update', 'gui'])
+    ap.add_argument('target', nargs='?', help='run: the mod (default: the campaign shell of --lang); update: '
+                                               'campaign (default) or a build name')
+    ap.add_argument('--lang', default=None, choices=sorted(langs.EDITIONS))
+    ap.add_argument('--game', default='bench', choices=sorted(GAMES))
+    ap.add_argument('--seconds', type=float)
+    ap.add_argument('--no-inject', action='store_true')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
-    st = status(a.lang)
-    print(json.dumps(st, ensure_ascii=False) if a.json else text(st))
-    return {'fresh': 0, 'stale': 1, 'unknown': 2}[st['state']]
+    lang = a.lang or load_settings()['lang']
+    if a.what == 'gui':
+        return gui(a.game if '--game' in (argv or sys.argv) else 'steam')
+    if a.what == 'status':
+        st = status(lang)
+        print(json.dumps(st, ensure_ascii=False) if a.json else text(st))
+        return {'fresh': 0, 'stale': 1, 'unknown': 2}[st['state']]
+    if a.what == 'update':
+        out = update(a.target or build.CAMPAIGN, lang)
+    else:
+        out = run(a.target or shell_mod(lang), a.game, a.seconds, not a.no_inject)
+    print(json.dumps(out, ensure_ascii=False) if a.json else '\n'.join(f'{k}: {v}' for k, v in out.items()))
+    return 0 if out.get('ok', out.get('inject') == 'yes' or a.no_inject) else 1
 
 
 if __name__ == '__main__':

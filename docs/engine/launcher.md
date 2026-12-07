@@ -182,6 +182,8 @@ python -I -X utf8 experimental/cnv/play.py update [<构建名>|campaign] [--lang
 
 每步一轮、能单独提交。第 3 步之前全在测试台副本上做；**第一次在用户的真游戏里注入之前停下问总控**。
 
+进度：第 1 步做完（`buildstamp.py`、`play.py status`）。第 2 步代码做完（12-07）：`gamecmd.py` 是台子和启动器共用的拼参数、读 `cap:` 行；`play.py run / update / gui`；dll 每项能力一行 `cap: name= state=`，日志只写文件名。`play.py` 里 `STEAM_INJECT = False`：第 4 步前真游戏只能不带注入开。第 2 步的台上验收（`run --game bench --json`、grep 日志里的用户目录）待台子空出来。
+
 | 步 | 做什么 | 验收 |
 |---|---|---|
 | 1 | 指纹：`ModSpec` 按类取指纹 + 构建时写 `cnv_build.json` + `play.py status`（只读，报新旧） | 测时间（第 14 条）；连算两次相同（第 15 条）；改一关的脚本只报那关"脚本"一类（单测，按变异写 2–3 条） |

@@ -59,6 +59,24 @@ def test_the_launcher_line_is_read():
     got = harness.parse_launch('noise\npid=24376 inject=yes reason=our mod dll_loaded=yes\n')
     assert got == dict(pid='24376', inject='yes', reason='our mod', dll_loaded='yes')
     assert harness.parse_launch('CreateProcess failed 2') == {}
+    assert harness.parse_launch('pid=7 inject=no reason=--no-inject dll_loaded=no\nexit=3\n')['exit'] == '3'   # --wait
+
+
+def test_bench_and_player_start_the_game_the_same_way():
+    """launcher.md R1: one command line for both (gamecmd.game_args): the .game directly, the 1.13 config, the mod."""
+    args = harness.gamecmd.game_args('G', 'M.skudef', (1280, 720))
+    assert args[0] == os.path.join('G', 'Data', 'RA3_1.13.game') and args[args.index('-config') + 1].endswith(
+        'RA3_chinese_t_1.13.SkuDef') and args[-2:] == ['-modConfig', 'M.skudef'] and '-win' in args
+    assert '-win' not in harness.gamecmd.game_args('G', 'M.skudef') and '-modConfig' not in harness.gamecmd.game_args('G')
+    assert harness.gamecmd.game_known('d9b6b37d09e4aaaa') and not harness.gamecmd.game_known(None)
+    assert not harness.gamecmd.game_known('5858b50683ec0000')
+
+
+def test_the_capability_lines_are_read():
+    """The dll's `cap: name= state=` lines (launcher.md section 4); the state is the dll's, the rest is detail."""
+    got = harness.gamecmd.caps('ra3ext loaded pid=1 exe=x.game\r\ncap: name=modules state=ok ok: patched\r\n'
+                               'cap: name=target state=off off (word)\r\nnoise cap: name=x state=ok\r\n')
+    assert got == {'modules': ('ok', 'ok: patched'), 'target': ('off', 'off (word)')}
 
 
 class Started(Exception):
@@ -187,7 +205,7 @@ def test_costly_ext_logs_are_on_only_when_the_mod_names_them(tmp_path):
 def test_ext_summary_counts_the_dll_lines(tmp_path):
     log = tmp_path / 'ra3ext.log'
     assert harness.ext_summary(None) is None and harness.ext_summary(str(log)) is None
-    log.write_text('ra3ext loaded pid=1 exe=x.game: ok: patched\r\n'
+    log.write_text('ra3ext loaded pid=1 exe=x.game\r\ncap: name=modules state=ok ok: patched\r\n'
                    'create #1 module=0 object=0 type=42409853 tag=bef51f8e every=30 limit=40 frame=3\r\n'
                    'update module=0 object=0 n=30 frame=33\r\nupdate module=0 object=0 n=60 frame=63\r\n')
     assert harness.ext_summary(str(log)).startswith('ra3ext: ok: patched; 1 create, 2 update (')
