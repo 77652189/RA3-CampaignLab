@@ -646,7 +646,7 @@ PRIVATE_NAMES = ('RA3-EngineModel', 'ra3model', 'labpaths', 'modelpin', 'engine_
 
 # the host's files (ADR 0036): a kernel file imports none of them
 HOST_MODULES = {'engine.' + n for n in (
-    'ai.core', 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.source', 'data.units', 'loop.frame',
+    'ai.core', 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.merge', 'data.source', 'data.units', 'loop.frame',
     'objects.assign', 'objects.body', 'objects.bridge', 'objects.crush', 'objects.garrison', 'objects.heal', 'objects.infiltrator',
     'objects.jet', 'objects.level', 'objects.locomotion', 'objects.mine', 'objects.modifier', 'objects.path',
     'objects.power', 'objects.repair', 'objects.special', 'objects.status', 'objects.toggle', 'objects.topple',
@@ -1005,7 +1005,7 @@ ID_CALLS = {
     ('engine/orders/order.py', 'follow_due'): 2,                  # `done`: one call's set of follow dicts, by identity
     ('engine/ai/core.py', 'Brain.team_named'): 2,                # `held`: one call's set of wrappers, by identity
     ('simcoverage.py', 'code_strings'): 2,              # an AST walk's own nodes (a tool, no state of a run)
-    ('engine/data/units.py', '_ModuleTemplates._effective'): 1,  # the template port's inheritance trail (one lookup's cycle check)
+    ('engine/data/merge.py', '_ModuleTemplates._effective'): 1,  # the template port's inheritance trail (one lookup's cycle check)
     ('engine/ai/core.py', 'Brain.stand'): 1,                     # tactics.runs: the private model's own key, changed on its side
     ('engine/state/snapshot.py', '_Codec._put'): 1,                   # one snapshot's identity maps (taken or written in one
     ('engine/state/snapshot.py', '_Codec.template_data'): 1,          # call, never kept): the template data a body holds, a
