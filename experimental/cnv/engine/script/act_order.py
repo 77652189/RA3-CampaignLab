@@ -99,8 +99,8 @@ def named_attack_named(sim, name, a, script):
     # walk up (the same order on a conscript in the open: they go and kill him). `near`: out of reach the order is
     # dropped. Only the human's units: engine_a1stop stp, s2's conscripts / Javelin ordered from 420 on the player's
     # held warehouse walk up (INFERRED which of side or kind splits it; any building with a live passenger)
-    g, u = sim.body(a[1]), sim.body(a[0])
-    held = g is not None and u is not None and u.owner == sim.human and any(p.alive for p in sim.garrison.held(g))
+    g = sim.body(a[1])
+    held = g is not None and _sides(sim, _crew(sim, name, a[0]))[0] and any(p.alive for p in sim.garrison.held(g))
     _order(sim, 'attack', [a[0]], *((('near', True),) if held else ()), target=a[1])
 
 
@@ -224,6 +224,12 @@ def named_face(sim, name, a, script):
 def _crew(sim, name, who):
     """A TEAM_ action's members, else the living unit of that name (none: [])."""
     return sim.members(who) if name.startswith('TEAM_') else [b for b in [sim.body(who)] if b and b.alive]
+
+
+def _sides(sim, crew):
+    """(the human player's of `crew`, the computer players' -- civilians in neither)."""
+    human = sim.human
+    return [b for b in crew if b.owner == human], [b for b in crew if b.owner not in (human, CIV)]
 
 
 def team_face(sim, name, a, script):
@@ -354,7 +360,7 @@ def unit_ai_transfer(sim, name, a, script):
     # player's crew kept both. Handed back (off): not benched, nothing done. What a woken AI then does with
     # them is engine B's (AI not simulated)
     crew = _crew(sim, name, a[0])
-    theirs = [b for b in crew if b.owner not in (sim.human, CIV)]
+    theirs = _sides(sim, crew)[1]
     if theirs and int(a[1]):
         for b in theirs:
             b.team = ''
