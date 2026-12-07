@@ -1,5 +1,10 @@
 """The skirmish AI's run record (B 12-07, work/re/sim_split/center_split_plan.md 二 step 1): Brain.snap, the
-frame lines a recorded run writes, and the names and places they print."""
+frame lines a recorded run writes, and the names and places they print.
+
+core HOOKS 9 (read only, off by default): SimAI(record=True) / run(..., record=True) fills each Brain.rec with a
+frame-by-frame trail of its teams for the other lines to read (Brain.snap, after each AI frame): rec['frames'],
+rec['orders'], rec['deaths']. It reads what the AI already holds and asks nothing new of the world (no Thing id is
+handed out, no random drawn), so a run is bit-for-bit the same on or off (tests/test_simai_record.py)."""
 import math
 
 

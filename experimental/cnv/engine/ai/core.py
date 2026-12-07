@@ -1,8 +1,8 @@
 r"""The skirmish AI on the plan simulator: the engine line's layer-4 model (RA3-EngineModel ra3model/ai, AIPlayer and
 its blocks) plays an enemy of sim.Sim -- it builds its base, makes units, puts them in teams and sends them out.
 
-This file only calls the simulator (Sim.advance, Sim.factories / order_build / queues, Sim.add, Sim.order_move,
-Sim.money, Sim.ai); it changes none of sim.py's rules (sim.py / simunits.py are the engine line A's). Where the model
+The AI files reach the simulator only through its ports (engine.ports ai / templates / observe, ADR 0045) and
+change none of its rules (those are the engine line A's). Where the model
 is not on this computer available() is False and the SimAI plays no one: a mission that hands no player to the AI
 runs as the plain Sim (the conformance runner's AI-free scenes run there too); one that does raises NoModel (as soon as
 a side with an aiPersonality is met, or the frame the mission hands a player over), which the tests take as a skip.
@@ -40,27 +40,14 @@ every frame (the simulator moves in DT ticks; the AI is ticked for each frame of
               houses / defenses = Brain.garrisons, full ones listed too), DefenseBlock (one
               MAIN_BASE round the first yard; hurt = the body's hp fell; aesthetics = a circle round the point),
               MicroBlock (unit powers from the CommandSet; toggles execute (toggles_of); other uses
-              are only recorded), PlayerPowers (none yet: the simulator has no superweapon charge). The AI sees the whole
+              are only recorded), PlayerPowers (Brain.player_powers: the precision strike). The AI sees the whole
               map (INFERRED; the view's things are every living body that is not scenery).
 
-HOOKS (what this file would rather have from sim.py; for A through the coordinator, not urgent):
-  1. a per-frame callback inside Sim.step: here the AI is ticked after a whole DT tick, so a unit queued once the last
-     left the door starts up to 7 frames late (Riptides 165 apart, bench 161), and the yard is paid after the tick's
-     unit production;
-  2. a structure queue (yard production) and a placement rule in Sim, so a human player's yard works the same;
-  3. Sim.production.due starts a factory's next job the frame after the last is full; the AI bench (aiopen) shows the
-     next starting when the last has left the door -- which holds for a human's queue is not measured;
-  4. a factory's UnpackTime in Sim (no unit before it has unpacked);
-  5. AI unit powers: toggles and the bounded Bonzai bridge execute; other unit powers / player powers record intent;
-  6. simunits' table misses the second GameObject of a file (AlliedAntiInfantryVehicle_Ground, the Riptide the war
-     factory makes: speed 0, no KindOf, no weapons); fill() patches the AI's own such units from the model's library.
-  9. RECORD (read only, off by default): SimAI(record=True) / run(..., record=True) fills each Brain.rec with a
-     frame-by-frame trail of its teams for the other lines to read (Brain.snap, after each AI frame): rec['frames'],
-     rec['orders'], rec['deaths']. It reads what the AI already holds and asks nothing new of the world (no Thing
-     id is handed out, no random drawn), so a run is bit-for-bit the same on or off (tests/test_simai_record.py).
-  8. garrisons: the simulator's (sim.Sim.garrison, simgarrison.Garrisons) -- the AI's 'enter' orders walk its men
-     into houses / turrets through it; the older tests read Garrisons.log (sim.py counts
-     PLAYER_HAS_NUMBER_OBJECTS_WITH_OBJECT_STATUS, ENCLOSED among them, since A round 164); no fire from inside.
+HOOKS (numbers the other files cite; 2-5 and 8 are done in the simulator and gone, B 12-07):
+  1. the AI is ticked after a whole DT tick (ai_port.drive), SimAI.tick then catching up frame by frame, so a unit
+     queued once the last left the door starts up to 7 frames late (Riptides 165 apart, bench 161);
+  6. a body the template table misses (the Riptide's AlliedAntiInfantryVehicle_Ground): engine/objects/body.fill;
+  7. ore mining: engine/objects/mine.py;  9. the read-only run record: engine/ai/record.py.
 """
 import os
 import random
