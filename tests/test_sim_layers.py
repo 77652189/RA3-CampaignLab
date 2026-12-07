@@ -637,7 +637,7 @@ def test_systems_guard_bites():
     old = "self.give('power', b, power=info.command, args=(('via', 'micro'),))[0]"
     assert peer_breaks(['engine.ai.micro'], src.replace(old, 'simmicro.fire(self.world, b, info.command, self.peers.modify)')) \
         == [('engine.ai.micro', 'modify')]
-    src = (CNV / 'engine/ai/core.py').read_text(encoding='utf-8')
+    src = (CNV / 'engine/ai/build.py').read_text(encoding='utf-8')
     assert [n for _, n in systems_breaks(src.replace('systems.instal(self.player, job, nxt)',
                                                      'systems.wallet.instal(self.player, job, nxt)'))] == ['wallet']
 
