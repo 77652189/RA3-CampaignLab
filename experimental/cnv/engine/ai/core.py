@@ -914,7 +914,8 @@ class Brain:
                                    shore=world.ground.shore(b.x, b.y, self.view.water_at(b.x, b.y)),
                                    hits=simrange.hits(b.weapons) if b.weapons else frozenset(),
                                    under_attack=i in hurt,
-                                   attacking_us=b.serial in by, name=b.name))                    # script name (NamedObject)
+                                   attacking_us=b.serial in by, name=b.name,                     # script name (NamedObject)
+                                   occupied='GARRISON' in b.kinds and bool(self.observe.contents(b))))  # EnemyGarrison
         self.view.things = things
         if 'targets' in self.host.blocks:
             # the read target types measure from the AI base centre, which the engine re-averages every few frames over

@@ -277,14 +277,12 @@ def aienemyfilter_bench():
 
 
 def aienemygarr_bench():
-    """EnemyGarrison: genuinely occupied enemy house versus same-site enemy plant.
-
-    Script entry precedes strategic selection; counters independently verify ENCLOSED
-    and ownership. NamedObject is the identity control, not a substitute for selection.
-    See work/re/c_enemygarr_report.md.
+    """EnemyGarrison: a neutral house the enemy's conscript garrisons (on) versus the same house placed
+    enemy-owned and empty (off). Counters verify ENCLOSED and ownership. C's 11-15 NamedObject control slot
+    aimed at the house too, and the find skips any object a slot holds (work/re/b1206_enemygarrison.md):
+    gone (B 12-06).
     """
     mission = aitargetpick_bench()["shared"].mission
-    state_xml = aitargetpick_bench()["shared"].state_xml
     from benches.ai.tactics.scenes import aiteams_bench
     HOST = aiteams_bench()["shared"].HOST
     host_unit = aiteams_bench()["shared"].host_unit
@@ -297,7 +295,7 @@ def aienemygarr_bench():
         m.ext, m.ext_logs = True, ('target',)  # D174: ra3ext tgt: lines (costly, on demand)
         m.units.append(host_unit())
         m.put(HOST, 'east base', 250, 400, side='s1', role='teams host')
-        m.put('AM_RowHouse01' if real else 'AlliedPowerPlant', 'east gate', -250, 0,
+        m.put('AM_RowHouse01', 'east gate', -250, 0,
               side='neutral' if real else 'p1', name='UNIT - EGarr Control', role='garr control')
         m.put('SovietAntiInfantryInfantry', 'east gate', -250, -80,
               side='p1', name='UNIT - EGarr Occupant', role='garr occupant')
@@ -306,15 +304,6 @@ def aienemygarr_bench():
             [('UNIT_CHANGE_OBJECT_STATUS', m.role('garr occupant').name, 'NO_ATTACK', 1)]
             + ([('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY',
                  m.role('garr occupant').name, m.role('garr control').name)] if real else [])))
-        asset, xml, ref = m.assets[0]
-        extra = ('<AITargetingHeuristic id="CNVEGarrNamed" HeuristicType="NamedObject" '
-                 'Name="UNIT - EGarr Control" RequireUniqueTarget="false"/>\n'
-                 + state_xml('CNVEGarrNamedState', [('CNVEGarrNamed', None)], 1))
-        xml = xml.replace('<AIStrategicStateDefinition ', extra + '\n<AIStrategicStateDefinition ', 1)
-        xml = xml.replace('    <StrategicState id="CNVStateTP" State="CNVStateTP"/>',
-                          '    <StrategicState id="CNVStateTP" State="CNVStateTP"/>\n'
-                          '    <StrategicState id="CNVEGarrNamedState" State="CNVEGarrNamedState"/>')
-        m.assets[0] = asset, xml, ref
         return m
 
 

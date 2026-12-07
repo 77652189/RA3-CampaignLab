@@ -200,9 +200,9 @@ def engine_aienemyfilter():
 def engine_aienemygarr():
     """EnemyGarrison occupancy/ownership guard; native tgt records judge selection.
 
-    Prediction: occupied enemy row house selected; same-site ordinary enemy plant
-    not eligible. Both NamedObject slots identify the surviving placed control.
-    Evidence: work/re/c_enemygarr_report.md.
+    Prediction (B 12-06, work/re/b1206_enemygarrison.md): after the wake (f151) the
+    occupied enemy house is picked; the same house enemy-owned and empty is not.
+    Watched to s30: C's 11-15 runs stopped at f162, before any post-wake tgt line.
     """
     from model import status
     from parts import Test, Script
@@ -226,7 +226,7 @@ def engine_aienemygarr():
             t.scripts.append(Script(c + ' reset', [], [('SET_COUNTER', c, 0)], once=False))
             t.scripts.append(Script(c + ' read', [cond], [('SET_COUNTER', c, 1)], once=False))
             t.expect.append((label, 1, '==', int(i != 2 or m.facts['enemy garrison']), 15))
-        t.bench = [('bench_watch', dict(seconds=15, every=1, sheet=False, lines=3))]
+        t.bench = [('bench_watch', dict(seconds=30, every=1, sheet=False, lines=3))]
         return t
 
 

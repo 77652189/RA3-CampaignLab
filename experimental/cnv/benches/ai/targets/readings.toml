@@ -899,3 +899,16 @@ proves = "simai targets: Team takes the named team's first member in member orde
 item = "AI 目标/AITargetingHeuristic.HeuristicType=Team"
 let = {lane = "lambda k: [r for r in teams() if r['state_key'] == k and r['target']]"}
 expect = ["lane('CNVClosest0')[0]['target'] == 'UNIT - Team Tgt 1' and lane('CNVClosest0')[0]['frame'] < 60", "lane('CNVClosest1')[0]['target'] == 'UNIT - Team Tgt 2'", "not lane('CNVClosest2')", "not lane('CNVClosest3')"]
+
+# B 12-06 aiegarron / aiegarroff (scenes.aienemygarr_bench): EnemyGarrison's one slot (CNVStateTP); on: the enemy's
+# conscript garrisons a neutral row house at once; off: the same house placed enemy-owned and empty.
+
+[[reading]]
+bench_id = "engine_aienemygarr"
+id = "an_enemy_garrison_target_is_an_occupied_enemy_house_not_an_empty_one"
+scenes = {on = {build = "aiegarron", check = "a", until = 30, teams = true}, off = {build = "aiegarroff", check = "a", until = 30, teams = true}}
+bench = "B 12-06 CampEGarrOnA_mcp_1206_174234: the EnemyGarrison slot found=0 at f16 (before the wake), found=1 kind 4 the house (3173@2900:3300) at f151 (the wake); CampEGarrOffA_mcp_1206_174357: found=0 at f16 and f466 (to f491), the empty house enemy-owned throughout"
+proves = "simai targets: EnemyGarrison takes an enemy GARRISON object whose containment holds someone, from the wake on (none before); an empty enemy-owned one is no target"
+item = "AI 目标/AITargetingHeuristic.HeuristicType=EnemyGarrison"
+let = {lane = "lambda s: [r for r in teams(s) if r['state_key'] == 'CNVStateTP' and r['target']]"}
+expect = ["lane('on') and lane('on')[0]['target'] == 'UNIT - EGarr Control' and 140 <= lane('on')[0]['frame'] < 200", "not lane('off')"]
