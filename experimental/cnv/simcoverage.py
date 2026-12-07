@@ -44,6 +44,7 @@ sys.path[:0] = [p for p in (HERE, os.path.join(os.path.dirname(HERE), 'campaign'
 import enginefiles  # noqa: E402
 import parts  # noqa: E402
 import sim  # noqa: E402
+import engine.data.source as simsource  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.ports import templates  # noqa: E402
 
@@ -169,7 +170,7 @@ def template_exists(name, own):
     if not re.fullmatch(r'\w+', name):
         return False
     simunits.retail_xml('x')            # builds the file index
-    return name.lower() in simunits._retail_files and '<GameObject' in simunits.retail_xml(name)
+    return name.lower() in simsource._retail_files and '<GameObject' in simunits.retail_xml(name)
 
 
 def canon(name, own):
@@ -177,7 +178,7 @@ def canon(name, own):
     if name in own or not re.fullmatch(r'\w+', name or ''):
         return name
     simunits.retail_xml('x')
-    p = simunits._retail_files.get(name.lower())
+    p = simsource._retail_files.get(name.lower())
     return os.path.basename(p)[:-4] if p else name
 
 

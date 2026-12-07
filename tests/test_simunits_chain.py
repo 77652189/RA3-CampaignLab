@@ -45,7 +45,7 @@ def test_every_armed_campaign_override_reads_its_weapons():
     """The class, over the retail index: every template the index sends to a self-inheriting override whose own
     file declares a WeaponSetUpdate reads weapon lines through it (8 on 11-16)."""
     simunits._xml('')                              # loads the index
-    armed = [k for k, v in simunits._index.items()
+    armed = [k for k, v in sys.modules['engine.data.source']._index.items()
              if (v.get('inheritFrom') or '').lower() == k and 'WeaponSetUpdate' in simunits.retail_xml(k)]
     assert len(armed) >= 8
     assert [k for k in armed if not simunits.declared_weapons(k)] == []

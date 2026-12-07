@@ -52,6 +52,7 @@ import random
 import re
 from fractions import Fraction
 
+import engine.data.source as simsource
 import engine.data.units as simunits
 import engine.modules.locomotor as locomotor
 import engine.objects.locomotion as simlocomotion
@@ -775,7 +776,7 @@ def _ocl_anywhere(ocl):
         simunits.retail_xml('')
         tag = f'id="{ocl}"'
         simunits._reads['ocl anywhere', ocl] = next(
-            ((h, b) for p in simunits._retail_files.values() if tag in simunits._text(p)
+            ((h, b) for p in simsource._retail_files.values() if tag in simunits._text(p)
              for h, b in simunits._blocks(re.sub(r'<!--.*?-->', '', simunits._text(p), flags=re.S),
                                            'ObjectCreationList')
              if simunits._attr(h, 'id') == ocl), None)
