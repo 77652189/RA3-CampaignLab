@@ -112,9 +112,9 @@ SIM_SURFACE = {
                      'base_construction_disabled*2 base_power blasts blocks*2 bodies*11 body*56 book_players books*2 '
                      'books_of*3 border*4 buildable camera*2 camera_been*2 can_hit casts*5 change*16 cloaked*3 clock*4 '
                      'commands*3 cond_memory*2 countdowns*3 counters*15 dying*3 end*2 enemy engineer_entry flags*4 frame_now*18 '
-                     'gap*19 garrison*28 ground*2 handed*2 has_model_condition hidden_home*2 hidden_members hotspots*3 human*9 '
+                     'gap*19 garrison*25 ground*2 handed*2 has_model_condition hidden_home*2 hidden_members hotspots*3 human*9 '
                      'infiltrators*3 input*2 kills*4 label*10 level*3 library_ai*2 living*24 looks lost_orders m*6 made_frame '
-                     'markers members*31 mm*6 model_scripts*2 money*9 money_cap named_team nearest_ref*3 note*33 object_lists '
+                     'markers members*30 mm*6 model_scripts*2 money*9 money_cap named_team nearest_ref*3 note*33 object_lists '
                      'objectives*2 of_types*12 off_teams*2 on_the_move own*29 peeks personality_of*2 player_team_rel '
                      'player_ups players*8 point*19 power power_at*2 powers_off present*16 production ra3_only*3 reblock*2 '
                      'reinforce*2 relation relations reshroud*3 retail*5 reveal_all*2 reveal_all_until*2 reveal_areas*2 '
@@ -125,7 +125,9 @@ SIM_SURFACE = {
     'engine.state': 'act*5 active add bodies*11 books*4 change*3 flags*4 frame_now garrison*3 ground level m*6 '
                     'money*2 objectives*3 own*8 player_ups*2 players power production*2 reblock refs*2 relations*2 '
                     'script t used*3 world*9',
-    'engine.testing': 'add advance bodies*2 commands world',    # A562 small.order / run_until (ADR 0045's 算)
+    # A562 small.order / run_until (ADR 0045's 算): advance (推进) and commands (下令) are the verbs the SDK entry is
+    # there to expose, allowed on purpose (总控 12-07); t / ending go through Observe
+    'engine.testing': 'add advance bodies*2 commands world',
     'engine.world': 'bodies*3 world',
     'simai_run': 'advance who',
     'simbench': 'run waypoints',

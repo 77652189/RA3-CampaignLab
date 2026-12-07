@@ -41,7 +41,8 @@ print(f'{s.t:.1f} 秒  楼 {house.hp:.0f}/{house.max_hp:.0f}  楼里 {len(obs.co
 | 推进 | `run_until(s, 条件, max_s)`：一帧一帧跑到 `条件()` 成立（返回 True）或超时（False），看返回值别当它一定成立；`s.advance(帧数)` 跑固定帧数。15 帧 = 1 秒，`s.t` 是开局起的秒数（例子里含进楼那 1.5 秒） |
 | 读 | `obs = Observe(s)`；`obs.thing(名字)` 的 `hp`、`max_hp`、`alive`、`x`、`y`、`owner`、`template`；`obs.contents(楼)` 楼里 / 车里的人名；`obs.inside(兵)` 它所在的楼（物体，取名字用 `.name`；不在楼里是 None）——这两个都要传 `obs.thing(...)` 拿到的物体，不收名字；`obs.living()` 全部活物 |
 | 楼打到 1/3 血 | 民房里的人一次全出来（满血、站在楼中心），楼变回平民，打楼的攻击令随即结束——"打下楼"的条件写 `not obs.contents(楼)`；还要拆楼得再下 `force=True` 的 `attack` |
-| 闲着的兵 | 出楼后会不会自己开火，模拟器和游戏还没对上（`engine_garrison.readings.toml` 的 mismatch）：仗没打完就给活着的兵下 `hunt` 或 `attack` |
+| 闲着的兵 | 出楼后会不会自己开火，游戏里还没读过：仗没打完就给活着的兵下 `hunt` 或 `attack` |
+| 地图脚本打驻军楼 | 游戏里脚本的 NAMED_ATTACK_NAMED 对楼里有活人的楼不起作用（已对拍，满血、37% 都一样），兵原地不动；`order(..., 'attack')` 是玩家下令那条路，游戏里接不接还没读过 |
 | 清楼 | 维和开防暴盾（`order` 不管，用 `s.commands.do(Command('toggle', 'test', units=..., args=(('button', 'Command_ToggleRiotShieldSpecialPower'),)))`）后 `enter` 敌占的楼：每进一个，和楼里一个人同归于尽（已对拍）。6 个盾维和清掉 5 人的民房，剩 1 个进楼 |
 | 开局就在楼里 | 先 `order(..., 'enter', ...)` 再 `run_until` 等进满（例子那样），兵离门近一两秒就进去 |
 

@@ -34,6 +34,7 @@
 - 再塞一个开局用 `UNIT_CHANGE_OBJECT_STATUS` 挂了 `CAN_CONTEST_GARRISON` 的敌兵：楼里少了 1 个人，它自己也没留在里面。
 - 原版来源：维和步兵开防暴盾（`SpecialPower_ToggleRiotShield` 的第二个 ToggleState）挂 `CAN_CONTEST_GARRISON`，帝国武士万岁冲锋（`AttributeModifier_JapanAntiInfantryInfantryBonzai`）也挂；民房的 `RequiredClearingObjectStatus` 要的就是它。
 - 12-07 台子 `engine_pkgar pk`（`CampPkGarPk_mcp_1207_000440`）：6 个开盾维和走进 5 个动员兵占的民房，一秒内 5 个动员兵、5 个维和全死，第 6 个维和进了空楼。所以是一换一同归于尽，不是读程序以为的"挤出来"。模拟器照此改（`garrison.put`）；没写队名的兵按所属玩家的默认队算（推断）。
+- 12-07 台子 `engine_pkgar pkh`：地图脚本给维和下 NAMED_ATTACK_NAMED 打 5 个动员兵占的民房，楼设 37% 或保持满血，58 秒都没有一个维和走到楼 200 以内；同样的令打空地上的动员兵，s15 打死。霰弹枪 GUN 对 StructureArmor 是 50%，不是打不动。所以脚本打"楼里有活人"的楼，这道令不接，兵留着原来的状态。模拟器照此改（`act_order.named_attack_named`）；换别的兵种、别的楼是不是也这样是推断。
 - 这个状态可以用脚本临时挂上，关卡里能拿来做"清楼兵"。
 
 ## 6. 脚本坑：`NAMED_DAMAGE` 的伤害值要写整数（测）

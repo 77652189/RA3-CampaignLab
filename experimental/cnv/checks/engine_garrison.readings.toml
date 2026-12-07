@@ -44,4 +44,10 @@ scene = {build = "engine_pkgar", check = "pk", until = 60}
 bench = "bench 2026-12-07 engine_pkgar pk 打活 打楼血: 565 37 s2-s61 -- NAMED_ATTACK_NAMED on the conscripts' house (set to 37 %): no shot either way in 58 s, nobody out"
 proves = "AIUpdate attack: a script's attack on an enemy-held civilian house"
 expect = "[[rows[s]['打活'], rows[s]['打楼血']] for s in (10, 30, 58)] == [[565, 37], [565, 37], [565, 37]]"
-mismatch = "模拟器维和走过去打楼，s12 楼到 33% 出楼，之后互打，s26 起 20（只剩 2 维和）；台上 58 秒谁也没开火、楼血不动。原因没查（画面镜头没对着车道）：先猜命令没被接受、维和原地没动（站在 450 外，楼里动员兵够不着）"
+
+[[reading]]
+id = "test_a_script_attack_on_a_held_house_is_dropped_full_or_not_at_the_bench"
+scene = {build = "engine_pkgar", check = "pkh", until = 60}
+bench = "bench 2026-12-07 engine_pkgar pkh 打活 打近 打楼血: s1 565 100 100, s2-s14 565 100 37, s15-s63 565 0 37 -- no peacekeeper ever within 200 of the held house, at 37 % (high) or full (order); the same order on a conscript in the open (removed) kills him by s15"
+proves = "a map script's NAMED_ATTACK_NAMED on a building with live passengers is not taken (the shotgun's GUN does 50 % to StructureArmor: not that it cannot hurt it); on a unit in the open it is"
+expect = "[[rows[s]['打活'], rows[s]['打近'], rows[s]['打楼血']] for s in (10, 30, 58)] == [[565, 100, 37], [565, 0, 37], [565, 0, 37]]"

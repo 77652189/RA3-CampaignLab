@@ -42,7 +42,7 @@ run CampGarrisonHp_mcp_1105_183303).
 """
 from maps import probe_range
 from model import status
-from parts import Mission, Script, Test, counted
+from parts import Mission, Script, Test, counted, square
 
 HOUSE, MAN = 'AM_Apartments_01', 'SovietAntiInfantryInfantry'
 IN, ACT, ACT2, RUN = 3.0, 9.0, 15.0, 24.0
@@ -174,7 +174,8 @@ def del_test(m):
 
 
 PK, PK_GO, PK_RUN = 'AlliedAntiInfantryInfantry', 3.0, 60.0
-PK_LANES = ('base', 'high')             # base: riot shields up, walk in; high: the house at 37 %, attack it
+PK_LANES = ('base', 'high', 'order', 'removed')    # base: riot shields up, walk in; high: the house at 37 %, attack
+HELD = PK_LANES[:3]                     # it; order, removed (pkh's controls): the house at 100 %; conscripts outside
 
 
 def pk_mission():
@@ -183,34 +184,39 @@ def pk_mission():
     m = Mission(name='CampPkGar', map=probe_range, units=[], facts={})
     for lane in PK_LANES:
         m.put(HOUSE, f'{lane} gun', side='civ', role=f'{lane} house', name=_house(lane))
-        for side, n, tmpl, row in (('s1', 5, MAN, -150.0), ('p1', 6, PK, -450.0)):
+        for side, n, tmpl, row in (('s1', 5, MAN, -150.0 if lane in HELD else 300.0), ('p1', 6, PK, -450.0)):
             for k in range(n):
                 m.put(tmpl, f'{lane} gun', -125.0 + 50.0 * k, row, side=side, role=f'{lane} {side} {k}',
                       name=_man(lane, side, k))
     return m
 
 
-def pk_test(m):
+def pk_test(m, near=False):
     """base: at Go each peacekeeper presses its riot shield (CAN_CONTEST_GARRISON), 1 s later
     NAMED_GARRISON_SPECIFIC_BUILDING into the conscripts' house. high: at Go the house UNIT_SET_HEALTH 37 % and the
     peacekeepers NAMED_ATTACK_NAMED it: they knock it under 33.3 %, the conscripts come out; who fires then.
       盾楼  base conscripts inside (ones) + peacekeepers inside (tens) + 100 if s1 owns the house
       盾活  base conscripts alive (ones) + peacekeepers alive (tens)
       打活  high conscripts alive (ones) + peacekeepers alive (tens) + conscripts inside (hundreds)
-      打楼血 the high house's health"""
+      打楼血 the high house's health
+      打近  (pkh, in place of 盾楼 盾活; its controls also NAMED_ATTACK_NAMED at Go: order on its held house left at
+            100 %, removed on conscript 0 standing in the open 750 off) peacekeepers within 200 of their house: high
+            (ones) + order (tens); + 100 while the removed lane's conscript 0 lives"""
     t = Test()
     p1, s1 = m.player('p1'), m.player('s1')
     enclosed = status('ENCLOSED')
     t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', p1), ('SET_MILLISECOND_TIMER', 'Test Go', PK_GO),
                                                  ('SET_MILLISECOND_TIMER', 'Test In', PK_GO + 1.0)]
                             + [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', _man(lane, 's1', k), _house(lane))
-                               for lane in PK_LANES for k in range(5)]))
+                               for lane in HELD for k in range(5)]))
     pks = lambda lane: [_man(lane, 'p1', k) for k in range(6)]                                  # noqa: E731
+    controls = [('NAMED_ATTACK_NAMED', u, x) for lane, x in (('order', _house('order')),
+                                                              ('removed', _man('removed', 's1', 0))) for u in pks(lane)]
     t.scripts += [
         Script('Test - go', [('TIMER_EXPIRED', 'Test Go')],
                [('NAMED_USE_COMMANDBUTTON_ABILITY', u, 'Command_ToggleRiotShieldSpecialPower') for u in pks('base')]
                + [('UNIT_SET_HEALTH', _house('high'), 37.0)]
-               + [('NAMED_ATTACK_NAMED', u, _house('high')) for u in pks('high')]),
+               + [('NAMED_ATTACK_NAMED', u, _house('high')) for u in pks('high')] + (controls if near else [])),
         Script('Test - in', [('TIMER_EXPIRED', 'Test In')],
                [('NAMED_GARRISON_SPECIFIC_BUILDING', u, _house('base')) for u in pks('base')])]
 
@@ -219,16 +225,24 @@ def pk_test(m):
                  else ('NAMED_NOT_DESTROYED', _man(lane, side, k)))
                 for side, step in steps.items() for k in range(5 if side == 's1' else 6)]
     both = {'s1': 1, 'p1': 10}
-    lines = [('CNV_PkGar_ShIn', '盾楼', rows('base', True, both) + [(100, ('NAMED_OWNED_BY_PLAYER', s1, _house('base')))]),
-             ('CNV_PkGar_ShAl', '盾活', rows('base', False, both)),
-             ('CNV_PkGar_AtAl', '打活', rows('high', False, both) + rows('high', True, {'s1': 100}))]
+    lines = [('CNV_PkGar_AtAl', '打活', rows('high', False, both) + rows('high', True, {'s1': 100}))]
+    if near:                            # four counter lines at most: 打近 in place of the base lane's two
+        for lane in ('high', 'order'):
+            t.areas[f'PkGar Near {lane}'] = square(*m.site(f'{lane} gun'), 200.0)
+        lines.append(('CNV_PkGar_AtNr', '打近', [(step, ('NAMED_INSIDE_AREA', _man(lane, 'p1', k), f'PkGar Near {lane}'))
+                                                for lane, step in (('high', 1), ('order', 10)) for k in range(6)]
+                      + [(100, ('NAMED_NOT_DESTROYED', _man('removed', 's1', 0)))]))
+    else:
+        lines[:0] = [('CNV_PkGar_ShIn', '盾楼', rows('base', True, both)
+                      + [(100, ('NAMED_OWNED_BY_PLAYER', s1, _house('base')))]),
+                     ('CNV_PkGar_ShAl', '盾活', rows('base', False, both))]
+        t.expect = [('盾活', 0, 'ever>=', 65, PK_GO)]
     for c, label, rs in lines:
         t.counters.append((c, label))
         t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
         t.scripts += [Script(f'Test - {c} {i}', [cond], [('INCREMENT_COUNTER', step, c)], once=False)
                       for i, (step, cond) in enumerate(rs)]
     counted('CNV_PkGar_AtHp', '打楼血', t, health=_house('high'))
-    t.expect = [('盾活', 0, 'ever>=', 65, PK_GO)]
     t.bench = [('bench_watch', dict(seconds=PK_RUN, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
@@ -237,4 +251,5 @@ MISSION = {'engine_garrison': mission, 'engine_pkgar': pk_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
                               'hp': lambda m: garrison_test(m, hp=True),
                               'del': del_test},       # R3 step X 4: CampGarrisonDel
-          'engine_pkgar': {'pk': pk_test}}            # A563: CampPkGarPk
+          'engine_pkgar': {'pk': pk_test,             # A563: CampPkGarPk
+                           'pkh': lambda m: pk_test(m, near=True)}}

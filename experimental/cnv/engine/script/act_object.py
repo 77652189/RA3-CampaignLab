@@ -67,20 +67,20 @@ def team_garrison_team_instantly(sim, name, a, script):
     # first). The room is not asked: bench 11-13 engine_acts_more 驻 767 (six into the five-place Bullfrog, as
     # TEAM_GARRISON_SPECIFIC_BUILDING_INSTANTLY; d115's c true for retail's two-argument form) -> 363 (seven
     # dealt 4 + 3, the first Bullfrog 4: its kill took 4)
-    boxes = [g for g in sim.members(a[1]) if sim.garrison.box(g) is not None]
+    gar = sim.garrison
+    boxes = [g for g in sim.members(a[1]) if gar.box(g) is not None]
     free = not (len(a) > 2 and not int(a[2]))
     k = 0
     for m in sim.members(a[0]):
-        if m.serial in sim.garrison.where or not boxes:
+        if m.serial in gar.where or not boxes:
             continue
         for _ in range(len(boxes)):
             g = boxes[k % len(boxes)]
             k += 1
             if g is m:
                 continue
-            sp = sim.garrison.box(g)
-            if (free or len(sim.garrison.held(g)) < sp['max']) and \
-                    sim.garrison.put(m, g, script=True):
+            sp = gar.box(g)
+            if (free or len(gar.held(g)) < sp['max']) and gar.put(m, g, script=True):
                 simorder.stand(m)
                 break
 
@@ -250,8 +250,7 @@ def unit_affect_object_panel_flags(sim, name, a, script):
     # flags (Selectable, Enabled, AI Recruitable ...) are only noted
     flag = str(a[1][2] if isinstance(a[1], tuple) else a[1])
     if flag.lower() == 'indestructible':
-        bodies = [sim.body(a[0])] if name.startswith('UNIT') else sim.members(a[0])
-        for b in bodies:
+        for b in _unit_or_team(sim, name, a):
             if b:
                 b.find(interfaces.Body).set_indestructible(a[2])
     else:
