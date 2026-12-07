@@ -221,6 +221,29 @@ def probe():
         return t
 
 
+    def load(m):
+        """Load the autosave (A561, docs/engine/launcher.md 坑 7): 帧数 +1 every frame, 开局 counts the once-only start
+        script, 计时 turns 1 when a 20 s timer set at the start runs out, 目标 turns 1 when the goal is marked done at
+        12 s. The save is at 5 s; the check runs to 15 s (目标 1), then the load is by hand (keep=true): pause menu
+        加载 (638, 676) -> the newest row (268, 187) -> 加载 (877, 678) -> 是 (552, 430), 1280 x 720 screen pixels.
+        Bench 12-06 CampPrbLLoad_mcp_1206_232336: after the load 帧数 81 (the save's frame ~75 on), 开局 1, 目标 0 till
+        帧数 ~180 then 1 (the 12 s timer kept), 计时 1 from 帧数 ~300 (the 20 s timer kept): the game goes on from the save."""
+        t = Test()
+        t.counters += [('CNV_Probe_Tick', '帧数'), ('CNV_Probe_Starts', '开局'), ('CNV_Probe_Twenty', '计时'),
+                       ('CNV_Probe_Goal', '目标')]
+        t.scripts += [
+            Script('Test - tick', [], [('INCREMENT_COUNTER', 1, 'CNV_Probe_Tick')], once=False),
+            Script('Test - start', [], [('INCREMENT_COUNTER', 1, 'CNV_Probe_Starts'),
+                                        ('SET_MILLISECOND_TIMER', 'CNV Probe Twenty', 20.0),
+                                        ('SET_MILLISECOND_TIMER', 'CNV Probe Mark', 12.0)]),
+            Script('Test - twenty', [('TIMER_EXPIRED', 'CNV Probe Twenty')], [('SET_COUNTER', 'CNV_Probe_Twenty', 1)]),
+            Script('Test - mark', [('TIMER_EXPIRED', 'CNV Probe Mark')],
+                   [('MARK_MISSION_OBJECTIVE_COMPLETED', 'CNV Probe Goal'), ('SET_COUNTER', 'CNV_Probe_Goal', 1)])]
+        t.expect += [('开局', 3, '==', 1), ('目标', 14, '==', 1)]
+        t.bench = [('bench_watch', dict(seconds=RUN, every=1, sheet=False, lines=len(t.counters)))]
+        return t
+
+
     def align(m):
         """The simulator's engine guesses (sim.ALIGN), each as a counter that reads what the simulator assumes -- a FAIL is a
         guess to correct, the readings say the engine's way:
@@ -360,6 +383,7 @@ def probe():
     CHECKS = {
         'probe': {'engine': engine, 'count': count, 'align': align, 'unset': unset, 'death': death, 'reveal': reveal, 'both': both, 'both2': lambda m: both(m, 'Mission Lost', 'Mission Won')},
         'probe_nosave': {'engine': engine},
+        'probe_load': {'load': load},
     }
     return dict(CHECKS=CHECKS)
 

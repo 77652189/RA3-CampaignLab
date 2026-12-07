@@ -483,13 +483,16 @@ def probe():
     Facts: open at, money.
     """
     from maps import festival
-    from parts import Mission, Script
+    from parts import Goal, Mission, Script
 
     OPEN_AT, MONEY = 25.0, 4321
 
 
-    def mission(name='CampProbe', save=True):
-        m = Mission(name=name, map=festival, facts={'open at': OPEN_AT, 'money': MONEY})
+    def mission(name='CampProbe', save=True, goal=False):
+        goals = [Goal('CNV Probe Goal', 'MISSIONOBJ:CNVPROBE', 'MISSIONOBJ:CNVPROBE_DESC')] if goal else []
+        m = Mission(name=name, map=festival, objectives=goals, facts={'open at': OPEN_AT, 'money': MONEY})
+        if goal:
+            m.strings['MISSIONOBJ:CNVPROBE'], m.strings['MISSIONOBJ:CNVPROBE_DESC'] = '探针目标', '读档后看它的状态'
         west = list(festival.BORDERS).index('west of the canal')
         m.put('AlliedAntiVehicleVehicleTech1', 'west field', 250, 30, name='UNIT - CNV Probe Guardian', role='guardian')
         m.strings['AUTOSAVE:CNVCAMPAIGN'] = '新战役（自动存档）'
@@ -512,6 +515,7 @@ def probe():
     MISSION = {
         'probe': lambda: mission(),
         'probe_nosave': lambda: mission(name='CampPrbN', save=False),
+        'probe_load': lambda: mission(name='CampPrbL', goal=True),
     }
     return dict(MISSION=MISSION)
 
