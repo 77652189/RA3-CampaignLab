@@ -271,7 +271,7 @@ def test_module_guard_bites():
 
 # --- 2. the centre only shrinks -----------------------------------------------------------------------------------
 
-CENTER = {'sim.py lines': 2463, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 119,
+CENTER = {'sim.py lines': 2463, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 99,
           'cells with old code': 31}
 
 
@@ -432,11 +432,12 @@ PROCESS_CACHES = {
     ('sim', '_MODEL'), ('engine.ai.core', '_AI'), ('engine.objects.garrison', '_memo'), ('engine.combat.sweeps', '_weapon_blocks'),
     ('engine.data.source', '_reads'),     # T9 (11-18, coordinator's order): the SDK text / template reads, read-only data
     *(('engine.data.source', n) for n in ('_all_defines', '_equivalent', '_globals', '_index', '_retail_files')),
+    *(('engine.data.weapons', n) for n in ('_fight', '_own_weapons', '_weapon_blocks')),
     *(('engine.data.units', n) for n in (
-        '_acquire', '_command_powers', '_fight',
-        '_flee_memo', '_hp_memo', '_ocl_text', '_ocls', '_own_weapons', '_prop_memo', '_radii',
+        '_acquire', '_command_powers',
+        '_flee_memo', '_hp_memo', '_ocl_text', '_ocls', '_prop_memo', '_radii',
         '_resolved', '_retail_commands', '_retail_mods', '_retail_powers',
-        '_surf_memo', '_table', '_turning_memo', '_upgrades', '_weapon_blocks', '_wreck_memo')),
+        '_surf_memo', '_table', '_turning_memo', '_upgrades', '_wreck_memo')),
 }
 REGISTRARS = {('engine.kernel.factory', '_TAGS'): 'register',      # filled only by the factory's decorator
               ('engine.combat.registry', '_HANDLERS'): 'register'}     # and by @nugget's (step N1)
@@ -656,7 +657,7 @@ PRIVATE_NAMES = ('RA3-EngineModel', 'ra3model', 'labpaths', 'modelpin', 'engine_
 
 # the host's files (ADR 0036): a kernel file imports none of them
 HOST_MODULES = {'engine.' + n for n in (
-    'ai.core', 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.merge', 'data.source', 'data.units', 'loop.frame',
+    'ai.core', 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.merge', 'data.source', 'data.units', 'data.weapons', 'loop.frame',
     'objects.assign', 'objects.body', 'objects.bridge', 'objects.crush', 'objects.garrison', 'objects.heal', 'objects.infiltrator',
     'objects.jet', 'objects.level', 'objects.locomotion', 'objects.mine', 'objects.modifier', 'objects.path',
     'objects.power', 'objects.repair', 'objects.special', 'objects.status', 'objects.toggle', 'objects.topple',
