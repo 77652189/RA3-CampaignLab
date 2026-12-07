@@ -157,7 +157,8 @@ def _tree(name):
 # A cluster moved out adds its part here; every guard that reads "the Sim class" reads them all (sim_classes), so a
 # method moved out is still counted, and still seen.
 SIM_PARTS = {'sim': 'Sim', 'simparts.show': 'ShowPart', 'simparts.observe': 'ObservePart',
-             'simparts.teams': 'TeamsPart', 'simparts.vision': 'VisionPart', 'simparts.players': 'PlayersPart'}
+             'simparts.teams': 'TeamsPart', 'simparts.vision': 'VisionPart', 'simparts.players': 'PlayersPart',
+             'simparts.fight': 'FightPart'}
 
 
 def sim_classes(source=None, sources=None, parts=None):
