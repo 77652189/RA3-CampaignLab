@@ -220,7 +220,7 @@ def pk_test(m, near=False, out=False):
                [('NAMED_USE_COMMANDBUTTON_ABILITY', u, 'Command_ToggleRiotShieldSpecialPower') for u in pks('base')]
                + [('UNIT_SET_HEALTH', _house('high'), 37.0)]
                + [('NAMED_ATTACK_NAMED', u, _house('high')) for u in pks('high')] + (controls if near else [])
-               + ([('UNIT_SET_HEALTH', _house('order'), 30.0)]
+               + ([('UNIT_SET_HEALTH', _house('order'), float(out))]
                   + [('MOVE_NAMED_UNIT_TO', u, 'PkGar Close') for u in pks('order')] if out else [])),
         Script('Test - in', [('TIMER_EXPIRED', 'Test In')],
                [('NAMED_GARRISON_SPECIFIC_BUILDING', u, _house('base')) for u in pks('base')])]
@@ -251,6 +251,8 @@ def pk_test(m, near=False, out=False):
         t.scripts += [Script(f'Test - {c} {i}', [cond], [('INCREMENT_COUNTER', step, c)], once=False)
                       for i, (step, cond) in enumerate(rs)]
     counted('CNV_PkGar_AtHp', '打楼血', t, health=_house('high'))
+    if out:                             # A564 pkp: does anyone shoot the order house above the line (H3)?
+        counted('CNV_PkGar_OutHp', '出楼血', t, health=_house('order'))
     t.bench = [('bench_watch', dict(seconds=PK_RUN, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
@@ -295,5 +297,6 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
                               'del': del_test},       # R3 step X 4: CampGarrisonDel
           'engine_pkgar': {'pk': pk_test,             # A563: CampPkGarPk
                            'pkh': lambda m: pk_test(m, near=True),
-                           'pko': lambda m: pk_test(m, out=True)},
+                           'pko': lambda m: pk_test(m, out=30),
+                           'pkp': lambda m: pk_test(m, out=50)},      # A564 H3: the house at 50 %
           'engine_pkgx': {'x': pkx_test}}            # A564 H1/H3: CampPkGxX

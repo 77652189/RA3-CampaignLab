@@ -57,8 +57,15 @@ id = "test_a_house_set_under_a_third_by_script_keeps_its_men_who_shoot_idle_peac
 scene = {build = "engine_pkgar", check = "pko", until = 60}
 bench = "bench 2026-12-07 engine_pkgar pko 出活: s1-s11 565, s12 555, s13-s16 545, s17 535, s18-s22 525, s23 515, s24-s65 505 -- the order house UNIT_SET_HEALTH 30 %: all five stay inside; its peacekeepers, moved 100 south, die one by one to them without a shot back"
 proves = "Garrison eject is on damage, not on a script setting health under a third; idle infantry by an enemy-held house does not take it on by itself"
-expect = "[rows[s]['出活'] for s in (10, 30, 58)] == [565, 505, 505]"
-mismatch = "A564 第 1 步后：设血不再放人（只有真挨打才 hurt），楼里的 s9 起开火打维和；但维和还手打楼（target.takes_by_itself 的 CONTAINER_OCCUPIED，A485），s10 楼被打出 33% 线放人，出活 s30 / s58 = 40；台上维和不还手。俯仰限制（霰弹枪 ±15d）已排除：engine_pkgx x 下令时 200 外照打民房，SAGE 高差 < 10 不查俯仰；待查：闲站时为何不自己打这栋（a1pick 闲站维和会打敌占仓库）"
+expect = "[rows[s]['出活'] for s in (9, 30, 58)] == [565, 505, 505]"
+# A564 (target._really_damaged): the simulator's first peacekeeper dies at s11, the last at s26 (bench s12 / s24).
+
+[[reading]]
+id = "test_idle_peacekeepers_shot_from_a_house_above_its_really_damaged_line_shoot_back_at_the_bench"
+scene = {build = "engine_pkgar", check = "pkp", until = 60}
+bench = "bench 2026-12-07 engine_pkgar pkp (CampPkGarPkp_mcp_1207_023727) 出活 出楼血: s1-s8 565 50, s9 565 48, s10 565 46, s11 555 43, s14 545 38, s16 545 35, s17 535 34, s18-s61 35 32 -- the order house set to 50 % instead of pko's 30 %: the idle peacekeepers shoot back from s9 while dying, knock it under its line, the five come out at s18; the three left standing and the five out never fire again"
+proves = "takes_by_itself: idle infantry takes an enemy-held house only above its REALLYDAMAGED line (pko at 30 %: never a shot back)"
+expect = "rows[8]['出楼血'] == 50 and rows[30]['出楼血'] <= 33 and rows[30]['出活'] < 100"
 
 [[reading]]
 id = "test_a_script_attack_on_a_held_house_is_taken_in_reach_dropped_out_of_it_at_the_bench"

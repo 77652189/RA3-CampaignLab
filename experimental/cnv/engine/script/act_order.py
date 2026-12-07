@@ -97,9 +97,10 @@ def named_attack_named(sim, name, a, script):
     # A564 bench engine_pkgx x (and engine_pkgar pkh, engine_a1clr clr): peacekeepers ordered on a house enemy
     # conscripts hold fire on it from 200 / 250 off, apartment or warehouse, its men firing or not; from 450 they never
     # walk up (the same order on a conscript in the open: they go and kill him). `near`: out of reach the order is
-    # dropped. INFERRED: any attacker, any building with a live passenger
-    g = sim.body(a[1])
-    held = g is not None and any(u.alive for u in sim.garrison.held(g))
+    # dropped. Only the human's units: engine_a1stop stp, s2's conscripts / Javelin ordered from 420 on the player's
+    # held warehouse walk up (INFERRED which of side or kind splits it; any building with a live passenger)
+    g, u = sim.body(a[1]), sim.body(a[0])
+    held = g is not None and u is not None and u.owner == sim.human and any(p.alive for p in sim.garrison.held(g))
     _order(sim, 'attack', [a[0]], *((('near', True),) if held else ()), target=a[1])
 
 

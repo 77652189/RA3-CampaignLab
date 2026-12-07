@@ -8,6 +8,7 @@ import numpy as np
 import engine.combat.range as simrange
 from engine.kernel import interfaces
 from engine.modules import weaponset
+import engine.objects.garrison as simgarrison
 
 
 def takes_by_itself(a, t, q):
@@ -43,8 +44,14 @@ def takes_by_itself(a, t, q):
     if 'STRUCTURE' in t.kinds and not a.ai_acquire:
         return ('ATTACK_BUILDINGS' in a.acquire or 'FS_BASE_DEFENSE' in t.kinds or post
                 or a.owner in getattr(q, 'ai', ())
-                or 'CONTAINER_OCCUPIED' in t.status)
+                or 'CONTAINER_OCCUPIED' in t.status and not _really_damaged(t))
     return True
+
+
+def _really_damaged(t):
+    """At or under its REALLYDAMAGED line (A564 engine_pkgar pko / pkp: idle peacekeepers shot from a house set to 30 %
+    never shoot back, set to 50 % they do, down to the line where the men come out)."""
+    return bool(getattr(t, 'max_hp', 0)) and 100.0 * t.hp <= t.max_hp * simgarrison.really(t.template) + 1e-9
 
 
 def every_line(a):
