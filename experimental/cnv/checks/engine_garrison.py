@@ -191,7 +191,7 @@ def pk_mission():
     return m
 
 
-def pk_test(m, near=False):
+def pk_test(m, near=False, out=False):
     """base: at Go each peacekeeper presses its riot shield (CAN_CONTEST_GARRISON), 1 s later
     NAMED_GARRISON_SPECIFIC_BUILDING into the conscripts' house. high: at Go the house UNIT_SET_HEALTH 37 % and the
     peacekeepers NAMED_ATTACK_NAMED it: they knock it under 33.3 %, the conscripts come out; who fires then.
@@ -201,7 +201,10 @@ def pk_test(m, near=False):
       打楼血 the high house's health
       打近  (pkh, in place of 盾楼 盾活; its controls also NAMED_ATTACK_NAMED at Go: order on its held house left at
             100 %, removed on conscript 0 standing in the open 750 off) peacekeepers within 200 of their house: high
-            (ones) + order (tens); + 100 while the removed lane's conscript 0 lives"""
+            (ones) + order (tens); + 100 while the removed lane's conscript 0 lives
+      出活  (pko, in place of 盾楼 盾活: at Go the order house UNIT_SET_HEALTH 30 %, its conscripts come out, and its
+            peacekeepers MOVE_NAMED_UNIT_TO 100 south of it, then stand idle in each other's range) order conscripts
+            alive (ones) + peacekeepers alive (tens) + conscripts inside (hundreds)"""
     t = Test()
     p1, s1 = m.player('p1'), m.player('s1')
     enclosed = status('ENCLOSED')
@@ -216,7 +219,9 @@ def pk_test(m, near=False):
         Script('Test - go', [('TIMER_EXPIRED', 'Test Go')],
                [('NAMED_USE_COMMANDBUTTON_ABILITY', u, 'Command_ToggleRiotShieldSpecialPower') for u in pks('base')]
                + [('UNIT_SET_HEALTH', _house('high'), 37.0)]
-               + [('NAMED_ATTACK_NAMED', u, _house('high')) for u in pks('high')] + (controls if near else [])),
+               + [('NAMED_ATTACK_NAMED', u, _house('high')) for u in pks('high')] + (controls if near else [])
+               + ([('UNIT_SET_HEALTH', _house('order'), 30.0)]
+                  + [('MOVE_NAMED_UNIT_TO', u, 'PkGar Close') for u in pks('order')] if out else [])),
         Script('Test - in', [('TIMER_EXPIRED', 'Test In')],
                [('NAMED_GARRISON_SPECIFIC_BUILDING', u, _house('base')) for u in pks('base')])]
 
@@ -226,7 +231,10 @@ def pk_test(m, near=False):
                 for side, step in steps.items() for k in range(5 if side == 's1' else 6)]
     both = {'s1': 1, 'p1': 10}
     lines = [('CNV_PkGar_AtAl', '打活', rows('high', False, both) + rows('high', True, {'s1': 100}))]
-    if near:                            # four counter lines at most: 打近 in place of the base lane's two
+    if out:
+        t.waypoints['PkGar Close'] = m.site('order gun', 0.0, -100.0)
+        lines.append(('CNV_PkGar_OutAl', '出活', rows('order', False, both) + rows('order', True, {'s1': 100})))
+    elif near:                          # four counter lines at most: 打近 in place of the base lane's two
         for lane in ('high', 'order'):
             t.areas[f'PkGar Near {lane}'] = square(*m.site(f'{lane} gun'), 200.0)
         lines.append(('CNV_PkGar_AtNr', '打近', [(step, ('NAMED_INSIDE_AREA', _man(lane, 'p1', k), f'PkGar Near {lane}'))
@@ -252,4 +260,5 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
                               'hp': lambda m: garrison_test(m, hp=True),
                               'del': del_test},       # R3 step X 4: CampGarrisonDel
           'engine_pkgar': {'pk': pk_test,             # A563: CampPkGarPk
-                           'pkh': lambda m: pk_test(m, near=True)}}
+                           'pkh': lambda m: pk_test(m, near=True),
+                           'pko': lambda m: pk_test(m, out=True)}}

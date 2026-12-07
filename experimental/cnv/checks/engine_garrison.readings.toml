@@ -51,3 +51,11 @@ scene = {build = "engine_pkgar", check = "pkh", until = 60}
 bench = "bench 2026-12-07 engine_pkgar pkh 打活 打近 打楼血: s1 565 100 100, s2-s14 565 100 37, s15-s63 565 0 37 -- no peacekeeper ever within 200 of the held house, at 37 % (high) or full (order); the same order on a conscript in the open (removed) kills him by s15"
 proves = "a map script's NAMED_ATTACK_NAMED on a building with live passengers is not taken (the shotgun's GUN does 50 % to StructureArmor: not that it cannot hurt it); on a unit in the open it is"
 expect = "[[rows[s]['打活'], rows[s]['打近'], rows[s]['打楼血']] for s in (10, 30, 58)] == [[565, 100, 37], [565, 0, 37], [565, 0, 37]]"
+
+[[reading]]
+id = "test_a_house_set_under_a_third_by_script_keeps_its_men_who_shoot_idle_peacekeepers_at_the_bench"
+scene = {build = "engine_pkgar", check = "pko", until = 60}
+bench = "bench 2026-12-07 engine_pkgar pko 出活: s1-s11 565, s12 555, s13-s16 545, s17 535, s18-s22 525, s23 515, s24-s65 505 -- the order house UNIT_SET_HEALTH 30 %: all five stay inside; its peacekeepers, moved 100 south, die one by one to them without a shot back"
+proves = "Garrison eject is on damage, not on a script setting health under a third; idle infantry by an enemy-held house does not take it on by itself"
+expect = "[rows[s]['出活'] for s in (10, 30, 58)] == [565, 505, 505]"
+mismatch = "模拟器 garrison.due 每帧 hurt：UNIT_SET_HEALTH 30% 后 s4 前五人全出楼，之后双方 6 维和 5 动员兵都活着、谁也不开火（出活 s30 / s58 = 65）；台上人不出楼、楼里的打死闲站的维和。修法草稿：due 只在 hit_frame 一帧内才 hurt（aigar1.a 照过），还要看楼里驻军打不打 100 外闲站的维和"
