@@ -91,7 +91,7 @@ SIM_SURFACE = {
                    'toggles_of wallet wfire_due world*2',
     'engine.modules': 'pick',     # a module's self.world.gap / living / used are the kernel World's (world_names)
     'engine.objects': 'add*2 blocks*4 bodies*9 body change*18 cold_of enemy*2 frame_movers*2 frame_now*31 gap*46 ground*5 '
-                      'guessed*5 human*7 kills*2 label*23 living*12 looks m*2 note*20 own*42 player_ups players*3 point '
+                      'guessed*5 human*7 kills*2 label*23 living*12 looks m*2 note*19 own*42 player_ups players*3 point '
                       'reblock*2 relation*6 relations*4 shot_clock t*7 toggles_of topples used*18 weapon_upgrades world*21 '
                       'xml_of*6',   # objects.bridge (A315): the ManagerBody gap / own / blocks_of moved out of Sim.add
     'engine.orders': '_field _fire_obstacles act acting*5 aim areas blocks body*3 can_hit*4 change*5 engineer_entry*2 fight_field fire_spot firing*3 frame_now*10 gap garrison*2 ground*2 hostile hunts*5 in_range label*11 living*6 members mid_aims mm*2 note*9 own*13 point*2 powers_off production*3 reach*5 relation seen seq*7 short_of_power shot_blocked*4 side_sees team_targets*3 toggles_of used*15 wallet waypoints*8 who world*3 xml_of*2',
@@ -125,7 +125,7 @@ SIM_SURFACE = {
     'engine.state': 'act*5 active add bodies*11 books*4 change*3 flags*4 frame_now garrison*3 ground level m*6 '
                     'money*2 objectives*3 own*8 player_ups*2 players power production*2 reblock refs*2 relations*2 '
                     'script t used*3 world*9',
-    'engine.testing': 'add bodies*2 world',
+    'engine.testing': 'add advance bodies*2 commands world',    # A562 small.order / run_until (ADR 0045's 算)
     'engine.world': 'bodies*3 world',
     'simai_run': 'advance who',
     'simbench': 'run waypoints',

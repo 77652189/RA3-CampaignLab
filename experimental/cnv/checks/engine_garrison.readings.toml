@@ -28,3 +28,20 @@ scene = {build = "engine_garrison", check = "del", until = 16}
 bench = "bench 11-17 engine_garrison del: SELL_OBJECT leaves a house without StructureSellUpdate standing and manned: 330 30 1010 2000 from s8"
 proves = "StructureSellUpdate: a civilian structure (no sell module) is not sold, still standing and manned, no money"
 expect = "list(rows[12].values()) == [330, 30, 1010, 2000]"
+
+[[reading]]
+id = "test_riot_shielded_peacekeepers_clear_a_house_one_for_one_at_the_bench"
+scene = {build = "engine_pkgar", check = "pk", until = 30}
+bench = "bench 2026-12-07 engine_pkgar pk (CampPkGarPk_mcp_1207_000440) 盾楼 盾活: s1-s18 105 65, s19 104 54, s20-s61 10 10 -- six shielded peacekeepers walk into five conscripts' house: five of each dead within a second, the sixth in the emptied house (no longer s1's)"
+proves = "ContestableGarrisonContain RequiredClearingObjectStatus (CAN_CONTEST_GARRISON, the peacekeeper's riot-shield ToggleState): the contesting newcomer and the first passenger of another team both die"
+expect = [
+  "[[rows[s]['盾楼'], rows[s]['盾活']] for s in (16, 24, 28)] == [[105, 65], [10, 10], [10, 10]]",
+]
+
+[[reading]]
+id = "test_peacekeepers_ordered_on_a_held_house_at_37_percent_do_not_fire_at_the_bench"
+scene = {build = "engine_pkgar", check = "pk", until = 60}
+bench = "bench 2026-12-07 engine_pkgar pk 打活 打楼血: 565 37 s2-s61 -- NAMED_ATTACK_NAMED on the conscripts' house (set to 37 %): no shot either way in 58 s, nobody out"
+proves = "AIUpdate attack: a script's attack on an enemy-held civilian house"
+expect = "[[rows[s]['打活'], rows[s]['打楼血']] for s in (10, 30, 58)] == [[565, 37], [565, 37], [565, 37]]"
+mismatch = "模拟器维和走过去打楼，s12 楼到 33% 出楼，之后互打，s26 起 20（只剩 2 维和）；台上 58 秒谁也没开火、楼血不动。原因没查（画面镜头没对着车道）：先猜命令没被接受、维和原地没动（站在 450 外，楼里动员兵够不着）"

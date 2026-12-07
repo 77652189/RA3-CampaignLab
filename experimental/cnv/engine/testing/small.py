@@ -5,6 +5,7 @@ import parts
 from engine.data.units import weapon_table
 from engine.kernel import interfaces
 from engine.ports.command import Command
+from engine.ports.observe import Observe
 from maps import island
 
 
@@ -33,9 +34,10 @@ def order(s, kind, units, target='', pos=None, force=False):
 def run_until(s, cond, max_s=60.0):
     """Advance `s` a frame at a time until cond() holds, `max_s` mission seconds pass or the mission ends: whether
     cond() held."""
-    end = s.t + max_s
+    obs = Observe(s)                    # the clock and the end read through the port (SIM_SURFACE)
+    end = obs.t + max_s
     while not cond():
-        if s.t >= end - 1e-9 or s.ending is not None:
+        if obs.t >= end - 1e-9 or obs.ending() is not None:
             return False
         s.advance(1)
     return True

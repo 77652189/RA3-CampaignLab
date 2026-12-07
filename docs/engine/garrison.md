@@ -28,10 +28,12 @@
 - 3 人在楼里，`NAMED_KILL` 杀楼：同样 3 人都活着出来。民房设了"死了先弹出乘员"（`EjectPassengersOnDeath` 默认开），乘员伤害比例 0，所以毫发无损。
 - 关卡想"炸楼连人一起端"，要另外杀乘员。
 
-## 5. 争夺：只有带 `CAN_CONTEST_GARRISON` 的兵会把人挤出来（测）
+## 5. 争夺：带 `CAN_CONTEST_GARRISON` 的兵进楼，和一个乘员同归于尽（测）
 
 - 玩家 2 人在楼里，再用脚本塞一个普通敌兵进去：不挤人（见第 1 节）。
-- 再塞一个开局用 `UNIT_CHANGE_OBJECT_STATUS` 挂了 `CAN_CONTEST_GARRISON` 的敌兵：楼里少了 1 个人，它自己也没留在里面。和读程序的结论一致：它把第一个不同队、不结盟的乘员挤出来，自己也弹开。
+- 再塞一个开局用 `UNIT_CHANGE_OBJECT_STATUS` 挂了 `CAN_CONTEST_GARRISON` 的敌兵：楼里少了 1 个人，它自己也没留在里面。
+- 原版来源：维和步兵开防暴盾（`SpecialPower_ToggleRiotShield` 的第二个 ToggleState）挂 `CAN_CONTEST_GARRISON`，帝国武士万岁冲锋（`AttributeModifier_JapanAntiInfantryInfantryBonzai`）也挂；民房的 `RequiredClearingObjectStatus` 要的就是它。
+- 12-07 台子 `engine_pkgar pk`（`CampPkGarPk_mcp_1207_000440`）：6 个开盾维和走进 5 个动员兵占的民房，一秒内 5 个动员兵、5 个维和全死，第 6 个维和进了空楼。所以是一换一同归于尽，不是读程序以为的"挤出来"。模拟器照此改（`garrison.put`）；没写队名的兵按所属玩家的默认队算（推断）。
 - 这个状态可以用脚本临时挂上，关卡里能拿来做"清楼兵"。
 
 ## 6. 脚本坑：`NAMED_DAMAGE` 的伤害值要写整数（测）

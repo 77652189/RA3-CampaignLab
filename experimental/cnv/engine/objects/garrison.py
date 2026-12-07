@@ -9,8 +9,8 @@ in through the same object). The rules are the XML's (GarrisonContain's fields) 
                room (garrison.md 1: six into a five-place house; an enemy into the player's, the player's into the
                enemy's), and so does a unit carrying every RequiredClearingObjectStatus bit of a contestable one
   contest      such a unit coming into a ContestableGarrisonContain: the first passenger of another team and not allied
-               is pushed out and the newcomer stays out (garrison.md 5: one of the player's two came out, the contesting
-               conscript never in; a plain enemy put in stays beside them)
+               and the newcomer both die (bench engine_pkgar pk: six riot-shielded peacekeepers walked into five
+               conscripts' house, five of each dead in a second, the sixth in; garrison.md 5)
   inside       the passenger stands at the building's spot carrying ObjectStatusOfContained (UNSELECTABLE ENCLOSED
                CAN_ATTACK for a house: ENCLOSED is what the checks count) + INSIDE_STATUS -- in a house with a seat
                table (seat()), at its seat, from which it shoots (A1 bench engine_a1gar e / j / k); the building's owner is the
@@ -465,11 +465,12 @@ class Garrisons:
         clears = self.clears(u, sp)
         if not script and not clears and (not self.may(u, g) or len(held) >= sp['max']):
             return False
-        if clears:                      # the contest: the first of another team, not allied, and the newcomer, out
-            for p in held:
-                if p.team != u.team and world.relation(p.owner, u.owner) != 'ALLIES':
+        if clears:                      # the contest: the first of another team, not allied, dies, and the newcomer
+            for p in held:              # (bench engine_pkgar pk; no team = its owner's default team, INFERRED)
+                if (p.team or p.owner) != (u.team or u.owner) and world.relation(p.owner, u.owner) != 'ALLIES':
                     self.out(p)
-                    world.note('驻军', f'{label(u)} 把 {label(p)} 挤出 {label(g)}，自己也没进去')
+                    for b in (p, u):
+                        self.kill(b, '清楼同归于尽')
                     return False
         house = sp['tag'] in TAGS                       # a transport keeps its owner
         if not held and house:
