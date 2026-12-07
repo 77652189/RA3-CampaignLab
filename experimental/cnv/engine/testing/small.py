@@ -4,6 +4,7 @@ import sim  # noqa: I001  (first: it puts experimental/cnv and campaign on the p
 import parts
 from engine.data.units import weapon_table
 from engine.kernel import interfaces
+from engine.ports.command import Command
 from maps import island
 
 
@@ -17,6 +18,27 @@ def small_world(objects=(), model=True, map=island):
     for name, template, owner, x, y in objects:
         s.add(name, template, owner, x, y)
     return s
+
+
+def order(s, kind, units, target='', pos=None, force=False):
+    """Order `units` (a name, or names; any side's) now through the command port, as a test: (ok, why). `target` an
+    object's name (attack, capture, enter: a garrison or transport); `pos` (x, y) or a place's name (move,
+    attack_move, attack_ground, face); exit / stop / sell / hunt take neither. docs/engine/sim-quickstart.md."""
+    place, pos = (pos, None) if isinstance(pos, str) else ('', pos)
+    args = (('via', 'garrison'),) if kind == 'enter' else ()
+    return s.commands.do(Command(kind, 'test', units=(units,) if isinstance(units, str) else tuple(units),
+                                 pos=pos and tuple(pos), place=place, target=target, force=force, args=args))
+
+
+def run_until(s, cond, max_s=60.0):
+    """Advance `s` a frame at a time until cond() holds, `max_s` mission seconds pass or the mission ends: whether
+    cond() held."""
+    end = s.t + max_s
+    while not cond():
+        if s.t >= end - 1e-9 or s.ending is not None:
+            return False
+        s.advance(1)
+    return True
 
 
 def preload_clips(*shooters):

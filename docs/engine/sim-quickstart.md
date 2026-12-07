@@ -1,0 +1,78 @@
+# 用模拟器打一场小仗（入门）
+
+不读模拟器代码，几分钟内摆兵、下令、推进时间、读结果。面向想拿模拟器算"这仗打得过吗"的会话（ADR 0045 的"算"那一半；接口盘点在 `sdk-surface.md`）。
+
+## 最小例子（在仓库根目录运行，约 4 秒）
+
+6 个维和步兵打一栋塞了 5 个动员兵的民房：
+
+```python
+import sys; sys.path.insert(0, 'experimental/cnv')        # 在仓库根目录运行
+from engine.testing.small import small_world, order, run_until
+from engine.ports.observe import Observe
+from glossary import template                              # 中文名 -> 原版模板名
+
+PK, CON = template('维和步兵', '盟军'), template('动员兵', '苏联')
+pks, cons = [f'pk{i}' for i in range(6)], [f'con{i}' for i in range(5)]
+s = small_world([('house', 'AM_Apartments_01', 'PlyrCivilian', 2000.0, 2000.0)]        # (名字, 模板, 玩家, x, y)
+                + [(n, CON, 'Soviet_1', 1950.0 + 25 * i, 2120.0) for i, n in enumerate(cons)]
+                + [(n, PK, 'Player_1', 1500.0 + 25 * i, 1600.0) for i, n in enumerate(pks)], model=False)
+obs = Observe(s)
+house = obs.thing('house')
+
+order(s, 'enter', cons, target='house')                        # 动员兵进楼（楼随之归 Soviet_1）
+run_until(s, lambda: len(obs.contents(house)) == 5, max_s=20)
+order(s, 'attack', pks, target='house')                        # 维和打楼
+run_until(s, lambda: not obs.contents(house) or not any(obs.thing(n).alive for n in pks), max_s=180)
+print(f'{s.t:.1f} 秒  楼 {house.hp:.0f}/{house.max_hp:.0f}  楼里 {len(obs.contents(house))} 人  '
+      f'维和活着 {sum(obs.thing(n).alive for n in pks)}')
+```
+
+现在的输出：`24.5 秒  楼 2557/3000  楼里 5 人  维和活着 0`——6 个维和打不动满员民房。
+
+## 要知道的几件事
+
+| 事 | 怎么做 |
+|---|---|
+| 摆兵 | `small_world(objects, model=False)`：岛图，没有地图脚本、没有预摆物体，只有你给的。`model=False` 不用私有引擎模型（没有脚本时结果一样）。`(1180, 2375)` 周围约 1100 内是空地（例子的坐标都在里面），仗在这儿打 |
+| 模板名 | `glossary.template('中文名', '阵营')`（阵营：盟军 / 苏联 / 帝国），全表 `glossary.names()`；民房 `AM_Apartments_01`（3000 血、5 人、只收步兵） |
+| 玩家 | `Player_1` 是人类玩家；敌人 `Soviet_1`（还有空闲的 `Soviet_2`–`Soviet_6`，都和 Player_1 敌对）；`PlyrCivilian` 平民、`PlyrNeutral` 中立。名单在 `experimental/cnv/maps/island.py` 的 `PLAYERS` / `NEUTRAL` |
+| 下令 | `order(s, kind, units, target=, pos=, force=)` → `(成功, 原因)`；`units` 一个名字或名字列表，哪一方的兵都能下。失败不抛异常，看返回值 |
+| 推进 | `run_until(s, 条件, max_s)`：一帧一帧跑到 `条件()` 成立（返回 True）或超时（False），看返回值别当它一定成立；`s.advance(帧数)` 跑固定帧数。15 帧 = 1 秒，`s.t` 是开局起的秒数（例子里含进楼那 1.5 秒） |
+| 读 | `obs = Observe(s)`；`obs.thing(名字)` 的 `hp`、`max_hp`、`alive`、`x`、`y`、`owner`、`template`；`obs.contents(楼)` 楼里 / 车里的人名；`obs.inside(兵)` 它所在的楼（物体，取名字用 `.name`；不在楼里是 None）——这两个都要传 `obs.thing(...)` 拿到的物体，不收名字；`obs.living()` 全部活物 |
+| 楼打到 1/3 血 | 民房里的人一次全出来（满血、站在楼中心），楼变回平民，打楼的攻击令随即结束——"打下楼"的条件写 `not obs.contents(楼)`；还要拆楼得再下 `force=True` 的 `attack` |
+| 闲着的兵 | 实测出楼的动员兵和旁边的维和 20 秒都不互相开火（游戏里会不会还手没查）：仗没打完就给活着的兵下 `hunt` 或 `attack` |
+| 开局就在楼里 | 先 `order(..., 'enter', ...)` 再 `run_until` 等进满（例子那样），兵离门近一两秒就进去 |
+
+## 常用命令
+
+| kind | 参数 | 意思 |
+|---|---|---|
+| `attack` | `target='名字'`；`force=True` 打自己人 / 中立 | 打一个目标，打死为止 |
+| `move` | `pos=(x, y)` | 走过去，路上不还手 |
+| `attack_move` | `pos=(x, y)` | 边走边打，遇敌就打 |
+| `attack_ground` | `pos=(x, y)` | 对地面那一点一直开火 |
+| `face` | `pos=(x, y)` | 原地转向那一点 |
+| `stop` | — | 停下 |
+| `hunt` | — | 找最近的敌人打，打完再找下一个 |
+| `enter` | `target='楼或运输车'` | 进楼驻军 / 上车 |
+| `exit` | `units` 写楼或车的名字 | 里面的人全出来 |
+| `sell` | — | 卖建筑 |
+
+其余种类（造兵 `build`、放技能 `power`、站姿 `stance` ……）要带额外参数，见 `experimental/cnv/engine/ports/command.py` 开头的说明和 `KINDS`。
+
+## 结果能信到什么程度
+
+模拟器对着原版游戏一项一项量过（"已对拍" = 台上读数写进数据、测试核对相符；"推断" = 照数据写、没上台）。全表：`python -I -X utf8 experimental/cnv/inventory.py` 生成 `docs/engine/inventory.md`，按模块名搜。和这类步兵打楼有关的：
+
+| 方面 | 状态 | 要注意 |
+|---|---|---|
+| 驻军（民房 `ContestableGarrisonContain`、进出楼、楼里开火） | 已对拍 | 整局对比（A1 码头守楼）模拟器偏强约 10 个百分点：台上楼剩 48%，模拟器 58% |
+| 出楼位置 | 没建模 | 1/3 血全员出楼时模拟器放在楼中心，原版从出口出来：出楼后的那一阵交火会有偏差 |
+| 驻军座位 | 不对拍 | 游戏里座位是随机的、逐局不同，模拟器固定取第一个空位：哪扇窗先开火会差几秒 |
+| 索敌 | 已对拍 | 射程里同时有敌占的楼和步兵时，所有人先打中心更近的楼，挨打也不还手（原版如此） |
+| 散弹、压制（维和的 `MetaImpactNugget`、`SuppressionUpdate`） | 已对拍 | — |
+| 步兵、坦克地面移动和寻路 | 大部分已对拍 | 飞机起步加速、队形移动还有已知偏差（`docs/engine/pathing.md`） |
+| 脚本动作 / 条件、AI | 原版用到的按用量 100% 已对拍 | `small_world` 不带地图脚本和电脑 AI；要整关请走关卡的 `simchecks` |
+
+一句话：同一摆法反复跑结果确定；和游戏比，已知的整局对比（A1 码头）剩血差约一成。拿它比方案（"6 个打不动，几个打得动"），别拿它当精确秒数；要精确就上台（`docs/engine/know-how.md`）。
