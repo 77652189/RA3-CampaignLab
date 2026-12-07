@@ -20,6 +20,7 @@ import math
 import re
 
 import engine.data.units as simunits
+import engine.objects.knock as simknock
 from engine.combat import attach, dot, leech, meta_impact
 from engine.combat import projectile as flight
 from engine.combat import registry
@@ -71,8 +72,8 @@ class EffectHost:
         self.kill, self.fire_weapon = kernel.kill, kernel.fire
         self.gap =lambda tag, why: world.gap(GAP_WEAPON, tag, why)
         # MetaImpact's flight physics as simunits reads them (engine/combat/meta_impact)
-        self.velocity, self.ground_launch = simunits.meta_impact_velocity, simunits.meta_impact_ground_launch
-        self.trajectory, self.landing_hold = simunits.meta_impact_trajectory, simunits.meta_impact_landing_hold
+        self.velocity, self.ground_launch = simknock.meta_impact_velocity, simknock.meta_impact_ground_launch
+        self.trajectory, self.landing_hold = simknock.meta_impact_trajectory, simknock.meta_impact_landing_hold
 
     def body_of(self, template):
         """(MetaImpact body height, ShockwaveResistance) of the template (simunits, cached in Damage.impact_body)."""
@@ -88,8 +89,8 @@ class EffectHost:
 
     @property
     def impact_delays(self):
-        """Damage's delayed MetaImpact shocks to come (simunits.MetaImpactDelayQueue over its list)."""
-        return simunits.MetaImpactDelayQueue(self.damage.impact_delays)
+        """Damage's delayed MetaImpact shocks to come (simknock.MetaImpactDelayQueue over its list)."""
+        return simknock.MetaImpactDelayQueue(self.damage.impact_delays)
 
     def ground_z(self, x, y):
         return impact_ground_z(self.world, x, y)
@@ -493,11 +494,11 @@ class Damage:
             def fall(serial, z):
                 b = numbered.get(serial)
                 g = impact_ground_z(world, b.x, b.y) if b else 0.0
-                return len(simunits.meta_impact_fall((b.x, b.y, g + z) if b else (0.0, 0.0, z), (0.0, 0.0, 0.0), g)[0])
+                return len(simknock.meta_impact_fall((b.x, b.y, g + z) if b else (0.0, 0.0, z), (0.0, 0.0, 0.0), g)[0])
             lifts.tick(fall)
             for b in [numbered.get(s) for s in lifts.landed]:
                 if b is not None:
-                    b.engine_status.discard('LIFTED_INTO_AIR')  # a soft landing (simunits.LiftTimers)
+                    b.engine_status.discard('LIFTED_INTO_AIR')  # a soft landing (simknock.LiftTimers)
                     simmodifier.modify(world, b)
         hurt, instant = {}, {}      # instant: the part of hurt from shots with no projectile (TrackDamage)
         death_hits = {}

@@ -56,6 +56,7 @@ def test_meta_nocoll_replays_native_status_dispatch_and_neighbour_path(
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -71,7 +72,7 @@ def test_meta_nocoll_replays_native_status_dispatch_and_neighbour_path(
     else:
         near.status.discard('NO_COLLISIONS')
     centre = (victim.x - delta[0], victim.y - delta[1], 219 - delta[2])
-    original = simunits.meta_impact_velocity
+    original = simknock.meta_impact_velocity
     called = set()
     positions = {(victim.x, victim.y): 'man', (near.x, near.y): 'near'}
 
@@ -79,7 +80,7 @@ def test_meta_nocoll_replays_native_status_dispatch_and_neighbour_path(
         called.add(positions[position[:2]])
         return original(effect, position, centre, height, **kwargs)
 
-    monkeypatch.setattr(simunits, 'meta_impact_velocity', observe)
+    monkeypatch.setattr(simknock, 'meta_impact_velocity', observe)
     weapon, = gun.weapons
     e.queue_projectile_hit(frame, victim, weapon['dmg'], gun, weapon, centre)
     e.deal(1/15)

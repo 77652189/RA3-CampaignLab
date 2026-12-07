@@ -12,11 +12,12 @@ _spec.loader.exec_module(_harness)
 
 def test_lift_timer_truncation_renewal_cap_and_caster_ownership():
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     own = {'Caster': '<GameObject id="Caster"><LiftObjectUpdate TimeIncrement="0.5s" MaxTimeLifted="8s"/></GameObject>'}
     rule = simunits.lift_module('Caster', own)
     assert rule == dict(increment=7, maximum=120, rise=0.0, top=0.0, soft=False, crash=None)
     del rule['crash']           # the aircraft branch's (engine/combat/lift.py), not the ledger's
-    timers = simunits.LiftTimers()
+    timers = simknock.LiftTimers()
     timers.hit('one', 'victim', **rule)
     assert timers.remaining == {('one', 'victim'): 7}
     for _ in range(3):

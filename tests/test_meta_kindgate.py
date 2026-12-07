@@ -38,6 +38,7 @@ def test_meta_kindgate_controls():
 
 def test_meta_kindgate_parses_only_measured_combo():
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_kindgate
     payload = engine_knock_kindgate()["shared"].payload
 
@@ -92,6 +93,7 @@ def _replay(check, lane, delta, monkeypatch, verify_noninf=False):
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_objectgate
     BIT = engine_knock_objectgate()["shared"].BIT
     from benches.weapon.impact.checks import engine_knock_probe
@@ -106,7 +108,7 @@ def _replay(check, lane, delta, monkeypatch, verify_noninf=False):
         (body.status.add if lane == 'yuri' else body.status.discard)(BIT)
     positions = {(b.x, b.y): part for b, part in ((victim, 'man'), (near, 'near'), (other, 'noninf'))}
     called = set()
-    original = simunits.meta_impact_velocity
+    original = simknock.meta_impact_velocity
 
     def observe(effect, position, centre, height, **kwargs):
         called.add(positions[position[:2]])
@@ -115,7 +117,7 @@ def _replay(check, lane, delta, monkeypatch, verify_noninf=False):
             assert velocity == pytest.approx((5.9333, -.0001, -.0001), abs=.0001)
         return velocity
 
-    monkeypatch.setattr(simunits, 'meta_impact_velocity', observe)
+    monkeypatch.setattr(simknock, 'meta_impact_velocity', observe)
     centre = (victim.x - delta[0], victim.y - delta[1], 219 - delta[2])
     weapon, = gun.weapons
     e.queue_projectile_hit(frame, victim, weapon['dmg'], gun, weapon, centre)

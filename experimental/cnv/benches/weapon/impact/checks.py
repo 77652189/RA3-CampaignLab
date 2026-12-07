@@ -2935,7 +2935,7 @@ def engine_knock_water():
       man   Peacekeeper probes (engine_suppress_probe's CNV_SuppProbeMan), target at x 2000, neighbours 60 east / west
       tank  Hammer probes (engine_knock_probe's CNV_KnockHammer), target at x 2600 (the far bank), neighbours 80 west / east
 
-    Prediction from the data (simunits.meta_impact_velocity / _ground_launch on level ground): the man's wet neighbour
+    Prediction from the data (engine.objects.knock.meta_impact_velocity / _ground_launch on level ground): the man's wet neighbour
     flies 17 frames and lands at x 2220 (trench floor, 70 under water), the dry one at x 1780; the Hammer's at 2380 /
     2820. Generals' rule: the wet one dies, the dry one lives (no fall damage: engine_knock_probe land).
     The two lanes are 600 apart (the shock's radius is 250), one check each (four counter lines at most).
@@ -3023,7 +3023,7 @@ def engine_knock_water():
     # there (first damage s16). farwalk tells the 12 extra frames apart: the same flight, the Hammer straight ahead of
     # him, west of his landing and out of reach (gap ~169 at (1360, 3280)): first step at 237 = his turn to face the
     # Hammer (here ~158 degrees, stand's 90), at 249 = the attack order's own wait. Bench 11-11
-    # CampKWFarwalk_mcp_1111_212626 PASS: still 249 (simunits.KNOCK_ATTACK_WAIT); he walks 11 frames west and stops at
+    # CampKWFarwalk_mcp_1111_212626 PASS: still 249 (engine.objects.knock.KNOCK_ATTACK_WAIT); he walks 11 frames west and stops at
     # (1524.0, 3272.8), centre 164.2 off, gap 132.8 (farfire's 140.2: where the approach ends is unexplained).
     CHECK_LANES['farfire'] = CHECK_LANES['farwalk'] = ('man', (285, 250, 8.5))
     DEAD['farfire'] = DEAD['farwalk'] = 0
@@ -3037,7 +3037,7 @@ def engine_knock_water():
     # (268.75, 56 over its launch); man and dry land on the flat east. Bench 11-11 CampKWClimb_mcp_1111_214128 PASS (all
     # live): the wet one's `build` land=(2930, 850, 268.75) a 9.49, N 18, its own landing not moved; the curve climbs
     # over the ramp (no dip into it) to an apex 275.00 at frame 185 and comes down onto the top at 190 -- both controls
-    # at the landing + 1.3 a (281.09, the probe points fitted to 0.005; simunits.meta_impact_trajectory). The direct hit
+    # at the landing + 1.3 a (281.09, the probe points fitted to 0.005; engine.objects.knock.meta_impact_trajectory). The direct hit
     # lands (3290, 1030) N 21, the dry one (3350, 830) N 14.
     CHECK_LANES['climb'] = ('ramp', SHOCK)
     SHIFT['climb'] = 560.0

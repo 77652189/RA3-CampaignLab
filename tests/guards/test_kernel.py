@@ -271,7 +271,7 @@ def test_module_guard_bites():
 
 # --- 2. the centre only shrinks -----------------------------------------------------------------------------------
 
-CENTER = {'sim.py lines': 1171, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 8,
+CENTER = {'sim.py lines': 1171, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 0,
           'cells with old code': 31}
 
 
@@ -661,7 +661,7 @@ PRIVATE_NAMES = ('RA3-EngineModel', 'ra3model', 'labpaths', 'modelpin', 'engine_
 HOST_MODULES = {'engine.' + n for n in (
     'ai.core', 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.armor', 'data.merge', 'data.modifiers', 'data.module_reads', 'data.ocl', 'data.powers', 'data.production', 'data.source', 'data.stats', 'data.units', 'data.weapons', 'loop.frame',
     'objects.assign', 'objects.body', 'objects.bridge', 'objects.crush', 'objects.garrison', 'objects.heal', 'objects.infiltrator',
-    'objects.jet', 'objects.level', 'objects.locomotion', 'objects.mine', 'objects.modifier', 'objects.path',
+    'objects.jet', 'objects.knock', 'objects.level', 'objects.locomotion', 'objects.mine', 'objects.modifier', 'objects.path',
     'objects.power', 'objects.repair', 'objects.special', 'objects.status', 'objects.toggle', 'objects.topple',
     'orders.ability', 'orders.hunt', 'orders.seq', 'orders.micro', 'orders.order', 'orders.target', 'players.money', 'players.production', 'players.tech', 'script.act',
     'script.act_ability', 'script.act_object', 'script.act_order', 'script.act_player', 'script.act_show',

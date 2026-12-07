@@ -7,6 +7,7 @@ import pytest
 
 from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
 import engine.data.units as simunits  # noqa: E402
+import engine.objects.knock as simknock  # noqa: E402
 from sim import Ground  # noqa: E402
 from engine.combat.host import impact_ground_z  # noqa: E402
 from engine.world.handle import GAP_WEAPON  # noqa: E402
@@ -33,13 +34,13 @@ def test_the_shotgun_shocks_from_its_feet_along_its_line(weapon_world, monkeypat
     s.ground = Ground(SimpleNamespace(DIMS=(48, 40, 0), WATERLINE=320, ground=lambda: SimpleNamespace(e=elevation)))
     gun = s.add('gun', 'AlliedAntiInfantryInfantry', 'Player_1', 200, 200)
     men = {k: s.add(k, 'AlliedAntiInfantryInfantry', 'Soviet_1', 200 + dx, 200 + dy) for k, (dx, dy) in SPOTS.items()}
-    got, velocity = {}, simunits.meta_impact_velocity
+    got, velocity = {}, simknock.meta_impact_velocity
 
     def seen(effect, position, centre, height, **kw):
         v = velocity(effect, position, centre, height, **kw)
         got[(position[0] - centre[0], position[1] - centre[1])] = v
         return v
-    monkeypatch.setattr(simunits, 'meta_impact_velocity', seen)
+    monkeypatch.setattr(simknock, 'meta_impact_velocity', seen)
     fire(_xml(arc), men['man'], gun)
     assert {k for k, b in men.items() if b.serial in s.impact_flights} == shocked
     assert gun.serial not in s.impact_flights
@@ -57,8 +58,8 @@ def test_king_onis_instant_arc_shock_goes_off_at_its_feet(weapon_world, monkeypa
     gun = s.add('gun', 'AlliedAntiInfantryInfantry', 'Player_1', 200, 200)
     man = s.add('man', 'AlliedAntiInfantryInfantry', 'Soviet_1', 225, 200)
     out = s.add('out', 'AlliedAntiInfantryInfantry', 'Soviet_1', 205, 165)      # bench (35, 5) facing +y
-    got, velocity = [], simunits.meta_impact_velocity
-    monkeypatch.setattr(simunits, 'meta_impact_velocity',
+    got, velocity = [], simknock.meta_impact_velocity
+    monkeypatch.setattr(simknock, 'meta_impact_velocity',
                         lambda *a, **kw: got.append(velocity(*a, **kw)) or got[-1])
     fire(f'<WeaponTemplate id="SampleHit"{self_flag} WeaponSpeed="999999.0"><Nuggets>'
          '<MetaImpactNugget ShockWaveAmount="89" ShockWaveRadius="75.0" ShockWaveZMult="1.0" ShockWaveArc="135d" '

@@ -39,7 +39,7 @@ LAYER_OF = {
     'engine.objects.topple': 2, 'engine.objects.jet': 2, 'engine.objects.crush': 2, 'engine.objects.heal': 2, 'engine.objects.mine': 2, 'engine.objects.status': 2, 'engine.objects.power': 2, 'engine.objects.garrison': 2,
     'engine.players.production': 2,
     'engine.objects.modifier': 2, 'engine.objects.level': 2, 'engine.objects.locomotion': 2, 'engine.objects.path': 2,
-    'engine.objects.body': 2,
+    'engine.objects.body': 2, 'engine.objects.knock': 2,      # B 12-07: units' cluster J, the lift / knock runtime
     'engine.objects.toggle': 2,
     'engine.objects.special': 2,
     'engine.orders.order': 5, 'engine.orders.ability': 5, 'engine.orders.target': 5, 'engine.orders.hunt': 5, 'engine.orders.seq': 5,

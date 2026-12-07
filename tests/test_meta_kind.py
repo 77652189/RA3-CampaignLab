@@ -58,6 +58,7 @@ def test_meta_kind_replays_native_dispatch_health_and_neighbour_path(
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -67,7 +68,7 @@ def test_meta_kind_replays_native_dispatch_health_and_neighbour_path(
     e.eng.frame = frame
     gun, victim, near = (e.bodies[name(lane, part)] for part in ('gun', 'man', 'near'))
     centre = (victim.x - delta[0], victim.y - delta[1], 219 - delta[2])
-    original = simunits.meta_impact_velocity
+    original = simknock.meta_impact_velocity
     called = {}
     positions = {(victim.x, victim.y): 'man', (near.x, near.y): 'near'}
 
@@ -76,7 +77,7 @@ def test_meta_kind_replays_native_dispatch_health_and_neighbour_path(
         called[positions[position[:2]]] = velocity
         return velocity
 
-    monkeypatch.setattr(simunits, 'meta_impact_velocity', observe)
+    monkeypatch.setattr(simknock, 'meta_impact_velocity', observe)
     weapon, = gun.weapons
     e.queue_projectile_hit(frame, victim, weapon['dmg'], gun, weapon, centre)
     e.deal(1/15)
@@ -109,6 +110,7 @@ def test_meta_kind_empty_any_replays_native_no_dispatch(lane, monkeypatch):
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -116,13 +118,13 @@ def test_meta_kind_empty_any_replays_native_no_dispatch(lane, monkeypatch):
     e = sim.Sim(m, t)
     gun, victim, near = (e.bodies[name(lane, part)] for part in ('gun', 'man', 'near'))
     called = []
-    original = simunits.meta_impact_velocity
+    original = simknock.meta_impact_velocity
 
     def observe(*args, **kwargs):
         called.append(args[1])
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(simunits, 'meta_impact_velocity', observe)
+    monkeypatch.setattr(simknock, 'meta_impact_velocity', observe)
     weapon, = gun.weapons
     e._harm().meta_impact_detonate(e, weapon, (victim.x, victim.y, 219), gun, Peers(e))
     assert called == []

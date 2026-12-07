@@ -70,7 +70,7 @@ import engine.objects.garrison as simgarrison  # noqa: E402
 import engine.objects.heal as simheal  # noqa: E402
 import engine.world.living as simliving  # noqa: E402
 import engine.objects.locomotion as simlocomotion  # noqa: E402
-import engine.objects.body as simbody  # noqa: E402
+from engine.objects import body as simbody, knock as simknock  # noqa: E402
 import engine.objects.bridge as simbridge  # noqa: E402
 import engine.objects.mine as simmine  # noqa: E402
 import engine.objects.path as simpath  # noqa: E402
@@ -490,7 +490,7 @@ class Sim(ShowPart, ObservePart, TeamsPart, VisionPart, PlayersPart, FightPart):
         self.infiltrators = siminfiltrator.Infiltrators(self, siminfiltrator.Peers(self), self.wallet)
         self.bodies = {}                    # name -> Body (named ones), plus unnamed under '#k'
         self.attachments = {}              # child serial -> (child, parent, module rule): by the thing (11-19 sweep)
-        self.lift_timers = simunits.LiftTimers()
+        self.lift_timers = simknock.LiftTimers()
         self._attachment_marked = {}       # serial -> the thing its attachment status was set on
         self.attachment_known_status = {'ATTACHED'}
         self.suppression_fields = []        # (end, value, x, y, radius): stationary hit contributions
@@ -1002,7 +1002,7 @@ class Sim(ShowPart, ObservePart, TeamsPart, VisionPart, PlayersPart, FightPart):
             if b.serial in self.__dict__.get('impact_flights', {}):
                 continue
             hold = self.__dict__.get('knock_hold', {}).get(b.serial)
-            if hold is not None and self.frame_now() < hold + (simunits.KNOCK_ATTACK_WAIT
+            if hold is not None and self.frame_now() < hold + (simknock.KNOCK_ATTACK_WAIT
                                                                if isinstance(b.goal, Body) else 0):
                 continue
             if 'ATTACHED' in b.status and b.serial in self.attachments:

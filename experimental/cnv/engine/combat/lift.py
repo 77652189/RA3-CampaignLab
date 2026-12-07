@@ -1,6 +1,6 @@
 """ActivateLiftObjectNugget (step N3a): a direct hit lifts a ground target into the air for the caster's
 LiftObjectUpdate time; the countdown is the host's (by caster and target name, dropped the check after it runs out),
-the LIFTED_INTO_AIR bit stays on the target unless a soft landing clears it (simunits.LiftTimers; the rest a gap,
+the LIFTED_INTO_AIR bit stays on the target unless a soft landing clears it (objects.knock.LiftTimers; the rest a gap,
 the host's text); an aircraft crashes instead."""
 from engine.combat.registry import nugget
 from engine.kernel.module import status_now

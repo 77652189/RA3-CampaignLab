@@ -61,6 +61,7 @@ def _replay(check, lane, monkeypatch, verify_noninf=False):
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_objectgate
     BIT = engine_knock_objectgate()["shared"].BIT
     from benches.weapon.impact.checks import engine_knock_probe
@@ -75,7 +76,7 @@ def _replay(check, lane, monkeypatch, verify_noninf=False):
         (body.status.add if lane == 'yuri' else body.status.discard)(BIT)
     positions = {(b.x, b.y): part for b, part in ((victim, 'man'), (near, 'near'), (other, 'noninf'))}
     called = set()
-    original = simunits.meta_impact_velocity
+    original = simknock.meta_impact_velocity
 
     def observe(effect, position, centre, height, **kwargs):
         part = positions[position[:2]]
@@ -85,7 +86,7 @@ def _replay(check, lane, monkeypatch, verify_noninf=False):
             assert velocity == pytest.approx((5.9333, -.0001, -.0001), abs=.0001)
         return velocity
 
-    monkeypatch.setattr(simunits, 'meta_impact_velocity', observe)
+    monkeypatch.setattr(simknock, 'meta_impact_velocity', observe)
     delta = (-.00006, -.00024, .00003) if lane == 'yuri' else (0, -.00024, -.00049)
     centre = (victim.x - delta[0], victim.y - delta[1], 219 - delta[2])
     weapon, = gun.weapons

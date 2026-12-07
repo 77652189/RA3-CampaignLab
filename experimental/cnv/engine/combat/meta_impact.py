@@ -149,7 +149,7 @@ def launch(host, weapon, centre, attacker, axis=None, delayed=False):
                 world.used.add('knock landing drowns')
             else:
                 # the curve may cross lower ground (far: over the trench to the far bank), end lower (ramp:
-                # down the slope) or higher (climb: up the table's ramp, simunits.meta_impact_trajectory); one
+                # down the slope) or higher (climb: up the table's ramp, objects.knock.meta_impact_trajectory); one
                 # off its landing's ground (a man's own landing on other ground) or dipping into the terrain
                 # needs the engine's height queries
                 if (abs(points[-1][2] - host.ground_z(*points[-1][:2])) > 1e-5 or

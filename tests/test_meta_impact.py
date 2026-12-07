@@ -111,6 +111,7 @@ def test_meta_impact_neighbour_velocity_and_ground_launch_match_engine_knock_pro
     """
     import build
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
 
     m, _, _ = build.resolve('engine_knock_probe', check)
     weapons = simunits.weapon_table({u.id: u.xml for u in m.units})
@@ -118,15 +119,15 @@ def test_meta_impact_neighbour_velocity_and_ground_launch_match_engine_knock_pro
     launch = simunits._resolve(weapons[gun.names['weapon']], weapons)
     assert 'MetaImpactNugget' in launch['unmodeled_effects']
     effect, = launch['meta_impacts']
-    velocity = simunits.meta_impact_velocity(effect, (2360, 3750, 212.5),
+    velocity = simknock.meta_impact_velocity(effect, (2360, 3750, 212.5),
                                              (2300, 3750, 219), 13, detonation=True)
     assert velocity == pytest.approx((4.5010, 0, 0), abs=0.0005)
-    plan = simunits.meta_impact_ground_launch((2360, 3750, 212.5), velocity)
+    plan = simknock.meta_impact_ground_launch((2360, 3750, 212.5), velocity)
     assert plan['steps'] == 7
     assert plan['height'] == pytest.approx(1.9692, abs=0.0001)
     assert plan['landing'] == (2380, 3740, 212.5)
     # No instant-hit push, the negative control in engine_knock_probe retail.
-    assert simunits.meta_impact_velocity(effect, (2360, 3750, 212.5),
+    assert simknock.meta_impact_velocity(effect, (2360, 3750, 212.5),
                                          (2300, 3750, 219), 13, detonation=False) == (0, 0, 0)
 
 
@@ -136,8 +137,9 @@ def test_meta_impact_neighbour_velocity_and_ground_launch_match_engine_knock_pro
 ])
 def test_meta_impact_ground_launch_replays_observed_direct_hit_vectors(velocity, steps, height, landing):
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
 
-    plan = simunits.meta_impact_ground_launch((2300, 3750, 212.5), velocity)
+    plan = simknock.meta_impact_ground_launch((2300, 3750, 212.5), velocity)
     assert plan['steps'] == steps
     assert plan['height'] == pytest.approx(height, abs=0.002)
     assert plan['landing'] == landing
@@ -147,6 +149,7 @@ def test_meta_impact_partial_interface_retains_unsupported_variants_and_retail_g
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
 
     weapons = simunits._weapons(['''<WeaponTemplate id="head"><Nuggets>
         <MetaImpactNugget ShockWaveAmount="89" ShockWaveRadius="250" ShockWaveZMult="8.5"
@@ -162,11 +165,11 @@ def test_meta_impact_partial_interface_retains_unsupported_variants_and_retail_g
     assert any('MetaImpactNugget' in w.get('unmodeled_effects', [])
                for w in simunits._fight_data()['weapons'].values())
     effect = dict(amount=89, radius=250, zmult=8.5, taper=0)
-    centered = simunits.meta_impact_velocity(effect, (0, 0, 0), (0, 0, 6.5), 13, detonation=True)
+    centered = simknock.meta_impact_velocity(effect, (0, 0, 0), (0, 0, 6.5), 13, detonation=True)
     assert centered == pytest.approx((0, 0, (89 / 15) * (1 - 6.5 / 250) * 8.5))
-    assert simunits.meta_impact_velocity(effect, (0, 0, 0), (0, 0, 6.5), 13,
+    assert simknock.meta_impact_velocity(effect, (0, 0, 0), (0, 0, 6.5), 13,
                                          detonation=True, resistance=1) == (0, 0, 0)
-    assert simunits.meta_impact_ground_launch((3, 7, 0), (0, 0, 0))['landing'] == (3, 7, 0)
+    assert simknock.meta_impact_ground_launch((3, 7, 0), (0, 0, 0))['landing'] == (3, 7, 0)
     m, t, _ = build.resolve('engine_knock_probe', 'shot')
     engine = sim.Sim(m, t)
     engine.shot_clock = True
@@ -220,12 +223,13 @@ def test_meta_impact_collision_event_replays_engine_knock_probe_neighbour_five_f
 
 def test_meta_impact_default_curve_uses_ceil_and_caps_long_observed_launches():
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
 
     for velocity, frames, landing in [((4.5010, 0, .0004), 5, (2380, 3740, 212.5)),
                                      ((0, -2.1463, 45.6088), 127, (2300, 3060, 212.5)),
                                      ((0, -5.7344, 6.0928), 33, (2300, 3500, 212.5))]:
         start = (2360, 3750, 212.5) if frames == 5 else (2300, 3750, 212.5)
-        points = simunits.meta_impact_trajectory(start, velocity)
+        points = simknock.meta_impact_trajectory(start, velocity)
         assert len(points)-1 == frames
         assert points[-1] == landing
 
@@ -390,7 +394,7 @@ def test_physics_p3_a_hammer_lands_on_the_plus_10_grid_and_drowns_within_10_of_t
     far bank's slope (Ground.landing, Ground.stand_vehicle); a landing cell within 10 of the water kills
     the frame it lands -- tank's wet one 178, its direct hit 192 (Ground.drowns) -- while ramp's dry slope (65 over)
     and edge's bank top (20 over) do not; the curves down to lower ground match the engine's frames
-    (simunits.meta_impact_trajectory)."""
+    (simknock.meta_impact_trajectory)."""
     import sim
     from benches.weapon.impact.checks import engine_knock_water
     knock_water = engine_knock_water()["shared"]
@@ -434,6 +438,7 @@ def test_physics_p3_a_shock_under_the_hammers_resistance_90_launches_nothing(che
     0.63 x 90 = 57; at 89 none (no ra3ext `shock` line) -- and the ones that fly land as the engine's `build` lines say
     (simunits.meta_impact_resistance, engine/combat/meta_impact.launch)."""
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     PROBE_TANK = engine_knock_probe()["shared"].PROBE_TANK
     from benches.weapon.impact.checks import engine_knock_water
@@ -463,6 +468,7 @@ def test_meta_impact_omitted_z_replays_engine_knock_z_tall_neighbour():
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -475,7 +481,7 @@ def test_meta_impact_omitted_z_replays_engine_knock_z_tall_neighbour():
     effect, = weapon['meta_impacts']
     assert effect['zmult'] == 1
     assert simunits.meta_impact_body(near.template, e.own) == 93
-    v = simunits.meta_impact_velocity(effect, (2360, 3750, 212.5),
+    v = simknock.meta_impact_velocity(effect, (2360, 3750, 212.5),
                                      (2300, 3750, 219), 93, detonation=True)
     assert v == pytest.approx((3.7451, 0, 2.4967), abs=.0001)
     expected = [(2364.2, 3749.3, 215.24), (2368.5, 3748.6, 217.57),
@@ -518,6 +524,7 @@ def test_meta_impact_delay_probe_keeps_phase_gap_and_publishes_projectiles(lane,
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -537,9 +544,9 @@ def test_meta_impact_delay_probe_keeps_phase_gap_and_publishes_projectiles(lane,
     # does not assert the missing Physics observation/update phase.
     effect = dict(amount=89, radius=250, zmult=1, taper=0)
     y = 3750 if lane == 'rocket' else 850
-    velocity = simunits.meta_impact_velocity(effect, (2360,y,212.5),
+    velocity = simknock.meta_impact_velocity(effect, (2360,y,212.5),
                                              (2300,y,219), 93, detonation=True)
-    points = simunits.meta_impact_trajectory((2360,y,212.5), velocity)
+    points = simknock.meta_impact_trajectory((2360,y,212.5), velocity)
     assert len(points) == 15
     assert points[1] == pytest.approx((2364.2,y-.7,215.24), abs=.051)
     assert points[-1] == (2420,y-10,212.5)
@@ -559,6 +566,7 @@ def test_meta_impact_delay_queue_replays_engine_knock_delay_due_frames(lane, col
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -567,9 +575,9 @@ def test_meta_impact_delay_queue_replays_engine_knock_delay_due_frames(lane, col
     by, victim, near = (e.bodies[name(lane, part)] for part in ('gun', 'man', 'near'))
     weapon, = by.weapons
     effect, = weapon['delayed_meta_impacts']
-    assert simunits.meta_impact_delay_frames(effect['delay_seconds']) == delay_frames
+    assert simknock.meta_impact_delay_frames(effect['delay_seconds']) == delay_frames
     assert weapon['meta_impacts'] == []
-    queue = simunits.MetaImpactDelayQueue()
+    queue = simknock.MetaImpactDelayQueue()
     centre = (2300, 3750 if lane == 'rocket' else 850, 219)
     queue.enqueue(collision, effect, centre)
     # Ordinary collision damage still lands immediately; no delayed Physics.
@@ -608,6 +616,7 @@ def test_meta_impact_delayed_collision_replays_observed_shock_frame(lane, collis
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -616,7 +625,7 @@ def test_meta_impact_delayed_collision_replays_observed_shock_frame(lane, collis
     by, victim, near = (e.bodies[name(lane, part)] for part in ('gun', 'man', 'near'))
     weapon, = by.weapons
     effect, = weapon['delayed_meta_impacts']
-    assert collision + simunits.meta_impact_delay_frames(effect['delay_seconds']) + 1 == shock
+    assert collision + simknock.meta_impact_delay_frames(effect['delay_seconds']) + 1 == shock
     e.firing, e.volleys = [], []
     e.eng.frame = collision
     e.queue_projectile_hit(collision, victim, weapon['dmg'], by, weapon, (2300, y, 219))
@@ -632,8 +641,9 @@ def test_meta_impact_delayed_collision_replays_observed_shock_frame(lane, collis
 
 def test_meta_impact_delay_queue_keeps_other_events_and_rejects_unmodeled_variants():
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
 
-    queue = simunits.MetaImpactDelayQueue()
+    queue = simknock.MetaImpactDelayQueue()
     effect = dict(amount=89, radius=250, zmult=1, taper=0, delay_seconds=1.9)
     queue.enqueue(174, effect, 'long')
     effect['delay_seconds'] = 1.2
@@ -646,7 +656,7 @@ def test_meta_impact_delay_queue_keeps_other_events_and_rejects_unmodeled_varian
     assert queue.due(300) == []
     for seconds in (0, -1, float('inf'), float('nan')):
         with pytest.raises(ValueError):
-            simunits.meta_impact_delay_frames(seconds)
+            simknock.meta_impact_delay_frames(seconds)
     for extra in ('ShockWaveSpeed="10"', 'ShockWaveArc="90"', 'ShockwaveDelaySeconds="-1s"'):
         delay = '' if extra.startswith('ShockwaveDelaySeconds') else 'ShockwaveDelaySeconds="1.2s"'
         w = simunits._weapons([f'''<WeaponTemplate id="unsupported"><Nuggets>
@@ -666,6 +676,7 @@ def test_physics_a_knocked_man_keeps_still_38_frames_after_landing_then_walks_hi
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     knock_probe = engine_knock_probe()["shared"]
     MOVE = knock_probe.MOVE
@@ -676,7 +687,7 @@ def test_physics_a_knocked_man_keeps_still_38_frames_after_landing_then_walks_hi
     e = sim.Sim(m, t)
     man = e.bodies[name('rocket', 'man')]
     e.firing, e.volleys = [], []
-    points = simunits.meta_impact_trajectory((2300, 3750, 212.5), (0, -2.1463, 45.6088))
+    points = simknock.meta_impact_trajectory((2300, 3750, 212.5), (0, -2.1463, 45.6088))
     assert len(points) == 128 and points[-1] == (2300, 3060, 212.5)
     e.impact_flights = {man.serial: (man, 173, points)}
     order = round((ORDER + MOVE[check]) * 15)
@@ -694,7 +705,7 @@ def test_physics_a_knocked_man_keeps_still_38_frames_after_landing_then_walks_hi
             assert man.serial not in e.impact_flights and (man.x, man.y) == (2300, 3060)
         if first is None and e.eng.frame > 300 and (man.x, man.y) != before:
             first = e.eng.frame
-    assert simunits.meta_impact_landing_hold() == 38
+    assert simknock.meta_impact_landing_hold() == 38
     assert first == 338
     assert man.x > 2300 and man.y == pytest.approx(3060)
 
@@ -710,6 +721,7 @@ def test_physics_p4_a_knocked_man_fires_his_order_while_lying_before_he_stands()
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -718,7 +730,7 @@ def test_physics_p4_a_knocked_man_fires_his_order_while_lying_before_he_stands()
     man, target = e.bodies[name('rocket', 'man')], e.bodies[name('fire', 'target')]
     man.status.discard('NO_ATTACK')
     man.script_status.discard('NO_ATTACK')
-    points = simunits.meta_impact_trajectory((2300, 3750, 212.5), (0, -1.7730, 45.6088), (2300, 3180, 212.5))
+    points = simknock.meta_impact_trajectory((2300, 3750, 212.5), (0, -1.7730, 45.6088), (2300, 3180, 212.5))
     assert points[-1] == (2300, 3180, 212.5)
     e.impact_flights = {man.serial: (man, 173, points)}
     man.x, man.y = points[0][:2]
@@ -793,7 +805,7 @@ def test_physics_p4b_an_attack_order_kept_through_the_knock_walks_at_landing_plu
     """engine_knock_water farfire / farwalk (bench 11-11 CampKWFarfire_mcp_1111_212052, CampKWFarwalk_mcp_1111_212626):
     landed at 199 out of reach of the Hammer he was ordered on in the air (farfire ~158 degrees round from his flight,
     farwalk straight ahead), he lies to 248 and takes his first step at 249 both times -- landing + 50, a move order's
-    + 38 plus simunits.KNOCK_ATTACK_WAIT 12, not a turn. (Where he stops to fire, centre 171.6 / 164.2 off, gap 140 /
+    + 38 plus simknock.KNOCK_ATTACK_WAIT 12, not a turn. (Where he stops to fire, centre 171.6 / 164.2 off, gap 140 /
     133, deeper in than the simulator's range edge, is not modelled.)"""
     import sim
     from benches.weapon.impact.checks import engine_knock_water
@@ -831,6 +843,7 @@ def test_physics_p5_a_shot_down_wreck_falls_the_knock_curve_under_its_own_gravit
     copy; the wreck's own GravityMultiplier (1 / 30) sets the fall, the logged landing, N 30 / 8 and every probe z."""
     import build
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.body_death.state.checks import BENCH, LANES
     m, t, name = build.resolve('engine_crash_fall', 'fall')
     assert name == 'CampCFFall'
@@ -838,7 +851,7 @@ def test_physics_p5_a_shot_down_wreck_falls_the_knock_curve_under_its_own_gravit
     gm = wreck.params['gm']
     assert (gm == 30) == ('GravityMultiplier="30"' in wreck.xml)
     start, v, landing, n, zs = BENCH[lane]
-    points, end = simunits.meta_impact_fall(start, v, 212.5, gravity=gm)
+    points, end = simknock.meta_impact_fall(start, v, 212.5, gravity=gm)
     assert end == landing and len(points) == n
     assert [round(p[2], 2) for p in points[2:]] == pytest.approx(zs, abs=0.06)
 
@@ -849,6 +862,7 @@ def test_physics_p5_the_apollo_s_air_death_reads_its_crash_from_the_data():
     allies 50 %), 175 up; the wreck's fall from the bench's kill (engine_crash_fall plain) hits 29 frames on, at
     (3160, 1500)."""
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from engine.modules import createobjectdie
     mods = [createobjectdie.CreateObjectDieData.parse(*b)
             for b in simunits.module_blocks('AlliedFighterAircraft', 'CreateObjectDie')]
@@ -865,7 +879,7 @@ def test_physics_p5_the_apollo_s_air_death_reads_its_crash_from_the_data():
     assert [(d[0], d[1], d[2], d[5]) for d in simbody.Life().wreck_blasts(s, dying['template'])] == [
         (150.0, 'EXPLOSIVE', 20.0, 0.5)]
     assert simunits.fly_height('AlliedFighterAircraft') == simunits.fly_height('SovietFighterAircraft') == 175.0
-    assert simunits.crash_frames((2885.0, 1500.47, 387.44), (7.5, 0.003, 0.0011), 212.5) == (29, (3160, 1500, 212.5))
+    assert simknock.crash_frames((2885.0, 1500.47, 387.44), (7.5, 0.003, 0.0011), 212.5) == (29, (3160, 1500, 212.5))
 
 
 def _crash_digits(v):
@@ -896,11 +910,12 @@ def test_physics_p5_the_flying_apollo_s_wreck_hits_its_last_point_as_on_the_benc
     """The flying lane from the bench's kill (fall's plain start, logged again in CampCHHit): 30 points, the hit on
     the last -- counted 30 frames (crash_frames + 1, as the hovering ones' 37 + 1 = 38)."""
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.body_death.state.checks import BENCH as engine_crash_fall_readings, HIT_BENCH
     start, v, landing, n, _ = engine_crash_fall_readings['plain']
-    frames, end = simunits.crash_frames(start, v, 212.5)
+    frames, end = simknock.crash_frames(start, v, 212.5)
     assert end == landing and frames + 1 == HIT_BENCH['frames']['in'] == n
-    assert simunits.crash_frames((3000.0, 2000.0, 387.5), (0.1, 0.0, 0.0), 212.5) == (37, (3000, 2000, 212.5))
+    assert simknock.crash_frames((3000.0, 2000.0, 387.5), (0.1, 0.0, 0.0), 212.5) == (37, (3000, 2000, 212.5))
 
 
 def _face_health():
@@ -1053,6 +1068,7 @@ def test_meta_impact_relation_rejects_missing_source_and_ineligible_bodies(gate)
                                   'FutureField="1"'])
 def test_meta_impact_relation_keeps_unmeasured_payload_variants_as_gaps(extra):
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_relation
     retail_shock = engine_knock_relation()["shared"].retail_shock
 

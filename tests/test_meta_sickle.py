@@ -63,6 +63,7 @@ def test_meta_sickle_replays_real_landing_dispatch_and_path(check, lane, x, monk
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_sickle
     s = engine_knock_sickle()["shared"]
 
@@ -75,14 +76,14 @@ def test_meta_sickle_replays_real_landing_dispatch_and_path(check, lane, x, monk
     # do. The native flight clock and endpoint must not be claimed as reproduced.
     e.specials.leaps_due[:] = [(114, gun, (x - 39, 3561))]
     calls = []
-    original = simunits.meta_impact_velocity
+    original = simknock.meta_impact_velocity
 
     def observe(effect, position, centre, height, **kw):
         velocity = original(effect, position, centre, height, **kw)
         calls.append((position, centre, velocity))
         return velocity
 
-    monkeypatch.setattr(simunits, 'meta_impact_velocity', observe)
+    monkeypatch.setattr(simknock, 'meta_impact_velocity', observe)
     e.eng.frame = 114
     e.self_power_due(114)
     assert not calls

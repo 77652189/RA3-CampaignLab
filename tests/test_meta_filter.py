@@ -31,6 +31,7 @@ def test_meta_filter_replays_native_ground_dispatch(check, lane, frame, centre, 
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -46,7 +47,7 @@ def test_meta_filter_replays_native_ground_dispatch(check, lane, frame, centre, 
     for part in ('near', 'teslaic'):
         e.bodies[name(lane, part)].status.add('UNDER_IRON_CURTAIN')
     # The spy records the actual dispatch consumer, before landing generation.
-    original = simunits.meta_impact_velocity
+    original = simknock.meta_impact_velocity
     called = {}
     positions = {(b.x, b.y): b.name for b in e.bodies.values()}
 
@@ -55,7 +56,7 @@ def test_meta_filter_replays_native_ground_dispatch(check, lane, frame, centre, 
         called[positions[position[:2]]] = velocity
         return velocity
 
-    monkeypatch.setattr(simunits, 'meta_impact_velocity', observe)
+    monkeypatch.setattr(simknock, 'meta_impact_velocity', observe)
     gun = e.bodies[name(lane, 'gun')]
     weapon, = gun.weapons
     e._harm().meta_impact_detonate(e, weapon, centre, gun, Peers(e))

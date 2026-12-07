@@ -5,6 +5,7 @@ import numpy as np
 
 from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
 import engine.data.units as simunits  # noqa: E402
+import engine.objects.knock as simknock  # noqa: E402
 from sim import Ground  # noqa: E402
 from engine.testing.small import small_world  # noqa: E402
 from engine.combat.host import impact_ground_z  # noqa: E402
@@ -61,13 +62,13 @@ def test_a_curve_dipping_under_the_smoothed_ground_is_a_gap_and_no_flight(monkey
     """One sample 50 under the smoothed terrain, the end on its landing's ground: the engine's height queries the
     simulator lacks -- a gap, the body stays."""
     s, target, _, _, _ = _shot()
-    curve = simunits.meta_impact_trajectory
+    curve = simknock.meta_impact_trajectory
 
     def dipping(*args):
         points = curve(*args)
         x, y, z = points[1]
         return [points[0], (x, y, z - 50), *points[2:]]
-    monkeypatch.setattr(simunits, 'meta_impact_trajectory', dipping)
+    monkeypatch.setattr(simknock, 'meta_impact_trajectory', dipping)
     s.deal(FRAME)
     assert target.serial not in s.impact_flights and target.z is None
     assert s.unmodeled[(GAP_WEAPON, 'MetaImpactNugget')]['what'] == '坡地轨迹和地形查询未建模'

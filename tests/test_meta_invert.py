@@ -53,6 +53,7 @@ def test_meta_invert_velocity_replays_native_neighbour(lane, centre, velocity):
     import build
     import sim
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -63,7 +64,7 @@ def test_meta_invert_velocity_replays_native_neighbour(lane, centre, velocity):
     effect, = weapon['meta_impacts']
     height = simunits.meta_impact_body(near.template, e.own)
     assert height == 12
-    assert simunits.meta_impact_velocity(effect, (near.x, near.y, 212.5), centre,
+    assert simknock.meta_impact_velocity(effect, (near.x, near.y, 212.5), centre,
                                         height, detonation=True) == pytest.approx(velocity, abs=.00006)
 
 
@@ -71,6 +72,7 @@ def test_meta_invert_plain_probe_retains_unsupported_filter_and_vertical_variant
     import re
     import build
     import engine.data.units as simunits
+    import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_invert
     retail_shock = engine_knock_invert()["shared"].retail_shock
 

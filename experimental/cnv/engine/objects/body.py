@@ -16,6 +16,7 @@ import math
 import re
 
 import engine.data.units as simunits
+import engine.objects.knock as simknock
 import engine.objects.level as simlevel
 import engine.objects.modifier as simmodifier
 import engine.world.handle as simworld
@@ -254,7 +255,7 @@ class Life:
         """Physics P5 (benches/body_death/state/checks.py#engine_crash_fall): an aircraft killed in the air is gone at once and its airborne
         CreateObjectDie (engine/modules/createobjectdie.py: its list `ocl`, simunits.ocl_wrecks) makes a wreck
         LIKE_EXISTING with its velocity x the OCL's VelocityScale;
-        a wreck that falls (KillWhenRestingOnGround) dies where it comes to rest (simunits.crash_frames: the fall's
+        a wreck that falls (KillWhenRestingOnGround) dies where it comes to rest (simknock.crash_frames: the fall's
         curve, its own GravityMultiplier) and its FireWeaponWhenDead goes off there (the Apollo's / MiG's
         NormalAircraftDeathWeapon: 150 EXPLOSIVE radius 20, allies 50 %), on the ground only. The plane is at its
         locomotor's PreferredHeight over the ground (simunits.fly_height; bench 174.94), flying at its speed towards
@@ -285,7 +286,7 @@ class Life:
             if d > 0:
                 vx, vy = (tx - b.x) / d * b.speed / simunits.LIFE_FPS, (ty - b.y) / d * b.speed / simunits.LIFE_FPS
         for w in hits:
-            frames, end = simunits.crash_frames((b.x, b.y, z), (vx * w['scale'], vy * w['scale'], 0.0), ground,
+            frames, end = simknock.crash_frames((b.x, b.y, z), (vx * w['scale'], vy * w['scale'], 0.0), ground,
                                                 w['gravity'])
             if abs(ground_z(end[0], end[1]) - ground) > 1e-3:
                 world.gap('Physics', w['template'], '坠机残骸落到不同高度的地面：落点和时刻按起点地面算')

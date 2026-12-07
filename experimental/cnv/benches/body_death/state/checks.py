@@ -78,7 +78,7 @@ def engine_crash_fall():
       plain  land (3160, 1500, 212.5) a 0.0098 b 12.2286, N 30: probe frames 106..135, z 387.50 -> 212.50 (BENCH)
       gm30   land (2940, 2000, 212.5) a 0.0021 b 29.3680, N 8:  probe frames 106..113
     So the wreck's OWN GravityMultiplier sets the fall (8 points against 30), and the live plane's 30 never comes in.
-    The numbers come from the free fall (simunits.meta_impact_fall): T = sqrt(2 d / g) (35.08 / 6.40 frames), landing =
+    The numbers come from the free fall (engine.objects.knock.meta_impact_fall): T = sqrt(2 d / g) (35.08 / 6.40 frames), landing =
     start + 7.5 T rounded up to the 20 grid, n = ceil(distance / 7.5) (37 / 8), b = (7.5 n + 2a + d) / n.
     """
     import math
