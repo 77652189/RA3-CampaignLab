@@ -271,7 +271,7 @@ def test_module_guard_bites():
 
 # --- 2. the centre only shrinks -----------------------------------------------------------------------------------
 
-CENTER = {'sim.py lines': 1849, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 60,
+CENTER = {'sim.py lines': 1554, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 60,
           'cells with old code': 31}
 
 
