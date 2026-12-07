@@ -7,7 +7,6 @@
 # sooner and crush a few to ~15 frames earlier -- the frames are bands, the rest exact.
 
 [[reading]]
-bench_id = "engine_crush"
 id = "crush_a_tank_drives_over_a_lower_level_and_leaves_an_equal_one"
 item = [
     "物体模块 Behaviors/SquishCollide",
@@ -25,7 +24,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_crush"
 id = "slow_death_a_crushed_conscript_lies_127_frames_dying_and_in_its_spot"
 scene = {build = "engine_crush", check = "all", until = 48}
 bench = "步兵 170127043: dying 127 frames (8.5 s of its SlowDeath), in its spot all the while, not after (bench 2026-11-06 engine_crush all)"
@@ -36,7 +34,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_crush"
 id = "destroy_die_a_building_killed_is_dying_one_frame_and_gone"
 scenes = {a = {build = "engine_crush", check = "all", until = 48}, b = {build = "engine_crush_b", check = "two", until = 48}}
 bench = "建筑 1000 (a plant killed by script: dying the kill frame only, no collapse object counted); b 电厂 1000 (bench 2026-11-06 engine_crush all / b two)"
@@ -47,7 +44,6 @@ expect = ["a[-1]['建筑'] == 1000", "b[-1]['电厂'] == 1000"]
 # Bench row s_k ~ mission second k + 2 (the press at 3 s shows first at s2).
 
 [[reading]]
-bench_id = "engine_drain"
 id = "the_dreadnought_drains_while_its_toggle_is_on"
 item = "物体模块 Behaviors/LoseHealthUpdate"
 scene = {build = "engine_drain", check = "a", until = 22}
@@ -70,7 +66,6 @@ expect = [
 # readings, in mission seconds, are asserted at most 2 s later than the bench's.
 
 [[reading]]
-bench_id = "engine_invuln"
 id = "invuln_the_modifier_alone_keeps_nothing_whole_as_the_bench"
 scene = {build = "engine_invuln", check = "invuln", until = 51}
 each = [{build = "engine_invuln"}, {build = "engine_invuln_enemy"}]
@@ -86,7 +81,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_invuln"
 id = "invuln_kinds_the_aura_box_holds_as_the_bench"
 scene = {build = "engine_invuln_kinds", check = "invuln", until = 51}
 bench = """\
@@ -99,7 +93,6 @@ expect = "rows[-1]['无敌甲'] == 1100 and rows[-1]['无敌乙'] == 11"
 # Bench readings of engine_levelup in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_levelup"
 id = "test_levelup_elite_health_persists_at_heroic_and_freezes_before_healing"
 scene = {build = "engine_levelhealth", check = "a", until = 12}
 bench = "engine_levelhealth a: script-frame readings 80/80/84/84 after 100 damage"
@@ -110,7 +103,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_levelup"
 id = "test_levelup_injured_elite_promotion_preserves_fraction_and_scales_current_health"
 scene = {build = "engine_levelhealth", check = "b", until = 16}
 bench = "engine_levelhealth b: 50/80/50/20, then 30/64/34/4 after 100 damage"
@@ -121,7 +113,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_levelup"
 id = "test_levelup_creation_grants_reach_heroic_only_after_three_distinct_triggers"
 scene = {build = "engine_levelup", check = "a", until = 12}
 bench = "Bench 11-10 engine_levelup a: 0/0/1/0 early, 0/1/1/0 after late grants"
@@ -132,7 +123,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_levelup"
 id = "test_levelup_creation_remove_keeps_rank_and_regrant_can_trigger_twice"
 scene = {build = "engine_levelup", check = "b", until = 29}
 bench = "engine_levelup b: removal keeps heroic; two veteran regrants reach heroic (0/0/0/1, 0/0/1/1, then 0/1/1/1)"
@@ -142,7 +132,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_levelup"
 id = "test_levelup_elite_and_heroic_creation_regrants_each_need_two_reactivations"
 scene = {build = "engine_levelup", check = "c", until = 29}
 bench = "engine_levelup c: 0/0/0/1 through first regrant, then 0/1/1/1"
@@ -155,7 +144,6 @@ expect = [
 # Moved from tests/test_simbench.py (T3 A): until is the old run's until + 1 (the runner's last row is until - 1 s).
 
 [[reading]]
-bench_id = "engine_life"
 id = "r1_lifetime_as_the_bench"
 scene = {build = "engine_life", check = "frames", until = 55}
 bench = "墙A 451451, 墙B 83450 at s54 (bench 2026-11-07 cnv_check engine_life frames)"
@@ -164,7 +152,6 @@ drops with it; a 5.5 s core lives 83 frames' and its wall 450."""
 expect = "(rows[-1]['墙A'], rows[-1]['墙B']) == (451451, 83450)"
 
 [[reading]]
-bench_id = "engine_life"
 id = "r5_the_ice_engineer_as_the_bench"
 scene = {build = "engine_life", check = "frames", until = 55}
 bench = "冰C 82002 (within range: the core one frame after the order, its 82 frames, then the wall), 冰D 82103 (a 272 walk first) (bench 2026-11-07, the two engineers' orders at 21 s)"
@@ -175,7 +162,6 @@ expect = ["rows[-1]['冰C'] == 82002", "rows[-1]['冰D'] // 1000 == 82 and abs(r
 # Bench readings of engine_maxhealth in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_maxhealth"
 id = "maxhealth_keeps_the_hit_points_unless_full_as_the_bench"
 scene = {build = "engine_maxhealth", check = "mh", until = 9}
 bench = """\
@@ -188,7 +174,6 @@ expect = "vals(rows)[-1] == [25, 100, 95, 50]"
 # Bench readings of engine_playerkill in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_playerkill"
 id = "a_player_kill_leaves_no_live_player_survivor"
 scene = {build = "engine_pkallied", check = "a", until = 19}
 bench = """engine_pkallied:a, `run_queue` CampPKAlliedA_mcp_1122_191434: plant mask / s4 / s5 Peacekeepers 7 0 0 to f75, \
@@ -200,7 +185,6 @@ expect = ["all(r['s4 维和兵'] == 0 for r in rows)",
           "rows[0]['电厂位'] == 7 and rows[-1]['电厂位'] == 1 and rows[-1]['s5 维和兵'] == 1"]
 
 [[reading]]
-bench_id = "engine_playerkill"
 id = "player_kill_kills_only_the_named_players_objects"
 item = "脚本动作 PLAYER_KILL"
 scene = {build = "engine_playerkill", check = "a", until = 10, script = "不打"}
@@ -218,7 +202,6 @@ expect = [
 # frames after (ToppleUpdate delay), never dying. c: a Hammer told to attack each never fires.
 
 [[reading]]
-bench_id = "engine_propbody"
 id = "test_prop_body_no_health_a_kill_leaves_the_street_and_topples_the_tree_and_lantern_at_the_bench_frames"
 scenes = {a = {build = "engine_propbody", check = "a", until = 21}, b = {build = "engine_propbody_b", check = "b", until = 21}, c = {build = "engine_propbody_c", check = "c", until = 21}}
 bench = "bench 血1..3: 0 0 0 throughout, 存 333333333 (all three there); b: 332 332 61 121; c: 332 x 4 (none shot, none dying)"
@@ -232,7 +215,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_highlander"
 id = "lethal_script_damage_kills_full_and_wounded_highlanders"
 item = "物体模块 Body/HighlanderBody"
 scene = {build = "engine_highlander", check = "a", until = 12}
@@ -248,7 +230,6 @@ expect = [
 # Engine line D round 45, A8's Liberty rewind.
 
 [[reading]]
-bench_id = "engine_rewind"
 id = "rewind_auto_as_the_bench"
 scene = {build = "rewind_imm", check = "auto", until = 26}
 bench = """\
@@ -259,7 +240,6 @@ expect = "vals(rows)[-1] == [1, 1, 1]"
 mismatch = "sim 血 0 回溯 1 原处 0 at s25 (no belt and no immortal body: the carrier dies at s19); bench 1 1 1"
 
 [[reading]]
-bench_id = "engine_rewind"
 id = "rewind_swap_as_the_bench"
 scene = {build = "rewind_swap", check = "swap", until = 21}
 bench = """\
@@ -271,7 +251,6 @@ let = {hp = "rows[-1]['血']", ours = "rows[-1]['归我']", wrecks = "rows[-1]['
 expect = "(ours, wrecks) == (1, 1) and 45 <= hp <= 50"
 
 [[reading]]
-bench_id = "engine_rewind"
 id = "rewind_wreck_as_the_bench"
 scene = {build = "rewind_swap", check = "wreck", until = 13}
 bench = "CampRwSWreck_mcp_1111_173301: 残骸数 1 at s9 (the OCL button dropped a wreck, LifetimeUpdate 1.5 s, 0 from s10)"
@@ -284,7 +263,6 @@ mismatch = "sim 残骸数 0 all 13 s (it logs special powers without effect); be
 # counters: each arm's health in percent; the belt pressed 187 frames after the first hurt.
 
 [[reading]]
-bench_id = "engine_storestate_e"
 id = "the_belt_goes_back_to_the_oldest_kept_state"
 scene = {build = "engine_storest_e", check = "a", until = 40}
 bench = """CampStoreStA_mcp_1124_133629: 5 % off a second in all three from s25 to s35 (45), from s36 70 100 55 -- \
@@ -296,7 +274,6 @@ item = ["物体模块 Behaviors/StoreCurrentStateUpdate", "脚本动作 NAMED_US
 expect = "vals(rows)[-1] == [70, 100, 55]"
 
 [[reading]]
-bench_id = "engine_storestate_e"
 id = "the_store_keeps_about_twelve_frames_past_its_max_time"
 scene = {build = "engine_storest_e", check = "b", until = 40}
 bench = """CampStoreStB_mcp_1124_133934: 1 hit point a frame, 39 % at s35, from s36 66 100 51 -- On back 85-88 frames \
@@ -310,7 +287,6 @@ expect = "65 <= on <= 67 and long == 100 and 50 <= short <= 52"
 # 1000 x dying frames + 1000000 x frames at the goal.
 
 [[reading]]
-bench_id = "engine_topple"
 id = "test_topple_the_five_props_disappear_at_the_bench_frames_without_ever_dying"
 scene = {build = "engine_topple", check = "a", until = 50}
 bench = "bench 2026-11-09: props gone at frames 162 / 118 / 163 (a), 119 / never / 170 (b); the Hammers at the goal from 91 / 91 / 91 and 91 / 111 / 110; the conscript's control outlasts 710 frames"
@@ -326,7 +302,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_topple"
 id = "test_enable_dynamics_collide_a_lantern_without_it_is_crushed_and_gone_at_the_same_frames"
 item = "物体模块 Behaviors/EnableDynamicsCollide"
 scene = {build = "engine_topple_c", check = "c", until = 50}

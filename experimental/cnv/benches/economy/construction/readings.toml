@@ -4,7 +4,6 @@
 # sidebar queue at 1 s; a's place click was refused on the bench (red preview: bench_camera off ~100), so a gives none.
 
 [[reading]]
-bench_id = "engine_assistplace_e"
 id = "no_refinery_stands_with_the_hint"
 scene = {build = "assistpon", check = "a", until = 60, script = "1 生产 AlliedRefinery 在 yard"}
 bench = "E169 assistpon:a: 采样完成 / 矿场总数 / 提示位数量 0 throughout (to s191); the preview stayed red"
@@ -12,7 +11,6 @@ proves = "a yard's structure full in the queue waits there to be placed: paid up
 expect = ["all(r['采样完成'] == 0 and r['矿场总数'] == 0 and r['提示位数量'] == 0 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_assistplace_e"
 id = "no_refinery_stands_without_it_either"
 scene = {build = "assistpoff", check = "a", until = 60, script = "1 生产 AlliedRefinery 在 yard"}
 bench = "E169 assistpoff:a (only the include removed): the same, 0 / 0 / 0 throughout (to s267)"
@@ -20,7 +18,6 @@ proves = "the same without the hint (as assistpon)"
 expect = ["all(r['采样完成'] == 0 and r['矿场总数'] == 0 and r['提示位数量'] == 0 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_assistplace_e"
 id = "the_sidebar_queue_pays_the_refinery"
 scene = {build = "assistpon", check = "a", until = 60, script = "1 生产 AlliedRefinery 在 yard"}
 bench = "E169 assistpon:a: 资金 10000 -> 8000 over about 30 s of the queue (wall s22-s52), then 8000 to the end; assistpoff the same"
@@ -28,7 +25,6 @@ proves = "the sidebar's refinery is queued at the construction yard (CONSTRUCTIO
 expect = "min(r['资金'] for r in rows) == 8000"
 
 [[reading]]
-bench_id = "engine_assistplace_e"
 id = "the_hint_snaps_the_refinery_to_the_pad"
 scene = {build = "assistpon", check = "b", until = 70, script = "1 生产 AlliedRefinery 在 yard; 61 放置 AlliedRefinery 在 @3030,4200"}
 bench = """assistpon:b, run_queue CampAsstOnB_mcp_1123_082312: 资金 / 矿场总数 / 提示位20内 / 点击处数量 10000 0 0 0 to s20, \
@@ -41,7 +37,6 @@ item = "物体模块 Behaviors/AssistedPlacementBehavior"
 expect = ["rows[-1]['矿场总数'] == 1", "rows[-1]['提示位20内'] == 1", "rows[-1]['点击处数量'] == 0"]
 
 [[reading]]
-bench_id = "engine_assistplace_e"
 id = "without_the_hint_it_stays_by_the_click"
 scene = {build = "assistpoff", check = "b", until = 70, script = "1 生产 AlliedRefinery 在 yard; 62.5 放置 AlliedRefinery 在 @3030,4200"}
 bench = """assistpoff:b (only the hint include removed), CampAsstOffB_mcp_1123_081929: 8000 1 0 0 from s62 (the same click at \
@@ -54,7 +49,6 @@ expect = ["rows[-1]['矿场总数'] == 1", "rows[-1]['提示位20内'] == 0"]
 # 证据 bits are frame-locked samples taken by the check's own scripts (its docstring), the rows only the HUD seconds.
 
 [[reading]]
-bench_id = "engine_bankcapture"
 id = "a_captured_bank_pays_a_bonus_then_five_a_second"
 scene = {build = "engine_bankcapture", check = "a", until = 36}
 bench = "E147 (bench 11-15): 收入 f188=750, f206=755, f223=760, f242=765, f257=770 then 770 to f548; 对照 0 throughout; 证据 1023 from f257"
@@ -69,7 +63,6 @@ expect = ["win(22, 35, '收入') == [770] * 14",
 # (+ 100 walker 0 at its end + 1000 walker 1 in d / e / f). A reading a check.
 
 [[reading]]
-bench_id = "engine_baseban"
 id = "baseban_native_core_final_readings_a"
 scene = {build = "engine_baseban", check = "a", until = 40, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "CampBaseBan 11-16 a (p1 base-disabled): final f488 1200/1200/11 (C, work/re/c_baseban_report.md)"
@@ -77,7 +70,6 @@ proves = "PLAYER_DISABLE_BASE_CONSTRUCTION holds no UNIT_BUILD core order, the c
 expect = "[rows[-1][k] for k in ('甲资金', '乙资金', '核心')] == [1200, 1200, 11]"
 
 [[reading]]
-bench_id = "engine_baseban"
 id = "baseban_native_core_final_readings_b"
 scene = {build = "engine_baseban", check = "b", until = 40, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "CampBaseBan 11-16 b (s5 base-disabled): final f364 1200/1200/11"
@@ -85,7 +77,6 @@ proves = "the same for the scripted press"
 expect = "[rows[-1][k] for k in ('甲资金', '乙资金', '核心')] == [1200, 1200, 11]"
 
 [[reading]]
-bench_id = "engine_baseban"
 id = "baseban_scripted_core_measured_payment_frame"
 scene = {build = "engine_baseban", check = "b", until = 5, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "b at f75 2000/1413/0 (a at f74 2000/1426/0): the core pressed at 2 s still paying"
@@ -94,7 +85,6 @@ expect = "[rows[4][k] for k in ('乙资金', '核心')] == [1413, 0]"
 mismatch = "the simulator pays the core at once: 1200 and 10 at f75"
 
 [[reading]]
-bench_id = "engine_baseban"
 id = "factories_off_lower_case_touches_no_yard"
 scene = {build = "engine_baseban", check = "c", until = 40, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "CampBaseBanC_mcp_1122_171350 (j09's 'japanconstructionyard'): 1200/1200/11 s35-s53, as with no gate"
@@ -105,7 +95,6 @@ expect = "[rows[-1][k] for k in ('甲资金', '乙资金', '核心')] == [1200, 
 item = "脚本动作 PLAYER_DISABLE_FACTORIES"
 
 [[reading]]
-bench_id = "engine_baseban"
 id = "factories_off_own_case_touches_no_yard_nor_walker"
 scene = {build = "engine_baseban", check = "d", until = 40, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "CampBaseBanD_mcp_1122_171801: 1200/1200/1111 s35-s53 -- every core made, both walkers at their ends"
@@ -114,7 +103,6 @@ expect = "[rows[-1][k] for k in ('甲资金', '乙资金', '核心')] == [1200, 
 item = "脚本动作 PLAYER_DISABLE_FACTORIES"
 
 [[reading]]
-bench_id = "engine_baseban"
 id = "factories_off_late_touches_no_yard_nor_walker"
 scene = {build = "engine_baseban", check = "f", until = 40, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "CampBaseBanF_mcp_1122_172408 (d's gate at 0.5 s, as j09 calls it on a timer): 1200/1200/1111 s35-s50"
@@ -123,7 +111,6 @@ expect = "[rows[-1][k] for k in ('甲资金', '乙资金', '核心')] == [1200, 
 item = "脚本动作 PLAYER_DISABLE_FACTORIES"
 
 [[reading]]
-bench_id = "engine_baseban"
 id = "factories_off_touches_no_yard_made_in_play"
 scene = {build = "engine_banlate", check = "g", until = 40, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "CampBanLateG_mcp_1123_012105: 400/400/111111 s36-s54 -- each MCV unpacked at 0.2 s, s5's yards disabled at 3 s, each unpacked yard pressed at 5 s: both make their second core"
@@ -132,7 +119,6 @@ expect = "[rows[-1][k] for k in ('甲资金', '乙资金', '核心')] == [400, 4
 item = "脚本动作 PLAYER_DISABLE_FACTORIES"
 
 [[reading]]
-bench_id = "engine_baseban"
 id = "script_disabled_holds_production_and_walking"
 scene = {build = "engine_baseban", check = "e", until = 40, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "CampBaseBanE_mcp_1122_172130: 2000/2000/0 s1-s53 -- nothing paid, no core, neither walker at its end"
@@ -146,7 +132,6 @@ expect = "[rows[-1][k] for k in ('甲资金', '乙资金', '核心')] == [2000, 
 # the frames of the first / second / third deposit.
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_the_refinery_s_own_collector_pays_at_the_bench_s_period"
 scene = {build = "mineturn0", check = "p", until = 76}
 each = [
@@ -164,7 +149,6 @@ own (SpawnOnUnpack) and the money comes at the bench's period (二笔 - 首笔, 
 expect = "abs((rows[-1]['二笔'] - rows[-1]['首笔']) - (s2 - f)) <= 2 and abs((rows[-1]['三笔'] - rows[-1]['二笔']) - (s3 - s2)) <= 2"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_the_refinery_s_own_collector_s_first_money_as_the_bench"
 scene = {build = "mineturn45", check = "p", until = 76}
 each = [
@@ -179,7 +163,6 @@ proves = "sim.Sim.unpack_child: the first drive, from the refinery's spot (INFER
 expect = "abs(rows[-1]['首笔'] - f) <= 2"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_retail_facing_first_money_as_the_bench"
 scenes = {niag = {build = "mineniag", check = "p", until = 76}, t0 = {build = "mineturn0", check = "p", until = 76}}
 bench = "首笔 111 at retail's facing, mineniag and mineturn0 (bench 2026-11-12 mineniag p / mineturn0 p)"
@@ -188,7 +171,6 @@ shorter (a leg 36), so the first trip, at a node that waits for nobody, pays at 
 expect = "abs(niag[-1]['首笔'] - 111) <= 2 and abs(t0[-1]['首笔'] - 111) <= 2"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_retail_facing_legs_as_the_bench"
 scene = {build = "mineturn0", check = "q", until = 31}
 bench = "mineturn0 q: the collector in c's node square at 23 (from where it faded in), out at 96 (73 frames: a node that waits for nobody), back in at 156 (15 after its unloading ends): 首笔 111, 到矿 23, 离矿 96, 二到矿 156 (bench 2026-11-12 mineturn0 q, CampMineT0Q; sim 111 / 22 / 96 / 159)"
@@ -197,7 +179,6 @@ let = {legs = "{'首笔': 111, '到矿': 23, '离矿': 96, '二到矿': 156}"}
 expect = "all(abs(rows[-1][k] - v) <= 3 for k, v in legs.items())"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_retail_facing_drive_bound_once_the_refinery_is_further"
 scenes = {p = {build = "minefar", check = "p", until = 76}, q = {build = "minefar", check = "q", until = 31}}
 bench = "minefar p: 首笔 / 二笔 / 三笔 133 / 288 / 443 (a trip of 155, the refinery 38 further back); q legs 首笔 133, 到矿 34, 离矿 107, 二到矿 190 (bench 2026-11-12 minefar p / q; sim q 133 / 32 / 109 / 190)"
@@ -208,7 +189,6 @@ let = {far = "{'首笔': 133, '二笔': 288, '三笔': 443}", legs = "{'首笔':
 expect = ["all(p[-1][k] == v for k, v in far.items())", "all(abs(q[-1][k] - v) <= 3 for k, v in legs.items())"]
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_engine_mining_a_with_the_refinery_s_own_collector"
 scene = {build = "engine_mining", check = "a", until = 76}
 bench = "首笔 239, 收满 268, 二笔 508 (bench CampMineA_mcp_1105_201253)"
@@ -216,7 +196,6 @@ proves = "sim.Sim.unpack_child in the full Sim: the refinery's own collector's f
 expect = "(rows[-1]['首笔'] - 239, rows[-1]['收满'] - 268, rows[-1]['二笔'] - 508) == (1, 1, 1)"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_engine_mining_f_the_placed_collector_comes_as_on_the_bench"
 scene = {build = "engine_mining", check = "f", until = 31}
 bench = "名到矿 107: the placed collector in the node's square (bench 2026-11-12 CampMineF_mcp_1112_095956; sim 102)"
@@ -224,7 +203,6 @@ proves = "sim.Sim.mine_due (round 178): the placed collector comes to the node's
 expect = "abs(rows[-1]['名到矿'] - 107) <= 6"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_engine_mining_f_the_refinery_s_own_is_held_up"
 scene = {build = "engine_mining", check = "f", until = 31}
 bench = "自到矿 121: the refinery's own collector, waiting for good, is first in the node square at 121 / 170 (alone 56, h), after the placed one (107 / 114) (round 189, bench engine_mining g / mineaway g; f 121)"
@@ -233,7 +211,6 @@ expect = "abs(rows[-1]['自到矿'] - 121) <= 6"
 mismatch = "sim 自到矿 49 (the sim draws the waiting miner to the node), bench 121: where a waiting miner stands is not modelled"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_the_placed_collector_claims_the_node_whether_or_not_the_drives_meet"
 scenes = {g = {build = "engine_mining", check = "g", until = 31}, away = {build = "mineaway", check = "g", until = 31}, h = {build = "engine_mining", check = "h", until = 31}}
 bench = "bench 2026-11-12 engine_mining g / h, mineaway g: 首笔 290 / 261 / 239; the refinery's own leaves its pad at 19 either way; with the placed one far off any shared way (mineaway) it still comes second and waits (sim 首笔 286 / 275 / 240)"
@@ -247,7 +224,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_a_collector_placed_away_drives_to_the_node_in_its_leg"
 scene = {build = "mineaway", check = "g", until = 31}
 bench = "mineaway g: 首笔 261, 名到矿 114 (bench 2026-11-12, round 189)"
@@ -256,7 +232,6 @@ expect = "abs(rows[-1]['首笔'] - 261) <= 6"
 mismatch = "sim 275: its leg 111 + 19 (MINE_TURN_EXTRA at 62, linear between 45 and 90, INFERRED) + 9 (MINE_PLACED_EXTRA, read on E207's two and fitting engine_mining b / g and engine_queuedock a); without the 9 it was 266"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_engine_mining_b_the_refinery_s_own_collector_waits"
 scene = {build = "engine_mining", check = "b", until = 76}
 bench = "b: 首笔 / 二笔 / 三笔 290 / 559 / 828: the placed collector works, the refinery's own waits for good -- one miner's period 269 (sim 277 / 546 / 815)"
@@ -264,7 +239,6 @@ proves = "sim.Sim.mine_due: the refinery's own collector waits for good, one min
 expect = "(rows[-1]['二笔'] - rows[-1]['首笔'], rows[-1]['三笔'] - rows[-1]['二笔']) == (269, 269) and abs(rows[-1]['首笔'] - 290) <= 15"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "mining_engine_mining_e_the_waiting_one_never_gets_the_node"
 scene = {build = "engine_mining", check = "e", until = 61}
 bench = "the placed one deleted once the first load is in, the money stays 250 to s61 -- the refinery's own, waiting, never docks (bench CampMineE_mcp_1105_203435)"
@@ -272,7 +246,6 @@ proves = "sim.Sim.mine_due: a waiting collector never gets the node"
 expect = "rows[-1]['资金'] == 250"
 
 [[reading]]
-bench_id = "engine_mining"
 id = "money_cap_holds_harvest_income_as_the_bench"
 scenes = {cap = {build = "mineturn0", check = "cap", until = 31}, capz = {build = "mineturn0", check = "capz", until = 31}}
 bench = "资金 首笔 二笔 三笔: cap 400 -- the first load paid (250 from frame 111), the second 8 a frame to 394 (二笔 262 as without a cap), then nothing: a deposit that would pass the cap is not paid, not cut to it; 三笔 counts on to the end. Cap 0 -- no money at all (a07's allies: money 0, cap 0) (bench 11-15 run_queue mineturn0:cap mineturn0:capz, A round 254)"
@@ -284,7 +257,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_mining"
 id = "minejap_a_loaded_miner_armed_dumps_its_load_the_next_comes_on_time"
 item = "物体模块 Behaviors/MonitorConditionUpdate"
 scenes = {j = {build = "minejap", check = "j", until = 41}, e = {build = "minejap", check = "e", until = 41}, k = {build = "minejap", check = "k", until = 41}}
@@ -301,7 +273,6 @@ expect = [
 # JGo, the 走帧 counter's units and 帧数 - thousands.
 
 [[reading]]
-bench_id = "engine_pack"
 id = "a_yard_packs_into_its_mcv_at_once_and_the_mcv_stands_before_it_drives"
 item = ["脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_PackAlliedMCV",
         "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_PackSovietMCV",
@@ -332,7 +303,6 @@ expect = [
 # (the plant deleted ~150): none after; back (a plant made by script ~150): first loss at 475.
 
 [[reading]]
-bench_id = "engine_powerdef"
 id = "power_off_the_coil_never_fires"
 scene = {build = "powerdef_off", check = "frames", until = 51}
 bench = "no tank lost in 728 frames (坦克 6 all along) (bench 2026-11-07 engine_powerdef off)"
@@ -341,7 +311,6 @@ let = {R = "[r for t, r in zip(times, rows) if t >= 1]"}
 expect = "R[-1]['帧数'] >= 728 and all(r['坦克'] == 6 for r in R)"
 
 [[reading]]
-bench_id = "engine_powerdef"
 id = "power_on_the_coil_kills_one_tank_per_125_frames"
 scene = {build = "powerdef_on", check = "frames", until = 51}
 bench = "first loss at 111, then one per ~125 frames (bench 2026-11-07 engine_powerdef on)"
@@ -355,7 +324,6 @@ continuous cycle), bench one per ~125: the fight model does not shoot by the cli
 # E175: a power plant's turbine upgrade (work/re/e175_powerupgrade.md).
 
 [[reading]]
-bench_id = "engine_powerupgrade_e"
 id = "test_powerupgrade_named_bench"
 scene = {build = "engine_powerupgrade_e", check = "a", until = 23}
 bench = "E175 frame 330, base 11, grant 10, remove 11 (original advanced plant has campaign power 500; work/re/e175_powerupgrade.md)"
@@ -366,7 +334,6 @@ mismatch = "sim [330, 15, 10, 15]: the original advanced plant has campaign powe
 # b: each line = frame * 100000 + upgrade-holder * 10000 + exact excess power (9999 = no candidate); the clock stops at 330.
 
 [[reading]]
-bench_id = "engine_powerupgrade_e"
 id = "the_plants_without_a_campaign_override_keep_their_power"
 scene = {build = "engine_powerupgrade_e", check = "b", until = 23}
 bench = "E175 b: normalon / normaloff 100 and advancedoff (the SDK clone) 350 in every line, f60 / f182 / f330 alike; the clock froze at 330"
@@ -375,7 +342,6 @@ expect = ["all(r['normalon'] % 10000 == 100 and r['normaloff'] % 10000 == 100 an
           "rows[-1]['normalon'] // 100000 == 330"]
 
 [[reading]]
-bench_id = "engine_powerupgrade_e"
 id = "the_retail_advanced_plant_gives_its_campaign_500"
 scene = {build = "engine_powerupgrade_e", check = "b", until = 23}
 bench = "E175 b: advancedon (the retail advanced plant) 500 in every line"
@@ -384,7 +350,6 @@ expect = "all(r['advancedon'] % 10000 == 500 for r in rows)"
 mismatch = "sim 350 in every line; bench 500"
 
 [[reading]]
-bench_id = "engine_powerupgrade_e"
 id = "the_turbine_grant_is_never_held"
 scene = {build = "engine_powerupgrade_e", check = "b", until = 23}
 bench = "E175 b: the upgrade-holder digit 0 in all four lines throughout, the f90..f209 grant window included (f182: 18200100 / 18200100 / 18200500 / 18200350)"
@@ -397,7 +362,6 @@ mismatch = "sim holds it on all four plants from f90 to f209 (f181: 18110100 ...
 # engine_press (round 291): retail j07 / s08 press a factory's build button from a repeating script.
 
 [[reading]]
-bench_id = "engine_production"
 id = "a_new_unit_stops_beyond_the_natural_rally_point_as_the_bench"
 item = "物体模块 Behaviors/QueueProductionExitUpdate"
 scene = {build = "engine_production", check = "i", until = 25}
@@ -407,7 +371,6 @@ line from the factory's centre. ExitDelaySeconds (0.07 s) not modelled: a gap no
 expect = "rows[-1]['出口位'] == 1010000"
 
 [[reading]]
-bench_id = "engine_production"
 id = "the_engineer_stops_inside_the_far_strip_of_h"
 scene = {build = "engine_production", check = "h", until = 25}
 bench = "出口位 1000 (the engineer in x 65-80, y 3-33) (bench 11-11 engine_production h)"
@@ -417,7 +380,6 @@ mismatch = """sim 0: the sim stops the engineer at (76.5, 34.4), 1.4 past the st
 and the Riptide, the barracks stop is 1-2 units off"""
 
 [[reading]]
-bench_id = "engine_production"
 id = "a_build_button_pressed_every_frame_keeps_the_factory_building"
 scene = {build = "engine_press", check = "a", until = 75}
 bench = """CampPressA_mcp_1121_205551: 按 30 by s3; 矿车 1 (the refinery's own) -> 2 at s21, 3 at s42, 4 at s62; 磁暴 1 at \
@@ -438,7 +400,6 @@ item = ["脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanMine
 # Moved from tests/test_simbench.py (T3 A): until is the old run's until + 1.
 
 [[reading]]
-bench_id = "engine_rally"
 id = "a_new_unit_stops_beyond_the_natural_rally_point_as_the_bench"
 item = "物体模块 Behaviors/QueueProductionExitUpdate"
 scene = {build = "engine_rally", check = "tank", until = 31}
@@ -454,7 +415,6 @@ expect = "rows[-1]['出口位'] == 1000010"
 # counted as power till then); killed at frame 5 (e): paid, 5004; sold while unpacking (c): nothing, never SOLD.
 
 [[reading]]
-bench_id = "engine_sell"
 id = "sell_pays_half_the_cost_scaled_by_health_once_and_deletes_after_30_frames"
 item = [
     "物体模块 Behaviors/BuildingBehavior",
@@ -471,7 +431,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_sell"
 id = "sell_lets_a_bunker_garrison_out_in_the_sale_frame"
 scene = {build = "engine_sell", check = "g", until = 9}
 bench = "s1 frame 27 -> 9042, ENCLOSED 9 frames (0.4 s to the sale at 1.0 s), alive 15 + frames since Go (bench 11-17 engine_sell g, CampSellG_mcp_1117_225033)"
@@ -482,7 +441,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_sell"
 id = "sell_a_killed_building_stays_paid_and_a_building_unpacking_is_not_sold"
 scenes = {e = {build = "engine_sell", check = "e", until = 9}, c = {build = "engine_sell", check = "c", until = 9}}
 bench = "e: killed at frame 5, paid (2400), 卖帧 5004, alive 4 frames; c: sold while unpacking: nothing (资金 2000), never SOLD, never gone (bench 2026-11-06 engine_sell e / c)"
@@ -495,7 +453,6 @@ expect = [
 # Bench readings of benches/economy/construction/checks.py#engine_sellall (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_sellall"
 id = "sellall_a_sells_the_named_players_plant_once"
 item = "脚本动作 PLAYER_SELL_EVERYTHING"
 scene = {build = "engine_sellall", check = "a", until = 27, script = "不打"}
@@ -508,7 +465,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_sellall"
 id = "sellall_b_sells_the_named_players_plant_once"
 item = "脚本动作 PLAYER_SELL_EVERYTHING"
 scene = {build = "engine_sellall", check = "b", until = 27, script = "不打"}
@@ -524,7 +480,6 @@ expect = [
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_share"
 id = "share_all_as_the_bench"
 scene = {build = "engine_share", check = "all", until = 67}
 bench = """all, bench 11-14 `run_queue engine_share:all` (CampShareAll, round 222; the bench's seconds 1-2 ahead): 甲 / 乙 / 丙钱 125 \
@@ -547,7 +502,6 @@ expect = [
 # a power plant ordered 120 ahead of it, in the reserved box.
 
 [[reading]]
-bench_id = "engine_structureplace_e"
 id = "no_plant_stands_with_the_refinery_module"
 scene = {build = "structpon", check = "a", until = 20}
 bench = "E183 structpon:a: 电厂总数 and 前方电厂 0 throughout; money rose from 10000 by mining (11750 / 12000), never the 9200 payment sentinel"
@@ -555,7 +509,6 @@ proves = "a negative baseline only: no plant was placed in the run -- not eviden
 expect = ["all(r['电厂总数'] == 0 and r['前方电厂'] == 0 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_structureplace_e"
 id = "no_plant_stands_without_it_either"
 scene = {build = "structpoff", check = "a", until = 20}
 bench = "E183 structpoff:a (only the include removed): the same, 0 / 0 throughout"
@@ -563,7 +516,6 @@ proves = "a negative baseline only (as structpon)"
 expect = ["all(r['电厂总数'] == 0 and r['前方电厂'] == 0 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_structureplace_e"
 id = "the_reserved_box_refuses_a_paid_plant"
 scene = {build = "structpon", check = "b", until = 120}
 bench = """structpon:b (the clone CNVE183Ref 380 from the node, the plant clicked 140 ahead), run_queue CampSpOnB_mcp_1123_091402: \
@@ -574,7 +526,6 @@ expect = ["min(r['资金'] for r in rows) <= 9450", "all(r['电厂总数'] == 0 
 mismatch = "sim 资金 never paid: the simulator does not replay the bench's sidebar queue / placement clicks; bench paid, no plant"
 
 [[reading]]
-bench_id = "engine_structureplace_e"
 id = "without_it_the_same_click_places"
 scene = {build = "structpoff", check = "b", until = 120}
 bench = """structpoff:b (only the include removed), CampSpOffB_mcp_1123_091605: paid to 9450 the same, 电厂总数 / 前方电厂 \
@@ -587,7 +538,6 @@ mismatch = "sim 电厂总数 0 throughout: the simulator does not replay the ben
 # The retail threat-bonus action; evidence in work/re/c_threatbonus_report.md (private).
 
 [[reading]]
-bench_id = "engine_threatbonus"
 id = "threatbonus_scripted_losses_replay_measured_waves"
 scene = {build = "engine_threatbonus", check = "a", until = 150, script = "不打"}
 bench = "A actual samples: 0/0/100/1, then 0/0/80/2, then 0/0/60/3 (bench 11-16)"
@@ -596,7 +546,6 @@ establish the effect of DISABLE and must not promote its inventory state."""
 expect = "{(0, 0, 100, 1), (0, 0, 80, 2), (0, 0, 60, 3)} <= {tuple(v) for v in vals(rows)}"
 
 [[reading]]
-bench_id = "engine_threatbonus"
 id = "threatbonus_both_actual_rank_frames_as_the_bench"
 scene = {build = "engine_threatbonus", check = "b", until = 380, script = "不打"}
 bench = "B archived 0063: 2893/2893/40/3374; final 0129: 2893/2893/0/5708 (bench 11-16)"
@@ -611,7 +560,6 @@ multiplier; the action reward scope and same-frame player threat / multiplier ar
 # NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT, bench 11-10.
 
 [[reading]]
-bench_id = "engine_unpack"
 id = "mcv_deploys_at_a_far_waypoint_as_the_bench"
 scene = {build = "engine_unpack_mcv", check = "go", until = 41}
 bench = """\
@@ -627,7 +575,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_unpack"
 id = "an_untargeted_egg_unpack_press_unfolds_nothing_and_stops_it_short"
 item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_UnPackJapanBaseDefenseEgg"
 scene = {build = "engine_unpack_pin", check = "go", until = 41}
@@ -645,7 +592,6 @@ let = {frames = "rows[-1]['帧数']", unit = "rows[-1]['车帧']", yard = "rows[
 expect = "frames > 500 and unit == frames and yard == 0 and name == frames"
 
 [[reading]]
-bench_id = "engine_unpack"
 id = "an_untargeted_mcv_unpack_press_unfolds_nothing"
 item = ["脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_UnPackAlliedMCV",
         "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_UnPackJapanMCV"]
@@ -660,7 +606,6 @@ let = {frames = "rows[-1]['帧数']", unit = "rows[-1]['车帧']", yard = "rows[
 expect = "frames > 500 and unit == frames and yard == 0 and name == frames"
 
 [[reading]]
-bench_id = "engine_unpack"
 id = "a_driving_mcv_pressed_the_yards_pack_button_at_a_waypoint_drives_on"
 item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_PackJapanMCV"
 scene = {build = "engine_unpack_jpk", check = "go", until = 41}
@@ -674,7 +619,6 @@ let = {frames = "rows[-1]['帧数']", unit = "rows[-1]['车帧']", yard = "rows[
 expect = "unit % 1000 == frames and 105 <= frames - unit // 1000 <= 130 and yard == 0 and name == frames"
 
 [[reading]]
-bench_id = "engine_unpack"
 id = "a_power_plant_egg_unfolds_at_a_far_waypoint_as_the_bench"
 item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackJapanPowerPlantEgg"
 scene = {build = "engine_unpack_pwr", check = "go", until = 41}
@@ -687,7 +631,6 @@ let = {frames = "rows[-1]['帧数']", unit = "rows[-1]['车帧']", yard = "rows[
 expect = ["95 <= unit % 1000 <= 115 and unit // 1000 > 0", "yard % 1000 == frames - unit % 1000", "name == frames"]
 
 [[reading]]
-bench_id = "engine_unpack"
 id = "stock_allied_miner_unpacks_at_its_far_waypoint"
 scene = {build = "engine_unpack_min", check = "go", until = 32}
 bench = """\
@@ -698,7 +641,6 @@ proves = "the stock miner keeps its name through replacement by an outpost at th
 expect = ["rows[0]['下令'] & 14 == 8", "rows[-1]['下令'] & 14 == 14", "rows[-1]['对照'] & 14 == 8"]
 
 [[reading]]
-bench_id = "engine_unpack"
 id = "barracks_refinery_factory_eggs_unfold_at_a_far_waypoint_as_the_bench"
 item = ["脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackJapanBarracksEgg",
         "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackJapanRefineryEgg",

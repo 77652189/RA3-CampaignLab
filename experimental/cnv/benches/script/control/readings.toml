@@ -2,7 +2,6 @@
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_acts2"
 id = "acts_seq_as_the_bench"
 scene = {build = "engine_acts_seq", check = "seq", until = 41}
 bench = """seq, bench 11-13 `run_queue engine_acts_seq:seq` (CampActsSSeq, round 212): 跑 1 11 111 and no more; a second one given to \
@@ -19,7 +18,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts2"
 id = "unit_sequential_loop_zero_repeats_until_stopped"
 scene = {build = "engine_acts_seq", check = "loop", until = 12}
 bench = """CampActsSLoop_mcp_1202_000513: 普 / 零 / 壹 reads 11 / 21 / 11 at f45, 11 / 54 / 11 at f77,
@@ -33,7 +31,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts2"
 id = "unit_sequential_loop_positive_argument_counts_total_runs"
 scene = {build = "engine_acts_seq", check = "loop2", until = 12}
 bench = """CampActsSLoop2_mcp_1202_000819: 贰 reads 21 at f42 and 22 from f50 through f228.
@@ -45,7 +42,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts2"
 id = "acts_more_as_the_bench"
 scene = {build = "engine_acts_more", check = "more", until = 31}
 bench = """more, bench 11-13 `run_queue engine_acts_more:more` (CampActsMMore, round 212; the bench's seconds 1-2 ahead): 驻 767 -> \
@@ -67,7 +63,6 @@ expect = [
 # The runner's until is one second past the old bare Sim.run limit to include its last sample.
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "acts_v_as_the_bench"
 scene = {build = "engine_acts_v", check = "acts", until = 41}
 bench = "CampActsVActs round 215: 状 5 20; 旗 20 then 16 with no ownership transfer; 位 1 2 102 202 200 220; 守 2 12"
@@ -82,7 +77,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "acts_v_guard_tanks_come_in_a_second_apart"
 scene = {build = "engine_acts_v", check = "acts", until = 41}
 bench = "CampActsVActs round 215: 位 2 -> 102 (s5) -> 202 (s6): one of Gd's two tanks (80 apart) by 'gd from' a second first"
@@ -93,7 +87,6 @@ mismatch = """sim 2 -> 202 the same frame: the group move gives each the same wa
 engine_seqteam); what puts one a second ahead on the bench is not known (INFERRED: the orders handed out in turn)"""
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "named_guard_from_position_uses_its_waypoint"
 item = "脚本动作 UNIT_GUARD_AREA_FROM_POSITION"
 scene = {build = "engine_acts_v", check = "from", until = 16}
@@ -103,7 +96,6 @@ let = {samples = "vals(rows)"}
 expect = ["samples[0] == [4, 4]", "samples[-5:] == [[5, 6]] * 5", "all(v[0] in (4, 5) for v in samples)"]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "named_under_frozen_bit_allows_guard_movement"
 item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:UNDER_FROZEN"
 scene = {build = "engine_acts_v", check = "freeze", until = 26}
@@ -113,7 +105,6 @@ let = {samples = "vals(rows)", frozen = "[v[1:] for v in samples if v[0] == 1]"}
 expect = ["all(v[0] in (0, 1) for v in samples)", "frozen[0] == [5, 5]", "frozen[-2:] == [[6, 6]] * 2", "samples[-5:] == [[0, 6, 6]] * 5"]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "acts_near_goes_to_the_first_members_nearest"
 item = "脚本动作 ATTACK_MOVE_TEAM_TO_NEAREST_OBJECT_OF_TYPE_OF_PLAYER"
 scene = {build = "engine_acts_near", check = "all", until = 41}
@@ -132,7 +123,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "acts_tow_goes_to_any_owners_nearest"
 item = "脚本动作 TEAM_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE"
 scene = {build = "engine_acts_near", check = "tow", until = 41}
@@ -149,7 +139,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "typenear_reaches_the_nearer_owned_list_member"
 item = "脚本动作 TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER"
 scene = {build = "engine_typenear", check = "go", until = 25}
@@ -162,7 +151,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "typenear_skips_the_nearer_list_member_owned_by_another_player"
 item = "脚本动作 TEAM_MOVE_TO_NEAREST_OBJECT_OF_TYPE_OWNED_BY_PLAYER"
 scene = {build = "engine_typeswap", check = "go", until = 25}
@@ -175,7 +163,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "kindnear_reaches_the_nearer_eligible_infantry"
 item = "脚本动作 TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER"
 scene = {build = "engine_kindnear", check = "go", until = 25}
@@ -188,7 +175,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "kindnear_skips_nearer_infantry_of_the_wrong_player"
 item = "脚本动作 TEAM_MOVE_TO_NEAREST_OBJECT_OF_KINDOF_OWNED_BY_PLAYER"
 scene = {build = "engine_kindswap", check = "go", until = 25}
@@ -201,7 +187,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acts5"
 id = "kindcount_filters_by_player_and_counts_overlapping_kinds"
 item = "脚本动作 SET_COUNTER_TO_NUMBER_OBJECTS_PLAYER_OWNS_WITH_KINDOF"
 scene = {build = "engine_kindcount", check = "count", until = 12}
@@ -216,7 +201,6 @@ expect = [
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_acts6"
 id = "acts_w_hunt_as_the_bench"
 item = [
     "脚本动作 TEAM_HUNT",
@@ -238,7 +222,6 @@ expect = [
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_acts7"
 id = "acts_x_own_as_the_bench"
 scene = {build = "engine_acts_x", check = "own", until = 31}
 # re-shot 12-03 after A465: ownership 1369 at s3 and 1433 at s10; restrict the first transfer's money window to before s10.
@@ -260,7 +243,6 @@ expect = [
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_acts8"
 id = "acts_y_hunt_as_the_bench"
 scene = {build = "engine_acts_y", check = "hunt", until = 62}
 # re-shot 12-03 after A465: arrival counter returned to zero at s39.
@@ -292,7 +274,6 @@ mismatch = """sim: 到 goes back to 0 at s48 (bench s39), 家 11201 only s51-s52
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_acts9"
 id = "acts_z_all_as_the_bench"
 scene = {build = "engine_acts_z", check = "all", until = 13}
 # re-shot 12-03 after A465: the same rosters, with the second transition sampled at s5 (model s6).
@@ -310,7 +291,6 @@ expect = [
 # switch pressed in the wake script (10 s), right after s1's AI takes over. Program notes: private work/re/a293_changebuilder.md.
 
 [[reading]]
-bench_id = "engine_aichange"
 id = "the_ai_builder_switches_change_nothing_built"
 scenes = {on = {build = "aiubon", check = "a", until = 45}, off = {build = "aiuboff", check = "a", until = 45}, back = {build = "aiubback", check = "a", until = 45}, tb = {build = "aitboff", check = "a", until = 45}, bb = {build = "aibbon", check = "a", until = 45}, su = {build = "aisuon", check = "a", until = 45}}
 bench = "维和/标枪/警犬 by logical frame, all four alike to f603 (~40 s): dogs f344 / f376 (+-1), Javelins f428-431 / f460-463 / f515 / f548 / f601-603, no Peacekeeper; on, back and tb row for row, off missed the f515 sample (3 -> 4 by f576) and ends 0/5/2 at f603 as the others. Again 11-22 with s5's tanks 250 south (off the scenery; CampAISw*A_mcp_1122_0623-0627): all four dogs f343-345 / f374-375, Javelins f428-430 / f460-462 / f514-516 / f548-549 / f600-602. A551 12-04 bb (PLAYER_AI_CHANGEBASEBUILDER 1, a05 use; CampAISwBOnA_mcp_1204_184551) against on (CampAISwOnA_mcp_1204_185417): dogs f342 / f374 vs f343 / f377, Javelins f430 / f460 / f514 / f549 / f601 vs f428 / f461 / f517 / f547 / f603. A554 su (PLAYER_AI_CHANGESCIENCEUPGRADER 1, a06 use; CampAISwSOnA_mcp_1204_193714, capture ended f547): dogs f342 / f376, Javelins f430 / f461 / f514 / f547"
@@ -325,7 +305,6 @@ expect = ["off == on and back == on and tb == on and bb == on and su == on", "of
 # simulator (one tier -> the near plant) goes far (review 1122ss #6, mutation-checked).
 
 [[reading]]
-bench_id = "engine_aifav"
 id = "favored_enemy_alone_in_the_table_goes_for_its_plant"
 scene = {build = "aipriofav", check = "a", until = 70.0}
 bench = "aipriofav (Player_1 set 30 first; CampAIPrioFavA_mcp_1122_061838, 11-22): 到近厂 2 @ s14, 4 s15-s21; 到远厂 0 to s23 (11-14 without the 30: the same)"
@@ -334,7 +313,6 @@ let = {near = "first('到近厂')"}
 expect = "near is not None and abs(near - 14) <= 2 and first('到远厂') is None"
 
 [[reading]]
-bench_id = "engine_aifav"
 id = "clear_all_then_one_enemy_goes_for_its_plant"
 scene = {build = "aiprioclr", check = "a", until = 70.0}
 bench = "aiprioclr (CLEAR_ALL, then Soviet_4 10; CampAIPrioClrA_mcp_1122_003028): 到近厂 4 @ s16, 4 s18-s22; 到远厂 0 to s68"
@@ -343,7 +321,6 @@ let = {near = "first('到近厂')"}
 expect = "near is not None and abs(near - 15) <= 2 and first('到远厂') is None"
 
 [[reading]]
-bench_id = "engine_aifav"
 id = "clear_one_enemy_leaves_the_other_alone"
 scene = {build = "aiprioclr1", check = "a", until = 70.0}
 bench = "aiprioclr1 (Player_1 set 30, then CLEAR_ENEMY_PLAYER_PRIORITY Player_1; CampAIPrioClr1A_mcp_1122_061719): 到近厂 2 @ s14, 4 s15-s21; 到远厂 0 to s23 (without the 30, 002725: s15)"
@@ -352,7 +329,6 @@ let = {near = "first('到近厂')"}
 expect = "near is not None and abs(near - 14) <= 2 and first('到远厂') is None"
 
 [[reading]]
-bench_id = "engine_aifav"
 id = "automatic_scheme_lets_the_script_table_go"
 scene = {build = "aiprioauto", check = "a", until = 70.0}
 bench = "aiprioauto (Player_1 set 30, then USE_AUTOMATIC_ENEMY_PLAYER_PRIORITY_SCHEME NearestFirst_AllowTies; CampAIPrioAutoA_mcp_1204_182716, A550): 到近厂 4 @ s13, 4 s14-s20; 到远厂 0 to s24"
@@ -367,7 +343,6 @@ expect = "near is not None and abs(near - 13) <= 2 and first('到远厂') is Non
 # 15 s (won: the action at 20 s), never keeps it a friend.
 
 [[reading]]
-bench_id = "engine_aiflip"
 id = "consider_all_enemies_adds_nothing_to_the_relations"
 scenes = {on = {build = "aiallflipon", check = "a", until = 30}, off = {build = "aiallflipoff", check = "a", until = 30}, late = {build = "aiallfliplate", check = "a", until = 30}, woff = {build = "aiallflipwoff", check = "a", until = 30}, won = {build = "aiallflipwon", check = "a", until = 30}}
 bench = "bpick / border: on, off and late pick alike frame for frame to f374 (the shortest log; scout 1666.833 from f152, orders scout scout jav jav jav jav from f301), won as woff to f428 (woff's scout score 1666.836 to f225, 1666.833 from the first pass after, f229); first unit out: on 标枪 at f438, off f428, woff f436, won f428 -- none 维和"
@@ -376,7 +351,6 @@ item = "脚本动作 SKIRMISH_AI_CONSIDER_ALL_ENEMIES_WHEN_BUILDING"
 expect = ["on == off and late == off", "won == woff"]
 
 [[reading]]
-bench_id = "engine_aiflip"
 id = "the_building_enemies_follow_the_relation"
 scenes = {off = {build = "aiallflipoff", check = "a", until = 30}, never = {build = "aiallflipnever", check = "a", until = 30}}
 bench = "first unit out by f450 (s30): off 标枪 1 维和 0 (f428), never 维和 1 标枪 0 (f433): the pick scores count s5's tanks once it is an enemy (1666.833 vs 1666.836), Javelins against them"
@@ -387,7 +361,6 @@ mismatch = "sim off and never 维和 1 标枪 0 at s27-30: s5 is counted once it
 # Bench readings of benches/script/control/checks.py#engine_aistart (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aistart"
 id = "an_ai_neither_woken_nor_handed_its_yard_never_opens"
 item = "脚本动作 SKIRMISH_AI_START"
 scene = {check = "a"}
@@ -398,7 +371,6 @@ let = {idle = "[v for v in vals(rows) if 160 <= v[3] <= last]"}
 expect = "idle and all(v[:2] == [50000, 1] for v in idle)"
 
 [[reading]]
-bench_id = "engine_aistart"
 id = "skirmish_ai_start_opens_an_ai_whose_yard_was_handed"
 item = "脚本动作 SKIRMISH_AI_START"
 scene = {build = "aistartx", check = "a", until = 30}
@@ -411,7 +383,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aistart"
 id = "toggle_skirmish_ai_off_freezes_the_ai_and_on_resumes_it"
 item = "脚本动作 PLAYER_TOGGLE_SKIRMISH_AI"
 scene = {build = "aipause", check = "a", until = 92}
@@ -428,7 +399,6 @@ expect = [
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_aixfer"
 id = "aixfer_a_computer_players_units_handed_to_its_ai_leave_their_crew_and_drop_the_move"
 scene = {build = "engine_aixfer", check = "xfer", until = 26}
 bench = "xfer (bench 11-10 engine_aixfer, Soviet_4's AI not woken; order and hand-over in one script, as retail a01): 到 8 = only the player's tank arrives, 队 8 = only the player's crew keeps its member, 默 0 = the handed-over units are not on Soviet_4's default team either"
@@ -437,7 +407,6 @@ let = {by = "dict(zip(times, vals(rows)))"}
 expect = ["by[0][1] == 14 and all(v[1] == 8 and v[2] == 0 for s, v in by.items() if s >= 2)", "by[25][0] == 8"]
 
 [[reading]]
-bench_id = "engine_aixfer"
 id = "aixfer_a_move_under_way_stops_at_the_hand_over_and_the_players_crew_is_untouched"
 scene = {build = "engine_aixfer", check = "late", until = 26}
 bench = "late (bench 11-10): the moves at 1 s, the hand-overs at 4 s. 离 6 (A and B had set off), 队 30 -> 24 at the hand-over, 到 24 at the end = the player's C and the never-handed-over control D; A and B never arrive"
@@ -452,7 +421,6 @@ expect = [
 # Bench readings of benches/script/control/checks.py#engine_basegate (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_basegate"
 id = "aibgate_disabled_ai_builds_nothing_until_enabled"
 item = ["脚本动作 PLAYER_DISABLE_BASE_CONSTRUCTION", "脚本动作 PLAYER_ENABLE_BASE_CONSTRUCTION"]
 scene = {build = "aibgate", check = "a", until = 85}
@@ -472,7 +440,6 @@ expect = [
 # merged (the row of second 0 dropped, as the old helpers did).
 
 [[reading]]
-bench_id = "engine_conds"
 id = "conds_team_as_the_bench"
 scene = {build = "engine_conds", check = "team", until = 32}
 bench = """team, bench 11-13 `run_queue engine_conds:team` (CampCondsTeam, a32ba54b + the 128 bits): 队形 / 状态 s1 4 13 | s2 12 13 | \
@@ -487,7 +454,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_conds"
 id = "conds_fight_as_the_bench"
 scene = {build = "engine_conds", check = "fight", until = 72}
 bench = """fight, bench 11-13 `run_queue engine_conds:fight` (CampCondsFight, a32ba54b): 被打 / 击杀 s1-s2 0 0 | s3-s15 21 0 | \
@@ -498,7 +464,6 @@ let = {S = "list(zip(times, vals(rows)))[1:]", held = "lambda xs: [k for k, g in
 expect = "held([tuple(v[:2]) for t, v in S]) == [(0, 0), (21, 0), (4, 43), (53, 43), (4, 31)]"
 
 [[reading]]
-bench_id = "engine_conds"
 id = "conds_sight_as_the_bench"
 scene = {build = "engine_conds", check = "sight", until = 26}
 bench = """sight, bench 11-13 `run_queue engine_conds:sight` (CampCondsSight, round 210): 视野 / 发现 / 海军 / 热点 s1-s2 4 13 88 1 | \
@@ -518,7 +483,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_conds"
 id = "conds_pf_the_pc_game_is_never_360_so_s01s_attack_move_event_never_fires"
 item = "脚本条件 PLAYER_TRIGGERED_SCRIPT_EVENT"
 scene = {build = "engine_conds", check = "pf", until = 6}
@@ -527,7 +491,6 @@ proves = "sim CURRENT_PLATFORM true for 'PC' only ('360' / 'PS3' false: the prog
 expect = "all(v == [16] for v in vals(rows)[1:])"
 
 [[reading]]
-bench_id = "engine_conds"
 id = "team_health_reports_100_until_the_team_loses_its_members"
 item = "脚本条件 EVAL_TEAM_HEALTH"
 scenes = {death = {build = "engine_teamhealth", check = "a", until = 24}, transfer = {build = "engine_teamhealth", check = "b", until = 24}}
@@ -548,7 +511,6 @@ expect = [
 # Bench readings of benches/script/control/checks.py#engine_killcount (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_killcount"
 id = "killcount_native_type_and_player_match_bench[a]"
 scene = {build = "engine_killcount", check = "a", until = 25}
 bench = "engine_killcount: the first row reads 0/0/0/255 and the last 2/1/0/240 (kills by type, by player, alive mask)."
@@ -560,7 +522,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_killcount"
 id = "killcount_native_type_and_player_match_bench[b]"
 scene = {build = "engine_killcount", check = "b", until = 25}
 bench = "engine_killcount: the first row reads 0/0/0/255 and the last 2/1/0/240 (kills by type, by player, alive mask)."
@@ -571,7 +532,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_killcount"
 id = "killcount_script_death_drops_the_alive_mask_last"
 scene = {build = "engine_killcount", check = "a", until = 25}
 bench = "engine_killcount: the alive mask steps 255, 254, 252, 248, 240 (a at s4 / s11 / s19 / s25, b at s2 / s7 / s12 / s16). The old a s22 window read 248 only because a's screenshot clock ran behind logic (its 3 / 7 / 11 / 15 s kills show at s4 / s11 / s19 / s25)."
@@ -582,7 +542,6 @@ expect = "[v for j, v in enumerate(m) if j == 0 or v != m[j - 1]] == [255, 254, 
 # Bench readings of benches/script/control/checks.py#engine_kind (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_kind"
 id = "kind_all_as_the_bench"
 scene = {build = "engine_kind", check = "all", until = 31}
 bench = """\
@@ -600,7 +559,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_kind"
 id = "kind_by_as_the_bench"
 scene = {build = "engine_kind", check = "by", until = 31}
 bench = """\
@@ -618,7 +576,6 @@ expect = [
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_razed"
 id = "razed_all_as_the_bench"
 scene = {build = "engine_razed", check = "all", until = 33}
 bench = """engine_razed all (round 240, bench 11-15 CampRazedAll_mcp_1115_030516): 摧毁 0 all run (N 0 too, two of Soviet_4's plants \
@@ -638,7 +595,6 @@ expect = [
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_scripts1"
 id = "scripts1_conditions_as_the_bench"
 scene = {build = "engine_scripts1", check = "cond", until = 13}
 bench = "cond: 条件位 9 all run (Player_1 Human 1 + a line never played reads done 8; Soviet_1 not Human, before and after its AI is woken; a clip never played not done); 状态 3 -> 1 at the kill -> 0 at the clear"
@@ -647,7 +603,6 @@ let = {by = "dict(zip(times, vals(rows)))"}
 expect = ["all(v[0] == 9 for v in by.values())", "(by[3][1], by[4][1], by[11][1]) == (3, 1, 0)"]
 
 [[reading]]
-bench_id = "engine_scripts1"
 id = "scripts1_a_team_handed_over_drops_its_move"
 scene = {build = "engine_scripts1", check = "xfer", until = 41}
 bench = "xfer: Soviet_2's from the hand-over, the move it was on dropped (nobody in `far` in 40 s), both off home"
@@ -655,7 +610,6 @@ proves = "sim Sim team hand-over to an AI player: the team's move is dropped"
 expect = "vals(rows)[-1][:3] == [1, 0, 2]"
 
 [[reading]]
-bench_id = "engine_scripts1"
 id = "team_ownership_survives_member_transfer"
 item = "脚本条件 TEAM_OWNED_BY_PLAYER"
 scene = {build = "engine_scripts1", check = "owner", until = 10}
@@ -665,7 +619,6 @@ let = {samples = "vals(rows)"}
 expect = ["samples[0] == [5, 0, 1]", "samples[-1] == [5, 2, 0]", "all(v in ([5, 0, 1], [5, 2, 0]) for v in samples)"]
 
 [[reading]]
-bench_id = "engine_scripts1"
 id = "scripts1_idle_for_seconds_drops_the_move"
 scene = {build = "engine_scripts1", check = "idle", until = 46}
 bench = "idle: the tank without the idle order arrives (bench s7, about 9 game s), the one told UNIT_IDLE_FOR_SECONDS 3 at 3 s never does in 45 s -- the order dropped, not a 3 s pause"
@@ -674,7 +627,6 @@ let = {by = "dict(zip(times, vals(rows)))"}
 expect = ["7 <= min(s for s, v in by.items() if v[1] == 1) <= 12", "all(v[0] == 0 for v in by.values())"]
 
 [[reading]]
-bench_id = "engine_scripts1"
 id = "scripts1_hunt_without_an_ai_moves_nobody"
 scene = {build = "engine_scripts1", check = "hunt", until = 61}
 bench = "hunt: TEAM_HUNT / NAMED_HUNT on a computer player's units (AI not woken) and TEAM_HUNT on the player's: 60 s where they stood"
@@ -682,7 +634,6 @@ proves = "sim Sim TEAM_HUNT / NAMED_HUNT: nothing moves without an AI"
 expect = "all(v == [0, 0, 0] for v in vals(rows))"
 
 [[reading]]
-bench_id = "engine_scripts1"
 id = "scripts1_team_button_raises_both_shields"
 scene = {build = "engine_scripts1", check = "button", until = 11}
 bench = "button: TEAM_USE_COMMANDBUTTON_ABILITY(Pk, the riot shield) at 2 s: 举盾 2 from then"
@@ -694,7 +645,6 @@ expect = "dict(zip(times, vals(rows)))[10] == [2]"
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_scripts2"
 id = "scripts2_a_relation_is_one_way_and_turns_back"
 scene = {build = "engine_scripts2", check = "one", until = 25}
 bench = "one: Soviet_1 neutral to Player_1 -- its Guardian holds fire (A血 100 to bench s8), shoots again from BACK_AT (10 s); a killed tank leaves the comparison's count at once, as the type counter (3 -> 2) (bench 11-09)"
@@ -707,7 +657,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts2"
 id = "scripts2_all_players_in_a_relation_changes_nothing"
 scene = {build = "engine_scripts2", check = "all", until = 25}
 bench = "all: PLAYER_RELATES_PLAYER(Soviet_1, '<All Players>', Neutral) -- the Guardian shoots the player's MCV all along (bench A血 98 at s1, 80 at s25)"
@@ -719,7 +668,6 @@ expect = "by[24][0] < 95 and by[5][0] < 100"
 # Bench 11-09, CampScr3Math / CampScr3Input. A scene's until is the old test's seconds + 1.
 
 [[reading]]
-bench_id = "engine_scripts3"
 id = "scripts3_counter_math_codes_as_the_bench"
 scene = {build = "engine_scripts3", check = "math", until = 11}
 bench = "math: COUNTER_MATH_COUNTER by 4 -- 0 adds, 1 takes away (no floor: -1), 2 multiplies, 3 divides (13 -> 3) (bench 11-09)"
@@ -727,7 +675,6 @@ proves = "sim Sim counter math: the four codes, no floor at 0, integer division"
 expect = "vals(rows)[0] == [3, 3, 3, 13] and vals(rows)[-1] == [7, -1, 12, 3]"
 
 [[reading]]
-bench_id = "engine_scripts3"
 id = "scripts3_a_script_moves_the_player_under_disable_input"
 scene = {build = "engine_scripts3", check = "input", until = 25}
 bench = "input: DISABLE_INPUT at 5 s, the tank's MOVE_NAMED_UNIT_TO at 7 done (走到 1, bench s9); DECREMENT 5 from 2 reads -3; -13 / 4 reads -3 (toward zero) (bench 11-09)"
@@ -739,7 +686,6 @@ expect = "last[0] == 1 and last[2:] == [-3, -3]"
 # Bench 11-09, CampScr4Border / Team / Clock. A scene's until is the old test's seconds + 1.
 
 [[reading]]
-bench_id = "engine_scripts4"
 id = "scripts4_off_the_border_nobody_fires_or_is_fired_on"
 scene = {build = "engine_scripts4", check = "border", until = 33}
 bench = "border: the west half from the start -- the pair across its edge (X) and the pair outside (Y) hold their fire till the whole map opens at 20 s, the pair inside (Z) fights; Y's Guardian lives on in its area (Y在 1) (bench 11-09)"
@@ -751,7 +697,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts4"
 id = "scripts4_team_stop_and_team_guard_area_as_the_bench"
 scene = {build = "engine_scripts4", check = "team", until = 31}
 bench = "team: TEAM_STOP 3 s into a 1400 move -- both stay in the middle; TEAM_GUARD_AREA -- both in the zone (bench 11-09)"
@@ -759,7 +704,6 @@ proves = "sim Sim TEAM_STOP and TEAM_GUARD_AREA"
 expect = "vals(rows)[-1] == [0, 2, 0, 2]"
 
 [[reading]]
-bench_id = "engine_scripts4"
 id = "scripts4_a_hidden_countdown_runs_on"
 scene = {build = "engine_scripts4", check = "clock", until = 27}
 bench = "clock: the 20 s timer hidden at 8 and shown at 14 expires at 20 all the same (到点 1, bench s19) (bench 11-09)"
@@ -771,7 +715,6 @@ expect = "by[18] == [0] and by[24] == [1]"
 # The script machinery, no units (bench 11-09 switch / timers, both PASS).
 
 [[reading]]
-bench_id = "engine_scripts6"
 id = "scripts6_switches_and_subroutines_as_the_bench"
 scene = {build = "engine_scripts6", check = "switch", until = 21}
 bench = """\
@@ -788,7 +731,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts6"
 id = "scripts6_else_random_and_timers_as_the_bench"
 scene = {build = "engine_scripts6", check = "timers", until = 21}
 bench = """\
@@ -804,7 +746,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts6"
 id = "scripts6_a_random_timer_draws_frames_both_ends_in"
 item = "脚本动作 SET_RANDOM_TIMER"
 scene = {build = "engine_scripts6", check = "timers", until = 21}
@@ -817,7 +758,6 @@ expect = "by[19][3] == 14"   # when all three have come up is the draws' luck (t
 # Script conditions and actions, bench 2026-11-09.
 
 [[reading]]
-bench_id = "engine_scripts7"
 id = "scripts7_idle_for_frames_drops_the_order_as_the_bench"
 scene = {build = "engine_scripts7", check = "idle", until = 26}
 bench = """\
@@ -827,7 +767,6 @@ proves = "sim UNIT_IDLE_FOR_FRAMECOUNT: an idle unit's order is dropped, as the 
 expect = "vals(rows)[-1] == [0, 1, 0]"
 
 [[reading]]
-bench_id = "engine_scripts7"
 id = "scripts7_attack_move_leaves_a_beaten_enemy_as_the_bench"
 scene = {build = "engine_scripts7", check = "amove", until = 60}
 bench = "amove: the attack-mover leaves its enemy at 12 % and arrives at s38 (bench 2026-11-09)"
@@ -837,7 +776,6 @@ expect = "by[59][0] == 1 and by[59][2] > 0"
 mismatch = "sim kills the enemy (甲敌 0 at 28 s), 甲到 1 only from s42; bench: enemy left at 12 %, arrives s38"
 
 [[reading]]
-bench_id = "engine_scripts7"
 id = "scripts7_a_moving_tank_fires_as_it_drives_by_as_the_bench"
 scene = {build = "engine_scripts7", check = "amove", until = 60}
 bench = """\
@@ -848,7 +786,6 @@ let = {by = "dict(zip(times, vals(rows)))"}
 expect = "by[59][1] == 1 and 0 < by[59][3] < 100"
 
 [[reading]]
-bench_id = "engine_scripts7"
 id = "scripts7_indestructible_stops_no_scripted_damage_as_the_bench"
 scene = {build = "engine_scripts7", check = "panel", until = 13}
 bench = """\
@@ -863,7 +800,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts7"
 id = "scripts7_object_lists_and_the_nearest_refs_as_the_bench"
 scene = {build = "engine_scripts7", check = "list", until = 11}
 bench = """\
@@ -874,7 +810,6 @@ let = {by = "dict(zip(times, vals(rows)))"}
 expect = "by[2][:2] == [4, 1] and by[9][1:] == [1, 1, 2]"
 
 [[reading]]
-bench_id = "engine_scripts7"
 id = "scripts7_a_type_added_to_a_list_later_as_the_bench"
 scene = {build = "engine_scripts7", check = "list", until = 11}
 bench = "list: a type added to an object list at 4 s is not counted (列表 stays 4) (bench 2026-11-09)"
@@ -887,7 +822,6 @@ expect = "by[9][0] == 4"
 # readings, in mission seconds, are asserted at most 2 s later than the bench's.
 
 [[reading]]
-bench_id = "engine_scripts8"
 id = "scripts8_team_delete_and_kill_take_every_member_as_the_bench"
 scene = {build = "engine_scripts8", check = "team", until = 10}
 bench = """\
@@ -898,7 +832,6 @@ let = {chg = "[(t, r) for i, (t, r) in enumerate(zip(times, rows)) if i == 0 or 
 expect = "chg[-1][1]['活着'] == 48 and chg[-1][1]['甲死帧'] == 1 and at('活着', lambda v: v == 48) <= 4"
 
 [[reading]]
-bench_id = "engine_scripts8"
 id = "team_delete_living_removes_only_the_target_teams_survivor"
 item = "脚本动作 TEAM_DELETE_LIVING"
 scene = {build = "engine_scripts8", check = "living", until = 9}
@@ -909,7 +842,6 @@ expect = ["any(42 <= r['frame'] <= 58 and r['alive'] == 14 for r in rows)",
           "[rows[-1][c] for c in ('frame', 'order', 'alive', 'seen')] == [120, 61, 12, 61]"]
 
 [[reading]]
-bench_id = "engine_scripts8"
 id = "scripts8_idle_drops_the_move_as_the_bench"
 scene = {build = "engine_scripts8", check = "idle", until = 31}
 bench = """\
@@ -923,7 +855,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts8"
 id = "scripts8_merge_moves_the_members_as_the_bench"
 scene = {build = "engine_scripts8", check = "merge", until = 31}
 bench = """\
@@ -937,7 +868,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts8"
 id = "scripts8_spawn_on_team_at_the_object_as_the_bench"
 scene = {build = "engine_scripts8", check = "spawn", until = 7}
 bench = "spawn: UNIT_SPAWN_NAMED_OBJECT_ON_TEAM_AT_NAMED_OBJECT_LOCATION at 1 s -- 生 3 from s1"
@@ -950,7 +880,6 @@ expect = "chg[-1][1]['生'] == 3 and at('生', lambda v: v == 3) <= 3"
 # simulator's readings, in mission seconds, are asserted at most 2 s later than the bench's.
 
 [[reading]]
-bench_id = "engine_scripts8b"
 id = "scripts8b_team_status_holds_and_frees_the_fire_as_the_bench"
 scene = {build = "engine_scripts8b", check = "status", until = 21}
 bench = """\
@@ -965,7 +894,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts8b"
 id = "scripts8b_base_power_sets_the_supply_as_the_bench"
 scene = {build = "engine_scripts8b", check = "power", until = 11}
 bench = "power: PLAYER_SET_BASE_POWER (1000) at 2 s, (300) at 6 s -- 电级 4 then 3: it sets the supply, it does not add"
@@ -979,7 +907,6 @@ expect = [
 # Bench readings of benches/script/control/checks.py#engine_scripts9 (format: experimental/cnv/readings.py).
 
 [[reading]]
-bench_id = "engine_scripts9"
 id = "scripts9_remove_all_overrides_clears_the_teams_own_not_the_players"
 item = "脚本动作 TEAM_REMOVE_ALL_OVERRIDE_RELATIONS"
 scene = {build = "engine_scripts9b", check = "rmv", until = 20}
@@ -991,7 +918,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_scripts9"
 id = "scripts9_player_overrides_take_no_alias"
 scenes = {ral = {build = "engine_scripts9b", check = "ral", until = 20}, ra1 = {build = "engine_scripts9b", check = "ra1", until = 20}}
 bench = "11-24 ral / ra1 (A348): 甲 乙 87 at s1, 50 at s7, 12 from s12 like 丁; 丙 100 to s8, 87 at s9, 12 at s21 (as rel)"
@@ -1004,7 +930,6 @@ expect = ["all(min(r['甲'] for r in s[:8]) < 100 and min(r['乙'] for r in s[:8
 # Bench readings of benches/script/control/checks.py#engine_seqstop (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_seqstop"
 id = "seqstop_clears_pending_scripts_keeps_move_and_accepts_fresh_script"
 scene = {build = "engine_seqstop", check = "a", until = 25}
 bench = """engine_seqstop:a (work/re/c_seqstop_report.md), 继续 / 停止 / 到达 / 逻辑帧: f43 1/1/0; f242 both at their goals \
@@ -1021,7 +946,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_seqstop"
 id = "seqteam_steps_wait_for_the_whole_group"
 scene = {build = "engine_seqteam", check = "t", until = 25}
 bench = """engine_seqteam:t, `run_queue` CampSeqTeamT_mcp_1121_194709 (A289), 走 / 停 / 位 / 逻辑帧: 走 1 till w1 is at WF \
@@ -1039,7 +963,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_seqstop"
 id = "seqteam_stop_drops_the_teams_scripts"
 scene = {build = "engine_seqteam", check = "t", until = 25}
 bench = """engine_seqteam:t (as above): 停 1 till 20 s, then 1001 (f304); s1 still reaches SF (位 8 from f125 on)"""
@@ -1052,7 +975,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_seqstop"
 id = "seqteam_attack_move_keeps_the_teams_spread"
 scene = {build = "engine_seqteam", check = "t", until = 25}
 bench = """engine_seqteam:t (as above): after ATTACK_MOVE_TEAM_TO(<This Team>, W2) neither tank is in the 150 square at \
@@ -1062,7 +984,6 @@ so they arrive together (simpath.formation_spots)"""
 expect = ["vals(rows)[-1][2] & 6 == 0", "245 <= next(v for v in vals(rows) if v[0] == 1111)[3] <= 265"]
 
 [[reading]]
-bench_id = "engine_seqstop"
 id = "seqguard_team_guard_and_idle_hold_the_teams_next_step"
 scene = {build = "engine_seqguard", check = "g", until = 21}
 bench = """engine_seqguard:g, `run_queue` CampSeqGuardG_mcp_1122_073359 (A302; A298's CampSeqGuard_mcp_1122_025013 read the \
@@ -1078,7 +999,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_seqstop"
 id = "seqguard_long_waits_are_n_times_15_frames"
 scene = {build = "engine_seqguard", check = "l", until = 71}
 bench = """engine_seqguard:l, `run_queue` CampSeqGuardL_mcp_1130_233916 (A484): the g probe with TEAM_GUARD_FOR_SECONDS / \
@@ -1088,7 +1008,6 @@ sheds are a constant, not a game-speed factor (x 0.978 would read 442442 / 882; 
 expect = ["vals(rows)[-1][:3] == [450450, 900, 31]"]
 
 [[reading]]
-bench_id = "engine_seqstop"
 id = "seqguard_team_face_turns_the_hulls_before_the_next_step"
 scene = {build = "engine_seqguard", check = "g", until = 21, shot_clock = true}
 bench = """engine_seqguard:g, CampSeqGuardG_mcp_1122_073359 (A302): crew G (two IFVs facing east) is given \
@@ -1106,7 +1025,6 @@ expect = ["6 <= lag <= 10", "4 <= move % 1000 - move // 1000 <= 10"]
 # Bench readings of benches/script/control/checks.py#engine_statusbits (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_statusbits"
 id = "test_status_bits_upgrade_the_heroic_grant_sets_weapon_upgraded_and_a_removal_clears_it"
 scene = {build = "engine_statusbits", check = "b", until = 20}
 bench = "bench engine_statusbits b s7-s41: 1 1 0 11 (s1-s6: 1 0 1 11)"
@@ -1117,7 +1035,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_statusbits"
 id = "kingbits_the_three_weapon_bits_change_nothing_on_the_mecha_king"
 scene = {build = "engine_kingbits", check = "k", until = 20, shot_clock = true}
 bench = "CampKbitsK_mcp_1122_151844: 设血 平血 位 s1-s4 75 75 111 | s4-s6 50 50 111 | s7 50 25 | s7-s9 25 25 | s10 25 0 | s10-s21 0 0 111"
@@ -1131,7 +1048,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_statusbits"
 id = "kingbits_the_king_cuts_without_the_attack_order"
 scene = {build = "engine_kingbits", check = "k", until = 20, shot_clock = true}
 bench = "CampKbitsK_mcp_1122_183003 (A313, review xx #6): 设血 平血 令血 s1-s3 75 75 75 | s4 75 50 75 | s4-s6 50 50 50 | s7 50 25 50 | s7-s9 25 | s10 25 0 25 | s10-s21 0 0 0 -- the order lane's King, never told, cuts its NO_ATTACK target as the told ones do, from s1"
@@ -1142,7 +1058,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_statusbits"
 id = "kingbits_the_king_cuts_once_in_three_seconds"
 scene = {build = "engine_kingbits", check = "k", until = 20, shot_clock = true}
 bench = "CampKbitsK_mcp_1122_151844: 设血 75 at s1, 50 at s4, 25 at s7, 0 at s10 (2500 a cut, one cut each 3 s)"
@@ -1152,7 +1067,6 @@ target dead ahead is the front one's (A439; before, all three cut, one a second)
 expect = "[r['设血'] for t, r in zip(times, rows) if round(t, 1) in (2.0, 5.0, 8.0)] == [75, 50, 25]"
 
 [[reading]]
-bench_id = "engine_statusbits"
 id = "statusbits_no_auto_acquire_holds_the_fire_till_told"
 item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:NO_AUTO_ACQUIRE"
 scene = {build = "engine_statusbits", check = "n", until = 15}
@@ -1165,7 +1079,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_statusbits"
 id = "statusbits_clearing_can_attack_keeps_the_fire"
 item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:CAN_ATTACK"
 scene = {build = "engine_statusbits", check = "c", until = 15}
@@ -1181,7 +1094,6 @@ expect = [
 # ahead of the mission's timers: the simulator's readings are asserted at most 2 s later.
 
 [[reading]]
-bench_id = "engine_timer"
 id = "timer_stop_holds_the_frames_and_a_stopped_timer_is_not_expired"
 scene = {build = "engine_timer", check = "stop", until = 19}
 bench = """\
@@ -1198,7 +1110,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_timer"
 id = "timer_sub_from_msec_takes_the_frames_off"
 scene = {build = "engine_timer", check = "shift", until = 13}
 bench = "shift: SUB_FROM_MSEC_TIMER 5 s at 2 s off a 10 s timer -- 减帧 32 17 3 at s1-3, out (-1, 减到 1) from s4"
@@ -1210,7 +1121,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_timer"
 id = "timer_add_to_msec_extends_running_timers"
 item = "脚本动作 ADD_TO_MSEC_TIMER"
 scene = {build = "engine_timer", check = "add", until = 20}
@@ -1220,7 +1130,6 @@ let = {expiry = "[rows[-1][k] for k in ('加0到', '加10到', '加13到')]"}
 expect = ["expiry[0] > 0 and (expiry[1] - expiry[0], expiry[2] - expiry[0]) == (150, 195)"]
 
 [[reading]]
-bench_id = "engine_unit_reference"
 id = "unit_reference_binds_and_rebinds"
 item = "脚本动作 SET_UNIT_REFERENCE"
 scene = {build = "engine_unit_reference", check = "a", until = 14}
@@ -1231,7 +1140,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_team_distance"
 id = "distance_compares_team_centroids"
 item = "脚本条件 DISTANCE_BETWEEN_TEAM"
 scene = {build = "engine_team_distance", check = "a", until = 12}
@@ -1240,7 +1148,6 @@ proves = 'At 300, only <=, == and >= hold. Both operand orders in the split case
 expect = "vals(rows) and all(list(row) == [14, 54, 0, 28] for row in vals(rows))"
 
 [[reading]]
-bench_id = "engine_object_distance"
 id = "distance_compares_named_objects"
 item = "脚本条件 DISTANCE_BETWEEN_OBJ"
 scene = {build = "engine_object_distance", check = "a", until = 10}
@@ -1254,7 +1161,6 @@ expect = "[r for i, r in enumerate(samples) if i == 0 or r != samples[i - 1]] ==
 # Javelin (ExperienceAward 400) dies; `kill(n, s)` the row where n Javelins are left.
 
 [[reading]]
-bench_id = "engine_threatxp"
 id = "red_threat_doubles_kill_experience_until_disabled"
 scenes = {a = {build = "threatxp", check = "a", until = 24}, b = {build = "threatxp", check = "b", until = 24}, c = {build = "threatxp", check = "c", until = 24}}
 bench = "老兵 / 标枪 / 天启: a (ten Apocalypses killed by script at s0.5, red) s1-s6 0 2 0 | s7-s10 1 1 0 | s13-s40 1 0 0 (CampThreatXpA_mcp_1204_195206); b (the same, p1's bonus disabled at s0) s1-s5 0 2 0 | s8-s11 0 1 0 | s12-s44 1 0 0 (CampThreatXpB_mcp_1204_194828); c (no losses) s1-s6 0 2 10 | s7-s11 0 1 10 | s12-s30 1 0 10 (CampThreatXpC_mcp_1204_195544)"

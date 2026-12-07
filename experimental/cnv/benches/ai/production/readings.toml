@@ -1,7 +1,6 @@
 # Bench readings of benches/ai/production/checks.py#engine_aiaesthetics (format: experimental/cnv/readings.py).
 
 [[reading]]
-bench_id = "engine_aiaesthetics"
 id = "tactic_aesthetics_displacement_and_survival"
 scene = {build = "aiaeson", check = "a", until = 67, teams = true}
 each = [{build = "aiaeson"}, {build = "aiaesoff"}]
@@ -12,7 +11,6 @@ let = {at = "lambda second: next(r for t, r in zip(times, rows) if second <= t <
 expect = "(at(65)['传送出圈'], at(65)['坦克总数']) == (1, 1)"
 
 [[reading]]
-bench_id = "engine_aiaesthetics"
 id = "tactic_aesthetics_replays_named_location_transitions"
 scene = {build = "aiaeson", check = "a", until = 76, teams = true}
 each = [{build = "aiaeson", enabled = true}, {build = "aiaesoff", enabled = false}]
@@ -26,7 +24,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiaesthetics"
 id = "tactic_aesthetics_switch_after_displacement"
 scene = {build = "aiaeson", check = "a", until = 76, teams = true}
 each = [{build = "aiaeson", enabled = true}, {build = "aiaesoff", enabled = false}]
@@ -40,7 +37,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiaesthetics"
 id = "the_random_stand_waits_the_patrol_idle_time_after_the_team_turns_ready"
 scenes = {a = {build = "aiaesi10", check = "p", until = 69.0, teams = true}, b = {build = "aiaesi0", check = "p", until = 69.0, teams = true}}
 bench = """\
@@ -53,7 +49,6 @@ let = {mv = "lambda s: [o['frame'] for o in orders(s) if o['kind'] == 'move' and
 expect = ["mv('a')[0] - mv('b')[0] == 150"]
 
 [[reading]]
-bench_id = "engine_aiaesthetics"
 id = "the_random_stand_never_sends_two_orders_inside_the_idle_time"
 scene = {build = "aiaesi10", check = "p", until = 69.0, teams = true}
 # re-shot 12-03 after A465
@@ -67,7 +62,6 @@ next call reads it not ready and drops the stamp to 0: the Guardian is moving); 
 ready) right after an order is the gap"""
 
 [[reading]]
-bench_id = "engine_aiaesthetics"
 id = "an_own_harvester_within_the_distance_of_the_stand_point_stops_the_order"
 scenes = {a = {build = "aiaesh300", check = "p", until = 69.0, teams = true}, b = {build = "aiaesh0", check = "p", until = 69.0, teams = true}}
 bench = """\
@@ -81,7 +75,6 @@ expect = ["mv('a') == []", "len(mv('b')) >= 5"]
 # from f300: the simulator's miners drive off to the ore until they stop (a moving unit's teleport does not hold), back by s20
 
 [[reading]]
-bench_id = "engine_aiaesthetics"
 id = "aiaeson_keeps_one_live_member_through_the_stand"
 scene = {build = "aiaeson", check = "a", until = 34, teams = true}
 bench = "E106 aiaeson:a (CampAIAesOnA_mcp_1112_155111, clock s16.1 = f270, s31.1 = f495): at f166 / 196 / 256 / 461 / 496 one team row, its one member the same tank, alive; D78 (CampAIAesOnA_mcp_1112_111517): state 8 at f166 / 196 / 256"
@@ -93,7 +86,6 @@ expect = ["[len(at(f)) for f in F] == [1] * 5",
           "[at(f)[0]['state'] for f in F[:3]] == [8] * 3"]
 
 [[reading]]
-bench_id = "engine_aiaesthetics"
 id = "aiaeson_stand_moves_at_f191_and_f461"
 scene = {build = "aiaeson", check = "a", until = 34, teams = true}
 # re-shot 12-03 after A465: both move frames reproduced.
@@ -119,7 +111,6 @@ member's destination / ready remain gaps; work/re/e108_aesthetics_gate.md"""
 # scout scout jav jav jav jav from f301).
 
 [[reading]]
-bench_id = "engine_aiallbuild"
 id = "allbuild_the_ai_puts_out_javelins_only"
 each = [{build = "aiallbuildon", lo = 547, hi = 598, out = [0, 4, 20]}, {build = "aiallbuildoff", lo = 431, hi = 459, out = [0, 1, 20]}]
 scene = {build = "aiallbuildon", check = "a", until = 41}
@@ -133,7 +124,6 @@ expect = "w[0] == out and all(x == w[0] for x in w)"
 # Bench readings of benches/ai/production/checks.py#engine_aibuilding (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aibuilding"
 id = "is_building_idle"
 scene = {build = "aibldtrue", check = "a", until = 41}
 each = [{build = "aibldtrue", target = 0, home = 4}, {build = "aibldfalse", target = 4, home = 0}]
@@ -148,7 +138,6 @@ expect = [
 # Bench readings of benches/ai/production/checks.py#engine_aibuildkind (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aibuildkind"
 id = "building_kind_active[aibkindyes]"
 scene = {build = "aibkindyes", check = "a", until = 41}
 bench = "engine_aibuildkind a s40: target/home 4/0, with at least two power plants and one base."
@@ -160,7 +149,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aibuildkind"
 id = "building_kind_active[aibkindno]"
 scene = {build = "aibkindno", check = "a", until = 41}
 bench = "engine_aibuildkind a s40: target/home 0/4, with at least two power plants and one base."
@@ -172,7 +160,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aibuildkind"
 id = "building_kind_active[aibkindoryes]"
 scene = {build = "aibkindoryes", check = "a", until = 41}
 bench = "engine_aibuildkind a s40: target/home 4/0, with at least two power plants and one base."
@@ -184,7 +171,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aibuildkind"
 id = "building_kind_active[aibkindorno]"
 scene = {build = "aibkindorno", check = "a", until = 41}
 bench = "engine_aibuildkind a s40: target/home 0/4, with at least two power plants and one base."
@@ -196,7 +182,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aibuildkind"
 id = "building_kind_active[aibkindfalseyes]"
 scene = {build = "aibkindfalseyes", check = "a", until = 41}
 bench = "engine_aibuildkind a s40: target/home 0/4, with at least two power plants and one base."
@@ -209,7 +194,6 @@ expect = [
 mismatch = "sim target/home 0/2; bench 0/4 (queue/evaluation timing in the continuous-power opening unresolved)"
 
 [[reading]]
-bench_id = "engine_aibuildkind"
 id = "building_kind_active[aibkindfalseno]"
 scene = {build = "aibkindfalseno", check = "a", until = 41}
 bench = "engine_aibuildkind a s40: target/home 4/0, with at least two power plants and one base."
@@ -223,7 +207,6 @@ expect = [
 # Bench readings of benches/ai/production/checks.py#engine_aicap (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aicap"
 id = "specific_unit_cap[aicapctrl]"
 scene = {build = "aicapctrl", check = "b", until = 200}
 bench = "E80: 3 Peacekeepers and 3 Javelins at s70-s99, both reach at least 4 at s150-s199. MEDIUM Peacekeepers rise from 5 to 9 despite cap 2."
@@ -237,7 +220,6 @@ expect = [
 mismatch = "E80: s70-s99 engine has 3 Peacekeepers and 3 Javelins, model 2 and 1. At s150-s199 engine Peacekeepers rise 5 to 9, model 3 to 5. The MEDIUM cap 2 also no longer binds in the model."
 
 [[reading]]
-bench_id = "engine_aicap"
 id = "specific_unit_cap[aicapmed]"
 scene = {build = "aicapmed", check = "b", until = 200}
 bench = "E80: 3 Peacekeepers and 3 Javelins at s70-s99, both reach at least 4 at s150-s199. MEDIUM Peacekeepers rise from 5 to 9 despite cap 2 (re-shot 12-04: 4 to 10)."
@@ -253,7 +235,6 @@ expect = [
 mismatch = "E80: s70-s99 engine has 3 Peacekeepers and 3 Javelins, model 2 and 1. At s150-s199 engine Peacekeepers rise 5 to 9, model 3 to 5. The MEDIUM cap 2 also no longer binds in the model."
 
 [[reading]]
-bench_id = "engine_aicap"
 id = "specific_unit_cap[aicaphard]"
 scene = {build = "aicaphard", check = "b", until = 200}
 bench = "E80: 3 Peacekeepers and 3 Javelins at s70-s99, both reach at least 4 at s150-s199. MEDIUM Peacekeepers rise from 5 to 9 despite cap 2."
@@ -269,7 +250,6 @@ mismatch = "E80: s70-s99 engine has 3 Peacekeepers and 3 Javelins, model 2 and 1
 # Bench readings of benches/ai/production/checks.py#engine_aiconstweight (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiconstweight"
 id = "constant_weight_named_replay"
 scene = {build = "aicwzero", check = "a", until = 41}
 each = [{build = "aicwzero", home = 4}, {build = "aicwone", home = 0}]
@@ -280,7 +260,6 @@ expect = "(win(40, 40, '步兵在家')[0], win(40, 40, '步兵总数')[0], win(4
 # Bench readings of benches/ai/production/checks.py#engine_aiintervalfrom (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiintervalfrom"
 id = "interval_countfrom_named_replay"
 scene = {build = "aiintmap", check = "a", until = 43}
 each = [{build = "aiintmap", home32 = 0}, {build = "aiintai", home32 = 4}]
@@ -291,7 +270,6 @@ expect = "[(win(s, s, '坦克在家')[0], win(s, s, '坦克总数')[0]) for s in
 # Bench readings of benches/ai/production/checks.py#engine_ailastexp (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_ailastexp"
 id = "last_expansion_retail_times_named_replay"
 scene = {build = "ailastexp", check = "a", until = 286}
 bench = "ailastexp:a retail: home counts (60 s, 240 s, constant) 4/4/0 at s40-49, 0/4/0 at s100-109 and s220-229, 0/0/0 at s275-284."
@@ -299,7 +277,6 @@ proves = "simai TimeSinceLastExpansionHeuristic.Time: the 60 s and 240 s thresho
 expect = "all(list(zip(win(s, s + 9, '六十在家'), win(s, s + 9, '二四零家'), win(s, s + 9, '常量在家'))) == [e] * 10 for s, e in ((40, (4, 4, 0)), (100, (0, 4, 0)), (220, (0, 4, 0)), (275, (0, 0, 0))))"
 
 [[reading]]
-bench_id = "engine_ailastexp"
 id = "last_expansion_clock_restarts_at_an_outpost"
 scene = {build = "ailastx200", check = "x", until = 230}
 bench = "B 2026-11-22 (runs CampAILastX200X_mcp_1122_132834, CampAILastX50X_mcp_1122_132718; ext log): a Time=150s state's two cannons, their team sent across the river. aiexpb50 (no outpost): on their spots to s152.6, gone s154.6, first order f2261. aiexpb200: the miner unpacks f1061, the base f1070, outpost counted s103; on their spots to s222.5, gone s224.5, first order f3326 = f2261 + 1065."
@@ -309,7 +286,6 @@ each = [{build = "ailastx200", stay = 220, gone = 226}, {build = "ailastx50", st
 expect = ["set(win(130, stay, '炮在家')) == {2}", "win(gone, gone, '炮在家') == [0]"]
 
 [[reading]]
-bench_id = "engine_ailastexp"
 id = "a_miner_outpost_restarts_the_clock_with_another_expander_template"
 item = "AI 阵营/ArmyDefinition.ExpanderTemplate"
 scene = {build = "ailastxe", check = "x", until = 230}
@@ -327,7 +303,6 @@ expect = ["max(r['前哨'] for r in rows) >= 1", "set(win(130, 220, '炮在家')
 # wall within MinDistanceFromEnemy of it).
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "an_open_node_is_one_no_enemy_stands_within_the_distance_of"
 item = ["AI 启发条件/OpenNodeHeuristic", "AI 启发条件/OpenNodeHeuristic.Exists",
         "AI 启发条件/OpenNodeHeuristic.MinDistanceFromEnemy"]
@@ -343,7 +318,6 @@ enemy object within MinDistanceFromEnemy of the node itself"""
 expect = "win(60, 69, '满态在家') == [home] * 10 and win(60, 69, '常量在家') == [0] * 10"
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "node_share_is_own_served_nodes_over_twice_the_nodes_less_one_times_the_players"
 item = ["AI 启发条件/ResourceNodeShareHeuristic", "AI 启发条件/ResourceNodeShareHeuristic.PercentOfFairShare",
         "AI 启发条件/ResourceNodeShareHeuristic.Above"]
@@ -361,7 +335,6 @@ only count fitting both maps), x the tech share's players"""
 expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[h] * 10 for h in home]"
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "income_advantage_is_own_over_enemy_deposits_of_the_last_90_s"
 item = ["AI 启发条件/IncomeAdvantageHeuristic", "AI 启发条件/IncomeAdvantageHeuristic.Value",
         "AI 启发条件/IncomeAdvantageHeuristic.Above"]
@@ -381,7 +354,6 @@ both ratios between the Values"""
 expect = "[[win(a, a + 7, k) for k in ('满态在家', '常量在家')] for a in (110, 225, 254)] == [[[h] * 8 for h in hs] for hs in home]"
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "can_build_on_surface_counts_the_own_build_area_cells_of_the_surfaces"
 item = ["AI 启发条件/CanBuildBuildingsOnSurfaceHeuristic",
         "AI 启发条件/CanBuildBuildingsOnSurfaceHeuristic.MinPlacementGridCells",
@@ -399,7 +371,6 @@ sees taken (11061 LAND at the east base); Min <= count <= Max"""
 expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[h] * 10 for h in home]"
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "can_build_on_water_finds_water_cells_at_the_east_base"
 item = ["AI 启发条件/CanBuildBuildingsOnSurfaceHeuristic.Surfaces"]
 scene = {build = "aicbw", check = "a", until = 70.0}
@@ -412,7 +383,6 @@ expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 1
 mismatch = "sim 0 / 4 (no water cell within 600 of the yard): how the cell check passes the WATER / DEEP_WATER bits is unread (the cell's surface test, work/re/b1127_cbbos.md hypotheses)"
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "water_cells_at_the_east_base_are_fewer_than_2000"
 scene = {build = "aicbx", check = "a", until = 70.0}
 bench = """\
@@ -422,7 +392,6 @@ proves = "simai Brain.placeable_cells: WATER / DEEP_WATER do not count the land 
 expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 10, [4] * 10]"
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "water_cells_at_the_east_base_are_fewer_than_100"
 scene = {build = "aicby", check = "a", until = 70.0}
 bench = """\
@@ -433,7 +402,6 @@ proves = "simai Brain.placeable_cells: no wider area for the water cells"
 expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[4] * 10, [4] * 10]"
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "water_cells_at_the_east_base_are_at_least_40"
 scene = {build = "aicbz", check = "a", until = 70.0}
 bench = """\
@@ -444,7 +412,6 @@ expect = "[win(60, 69, k) for k in ('满态在家', '常量在家')] == [[0] * 1
 mismatch = "sim 4 / 4 (no water cell within 600 of the yard); 40..99 fits 30-unit cells out to ~1050, not the build radius 600 (work/re/b1127_cbbos.md H8)"
 
 [[reading]]
-bench_id = "engine_ainodesfull"
 id = "water_cells_at_the_east_base_are_not_the_ore_nodes"
 scene = {build = "aicbv", check = "a", until = 70.0}
 bench = """\
@@ -458,7 +425,6 @@ mismatch = "sim 0 / 4 as aicbw (no water cell within 600 of the yard)"
 # What an OpeningMove line builds (bench 2026-11-09, rounds 83-90).
 
 [[reading]]
-bench_id = "engine_aiomove"
 id = "opening_move_builds_what_the_bench_built"
 scene = {build = "aiowt", check = "a", until = 40.0}
 each = [{build = "aiowt", plants = 0, barracks = 1}, {build = "aiowt2", plants = 1, barracks = 0}, {build = "aiodf", plants = 0, barracks = 1}, {build = "aiodf2", plants = 1, barracks = 0}, {build = "aiom1", plants = 0, barracks = 0}, {build = "aiom2", plants = 0, barracks = 0}, {build = "aiom4", plants = 0, barracks = 0}, {build = "aiom7", plants = 0, barracks = 0}, {build = "aiom8", plants = 0, barracks = 0}, {build = "aiom16", plants = 0, barracks = 0}, {build = "aiom5", plants = 1, barracks = 0}, {build = "aiom6", plants = 1, barracks = 0}, {build = "aiom9", plants = 1, barracks = 0}, {build = "aiom10", plants = 0, barracks = 1}, {build = "aiom11", plants = 1, barracks = 0}, {build = "aiom12", plants = 1, barracks = 0}, {build = "aiom13", plants = 2, barracks = 0}, {build = "aiom15", plants = 2, barracks = 0}, {build = "aiom17", plants = 1, barracks = 1}, {build = "aiom18", plants = 1, barracks = 0}, {build = "aiom19", plants = 1, barracks = 0}, {build = "aiom20", plants = 1, barracks = 0}]
@@ -469,7 +435,6 @@ proves = "simai opening move: an OpeningMove line builds what the bench built"
 expect = "(rows[-1]['电厂'], rows[-1]['兵营']) == (plants, barracks)"
 
 [[reading]]
-bench_id = "engine_aiomove"
 id = "opening_move_complete_holds_the_tanks_until_the_opening_is_over"
 scenes = {done = {build = "aiohc1", check = "a", until = 60.0}, not_done = {build = "aiohc0", check = "a", until = 60.0}}
 bench = """\
@@ -479,7 +444,6 @@ proves = "simai opening move: Complete true holds the tanks until the opening is
 expect = ["all(r['坦克在家'] == 4 for r in done[:40]) and done[48]['坦克在家'] == 0", "not_done[19]['坦克在家'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiomove"
 id = "opening_plants_stand_when_the_bench_did"
 scene = {build = "aiom14", check = "a", until = 60.0}
 bench = "aiom14: the plant stands at s49 (ordered at s40, the last order); aiohc1 plants s19 / s49"
@@ -492,7 +456,6 @@ last order), aiohc1 s19 / s49: ~3 s late"""
 # The opening a PathToTargetHeuristic picks (benches/ai/production/checks.py#engine_aiopath), the brains given no blocks (the opening only).
 
 [[reading]]
-bench_id = "engine_aiopath"
 id = "the_opening_path_test_picks_what_the_bench_picked"
 scene = {build = "aiopath1", check = "p", until = 40, blocks = []}
 each = [{build = "aiopath1", picked = "兵营", other = "电厂"}, {build = "aiopathr", picked = "兵营", other = "电厂"}, {build = "aiopathi", picked = "电厂", other = "兵营"}]
@@ -503,7 +466,6 @@ expect = "first(picked) is not None and (first(other) is None or first(picked) <
 # Bench readings of benches/ai/production/checks.py#engine_aiopathcond (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiopathcond"
 id = "path_locomotor_condition"
 scene = {build = "aiopwater", check = "a", until = 25}
 each = [{build = "aiopwater"}, {build = "aiopair"}]
@@ -519,7 +481,6 @@ expect = [
 # n of a template, so a counter's value at the end is the frame the n-th one first counted.
 
 [[reading]]
-bench_id = "engine_aiopen"
 id = "opening_frames_match_the_bench"
 scenes = {f1 = {build = "aiopen", check = "f1", until = 160, blocks = []}, f2 = {build = "aiopen", check = "f2", until = 160, blocks = []}, f3 = {build = "aiopen", check = "f3", until = 160, blocks = []}}
 bench = "frames from the wake (round 11): 兵营 152, 电厂1 305, 精炼厂1 607, 精炼厂2 909, 电厂2 1062, 战车工厂 1364, 采矿车1 667, 激流1-3 1555 1716 1877"
@@ -529,7 +490,6 @@ expect = "got == bench"
 mismatch = "sim 158 308 608 915 1065 1365, 668, 1556 1721 1886; bench 152 305 607 909 1062 1364, 667, 1555 1716 1877. The brain owns each structure on the bench's frame (its own trace: 152 305 607 909 1062 1364), the counters see it up to a coarse tick (7-8 frames) later -- the 6 / 3 / 1 pattern of a DT tick boundary (INFERRED: the world takes the brain's finished structure at the next coarse tick)"
 
 [[reading]]
-bench_id = "engine_aiopen"
 id = "opening_frames_within_a_coarse_tick_of_the_bench"
 scenes = {f1 = {build = "aiopen", check = "f1", until = 160, blocks = []}, f2 = {build = "aiopen", check = "f2", until = 160, blocks = []}, f3 = {build = "aiopen", check = "f3", until = 160, blocks = []}}
 bench = "as opening_frames_match_the_bench"
@@ -538,7 +498,6 @@ let = {late = "[counter(c, s) - b for c, s, b in (('CNV_AO_F_Barracks', 'f1', 15
 expect = ["all(0 <= d <= 8 for d in late)", "all(0 <= d <= 15 for d in rip)"]
 
 [[reading]]
-bench_id = "engine_aiopen"
 id = "out_of_money_the_no_income_emergency_cancels_sells_and_builds_its_thing"
 item = "AI 阵营/ArmyDefinition.PrimaryResourceThingToBuild"
 scenes = {t = {build = "aiopenpoort", check = "m", until = 170, blocks = []}, tp = {build = "aiopenpoortp", check = "m", until = 170, blocks = []}}
@@ -558,7 +517,6 @@ let = {back = "next(i for i, r in enumerate(t) if i > 100 and r['资金'] > 0)"}
 expect = ["129 <= back <= 132", "max(r['资金'] for r in t[120:]) >= 700", "t[-1]['兵营'] == 0", "t[-1]['资金'] < 100", "all(r['电厂'] <= 1 for r in t)", "max(r['电厂'] for r in tp) == 2", "tp[-1]['电厂'] == 1"]
 
 [[reading]]
-bench_id = "engine_aiopen"
 id = "without_a_yard_the_no_conyard_emergency_builds_the_mcv_template"
 item = "AI 阵营/ArmyDefinition.MCVTemplate"
 scenes = {v = {build = "aiopenmcv", check = "v", until = 210}, m = {build = "aiopenmcvm", check = "v", until = 210}}
@@ -576,7 +534,6 @@ let = {mcv = "next(i for i, r in enumerate(v) if r['基地车'] + r['建造厂']
 expect = ["184 <= mcv <= 204", "144 <= miner <= 164", "max(r['采矿车'] for r in v) == 0", "max(r['基地车'] for r in m) == 0", "max(r['采矿车'] for r in m) >= 2"]
 
 [[reading]]
-bench_id = "engine_aiopen"
 id = "an_enemy_engineer_by_the_yard_packs_it_before_the_wake_only_with_the_gate_on"
 item = "AI 人格/AIPersonalityDefinition.EmergencyManagerHandleConyardInDangerAtDifficulty"
 scenes = {e = {build = "aicde", check = "d", until = 9}, o = {build = "aicde0", check = "d", until = 30}}
@@ -588,7 +545,6 @@ proves = "simai: the conyard-in-danger emergency packs a yard with an enemy engi
 expect = ["e[1]['基地车'] == 1 and e[1]['建造厂'] == 0", "all(r['建造厂'] == 1 and r['基地车'] == 0 for r in o[1:])"]
 
 [[reading]]
-bench_id = "engine_aiopen"
 id = "a_yard_hit_under_seventy_percent_packs_five_seconds_after_the_first_hit"
 item = "AI 人格/AIPersonalityDefinition.ConyardInDangerEmergencyUnderAttackTime"
 scene = {build = "aicdh", check = "d", until = 24}
@@ -601,7 +557,6 @@ let = {pack = "next(i for i, r in enumerate(rows) if r['基地车'] >= 1)"}
 expect = ["17 <= pack <= 19", "all(r['建造厂'] == 1 for r in rows[1:17])"]
 
 [[reading]]
-bench_id = "engine_aiopen"
 id = "the_packed_yard_redeploys_out_of_the_engineers_reach_the_second_time"
 scene = {build = "aicde", check = "d", until = 60}
 bench = """\
@@ -615,7 +570,6 @@ sim: the egg unpacker team unpacks the MCV on its ring round where it stands -- 
 (not read: who picks it -- the emergency itself only ends the opening)"""
 
 [[reading]]
-bench_id = "engine_aiopen"
 id = "short_of_money_the_opening_stalls_on_the_refinery"
 scene = {build = "aiopenpoor", check = "m", until = 120, blocks = []}
 bench = "aiopenpoor (3000 at the wake), bench m: 兵营 s19, 电厂 s29, money 23 at s37 and 0 s38-s125, 精炼厂 0 all run"
@@ -625,7 +579,6 @@ expect = ["rows[-1]['兵营'] == 1 and rows[-1]['电厂'] == 1", "first('兵营'
 # Bench readings of benches/ai/production/checks.py#engine_aiopenside (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiopenside"
 id = "opening_side[aiosallies]"
 scene = {build = "aiosallies", check = "a", until = 60}
 bench = "E82 s55-s59, Allied player with Allied opening Side: 3 power plants and 0 barracks."
@@ -636,7 +589,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiopenside"
 id = "opening_side[aiossoviet]"
 scene = {build = "aiossoviet", check = "a", until = 60}
 bench = "E82 s55-s59, Allied player with Soviet opening Side: 2 power plants and 1 barracks."
@@ -648,7 +600,6 @@ expect = [
 mismatch = "E82 s55-s59: engine builds 2 power plants and 1 barracks. Model skips the Soviet opening and builds 0 power plants and 0 barracks because structure build states are unmodelled."
 
 [[reading]]
-bench_id = "engine_aiopenside"
 id = "a_foreign_side_opening_orders_no_power_plant"
 scene = {build = "aiossoviet", check = "a", until = 60}
 bench = "E82 s19-s28, Allied player with only a Soviet opening: no power plant (the opening's first order), a barracks"
@@ -659,7 +610,6 @@ expect = "win(19, 28, '电厂数') == [0] * 10"
 # the brains given no blocks (the opening only). plants: the mission second each count of 电厂 first shows.
 
 [[reading]]
-bench_id = "engine_aiotime"
 id = "opening_time_counts_from_the_wake_as_on_the_bench"
 scene = {build = "aiotime", check = "a", until = 70, blocks = []}
 bench = "B round 79: 电厂 0 to s18, 1 s19-s48, 2 s49-s58, 3 from s59"
@@ -668,7 +618,6 @@ let = {plants = "[first('电厂', lambda v, n=n: v >= n) + 1 for n in (1, 2, 3)]
 expect = "(plants[1] - plants[0], plants[2] - plants[1]) == (49 - 19, 59 - 49)"
 
 [[reading]]
-bench_id = "engine_aiotime"
 id = "opening_time_plants_stand_when_on_the_bench"
 scene = {build = "aiotime", check = "a", until = 70, blocks = []}
 bench = "B round 79: the plants from s19, s49, s59"
@@ -680,7 +629,6 @@ mismatch = "sim 22 / 52 / 62, bench 19 / 49 / 59: the first plant 3 s late (an o
 # Bench readings of benches/ai/production/checks.py#engine_aipathbanks (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aipathbanks"
 id = "path_condition_disconnected_banks"
 scene = {build = "aipcland", check = "a", until = 45}
 each = [{build = "aipcland"}, {build = "aipcamph"}, {build = "aipclandy"}]
@@ -689,7 +637,6 @@ proves = "simai path condition: disconnected banks answer \"cannot judge\" in th
 expect = "list(zip(win(22, 24, '兵营'), win(22, 24, '电厂'))) == [(1, 0)] * 3"
 
 [[reading]]
-bench_id = "engine_aipathbanks"
 id = "path_condition_controls_observed"
 scene = {build = "aipcland", check = "a", until = 45}
 each = [{build = "aipcland"}, {build = "aipcamph"}, {build = "aipclandy"}]
@@ -701,7 +648,6 @@ expect = "list(zip(win(40, 44, '陆路'), win(40, 44, '两栖'))) == [(1, 1)] * 
 # UnpackBuildingPlacement's BuildingPlacementDistance (CampaignLab work/re d63_b_fields.md 3, d191_b_eggteam.md).
 
 [[reading]]
-bench_id = "engine_aiplacement"
 id = "the_egg_unpacks_at_compactness_times_distance"
 item = ["AI 其他/BuildingPlacementDistance.Distance", "AI 战术/Tactic.Tactic=ExactExpansion", "AI 目标/AITargetingHeuristic.HeuristicType=UnpackBuildingPlacement"]
 scene = {build = "aiplb600", check = "b", until = 60.0}
@@ -716,7 +662,6 @@ simai ExactExpansion + UnpackBuildingPlacement: the egg joins the team, the team
 expect = "win(55, 59, '核心') == [0] * 5 and win(55, 59, '近450') == [near] * 5 and win(55, 59, '近1000') == [1] * 5"
 
 [[reading]]
-bench_id = "engine_aiplacement"
 id = "no_spot_within_the_min_distance_of_the_yards_exit_once_the_ignore_time_is_past"
 item = ["AI 目标/AITargetingHeuristic.MinDistanceFromConyardEntrance", "AI 目标/AITargetingHeuristic.IgnoreMinDistanceFromConyardEntranceForTime"]
 scene = {build = "aiplbm", check = "b", until = 60.0}
@@ -732,7 +677,6 @@ expect = "win(55, 59, '核心') == [0] * 5 and win(55, 59, '近450') == [near] *
 # Bench readings of benches/ai/production/checks.py#engine_aipowerabove (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aipowerabove"
 id = "power_above_named_replay"
 scene = {build = "aipabtrue", check = "a", until = 41}
 each = [{build = "aipabtrue", home = 4}, {build = "aipabfalse", home = 0}]
@@ -745,7 +689,6 @@ expect = "(win(40, 40, '坦克在家')[0], win(40, 40, '坦克总数')[0], win(4
 # Moved from tests/test_simai.py (T3 line B); rows[i] is the old _switch_run's rows[i] (same run, checked row by row).
 
 [[reading]]
-bench_id = "engine_aipoweradv"
 id = "power_advantage_gates_the_state_as_on_the_bench"
 scene = {build = "aipadv2", check = "a", until = 31.0}
 each = [{build = "aipadv2", n = 8, home = 0}, {build = "aipadv1", n = 4, home = 4}, {build = "aipadvh", n = 4, home = 0},
@@ -758,7 +701,6 @@ proves = "simai states: PowerAdvantageHeuristic gates the state"
 expect = "rows[5]['坦克在家'] == n and rows[29]['坦克在家'] == home"
 
 [[reading]]
-bench_id = "engine_aipoweradv"
 id = "team_min_power_advantage_holds_nobody_back"
 scene = {build = "aipadm1", check = "a", until = 31.0}
 each = [{build = "aipadm1", n = 8}, {build = "aipadm0", n = 4}, {build = "aipadm5", n = 8}]
@@ -767,7 +709,6 @@ proves = "simai teams: a team's MinPowerAdvantage holds nobody back"
 expect = "rows[5]['坦克在家'] == n and rows[19]['坦克在家'] == 0"
 
 [[reading]]
-bench_id = "engine_aipoweradv"
 id = "condition_heuristics_gate_the_state_as_on_the_bench"
 scene = {build = "aihtim", check = "a", until = 61.0}
 each = [{build = "aihtim", home = 32, gone = 34}, {build = "aihtima", home = 37, gone = 39},
@@ -784,7 +725,6 @@ let = {seq = "[r['坦克在家'] for r in rows]", last = "first('坦克在家', 
 expect = "all(v == 4 for v in seq) if home < 0 else abs(last - home) <= 3 and seq[gone + 2] == 0"
 
 [[reading]]
-bench_id = "engine_aipoweradv"
 id = "object_of_type_exists_counts_the_relationship_as_on_the_bench"
 scene = {build = "aihoe1", check = "a", until = 41.0}
 each = [{build = "aihoe1", out = true}, {build = "aihoef", out = false}]
@@ -795,7 +735,6 @@ proves = "simai states: ObjectOfTypeExistsHeuristic counts the filter's Relation
 expect = "(rows[39]['坦克在家'] == 0) == out"
 
 [[reading]]
-bench_id = "engine_aipoweradv"
 id = "object_of_type_exists_counts_only_what_stands_on_its_location"
 item = "AI 启发条件/ObjectOfTypeExistsHeuristic.Location"
 scene = {build = "aihol", check = "a", until = 41.0}
@@ -811,7 +750,6 @@ expect = "(rows[39]['坦克在家'] == 0) == out"
 # Bench readings of benches/ai/production/checks.py#engine_aipowerenemy (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aipowerenemy"
 id = "power_enemy_defenses_named_replay"
 scene = {build = "aipenoff", check = "a", until = 41}
 each = [{build = "aipenoff", home = 0}, {build = "aipenon", home = 8}]
@@ -822,7 +760,6 @@ expect = "(win(40, 40, '坦克在家')[0], win(40, 40, '坦克总数')[0], win(4
 # Bench readings of benches/ai/production/checks.py#engine_aipowerown (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aipowerown"
 id = "power_own_defenses_named_replay"
 scene = {build = "aipownoff", check = "a", until = 41}
 each = [{build = "aipownoff", home = 4}, {build = "aipownon", home = 0}]
@@ -833,7 +770,6 @@ expect = "(win(40, 40, '坦克在家')[0], win(40, 40, '坦克总数')[0], win(4
 # Bench readings of benches/ai/production/checks.py#engine_aipowervalue (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aipowervalue"
 id = "power_value_named_replay"
 scene = {build = "aipval1", check = "a", until = 41}
 each = [{build = "aipval1", home = 4}, {build = "aipval01", home = 0}]
@@ -845,7 +781,6 @@ expect = "(win(40, 40, '坦克在家')[0], win(40, 40, '坦克总数')[0], win(4
 # Skirmish personality rules: unit builder, build states, caps, personality choice, refinery placement (bench 2026-11-11 on).
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_stock_ai_builds_no_unit_of_ours_from_its_own_barracks"
 scene = {build = "aisknew", check = "y", until = 170}
 bench = """\
@@ -855,7 +790,6 @@ proves = "simai unit builder: units of ours are built only when a build state li
 expect = ["max(r['新维和'] for r in rows) == 0", "rows[-1]['维和总数'] + rows[-1]['标枪总数'] >= 1"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "listed_in_a_build_state_our_unit_takes_about_half_the_barracks"
 scene = {build = "aisknew2", check = "y", until = 170}
 bench = """\
@@ -866,7 +800,6 @@ let = {r = "rows[166]"}
 expect = "rows[27]['新维和'] >= 1 and r['新维和'] >= 0.4 * (r['新维和'] + r['维和总数'] + r['标枪总数'])"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_specific_unit_cap_holds_our_unit_at_two"
 scene = {build = "aiskcap", check = "y", until = 170}
 bench = """\
@@ -876,7 +809,6 @@ proves = "simai specific unit cap: the cap holds our unit at two, the others sti
 expect = ["max(r['新维和'] for r in rows[:149]) == 2 and rows[60]['新维和'] == 2", "rows[148]['维和总数'] + rows[148]['标枪总数'] >= 3"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "after_s150_the_capped_unit_is_built_again"
 scene = {build = "aiskcap", check = "y", until = 170}
 bench = "aiskcap (bench 11-12): 新维和 3 at s150, 4 from s155 to s168 (the cap counts owned units outside a container)"
@@ -884,7 +816,6 @@ proves = "simai specific unit cap: a unit counted out of its container lets the 
 expect = "rows[166]['新维和'] >= 3"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_thing_near_the_factory_blocks_the_entry"
 scene = {build = "aiskblkn", check = "y", until = 170}
 each = [{build = "aiskblkn"}, {build = "aiskblkr"}]
@@ -895,7 +826,6 @@ proves = "simai build entries: BlockIfThingNearFactory blocks the entry (score 0
 expect = ["max(r['新维和'] for r in rows) == 0", "rows[166]['维和总数'] + rows[166]['标枪总数'] >= 3"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_unit_listed_only_by_the_missions_own_state_never_comes_from_the_unit_builder"
 scene = {build = "aiskoff", check = "y", until = 170}
 bench = "aiskoff (PASS 11-12): aisknew2 whose heuristic is a flag nobody sets -> 新维和 0 to s168 while 维和 6, 标枪 12"
@@ -903,7 +833,6 @@ proves = "simai unit builder: a template only the mission own build state lists 
 expect = ["max(r['新维和'] for r in rows) == 0", "rows[166]['维和总数'] + rows[166]['标枪总数'] >= 3"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_personality_condition_matches_the_id_not_the_personality_type"
 scene = {build = "aiskpt", check = "pt", until = 40}
 each = [{build = "aiskpt"}, {build = "aiskpti"}]
@@ -914,7 +843,6 @@ proves = "simai personality condition: it matches the personality id, not the Pe
 expect = "{r['人格位'] for r in rows} == {10}"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_thing_beyond_the_distance_does_not_block"
 scene = {build = "aiskblkf", check = "y", until = 170}
 bench = "aiskblkf (the bear 400 away): 新维和 1 at s28, 9 by s167, as aisknew2 without the filter"
@@ -923,7 +851,6 @@ let = {got = "first('新维和')"}
 expect = ["got is not None and got <= 60", "rows[166]['新维和'] >= 4"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_bare_random_percent_is_a_percent"
 scene = {build = "aiskrand", check = "s", until = 170}
 bench = """\
@@ -934,7 +861,6 @@ let = {r = "rows[166]"}
 expect = "r['新标枪'] >= 1 and r['新维和'] >= 1"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_build_state_hung_at_hard_does_not_build_at_medium"
 scene = {build = "aiskdiff", check = "s", until = 170}
 bench = """\
@@ -944,7 +870,6 @@ proves = "simai build state Difficulty: a state hung at HARD does not build at M
 expect = ["max(r['新维和'] for r in rows) == 0", "rows[166]['新标枪'] >= 1"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_higher_constant_score_takes_the_barracks_every_time"
 item = "AI 造兵/BuildEntry.Score"
 scene = {build = "aisksp", check = "s", until = 170}
@@ -955,7 +880,6 @@ proves = "simai CONSTANT entries: the Score is the score, the higher one is orde
 expect = ["max(r['新标枪'] for r in rows) == 0", "rows[166]['新维和'] >= 4"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_constant_scores_swapped_swap_the_unit"
 item = "AI 造兵/BuildEntry.Score"
 scene = {build = "aisksj", check = "s", until = 170}
@@ -966,7 +890,6 @@ proves = "simai CONSTANT entries: swapping the Scores swaps the unit"
 expect = ["max(r['新维和'] for r in rows) == 0", "rows[166]['新标枪'] >= 4"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "no_team_is_polled_with_no_teams_to_recruit"
 item = "AI 全局常量/AIData.Optimization_NumTeamsToRecruit"
 scene = {build = "aiskad", check = "a", until = 356}
@@ -979,7 +902,6 @@ expect = ["rows[-1]['激流总数'] >= 1", "all(r['激流在家'] == min(r['激�
           "rows[-1]['出门帧'] > rows[-30]['出门帧']", "rows[-1]['我方建筑'] == 3"]   # 激流在家 counts to 8 (counted most)
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "max_recruit_distance_1_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.MaxRecruitDistance"
 scene = {build = "aiskmrd", check = "fm", until = 250}
@@ -996,7 +918,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "team_seconds_600_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.TeamSeconds"
 scene = {build = "aiskts", check = "fm", until = 250}
@@ -1013,7 +934,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_wealth_constants_leave_the_skirmish_team_as_stock"
 item = ["AI 全局常量/AIData.ResourcesWealthy", "AI 全局常量/AIData.ResourcesPoor", "AI 全局常量/AIData.TeamWealthyMod",
         "AI 全局常量/AIData.TeamPoorMod", "AI 全局常量/AIData.TeamResourcesToBuild"]
@@ -1034,7 +954,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_ai_layer_constants_leave_the_skirmish_team_as_stock"
 item = ["AI 全局常量/AIData.ForceSkirmishAI", "AI 全局常量/AIData.WaitForOthers", "AI 全局常量/AIData.HordesWaitForHordes",
         "AI 全局常量/AIData.AttackMoveUsesFormations", "AI 全局常量/AIData.FormationRowDepth",
@@ -1058,7 +977,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_unit_layer_constants_leave_the_skirmish_team_as_stock"
 item = ["AI 全局常量/AIData.RepulsedDistance", "AI 全局常量/AIData.EnableRepulsors", "AI 全局常量/AIData.WadeWaterDepth",
         "AI 全局常量/AIData.DeepWaterDepth", "AI 全局常量/AIData.AttackUsesLineOfSight"]
@@ -1080,7 +998,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_transport_entry_cache_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TimeToCacheCanEnterTransport"
 scene = {build = "aiskot", check = "fm", until = 250}
@@ -1099,7 +1016,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_mobile_reach_cache_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TimeToCacheCanReachMobileTarget"
 scene = {build = "aiskocm", check = "fm", until = 250}
@@ -1117,7 +1033,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_tactics_kick_period_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TacticsEmergencyKickPeriod"
 scene = {build = "aiskock", check = "fm", until = 250}
@@ -1134,7 +1049,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "no_efficiency_updates_leave_the_attack_team_at_the_player_s_base"
 scene = {build = "aiskoe", check = "fm", until = 268}
 bench = """\
@@ -1148,7 +1062,6 @@ mismatch = "the simulator does not read NumEfficiencyUpdates: its aiskoe is stoc
 expect = ["rows[-1]['激流到'] >= 3", "all(r['维和到'] == 0 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "one_efficiency_update_a_frame_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_NumEfficiencyUpdates"
 scene = {build = "aiskoe1", check = "fm", until = 250}
@@ -1167,7 +1080,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "an_immobile_reach_cache_of_an_hour_brings_the_riders_in_with_the_riptides"
 scene = {build = "aiskoci", check = "fm", until = 268}
 bench = """\
@@ -1182,7 +1094,6 @@ let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", p
 expect = ["pk - riptide <= 10", "all(r['激流在家'] >= 8 for r in rows[-20:])"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "no_immobile_reach_cache_holds_the_riders_back"
 scene = {build = "aiskoci0", check = "fm", until = 268}
 bench = """\
@@ -1196,7 +1107,6 @@ let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", p
 expect = ["pk - riptide >= 12"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "use_formations_false_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.UseFormations"
 scene = {build = "aiskfof", check = "fm", until = 250}
@@ -1214,7 +1124,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_attack_teams_peacekeepers_reach_the_base_with_its_riptides"
 scene = {build = "aiskfof", check = "fm", until = 250}
 each = [{build = "aiskfof"}, {build = "aiskfon"}]
@@ -1235,7 +1144,6 @@ let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", p
 expect = "pk - riptide <= 2"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_stock_skirmish_team_reaches_the_player_s_base_at_s188"
 scene = {build = "aiskfon", check = "fm", until = 250}
 bench = """\
@@ -1249,7 +1157,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["178 <= times[first] <= 199", "10 <= times[three] - times[first] <= 20"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "group_fudge_200_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.SkirmishGroupFudgeValue"
 scene = {build = "aiskgf", check = "fm", until = 250}
@@ -1266,7 +1173,6 @@ let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", thr
 expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_peacekeeper_gatherer_leaves_the_skirmish_ai_as_stock"
 item = "AI 阵营/ArmyDefinition.GathererTemplate"
 scene = {build = "aiskga", check = "fm", until = 250}
@@ -1285,7 +1191,6 @@ expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30
           "rows[-1]['矿车'] == 2"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "an_energy_producer_and_wall_piece_swap_leaves_the_skirmish_ai_as_stock"
 item = ["AI 阵营/ArmyDefinition.EnergyProducer", "AI 阵营/ArmyDefinition.WallPiece"]
 scene = {build = "aiskew", check = "fm", until = 250}
@@ -1305,7 +1210,6 @@ expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30
           "rows[-1]['矿车'] == 2"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_new_barracks_first_unit_is_the_unit_builders"
 scene = {build = "aiskvveh", check = "t", until = 100}
 bench = """\
@@ -1315,7 +1219,6 @@ proves = "simai unit builder: a new barracks first unit is the unit builder draw
 expect = ["rows[27]['警犬总数'] == 1 and rows[27]['标枪总数'] == 0", "max(r['维和总数'] for r in rows) == 0", "rows[98]['标枪总数'] == 6 and rows[98]['警犬总数'] == 1"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_medium_unit_cap_of_3_holds_the_army_at_4"
 scene = {build = "aiskuc", check = "uc", until = 100.0}
 bench = """\
@@ -1326,7 +1229,6 @@ let = {army = "[r['兵数'] for r in rows]"}
 expect = "max(army) == 4 and army[-1] == 4"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "after_s110_the_opening_riptides_pass_the_unit_cap"
 scene = {build = "aiskuc", check = "uc", until = 145.0}
 bench = """\
@@ -1337,7 +1239,6 @@ let = {army = "[r['兵数'] for r in rows]"}
 expect = ["max(army[:110]) == 4 and army[-1] == 10", "sorted(set(army[100:])) == [4, 6, 8, 10]"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_unit_cap_counts_the_miners"
 scene = {build = "aiskuc7", check = "uc", until = 110.0}
 bench = """\
@@ -1352,7 +1253,6 @@ s59. The model draws other soldiers (B189 moved the draws, the same as aiskirm) 
 since before model 12dfca8. Needs the miner's time on the bench (refinery order / done), not a constant."""
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_unit_cap_holds_the_build_states_unit_too"
 scene = {build = "aiskucn", check = "ucn", until = 110.0}
 bench = "aiskucn ucn (aisknew2 + UnitCap 3 MEDIUM): 兵数 5 and 新维和 2 from s33 to s111 (uncapped 9 by s167)"
@@ -1360,7 +1260,6 @@ proves = "simai unit cap: the build state unit order checks UnitCap too"
 expect = "max(r['新维和'] for r in rows) == 2 and max(r['兵数'] for r in rows) == 5"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_personality_whose_skirmish_gate_is_closed_is_used_whatever_its_side"
 scene = {build = "aisksd1", check = "sd", until = 40}
 bench = """\
@@ -1370,7 +1269,6 @@ proves = "simai personality choice: with SkirmishPersonality false Side acts now
 expect = "{r['人格位'] for r in rows} == {9}"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_skirmish_personality_of_another_side_is_replaced"
 scene = {build = "aisksd2", check = "sd", until = 40}
 bench = """\
@@ -1380,7 +1278,6 @@ proves = "simai personality choice: a skirmish personality of another side is re
 expect = "all(not r['人格位'] & 1 and r['人格位'] & 8 for r in rows)"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_personality_map_takes_the_first_mapped_personality_of_the_faction"
 scene = {build = "aisksd3", check = "sd", until = 40}
 bench = """\
@@ -1390,7 +1287,6 @@ proves = "simai personality choice: PersonalityMap reads the mapped personality'
 expect = "{r['人格位'] for r in rows} == {264}"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_computer_player_without_a_personality_is_neither_hunt_nor_allied_balanced"
 scene = {build = "aisksd4", check = "sd", until = 40}
 bench = """\
@@ -1400,7 +1296,6 @@ proves = "simai personality choice: a computer player without a personality is n
 expect = "{r['人格位'] for r in rows} == {8}"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "seven_inert_personality_fields_change_nothing"
 scenes = {base = {build = "aiskirm", check = "ib", until = 160.0}, inert = {build = "aiskinb", check = "ib", until = 160.0}}
 bench = """\
@@ -1410,7 +1305,6 @@ proves = "simai personality fields: seven fields read as acting nowhere change n
 expect = "inert == base"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_resource_node_search_radius_of_5000_changes_nothing_on_a_plain_skirmish"
 scenes = {base = {build = "aiskirm", check = "ib", until = 160.0}, radius = {build = "aiskind", check = "ib", until = 160.0}}
 bench = """\
@@ -1420,7 +1314,6 @@ proves = "simai personality fields: ResourceNodeSearchRadius 5000 changes nothin
 expect = "radius == base"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "seven_conditional_personality_fields_change_nothing_on_a_plain_skirmish"
 scenes = {base = {build = "aiskirm", check = "ib", until = 160.0}, seven = {build = "aiskins", check = "ib", until = 160.0}}
 bench = """\
@@ -1430,7 +1323,6 @@ proves = "simai personality fields: seven conditional fields change nothing on a
 expect = "seven == base"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "refinery_placement_far_rings_add_refineries"
 scene = {build = "aiskinp", check = "ib", until = 160.0}
 bench = """\
@@ -1440,7 +1332,6 @@ proves = "simai refinery placement: far rings add refineries (third at s158)"
 expect = "rows[155]['建筑码'] // 10 % 10 == 3"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_third_refinery_goes_to_the_east_field_or_nowhere"
 scene = {build = "aiskirm", check = "rp", until = 160.0}
 each = [{build = "aiskirm", third = 2}, {build = "aiskin1", third = 3}, {build = "aiskin0", third = 3}, {build = "aiskinp", third = 3}]
@@ -1451,7 +1342,6 @@ proves = "simai refinery placement: the third refinery goes to the east field or
 expect = ["rows[100]['矿区码'] == 2", "rows[158]['矿区码'] == third"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "stock_refineries_stand_on_ring_5_of_each_east_node_at_minus_three_sixteenths"
 scene = {build = "aiskirm", check = "rpx", until = 160.0}
 bench = """\
@@ -1467,7 +1357,6 @@ B191 (D138 pre-check, read): ring 4 at -3 stands 121 off node A's default spot; 
 test, R or the node radius is not as modelled (D138 1; asked in b191_refinery_ring4.md)"""
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_collector_shape_reserved_at_the_nodes_moves_no_refinery"
 item = "AI 阵营/ArmyDefinition.PrimaryResourceNodeCollector"
 scenes = {s = {build = "aiskirm", check = "rpx", until = 160.0}, w = {build = "aiskpnw", check = "rpx", until = 160.0}, p = {build = "aiskpnp", check = "rpx", until = 160.0}}
@@ -1480,7 +1369,6 @@ let = {steps = "lambda rows: (lambda xs: [v for i, v in enumerate(xs) if not i o
 expect = ["kw == ks", "kp == ks", "len(ks) >= 3"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "ticks_0_and_a_far_start_place_alike_and_keep_placing"
 scenes = {a = {build = "aiskin0", check = "rpx", until = 160.0}, b = {build = "aiskin1", check = "rpx", until = 160.0}}
 bench = """\
@@ -1490,7 +1378,6 @@ proves = "simai refinery placement: Ticks 0 and a far start fall back alike and 
 expect = ["[(r['矿场X'], r['矿场Y']) for r in a] == [(r['矿场X'], r['矿场Y']) for r in b]", "first('矿场X', rows=a) < 60", "a[158]['矿场X'] > a[100]['矿场X'] > a[60]['矿场X'] > 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "ticks_0_puts_the_first_refinery_where_the_bench_did"
 scene = {build = "aiskin0", check = "rpx", until = 160.0}
 bench = """\
@@ -1505,7 +1392,6 @@ B204: node_side_spot puts it at A + 36 = -16 deg, r 600 = (4427,3235), strip x27
 One strip off"""
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "turned_east_nodes_turn_the_first_refinery_to_the_west_side"
 scene = {build = "aiskirmr", check = "rpx", until = 160.0}
 bench = """\
@@ -1522,7 +1408,6 @@ B191 (D138 pre-check, read): ring 4 at -3 stands 121 off node A's default spot; 
 test, R or the node radius is not as modelled (D138 1; asked in b191_refinery_ring4.md)"""
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "allied_build_radius_over_the_ais_own_does_not_move_its_structures"
 scenes = {a = {build = "acbr0", check = "rpb", until = 40.0}, b = {build = "acbr1", check = "rpb", until = 40.0}}
 bench = """\
@@ -1535,7 +1420,6 @@ let = {at = "first('其他X', rows=a)", second = "next(r for r in a if r['其他
 expect = ["a == b", "a[at]['建筑码'] == 100 and 10 <= a[at]['其他X'] <= 11 and a[at]['其他Y'] == 17", "(second['其他X'] - a[at]['其他X'], second['其他Y'] - a[at]['其他Y']) == (21, 17)"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_nodes_suggested_offset_moves_no_ai_refinery"
 item = "物体模块 Behaviors/AssistedPlacementInfoBehavior"
 scenes = {s = {build = "aiskirm", check = "rpx", until = 160.0}, o = {build = "aiskapo", check = "rpx", until = 160.0}, p = {build = "aiskaps", check = "rpx", until = 160.0}}
@@ -1550,7 +1434,6 @@ let = {steps = "lambda rows: (lambda xs: [v for i, v in enumerate(xs) if not i o
 expect = ["steps(o) == ks", "steps(p) == ks", "len(ks) >= 3"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_refinerys_placement_hint_turned_away_moves_no_ai_refinery"
 scenes = {o = {build = "aiskapo", check = "rpx", until = 160.0}, a = {build = "aiskapa", check = "rpx", until = 160.0}}
 bench = """\
@@ -1563,7 +1446,6 @@ let = {steps = "lambda rows: (lambda xs: [v for i, v in enumerate(xs) if not i o
 expect = ["steps(a) == steps(o)", "len(steps(o)) >= 3"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_refinerys_reserved_box_keeps_the_ais_barracks_off_its_front_spot"
 item = "物体模块 Behaviors/StructurePlacementBehavior"
 scenes = {a = {build = "aiskrs1", check = "rpb", until = 40.0}, b = {build = "aiskrs0", check = "rpb", until = 40.0}}
@@ -1578,7 +1460,6 @@ let = {at = "first('其他X', rows=a)", bt = "first('其他X', rows=b)"}
 expect = ["b[bt]['建筑码'] == 100 and 10 <= b[bt]['其他X'] <= 11 and b[bt]['其他Y'] == 17", "a[at]['建筑码'] == 100 and not (10 <= a[at]['其他X'] <= 11 and a[at]['其他Y'] == 17)"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "turned_east_nodes_give_one_refinery_each_and_no_third"
 scene = {build = "aiskirmr", check = "rpx", until = 160.0}
 bench = "aiskirmr rpx (B190): 矿场X / 矿场Y 17 / 15 at s49, 36 / 32 at s68 (second +19 / +17), the same to s264"
@@ -1591,7 +1472,6 @@ B190: the bench puts aiskirmr's first on strip x17 (sim x18: ring 6, not 5?) and
 unread"""
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "ticks_0_falls_back_alike_whichever_way_the_nodes_face"
 scenes = {a = {build = "aiskin0", check = "rpx", until = 160.0}, b = {build = "aiskin0r", check = "rpx", until = 160.0}}
 bench = """\
@@ -1601,7 +1481,6 @@ proves = "simai refinery placement: where a refinery goes once every node fails 
 expect = "[(r['矿场X'], r['矿场Y']) for r in a] == [(r['矿场X'], r['矿场Y']) for r in b]"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "front_structures_face_the_map_centre_from_the_yard"
 scene = {build = "aiskin0", check = "rpb", until = 110.0}
 each = [{build = "aiskin0"}, {build = "aiskin0r"}]
@@ -1613,7 +1492,6 @@ let = {at = "first('其他X')", wf = "first('建筑码', lambda v: v >= 1000)", 
 expect = ["rows[at]['建筑码'] == 100 and (rows[at]['其他X'], rows[at]['其他Y']) == (11, 17)", "wf is not None", "step in ((13, 15), (14, 15), (9, 21))"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "against_conscripts_dogs"
 scene = {build = "aiskvinf", check = "t", until = 157}
 # re-shot 12-03 after A465
@@ -1627,7 +1505,6 @@ expect = [
 mismatch = "At s152-s156 the model has 7 Peacekeepers, 0 Javelins, 7 dogs and 0 engineers; the bench has 4-5 Peacekeepers, 0 Javelins, 6 dogs and 1 engineer."
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "test_against_conscripts_the_dogs_reach_their_cap_of_six"
 scene = {build = "aiskvinf", check = "t", until = 146}
 bench = "2026-11-12 (B round 140): 警犬 6 by s43, held at 6 to s145."
@@ -1636,7 +1513,6 @@ expect = "win(43, 145, '警犬总数') == [6] * 103"
 mismatch = "sim 4 dogs at s43, 5 at s44, 6 from s47 (the uniform draw's stream, A owns it; cause of the delay unconfirmed); bench 6 from s43"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "release_to_priority_named_transfer_skips_the_pool"
 scene = {build = "aiskirm", check = "m", until = 170}
 # re-shot 12-03 after A465: all 8 transfer at s129, pool 0 and peak 1.
@@ -1653,7 +1529,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "release_to_priority_transfers_defense_without_a_pool_round_trip"
 scene = {build = "aiskirm", check = "m", until = 170}
 bench = "aiskirm:m retail 11-11: defense 8 -> 0, Cleanup 99 -> 8 at s129, pool peak 1 then and 2 at s134."
@@ -1673,7 +1548,6 @@ mismatch = "A round 202 (model fca219e): model defense 9 -> 0 and Cleanup 99 -> 
 # written as the bench second). 警犬 200, 维和 200, 标枪 300 (retail BuildCost); the engineer is not the deposit's.
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_builds_infantry_in_the_opening_until_the_deposit_is_spent"
 scene = {build = "aiskirm", check = "u", until = 300}
 # re-shot 12-03 after A465: first dog s23, 2 dogs / 3 Javelins / 3 Peacekeepers by s61 (1900 spent).
@@ -1685,7 +1559,6 @@ let = {at = "lambda s: next(r for t, r in zip(times, rows) if t >= s)", spent = 
 expect = ["start < 38", "1800 <= spent(at(127)) <= 2000"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_barracks_spends_only_the_deposit_and_most_of_it_by_60_s"
 scene = {build = "aiskirm", check = "u", until = 300}
 # re-shot 12-03 after A465: the s68 composition costs 1900; the dog counter ends at s97.
@@ -1697,7 +1570,6 @@ let = {at = "lambda s: next(r for t, r in zip(times, rows) if t >= s)", spent = 
 expect = ["spent(at(127)) <= 2000", "spent(at(68)) >= 1800"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_barracks_builds_nothing_between_70_and_120_s"
 scene = {build = "aiskirm", check = "u", until = 300}
 bench = """\
@@ -1708,7 +1580,6 @@ let = {kinds = "lambda r: (r['警犬总数'], r['维和总数'], r['标枪总数
 expect = "len(span) >= 40 and len(set(span)) == 1"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_barracks_mix_matches_the_bench"
 scene = {build = "aiskirm", check = "u", until = 300}
 bench = """\
@@ -1719,7 +1590,6 @@ let = {r = "next(r for t, r in zip(times, rows) if t >= 127)"}
 expect = "r['警犬总数'] > 0 and r['维和总数'] > 0 and r['标枪总数'] > 0"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "unit_modifier_zero_changes_nothing_as_on_the_bench"
 scenes = {base = {build = "aiskirm", check = "u", until = 100}, zero = {build = "aiskmod", check = "u", until = 100}}
 bench = """\
@@ -1730,7 +1600,6 @@ let = {r = "zero[87]"}
 expect = ["zero == base", "r['警犬总数'] > 0 and r['维和总数'] > 0 and r['标枪总数'] > 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_builds_again_after_the_opening"
 scene = {build = "aiskirm", check = "u", until = 300}
 # re-shot 12-03 after A465: c records 3 Peacekeepers / 3 Javelins at s127 and 6 / 5 at s168.
@@ -1743,7 +1612,6 @@ expect = "made(at(168)) > made(at(127))"
 # seed 1's restart went s164 -> s148. Seeds 1-6 on the simulator: 164/151/153/148/151/151 before, 148/151/162/148/151/186
 # after; bench s134-149.5. The slower-production class (B round 217, engine_aicap aicapmed) is still open.
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_builds_again_as_soon_as_the_opening_is_done"
 scene = {build = "aiskirm", check = "u", until = 300}
 # re-shot 12-03 after A465: c records the fourth Peacekeeper at s134.
@@ -1755,7 +1623,6 @@ let = {made = "lambda r: r['警犬总数'] + r['维和总数'] + r['标枪总数
 expect = "again is not None and again <= 153"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "order_account_production_deposit_feeds_the_barracks"
 scene = {build = "aiskacp", check = "v", until = 110}
 # re-shot 12-03 after A465: infantry 1 at s24 and 8 at s61, still 8 at s69.
@@ -1764,7 +1631,6 @@ proves = "simai order Account: a PRODUCTION Deposit feeds the barracks, the rebu
 expect = "next(r for t, r in zip(times, rows) if t >= 69)['步兵'] >= 6"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "order_account_defense_deposit_leaves_the_barracks_idle"
 scene = {build = "aiskacd", check = "v", until = 110}
 bench = "aiskacd v (2026-11-10, PASS): with the Deposit into DEFENSE no infantry to s109 (~100 s after the wake)"
@@ -1772,7 +1638,6 @@ proves = "simai order Account: the barracks spends only PRODUCTION, which the op
 expect = "max(r['步兵'] for r in rows) == 0"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "order_account_defense_deposit_buys_towers"
 scenes = {d = {build = "aiskacd", check = "v", until = 110}, p = {build = "aiskacp", check = "v", until = 110}}
 bench = """\
@@ -1783,7 +1648,6 @@ let = {one = "next(i for i, r in enumerate(d) if r['塔数'] >= 1)", two = "next
 expect = ["44 <= one + 1 <= 54 and 64 <= two + 1 <= 74", "max(r['塔数'] for r in d) == 2", "max(r['塔数'] for r in p) == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "order_account_towers_leave_the_structures_on_time"
 scenes = {d = {build = "aiskacd", check = "v", until = 110}, p = {build = "aiskacp", check = "v", until = 110}}
 bench = "bench v: aiskacd's structures keep aiskacp's timeline (4th s50 -> s49, 5th s71 -> s69)"
@@ -1791,7 +1655,6 @@ proves = "simai base defense builder: the towers build beside the opening's stru
 expect = "[r['建筑数'] - r['塔数'] for r in d] == [r['建筑数'] - r['塔数'] for r in p]"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "after_the_opening_the_defense_share_buys_towers_while_the_bank_covers_them"
 scenes = {rich = {build = "aiskirm", check = "d", until = 245}, gift = {build = "aiskirmlow", check = "f", until = 245}, low = {build = "aiskirmlow", check = "d", until = 245}}
 bench = """\
@@ -1802,7 +1665,6 @@ let = {at = "next(i for i, r in enumerate(gift) if r['塔数'] >= 1)"}
 expect = ["max(r['塔数'] for r in rich) == 2", "max(r['塔数'] for r in gift) == 1 and 179 <= at + 1 <= 194", "max(r['塔数'] for r in low) == 0"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "after_the_opening_20000_at_the_wake_buys_no_tower"
 scene = {build = "aiskirm20", check = "d", until = 230}
 bench = """\
@@ -1812,7 +1674,6 @@ proves = "simai budget: the DEFENSE share reads 5 % x the money now, it does not
 expect = "max(r['塔数'] for r in rows) == 0"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "after_the_opening_an_early_gift_buys_a_tower_20_s_later"
 scene = {build = "aiskirmlow", check = "w", until = 245}
 # re-shot 12-03 after A465: the single tower again appears at s156.
@@ -1822,7 +1683,6 @@ let = {at = "times[first('塔数', lambda v: v >= 1)]"}
 expect = ["151 <= at <= 162", "max(r['塔数'] for r in rows) == 1"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "after_the_opening_the_towers_come_at_140_and_160_s"
 scene = {build = "aiskirm", check = "x", until = 245}
 # re-shot 12-03 after A465: first tower s148, second s168.
@@ -1834,7 +1694,6 @@ let = {one = "times[first('塔数', lambda v: v >= 1)]", two = "times[first('塔
 expect = ["144 <= one <= 153 and 164 <= two <= 173", "max(r['塔数'] for r in rows) == 2"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "after_the_opening_two_power_plants_and_an_airfield"
 scene = {build = "aiskirm", check = "x", until = 245}
 # re-shot 12-03 after A465: extra power plants s138 and s148, airfield s202.
@@ -1846,7 +1705,6 @@ let = {p3 = "times[first('建筑码', lambda v: v % 10 >= 3)]", p4 = "times[firs
 expect = ["133 <= p3 <= 144 and 143 <= p4 <= 154", "max(r['建筑码'] % 10 for r in rows) == 4", "193 <= air <= 211"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "desired_excess_power_buffer_0_builds_no_plant_and_no_airfield"
 scene = {build = "aiskpw0", check = "x", until = 230}
 bench = "engine_aiskirm x on aiskpw0 (2026-11-10, PASS): DesiredExcessPowerBuffer 0 -> 1122 to s228, 空军 0 to s228"
@@ -1854,7 +1712,6 @@ proves = "simai build states: buffer 0 builds no plant after the opening, and it
 expect = "max(r['建筑码'] % 10 for r in rows) == 2 and max(r['空军'] for r in rows) == 0"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "desired_excess_power_buffer_300_builds_four_plants"
 scene = {build = "aiskpw3", check = "x", until = 230}
 # re-shot 12-03 after A465: all four plant timings reproduced.
@@ -1864,7 +1721,6 @@ let = {got = "[times[first('建筑码', lambda v, n=n: v % 10 >= n)] for n in (3
 expect = ["max(r['建筑码'] % 10 for r in rows) == 6", "all(abs(g - e) <= 4 for g, e in zip(got, (138, 148, 158, 168)))"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "desired_excess_power_buffer_300_airfield_comes_at_194_s"
 scene = {build = "aiskpw3", check = "x", until = 230}
 # re-shot 12-03 after A465
@@ -1877,7 +1733,6 @@ expect = "air is not None and 196 <= times[air] <= 207"
 # seconds, the bench wakes s8: "N s after the wake" is written as the bench second)
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_first_team_out_is_cleanup_before_the_players_losses"
 scene = {build = "aiskirm", check = "p", until = 240}
 # re-shot 12-03 after A465: Cleanup first at s128, buildings lost from s202 through s222.
@@ -1889,7 +1744,6 @@ let = {go = "first('清扫', lambda v: v not in (0, 99))", hit = "first('我方�
 expect = ["go is not None and 108 <= times[go] <= 148", "hit is not None and times[hit] > times[go]"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_after_the_last_building_no_cleanup_team_takes_men_back"
 scene = {build = "aiskirm", check = "p", until = 240}
 bench = """\
@@ -1901,7 +1755,6 @@ let = {gone = "first('我方建筑', lambda v: v == 0)"}
 expect = ["gone is not None", "all(r['清扫'] in (0, 99) for r in rows[gone:])", "rows[-1]['防御型'] >= 14"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_cleanup_rides_its_riptides_and_gets_out_at_the_base"
 scene = {build = "aiskirm", check = "pr", until = 240}
 # re-shot 12-03 after A465: at least 4 aboard s136.73, 0 aboard s193.27, first building lost s204.87.
@@ -1916,7 +1769,6 @@ expect = ["on is not None and off is not None and drop is not None", "47 <= time
 mismatch = "The bench carries the riders for about 57 s and the model for 23 s (s134 to s157); both unload before the first building is lost."
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_cleanup_boards_six_not_seven"
 scene = {build = "aiskirm", check = "pr", until = 240}
 bench = "B 2026-11-22 aiskirm pr (CampAISkirmPr_mcp_1122_102300 and 102714): at most 6 aboard (s138-158.2), never 7"
@@ -1925,7 +1777,6 @@ expect = "max(r['车内步兵'] for r in rows) == 6"
 mismatch = "sim 7 aboard from s135 (every member the two Riptides hold); the bench 6 -- which one stays out is not read"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_scout_dog_stays_out"
 scene = {build = "aiskirm", check = "b", until = 180}
 bench = """\
@@ -1937,7 +1788,6 @@ expect = ["out is not None and times[out] < 60",
           "all(r['警犬总数'] - r['警犬在家'] >= 1 for t, r in zip(times, rows) if times[out] <= t <= 178)"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "skirmish_ai_engineer_tactic_captures_the_derrick"
 scene = {build = "aiskirm", check = "et", until = 230}
 # re-shot 12-03 after A465: empty team s128, engineer s145, at derrick s218, captured s223.
@@ -1955,7 +1805,6 @@ expect = ["125 <= after('工程队', 0, 11) <= 132 and 141 <= after('工程队',
           "owned is not None and 216 <= owned <= 228 and all(r['工程队'] == 99 for t, r in zip(times, rows) if t > owned)"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "cleanups_first_commit_leaves_the_two_lowest_ids_in_scouts"
 scene = {build = "aiskirmc", check = "m", until = 170, teams = true}
 # re-shot 12-03 after A465
@@ -1969,7 +1818,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "cleanups_first_commit_takes_all_eight_defenders"
 scene = {build = "aiskirmc", check = "m", until = 170, teams = true}
 # re-shot 12-03 after A465
@@ -1980,7 +1828,6 @@ expect = "len(first['members']) == 8"
 mismatch = "Both runs transfer the whole roster. The bench transfers eight at f1957; the model starts with nine defenders and transfers all nine at f1952."
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "best_unit_expected_picks_the_counter_infantry"
 scene = {build = "aiskvinf", check = "z", until = 186}
 each = [{build = "aiskvinf", chosen = "维和总数", other = "标枪总数", bare = 169, by = 167, n = 7},
@@ -1997,7 +1844,6 @@ expect = ["all(v >= 4 for v in win(150, 159, chosen))", "win(150, 159, other) ==
           "all(r[other] == 0 for t, r in zip(times, rows) if t <= bare)", "win(by, by, chosen)[0] >= n"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_war_factory_adds_riptides_only_against_infantry"
 scene = {build = "aiskvinf", check = "z", until = 186}
 each = [{build = "aiskvinf", lo = 5, hi = 6, t0 = 165, t1 = 169}, {build = "aiskvveh", lo = 3, hi = 3, t0 = 136, t1 = 185}]
@@ -2008,7 +1854,6 @@ proves = "simai build states: the expected efficiency ranks the Riptide over the
 expect = "all(lo <= v <= hi for v in win(t0, t1, '激流总数'))"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_defensive_preference_turns_the_first_pick_against_tanks"
 scene = {build = "aiskvd9", check = "z", until = 170}
 each = [{build = "aiskvd9", chosen = "维和总数", other = "标枪总数"}, {build = "aiskvd0", chosen = "标枪总数", other = "维和总数"}]
@@ -2019,7 +1864,6 @@ proves = "simai build states: the first barracks pick turns on K's time in frame
 expect = "first(chosen) is not None and (first(other) is None or first(chosen) < first(other))"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_nearby_multiplier_turns_the_first_pick_against_the_infantry_at_the_yard"
 scene = {build = "aisknr4", check = "z", until = 170}
 each = [{build = "aisknr4", chosen = "维和总数", other = "标枪总数"}, {build = "aisknr0", chosen = "标枪总数", other = "维和总数"}]
@@ -2031,7 +1875,6 @@ proves = "simai build states: the expected-enemy weight of units near the AI's b
 expect = "first(chosen) is not None and (first(other) is None or first(chosen) < first(other))"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_nearby_multiplier_counts_only_inside_the_nearby_distance"
 scene = {build = "aisknrd", check = "z", until = 170}
 each = [{build = "aisknrd", chosen = "标枪总数", other = "维和总数"}]
@@ -2044,7 +1887,6 @@ proves = "simai build states: the nearby weight goes to the enemy units within U
 expect = "first(chosen) is not None and (first(other) is None or first(chosen) < first(other))"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "at_1000_percent_the_javelins_wait_to_s66"
 scene = {build = "aiskvd9", check = "z", until = 170}
 # re-shot 12-03 after A465
@@ -2057,7 +1899,6 @@ mismatch = "First Javelin: sim s62 after five Peacekeepers; bench s66 after six 
 # AccountShare SLUSH_FUND (CampaignLab work/re c_slush_report.md; the program: work/re d64 2-5).
 
 [[reading]]
-bench_id = "engine_aislush"
 id = "the_opening_builds_its_plants_whatever_the_slush_share"
 scene = {build = "aislush100", check = "a", until = 42.0}
 each = [{build = "aislush100"}, {build = "aislush0"}]
@@ -2068,7 +1909,6 @@ proves = "simai opening: the opening's builds are not paid from a budget share"
 expect = "win(40, 41, '电厂') == [2, 2]"
 
 [[reading]]
-bench_id = "engine_aislush"
 id = "the_slush_fund_line_funds_no_defense"
 item = "AI 经济/AccountShare.Account=SLUSH_FUND"
 scene = {build = "aislsdef", check = "d", until = 62.0}
@@ -2082,7 +1922,6 @@ work/re d64 5, no affordability check reads account 5)"""
 expect = "win(60, 61, '炮塔') == [turrets] * 2"
 
 [[reading]]
-bench_id = "engine_aislush"
 id = "a_rich_slush_line_buys_no_third_turret"
 scene = {build = "aislrich", check = "f", until = 150.0}
 bench = """\
@@ -2092,7 +1931,6 @@ proves = "simai base defense tower: a SLUSH_FUND line does not count in the defe
 expect = "max(r['塔在基地'] for r in rows) == 2 and rows[60]['塔在基地'] == 2"
 
 [[reading]]
-bench_id = "engine_aislush"
 id = "a_special_operations_or_technology_line_halves_the_defense_share"
 item = ["AI 经济/AccountShare.Account=SPECIAL_OPERATIONS", "AI 经济/AccountShare.Account=TECHNOLOGY"]
 scene = {build = "aislspec", check = "f", until = 150.0}
@@ -2107,7 +1945,6 @@ expect = "max(r['塔在基地'] for r in rows) == 1 and rows[60]['塔在基地']
 # Bench readings of benches/ai/production/checks.py#engine_aitechshare (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aitechshare"
 id = "tech_share_ownership_control"
 scene = {build = "aitechlow", check = "a", until = 41}
 each = [{build = "aitechlow", own = 1}, {build = "aitechhigh", own = 2}]
@@ -2116,7 +1953,6 @@ proves = "simai initial tech ownership: the owner count control, independent of 
 expect = "win(1, 40, '油井数') == [own] * 40"
 
 [[reading]]
-bench_id = "engine_aitechshare"
 id = "tech_share_initial_ownership[aitechlow]"
 item = "AI 启发条件/TechBuildingShareHeuristic.Above"
 scene = {build = "aitechlow", check = "a", until = 41}
@@ -2125,7 +1961,6 @@ proves = "simai tech-share heuristic: Above=true turns the gate (75 % true on, 7
 expect = "(win(40, 40, '低阈下')[0], win(40, 40, '低阈上')[0], win(40, 40, '高阈下')[0]) == (4, 0, 4)"
 
 [[reading]]
-bench_id = "engine_aitechshare"
 id = "tech_share_initial_ownership[aitechhigh]"
 scene = {build = "aitechhigh", check = "a", until = 41}
 bench = "Engine s40: tech-share gates (low-threshold below, low-threshold above, high-threshold below) read 4/0/4."
@@ -2133,7 +1968,6 @@ proves = "simai tech-share heuristic: Above=true turns the gate (75 % true on, 7
 expect = "(win(40, 40, '低阈下')[0], win(40, 40, '低阈上')[0], win(40, 40, '高阈下')[0]) == (4, 0, 4)"
 
 [[reading]]
-bench_id = "engine_aitechshare"
 id = "tech_share_is_every_owner_s_over_all_times_the_declared_players_plus_one"
 item = ["AI 启发条件/TechBuildingShareHeuristic", "AI 启发条件/TechBuildingShareHeuristic.PercentOfFairShare"]
 scene = {build = "aitechsl", check = "a", until = 41}
@@ -2146,7 +1980,6 @@ expect = "[win(40, 40, k)[0] for k in ('低阈下', '低阈上', '高阈下')] =
 # Where the base defence tower goes, BaseCompactness x ~600, and the budget states (bench 2026-11-07 on).
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "the_openers_tower_goes_up_in_the_build_time_and_in_no_band"
 scene = {build = "aitower50", check = "a", until = 40.0}
 bench = """\
@@ -2157,7 +1990,6 @@ let = {v = "vals(rows)"}
 expect = "v[-1][:3] == [0, 0, 0] and abs(v[-1][3] - 451) <= 7"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "the_build_state_alone_builds_no_tower"
 scene = {build = "aitowerstate", check = "a", until = 75.0}
 each = [{build = "aitowerstate"}, {build = "aitowerfoe"}]
@@ -2168,7 +2000,6 @@ proves = "simai base defense tower: the build state alone builds no tower"
 expect = "vals(rows)[-1][3] >= 70 * 15"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "an_empty_opener_does_not_fund_the_share"
 scene = {build = "aitoweropen", check = "e", until = 130.0}
 bench = "aitoweropen e (build state + an opener of one Time 0s order, own budget kept): no turret to s143"
@@ -2176,7 +2007,6 @@ proves = "simai base defense tower: an empty opener does not hold back or fund t
 expect = "vals(rows)[-1][2] == 0"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "with_a_refinery_and_a_miner_the_share_builds_the_tower"
 scene = {build = "aitowerinc", check = "e", until = 40.0}
 # re-shot 12-03 after A465: one turret in the yard's 350 ring at f451.
@@ -2188,7 +2018,6 @@ let = {v = "vals(rows)[-1]"}
 expect = "v[1] == 1 and abs(v[3] - 451) <= 7"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "with_income_the_turrets_keep_coming"
 scene = {build = "aitowerinc", check = "e", until = 121.0}
 bench = "aitowerinc e: 塔在基地 2 from s49, 3 from s69, 4 from s89, 5 at s128"
@@ -2199,7 +2028,6 @@ simai: one turret only (share x money less what it has paid); bench aitowerinc e
 spends an income advance; the tried model (work/re/b139_income_window.patch) reddens aiskirmlow (B handoff 139)"""
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_ten_percent_share_borrows_its_first_turret_at_the_wake"
 scene = {build = "aitowerinc10", check = "e", until = 40.0}
 # re-shot 12-03 after A465: one turret at f451.
@@ -2212,7 +2040,6 @@ simai: no turret (10 % x 1700 = 170 < 800); bench aitowerinc10 e: one at frame 4
 income advance (B handoff 139)"""
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_ten_percent_share_of_20000_buys_two_turrets_and_no_third"
 scene = {build = "aitowerinc10r", check = "f", until = 150.0}
 bench = "aitowerinc10r f (10 %, 20000 at the wake): 塔在基地 1 from s29, 2 from s49, no third to s174 (AI钱 ~21000)"
@@ -2220,7 +2047,6 @@ proves = "simai base defense tower: 10 % x the bank, less what the share has pai
 expect = "max(r['塔在基地'] for r in rows) == 2 and rows[60]['塔在基地'] == 2"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_five_percent_share_builds_no_turret_however_the_bank_grows"
 scene = {build = "aitowerinc5", check = "f", until = 120.0}
 bench = "aitowerinc5 f (DEFENSE 5 %): no turret to s454 while AI钱 grows 1700 -> 10700"
@@ -2228,7 +2054,6 @@ proves = "simai base defense tower: a 5 % share builds no turret however the ban
 expect = "all(r['塔在基地'] == 0 for r in rows)"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_medium_cheat_line_of_200_percent_doubles_each_trip"
 scenes = {two = {build = "aicheat2", check = "g", until = 100.0}, one = {build = "aicheat1", check = "g", until = 100.0}}
 bench = "aicheat2 g (ResourceMultiplierCheat 200 % at MEDIUM): each miner trip pays 500, not 250"
@@ -2237,7 +2062,6 @@ let = {m2 = "[r['AI钱'] for r in two]", m1 = "[r['AI钱'] for r in one]"}
 expect = "m2[-1] - m2[15] == 2 * (m1[-1] - m1[15]) > 0"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_100_percent_line_and_lines_for_other_difficulties_change_nothing"
 scenes = {one = {build = "aicheat1", check = "g", until = 100.0}, none = {build = "aitowerinc5", check = "g", until = 100.0}}
 bench = """\
@@ -2248,7 +2072,6 @@ let = {m1 = "[r['AI钱'] for r in one]", m0 = "[r['AI钱'] for r in none]"}
 expect = "m1 == m0 and m1[-1] > m1[15]"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "the_tower_stands_in_the_350_circle_for_half_compactness"
 scene = {build = "aitower50", check = "b", until = 40.0}
 bench = "aitower50 b: the 350 circle >= 1 (from s33)"
@@ -2256,7 +2079,6 @@ proves = "simai base defense tower: BaseCompactness 0.5 puts the tower in the 35
 expect = "vals(rows)[-1][0] >= 1"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_wider_base_compactness_puts_the_tower_outside_the_350_circle"
 scene = {build = "aitower75", check = "b", until = 40.0}
 each = [{build = "aitower75"}, {build = "aitower100"}]
@@ -2265,7 +2087,6 @@ proves = "simai base defense tower: a wider BaseCompactness puts the tower outsi
 expect = ["vals(rows)[-1][0] == 0", "rows[-1]['塔距场 700 内'] == 1"]
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "compactness_one_radius_is_between_590_and_620"
 scene = {build = "aitower100", check = "c", until = 40.0}
 bench = "aitower100 c: the final row reads 0 0 1 1 (the radius between 590 and 620)"
@@ -2273,7 +2094,6 @@ proves = "simai base defense tower: BaseCompactness 1 radius is between 590 and 
 expect = "vals(rows)[-1] == [0, 0, 1, 1]"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "an_opener_that_only_deposits_to_defense_builds_the_tower"
 scene = {build = "aitowerdep", check = "a", until = 40.0}
 bench = "aitowerdep: stop frame 451, the 350 ring 1 from s29"
@@ -2281,7 +2101,6 @@ proves = "simai base defense tower: the DEFENSE Deposit pays the build state tur
 expect = "abs(vals(rows)[-1][3] - 451) <= 7"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_budget_state_line_uses_the_budget_its_state_names"
 scene = {build = "aibsprod", check = "h", until = 150.0}
 bench = """\
@@ -2291,7 +2110,6 @@ proves = "simai budget states: a BudgetState line uses the budget its State name
 expect = "all(r['塔在基地'] == 0 for r in rows) and rows[-1]['AI钱'] > rows[15]['AI钱']"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "the_heavier_budget_state_runs_alone_though_listed_second"
 scene = {build = "aibsmax", check = "i", until = 150.0}
 bench = "aibsmax: DEFENSE 100 % at weight 0.4 first, PRODUCTION 100 % at 0.6: no turret with 20000"
@@ -2299,7 +2117,6 @@ proves = "simai budget states: only the heaviest budget state runs, though liste
 expect = "all(r['塔在基地'] == 0 for r in rows)"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_tie_between_budget_states_goes_to_the_earlier_line"
 scene = {build = "aibstie", check = "i", until = 150.0}
 bench = "aibstie: both weigh 0.5, DEFENSE first: turrets are built"
@@ -2307,7 +2124,6 @@ proves = "simai budget states: a tie goes to the earlier line"
 expect = "max(r['塔在基地'] for r in rows) >= 1"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "when_every_budget_state_weighs_0_the_first_line_runs"
 scene = {build = "aibszero", check = "i", until = 150.0}
 bench = "aibszero: no turret before s50, then every weight is 0 and the first line (DEFENSE) runs: turrets"
@@ -2315,7 +2131,6 @@ proves = "simai budget states: when every state weighs 0 the first line runs"
 expect = "all(r['塔在基地'] == 0 for r in rows[:50]) and max(r['塔在基地'] for r in rows) >= 1"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "a_budget_state_line_for_other_difficulties_is_not_weighed"
 scene = {build = "aibsdiff", check = "i", until = 150.0}
 bench = """aibsdiff: as aibsmax, but PRODUCTION's line is Difficulty EASY HARD BRUTAL; the bench runs MEDIUM: 塔在基地 \
@@ -2325,7 +2140,6 @@ item = "AI 经济/BudgetState.Difficulty"
 expect = "max(r['塔在基地'] for r in rows) >= 1"
 
 [[reading]]
-bench_id = "engine_aitower"
 id = "the_retail_budgets_switch_to_defense_while_the_raid_is_near_and_back_after"
 scene = {build = "aibsback", check = "r4", until = 125.0}
 bench = """\
@@ -2338,7 +2152,6 @@ expect = ["raid and raid[0] <= tower <= raid[-1]", "max(r['塔在基地'] for r 
 # Bench readings of benches/ai/production/checks.py#engine_aiupgrade (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiupgrade"
 id = "upgrade_entry_pair_setup"
 scene = {build = "aicupgon", check = "a", until = 102}
 each = [{build = "aicupgon"}, {build = "aicupgoff"}]
@@ -2351,7 +2164,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiupgrade"
 id = "upgrade_entry_pair_ownership"
 scene = {build = "aicupgon", check = "a", until = 102}
 each = [{build = "aicupgon", want = 2}, {build = "aicupgoff", want = 0}]
@@ -2364,7 +2176,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiupgrade"
 id = "upgrade_ban_holds_until_the_allow_as_the_bench"
 scene = {build = "aicupgon", check = "ban", until = 66}
 bench = "A264 bench aicupgon:ban: Upgrade_AlliedTech2 banned from s1, allowed at 40 s: 0 holders s1-s62, 2 from s63. (The model holds none to the allow and 2 from s56; its rebuy right at the allow is 7 s before the bench, INFERRED.)"
@@ -2375,7 +2186,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiupgrade"
 id = "a_state_s_path_test_asks_the_tester_s_set_for_the_written_condition"
 item = "AI 启发条件/PathToTargetHeuristic.LocomotorConditionToUseForTest"
 scene = {build = "aipttn", check = "a", until = 102}
@@ -2386,7 +2196,6 @@ let = {sel = "[r for t, r in zip(times, rows) if 40 <= t <= 100]"}
 expect = ["len(sel) > 0", "all(r['二级持有'] == want for r in sel)"]
 
 [[reading]]
-bench_id = "engine_aiupgrade"
 id = "a_state_s_water_path_test_needs_water_by_both_bases"
 item = "AI 启发条件/PathToTargetHeuristic.Surface"
 scene = {build = "aipttwg", check = "a", until = 102}
@@ -2397,7 +2206,6 @@ let = {sel = "[r for t, r in zip(times, rows) if 40 <= t <= 100]"}
 expect = ["len(sel) > 0", "all(r['二级持有'] == 0 for r in sel)"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "an_efficiency_threshold_of_1000_builds_the_tech_building_past_the_power_advantage"
 scene = {build = "aiskmte", check = "mt", until = 420}
 item = "AI 人格/AIPersonalityDefinition.BuildTechEfficiencyThreshold"
@@ -2406,7 +2214,6 @@ proves = "model player.tech_score: in the TECH window a threshold above the play
 expect = ["rows[-1]['科技楼'] >= 1", "abs(max(r['科技帧'] for r in rows) - 5857) <= 15"]
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "an_efficiency_threshold_of_1_01_leaves_the_power_advantage_to_hold_it"
 scene = {build = "aiskmte1", check = "mt", until = 810}
 bench = "B 11-28 (CampAISkMTE1): as aiskmte with BuildTechEfficiencyThreshold 1.01 -> no tech building to s810 (科技帧 12149): the player's efficiency is >= 1.01 (and < 1000)"
@@ -2415,7 +2222,6 @@ expect = "rows[-1]['科技楼'] == 0"
 mismatch = "the simulator's yard does not ask the power advantage (how the engine counts it is not read): it builds at 科技帧 ~5858 as on aiskmt40; bench none to 12149 (aiskmtp the same)"
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "a_harvester_team_without_the_harvester_flag_still_does_not_run_home"
 scene = {build = "aiskhv0", check = "hv", until = 160}
 bench = """\
@@ -2431,7 +2237,6 @@ to the refinery by the ore (the two members' dests centre on it), the nearest ba
 PREFER_CLOSEST, the pick not read); work/re/b1128_harvester.md"""
 
 [[reading]]
-bench_id = "engine_aiskirm"
 id = "the_harvester_flag_keeps_the_harvester_team_out_of_retreat"
 scene = {build = "aiskhv0", check = "hv", until = 110, teams = true}
 each = [{build = "aiskhv1", flag = true}, {build = "aiskhv0", flag = false}]

@@ -1,8 +1,9 @@
 """Bench readings as data (ADR 0035 2): beside the bench's check, read by one conformance
 runner (tests/conformance/test_readings.py) that runs each scene once and checks every reading of it in that run.
 
-A file is a list of [[reading]] tables. In a merged bench directory's readings.toml, each table also has a bench_id
-matching its logical bench in checks.py. A legacy checks/<bench>.readings.toml takes that ID from its filename.
+A file is a list of [[reading]] tables. A merged bench directory's readings.toml gives each reading the logical bench
+whose CHECKS make its (first) scene's build (bench_of_build: the folder's bench factories run, so experimental/cnv must
+be on sys.path). A legacy checks/<bench>.readings.toml takes it from its filename.
 
     [[reading]]
     id = "crush_keeps_all_four_tanks_alive"            # unique for the logical bench
@@ -87,6 +88,18 @@ def bench_of(path):
     return os.path.basename(path)[:-len(SUFFIX)]
 
 
+def bench_of_build(folder, _cache={}):
+    """{build: logical bench} of a merged folder (benches/<domain>/<group>): which factory's CHECKS has the build."""
+    if folder not in _cache:
+        import registry
+        stems = [p.stem for p in (Path(folder) / 'checks.py', Path(folder) / 'scenes.py')
+                 if p.is_file() and 'BENCHES' in registry.declared(p)]
+        dotted = '.'.join(Path(folder).resolve().relative_to(HERE).parts)
+        _cache[folder] = {b: bench for s in stems for bench, t in registry.entries(f'{dotted}.{s}')
+                          for b in t.get('CHECKS', {})}
+    return _cache[folder]
+
+
 def _scene(d, where):
     """(build, check, until, opts): opts the run options set to other than their default, ((name, value), ...)."""
     if not isinstance(d, dict) or set(d) - SCENE_KEYS or 'build' not in d or 'until' not in d:
@@ -147,18 +160,14 @@ def load(path):
     if set(data) - {'reading'}:
         raise ReadingError(f'{path}: only [[reading]] tables, got {sorted(set(data) - {"reading"})}')
     merged = os.path.basename(path) == 'readings.toml'
-    keys = KEYS | {'bench_id'} if merged else KEYS
-    needed = NEEDED | {'bench_id'} if merged else NEEDED
     out, seen = [], set()
     for i, r in enumerate(data.get('reading', [])):
         where = f'{os.path.basename(path)} reading {i + 1} ({r.get("id")})'
-        if set(r) - keys or needed - set(r):
-            raise ReadingError(f'{where}: unknown {sorted(set(r) - keys)} / missing {sorted(needed - set(r))}')
-        bench_id = r['bench_id'] if merged else bench_of(path)
-        if merged and (not isinstance(bench_id, str) or not bench_id.isidentifier()):
-            raise ReadingError(f'{where}: invalid bench ID {bench_id!r}')
+        if set(r) - KEYS or NEEDED - set(r):
+            raise ReadingError(f'{where}: unknown {sorted(set(r) - KEYS)} / missing {sorted(NEEDED - set(r))}')
         if ('scene' in r) == ('scenes' in r):
             raise ReadingError(f'{where}: one of scene / scenes')
+        bench_id = None if merged else bench_of(path)
         mismatch = r.get('mismatch')
         if isinstance(mismatch, dict) and not (
             set(mismatch) == {'xfail'} and isinstance(mismatch['xfail'], str) and mismatch['xfail'].strip()
@@ -171,7 +180,7 @@ def load(path):
             compile(e, where, 'eval')
         items = _items(r['item'], where) if 'item' in r else []
         for entry in r.get('each', [None]):
-            one = {'bench_file': bench_id, 'expect': expect, 'let': dict(r.get('let', {})), 'vars': {},
+            one = {'expect': expect, 'let': dict(r.get('let', {})), 'vars': {},
                    'items': list(items),
                    'mismatch': mismatch, 'mismatch_nomodel': r.get('mismatch_nomodel'),
                    'bench': r['bench'], 'proves': r['proves'], 'id': r['id']}
@@ -195,6 +204,12 @@ def load(path):
                     one['id'] = f'{r["id"]}[{",".join(_tag(scs[k], entry[k]) for k in over)}]'
                 one['scenes'] = {n: _scene(s, where) for n, s in scs.items()}
                 one['single'] = False
+            if bench_id is None:      # the table's bench: its first entry's first scene's build
+                build = next(iter(one['scenes'].values()))[0]
+                bench_id = bench_of_build(os.path.dirname(path)).get(build)
+                if bench_id is None:
+                    raise ReadingError(f'{where}: no bench beside it checks build {build!r}')
+            one['bench_file'] = bench_id
             key = (bench_id, one['id'])
             if key in seen:
                 raise ReadingError(f'{where}: id {one["id"]} twice')

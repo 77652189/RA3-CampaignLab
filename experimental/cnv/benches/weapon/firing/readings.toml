@@ -4,7 +4,6 @@
 # back home by s16. Row 0 (the second before the start) is left out of every reading, as the old helper did.
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "test_stance_hold_position_fires_in_reach_and_goes_after_nothing"
 scenes = {near = {build = "acquire_hold180", check = "frames", until = 26}, far = {build = "acquire_hold220", check = "frames", until = 26}}
 bench = "hold180: 原地 1 all along, 坦克血 100 -> 86 s2 ... 3 (as GUARD's idle180). hold220: 原地 1, 近敌 0, 坦克血 100 all 26 s -- where GUARD walks in and fires"
@@ -15,7 +14,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "test_stance_aggressive_walks_in_and_stays"
 scenes = {a220 = {build = "acquire_agg220", check = "frames", until = 26}, a240 = {build = "acquire_agg240", check = "frames", until = 26}, a260 = {build = "acquire_agg260", check = "frames", until = 26}}
 bench = "agg220: 原地 0 and 近敌 1 from s1 to s26, 坦克血 down to 3 by s14 -- it never walks back (GUARD home s16). agg240 / agg260: 原地 1, 坦克血 100 all along: the same reach as GUARD"
@@ -30,7 +28,6 @@ expect = [
 # 200, radius 23.3 like the player's NO_ATTACK tank) idle with the tank d north of it; guard / attack-move beside it.
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "r8_idle_180_fires_where_it_stands"
 scene = {build = "acquire_idle180", check = "frames", until = 27}
 bench = "never out of 15 of its spot (原地 1 all along), the tank hurt from s2 -- 180 centre to centre is within 150 + the radii (bench 2026-11-07 engine_acquire idle180)"
@@ -39,7 +36,6 @@ let = {R = "[r for t, r in zip(times, rows) if t >= 1]"}
 expect = ["all(r['原地'] == 1 for r in R)", "R[1]['坦克血'] < 100"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "r8_idle_within_sight_walks_up_fires_and_comes_back"
 item = "物体模块 AI/AIUpdate"
 scene = {build = "acquire_idle200", check = "frames", until = 27}
@@ -50,7 +46,6 @@ let = {R = "[r for t, r in zip(times, rows) if t >= 1]"}
 expect = ["R[1]['原地'] == 0 and R[1]['坦克血'] < 100", "R[-1]['原地'] == 1 and R[-1]['坦克血'] <= 3"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "r8_beyond_sight_nothing"
 scene = {build = "acquire_idle240", check = "frames", until = 27}
 each = [{build = "acquire_idle240"}, {build = "acquire_idle260"}, {build = "acquire_guard260"}]
@@ -60,7 +55,6 @@ let = {R = "[r for t, r in zip(times, rows) if t >= 1]"}
 expect = "all(r['原地'] == 1 and r['坦克血'] == 100 for r in R)"
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "r8_attack_move_past_does_not_turn_aside"
 scene = {build = "acquire_am260", check = "frames", until = 27}
 each = [{build = "acquire_am260"}, {build = "acquire_am400"}]
@@ -75,7 +69,6 @@ expect = "R[-1]['终点'] == 1 and all(r['坦克血'] == 100 for r in R)"
 # later all through: the start's jitter). Rows: 远 原地 近敌 坦克血 = 0 0 1 100 to s5, 87 s6, 75 s8, 62 s10, 50 from s12.
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "guard_enemy_scan_rate_60s_does_not_hold_the_guard_back"
 item = "AI 全局常量/AIData.GuardEnemyScanRate"
 scenes = {st = {build = "acquire_gst450", check = "frames", until = 33}, sc = {build = "acquire_gsc450", check = "frames", until = 33}}
@@ -88,7 +81,6 @@ let = {hurt = "lambda r: next(i for i, x in enumerate(r) if x['坦克血'] < 100
 expect = ["hurt(sc) <= hurt(st) + 3", "hurt(sc) <= 10"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "guard_chase_unit_frames_30_leaves_the_guard_as_stock"
 item = "AI 全局常量/AIData.GuardChaseUnitFrames"
 scenes = {st = {build = "acquire_gst450", check = "frames", until = 33}, ch = {build = "acquire_gch450", check = "frames", until = 33}}
@@ -100,7 +92,6 @@ proves = "sim: GuardChaseUnitFrames is not read -- a short chase limit leaves th
 expect = ["[r['远'] for r in st] == [r['远'] for r in ch]", "st[-1]['坦克血'] == ch[-1]['坦克血']"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "max_retaliate_distance_5000_or_1_leaves_the_guard_as_stock"
 item = "AI 全局常量/AIData.MaxRetaliateDistance"
 scenes = {st = {build = "acquire_gst450", check = "frames", until = 33}, sm = {build = "acquire_gsm450", check = "frames", until = 33}, sn = {build = "acquire_gsn450", check = "frames", until = 33}}
@@ -113,7 +104,6 @@ proves = "sim: MaxRetaliateDistance is not read -- a guard's run is the same wit
 expect = ["[list(r.values()) for r in st] == [list(r.values()) for r in sm] == [list(r.values()) for r in sn]"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "a_hit_tank_calls_no_friend_in_whatever_retaliate_friends_radius"
 item = "AI 全局常量/AIData.RetaliateFriendsRadius"
 scenes = {fs = {build = "acquire_rfs180", check = "frames", until = 26}, fz = {build = "acquire_rfz180", check = "frames", until = 26}}
@@ -128,7 +118,6 @@ expect = ["[list(r.values()) for r in fs] == [list(r.values()) for r in fz]",
           "all(r['援原地'] == 1 and r['敌血'] == 100 for r in fs[1:])", "fs[-1]['坦克血'] < 100"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "guard_does_not_follow_a_target_driving_off"
 scene = {build = "acquire_gst450", check = "frames", until = 33}
 bench = "远 0 all along (never within 180 of F), the tank's health 50 from s12 to s33: no shot after s12 though the tank stood at N to s14"
@@ -142,7 +131,6 @@ expect = ["all(r['远'] == 0 for r in rows)", "rows[-1]['坦克血'] >= 50"]
 # 87 s2-3, 74 s4-5, 60 s6-7, 0 1 0 60 from s8 to s33.
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "guard_return_scan_rate_an_hour_leaves_the_walk_home_as_stock"
 item = "AI 全局常量/AIData.GuardEnemyReturnScanRate"
 scenes = {rt = {build = "acquire_grt400", check = "frames", until = 33}, rs = {build = "acquire_grs400", check = "frames", until = 33}}
@@ -158,7 +146,6 @@ expect = ["[list(r.values()) for r in rt] == [list(r.values()) for r in rs]", "h
           "all(r['起点'] == 1 and r['坦克血'] == rt[home(rt)]['坦克血'] for r in rt[home(rt):])", "rt[-1]['坦克血'] > 0"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "guard_return_scan_rate_an_hour_leaves_a_conscript_s_walk_home_as_stock"
 item = "AI 全局常量/AIData.GuardEnemyReturnScanRate"
 scenes = {ri = {build = "acquire_gri400", check = "frames", until = 33}, rj = {build = "acquire_grj400", check = "frames", until = 33}}
@@ -172,7 +159,6 @@ expect = ["[list(r.values()) for r in ri] == [list(r.values()) for r in rj]", "1
           "all(r['起点'] == 1 for r in ri[home(ri):])", "all(r['远'] == 0 for r in ri[5:])"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "a_conscript_walking_home_on_guard_fires_at_nothing"
 scene = {build = "acquire_gri400", check = "frames", until = 33}
 bench = "11-27 (CampAqG20Frames_mcp_1127_092149): 坦克血 100 all along -- the conscript walks past T 80 off and never fires"
@@ -180,7 +166,6 @@ proves = "sim Sim.aim: a weapon with CanFireWhileMoving false does not fire whil
 expect = ["all(r['坦克血'] == 100 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "melee_approach_distances_leave_a_conscript_s_attack_as_stock"
 item = ["AI 全局常量/AIData.MeleeApproachTolerance", "AI 全局常量/AIData.MeleeApproachDist"]
 scenes = {di = {build = "acquire_idi220", check = "frames", until = 34}, dm = {build = "acquire_idm220", check = "frames", until = 34}}
@@ -195,7 +180,6 @@ expect = ["[(r['原地'], r['近敌'], r['坦克血']) for r in di] == [(r['原�
           "hurt(di) <= 3", "all(r['原地'] == 0 and r['近敌'] == 1 for r in di[2:])", "55 <= di[-1]['坦克血'] <= 70"]
 
 [[reading]]
-bench_id = "engine_acquire"
 id = "an_idle_conscript_steps_in_only_to_its_range"
 scene = {build = "acquire_idi220", check = "frames", until = 34}
 bench = "11-27 (CampAqI22Frames_mcp_1127_092502): 起点 1 all along -- the conscript stops within 60 of S (at its range of the tank 220 off)"
@@ -205,7 +189,6 @@ expect = ["all(r['起点'] == 1 for r in rows[1:])"]
 # Bench readings of benches/weapon/firing/checks.py#engine_bezier_e (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_bezier_e"
 id = "bezier_rocket_lands_and_the_module_less_one_does_not"
 scene = {build = "engine_bezier_e", check = "a", until = 17, shot_clock = true}
 bench = "E168 (bench 11-16, run b frozen at script frame 240): 帧 240, 初始满血 3, 有模块血量 95, 删模块血量 100"
@@ -218,7 +201,6 @@ expect = ["counter('E168Frame') == 240", "counter('E168Base') == 3", "counter('E
 # an accelerating shell (the super torpedo) -- the simulator lands those as a direct hit.
 
 [[reading]]
-bench_id = "engine_projupd"
 id = "projectile_update_sets_the_straight_shells_flight_and_without_it_none_lands"
 scene = {build = "engine_projupd", check = "a", until = 16, shot_clock = true}
 bench = "E250 (bench 11-25, CampProjUpdA_mcp_1125_232515): On hit 11, Off hit 143+ and counting, Slow hit 19, Slow HP 95 (predicted Slow 20 by floor(d / v): the shell hits at the target's edge, not its centre)"
@@ -232,7 +214,6 @@ expect = ["counter('PU1On') == 11", "counter('PU1Off') > 100", "counter('PU1Slow
 # End = On x 1000 + Off at END (GO + 150).
 
 [[reading]]
-bench_id = "engine_charge_e"
 id = "a_charged_wave_force_tower_fires_at_once_and_harder"
 scene = {build = "engine_charge_e", check = "a", until = 28, shot_clock = true}
 item = "物体模块 Behaviors/ChargeWeaponUpdate"
@@ -246,7 +227,6 @@ expect = ["counter('E213Frame') == 390", "counter('E213On') // 1000 == 84", "cou
           "counter('E213Off') == 89048"]
 
 [[reading]]
-bench_id = "engine_charge_e"
 id = "a_charged_first_shot_frames"
 scene = {build = "engine_charge_e", check = "a", until = 28, shot_clock = true}
 bench = "CampChargeEA_mcp_1124_032616: On 10 frames after the order; A439 rerun (11-28) 84010 again"
@@ -257,7 +237,6 @@ the simulator has no turret scan (its turret on the natural angle: 0 over), so t
 expect = "3 <= counter('E213On') % 1000 <= 3 + 8"
 
 [[reading]]
-bench_id = "engine_charge_e"
 id = "b_part_charged_tower_cuts_its_pre_attack"
 scene = {build = "engine_charge_e", check = "b", until = 16, shot_clock = true}
 bench = "CampChargeEB_mcp_1124_042600 at 94e4c450, PASS: 210 89021 89048 69068 (4 s idle: On 21 frames, 89 %)"
@@ -266,7 +245,6 @@ damage"""
 expect = ["counter('E213On') // 1000 == 89", "counter('E213On') % 1000 < 45", "counter('E213Off') == 89048"]
 
 [[reading]]
-bench_id = "engine_charge_e"
 id = "b_part_charge_frames"
 scene = {build = "engine_charge_e", check = "b", until = 16, shot_clock = true}
 bench = "CampChargeEB_mcp_1124_042600: On 21 frames; A439 rerun (11-28) 89021 again"
@@ -275,7 +253,6 @@ engine_charge_n b with the scan out) plus the scan's turn back, at most 8 (as a:
 expect = ["counter('E213On') // 1000 == 89", "20 <= counter('E213On') % 1000 <= 20 + 8"]
 
 [[reading]]
-bench_id = "engine_charge_e"
 id = "c_charged_not_overcharged_tower_fires_at_once_plain"
 scene = {build = "engine_charge_e", check = "c", until = 18, shot_clock = true}
 item = "物体模块 Behaviors/ChargeWeaponUpdate"
@@ -288,7 +265,6 @@ expect = ["counter('E213Frame') == 240", "counter('E213On') == 89003", "counter(
 
 # engine_charge_n: the same with the turret's idle scan taken out (MaxIdleScanAngle 0) in both arms.
 [[reading]]
-bench_id = "engine_charge_e"
 id = "n_a_unscanned_charged_tower_fires_the_frame_after_the_order"
 scene = {build = "engine_charge_n", check = "a", until = 28, shot_clock = true}
 item = "物体模块 Behaviors/ChargeWeaponUpdate"
@@ -299,7 +275,6 @@ proves = "a fully charged tower's first shot comes 3 frames after the order once
 expect = ["counter('E213On') == 84003", "counter('E213Off') == 89048"]
 
 [[reading]]
-bench_id = "engine_charge_e"
 id = "n_b_unscanned_part_charge_frames"
 scene = {build = "engine_charge_n", check = "b", until = 16, shot_clock = true}
 bench = "CampChargeNB_mcp_1124_051302 at 9887baa8, PASS: 210 89020 89048 69068 (21 with the scan: 1 frame of it)"
@@ -309,7 +284,6 @@ item = "物体模块 Behaviors/ChargeWeaponUpdate"
 expect = "counter('E213On') == 89020"
 
 [[reading]]
-bench_id = "engine_charge_e"
 id = "n_d_charge_starts_13_frames_after_the_making"
 scene = {build = "engine_charge_n", check = "d", until = 17, shot_clock = true}
 item = "物体模块 Behaviors/ChargeWeaponUpdate"
@@ -324,7 +298,6 @@ expect = ["counter('E213On') == 89011", "counter('E213Off') == 89048"]
 # control's objects made first.
 
 [[reading]]
-bench_id = "engine_cosmetic_e"
 id = "the_athenas_converging_lasers_only_draw"
 scene = {build = "engine_convlaser_e", check = "a", until = 34, shot_clock = true}
 bench = """\
@@ -337,7 +310,6 @@ expect = ["counter('E211Frame') == 230", "counter('E211On') % 1000 == counter('E
           "abs(counter('E211On') // 1000 - counter('E211Off') // 1000) <= 1", "counter('E211Gate') & 12 == 12"]
 
 [[reading]]
-bench_id = "engine_cosmetic_e"
 id = "aimweapon_holds_the_javelins_first_hit_a_frame"
 scene = {build = "engine_aimweapon_e", check = "a", until = 20, shot_clock = true}
 item = "物体模块 Behaviors/AimWeapon"
@@ -350,7 +322,6 @@ expect = ["counter('E211Frame') == 120", "counter('E211On') // 1000 == counter('
           "counter('E211On') % 1000 == counter('E211Off') % 1000 + 1", "counter('E211Gate') & 12 == 12"]
 
 [[reading]]
-bench_id = "engine_cosmetic_e"
 id = "aimweapon_holds_no_frame_on_a_ground_target"
 scene = {build = "engine_aimgnd_e", check = "a", until = 20, shot_clock = true}
 item = "物体模块 Behaviors/AimWeapon"
@@ -368,7 +339,6 @@ expect = ["counter('E211Frame') == 120", "counter('E211On') % 1000 == counter('E
 # E177: PrematureDischargeSpecialPower on / off (work/re/e177_discharge.md).
 
 [[reading]]
-bench_id = "engine_discharge_e"
 id = "test_discharge_on_named_measured_snapshot"
 scene = {build = "dischargeon_e", check = "a", until = 16, shot_clock = true}
 item = ["物体模块 Behaviors/PrematureDischargeSpecialPower",
@@ -378,7 +348,6 @@ proves = "On a Waveforce with PrematureDischargeSpecialPower, Command_JASV_FireK
 expect = "list(rows[-1].values()) == [210, 76, 0, 1]"
 
 [[reading]]
-bench_id = "engine_discharge_e"
 id = "test_discharge_off_named_measured_snapshot"
 scene = {build = "dischargeoff_e", check = "a", until = 16, shot_clock = true}
 bench = "E177 removal: frame 210, first damage at 109, no special-power event observed (work/re/e177_discharge.md); re-shot 12-04: 110"
@@ -389,7 +358,6 @@ mismatch = "sim [210, 0, 108, 0]: the 4 s pre-attack's shot a frame early (why n
 # Bench readings of benches/weapon/firing/checks.py#engine_dot (format: experimental/cnv/readings.py).
 
 [[reading]]
-bench_id = "engine_dot"
 id = "dot_counts_interval_ticks_for_two_durations_and_observes_first_damage_frame"
 scene = {build = "engine_dot", check = "a", until = 16, shot_clock = true}
 bench = "2026-11-10 confirmation bench PASS 2/1088/2/1078."
@@ -402,7 +370,6 @@ expect = "list(rows[-1].values()) == [2, 1088, 2, 1078]"
 # trooper stands (1 / 1000).
 
 [[reading]]
-bench_id = "engine_fwcollide"
 id = "a_hammer_crushing_an_armed_flak_trooper_takes_its_mine_an_unarmed_one_nothing"
 scene = {build = "engine_fwcollide", check = "a", until = 10}
 item = "物体模块 Behaviors/FireWeaponCollide"
@@ -419,7 +386,6 @@ expect = ["rows[-1]['一道'] >= 1000", "rows[-1]['一道'] == rows[-1]['一道'
 # Hammer 30 by an unpressed trooper (1) + 1000 x frames lane 1's Hammer 30 is hurt.
 
 [[reading]]
-bench_id = "engine_fwupdate"
 id = "a_tesla_trooper_short_circuit_holds_enemy_vehicles_within_50_till_a_second_after_it_dies"
 scene = {build = "engine_fwupdate", check = "a", until = 17, shot_clock = true}
 item = "物体模块 Behaviors/FireWeaponUpdate"
@@ -440,7 +406,6 @@ expect = [
 # E226 (bench 11-24, HEAD 650a724f): the Apocalypse's harpoon. A dead thing's health counter keeps its last value.
 
 [[reading]]
-bench_id = "engine_grapple"
 id = "the_harpoon_pulls_the_vehicle_in_and_grinds_it_dead"
 item = "物体模块 Behaviors/GrapplingHookUpdate"
 scene = {build = "engine_grapple", check = "a", until = 30, shot_clock = true}
@@ -458,7 +423,6 @@ expect = ["first('圈Far', lambda v: v >= 7) - first('圈Far', lambda v: v >= 2)
 # at the press, rings 5 at watch s18 -- a second later than a, whose let-go came a second later: the two runs' watch
 # offsets differ by over a second. b's Far lane settles it: NO_ATTACK held, the toggled harpoon never fires.
 [[reading]]
-bench_id = "engine_grapple"
 id = "no_attack_holds_the_toggled_harpoon_and_a_free_one_hooks_unordered"
 item = "武器效果 GrapplingHookNugget"
 scene = {build = "engine_grapple", check = "b", until = 30, shot_clock = true}
@@ -473,7 +437,6 @@ expect = ["all(v[0] == 100 and v[2] == 0 for v in vals(rows))",
 # Bench readings of benches/weapon/firing/checks.py#engine_leechhealth (format: experimental/cnv/readings.py).
 
 [[reading]]
-bench_id = "engine_leechhealth"
 id = "leech_health_heals_from_damage_and_respects_the_heal_fraction"
 scene = {build = "engine_leechhealth", check = "a", until = 16, shot_clock = true}
 bench = "Bench PASS 1001095045/1001090050/1001090045/1001090040."
@@ -483,7 +446,6 @@ expect = "list(rows[-1].values()) == [1001095045, 1001090050, 1001090045, 100109
 # Bench readings of benches/weapon/firing/checks.py#engine_leechpct (format: experimental/cnv/readings.py).
 
 [[reading]]
-bench_id = "engine_leechpct"
 id = "leech_percent_uses_victim_maximum_not_current_health_or_caster_maximum"
 scene = {build = "engine_leechpct", check = "a", until = 16, shot_clock = true}
 bench = "Bench PASS 1000025/1000025/1000030/1000020."
@@ -495,7 +457,6 @@ expect = "list(rows[-1].values()) == [1000025, 1000025, 1000030, 1000020]"
 # the late lanes (removed / switch) run ~8 frames behind the early ones (base / high) every run, whatever the shooter.
 
 [[reading]]
-bench_id = "engine_missile"
 id = "the_v4_lock_hint_does_not_hold_its_first_rocket"
 scene = {build = "engine_missile_lock", check = "lock", until = 13, shot_clock = true}
 bench = "CampMslLLock_mcp_1124_001609: s9-s14 5109 5108 5117 5116 (copy early, no-lock early, no-lock late, copy late)"
@@ -504,7 +465,6 @@ let = {f = "lambda k: rows[-1][k] % 1000"}
 expect = ["abs(f('V4无锁跳不动') - f('复制V4跳不动')) <= 2"]
 
 [[reading]]
-bench_id = "engine_missile"
 id = "the_firing_duration_does_not_hold_the_first_rocket_the_pre_attack_does"
 scene = {build = "engine_missile_time", check = "time", until = 13, shot_clock = true}
 bench = "CampMslTTime_mcp_1124_001921: s10-s13 5109 5108 5116 5130 (copy, FiringDuration 0.1 early; FiringDuration 2, PreAttackDelay 1.5 late); second hits s15 / s14 / s17 / s17"
@@ -514,7 +474,6 @@ expect = ["abs(f('射0.1跳不动') - f('复制V4跳不动')) <= 2", "abs(f('射
           "abs(f('瞄1.5跳不动') - f('射2跳不动') - 14) <= 2"]
 
 [[reading]]
-bench_id = "engine_missile"
 id = "the_v4s_first_rocket_lands_108_frames_after_the_order"
 scene = {build = "engine_missile_time", check = "time", until = 13, shot_clock = true}
 bench = "as above: the copy 109, FiringDuration 0.1 108 (and engine_missile miss 11-05: 108 at 250 and 450)"
@@ -525,7 +484,6 @@ expect = "abs(f('复制V4跳不动') - 108) <= 3"
 # Bench readings of benches/weapon/firing/checks.py#engine_oclone (format: experimental/cnv/readings.py).
 
 [[reading]]
-bench_id = "engine_oclone"
 id = "weapon_ocl_lifetime_damage_reads_the_fire_delay_before_counting_updates"
 scene = {build = "engine_oclone", check = "a", until = 16, shot_clock = true}
 bench = "Bench PASS 99/1/40/1."
@@ -541,7 +499,6 @@ expect = "list(rows[-1].values()) == [99, 1, 40, 1]"
 # there). Rows are one a second from s0 (row i = s i); the old helper left row 0 out of the 'first hurt' search.
 
 [[reading]]
-bench_id = "engine_reorder"
 id = "reorder_every_frame_is_the_order_once"
 scenes = {a = {build = "reorder_once", check = "frames", until = 26}, b = {build = "reorder_every", check = "frames", until = 26}}
 each = [
@@ -556,7 +513,6 @@ let = {hp = "next(k for k in a[0] if '血' in k)", hurt = "next(i for i, r in en
 expect = ["a == b", "abs(hurt - bench_s) <= 3"]
 
 [[reading]]
-bench_id = "engine_reorder"
 id = "reorder_every_frame_guardian"
 scene = {build = "reorder_dtevg", check = "frames", until = 51}
 each = [{build = "reorder_dtevg", until = 51, bench_s = 13}, {build = "reorder_tuevg", until = 36, bench_s = 13}]
@@ -566,7 +522,6 @@ let = {hp = "next(k for k in rows[0] if '血' in k)", hurt = "next(i for i, r in
 expect = "abs(hurt - bench_s) <= 3"
 
 [[reading]]
-bench_id = "engine_reorder"
 id = "a_named_attack_on_a_target_its_player_never_saw_is_taken"
 scene = {build = "reorder_shut", check = "frames", until = 26}
 each = [{build = "reorder_shut", until = 26, bench_s = 10}, {build = "reorder_swap", until = 26, bench_s = 10}]
@@ -581,7 +536,6 @@ expect = "abs(hurt - bench_s) <= 3"
 # WeaponFireSpecialAbilityUpdate: the ability goes off after its unpack and holds the caster through its pack.
 
 [[reading]]
-bench_id = "engine_wfire"
 id = "a_weapon_fire_ability_goes_off_after_its_unpack_and_holds_the_caster_through_its_pack"
 item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY:Command_PsyonicBlastSpecialPower"   # s02 presses it on the computer's Yuriko
 scene = {build = "engine_wfire", check = "all", until = 22, shot_clock = true}
@@ -603,7 +557,6 @@ expect = [
 # Bench readings of benches/weapon/firing/checks.py#engine_circular e / f (A395, bench 11-27, HEAD 790743f1 + the
 # e / f variants): the rows 50 / 100 / 150 off the AIMED Hammer (a-d had them by the shooter, outside the ring).
 [[reading]]
-bench_id = "engine_circular"
 id = "the_ring_spreads_from_the_weapons_point_and_reaches_a_hammer_edge_first"
 item = ["武器效果 ActivateCircularDamageNugget", "物体模块 Behaviors/CircularDamageUpdate"]
 scene = {build = "engine_circular", check = "e", until = 15, shot_clock = true}
@@ -615,7 +568,6 @@ SweepWeapon (engine/combat/sweeps.py Sweeps.ring)"""
 expect = ["vals(rows)[-1] == [6, 10, 14, 2]"]
 
 [[reading]]
-bench_id = "engine_circular"
 id = "without_the_nugget_no_ring"
 scene = {build = "engine_circular", check = "f", until = 15, shot_clock = true}
 bench = """CampCircularF_mcp_1127_000233 (近 中 远 瞄): s7 16 16 16 2 ... s16 151 151 151 2 (the rows never hit)"""

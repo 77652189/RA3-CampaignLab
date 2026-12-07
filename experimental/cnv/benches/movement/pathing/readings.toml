@@ -9,7 +9,6 @@
 # (RT: [(second, row)]), as the old helper left row 0 out.
 
 [[reading]]
-bench_id = "engine_air"
 id = "air_flies_straight_over_sea_and_cliff_at_its_speed"
 scene = {build = "air_fly_flat", check = "frames", until = 13}
 each = [{build = "air_fly_flat"}, {build = "air_fly_sea"}, {build = "air_fly_cliff"}]
@@ -23,7 +22,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_air"
 id = "air_anti_air_reaches_edge_to_edge_on_the_flat"
 scene = {build = "air_gun280", check = "frames", until = 26}
 each = [
@@ -43,7 +41,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_air"
 id = "air_flak_trooper_walks_in_from_354_when_revealed"
 scene = {build = "air_flak354", check = "frames", until = 26}
 # re-shot 12-03 after A465: away in s1-s25, helicopter health fell to 4.
@@ -56,7 +53,6 @@ shoots it. idle_chase only goes within VisionRange + the target radius (R8, read
 not known"""
 
 [[reading]]
-bench_id = "engine_air"
 id = "air_a_guardian_does_not_shoot_up"
 scene = {build = "air_noaa", check = "frames", until = 21}
 bench = "the Guardian (no ANTI_AIRBORNE) hovered before never hurts the Twinblade: 机血 100, 原地 1 (bench 2026-11-08 engine_air noaa)"
@@ -65,7 +61,6 @@ let = {RT = "[(t, r) for t, r in zip(times, rows) if t >= 1]"}
 expect = "all(r['机血'] == 100 and r['原地'] == 1 for t, r in RT)"
 
 [[reading]]
-bench_id = "engine_air"
 id = "air_a_placed_twinblade_is_an_air_target_from_the_start"
 scenes = {still = {build = "air_land_still", check = "frames", until = 16}, flak = {build = "air_land_flak", check = "frames", until = 26}, gun = {build = "air_land_gun", check = "frames", until = 26}}
 bench = "land_still (no order): the gun's first hit ~frame 18 (the simulator: frame 1), 66 at s1, 4 from s5; land_flak: the trooper fires in place, 91 at s1, 4 at s24 (the simulator ~3 tenths faster, as flak280); land_gun: a Guardian 100 off never touches it (bench 2026-11-08 land_*)"
@@ -80,7 +75,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_air"
 id = "air_a_placed_twinblade_fires_where_it_stands"
 scene = {build = "air_land_idle", check = "frames", until = 21}
 each = [{build = "air_land_idle"}, {build = "air_land_atk"}]
@@ -93,7 +87,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_air"
 id = "air_the_twinblade_attacks_from_its_reach_not_overhead"
 scene = {build = "air_a2g", check = "frames", until = 41}
 bench = "within 300 from s3, 200 from s4, never 100 (it stops at 150 + both radii); the tank's first loss s4, 5 left from s18 (bench 2026-11-08 engine_air a2g)"
@@ -107,7 +100,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_airin"
 id = "airin_a_team_told_to_enter_an_airfield_goes_to_it"
 item = "脚本动作 TEAM_ENTER_NAMED"
 scene = {build = "engine_airin", check = "go", until = 51}
@@ -128,7 +120,6 @@ expect = ["[v % 10 for v in win(8, 50, '己机+千友机')] == [2] * 43",
           "[v % 10 for v in win(1, 50, '闲机')] == [0] * 50"]
 
 [[reading]]
-bench_id = "engine_airin"
 id = "airin_an_apollo_told_to_enter_lands_and_parks"
 item = "脚本动作 TEAM_ENTER_NAMED"
 scene = {build = "engine_airin", check = "go", until = 51}
@@ -142,7 +133,6 @@ mismatch = "sim: the Apollos hover over the airfield, AIRBORNE 2, PARKED 0 (02);
 # Ground.set_blocks): docs/engine/pathing.md 6, know-how.md A4 ice walls. Rows are one a second from s0 (row i = s i).
 
 [[reading]]
-bench_id = "engine_block"
 id = "block_a_unit_on_the_move_goes_through_a_building_made_since"
 scene = {build = "engine_block", check = "wall", until = 31}
 bench = "the bitmap wall and the map's row of bunkers 11 (round by the gap, s7); the row made a second after the order 10, at the goal s4 (straight through it); the simulator s8 (bench 2026-11-04 cnv_check engine_block wall)"
@@ -154,7 +144,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_block"
 id = "block_the_late_row_stands_by_the_first_second"
 scene = {build = "engine_block", check = "made", until = 31}
 bench = "all 8 of the late row counted from s1 (the counter caps at 8), the map's row 8 from the start (bench `made`)"
@@ -162,7 +151,6 @@ proves = "sim.Sim.reblock: a row made by a script stands in the first second"
 expect = ["rows[0]['建筑墙座数'] == 8", "first('后建墙座数', lambda v: v == 8) <= 1"]
 
 [[reading]]
-bench_id = "engine_block"
 id = "block_a_new_order_goes_round_a_building_made_before_it_infantry_too"
 scene = {build = "engine_block", check = "foot", until = 31}
 bench = "the late row made at the start, 4 s on the IFV and a peacekeeper beside it ordered to the goal -- both 11 (round by the gap), the IFV at the goal s13, the soldier s22; the simulator s12 / s22 (bench 2026-11-08 cnv_check engine_block foot)"
@@ -175,7 +163,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_block"
 id = "block_a_script_sets_no_collisions_on_a_standing_object"
 scene = {build = "engine_block", check = "gn", until = 31}
 bench = "four GV_Ring02 bars (s02's cage doors) made at the start, at 2 s each given NO_COLLISIONS: 4 objects carry it from the s1 frame to s61 (bench 2026-11-22 run_queue engine_block gn; the same with the doors killed first)"
@@ -184,7 +171,6 @@ item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:NO_COLLISIONS"
 expect = "rows[-1]['无碰撞'] == 4"
 
 [[reading]]
-bench_id = "engine_block"
 id = "block_a_killed_door_stays_and_carries_no_collisions"
 scene = {build = "engine_block", check = "gk", until = 31}
 bench = "the four bars only NAMED_KILLed at 2 s: still 4 objects with NO_COLLISIONS to s61 -- a dead GV_Ring02 (no die module) stays and death sets the bit, so s02's own line adds nothing to it (bench 2026-11-22 gk)"
@@ -192,7 +178,6 @@ proves = "objects.body: a dead structure without a die module stays in the world
 expect = "rows[-1]['无碰撞'] == 4"
 
 [[reading]]
-bench_id = "engine_block"
 id = "block_standing_cage_doors_stop_nobody"
 scene = {build = "engine_block", check = "gn", until = 31}
 bench = "the late row with the four bars 25 apart (each 26.7 long, 5.3 thick) where it crosses the straight way: the soldier 10 (straight through) by s13 with the bars standing, with or without NO_COLLISIONS, killed or not; the IFV 10 by s7 (bench 2026-11-22 gl / gn / gk / gkn alike)"
@@ -200,7 +185,6 @@ proves = "sim.Sim.blocks, simpath.BARS / covered: a line of GV_Ring02 5.3 thick 
 expect = "rows[-1]['后建墙步兵'] == 10 and rows[-1]['后建墙'] == 10"
 
 [[reading]]
-bench_id = "engine_block"
 id = "block_one_row_of_cage_doors_stops_nobody"
 scene = {build = "engine_block", check = "gr", until = 31}
 bench = "19 map-placed bars 5 apart in one row across the way, angle 0 (a line 5.3 thick if the long axis lies along the facing, a block 26.7 deep if across): the IFV 10 by s7, the soldier 10 by s13 (bench 2026-11-22 run_queue engine_block gr) -- the long axis lies along the facing"
@@ -208,7 +192,6 @@ proves = "sim.Sim.blocks, simpath.BARS / covered: a GV_Ring02's length lies alon
 expect = "rows[-1]['后建墙步兵'] == 10 and rows[-1]['后建墙'] == 10"
 
 [[reading]]
-bench_id = "engine_block"
 id = "block_a_solid_cluster_of_cage_doors_sends_both_round"
 scene = {build = "engine_block", check = "gd", until = 31}
 bench = "gr's row three times, 5 apart (15+ deep whichever way a bar lies): both 11 (round by the gap) -- the IFV by s10, the soldier by s19, as the bunker row's foot (bench 2026-11-22 run_queue engine_block gd)"
@@ -219,7 +202,6 @@ expect = "rows[-1]['后建墙步兵'] == 11 and rows[-1]['后建墙'] == 11"
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_dam"
 id = "dam_all_as_the_bench"
 item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_ActivateJumpSpecialPower"
 scene = {build = "engine_dam", check = "all", until = 11}
@@ -238,7 +220,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_dam"
 id = "dam_bear_stands_in_the_opening"
 scene = {build = "engine_dam", check = "all", until = 11}
 bench = "engine_dam BR (round 252 bench): the bear never left its start square (熊 1, 走 0 the whole run)"
@@ -250,7 +231,6 @@ expect = "all(v[2] == 1 and v[3] == 0 for v in vals(rows))"
 # Bench readings of engine_dynamics in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_dynamics"
 id = "test_dynamics_update_a_hammer_without_it_crushes_and_goes_round_as_the_retail_one"
 item = "物体模块 Behaviors/DynamicsUpdate"
 scene = {build = "engine_dynamics", check = "a", until = 50}
@@ -267,7 +247,6 @@ expect = [
 # Bench readings of engine_hull in checks.py (format: experimental/cnv/readings.py).
 
 [[reading]]
-bench_id = "engine_hull"
 id = "hull_a_moving_tank_faces_the_way_it_drives_and_takes_a_hit_by_that_facing[turn]"
 scene = {build = "engine_hull", check = "turn", until = 9.5, shot_clock = true}
 bench = "11-12 round 187 turn: 40/44/42/44 percent lost (s5-s9)."
@@ -275,7 +254,6 @@ proves = "Vehicle locomotion and ArmorTemplate flank damage: still, north, east 
 expect = "list(rows[-1].values()) == [40, 44, 42, 44]"
 
 [[reading]]
-bench_id = "engine_hull"
 id = "hull_a_moving_tank_faces_the_way_it_drives_and_takes_a_hit_by_that_facing[rate]"
 scene = {build = "engine_hull", check = "rate", until = 9.5, shot_clock = true}
 bench = "11-12 round 187 rate: 44/44/44/44 percent lost (s5-s12)."
@@ -283,7 +261,6 @@ proves = "Vehicle locomotion and ArmorTemplate rear damage: Hammers sent north a
 expect = "list(rows[-1].values()) == [44, 44, 44, 44]"
 
 [[reading]]
-bench_id = "engine_hull"
 id = "hull_next_move_is_reverse_leaves_a_script_move_driven_forward"
 item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:NEXT_MOVE_IS_REVERSE"
 scene = {build = "engine_hull", check = "rev", until = 11.5, shot_clock = true}
@@ -292,7 +269,6 @@ proves = "act_object.unit_change_object_status: the bit is only recorded; a scri
 expect = "list(rows[-1].values()) == [44, 44, 40, 44]"
 
 [[reading]]
-bench_id = "engine_hull"
 id = "hull_next_move_is_reverse_keeps_the_full_speed"
 scene = {build = "engine_hull", check = "pace", until = 15}
 bench = "11-22 A307 run_queue engine_hull pace (CampHullPace_mcp_1122_133152; again A310 CampHullPace_mcp_1122_161257, the same strips): 25-wide strips north of the start, a Hammer sent 600 north plain and one with NEXT_MOVE_IS_REVERSE: the same strip every half second (1 at s3 ... 22 at s10, 24 from s11) -- no ReverseMoveSpeed 75 %."
@@ -300,7 +276,6 @@ proves = "act_object.unit_change_object_status with locomotion.drive: the bit le
 expect = "all(r['north'] == r['vnorth'] for r in rows) and rows[-1]['vnorth'] == 24 and any(0 < r['vnorth'] < 24 for r in rows)"
 
 [[reading]]
-bench_id = "engine_hull"
 id = "hull_next_move_is_reverse_never_reads_back"
 item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:NEXT_MOVE_IS_REVERSE"
 scene = {build = "engine_hull", check = "pace", until = 15}
@@ -312,7 +287,6 @@ expect = "all(r['bit'] == 0 for r in rows)"
 # Moved from tests/test_simbench.py (T3 A): until is the old run's until + 1.
 
 [[reading]]
-bench_id = "engine_land"
 id = "r7_the_transport_goes_straight_at_the_quay"
 scene = {build = "engine_land", check = "way", until = 47}
 bench = "frames from the order to the first time in each box: shore area 岸 89, before the quay 码头 65, the southern way never (the run's end) (bench 2026-11-07 cnv_check engine_land way)"
@@ -324,7 +298,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_pace"
 id = "a_guard_told_to_guard_an_engineer_stays_where_it_stands"
 scene = {build = "engine_guard", check = "go", until = 45}
 bench = """\
@@ -342,7 +315,6 @@ expect = ["win(2, 44, '静') == [2] * 43", "win(2, 44, '走') == [2] * 43", "win
 # RunOffMapBehavior, bench 2026-11-06 (docs/engine/runoffmap.md): 逃帧 = frames not removed + 1000 x frames fleeing.
 
 [[reading]]
-bench_id = "engine_runoffmap"
 id = "test_run_off_map_the_peacekeeper_is_gone_64_and_304_frames_after_the_order_never_dying"
 scenes = {a = {build = "engine_runoffmap", check = "a", until = 20}, b = {build = "engine_runoffmap", check = "b", until = 50}}
 bench = "bench 2026-11-06 engine_runoffmap a / b: the peacekeeper to the waypoint 200 off / 1000 along its facing is gone 64 / 304 frames after the order, never dying (逃帧 64064 / 304304, 第四行 15)"
@@ -353,7 +325,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_runoffmap"
 id = "test_run_off_map_a_structure_stays_and_a_stop_takes_the_run_over_with_the_status_left_on"
 scenes = {c = {build = "engine_runoffmap", check = "c", until = 20}, d = {build = "engine_runoffmap", check = "d", until = 20}}
 bench = "bench 2026-11-06 engine_runoffmap c / d: a structure never flees (there all along); NAMED_STOP at frame 15 leaves the unit standing with the status on, still fleeing"
@@ -369,7 +340,6 @@ expect = [
 # of second u last; the runner's world stops a second earlier).
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_a_walled_in_ifv_ends_in_the_rings_south_part"
 scene = {build = "engine_seal", check = "move", until = 31}
 bench = "walled-in IFV ends in the ring's south part (17), not at the east wall (bench 2026-11-08 engine_seal move)"
@@ -378,7 +348,6 @@ expect = "rows[-1]['车'] == 17"
 mismatch = "sim IFV 7 at s30 (the cell nearest the goal); bench 17"
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_units_made_inside_a_building_come_out_and_go"
 scene = {build = "engine_seal", check = "spawn", until = 31}
 bench = "IFV and peacekeeper made at a power plant's centre at s1, ordered 600 east at s4: both out by themselves, at the goal (13) the IFV s10, the soldier s13 (bench engine_seal spawn)"
@@ -391,7 +360,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_open_an_idle_soldier_fires_from_where_it_stands_at_210"
 scene = {build = "engine_seal", check = "open", until = 41}
 bench = "no ring: the peacekeeper never leaves its start, the MCV 210 off 99 % at s1 .. 88 % at s61 (bench engine_seal open)"
@@ -399,7 +367,6 @@ proves = "sim Sim.takes_by_itself: an idle soldier fires at the MCV from where i
 expect = ["all(r['兵'] == 0 for r in rows)", "85 <= rows[-1]['敌车血量'] <= 95"]
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_cut_off_by_ground_it_still_fires"
 scene = {build = "engine_seal", check = "cut", until = 41}
 bench = "the MCV 210 off behind a closed box of impassable ground: the peacekeeper fires as in open (88 % at s61) (bench engine_seal cut)"
@@ -407,7 +374,6 @@ proves = "sim Sim.takes_by_itself: no way to the target does not stop an idle un
 expect = ["all(r['兵'] == 0 for r in rows)", "85 <= rows[-1]['敌车血量'] <= 95"]
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_structures_in_the_line_block_the_shot[idle]"
 scene = {build = "engine_seal", check = "idle", until = 41}
 bench = "the player's own bunkers in a ring round the MCV 210 off: the idle peacekeeper neither fires (99-100 % for 61 s) nor moves (bench engine_seal idle 2026-11-08)"
@@ -415,7 +381,6 @@ proves = "sim Sim.shot_blocked: a weapon with ATTACK_NEEDS_LINE_OF_SIGHT does no
 expect = "rows[-1]['敌车血量'] >= 99"
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_structures_in_the_line_block_the_shot[row]"
 scene = {build = "engine_seal", check = "row", until = 41}
 bench = "the player's own bunkers in a row across, both ends open, between the idle peacekeeper and the MCV 210 off: neither fires (99-100 % for 61 s) nor moves (bench engine_seal row 2026-11-08)"
@@ -423,7 +388,6 @@ proves = "sim Sim.shot_blocked: a weapon with ATTACK_NEEDS_LINE_OF_SIGHT does no
 expect = "rows[-1]['敌车血量'] >= 99"
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_a_target_in_the_air_is_not_behind_the_row"
 scenes = {aa = {build = "engine_seal", check = "aa", until = 13}, op = {build = "engine_seal", check = "aaopen", until = 13}}
 bench = "an IFV, a hovering Twinblade (NO_ATTACK) 200 east, the row 100 east or no row: the same readings both ways (79 s1, 50 s4, 16 s7, 4 from s10) (bench engine_seal aa / aaopen 2026-11-08)"
@@ -432,7 +396,6 @@ asserted; the rate is not (the simulator's 85 / 40 / 0)."""
 expect = ["[r['敌车血量'] for r in aa] == [r['敌车血量'] for r in op]", "aa[-1]['敌车血量'] <= 20"]
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_an_idle_v4_leaves_the_mcv_350_off_alone"
 scene = {build = "engine_seal", check = "artyo", until = 62}
 bench = "an idle V4 (range 500, min 200, VisionRange 500, AutoAcquire YES, no LINE_OF_SIGHT flag) never fires at the MCV 350 off, with the row or without (artyo), the middle bunker 100 too (bench engine_seal arty / artyhp / artyo 2026-11-08)"
@@ -442,7 +405,6 @@ expect = "rows[-1]['敌车血量'] >= 99"
 mismatch = "sim fires: MCV 98 % at s1, 61 % at s22, 0 by s61; bench 99-100 % all the run"
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_erow_an_idle_soldier_leaves_enemy_bunkers_alone"
 scene = {build = "engine_seal", check = "erow", until = 41}
 bench = "the enemy's 11 bunkers in a row 105 off, the MCV 210 behind: the player's idle peacekeeper fires at neither (the middle bunker 100, the MCV 99 for 61 s) (bench engine_seal erow 2026-11-08)"
@@ -450,7 +412,6 @@ proves = "sim Sim.takes_by_itself: Generals' building filter on a unit's own pic
 expect = ["rows[-1]['中墙血'] >= 99 and rows[-1]['敌车血量'] >= 99", "all(r['兵'] == 0 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_units_leave_the_enemys_buildings_alone_by_themselves[ebld]"
 scene = {build = "engine_seal", check = "ebld", until = 61}
 bench = "the enemy's (a computer player's, no skirmish AI) peacekeeper idle, the player's bunker 120 east and plant 150 west in range, the line clear: both 100 for 61 s (bench engine_seal ebld 2026-11-08)"
@@ -458,7 +419,6 @@ proves = "sim Sim.takes_by_itself: RA3 drops Generals' 'a computer player's unit
 expect = "rows[-1]['地堡血'] >= 99 and rows[-1]['电厂血'] >= 99"
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_units_leave_the_enemys_buildings_alone_by_themselves[ebldam]"
 scene = {build = "engine_seal", check = "ebldam", until = 24}
 bench = "the enemy soldier attack-moves 1000 east past the player's bunker and plant (100 / 120 off its line, 500 along): both 100 while it passes, at the goal (11) s19-s22 (bench engine_seal ebldam 2026-11-08)"
@@ -467,7 +427,6 @@ the goal square's edge on the step, the goal snapped to the grid 10 off its line
 expect = ["rows[-1]['地堡血'] >= 99 and rows[-1]['电厂血'] >= 99", "rows[-1]['兵'] == 11"]
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_units_leave_the_enemys_buildings_alone_by_themselves[pam]"
 scene = {build = "engine_seal", check = "pam", until = 61}
 bench = "the player's soldier attack-moves past the enemy's bunker and plant the same way: both 100 for 61 s, at the goal s22 (bench engine_seal pam 2026-11-08)"
@@ -475,7 +434,6 @@ proves = "sim Sim.takes_by_itself: an attack-move takes no building either"
 expect = ["rows[-1]['地堡血'] >= 99 and rows[-1]['电厂血'] >= 99", "rows[-1]['兵'] == 11"]
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_after_an_attack_move_the_computers_soldier_goes_back_for_the_plant"
 scene = {build = "engine_seal", check = "ebldam", until = 62}
 bench = "twice: some time after the enemy soldier is at its attack-move goal (s19) the player's plant 500 back loses 5 % / 3 s (from s25 in one run, s31 in the other; the bunker untouched), the soldier never in the strip south of the line round the plant (bench engine_seal ebldam)"
@@ -484,7 +442,6 @@ expect = "rows[-1]['电厂血'] <= 50"
 mismatch = "sim plant 100 % at s61 (it leaves the plant alone); bench loses 5 % / 3 s from s25-s31"
 
 [[reading]]
-bench_id = "engine_seal"
 id = "seal_told_to_attack_through_the_row_it_walks_round_the_end"
 scene = {build = "engine_seal", check = "attack", until = 62}
 bench = "engine_seal attack (2026-11-08): the peacekeeper leaves the start by s4, is north of the row's end from s7 (5 = 1 + 4; never east of it), the MCV 97 at s10 down to 85 at s40"
@@ -504,7 +461,6 @@ run, and open's idle soldier did not fire either (CampSealOpen_mcp_1122_064507).
 # sim.HOLD_SPOTS: bench 2026-11-09 `cnv_check engine_spots same / late`.
 
 [[reading]]
-bench_id = "engine_spots"
 id = "spots_three_trucks_sent_alone_to_one_point_stand_apart_same"
 scene = {build = "engine_spots", check = "same", until = 36}
 bench = """\
@@ -515,7 +471,6 @@ let = {ring = "vals(rows)[-1]"}
 expect = "ring[0] == 4 and all(1 <= r <= 3 for r in ring[1:])"
 
 [[reading]]
-bench_id = "engine_spots"
 id = "spots_three_trucks_sent_alone_to_one_point_stand_apart_late"
 scene = {build = "engine_spots", check = "late", until = 76}
 bench = """\
@@ -532,7 +487,6 @@ expect = "ring[0] == 4 and all(1 <= r <= 3 for r in ring[1:])"
 # frames (帧数) at which a second's reading is lower than the one before.
 
 [[reading]]
-bench_id = "engine_stance"
 id = "test_stance_hold_fire_stops_a_standing_attack_order"
 item = "物体模块 Behaviors/StancesBehavior"
 scene = {build = "engine_stance", check = "a", until = 14}
@@ -546,7 +500,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_stance"
 id = "test_stance_back_to_guard_the_same_order_fires_again"
 scene = {build = "engine_stance", check = "f", until = 14}
 bench = "f: as a, GUARD at frame 90: the bench's T quiet from ~52 to 90, 62 by frame 98, then 50, 37 -- the order kept under HOLD_FIRE, no new order needed"
@@ -558,7 +511,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_stance"
 id = "test_stance_an_order_given_under_hold_fire_fires"
 scene = {build = "engine_stance", check = "b", until = 14}
 bench = "b: HOLD_FIRE before Go, ordered at Go: the bench's first drop frame 16, a hit every 30-50 frames to 12 % by frame 200"
@@ -567,7 +519,6 @@ let = {drops = "[r['帧数'] for i, r in enumerate(rows) if i and r['T血量'] <
 expect = "drops[0] <= 20 and drops[-1] >= 160 and rows[-1]['T血量'] <= 37"
 
 [[reading]]
-bench_id = "engine_stance"
 id = "test_stance_held_it_takes_nothing_by_itself_and_does_not_hit_back"
 scenes = {d = {build = "engine_stance", check = "d", until = 14}, e = {build = "engine_stance", check = "e", until = 14}}
 bench = "d: held, no order: T 100 all the way (T状态 = 帧数). e: held, T ordered on A: A hurt, T 100 all the way"
@@ -578,7 +529,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_stance"
 id = "test_stance_the_default_stance_fires_by_itself"
 scene = {build = "engine_stance", check = "c", until = 14}
 bench = "c: no order, no stance set: the bench's A fires by itself (first drop frame 13, then on to 25 %)"
@@ -591,7 +541,6 @@ expect = "drops[0] <= 20 and rows[-1]['T血量'] <= 37"
 # first second at that value is at most 2 s later (the bench's seconds run 1-2 s ahead of the mission's timers).
 
 [[reading]]
-bench_id = "engine_waypath"
 id = "waypath_follows_the_links_waypoint_by_waypoint_line"
 scene = {build = "engine_waypath", check = "line", until = 51}
 bench = """\
@@ -605,7 +554,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_waypath"
 id = "waypath_follows_the_links_waypoint_by_waypoint_exact"
 scene = {build = "engine_waypath", check = "exact", until = 51}
 bench = """\
@@ -619,7 +567,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_waypath"
 id = "waypath_follows_the_links_waypoint_by_waypoint_near"
 scene = {build = "engine_waypath", check = "near", until = 51}
 bench = """\
@@ -637,7 +584,6 @@ with N unsnapped (1600, 2335), on the grid (1600, 2340) not; the start's heading
 s18, 段1 3 at s23; bench 段1 1 at s3, 2 at s15, 近B 4 at s16, 3 at s21 (2026-11-18)"""
 
 [[reading]]
-bench_id = "engine_waypath"
 id = "waypath_follows_the_links_waypoint_by_waypoint_team"
 scene = {build = "engine_waypath", check = "team", until = 46}
 bench = """\
@@ -652,7 +598,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_waypath"
 id = "waypath_follows_the_links_waypoint_by_waypoint_texact"
 scene = {build = "engine_waypath", check = "texact", until = 46}
 bench = """\
@@ -666,7 +611,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_waypath"
 id = "waypath_follows_the_links_waypoint_by_waypoint_start"
 scene = {build = "engine_waypath", check = "start", until = 46}
 bench = """\
@@ -680,7 +624,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_waypath"
 id = "waypath_loop_goes_round_and_round_a_lap_about_20_s"
 scene = {build = "engine_waypath", check = "loop", until = 91}
 bench = "loop: C linked back to A -- 段1 back at A at s23 43 63 84 (laps 20-21 s); the simulator 2-3 s later (bench 2026-11-10)"
@@ -689,7 +632,6 @@ let = {chg = "[(t, r) for i, (t, r) in enumerate(zip(times, rows)) if i == 0 or 
 expect = "len(back) >= 4 and all(b <= s <= b + 3 for b, s in zip((23, 43, 63, 84), back))"
 
 [[reading]]
-bench_id = "engine_waypath"
 id = "waypath_team_path_from_a_named_waypoint"
 item = "脚本动作 TEAM_FOLLOW_WAYPOINTS_STARTING_AT_WAYPOINT"
 scene = {build = "engine_waypath", check = "tstart", until = 46}
@@ -705,7 +647,6 @@ expect = [
 # the fleet held by script status IMMOBILE (A5 Phase 1 / Phase 3), an assault destroyer sent past the gate every 4 s.
 
 [[reading]]
-bench_id = "lock"
 id = "lock_an_immobile_ship_never_sails_and_goes_once_let_go"
 item = "脚本动作 UNIT_CHANGE_OBJECT_STATUS:IMMOBILE"
 scenes = {held = {build = "lock", check = "shut", until = 76}, freed = {build = "lock", check = "open", until = 50}}
@@ -714,7 +655,6 @@ proves = "sim Sim.move: a unit with status IMMOBILE does not move on an order; c
 expect = ["all(r['船到了'] == 0 for r in held)", "40 <= (first('船到了', rows=freed) or 0) <= 44"]
 
 [[reading]]
-bench_id = "engine_facewp"
 id = "named_face_named_turns_direct_and_sequential_hosts"
 item = "脚本动作 NAMED_FACE_NAMED"
 scenes = {before = {build = "engine_facenamed", check = "c", until = 3}, after = {build = "engine_facenamed", check = "c", until = 5}, held = {build = "engine_facenamed", check = "c", until = 12}}
@@ -724,7 +664,6 @@ let = {roles = "('alpha', 'beta', 'control')", matches = "lambda scene, values: 
 expect = ["matches('before', (0, 0, 0))", "matches('after', (-120, -180, 0))", "matches('held', (-120, -180, 0))", "held and all(row['存活位'] == 7 for row in held)"]
 
 [[reading]]
-bench_id = "engine_facewp"
 id = "team_face_named_turns_both_members_only"
 item = "脚本动作 TEAM_FACE_NAMED"
 scenes = {before = {build = "engine_teamface", check = "d", until = 3}, after = {build = "engine_teamface", check = "d", until = 6}, held = {build = "engine_teamface", check = "d", until = 12}}

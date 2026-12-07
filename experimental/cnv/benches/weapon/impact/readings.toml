@@ -1,7 +1,6 @@
 # Bench readings of benches/weapon/impact/checks.py#engine_attach (format: experimental/cnv/readings.py).
 
 [[reading]]
-bench_id = "engine_attach"
 id = "attach_parent_death_complete_status_reading_matches_bench"
 scene = {build = "engine_attach_parent", check = "a", until = 18, shot_clock = true}
 bench = "2026-11-11 engine_attach_parent a: 958/928/48/32."
@@ -9,7 +8,6 @@ proves = "AttachNugget and AttachUpdate: the packed readings capture pre-kill st
 expect = "list(rows[-1].values()) == [958, 928, 48, 32]"
 
 [[reading]]
-bench_id = "engine_attach"
 id = "attach_status_never_gives_no_collisions"
 scene = {build = "engine_attach_nocoll", check = "n", until = 14, shot_clock = true}
 bench = "2026-11-23 run_queue engine_attach_nocoll n (CampAttachNCN_mcp_1123_135437): 54/36/55/1 -- AttachedObjectStatus 'NO_COLLISIONS NON_AUTOACQUIRABLE' gives only NON_AUTOACQUIRABLE, 'NO_COLLISIONS' alone nothing; a script-set NO_COLLISIONS stays on the attached child as on a free one."
@@ -21,7 +19,6 @@ expect = "list(rows[-1].values()) == [54, 36, 55, 1]"
 # on Niagara's west field -- the copter's flight differs, the tracker does not).
 
 [[reading]]
-bench_id = "engine_cryo"
 id = "cryo_a_frozen_tank_melts_334_frames_after_the_beam_whatever_the_beam"
 item = "物体模块 Behaviors/SecondaryDamageTracker"
 scenes = {one = {build = "engine_cryo", check = "one", until = 91}, two = {build = "engine_cryo", check = "two", until = 91}}
@@ -44,7 +41,6 @@ expect = [
 # landing weapon's damage, sideways drift while lifted.
 
 [[reading]]
-bench_id = "engine_lift"
 id = "the_two_lifted_lanes_keep_the_bit_at_7_s_and_18_s"
 scene = {build = "engine_lift", check = "a", until = 22, shot_clock = true}
 bench = "engine_lift a (first bench, the check's docstring): base / high / order / removed packed 1099 / 11001099 / 11001099 / 1099 at 20-22 s (early*1e7 + late*1e6 + alive*1000 + HP%)"
@@ -52,7 +48,6 @@ proves = "ActivateLiftObjectNugget: one 10 UNRESISTABLE hit lifts a VEHICLE only
 expect = "vals(rows)[-1] == [1099, 11001099, 11001099, 1099]"
 
 [[reading]]
-bench_id = "engine_lift"
 id = "the_soft_landing_clears_the_late_bit"
 scene = {build = "engine_lift", check = "landing", until = 22, shot_clock = true}
 bench = "engine_lift landing (second bench): 1099 / 10001099 / 10001099 / 1099 -- the stock JapanCommandoSoftLanding on the caster's module clears the bit by 18 s, not by 7 s"
@@ -60,7 +55,6 @@ proves = "LiftObjectUpdate SoftLandingWeapon: a 28-high lift's landing takes LIF
 expect = "vals(rows)[-1] == [1099, 10001099, 10001099, 1099]"
 
 [[reading]]
-bench_id = "engine_lift_probe"
 id = "a_28_high_soft_landing_clears_28_frames_after_the_hit_and_a_bare_one_never"
 scene = {build = "engine_lift_probe", check = "fall", until = 13, shot_clock = true}
 bench = "CampLPFall_mcp_1111_202526 PASS (work/logs/a169_liftfall.log): lifted frames base / soft / bare / long 0 / 28 / 143 / 143 at s13-14, soft stuck at 28 from s6, bare and long still counting (the ra3ext probe: hit frame 93, soft released at 100 from +28, lands 120)"
@@ -70,7 +64,6 @@ let = {last = "vals(rows)[-1]", before = "vals(rows)[-3]"}
 expect = ["last[:2] == [0, 28]", "last[2] == last[3] > before[2]", "last[2] >= 60"]
 
 [[reading]]
-bench_id = "engine_lift_probe"
 id = "a_lift_capped_at_28_lands_soft_and_40_up_keeps_the_bit"
 scene = {build = "engine_lift_probe", check = "height", until = 13, shot_clock = true}
 bench = "CampLPHeight_mcp_1111_203104 PASS (work/logs/a169_liftheight.log): lifted frames lowlong / long / mid / soft 36 / 136 / 136 / 28 at s14, lowlong stuck at 36 from s7, long and mid still counting"
@@ -80,7 +73,6 @@ let = {last = "vals(rows)[-1]", before = "vals(rows)[-3]"}
 expect = ["[last[0], last[3]] == [36, 28]", "last[1] == last[2] > before[1]", "last[1] >= 60"]
 
 [[reading]]
-bench_id = "engine_lift"
 id = "native_ground_lifts_latch_on_yuriko_and_both_crewed_hosts"
 scene = {build = "engine_liftground", check = "a", until = 19, shot_clock = true}
 bench = "CampLiftGndA_mcp_1116_142008: s15-26 = 11 / 111 / 111 / 10 (ever LIFTED + alive*10 + crew ENCLOSED*100; the deleted-nugget Yuriko 10), work/re/c_liftretail_report.md"
@@ -88,7 +80,6 @@ proves = "ActivateLiftObjectNugget through the three retail ground hosts' own fi
 expect = "vals(rows)[-1] == [11, 111, 111, 10]"
 
 [[reading]]
-bench_id = "engine_lift"
 id = "native_air_lifts_kill_without_a_latched_bit"
 scene = {build = "engine_liftair", check = "a", until = 19, shot_clock = true}
 bench = "CampLiftAirA_mcp_1116_142206: s15-26 = 0 / 100 / 100 / 10 -- the three retail air targets died and never latched LIFTED, the deleted-nugget control lived"
@@ -97,7 +88,6 @@ item = "武器效果 ActivateLiftObjectNugget"
 expect = "[vals(rows)[-1][i] for i in (0, 1, 3)] == [0, 100, 10]"
 
 [[reading]]
-bench_id = "engine_lift"
 id = "the_crewed_turret_lifts_a_plane_with_its_secondary_line"
 scene = {build = "engine_liftair", check = "a", until = 19, shot_clock = true}
 bench = "CampLiftAirA_mcp_1116_142206: the order lane (crewed AlliedBaseDefense) 100 -- its plane died"
@@ -105,7 +95,6 @@ proves = "the turret's one hardpoint holds the ground crush as PRIMARY and the a
 expect = "vals(rows)[-1][2] == 100"
 
 [[reading]]
-bench_id = "engine_attachterror"
 id = "native_terror_attaches_and_dies_with_a_script_killed_parent"
 scene = {build = "engine_attachterror", check = "a", until = 24, shot_clock = true}
 bench = "CampAttTerrorA_mcp_1115_225900: s14-s20 = 127000 / 127000 / 3000 / 3000, s20-s31 = 127007 / 127000 / 3006 / 3002 (work/re/c_attachterror_report.md)"
@@ -114,7 +103,6 @@ item = "武器效果 AttachNugget:恐怖机器人近战"
 expect = ["any(v == [127000, 127000, 3000, 3000] for t, v in zip(times, vals(rows)) if 14 <= t < 16)", "vals(rows)[-1] == [127007, 127000, 3006, 3002]"]
 
 [[reading]]
-bench_id = "engine_attachterror"
 id = "native_terror_dies_when_its_parent_is_under_repair"
 scene = {build = "engine_attachterror", check = "f", until = 24, shot_clock = true}
 bench = "CampAttTerrorF_mcp_1127_191535: s18-s25 = 133 / 133 / 109 / 109 (A420; 16 s UNDERGOING_REPAIR on the base / high / order parents, the high one UNDER_IRON_CURTAIN from 15 s)"
@@ -122,7 +110,6 @@ proves = "the retail Terror Drone's DIE_WHEN_PARENT_HAS_FORBIDDEN_STATUS: a pare
 expect = "vals(rows)[-1] == [133, 133, 109, 109]"
 
 [[reading]]
-bench_id = "engine_attachterror"
 id = "native_terror_under_its_own_curtain_outlives_the_repair"
 scene = {build = "engine_attachterror", check = "g", until = 24, shot_clock = true}
 bench = "CampAttTerrorG_mcp_1127_191417: s18-s25 = 163 / 163 / 109 / 109 (A420; base: the drone UNDER_IRON_CURTAIN at 15 s, its parent UNDERGOING_REPAIR at 16 s; high: the parent's curtain alone)"
@@ -130,7 +117,6 @@ proves = "IgnoreForbiddenParentStatusStatus UNDER_IRON_CURTAIN is read on the dr
 expect = "vals(rows)[-1] == [163, 163, 109, 109]"
 
 [[reading]]
-bench_id = "engine_attachterror"
 id = "native_terror_eats_its_parent_and_takes_the_next_car"
 scene = {build = "engine_attachterror", check = "h", until = 42, shot_clock = true}
 bench = "CampAttTerrorH_mcp_1127_202740: at the 40 s sample 70320 / 10320 / 10516 / 10182 (A423; 550-health Hammers, ordered at 6 s; sim 70317 / 10317 / 10511 / 10183)"
@@ -140,7 +126,6 @@ let = {late = "next(v for v in vals(rows) if v[1] >= 10000)"}
 expect = ["abs(late[1] - 10320) <= 4", "late[0] - late[1] == 60000", "10500 <= late[2] < 20000", "8 <= (late[2] - late[3]) - (late[1] - 10000) <= 20"]
 
 [[reading]]
-bench_id = "engine_attachc4"
 id = "native_c4_attaches_marks_and_a_forbidden_parent_takes_the_mark_alone"
 scene = {build = "engine_attachc4", check = "a", until = 24, shot_clock = true}
 bench = "CampAttC4A_mcp_1116_031232: s8 on 11 / 10024 / 10030 / 10028 (work/re/c_attachc4_report.md)"
@@ -149,7 +134,6 @@ item = ["武器效果 AttachNugget:谭雅C4", "物体模块 Behaviors/AttachUpda
 expect = "vals(rows)[-1] == [11, 10024, 10030, 10028]"
 
 [[reading]]
-bench_id = "engine_attachc4"
 id = "native_c4_without_its_parent_gate_links_the_marked_parent_too"
 scene = {build = "engine_attachc4", check = "b", until = 24, shot_clock = true}
 bench = "CampAttC4GateB_mcp_1116_031536: s8-s25 = 11 / 10024 / 15 / 10028 (work/re/c_attachc4_report.md)"
@@ -158,7 +142,6 @@ item = ["武器效果 AttachNugget:谭雅C4", "物体模块 Behaviors/AttachUpda
 expect = "vals(rows)[-1] == [11, 10024, 15, 10028]"
 
 [[reading]]
-bench_id = "engine_attachmine"
 id = "native_mine_attaches_where_it_is_born_and_a_forbidden_parent_takes_it_too"
 scene = {build = "engine_attachmine", check = "a", until = 14, shot_clock = true}
 bench = "CampAttMineA_mcp_1116_145613: s9-s19 = 111 / 110 / 111 / 110 (work/re/c_attachmine_report.md)"
@@ -167,7 +150,6 @@ item = "武器效果 AttachNugget:磁力炸弹"
 expect = "vals(rows)[-1] == [111, 110, 111, 110]"
 
 [[reading]]
-bench_id = "engine_attachmine"
 id = "native_mine_attaches_to_a_parent_with_all_three_forbidden_statuses"
 scene = {build = "engine_attachmine", check = "b", until = 14, shot_clock = true}
 bench = "CampMineGateB_mcp_1116_150137: s9-s19 = 111 / 110 / 7111 / 7110 (work/re/c_attachmine_report.md)"
@@ -176,7 +158,6 @@ item = "武器效果 AttachNugget:磁力炸弹"
 expect = "vals(rows)[-1] == [111, 110, 7111, 7110]"
 
 [[reading]]
-bench_id = "engine_burst"
 id = "burst_drone_rides_its_parent_and_the_dummy_power_idles_it_where_it_lands"
 scene = {build = "engine_burst", check = "a", until = 27, shot_clock = true}
 bench = "CampBurstA_mcp_1128_181622: s26.4-s30.8 = 1013 / 11100 / 1013 / 11010 (work/logs/a441_burst_a.log)"
@@ -185,7 +166,6 @@ item = ["武器效果 AttachNugget:爆破无人机", "武器效果 SpecialPowerN
 expect = "vals(rows)[-1] == [1013, 11100, 1013, 11010]"
 
 [[reading]]
-bench_id = "engine_burst"
 id = "burst_drone_parent_drives_at_half_speed"
 scene = {build = "engine_burst", check = "a", until = 25, shot_clock = true}
 bench = "CampBurstA_mcp_1128_181622: s7.0-s16.67 = 3 / 0 / 3 / 0, s17.33-s25.73 = 3 / 10000 / 3 / 10000"
@@ -197,7 +177,6 @@ expect = "vals(rows)[-1] == [3, 10000, 3, 10000]"
 # yuri's V4 carries the kamikaze's MetaImpactNugget verbatim, rocket's without ShockWaveArc; near 12 east.
 
 [[reading]]
-bench_id = "engine_knock_arc"
 id = "the_kamikazes_arc_shock_at_a_projectiles_detonation_reaches_no_one"
 scene = {build = "engine_knock_kami", check = "a", until = 20, shot_clock = true}
 bench = "CampKKamiA_mcp_1126_211950 (11-26, A393): 1 1 1 1 to s10.87, 1 1 0 0 from s11.73 to the end; ra3ext: rocket's two shocked at frame 174 (centre the detonation (2300, 3750, 219)), yuri's none -- as predicted from engine_knock_arc b"
@@ -210,7 +189,6 @@ expect = ["vals(rows)[-1] == [1, 1, 0, 0]", "vals(rows)[10] == [1, 1, 1, 1]"]
 # (script frames each neighbour still on its spot). a's raw trajectory is in work/re/c_meta_delay/ (private).
 
 [[reading]]
-bench_id = "engine_knock_delay"
 id = "a_delayed_shock_goes_off_its_delay_plus_one_frames_after_the_collision"
 scene = {build = "engine_knock_delay", check = "b", until = 20, shot_clock = true}
 bench = "CampKDB_mcp_1125_184149 (A380): 1174 / 1173 / 204 / 192 from s14 to the end (the shocks 204 / 192 as a's raw ra3ext.log); sim 1169 / 1169 / 199 / 188 -- its rocket lands 5 / 4 frames early (the curve's arrival, not this slice)"
@@ -227,7 +205,6 @@ expect = ["v[0] > 1000 and v[1] > 1000", "v[2] - (v[0] - 1000) == 30", "v[3] - (
 # filter. 'near' is an iron-curtained Hammer 80 east of the victim.
 
 [[reading]]
-bench_id = "engine_knock_filter"
 id = "c_the_magnetic_singularity_pulls_the_hammer_and_tesla_trooper_not_infantry_or_the_iron_curtain"
 scene = {build = "engine_knock_filter", check = "c", until = 24, shot_clock = true}
 bench = "CampKFilterC_mcp_1126_230211 (11-26, A394, head cd21d5a8): 15 15 to s11.53, 6 0 from s12.0 to s27.2 -- as predicted (yuri: the infantry and the iron-curtained Hammer stay; rocket: all four pulled)"
@@ -241,7 +218,6 @@ expect = ["vals(rows)[-1] == [6, 0]", "vals(rows)[5] == [15, 15]"]
 # tests/modules/test_nugget_meta_impact_self.py).
 
 [[reading]]
-bench_id = "engine_knock_oni"
 id = "king_onis_arc_shocks_go_off_at_its_feet_and_reach_82_degrees_off_its_line"
 scene = {build = "engine_knock_oni", check = "a", until = 12, shot_clock = true}
 bench = "CampKOniA_mcp_1126_211718 (11-26, A393): 1 1 1 1 to s5.87, 0 0 0 0 from s6.6 to the end (one shot at frame 92); predicted 0 1 0 1 (half-angle arc / 2, the rush centred on its target): wrong"
@@ -254,7 +230,6 @@ expect = ["vals(rows)[-1] == [0, 0, 0, 0]", "vals(rows)[5] == [1, 1, 1, 1]"]
 # 0-resistance Hammer copy 40 west of the rocket's target) still on its spot.
 
 [[reading]]
-bench_id = "engine_knock_psy"
 id = "a_the_psyonic_blasts_rule_none_infantry_filter_shocks_the_man_not_the_tank"
 scene = {build = "engine_knock_psy", check = "a", until = 23, shot_clock = true}
 bench = "engine_knock_psy__a (11-26, A391, head 41a16f4f): yuri near 190 from s13.07, yuri tank 196 ... 347 at s23 (never moves); rocket (the filter removed) near 191, tank 190 from s13.07. Predicted the other way (NONE = none of the kinds): wrong"
@@ -267,7 +242,6 @@ expect = ["len(set(win(15, 22, 'yuri near'))) == 1", "win(22, 22, 'yuri tank')[0
 # Each shock's speed and landing is in the run's ra3ext.log and the check's docstring.
 
 [[reading]]
-bench_id = "engine_knock_self"
 id = "the_shotgun_from_its_own_spot_hurts_the_man_in_line_not_the_one_beside"
 scene = {build = "engine_knock_self", check = "a", until = 12, shot_clock = true}
 bench = "CampKSelfA_mcp_1124_225511: retail man / side, plain man / side = 74 / 100 / 74 / 100 from s6.47 to the end (one shot at frame 92)"
@@ -275,7 +249,6 @@ proves = "DamageNugget of a DamageDealtAtSelfPosition shotgun (Radius 155, Damag
 expect = "vals(rows)[-1] == [74, 100, 74, 100]"
 
 [[reading]]
-bench_id = "engine_knock_self"
 id = "the_shotgun_shocks_from_its_feet_along_its_line"
 scene = {build = "engine_knock_self", check = "b", until = 12, shot_clock = true}
 bench = "CampKSelfB_mcp_1124_231636: retail man / side, plain man / side still on their spot = 1 1 1 1 to s5.93, 0 1 0 0 from s6.47 to the end"
@@ -287,7 +260,6 @@ item = "武器效果 MetaImpactNugget:散弹自身弧"
 # full-health script frames (+1000 at the loss), home = the side man's frames still on his spot (a 3 box).
 
 [[reading]]
-bench_id = "engine_knock_self"
 id = "a_delayed_shock_from_the_shooters_feet_stays_where_it_fired"
 scene = {build = "engine_knock_selfd", check = "a", until = 12, shot_clock = true}
 bench = "CampKSelfDA_mcp_1125_221002: 1092 111 1092 111 from s7.53 to the end; ra3ext: every shock at frame 111 (= 92 + 19), moved's centred (2300, 3300) where it fired, not (2300, 3150) where it was teleported; the shooters not shocked"
@@ -297,7 +269,6 @@ let = {v = "vals(rows)[-1]"}
 expect = ["v[0] > 1000 and v[2] > 1000", "v[1] == v[3] < 150"]
 
 [[reading]]
-bench_id = "engine_knock_self"
 id = "a_delayed_shock_from_the_shooters_feet_goes_off_its_delay_plus_one_frames_after_the_shot"
 scene = {build = "engine_knock_selfd", check = "a", until = 12, shot_clock = true}
 bench = "CampKSelfDA_mcp_1125_221002: home - (hit - 1000) = 111 - 92 = 19 both lanes (1.2 s: D 18 + 1)"

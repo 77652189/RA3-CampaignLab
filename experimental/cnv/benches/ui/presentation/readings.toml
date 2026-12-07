@@ -2,7 +2,6 @@
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "engine_eyes"
 id = "eyes_all_as_the_bench"
 scene = {build = "engine_eyes", check = "all", until = 21}
 bench = """all, bench 11-14 (round 237, CampSeeAll_mcp_1114_234139 / _234250; the bench's seconds ~1 ahead): 看见 45 to s8, 47 \
@@ -23,7 +22,6 @@ expect = [
 # input); DISABLE_JOYPAD_COMMANDBAR_BUTTON is 不涉及: it gates the joypad command bar only (A549).
 
 [[reading]]
-bench_id = "engine_joypad"
 id = "joypad_the_phases_run_and_the_untouched_plant_lives"
 scene = {build = "engine_joypad", check = "a", until = 14}
 bench = "a, line C CampJoypadA_mcp_1116_135234 (work/re/c_joypad_measured.json, NOEXPECT), 脚本阶段 未操作存活 at logic frames: f40..50 0 1 | f63..119 1 1 | f124..174 2 1 | f182 3 1 (17 readings)"
@@ -42,7 +40,6 @@ expect = [
 # while SellButton is off); the bench sold between f104 and f582 (no reading between), the scene sells at 20 s.
 
 [[reading]]
-bench_id = "engine_mousehud"
 id = "mousehud_a_disabled_sellbutton_click_sells_nothing"
 scene = {build = "engine_mousehud", check = "a", until = 47, script = "不打; 20 卖 native"}
 bench = "a, A437 CampMouseHUDA_mcp_1128_080906, 存活 资金 at logic frames: f44..58 7 2400 | f73..688 5 2400 (13 readings; the sell button at screen (1126, 222) and the plant at (723, 393) in one resume)"
@@ -54,7 +51,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_mousehud"
 id = "mousehud_b_restored_sellbutton_click_sells"
 scene = {build = "engine_mousehud", check = "b", until = 47, script = "不打; 20 卖 native"}
 bench = "b, A437 CampMouseHUDB_mcp_1128_081121, 存活 资金 at logic frames: f45..59 7 2400 | f74..104 5 2400 | f582..690 4 2800 (13 readings; the same clicks as a)"
@@ -72,7 +68,6 @@ expect = [
 # 物体模块 Behaviors/RadarBehavior (inventory.py: 不涉及, the minimap is its only reader).
 
 [[reading]]
-bench_id = "engine_radar"
 id = "the_dish_goes_at_12_s_and_its_supports_stay_powered"
 each = [{build = "engine_radar", alive = 151, gone = 303}, {build = "engine_radaroff", alive = 149, gone = 308}]
 scene = {check = "a", until = 22}
@@ -82,7 +77,6 @@ let = {at = "lambda f: [[r[k] for k in ('宿主量', '前置量', '供电量')] 
 expect = ["at(alive) == [1, 1, 1]", "at(gone) == [0, 1, 1]", "verdicts() and all(ok for ok, _ in verdicts())"]
 
 [[reading]]
-bench_id = "engine_radar"
 id = "the_plant_goes_at_12_s_and_the_power_with_it"
 scene = {build = "engine_radarlow", check = "a", until = 22}
 bench = "E159 (bench 11-15): dish / consumers / power f147 = 1 / 1 / 1, f302 = 1 / 1 / 0 (supply / demand 150 / 75 -> 50 / 75 after the plant's delete); HUD minimap terrain at both frames"
@@ -91,7 +85,6 @@ let = {at = "lambda f: [[r[k] for k in ('宿主量', '前置量', '供电量')] 
 expect = ["at(147) == [1, 1, 1]", "at(302) == [1, 1, 0]", "verdicts() and all(ok for ok, _ in verdicts())"]
 
 [[reading]]
-bench_id = "engine_radar"
 id = "two_dishes_go_one_at_12_s_one_at_24_s"
 scene = {build = "engine_radartwo", check = "a", until = 27}
 bench = "E160 (bench 11-15): first / second / power-and-supports f114 = 1 / 1 / 1, f197 = 0 / 1 / 1, f386 = 0 / 0 / 1; HUD minimap terrain, terrain, then the Allied emblem (the run was slow: its wall-time expectations failed, these logic-frame readings are what holds)"
@@ -100,7 +93,6 @@ let = {at = "lambda f: [[r[k] for k in ('宿主量', '第二宿主', '供电量'
 expect = ["at(114) == [1, 1, 1]", "at(197) == [0, 1, 1]", "at(386) == [0, 0, 1]"]
 
 [[reading]]
-bench_id = "engine_radar"
 id = "the_dish_is_hurt_at_6_s_and_killed_at_12_s"
 scene = {build = "engine_radardeath", check = "a", until = 26}
 bench = "E161 (bench 11-15): gone / HP / power-and-supports f87 = 0 / 100 / 1, f95 and f173 = 0 / 50 / 1, f182 / f192 / f374 = 1 / 0 / 1 (500 HP, NAMED_DAMAGE 250 at 6 s, 1000 at 12 s); HUD terrain to f173, the off transition at f182, the emblem after; the check's expectations PASS"
@@ -110,7 +102,6 @@ expect = ["at(87) == [0, 100, 1]", "at(173) == [0, 50, 1]", "[r['帧数'] for r 
           "verdicts() and all(ok for ok, _ in verdicts())"]
 
 [[reading]]
-bench_id = "engine_radar"
 id = "the_killed_dish_reads_0_health"
 scene = {build = "engine_radardeath", check = "a", until = 26}
 bench = "E161: the health counter (SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER every frame, the script listed before the lethal NAMED_DAMAGE) reads 0 at f182 / f192 / f374"
@@ -119,7 +110,6 @@ expect = "[at(f)[1] for f in (196, 374)] == [0, 0]"
 let = {at = "lambda f: [[r[k] for k in ('死亡', '血量', '供电前置')] for r in rows if r['帧数'] <= f][-1]"}
 
 [[reading]]
-bench_id = "engine_radar"
 id = "a_script_hands_the_dish_over_at_12_s"
 each = [{build = "engine_radarout", before = 91, owner_before = 1, after = 312, owner_after = 2},
         {build = "engine_radarin", before = 87, owner_before = 2, after = 282, owner_after = 1}]
@@ -133,7 +123,6 @@ expect = ["at(before) == [owner_before, 1, 1]", "at(after) == [owner_after, 1, 1
 # A scene's until is the old test's seconds + 1 (the old bare Sim.run(u) read the row of second u last).
 
 [[reading]]
-bench_id = "movie"
 id = "video_a_radar_clip_is_done_after_its_length_full_screen_never"
 scene = {build = "movie", check = "play", until = 31}
 bench = "movie play (bench, docs/story/handoff.md 1g): CNVTEST01 (95 frames at 23.976) in the radar window done 63 game frames after its start; the full-screen clip never reads done"

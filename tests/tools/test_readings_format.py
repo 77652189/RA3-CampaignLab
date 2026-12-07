@@ -339,17 +339,24 @@ def test_an_expression_that_does_not_compile_fails_on_load(tmp_path):
         rd.load(write(tmp_path, DATA.replace("len(rows) == 5", "len(rows) ==")))
 
 
-def test_the_repository_readings_load_and_sit_beside_their_bench():
+def test_the_repository_readings_load_and_sit_beside_their_bench(monkeypatch):
+    monkeypatch.syspath_prepend(rd.HERE)          # the bench factories import maps, parts
     spec = importlib.util.spec_from_file_location('registry', Path(rd.HERE) / 'registry.py')
     registry = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(registry)
     merged = {path: registry.bench_sources(path) for path in registry.BENCH_ROOT.glob('*/*/checks.py')}
+    checks = {}           # a bench's checks.py and scenes.py factories share its name
+    for m in (m for m in registry.modules() if m.startswith('benches.')):
+        for bench, t in registry.entries(m):
+            checks.setdefault(bench, set()).update(t.get('CHECKS', {}))
     for p in rd.files():
         rs = rd.load(p)
         assert rs, p
         path = Path(p)
         if path.name == 'readings.toml':
             assert {r['bench_file'] for r in rs} <= merged[path.with_name('checks.py')].keys(), p
+            # the bench a merged reading is filed under checks its build (not the one making its mission)
+            assert [r['id'] for r in rs if next(iter(r['scenes'].values()))[0] not in checks[r['bench_file']]] == [], p
         else:
             bench = rd.bench_of(p)
             assert path.with_name(f'{bench}.py').is_file() or any(bench in sources for sources in merged.values()), p

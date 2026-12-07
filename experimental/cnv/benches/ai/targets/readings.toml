@@ -1,7 +1,6 @@
 # Bench readings of benches/ai/targets/checks.py#engine_aiclosestenemy (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiclosestenemy"
 id = "closest_enemy_land_named_bench_replay[lane0]"
 scene = {build = "aiclosest", check = "a", until = 33}
 bench = "aiclosest:a f447-484 = s29.8-32.3 (D158; wall s55-60): 普通数量 reads 4 every second (engine counts [4, 4, 0, 0])."
@@ -9,7 +8,6 @@ proves = "simai ClosestToEnemy sort: the land slice of the named target selectio
 expect = "win(30, 32, '普通数量') == [4] * 3"
 
 [[reading]]
-bench_id = "engine_aiclosestenemy"
 id = "closest_enemy_land_named_bench_replay[lane1]"
 scene = {build = "aiclosest", check = "a", until = 33}
 bench = "aiclosest:a f447-484 = s29.8-32.3 (D158; wall s55-60): 非矿数量 reads 4 every second (engine counts [4, 4, 0, 0])."
@@ -17,7 +15,6 @@ proves = "simai ClosestToEnemy sort: the land slice of the named target selectio
 expect = "win(30, 32, '非矿数量') == [4] * 3"
 
 [[reading]]
-bench_id = "engine_aiclosestenemy"
 id = "closest_enemy_land_named_bench_replay[lane2]"
 scene = {build = "aiclosest", check = "a", until = 33}
 bench = "aiclosest:a f447-484 = s29.8-32.3 (D158; wall s55-60): 非塔数量 reads 0 every second (engine counts [4, 4, 0, 0])."
@@ -26,7 +23,6 @@ expect = "win(30, 32, '非塔数量') == [0] * 3"
 mismatch = "sim 4 at s30-32; bench 0 (native host reaches the enemy anchor, not the predicted friendly plant)"
 
 [[reading]]
-bench_id = "engine_aiclosestenemy"
 id = "closest_enemy_land_named_bench_replay[lane3]"
 scene = {build = "aiclosest", check = "a", until = 33}
 bench = "aiclosest:a f447-484 = s29.8-32.3 (D158; wall s55-60): 原关数量 reads 0 every second (engine counts [4, 4, 0, 0])."
@@ -39,7 +35,6 @@ mismatch = "sim 4 at s30-32; bench 0 (native A05 host reaches the enemy anchor, 
 # a candidate's eligibility and the placement point were not read; work/re/c_conyard_report.md.
 
 [[reading]]
-bench_id = "engine_aiconyard"
 id = "conyard_named_gate_replay"
 scene = {build = "aicyard0", check = "a", until = 36}
 each = [{build = "aicyard0"}, {build = "aicyard300"}]
@@ -52,7 +47,6 @@ expect = ["len(win(1, 35, '宿主')) == 35", "all(tuple(v) == (1, 0, 0, 1) for v
 # Moved from tests/test_enemyfilter.py (C's bench 2026-11-12, work/re/c_enemyfilter_report.md; B round 155).
 
 [[reading]]
-bench_id = "engine_aienemyfilter"
 id = "the_enemy_filter_decides_which_near_enemy_wakes_the_state"
 scene = {build = "aiefharv", check = "a", until = 61.0}
 each = [{build = "aiefharv", out = true}, {build = "aiefeng", out = false}, {build = "aiefself", out = false},
@@ -72,7 +66,6 @@ expect = ["rows[19]['坦克在家'] == (0 if out else 4)", "rows[19]['坦克出�
 # Bench readings of benches/ai/targets/checks.py#engine_aifrdistance (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aifrdistance"
 id = "friendly_distance_target_counters"
 scene = {build = "aifrnear", check = "a", until = 32}
 each = [{build = "aifrnear"}, {build = "aifrswap"}]
@@ -83,7 +76,6 @@ expect = "win(30, 30, '友车存活') == [3] and win(30, 30, '敌车存活') == 
 # Bench readings of benches/ai/targets/checks.py#engine_aifriendly (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aifriendly"
 id = "friendly_unit_target[aifriend]"
 scene = {build = "aifriend", check = "a", until = 41}
 bench = "E85 s40: friendly/enemy arrivals 0/0 with both MCVs alive (1/1)."
@@ -95,7 +87,6 @@ expect = [
 mismatch = "E85: engine arrivals are 0 at both MCVs, while the default model sends 4 to the selected MCV. StaticDefense/selection boundary unresolved."
 
 [[reading]]
-bench_id = "engine_aifriendly"
 id = "friendly_unit_target[aienemy]"
 scene = {build = "aienemy", check = "a", until = 41}
 bench = "E85 s40: friendly/enemy arrivals 0/0 with both MCVs alive (1/1)."
@@ -109,7 +100,6 @@ mismatch = "E85: engine arrivals are 0 at both MCVs, while the default model sen
 # Bench readings of benches/ai/targets/checks.py#engine_ailocation (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_ailocation"
 id = "target_location"
 scene = {build = "ailocland", check = "a", until = 41}
 each = [{build = "ailocland", land = 4, water = 0}, {build = "ailocboth", land = 4, water = 0}, {build = "ailocwater", land = 0, water = 4}]
@@ -123,7 +113,6 @@ expect = [
 # Bench readings of benches/ai/targets/checks.py#engine_aimindist (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aimindist"
 id = "tech_building_named_bench_replay[aitechkind]"
 scene = {build = "aitechkind", check = "a", until = 22}
 bench = "aitechkind:a (B 11-27, own id CNVTechKind, CampTechKindA_mcp_1127_032820): f16 finds two oils, takes the near one (3150,3300); counters (to power plant, to barracks, to tank, at home) 4/0/0/0 from wall s7.8 to s57."
@@ -136,7 +125,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aimindist"
 id = "tech_building_named_bench_replay[aitechnon]"
 scene = {build = "aitechnon", check = "a", until = 22}
 bench = "aitechnon:a (B 11-27, CampTechNonA_mcp_1127_032657): the plant is no candidate; the map's far oil (700,3200) is one but out of SearchRange 1200 -- f16 / f466 find nothing; counters 0/0/0/4 wall s2.7-s57. (C 11-15's 0/0/0/0 ran under the retail id, whose map-stream copy does not take: SearchRange 9999; work/re/b1127_techdup.md.)"
@@ -149,7 +137,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aimindist"
 id = "min_enemy_distance_named_bench_replay"
 scene = {build = "aimind0", check = "a", until = 41}
 each = [{build = "aimind0", want = [4, 0, 0, 0]}, {build = "aimindhi", want = [0, 0, 0, 4]},
@@ -161,7 +148,6 @@ let = {sel = "[v for t, v in zip(times, vals(rows)) if 40 <= t <= 41]"}
 expect = ["len(sel) > 0", "all(list(v) == want for v in sel)"]
 
 [[reading]]
-bench_id = "engine_aimindist"
 id = "min_enemy_distance_two_candidates"
 scene = {build = "aimindpair0", check = "a", until = 22}
 each = [{build = "aimindpair0", want = [4, 0, 0, 4]}, {build = "aimindpair350", want = [0, 0, 4, 4]},
@@ -176,7 +162,6 @@ expect = ["len(sel) > 0", "all(list(v) == want for v in sel)"]
 # Bench readings of benches/ai/targets/checks.py#engine_aiminvalue (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiminvalue"
 id = "min_enemy_value_retail_named_bench_replay"
 scene = {build = "aiminvalue", check = "a", until = 61}
 each = [{build = "aiminvalue", want = [0, 4, 4]}, {build = "aiminvaluehi", want = [0, 4, 0]}]
@@ -190,7 +175,6 @@ expect = [
 ]
 
 [[reading]]
-bench_id = "engine_aiminvalue"
 id = "min_enemy_value_inverted_retail_named_bench_replay[aiminvalue]"
 scene = {build = "aiminvalue", check = "a", until = 61}
 # re-shot 12-03 after A465: bench 1 and model 0 throughout s40-s60.
@@ -204,7 +188,6 @@ expect = [
 mismatch = "sim 0; bench 1 (the engine leaves one member home in the low-value inverted group)"
 
 [[reading]]
-bench_id = "engine_aiminvalue"
 id = "min_enemy_value_inverted_retail_named_bench_replay[aiminvaluehi]"
 scene = {build = "aiminvaluehi", check = "a", until = 61}
 # re-shot 12-03 after A465: bench and model both read 4 throughout s40-s60.
@@ -221,7 +204,6 @@ expect = [
 # whether it stays. Moved from tests/test_simai.py (T3 line B); rows[i] is the old _switch_run's rows[i].
 
 [[reading]]
-bench_id = "engine_ainamed"
 id = "named_object_target_goes_to_the_named_plant_not_the_nearest"
 scene = {build = "ainmfar", check = "a", until = 76.0}
 bench = "ainmfar: NamedObject -> the far plant first (到远厂 2 @ s15), the near one only after (RAMPAGE)"
@@ -230,7 +212,6 @@ let = {far = "first('到远厂')", near = "first('到近厂')"}
 expect = "far is not None and near is not None and far < near and not any(r['到路点'] for r in rows)"
 
 [[reading]]
-bench_id = "engine_ainamed"
 id = "waypoint_target_walks_there_and_stays"
 scene = {build = "ainmwp", check = "a", until = 76.0}
 bench = "ainmwp: HeuristicType Waypoint -> all 4 at the waypoint from s8 to s75; never at either plant"
@@ -238,7 +219,6 @@ proves = "simai targets: a Waypoint target walks the team there and it stays"
 expect = ["rows[74]['到路点'] == 4", "not any(r['到近厂'] or r['到远厂'] for r in rows)"]
 
 [[reading]]
-bench_id = "engine_ainamed"
 id = "named_target_filtered_or_missing_sends_nobody"
 scene = {build = "ainmrel", check = "a", until = 76.0}
 each = [{build = "ainmrel"}, {build = "ainmnone"}]
@@ -247,7 +227,6 @@ proves = "simai targets: a NamedObject filtered out or missing sends nobody"
 expect = "all(r['步兵在家'] == 4 for r in rows)"
 
 [[reading]]
-bench_id = "engine_ainamed"
 id = "named_object_team_leaves_when_the_bench_did"
 scene = {build = "ainmfar", check = "a", until = 20.0}
 bench = "ainmfar: the team out of the base by s10 (bench aialobsw: a NamedObject team forms before the wake)"
@@ -259,7 +238,6 @@ expect = "rows[11]['步兵在家'] < 4"
 # Moved from tests/test_simai.py (T3 line B); rows[i] is the old _switch_run's rows[i] (same run, checked row by row).
 
 [[reading]]
-bench_id = "engine_aiprio"
 id = "one_priority_puts_the_top_scored_enemy_first"
 scene = {build = "aiprio1", check = "a", until = 70.0}
 bench = "aiprio1 (Soviet_4 30, Player_1 10, no SET_ALL): 到近厂 2 @ s14, 4 s15-s21, never 到远厂"
@@ -268,7 +246,6 @@ let = {near = "first('到近厂')"}
 expect = "near is not None and abs(near - 14) <= 2 and first('到远厂') is None"
 
 [[reading]]
-bench_id = "engine_aiprio"
 id = "one_priority_alone_leaves_the_unnamed_enemies_out"
 scene = {build = "aipriorm", check = "a", until = 70.0}
 bench = "aipriorm (only Soviet_4 0 at the wake): 步兵在家 4 s1-s75 -- the player was not in the table either"
@@ -276,7 +253,6 @@ proves = "simai enemy priority: a table with one entry leaves the enemies it doe
 expect = "all(r['步兵在家'] == 4 and r['到近厂'] == 0 and r['到远厂'] == 0 for r in rows)"
 
 [[reading]]
-bench_id = "engine_aiprio"
 id = "two_enemies_in_one_tier_go_for_the_far_plant_first"
 scene = {build = "aipriodef", check = "a", until = 70.0}
 bench = "aipriodef (SET_ALL 20): 到远厂 2 @ s25, 4 s26-s44; 到近厂 only from s55 (RAMPAGE after the plant fell)"
@@ -288,7 +264,6 @@ let = {far = "first('到远厂')", near = "first('到近厂')"}
 expect = "far is not None and (near is None or far < near)"
 
 [[reading]]
-bench_id = "engine_aiprio"
 id = "one_priority_zero_takes_that_enemy_out"
 scene = {build = "aiprio0", check = "a", until = 70.0}
 bench = "aiprio0 (SET_ALL 20, then Player_1 0): 到近厂 2 @ s15, never 到远厂"
@@ -299,7 +274,6 @@ expect = "near is not None and abs(near - 15) <= 2 and first('到远厂') is Non
 # The personality's own enemy sort, the owners swapped (aisort*: the far plant Soviet_4's, the near one the player's).
 
 [[reading]]
-bench_id = "engine_aiprio"
 id = "a_personality_sort_alone_builds_no_enemy_table"
 scene = {build = "aisortp", check = "a", until = 70.0}
 bench = "aisortp (no script priority, MEDIUM NearestFirst_AllowTies): 步兵在家 4 s1-s75 -- aisortf (Flat) the same"
@@ -310,7 +284,6 @@ bench aisortp / aisortf: no script priority, nobody leaves in 75 s; the simulato
 one tier and sends the team to the near plant"""
 
 [[reading]]
-bench_id = "engine_aiprio"
 id = "set_all_priorities_turn_the_personality_sort_off"
 scene = {build = "aisorts", check = "a", until = 70.0}
 bench = "aisorts (SET_ALL 20, NearestFirst_AllowTies): 到近厂 2 @ s14, 4 s15-s21, 3 to s26 (the run's end), never 到远厂"
@@ -322,7 +295,6 @@ expect = "near is not None and abs(near - 14) <= 2 and (far is None or near < fa
 # SearchRange is only the tech heuristic's -- distance stops no team (bench 2026-11-07).
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "far_structure_does_not_stop_a_team_when_two_are_far"
 scene = {build = "aistatefar2", check = "a", until = 30.0}
 bench = """\
@@ -332,7 +304,6 @@ proves = "simai team states: SearchRange stops no team -- with two far structure
 expect = "rows[-1]['步兵在家'] == 0 and rows[-1]['坦克在家'] == 0"
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "one_far_structure_goes_to_the_tank_team_alone"
 scene = {build = "aistatefar", check = "a", until = 30.0}
 bench = """\
@@ -349,7 +320,6 @@ infantry 4 all run (one structure only, a target one state holds is not given to
 # The mission's wake timer is 10 s (missions/aistate_bench.WAKE_AT; the bench clock reads it s9).
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "mission_personality_both_states_go_at_the_wake"
 scene = {build = "aistateconst", check = "a", until = 25.0}
 bench = "aistateconst a (bench 2026-11-06): 步兵在家 4 -> 0 @ s14, 坦克在家 4 -> 0 @ s14-16, the wake s9 on the bench clock (~5 s after it)"
@@ -358,7 +328,6 @@ let = {inf = "times[first('步兵在家', lambda v: v < 4)]", tank = "times[firs
 expect = ["abs(inf - (10 + 5)) <= 1.5", "abs(tank - (10 + 5)) <= 1.5", "rows[-1]['步兵在家'] == 0 and rows[-1]['坦克在家'] == 0"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "one_strategic_slot_sends_one_team"
 scene = {build = "aistmst", check = "a", until = 128.0}
 bench = """\
@@ -371,7 +340,6 @@ let = {inf = "win(20, 127, '步兵在家')", tank = "win(20, 127, '坦克在家'
 expect = ["sorted([set(inf), set(tank)], key=min) == [{0}, {4}]"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "a_state_on_structure_under_attack_waits_for_the_yard_to_be_hit"
 scene = {build = "aistatehit", check = "a", until = 60.0}
 bench = """\
@@ -384,7 +352,6 @@ let = {inf = "times[first('步兵在家', lambda v: v < 4)]", tank = "times[firs
 expect = ["abs(inf - 38) <= 2", "abs(tank - 39) <= 2"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "a_hit_30_s_back_still_sends_the_teams_at_the_wake"
 scene = {build = "aistatemem", check = "a", until = 40.0}
 bench = """\
@@ -397,7 +364,6 @@ let = {inf = "times[first('步兵在家', lambda v: v < 4)]", tank = "times[firs
 expect = ["abs(inf - (10 + 5)) <= 1.5", "abs(tank - (10 + 5)) <= 1.5", "rows[-1]['步兵在家'] == 0 and rows[-1]['坦克在家'] == 0"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "a_hit_2_s_back_is_forgotten_by_the_wake"
 scene = {build = "aistatemem0", check = "a", until = 40.0}
 bench = """\
@@ -408,7 +374,6 @@ let = {home = "win(1, 39, '步兵在家') + win(1, 39, '坦克在家')"}
 expect = ["set(home) == {4}"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "a_hit_from_a_source_no_longer_there_is_no_hit"
 scene = {build = "aistategone", check = "a", until = 40.0}
 bench = """\
@@ -420,7 +385,6 @@ let = {home = "win(1, 39, '步兵在家') + win(1, 39, '坦克在家')"}
 expect = ["set(home) == {4}"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "slash_flags_switch_the_states_tanks"
 scene = {build = "aistateslash", check = "a", until = 75.0}
 bench = "aistateslash a (bench 2026-11-06): '/CNVAITanks' at 60 s, 坦克在家 4 -> 0 @ s63, 坦克等帧 stops at 77"
@@ -428,7 +392,6 @@ proves = "simai team states: a SET_FLAG '/name' (the empty scope) turns the AI's
 expect = ["abs(rows[-1]['坦克等帧'] - 77) <= 14", "rows[-1]['坦克在家'] == 0"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "slash_flags_switch_the_states_infantry"
 scene = {build = "aistateslash", check = "a", until = 75.0}
 bench = "aistateslash a (bench 2026-11-06): '/CNVAIInfantry' at 20 s, 步兵在家 4 -> 0 @ s23, 步兵等帧 stops at 74"
@@ -439,7 +402,6 @@ simai aistateslash: 步兵等帧 stops at 61 (out at s25), bench 74 (s23 on its 
 Peacekeeper out of a 450 circle at 68 frames (inside its 7-frame slack), the bench's own counter reads 13 early"""
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "bare_flags_are_the_script_players_not_the_ais"
 scene = {build = "aistateplain", check = "a", until = 75.0}
 bench = "aistateplain a (bench 2026-11-06): bare flag names -- nobody left, 步兵在家 / 坦克在家 4 / 4 to s127"
@@ -450,7 +412,6 @@ expect = "all(r['步兵在家'] == 4 and r['坦克在家'] == 4 for r in rows)"
 # command (inventory.py PLAYER_ALLOWED_TOBE_COOPAI), so no beacon is the one case either side can show.
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "no_beacon_fails_exists_and_passes_its_negation"
 scene = {build = "aibeaconex", check = "bcn", until = 40.0}
 bench = "aibeaconex bcn (B 2026-11-24, run_queue PASS): 坦克在家 4 -> 3 @ s14, 0 @ s15; 步兵在家 4 s1-s45"
@@ -459,7 +420,6 @@ item = ["AI 启发条件/BeaconExistsHeuristic", "AI 启发条件/BeaconExistsHe
 expect = ["rows[-1]['坦克在家'] == 0", "all(r['步兵在家'] == 4 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "a_beacon_heuristic_finds_nothing_without_a_beacon"
 scene = {build = "aibeacontg", check = "bcn", until = 40.0}
 bench = "aibeacontg bcn (B 2026-11-24, run_queue PASS): 坦克在家 4 -> 3 @ s18, 0 @ s20; 步兵在家 4 s1-s45"
@@ -468,7 +428,6 @@ item = ["AI 目标/AITargetingHeuristic.HeuristicType=Beacon", "AI 目标/AITarg
 expect = ["rows[-1]['坦克在家'] == 0", "all(r['步兵在家'] == 4 for r in rows)"]
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "a_targetless_state_holds_copies_up_to_max_inactive"
 scene = {build = "aiinac3", check = "hunt", until = 30, teams = true}
 each = [{build = "aiinac3", most = 7}, {build = "aiinacn", most = 32}]
@@ -481,7 +440,6 @@ item = "AI 战略状态/AIStrategicStateDefinition.MaxInactiveCopies"
 expect = "max(r['copies'] for r in teams()) == most"
 
 [[reading]]
-bench_id = "engine_aistate"
 id = "a_targetless_hunt_takes_every_copy_out_up_to_max_running"
 scene = {build = "aihunt", check = "hunt", until = 55}
 each = [{build = "aihunt", left = 0}, {build = "aihunt2", left = 2}]
@@ -498,7 +456,6 @@ expect = ["win(1, 11, '步兵在家') == [4] * 11", "win(15, 54, '步兵在家')
 # Which structure an attack team goes for first, and how idle times change it (bench 2026-11-06).
 
 [[reading]]
-bench_id = "engine_aitarget"
 id = "threat_to_ground_sends_the_team_to_the_far_plant_first"
 scene = {build = "aitargetsafe", check = "a", until = 76.0}
 each = [{build = "aitargetsafe"}, {build = "aitargetidle5"}, {build = "aitargetidle30"}, {build = "aitargetstill"}]
@@ -510,7 +467,6 @@ let = {far = "first('到远厂')", near = "first('到近厂')"}
 expect = "far is not None and (near is None or far < near)"
 
 [[reading]]
-bench_id = "engine_aitarget"
 id = "closest_structure_sends_the_team_to_the_near_plant_and_never_the_far_one"
 scene = {build = "aitargetnear", check = "a", until = 76.0}
 bench = """\
@@ -520,7 +476,6 @@ proves = "simai team targets: ClosestStructure goes for the near plant and never
 expect = ["first('到近厂') is not None and all(r['到远厂'] == 0 for r in rows)", "rows[40]['到近厂'] == 0 and rows[-1]['到近厂'] == 0"]
 
 [[reading]]
-bench_id = "engine_aitarget"
 id = "idle_time_5_leaves_home_before_the_default"
 scenes = {safe = {build = "aitargetsafe", check = "a", until = 40.0}, idle5 = {build = "aitargetidle5", check = "a", until = 40.0}}
 bench = "aitargetidle5 vs aitargetsafe: the 5 s team leaves earlier (bench 4 -> 3 @ s17 / @ s28)"
@@ -528,7 +483,6 @@ proves = "simai team idle time: MaxTeamIdleTime 5 s sends the team out before th
 expect = "first('步兵在家', lambda v: v < 4, rows=idle5) < first('步兵在家', lambda v: v < 4, rows=safe)"
 
 [[reading]]
-bench_id = "engine_aitarget"
 id = "longer_idle_times_change_nothing"
 scenes = {safe = {build = "aitargetsafe", check = "a", until = 70.0}, got = {build = "aitargetidle30", check = "a", until = 70.0}}
 each = [{got = {build = "aitargetidle30"}}, {got = {build = "aitargetstill"}}]
@@ -539,7 +493,6 @@ proves = "simai team idle time: a longer MaxTeamIdleTime / MaxUnitIdleTime chang
 expect = "got == safe"
 
 [[reading]]
-bench_id = "engine_aitarget"
 id = "flank_attack_reaches_the_far_plant_much_later"
 scenes = {safe = {build = "aitargetsafe", check = "a", until = 76.0}, flank = {build = "aitargetflank", check = "a", until = 76.0}}
 bench = "aitargetflank: far plant 1 @ s58, ~23 s later than the other tactics, near plant 0 all 76 s"
@@ -554,7 +507,6 @@ the other tactics, near plant 0 all 76 s"""
 # Moved from tests/test_simai.py (T3 line B); rows[i] is the old _switch_run's rows[i] (same run, checked row by row).
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "target_pick_as_on_the_bench"
 scene = {build = "aitpnear", check = "a", until = 41.0}
 each = [{build = "aitpnear", got = [4, 0, 0, 0]}, {build = "aitpvk", got = [0, 4, 0, 0]},
@@ -570,7 +522,6 @@ let = {r = "rows[39]"}
 expect = "[r['到电厂'], r['到兵营'], max(x['到坦克'] for x in rows), r['在家']] == got"
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "team_priority_higher_plant_team_as_on_the_bench"
 scene = {build = "aitpprp", check = "a", until = 41.0}
 bench = "aitpprp (B round 82): the plant's team HIGH over the barracks' STANDARD -> 到电厂 4 s15-s56, 到兵营 0"
@@ -578,7 +529,6 @@ proves = "simai teams: the higher team priority takes the men"
 expect = "(rows[39]['到电厂'], rows[39]['到兵营'], rows[39]['在家']) == (4, 0, 0)"
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "team_priority_as_on_the_bench"
 scene = {build = "aitpprh", check = "a", until = 41.0}
 each = [{build = "aitpprh"}, {build = "aitpprl"}]
@@ -589,7 +539,6 @@ proves = "simai teams: the higher team priority takes the men (recruit)"
 expect = "(rows[39]['到电厂'], rows[39]['到兵营'], rows[39]['在家']) == (0, 4, 0)"
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "team_priority_as_on_the_bench_on_a_tie"
 scene = {build = "aitpprs", check = "a", until = 41.0}
 bench = "aitpprs (P STANDARD / B STANDARD): 到兵营 2 @ s21, 4 s23-s55; 到电厂 0 throughout -- the barracks' state on a tie"
@@ -600,7 +549,6 @@ simai sends the plant's team (target first, s13) all 4 (到电厂 4 at s40); the
 state on a tie -- handoff-b 84"""
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "end_behavior_disband_goes_to_the_next_target_as_on_the_bench"
 scene = {build = "aiendd", check = "a", until = 76.0}
 each = [{build = "aiendd"}, {build = "aiendh"}]
@@ -610,7 +558,6 @@ let = {r = "rows[74]"}
 expect = "(r['到电厂'], r['到兵营'], r['到坦克'], r['在家']) == (0, 4, 0, 0)"
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "end_behavior_rampage_as_on_the_bench"
 scene = {build = "aiendr", check = "a", until = 76.0}
 bench = "aiendr RAMPAGE: 到兵营 1 @ s38, 4 from s40; 到坦克 0 -- the nearest enemy STRUCTURE (the barracks), never the nearer tank"
@@ -619,7 +566,6 @@ let = {r = "rows[74]"}
 expect = "(r['到电厂'], r['到兵营'], r['到坦克'], r['在家']) == (0, 4, 0, 0)"
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "end_behavior_pick_new_target_as_on_the_bench"
 scene = {build = "aiendp", check = "a", until = 76.0}
 bench = "aiendp PICK_NEW_TARGET: 到电厂 4 to s85 -- the team stands where the plant was (the engine just returns)"
@@ -628,7 +574,6 @@ let = {r = "rows[74]"}
 expect = "(r['到电厂'], r['到兵营'], r['到坦克'], r['在家']) == (4, 0, 0, 0)"
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "forbidden_airborne_skips_the_kirov_as_on_the_bench"
 item = "AI 目标/AITargetingHeuristic.ForbiddenObjectStatus"
 scene = {build = "aitpairf", check = "a", until = 41.0}
@@ -641,7 +586,6 @@ proves = "simai targets: ForbiddenObjectStatus AIRBORNE_TARGET skips a thing in 
 expect = "[min(max(x['到飞艇'] for x in rows[:20]), 3), min(max(x['到坦克'] for x in rows[:20]), 3)] == got"
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "require_can_attack_target_leaves_the_guardians_home_for_a_kirov"
 item = "AI 组队招人/TeamTemplate.RequireCanAttackTarget"
 scene = {build = "aitpairr", check = "a", until = 41.0}
@@ -653,7 +597,6 @@ proves = "simai teams: RequireCanAttackTarget takes only units with a weapon for
 expect = "[max(x['到坦克'] for x in rows[:30]), min(x['在家'] for x in rows[:41])] == got"
 
 [[reading]]
-bench_id = "engine_aitargetpick"
 id = "after_an_unhittable_kirov_rampage_takes_the_plant_as_on_the_bench"
 scene = {build = "aitpairn", check = "a", until = 41.0}
 bench = "aitpairn: the Guardians (no anti-air) leave the Kirov s17, 到电厂 4 from s21 to s55 -- RAMPAGE's nearest structure"
@@ -665,7 +608,6 @@ mismatch = "simai: under the Kirov 4 at s15, then out of every area (到电厂 0
 # HighestPriorityEnemyPlayersOnly (C 2026-11-12, work/re/c_toponly_report.md; moved from tests/test_top_enemy_only.py).
 
 [[reading]]
-bench_id = "engine_aitoponly"
 id = "top_enemy_only_true_stays_home_false_falls_to_the_lower_tier"
 scene = {build = "aitopon", check = "a", until = 42}
 each = [{build = "aitopon", got = [0, 0, 0, 4]}, {build = "aitopoff", got = [0, 4, 0, 0]},
@@ -683,7 +625,6 @@ expect = "[win(40, 41, k) for k in ('到电厂', '到兵营', '到坦克', '在�
 # Bench readings of benches/ai/targets/checks.py#engine_aivital (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aivital"
 id = "vital_named_bench_replay[aivitalon lane0]"
 scene = {build = "aivitalon", check = "a", until = 61}
 bench = "aivitalon:a s55-s60: lane 0 (counter lane0) reads 24 every second."
@@ -692,7 +633,6 @@ expect = "[v[0] for t, v in zip(times, vals(rows)) if 55 <= t <= 60] == [24] * 6
 mismatch = "sim 4; bench 24"
 
 [[reading]]
-bench_id = "engine_aivital"
 id = "vital_named_bench_replay[aivitalon lane1]"
 scene = {build = "aivitalon", check = "a", until = 61}
 bench = "aivitalon:a s55-s60: lane 1 (counter lane1) reads 4 every second."
@@ -701,7 +641,6 @@ item = "AI 目标/AITargetingHeuristic.VitalObjectStatus"
 expect = "[v[1] for t, v in zip(times, vals(rows)) if 55 <= t <= 60] == [4] * 6"
 
 [[reading]]
-bench_id = "engine_aivital"
 id = "vital_named_bench_replay[aivitalon lane2]"
 scene = {build = "aivitalon", check = "a", until = 61}
 bench = "aivitalon:a s55-s60: lane 2 (counter lane2) reads 4 every second."
@@ -710,7 +649,6 @@ item = "AI 目标/AITargetingHeuristic.VitalObjectStatus"
 expect = "[v[2] for t, v in zip(times, vals(rows)) if 55 <= t <= 60] == [4] * 6"
 
 [[reading]]
-bench_id = "engine_aivital"
 id = "vital_named_bench_replay[aivitalon lane3]"
 scene = {build = "aivitalon", check = "a", until = 61}
 bench = "aivitalon:a s55-s60: lane 3 (counter lane3) reads 140 every second."
@@ -719,7 +657,6 @@ item = "AI 目标/AITargetingHeuristic.VitalObjectStatus"
 expect = "[v[3] for t, v in zip(times, vals(rows)) if 55 <= t <= 60] == [140] * 6"
 
 [[reading]]
-bench_id = "engine_aivital"
 id = "vital_named_bench_replay[aivitaloff lane0]"
 scene = {build = "aivitaloff", check = "a", until = 61}
 bench = "aivitaloff:a s55-s60: lane 0 (counter lane0) reads 24 every second."
@@ -728,7 +665,6 @@ expect = "[v[0] for t, v in zip(times, vals(rows)) if 55 <= t <= 60] == [24] * 6
 mismatch = "sim 4; bench 24"
 
 [[reading]]
-bench_id = "engine_aivital"
 id = "vital_named_bench_replay[aivitaloff lane1]"
 scene = {build = "aivitaloff", check = "a", until = 61}
 bench = "aivitaloff:a s55-s60: lane 1 (counter lane1) reads 4 every second."
@@ -737,7 +673,6 @@ item = "AI 目标/AITargetingHeuristic.VitalObjectStatus"
 expect = "[v[1] for t, v in zip(times, vals(rows)) if 55 <= t <= 60] == [4] * 6"
 
 [[reading]]
-bench_id = "engine_aivital"
 id = "vital_named_bench_replay[aivitaloff lane2]"
 scene = {build = "aivitaloff", check = "a", until = 61}
 bench = "aivitaloff:a s55-s60: lane 2 (counter lane2) reads 4 every second."
@@ -746,7 +681,6 @@ item = "AI 目标/AITargetingHeuristic.VitalObjectStatus"
 expect = "[v[2] for t, v in zip(times, vals(rows)) if 55 <= t <= 60] == [4] * 6"
 
 [[reading]]
-bench_id = "engine_aivital"
 id = "vital_named_bench_replay[aivitaloff lane3]"
 scene = {build = "aivitaloff", check = "a", until = 61}
 bench = "aivitaloff:a s55-s60: lane 3 (counter lane3) reads 4 every second."
@@ -757,7 +691,6 @@ expect = "[v[3] for t, v in zip(times, vals(rows)) if 55 <= t <= 60] == [4] * 6"
 # Bench readings of benches/ai/targets/checks.py#engine_aiwake (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiwake"
 id = "enemy_targets_wait_for_the_wake"
 scene = {build = "aistateconstw", check = "w", until = 45.0}
 bench = """\
@@ -770,7 +703,6 @@ expect = ["abs(rows[-1]['唤醒前'] - 450) <= 15", "abs(inf - wake - 6.2) <= 1.
 # Bench readings of benches/ai/targets/checks.py#engine_aiwater (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aiwater"
 id = "water_threat_named_bench_replay"
 scene = {build = "aiwaterdist", check = "a", until = 41}
 each = [{build = "aiwaterdist", want = [4, 0, 0]}, {build = "aiwaterthreat", want = [4, 0, 0]},
@@ -782,7 +714,6 @@ let = {sel = "[v for t, v in zip(times, vals(rows)) if 40 <= t <= 41]"}
 expect = ["len(sel) > 0", "all(list(v) == want for v in sel)"]
 
 [[reading]]
-bench_id = "engine_aiwater"
 id = "air_threat_needs_an_aircraft_of_the_ais"
 scene = {build = "aiairnone", check = "a", until = 41}
 each = [{build = "aiairnone", want = [4, 0, 0]}, {build = "aiairsamp", want = [0, 4, 0]}]
@@ -795,7 +726,6 @@ expect = ["len(sel) > 0", "all(list(v) == want for v in sel)"]
 # Bench readings of benches/ai/targets/checks.py#engine_aishore (format: experimental/cnv/readings.py; runner: tests/conformance).
 
 [[reading]]
-bench_id = "engine_aishore"
 id = "a_shore_plant_within_the_limit_draws_the_team"
 scene = {build = "aishorehi", check = "a", until = 62.0}
 each = [{build = "aishorehi"}, {build = "aishorectl"}]
@@ -804,7 +734,6 @@ proves = "simai CloseToShore target filter: a plant ~300 from the east shore is 
 expect = "win(20, 20, '坦克出门') == [4] and win(60, 61, '坦克在家') == [0, 0]"
 
 [[reading]]
-bench_id = "engine_aishore"
 id = "a_shore_limit_of_one_keeps_the_team_home"
 scene = {build = "aishorelo", check = "a", until = 62.0}
 bench = "C 2026-11-12 (one run, PASS; c_shore_measured.json): aishorelo, aishorehi with MaxDistanceToShore 1: 坦克在家 4 / 坦克出门 0 every second s1-s65."
@@ -813,7 +742,6 @@ expect = "set(win(1, 61, '坦克在家')) == {4} and set(win(1, 61, '坦克出�
 item = ["AI 目标/AITargetingHeuristic.MaxDistanceToShore", "AI 目标/AITargetingHeuristic.HeuristicType=EnemyStructureCloseToShore"]
 
 [[reading]]
-bench_id = "engine_aipoint"
 id = "a_water_point_search_takes_the_team_off_home"
 scene = {build = "aipointwater", check = "a", until = 32}
 bench = "C 11-15 aipointwater:a (CampPointWaterA_mcp_1115_213059; c_point_resume_report.md, d166_point.md): f16 SearchRange 1500 around the east yard (3850,3400), 40 tries, 38 in the map, 8 on water, takes the nearest (2890,3011) -- 总数 / 在家 4 / 0 every second s16-s47 (s25-26 not sampled)."
@@ -822,7 +750,6 @@ expect = "set(win(16, 24, '在家')) == {0} and set(win(16, 24, '总数')) == {4
 item = "AI 目标/AITargetingHeuristic.HeuristicType=Point"
 
 [[reading]]
-bench_id = "engine_aipoint"
 id = "a_point_search_of_range_one_finds_no_water"
 scene = {build = "aipointtiny", check = "a", until = 32}
 bench = "C 11-15 aipointtiny:a (CampPointTinyA_mcp_1115_213437, PASS): SearchRange 1 from the yard on land, f16-f226 40 tries 0 qualified, found 0 -- 总数 / 在家 4 / 4 every second s1-s40."
@@ -834,7 +761,6 @@ item = "AI 目标/AITargetingHeuristic.HeuristicType=Point"
 # The state's picks are the ext log's tgt: lines (teamlog.target_picks); the simulator's side is its team trail.
 
 [[reading]]
-bench_id = "engine_aihusk"
 id = "a_land_husk_heuristic_finds_no_candidate"
 scene = {build = "aihuskkind", check = "a", until = 22, teams = true}
 each = [{build = "aihuskkind"}, {build = "aihusknone"}]
@@ -844,7 +770,6 @@ item = "AI 目标/AITargetingHeuristic.HeuristicType=Husk"
 expect = "not [r for r in teams() if r['state_key'] == 'CNVStateTP' and r['target']]"
 
 [[reading]]
-bench_id = "engine_aihusk"
 id = "the_named_control_picks_the_same_derrick"
 scene = {build = "aihusknamed", check = "a", until = 22, teams = true}
 bench = "B 11-27 CampHuskNamedA_mcp_1127_163658 (C 11-15 the same): CNVHuskNamed (NamedObject) at f16 found=1, the derrick at (2900, 3300)"
@@ -856,7 +781,6 @@ expect = "{r['target'] for r in teams() if r['state_key'] == 'CNVStateTP' and r[
 # (tests/fixtures/aiuabl_fight.txt, aiuabw_fight.txt: tgt: and ua: lines).
 
 [[reading]]
-bench_id = "engine_aiunderattackby"
 id = "the_land_slot_takes_the_tank_that_hit_the_plant"
 scene = {build = "aiuabl", check = "a", until = 6, teams = true}
 bench = "C 11-15 CampUAByLA_mcp_1115_180022: CNVClosest0 (UnderAttackByLandEnemyHeuristic) f16 found=0; f18 tank 3185 hits the plant (ua src); f19 found=1 target=3185 at (4000,2830), the wake at 4 s (f60) still to come"
@@ -866,7 +790,6 @@ let = {got = "[r for r in teams() if r['state_key'] == 'CNVClosest0' and r['targ
 expect = ["{r['target'] for r in got} == {'UNIT - UA Tank'}", "got[0]['frame'] < 60"]
 
 [[reading]]
-bench_id = "engine_aiunderattackby"
 id = "the_water_slot_never_takes_the_land_tank"
 scene = {build = "aiuabw", check = "a", until = 9, teams = true}
 bench = "C 11-15 CampUAByWA_mcp_1115_180416: CNVClosest0 (UnderAttackByWaterEnemyHeuristic) f16 found=0, the same f18 hit by the land tank, no pick to f137"
@@ -878,7 +801,6 @@ expect = "not [r for r in teams() if r['state_key'] == 'CNVClosest0' and r['targ
 # without UnderAttack at the same times; the Hammer fires at the AI's units from f18 and is deleted at 3 s.
 
 [[reading]]
-bench_id = "engine_aiunderattack_gate_c"
 id = "the_underattack_lane_takes_a_unit_only_inside_five_seconds_of_its_hit"
 scene = {build = "aiuaunit", check = "a", until = 22, teams = true}
 bench = "B 12-04 CampUAUnitA_mcp_1204_191933: CNVClosest0 (3 s) f49 found 3188, the one candidate whose gate is true (last hit f33, the Hammer's); CNVClosest1 (15 s) f229 found=0, every gate false; controls CNVClosest2 f49 and CNVClosest3 f229 both take a unit. The game's Hammer hit the unit by the plant, the simulator's the mark: which unit is hit is not compared"
@@ -891,7 +813,6 @@ expect = ["lane('CNVClosest0') and lane('CNVClosest0')[0]['frame'] < 60", "not l
 # member 1 deleted at 6 s. Lane 0 Team (3 s), lane 1 the same (9 s), lane 2 a team nobody is, lane 3 Location Water.
 
 [[reading]]
-bench_id = "engine_aiteam"
 id = "a_team_target_is_the_first_member_in_order_not_the_nearest"
 scene = {build = "aiteam", check = "a", until = 15, teams = true}
 bench = "B 12-05 CampTeamTgtA_mcp_1205_032922: the Team slots (kind 15) f49 lane 0 found 3185 (member 1, the far tank), f139 lane 1 found 3186 (member 2, after member 1's delete); the nobody-team lane and the Water lane found=0"
