@@ -54,6 +54,7 @@ from fractions import Fraction
 
 import engine.data.source as simsource
 import engine.data.units as simunits
+import engine.kernel.interfaces as interfaces
 import engine.modules.locomotor as locomotor
 import engine.objects.locomotion as simlocomotion
 import engine.objects.modifier as simmodifier
@@ -729,7 +730,9 @@ class Garrisons:
                 continue
             for u in held:                              # riding: where the transport is (a house: at the seat)
                 u.x, u.y = self.spot(u, g)
-            self.hurt(g)
+            m = g.find(interfaces.Body)                 # only a hit this frame or the last empties it, never health a
+            if m and m.hit_frame is not None and m.world.frame - m.hit_frame <= 1:      # script set (A564 pko)
+                self.hurt(g)
         self._throw()
 
     def _turn_away(self, u, g, r):

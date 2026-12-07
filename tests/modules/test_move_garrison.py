@@ -2,6 +2,7 @@
 import math
 
 import engine.testing.small as simsmall
+from engine.kernel import interfaces
 from engine.modules import locomotor  # noqa: E402
 from engine.orders import order as simorder  # noqa: E402
 
@@ -68,3 +69,17 @@ def test_a_man_turned_away_from_a_full_house_stops_at_its_side():
     second = s.add('second', 'AlliedAntiInfantryInfantry', 'Player_1', 1240, 2500)
     s.garrison._turn_away(second, house, 50.0)                     # the next one round the other side
     assert second.dest[0] > 1440
+
+
+def test_a_house_set_under_its_line_keeps_its_men_until_a_hit():
+    """A564 (bench engine_pkgar pko): UNIT_SET_HEALTH 30 % on a held house lets nobody out; a hit under the line does."""
+    s = simsmall.small_world(model=False)
+    house = s.add('house', 'AM_Apartments_01', 'PlyrCivilian', 1400, 2500)
+    assert s.garrison.put(s.add('in', 'SovietAntiInfantryInfantry', 'Player_2', 1400, 2500), house, script=True)
+    body = house.find(interfaces.Body)
+    body.set_percent(30.0)
+    s.garrison.due()
+    assert len(s.garrison.held(house)) == 1
+    body.set_last_damage(None)
+    s.garrison.due()
+    assert s.garrison.held(house) == []
