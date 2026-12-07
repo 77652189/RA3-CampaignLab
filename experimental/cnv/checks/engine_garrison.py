@@ -257,41 +257,60 @@ def pk_test(m, near=False, out=False):
     return t
 
 
-# A564: house or garrison? lane -> (house, passengers NO_ATTACK, peacekeepers' row south of its centre)
-PKX = {'base': (HOUSE, True, -450.0), 'high': (HOUSE, False, -200.0),
-       'order': ('OD_Warehouse01', False, -450.0), 'removed': ('OD_Warehouse01', False, -250.0)}
+# A564: house or garrison? lane -> (house, passengers NO_ATTACK, attackers' row south of its centre, their side, kind);
+# five conscripts of the other side hold the house. A565 PKY: side or kind? (apartments, 450 off)
+PKX = {'base': (HOUSE, True, -450.0, 'p1', PK), 'high': (HOUSE, False, -200.0, 'p1', PK),
+       'order': ('OD_Warehouse01', False, -450.0, 'p1', PK), 'removed': ('OD_Warehouse01', False, -250.0, 'p1', PK)}
+PKY = {'base': (HOUSE, False, -450.0, 's1', PK), 'high': (HOUSE, False, -450.0, 'p1', MAN),
+       'order': (HOUSE, False, -450.0, 's1', MAN), 'removed': (HOUSE, False, -450.0, 'p1', PK)}
 
 
-def pkx_mission():
-    """Per lane a house five s1 conscripts hold and 6 peacekeepers (p1) on a row south of it (PKX)."""
-    m = Mission(name='CampPkGx', map=probe_range, units=[], facts={})
-    for lane, (house, _, row) in PKX.items():
+def _foe(side):
+    return 's1' if side == 'p1' else 'p1'
+
+
+def pkx_mission(lanes=PKX):
+    """Per lane a house five conscripts hold and 6 attackers of the other side on a row south of it (PKX / PKY)."""
+    m = Mission(name='CampPkGx' if lanes is PKX else 'CampPkGy', map=probe_range, units=[], facts={})
+    for lane, (house, _, row, atk, kind) in lanes.items():
         m.put(house, f'{lane} gun', side='civ', role=f'{lane} house', name=_house(lane))
-        for side, n, tmpl, y in (('s1', 5, MAN, row - 150.0), ('p1', 6, PK, row)):
+        for side, n, tmpl, y in ((_foe(atk), 5, MAN, row - 150.0), (atk, 6, kind, row)):
             for k in range(n):
                 m.put(tmpl, f'{lane} gun', -125.0 + 50.0 * k, y, side=side, role=f'{lane} {side} {k}',
                       name=_man(lane, side, k))
     return m
 
 
-def pkx_test(m):
-    """At the start the conscripts go in (base's NO_ATTACK), at Go every peacekeeper NAMED_ATTACK_NAMED its lane's
-    house. 血B 血H 血O 血R: each house's health."""
+def pkx_test(m, lanes=PKX):
+    """At the start the conscripts go in (base's NO_ATTACK), at Go every attacker NAMED_ATTACK_NAMED its lane's
+    house. 血B 血H 血O 血R: each house's health. PKY: 近 in place of 血R, attackers within 200 of their house: base
+    (ones) + high (tens) + order (hundreds) + removed (thousands)."""
     t = Test()
+    held = [(lane, _man(lane, _foe(v[3]), k), v[1]) for lane, v in lanes.items() for k in range(5)]
     t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')),
                                                  ('SET_MILLISECOND_TIMER', 'Test Go', PK_GO)]
-                            + [a for lane, (_, mute, _) in PKX.items() for k in range(5) for a in
-                               ([('UNIT_CHANGE_OBJECT_STATUS', _man(lane, 's1', k), 'NO_ATTACK', 1)] if mute else [])
-                               + [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', _man(lane, 's1', k), _house(lane))]]))
+                            + [a for lane, u, mute in held for a in
+                               ([('UNIT_CHANGE_OBJECT_STATUS', u, 'NO_ATTACK', 1)] if mute else [])
+                               + [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', u, _house(lane))]]))
     t.scripts.append(Script('Test - go', [('TIMER_EXPIRED', 'Test Go')],
-                            [('NAMED_ATTACK_NAMED', _man(lane, 'p1', k), _house(lane)) for lane in PKX for k in range(6)]))
-    for lane in PKX:
+                            [('NAMED_ATTACK_NAMED', _man(lane, v[3], k), _house(lane)) for lane, v in lanes.items()
+                             for k in range(6)]))
+    for lane in list(lanes)[:4 if lanes is PKX else 3]:
         counted(f'CNV_PkGx_Hp{lane[0].upper()}', f'血{lane[0].upper()}', t, health=_house(lane))
+    if lanes is PKY:
+        t.counters.append(('CNV_PkGy_Near', '近'))
+        t.scripts.append(Script('Test - CNV_PkGy_Near zero', [], [('SET_COUNTER', 'CNV_PkGy_Near', 0)], once=False))
+        for i, (lane, v) in enumerate(lanes.items()):
+            t.areas[f'PkGy Near {lane}'] = square(*m.site(f'{lane} gun'), 200.0)
+            t.scripts += [Script(f'Test - CNV_PkGy_Near {lane} {k}',
+                                 [('NAMED_INSIDE_AREA', _man(lane, v[3], k), f'PkGy Near {lane}')],
+                                 [('INCREMENT_COUNTER', 10 ** i, 'CNV_PkGy_Near')], once=False) for k in range(6)]
     t.bench = [('bench_watch', dict(seconds=40.0, every=1, sheet=False, lines=len(t.counters)))]
     return t
 
 
-MISSION = {'engine_garrison': mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission}
+MISSION = {'engine_garrison': mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
+           'engine_pkgy': lambda: pkx_mission(PKY)}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
                               'hp': lambda m: garrison_test(m, hp=True),
                               'del': del_test},       # R3 step X 4: CampGarrisonDel
@@ -299,4 +318,5 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
                            'pkh': lambda m: pk_test(m, near=True),
                            'pko': lambda m: pk_test(m, out=30),
                            'pkp': lambda m: pk_test(m, out=50)},      # A564 H3: the house at 50 %
-          'engine_pkgx': {'x': pkx_test}}            # A564 H1/H3: CampPkGxX
+          'engine_pkgx': {'x': pkx_test},            # A564 H1/H3: CampPkGxX
+          'engine_pkgy': {'y': lambda m: pkx_test(m, PKY)}}   # A565 side or kind: CampPkGyY
