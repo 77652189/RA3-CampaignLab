@@ -11,6 +11,7 @@ import re
 import xml.etree.ElementTree as ET
 
 from engine.data.merge import module_blocks
+from engine.data.modifiers import modifier
 from engine.data.source import SAGEXML, _inherited, _reads, _xml, labpaths, number, parent
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
 
@@ -869,7 +870,6 @@ def special_weapon(weapon, own=None):
     status_exclude, things (IncludeThing, lower))] from its ParalyzeNuggets, the
     one SpecialObjectFilter each), modifiers [dict(modifier, the upgrade gate, include / unkinds, status_exclude)] from
     its AttributeModifierNuggets. Not read: MetaImpactNugget (the blast's shockwave: a push, gap)."""
-    from engine.data.units import modifier  # noqa: I001  (still in the facade: moves out with its cluster)
     global _weapon_blocks
     if _weapon_blocks is None:
         _weapon_blocks = {}
