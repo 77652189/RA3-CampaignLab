@@ -825,7 +825,6 @@ expect = ["lane('CNVClosest0')[0]['target'] == 'UNIT - Team Tgt 1' and lane('CNV
 # conscript garrisons a neutral row house at once; off: the same house placed enemy-owned and empty.
 
 [[reading]]
-bench_id = "engine_aienemygarr"
 id = "an_enemy_garrison_target_is_an_occupied_enemy_house_not_an_empty_one"
 scenes = {on = {build = "aiegarron", check = "a", until = 30, teams = true}, off = {build = "aiegarroff", check = "a", until = 30, teams = true}}
 bench = "B 12-06 CampEGarrOnA_mcp_1206_174234: the EnemyGarrison slot found=0 at f16 (before the wake), found=1 kind 4 the house (3173@2900:3300) at f151 (the wake); CampEGarrOffA_mcp_1206_174357: found=0 at f16 and f466 (to f491), the empty house enemy-owned throughout"
