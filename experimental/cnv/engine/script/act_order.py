@@ -94,12 +94,13 @@ def named_follow_waypoints(sim, name, a, script):
 
 
 def named_attack_named(sim, name, a, script):
-    # A563 bench engine_pkgar pkh: peacekeepers ordered on a house five enemy conscripts hold, at 37 % or full, never
-    # walk up, 58 s (their shotgun's GUN does 50 % to StructureArmor; the same order on a conscript in the open kills
-    # him). INFERRED: any attacker, any building with a live passenger; the order is dropped, the unit keeps its own
+    # A564 bench engine_pkgx x (and engine_pkgar pkh, engine_a1clr clr): peacekeepers ordered on a house enemy
+    # conscripts hold fire on it from 200 / 250 off, apartment or warehouse, its men firing or not; from 450 they never
+    # walk up (the same order on a conscript in the open: they go and kill him). `near`: out of reach the order is
+    # dropped. INFERRED: any attacker, any building with a live passenger
     g = sim.body(a[1])
-    if g is None or not any(u.alive for u in sim.garrison.held(g)):
-        _order(sim, 'attack', [a[0]], target=a[1])
+    held = g is not None and any(u.alive for u in sim.garrison.held(g))
+    _order(sim, 'attack', [a[0]], *((('near', True),) if held else ()), target=a[1])
 
 
 def named_attack_area(sim, name, a, script):

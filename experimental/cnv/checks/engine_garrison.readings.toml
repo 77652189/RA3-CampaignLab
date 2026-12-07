@@ -49,7 +49,7 @@ expect = "[[rows[s]['打活'], rows[s]['打楼血']] for s in (10, 30, 58)] == [
 id = "test_a_script_attack_on_a_held_house_is_dropped_full_or_not_at_the_bench"
 scene = {build = "engine_pkgar", check = "pkh", until = 60}
 bench = "bench 2026-12-07 engine_pkgar pkh 打活 打近 打楼血: s1 565 100 100, s2-s14 565 100 37, s15-s63 565 0 37 -- no peacekeeper ever within 200 of the held house, at 37 % (high) or full (order); the same order on a conscript in the open (removed) kills him by s15"
-proves = "a map script's NAMED_ATTACK_NAMED on a building with live passengers is not taken (the shotgun's GUN does 50 % to StructureArmor: not that it cannot hurt it); on a unit in the open it is"
+proves = "a map script's NAMED_ATTACK_NAMED from 450 off on a building with live passengers is not taken (out of reach: engine_pkgx x; the shotgun's GUN does 50 % to StructureArmor); on a unit in the open it is"
 expect = "[[rows[s]['打活'], rows[s]['打近'], rows[s]['打楼血']] for s in (10, 30, 58)] == [[565, 100, 37], [565, 0, 37], [565, 0, 37]]"
 
 [[reading]]
@@ -58,4 +58,11 @@ scene = {build = "engine_pkgar", check = "pko", until = 60}
 bench = "bench 2026-12-07 engine_pkgar pko 出活: s1-s11 565, s12 555, s13-s16 545, s17 535, s18-s22 525, s23 515, s24-s65 505 -- the order house UNIT_SET_HEALTH 30 %: all five stay inside; its peacekeepers, moved 100 south, die one by one to them without a shot back"
 proves = "Garrison eject is on damage, not on a script setting health under a third; idle infantry by an enemy-held house does not take it on by itself"
 expect = "[rows[s]['出活'] for s in (10, 30, 58)] == [565, 505, 505]"
-mismatch = "A564 第 1 步后：设血不再放人（只有真挨打才 hurt），楼里的 s9 起开火打维和；但维和还手打楼（target.takes_by_itself 的 CONTAINER_OCCUPIED，A485），s10 楼被打出 33% 线放人，出活 s30 / s58 = 40；台上维和不还手。线索：维和霰弹枪 MinTargetPitch / MaxTargetPitch ±15d，模拟器不建模俯仰限制"
+mismatch = "A564 第 1 步后：设血不再放人（只有真挨打才 hurt），楼里的 s9 起开火打维和；但维和还手打楼（target.takes_by_itself 的 CONTAINER_OCCUPIED，A485），s10 楼被打出 33% 线放人，出活 s30 / s58 = 40；台上维和不还手。俯仰限制（霰弹枪 ±15d）已排除：engine_pkgx x 下令时 200 外照打民房，SAGE 高差 < 10 不查俯仰；待查：闲站时为何不自己打这栋（a1pick 闲站维和会打敌占仓库）"
+
+[[reading]]
+id = "test_a_script_attack_on_a_held_house_is_taken_in_reach_dropped_out_of_it_at_the_bench"
+scene = {build = "engine_pkgx", check = "x", until = 40}
+bench = "bench 2026-12-07 engine_pkgx x (CampPkGxX_mcp_1207_014352) 血B 血H 血O 血R: s1 100 94 100 95, s10 100 81 100 80, s17-s41 100 78 100 73 -- six peacekeepers ordered on a house five conscripts hold: 450 off (B apartment, its men NO_ATTACK; O warehouse) never a shot, 200 / 250 off (H apartment, R warehouse, their men firing) they fire at once"
+proves = "NAMED_ATTACK_NAMED on a building with live passengers: taken where the attacker already reaches it, dropped out of reach, the house's kind and its men's NO_ATTACK not counting (act_order.named_attack_named near)"
+expect = "[rows[s]['血B'] for s in (10, 39)] == [100, 100] and [rows[s]['血O'] for s in (10, 39)] == [100, 100] and 70 <= rows[39]['血H'] <= 85 and 70 <= rows[39]['血R'] <= 85"
