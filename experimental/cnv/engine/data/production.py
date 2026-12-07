@@ -6,7 +6,9 @@ engine.data.units re-exports these names (its old home)."""
 import os
 import re
 
+from engine.data.module_reads import LIFE_FPS
 from engine.data.source import SAGEXML, _inherited, _reads, _text, _xml
+from engine.data.stats import _block_of
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
 
 
@@ -185,7 +187,6 @@ def tech_receivers(structure, own=None):
 
 def production(template, own=None):
     """(cost, seconds): BuildCost Amount and BuildTime of the template's XML ((0, 0.0) where it writes none)."""
-    from engine.data.units import _block_of  # noqa: I001  (still in the facade: moves out with its cluster)
     key = _ProductionTemplates.key('production_cost_time', template, own)
     if key not in _reads:
         stock, campaign_cost = None, None
@@ -238,7 +239,6 @@ def exit_of(factory, own=None):
     """(create, rally, door frames) of a factory: UnitCreatePoint and NaturalRallyPoint (x, y) in its own frame (rally
     None where it writes none), and ProductionUpdate's DoorOpeningTime in frames, rounded up (0.66 s -> 10: bench
     2026-11-05 engine_production, every unit appeared 10 frames after its build was full)."""
-    from engine.data.units import LIFE_FPS  # noqa: I001  (still in the facade: moves out with its cluster)
     key = _ProductionTemplates.key('production_exit', factory, own)
     if key not in _reads:
         def read(xml):

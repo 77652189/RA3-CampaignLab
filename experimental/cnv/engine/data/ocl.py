@@ -6,6 +6,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 
+from engine.data.module_reads import LIFE_FPS
 from engine.data.source import SAGEXML, _chain, _inherited, expand, retail_xml
 from engine.data.weapons import _frames
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
@@ -54,7 +55,6 @@ def ocl_round(ocl, weapons):
     Bench engine_oclone a 2026-11-10: FireDelay0.1s rounds to2frames; firing
     frames2..30 gives29x20, plus20 on death=600raw on a1000HP Hammer (40% left). An object with no FireWeaponUpdate (a drone with weapons of its own,
     the carrier's) gives 0: a unit the simulator would have to make (simcoverage lists it)."""
-    from engine.data.units import LIFE_FPS  # noqa: I001  (still in the facade: moves out with its cluster)
     dmg, typ = 0.0, ''
     for count, template in _ocl_table().get(ocl, []):
         body = re.sub(r'<!--.*?-->', '', _game_object(template), flags=re.S)

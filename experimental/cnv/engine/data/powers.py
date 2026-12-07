@@ -8,6 +8,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 
+from engine.data.module_reads import LIFE_FPS
 from engine.data.ocl import _ocl
 from engine.data.production import COMMANDS
 from engine.data.source import SAGEXML, _chain, _inherited, expand, xml_chain
@@ -242,7 +243,6 @@ PACK_EXTRA_FRAMES = 14         # frames the packed MCV stands beyond NewObjectUn
 def replace_unpack_frames(template, button, own=None):
     """Frames the replacement stands still after a ReplaceSelfSpecialAbility with DISABLE_NEW_OBJECT_DURING_UNPACK
     (a yard packing into its MCV): NewObjectUnpackTime x 15 + PACK_EXTRA_FRAMES; 0 without the option."""
-    from engine.data.units import LIFE_FPS  # noqa: I001  (still in the facade: moves out with its cluster)
     power = command_power(button, own)
 
     def read(xml):

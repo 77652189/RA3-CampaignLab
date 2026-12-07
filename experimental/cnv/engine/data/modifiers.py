@@ -51,7 +51,7 @@ def modifier(xml, mid):
     RANGE 200% -> [2.0]), 'status': set of ObjectStatusToSet bits, 'frames': Duration x 15 or None (none written:
     held while its source holds -- bench upgrades.md 4: a Duration hung through an upgrade still runs out)}; None
     where neither has it."""
-    from engine.data.units import LIFE_FPS  # noqa: I001  (still in the facade: moves out with its cluster)
+    from engine.data.module_reads import LIFE_FPS  # noqa: I001  (in-function: module_reads -> weapons -> here)
     found = None
     for h, i in _blocks(xml or '', 'AttributeModifier'):
         if _attr(h, 'id') == mid:

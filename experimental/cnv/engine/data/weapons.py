@@ -643,7 +643,7 @@ def read_fight(text, armors, template=None, own=None):
     gap); reading the inherited ones is a change of behaviour of its own. The armour where the text writes none: the
     first unconditioned ArmorSet up the template's inheritFrom chain (A387 h: a1mc's MJ_PalaceWall01 inherits
     StructureArmor, SNIPER 0 %, so Tanya walks up with her C4 instead of shooting it down with her pistols)."""
-    from engine.data.units import max_health  # noqa: I001  (still in the facade: moves out with its cluster)
+    from engine.data.module_reads import max_health  # noqa: I001  (in-function: module_reads imports this module)
     def default(xml):
         return next((m.group(1) for m in re.finditer(r'<ArmorSet\b[^>]*\bArmor="([^"]+)"[^>]*>', xml or '')
                      if 'Conditions=' not in m.group(0)), None)
