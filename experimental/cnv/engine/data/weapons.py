@@ -533,7 +533,7 @@ def _pre_per_clip(w, shots):
 def _resolve(w, weapons, own=None):
     """A weapon's damage per second: its own damage, else its warhead's, else the round of the objects its OCL makes
     (ocl_round); one clip of `shots` (each after its pre-attack) then the reload."""
-    from engine.data.units import _ocl_table, ocl_round  # noqa: I001  (still in the facade: moves out with its cluster)
+    from engine.data.ocl import _ocl_table, ocl_round  # noqa: I001  (ocl imports weapons: kept in the function)
     dmg, typ = w['damage'], w['type']
     # the AI's per-weapon damage (CampaignLab work/re l4_efficiency.md 3, read): every damage nugget on the weapon
     # summed, then its child weapon's -- so a weapon with its own small nugget and a warhead counts both (the attack
@@ -657,7 +657,7 @@ def read_fight(text, armors, template=None, own=None):
 
 def _regular_scatter(ocl, weapons, own):
     """Fold the regular Mirage node's dispatch into a shot, excluding visual objects and veteran nodes."""
-    from engine.data.units import ocl_objects  # noqa: I001  (still in the facade: moves out with its cluster)
+    from engine.data.ocl import ocl_objects  # noqa: I001  (ocl imports weapons: kept in the function)
     for template, _, _ in ocl_objects(ocl, own):
         for head, body in module_blocks(template, 'WeaponScatterEffectUpdate', own):
             if _attr(head, 'id') != 'Regular_ScatterEffect':
