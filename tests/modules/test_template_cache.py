@@ -8,6 +8,7 @@ import model  # noqa: E402
 import parts  # noqa: E402
 import engine.testing.small as simsmall  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
+import engine.data.production as simproduction  # noqa: E402
 
 UNIT = 'AlliedAntiInfantryVehicle'          # a retail unit a mission may override
 BASE = 'CNVCacheBase'                       # a template defined only inside a mission file (not under its own key)
@@ -85,8 +86,8 @@ def test_production_cache_reuses_only_template_data(monkeypatch):
         raise AssertionError('production data was read again')
 
     with monkeypatch.context() as patch:
-        patch.setattr(simunits, '_inherited', unexpected_read)
-        patch.setattr(simunits, '_commands', unexpected_read)
+        patch.setattr(simproduction, '_inherited', unexpected_read)
+        patch.setattr(simproduction, '_commands', unexpected_read)
         assert simunits.needs(factory, own) == (['Refinery'], ['Tier'])
         assert simunits.production(factory, own) == (450, 3.0)
         assert simunits.exit_of(factory, own) == ((0.0, 0.0), None, 10)
