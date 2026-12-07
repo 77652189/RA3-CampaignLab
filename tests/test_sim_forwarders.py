@@ -61,8 +61,8 @@ FORWARDER_CALLS = {
     # living: a forwarder since the living cache (Sim.living -> simliving.living); these are the layers' calls the day
     # it became one, the rule's home being world.living(). The count only shrinks from here.
     ('engine.script.act_ability', 'living'): 2, ('engine.script.act_object', 'living'): 3, ('engine.script.act_order', 'living'): 3,
-    ('engine.script.act_player', 'living'): 3, ('engine.script.act_world', 'living'): 1, ('engine.ai.core', 'living'): 7,
-    ('engine.ai.spots', 'living'): 8, ('engine.ai.build', 'living'): 5,     # moved with Brain's parts (center_split_plan.md 二), the 20 unchanged
+    ('engine.script.act_player', 'living'): 3, ('engine.script.act_world', 'living'): 1, ('engine.ai.core', 'living'): 6,
+    ('engine.ai.spots', 'living'): 8, ('engine.ai.build', 'living'): 5, ('engine.ai.hunt', 'living'): 1,     # moved with Brain's parts (center_split_plan.md 二), the 20 unchanged
     ('engine.script.cond_object', 'living'): 8, ('engine.script.cond_player', 'living'): 1, ('engine.script.cond_vision', 'living'): 3,
     ('engine.combat.host', 'living'): 3, ('engine.combat.meta_impact', 'living'): 1, ('engine.objects.garrison', 'living'): 1,
     ('engine.objects.infiltrator', 'living'): 3, ('engine.objects.mine', 'living'): 3, ('engine.objects.modifier', 'living'): 1,

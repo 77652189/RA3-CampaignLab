@@ -607,7 +607,7 @@ def test_the_ai_reads_the_fight_through_the_observation_port():
 
 def test_observe_guard_bites():
     """Mutation check on the real file: an observe read that Observe lacks."""
-    src = (CNV / 'engine/ai/core.py').read_text(encoding='utf-8')
+    src = (CNV / 'engine/ai/hunt.py').read_text(encoding='utf-8')     # Brain's _crush_hook (center_split_plan.md 二)
     assert [n for _, n in observe_breaks(src.replace('self.observe.attachments()',
                                                      'self.observe.attached()'))] == ['attached']
 
