@@ -271,7 +271,7 @@ def test_module_guard_bites():
 
 # --- 2. the centre only shrinks -----------------------------------------------------------------------------------
 
-CENTER = {'sim.py lines': 1171, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 42,
+CENTER = {'sim.py lines': 1171, 'Sim methods': 130, 'Sim fields': 143, 'Body fields': 44, 'simunits defs': 29,
           'cells with old code': 31}
 
 
@@ -438,9 +438,8 @@ PROCESS_CACHES = {
     ('engine.data.production', '_upgrades'),
     *(('engine.data.ocl', n) for n in ('_ocl_text', '_ocls', '_wreck_memo')),
     *(('engine.data.stats', n) for n in ('_radii', '_resolved', '_surf_memo', '_table', '_turning_memo')),
-    *(('engine.data.units', n) for n in (
-        '_acquire', '_command_powers',
-        '_flee_memo', '_hp_memo', '_prop_memo', '_retail_powers')),
+    *(('engine.data.powers', n) for n in ('_command_powers', '_retail_powers')),
+    *(('engine.data.units', n) for n in ('_acquire', '_flee_memo', '_hp_memo', '_prop_memo')),
 }
 REGISTRARS = {('engine.kernel.factory', '_TAGS'): 'register',      # filled only by the factory's decorator
               ('engine.combat.registry', '_HANDLERS'): 'register'}     # and by @nugget's (step N1)
@@ -660,7 +659,7 @@ PRIVATE_NAMES = ('RA3-EngineModel', 'ra3model', 'labpaths', 'modelpin', 'engine_
 
 # the host's files (ADR 0036): a kernel file imports none of them
 HOST_MODULES = {'engine.' + n for n in (
-    'ai.core', 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.armor', 'data.merge', 'data.modifiers', 'data.ocl', 'data.production', 'data.source', 'data.stats', 'data.units', 'data.weapons', 'loop.frame',
+    'ai.core', 'ai.pullback', 'combat.host', 'combat.range', 'combat.sweeps', 'data.armor', 'data.merge', 'data.modifiers', 'data.ocl', 'data.powers', 'data.production', 'data.source', 'data.stats', 'data.units', 'data.weapons', 'loop.frame',
     'objects.assign', 'objects.body', 'objects.bridge', 'objects.crush', 'objects.garrison', 'objects.heal', 'objects.infiltrator',
     'objects.jet', 'objects.level', 'objects.locomotion', 'objects.mine', 'objects.modifier', 'objects.path',
     'objects.power', 'objects.repair', 'objects.special', 'objects.status', 'objects.toggle', 'objects.topple',
