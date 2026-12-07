@@ -40,7 +40,8 @@ LEVELS = ('a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'j3', 'j4', 'j5'
                                                 # A/B controls and bench scenes)
 
 
-CAMPAIGN = 'campaign'                           # build.py campaign --shell [--lang intl]: CampShell / CampShellEn, I16
+DLL = os.path.join(labpaths.WORK, 're', 'ext', 'ra3ext', 'bin', 'ra3ext.dll')     # the launcher injects it (ADR 0028)
+CAMPAIGN = 'campaign'                         # build.py campaign --shell [--lang intl]: CampShell / CampShellEn, I16
 
 
 def campaign_levels(lang='zh'):
@@ -64,8 +65,11 @@ def campaign_levels(lang='zh'):
 
 def campaign(lang='zh'):
     import package
+    import buildstamp
     levels, fallback = campaign_levels(lang)
-    return package.assemble_campaign(levels, lang=lang, fallback=fallback)
+    out = package.assemble_campaign(levels, lang=lang, fallback=fallback)
+    buildstamp.write(out, buildstamp.stamp(os.path.basename(out), levels, DLL))     # the launcher's "is it fresh"
+    return out
 
 
 def resolve(name, check):
