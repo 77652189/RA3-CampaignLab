@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'experimental', 'campaign'))
 sys.path.insert(0, os.path.join(HERE, '..', 'experimental', 'cnv'))
 import labpaths  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
+import engine.data.stats as simstats  # noqa: E402
 
 
 def _tree(tmp_path, own):
@@ -45,7 +46,7 @@ def test_the_main_checkout_keeps_its_own_work(tmp_path):
 
 
 def test_units_without_the_index_raise(tmp_path, monkeypatch):
-    monkeypatch.setattr(simunits, 'INDEX', str(tmp_path / 'none.json'))
+    monkeypatch.setattr(simstats, 'INDEX', str(tmp_path / 'none.json'))
     with pytest.raises(simunits.MissingData, match='none.json'):
         list(simunits.units())
 

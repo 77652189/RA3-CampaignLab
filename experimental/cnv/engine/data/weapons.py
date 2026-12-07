@@ -679,7 +679,8 @@ _fight = None
 
 
 def _fight_data():
-    from engine.data.units import _armors, _cached, require_data, units  # noqa: I001  (still in the facade: moves out with its cluster)
+    from engine.data.armor import _armors  # noqa: I001  (armor, stats import weapons: kept in the function)
+    from engine.data.stats import _cached, require_data, units
     global _fight
     if _fight is None:
         def build():
