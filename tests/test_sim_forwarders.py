@@ -56,7 +56,7 @@ FORWARDER_CALLS = {
     # step 10 can call simorder / simmodifier / simdamage itself; its orders go through the command port since R3
     # 13f-1). (The AI's hunt state's expire went off the count with Sim.expire, step M10; self.tactics.stand with
     # Sim.stand, S1)
-    ('engine.ai.core', 'expected_damage'): 1,
+    ('engine.ai.micro', 'expected_damage'): 1,     # moved with Brain's micro (center_split_plan.md 二 step 4)
     # simproxy: none (its orders go through the command port since R3 13e)
     # living: a forwarder since the living cache (Sim.living -> simliving.living); these are the layers' calls the day
     # it became one, the rule's home being world.living(). The count only shrinks from here.

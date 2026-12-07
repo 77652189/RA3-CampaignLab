@@ -545,11 +545,14 @@ def test_planted_orders_in_the_ai_are_found():
                      ("        face = float(arg[2]) if len(arg) > 2 and arg[2] is not None else None\n",
                       "        b.goal = None\n        face = float(arg[2]) if len(arg) > 2 and arg[2] is not None else None\n"),
                      ("        self.commands.do(Command('place', ",
-                      "        world.add(name, template, self.player, x, y)\n        self.commands.do(Command('place', "),
-                     ("        if b and b.owner == self.player and self.give('toggle', b, args=(('button', info.command),))[0]:\n",
-                      "        if b and b.owner == self.player and self.peers.toggle_miner_armor(b, info.command):\n")):
+                      "        world.add(name, template, self.player, x, y)\n        self.commands.do(Command('place', ")):
         planted = src.replace(old, new)
         assert planted != src and giver_breaks(planted, harness(f)), new
+    m = CNV / 'engine/ai/micro.py'          # Brain's micro outlets (center_split_plan.md 二 step 4)
+    msrc = m.read_text(encoding='utf-8')
+    planted = msrc.replace("        if b and b.owner == self.player and self.give('toggle', b, args=(('button', info.command),))[0]:\n",
+                           "        if b and b.owner == self.player and self.peers.toggle_miner_armor(b, info.command):\n")
+    assert planted != msrc and giver_breaks(planted, harness(m))
     assert not giver_breaks(src + '\ndef f(self):\n    self.tactics.stand(1)\n    self.host.pullback.send(1, 2)\n'
                             '    seen.add(3)\n', harness(f))
     f = CNV / 'engine/ai/pullback.py'
