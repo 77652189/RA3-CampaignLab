@@ -35,7 +35,7 @@ LAYER_OF = {
     'engine.state.snapshot': 9,                                                       # step S, the host's part (a whole run's)
     'engine.state.ai_snapshot': 9,                                                     # step S 11b-4, the SimAI's around it
     'engine.state.battlefield': 9,                                                # step S 11d, the exchange file's
-    'engine.data.units': 1, 'engine.data.source': 1, 'engine.data.merge': 1, 'engine.data.weapons': 1, 'engine.data.armor': 1, 'engine.data.modifiers': 1, 'engine.data.production': 1, 'engine.data.ocl': 1, 'engine.data.stats': 1, 'engine.data.powers': 1,      # B 12-07: units split by cluster, units the facade
+    'engine.data.units': 1, 'engine.data.source': 1, 'engine.data.merge': 1, 'engine.data.weapons': 1, 'engine.data.armor': 1, 'engine.data.modifiers': 1, 'engine.data.production': 1, 'engine.data.ocl': 1, 'engine.data.stats': 1, 'engine.data.powers': 1, 'engine.data.module_reads': 1,      # B 12-07: units split by cluster, units the facade
     'engine.objects.topple': 2, 'engine.objects.jet': 2, 'engine.objects.crush': 2, 'engine.objects.heal': 2, 'engine.objects.mine': 2, 'engine.objects.status': 2, 'engine.objects.power': 2, 'engine.objects.garrison': 2,
     'engine.players.production': 2,
     'engine.objects.modifier': 2, 'engine.objects.level': 2, 'engine.objects.locomotion': 2, 'engine.objects.path': 2,

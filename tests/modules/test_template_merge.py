@@ -172,7 +172,7 @@ def test_e_review_a4_command_set_is_available_after_indexing(monkeypatch):
                 raise RuntimeError('template scan was not resumed')
         return finditer(pattern, text, *args, **kwargs)
 
-    monkeypatch.setattr(simunits.re, 'finditer', pause_object_scan)
+    monkeypatch.setattr(re, 'finditer', pause_object_scan)
     with ThreadPoolExecutor(max_workers=2) as pool:
         scan = pool.submit(simunits._xml, CHILD, sim.own)
         concurrent_read = None
