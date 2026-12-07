@@ -156,7 +156,7 @@ def _tree(name):
 # The Sim and its parts (work/re/sim_split/a_sim_split_plan.md: mixins in experimental/cnv/simparts/): module -> class.
 # A cluster moved out adds its part here; every guard that reads "the Sim class" reads them all (sim_classes), so a
 # method moved out is still counted, and still seen.
-SIM_PARTS = {'sim': 'Sim', 'simparts.show': 'ShowPart'}
+SIM_PARTS = {'sim': 'Sim', 'simparts.show': 'ShowPart', 'simparts.observe': 'ObservePart'}
 
 
 def sim_classes(source=None, sources=None, parts=None):
