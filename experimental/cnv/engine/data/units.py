@@ -17,7 +17,8 @@ import xml.etree.ElementTree as ET
 HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'campaign'))
 import labpaths  # noqa: E402
-from engine.ports.templates import secs as _secs  # noqa: E402,F401  one duration parser, '500ms' too (review ss #5)
+# the block readers are the template port's (public there; review ss #5: one duration parser, '500ms' too)
+from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs  # noqa: E402,F401
 
 CACHE = os.path.join(labpaths.WORK, 'sim_units_v7.json')     # v2: defines resolved (2026-10-29); v3: + ShroudClearingHeight;
                                                             # v4: + radius (R8); v5: radius read through 'Type= "BOX"'
@@ -304,25 +305,6 @@ def flank(armor, facing, dx, dy):
     off = abs((math.atan2(dy, dx) - facing + math.pi) % (2 * math.pi) - math.pi)
     key = '<rear' if off > math.radians(135) else '<side' if off > math.radians(45) else None
     return armor.get(key, 100.0) / 100.0 if key else 1.0
-
-
-def _blocks(text, tag):
-    """(attributes text, inner text) of every <tag ...>...</tag> (or self-closed) element."""
-    for m in re.finditer(rf'<{tag}\b(.*?)(/>|>(.*?)</{tag}>)', text, re.S):
-        yield m.group(1), m.group(3) or ''
-
-
-def _attr(head, name, default=None):
-    m = re.search(rf'\b{name}="([^"]*)"', head)
-    return m.group(1) if m else default
-
-
-def _num(v, default=0.0):
-    """A number attribute; a macro (=$UNLIMITED_CLIP_SIZE ...) or nothing: the default."""
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return default
 
 
 def _weapon_files():

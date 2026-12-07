@@ -94,6 +94,14 @@ def _native(head, inner, want, kids, keep=()):
     return {**attrs, **kept}
 
 
+def retail_shape(head, inner):
+    """Which modelled retail block this AttachUpdate is, matched as parse does: 'TERROR', 'C4' (its
+    ForbiddenParentStatus free), 'MINE', 'DRONE', 'REPAIR' (its Range free); None for any other."""
+    shapes = dict(TERROR=(TERROR, TERROR_KIDS, ()), C4=(C4, C4_KIDS, ('ForbiddenParentStatus',)),
+                  MINE=(MINE, MINE_KIDS, ()), DRONE=(DRONE, DRONE_KIDS, ()), REPAIR=(REPAIR, REPAIR_KIDS, ('Range',)))
+    return next((name for name, shape in shapes.items() if _native(head, inner, *shape) is not None), None)
+
+
 def _repair(head, inner):
     """The retail repair drone's block: {range, close, delay (frames)}; None for any other."""
     attrs = _native(head, inner, REPAIR, REPAIR_KIDS, keep=('Range',))

@@ -1128,16 +1128,11 @@ class Compiler:
         """(half depth along its facing, half width across): a building's Geometry BOX (MajorRadius, MinorRadius), from
         the mission's own copy up its inheritFrom chain."""
         import engine.data.units as su
-        own, t = {u.id: u.xml for u in self.m.units}, tmpl
-        for _ in range(10):
-            x = su._xml(t, own)
+        for _, x in su.xml_chain(tmpl, {u.id: u.xml for u in self.m.units}, steps=10):
             shape = re.search(r'<Geometry\b.*?<Shape\b([^>]*)>', x or '', re.S)
             if shape:
                 major, minor = (re.search(rf'\b{n}\s*=\s*"([\d.]+)"', shape.group(1)) for n in ('MajorRadius', 'MinorRadius'))
                 return float(major.group(1)), float((minor or major).group(1))
-            t = su.parent(x, t)
-            if not t:
-                break
         raise PlanError(f'基地: {tmpl} has no Geometry box to lay it out by')
 
     def place_scenery(self):

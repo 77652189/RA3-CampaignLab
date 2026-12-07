@@ -20,6 +20,7 @@ import labpaths                                     # noqa: E402
 import maprender                                    # noqa: E402
 import mapxml                                       # noqa: E402
 from engine.data import units as U                  # noqa: E402
+from engine.ports import templates                  # noqa: E402
 
 TAGS = ('GarrisonContain', 'ContestableGarrisonContain')
 ROAD = re.compile(r'streetsegment|sidewalk|whiteline|yellowline|crosswalk|roadmarking|parkinglines|road0', re.I)
@@ -32,12 +33,12 @@ def garrison(t):
     if t not in _g:
         def first(xml):
             for tag in TAGS:
-                for head, _ in U._blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S), tag):
-                    v = U._attr(head, 'ContainMax', '5')
+                for head, _ in templates.blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S), tag):
+                    v = templates.attr(head, 'ContainMax', '5')
                     return int(float(v)) if re.fullmatch(r'[\d.]+', v) else 5     # '=$CIV_CONTAIN_SMALL': a constant
             return None
         try:
-            _g[t] = U._chain(t, None, first) or 0
+            _g[t] = next((n for n in (first(xml) for _, xml in U.xml_chain(t)) if n is not None), 0)
         except (OSError, ValueError, KeyError):
             _g[t] = 0
     return _g[t]

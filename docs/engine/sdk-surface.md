@@ -11,7 +11,7 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 | `engine.ports.observe.Observe`（查询） | cnv 顶层工具、autoplay、simui | 约 70 个只读方法，返回只读视图。最接近 SDK 的查询面 |
 | `engine.ports.command`（`Command`、`queued`、`split`、`RunSwitch`） | simui、autoplay、cnv 顶层 | 命令面 |
 | `sim.Sim(...)` + `.run(until)`，常量 `DT`、`UNTIL`、`QUIET`、`mmss` | demo、offline、playcheck、autoplay、simui、graybox_cards | 跑局入口；常量散在 `sim` 模块上 |
-| `engine.data.units` | cnv 顶层、proxy、mappage、autoplay、simui、docs 脚本 | 模板数据的实际入口，但公开函数和私有函数混在一起 |
+| `engine.data.units` | cnv 顶层、proxy、mappage、autoplay、simui、docs 脚本 | 模板数据的实际入口。上层用公开的：`xml_chain`（沿继承链取 XML）、`module_blocks`（合并后的模块块）和各模板查询；读块的属性和子块用 `engine.ports.templates` 的 `blocks`、`attr`、`num`（`units` 里的 `_blocks` 等只是它们的内部别名）。12-06 上层已不调 `units` 的私有函数 |
 
 声明式检查（`cnv/checks` 共 253 个文件）、`mapgen`、`campaign` 基本不直接碰内核：checks 只有 3 处，mapgen 和 campaign 是 0 处。它们走 `parts.Mission` 这种描述，由 `simchecks` 驱动。这正是 0045 想要的形状。
 
@@ -23,8 +23,8 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 | `demo/run_demo.py` | `s.log`、`s.known_at`、`s.first_threat`、`s.first_death`、`s.do` | 26 | `Observe` 补"事件记录 / 首次发生"查询 |
 | `autoplay/autoplay.py` | `s.t`、`s.ending`、`s.used`、`s.note`、`s.model_scripts`、`s.step()` | 21 | 同上；单步推进做成跑局接口的一部分 |
 | 经 `Observe` 拿到物体后读字段（offline、graybox_cards、autoplay） | `b.owner`、`hp`、`x`、`y`、`template`、`weapons`、`alive` 等 | 几十 | 物体视图定一组公开字段，其余算内部 |
-| `mappage/garrison_cover.py`、`cnv/plan.py` | `units._blocks`、`_attr`、`_chain`、`_xml`（私有） | 4 | `units` 拆出公开的模板查询，私有的不再被外面调 |
-| `cnv/contain_audit.py` | `attach._native` 和 `TERROR`、`C4`、`DRONE` 等常量 | 7 | 附着规则给一个查询函数 |
+| `mappage/garrison_cover.py`、`cnv/plan.py` | `units._blocks`、`_attr`、`_chain`、`_xml`（私有） | 0（12-06 收完，原 4） | 已改走 `units.xml_chain` 和 `engine.ports.templates` |
+| `cnv/contain_audit.py` | `attach._native` 和 `TERROR`、`C4`、`DRONE` 等常量 | 0（12-06 收完，原 7） | 已改走 `attach.retail_shape(head, inner)`：答这块是哪种已建模的原版附着块 |
 | `cnv/inventory*`、`simui` | `simcoverage` 的 `refined`、`name_state`、`status_modelled` 等 | 10 | 这是"建模覆盖度"查询，归到第三节的能力查询里 |
 | `cnv/offline.py` | `sim.terrain_rules.ours(sim.HIGH_STEP)`，穿过 `sim` 取子模块 | 1 | 地形规则给查询函数 |
 

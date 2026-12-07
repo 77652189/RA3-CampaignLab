@@ -1,8 +1,8 @@
 """The template data port (docs/engine/sim-modules.md 3, 6): the helpers a module's data class reads its XML block
 with. The port itself -- blocks(template, tag) -> [(attributes text, inner text)], from the nearest template up the
 inheritance chain that has the tag -- is handed to World by its host (today Sim: simunits.module_blocks); step P moves
-simunits' readers behind it. attr / num are simunits' _attr / _num, kept there for its own readers until then;
-simunits._secs is this secs (review ss #5: two parsers read '500ms' two ways)."""
+simunits' readers behind it. simunits' _attr / _blocks / _num / _secs are these (review ss #5: two parsers read
+'500ms' two ways); code outside the kernel reads a template's blocks with these, not simunits' private names."""
 import re
 
 
@@ -49,6 +49,6 @@ def child(inner, tag):
 
 def blocks(text, tag):
     """(attributes text, inner text) of every <tag ...>...</tag> (or self-closed) element of a block's inner text:
-    the nested blocks (a toggle's ToggleStates). simunits._blocks, kept there for its own readers until step P."""
+    the nested blocks (a toggle's ToggleStates); nothing for no text."""
     for m in re.finditer(rf'<{tag}\b(.*?)(/>|>(.*?)</{tag}>)', text or '', re.S):
         yield m.group(1), m.group(3) or ''
