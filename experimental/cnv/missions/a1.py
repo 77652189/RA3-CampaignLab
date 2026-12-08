@@ -23,7 +23,31 @@ class A1Compiler(plan.Compiler):
         plan.load_generated_ground(native)
         m = Mission(name=name, map=native)
         mapmod.MAP.add_map_units(m)
+        if register_units := getattr(mapmod, 'register_units', None):
+            register_units(m)
         return m
+
+    def bases(self, specs):
+        placed = super().bases(specs)
+        if not hasattr(self.m.map, 'CAST_PLACEMENTS'):
+            return placed
+        authored = self.m.map.CAST_PLACEMENTS
+        out = []
+        for spec in placed:
+            role = spec.get('角色')
+            if role in self.m.map.OMIT_LAYOUT_ROLES:
+                continue
+            if role == 'fort_infantry':
+                # The two existing roles have their own positions on the art map.
+                out.extend({**spec, '角色': key, '数量': 1, '在': key, '偏移': (0, 0),
+                            '朝向': authored[key]['angle']} for key in ('fort_infantry 1', 'fort_infantry 2'))
+                continue
+            if role in authored:
+                spec = {**spec, '在': role, '偏移': (0, 0), '朝向': authored[role]['angle']}
+            elif spec.get('驻守') in ('dock_e_house', 'dock_w_house'):
+                spec = {**spec, '在': spec['驻守'], '偏移': (0, 0)}
+            out.append(spec)
+        return out
 
     def action(self, action):
         if isinstance(action, dict) and action.get('揭开') == 'p6_gate_reveal':

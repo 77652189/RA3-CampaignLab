@@ -31,14 +31,14 @@ mismatch = "模拟器工兵 0 (间谍到不了院口、没贿赂，工兵不出�
 
 [[reading]]
 id = "spy_walks_from_base_to_square_corner"
-scene = {build = "a1", check = "yard", until = 90}
+scene = {build = "a1old", check = "yard", until = 90}
 bench = "CampA1Yard, 2026-11-29 (dfc4d94c 的开局 + 原型机归平民): 间谍从基地走到广场东北角，看计数后约第 33 秒到、活着 (步行 2)；模拟器交还后约 25 秒到"
 proves = "A1 开局（广场不预驻军、熊守伦巴底）下，间谍从基地按玩家右键一样走到华盛顿广场东北角，活着到达（步行 2）。"
 expect = "counter('YardWalk') == 2"
 
 [[reading]]
 id = "p1_turned_away_stand_round_it_and_shoot_the_molotov_men"
-scene = {build = "a1", check = "hold", until = 240}
+scene = {build = "a1old", check = "hold", until = 240}
 bench = "CampA1Hold, 2026-11-29 (f6246ee2 + 四面计数): 四面 (楼四个侧面 80 外 45 见方里的维和，位依次 +x/+y/-x/-y) 进楼后静止 1100，三波动员兵 (s51 / s106 / s161) 每波进 250 内 2-3 秒就清零，楼里那人第三波 (s163) 才死，P1血 98 -> 96 -> 94 后不再掉。模拟器 A459 前：被拒的 5 人走到楼心叠在一起 (四面 0005)，离东边 237 处的燃烧瓶兵 232 > 视野 200，不打，楼烧到 0"
 proves = "ContainMax 1 的楼被拒的 5 人不进楼心，绕楼站开 (连和来路相反的一侧也有人)；站在燃烧瓶兵那侧的人在视野 200 内，自己追上去打 (AutoAcquireEnemiesWhenIdle)，楼外有人守着楼就烧不空。站点 INFERRED (garrison._turn_away 按来路均匀分开)。"
 expect = ["rows[-1]['四面'] == 1100", "all(row['P1血'] >= 90 for row in rows)"]
@@ -46,7 +46,7 @@ mismatch = "（A472b 把 expect 从'有一行 +x、+y 都有人'收紧成台上�
 
 [[reading]]
 id = "p1_six_inside_shoot_each_wave"
-scene = {build = "a1", check = "hold", until = 270}
+scene = {build = "a1old", check = "hold", until = 270}
 bench = "CampA1Hold, 2026-12-01 (4b8431cd，Mapgen 251 后的新图，关卡线 work/logs/lv_a1_hold_bench_r28.log；看计数秒 = 模拟器秒 - 49)：6 维和 s19 全进 P1 (占活 16)，s160 死 1 人 (占活 15)，P1血 100 -> 98，到 s206 楼一直是玩家的。旧图 (33100613) 那次：s24 全进，s166 / s172 / s225 各死 1 人，P1血 98 -> 93"
 proves = "守着楼的 6 个维和把每波燃烧瓶兵打死，楼守得住。"
 expect = ["any(row['占活'] == 16 for row in rows)", "all(row['占活'] >= 10 for row in rows if row['占活'] != 6)", "all(row['P1血'] >= 90 for row in rows)"]
@@ -61,14 +61,14 @@ expect = ["any(row['在'] == 1111 for row in rows)", "any(row['在'] == 1100 and
 
 [[reading]]
 id = "bribe_at_the_mouth_takes_eight_of_the_muster"
-scene = {build = "a1", check = "yard", until = 120}
+scene = {build = "a1old", check = "yard", until = 120}
 bench = "CampA1Yard, 2026-11-29 (88e9b7c3, work/bench_results/a1__yard.json), 看计数秒: 间谍 s1 从基地出发、s27 到广场东北角 (步行 2)，拿到伪装走后巷，s38 在院口内沿按一次贿赂，收编 0 -> 8 (进度 210 -> 310)。模拟器 (A464 起): 交还后约 28 秒到角、约 40 秒贿赂，收编 8"
 proves = """DominateEnemySpecialPower (DominateRadius 65) 在院口内沿一按收编集结队 9 人里的 8 人 (东北角那人在 65 外)；拿到伪装后的移动命令带间谍离开伪装对象走后巷 (移动命令取消攻击目标：engine.orders.order.order_move 清 goal；改前间谍每 4 秒被拉回伪装对象身边，进度停在 110)。之后清院、燃烧瓶烧楼、工兵占兵营 (进度 1312) 模拟器没走到 (停在 310)，不在本条"""
 expect = ["any(row['收编'] == 8 for row in rows)", "all(row['收编'] <= 8 for row in rows)", "any(row['进度'] == 310 for row in rows)"]
 
 [[reading]]
 id = "coast_tank_goes_for_p5_once_shown_to_its_player"
-scene = {build = "a1", check = "split", until = 140}
+scene = {build = "a1old", check = "split", until = 140}
 bench = "CampA1Split, 2026-11-29 (A467, work/bench_results/a467c), 看计数秒: 规则 8 约 s29 下令 (揭 P5 给 Soviet_1 + TEAM_ATTACK_NAMED)，坦克 s32 出家、s44 进 P5 450 圈、s48 起打、s66 P5 打到 30 驻军撤出 (P5 丢)、s75 坦克死。没揭图时 (11ebc8df，a467_split_bench1) 坦克整局在家、P5 不掉血；同距离开局先揭 P5 给 Soviet_1 (探针八) 和这次一样。模拟器: 交还后约 10 秒下令，+4 出家、+16 进圈、+22 起打、+38 P5 丢 (33)"
 proves = """TEAM_ATTACK_NAMED 在队伍所属玩家看不见目标时被丢掉 (engine.ports.command Commands._attack 的 seen；视野走 engine.orders.order.sees = Sim.side_sees，含给别的玩家的揭图 act_vision)；编译器 plan.orders 的"打 <角色>"先把目标揭给进攻方 (半径 AIM_SEEN 100) 再下令。INFERRED: 看见的判法照 Sim.side_sees (友方视野、刚开过火)，台上只分开了"揭图看见 vs 没看见"，"迷雾里见过一次算不算"没读。去掉揭图本条就红 (A468：驻楼兵的 AttributeModifier_Garrisoned VISION x2.5 只乘 VisionRange、不乘揭雾 500，engine.objects.modifier.modify；之前乘成 1250，p7 离 P5 780 也"看见")；丢命令规则另由 tests/modules/test_command_port.py 守"""
 expect = ["counter('SplitHp5') <= 40", "rows[-1]['占'] // 1000 % 10 == 0", "25 <= first('P5血', lambda v: v <= 40) - first('敌', lambda v: v // 10000 % 10 == 0) <= 40"]
