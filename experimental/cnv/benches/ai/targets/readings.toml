@@ -832,3 +832,16 @@ proves = "simai targets: EnemyGarrison takes an enemy GARRISON object whose cont
 item = "AI 目标/AITargetingHeuristic.HeuristicType=EnemyGarrison"
 let = {lane = "lambda s: [r for r in teams(s) if r['state_key'] == 'CNVStateTP' and r['target']]"}
 expect = ["lane('on') and lane('on')[0]['target'] == 'UNIT - EGarr Control' and 140 <= lane('on')[0]['frame'] < 200", "not lane('off')"]
+
+# B 12-08 aibridgeon / aibridgeoff (scenes.aibridge_bench): the Bridge slot (CNVStateTP) and two NamedObject slots on
+# the start / end markers (CNVBridgeNamedState0 / 1); on: a native 700 HB_Bridge_02 (start flags 16, end 32); off:
+# two ordinary neutral plants in their place. C 11-15's ext logs (tgt: lines) end at f116 / f89, before the wake.
+
+[[reading]]
+id = "an_intact_bridge_is_no_bridge_target_and_its_end_marker_is_gone"
+scenes = {on = {build = "aibridgeon", check = "a", until = 3, teams = true}, off = {build = "aibridgeoff", check = "a", until = 3, teams = true}}
+bench = "C 11-15 CampBrTargetA_mcp_1115_222153 (on): f16 the Bridge slot found=0, no candidate; NamedObject on the start finds object 1 at (2250, 4200), on the end none (end marker alive 0); CampBrControlA_mcp_1115_221841 (off): f16 Bridge found=0, NamedObject finds both plants (3140 / 3141)"
+proves = "simai targets: Bridge takes neither an intact bridge nor an ordinary neutral object (read, work/re b1208_bridge.md: only a bridge with a destroyed piece, which stays unbenched); the generator takes the bridge's end marker, the start stays"
+item = "AI 目标/AITargetingHeuristic.HeuristicType=Bridge"
+let = {lane = "lambda s, k: {r['target'] for r in teams(s) if r['state_key'] == k and r['target']}"}
+expect = ["not lane('on', 'CNVStateTP') and not lane('off', 'CNVStateTP')", "lane('on', 'CNVBridgeNamedState0') == {'UNIT - Bridge 0'}", "not lane('on', 'CNVBridgeNamedState1')", "lane('off', 'CNVBridgeNamedState1') == {'UNIT - Bridge 1'}"]

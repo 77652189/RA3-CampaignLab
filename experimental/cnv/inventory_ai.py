@@ -141,14 +141,6 @@ NOTES = {
         'tests/test_crate_target_c.py按名回放并断言原生Crate槽与独立NamedObject槽的选择/对象/坐标。'
         '真实箱子阳性、普通中立物阴性；只验恒定状态下选择，原版CratePickup的29秒间隔、'
         '捡取/治疗/撤销、多箱排序、所有权与范围仍gap；原始证据见work/re/c_crate_report.md'),
-    '目标/AITargetingHeuristic.HeuristicType=Bridge': (TODO,
-        'C engine_aibridge aibridgeon/off:a原生700长桥/普通中立电厂两局PASS；'
-        '桥部件编码322/33与111/11，起终点存活1/0与1/1。'
-        '两局f16 Bridge槽均found=0/n=0；真桥起点NamedObject选对象1(2250,4200)，终点不选。'
-        'tests/test_bridge_target_c.py按名回放并断言原生读数与具名消费；'
-        '模型仍选真桥终点且保留已消失终点，两strict xfail。'
-        '缺桥登记/资格/状态及登记后求值与端点生命周期事实，不据空列表改模型；'
-        '两局耗完，不晋升，见work/re/c_bridge_report.md'),
     '目标/AITargetingHeuristic.SortType=ClosestToEnemy': (BENCHED,
         'C aiclosest:a：D158 target_picks同帧f16四槽按过滤分组选择塔/塔/电厂/电厂，'
         'tests/test_closest_enemy_c.py按名回放目标选择并断言实机候选/forbid/最近敌距；'

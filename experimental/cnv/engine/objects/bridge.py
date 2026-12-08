@@ -40,6 +40,8 @@ def place_parts(world, ground, objects):
         for k, (template, at) in enumerate(((first, start), (templates.attr(head, 'GateHouse2') or first, end)), 1):
             g = add(f'{start.name}_GateHouse{k}', template, owner, at.x, at.y)
             g.find(interfaces.Body).manager = proxy.find(interfaces.Body)
+        if end.name != start.name and end.name in world.bodies:   # C aibridgeon: the generator takes the end
+            world.world.remove(world.bodies[end.name], 'bridge end')  # marker (alive 0, NamedObject none)
         length = end.x - start.x
         if (end.template != start.template or end.y != start.y
                 or simunits.bridge_generation_counts(start.template, length, head=head) is None):
