@@ -684,9 +684,33 @@ def missing_areas(mission):
     return [p for p in contract(mission) if ' area ' in p]
 
 
+# A567: benches that mean to put something past the edge, or put it there before A566 and were read so -- mission ->
+# the object names (work/re/handoff.md A567: why each reading stands)
+OFF_MAP_AS_BENCHED = {
+    'CampActsEdg': {'UNIT - CNV A12 DS', 'UNIT - CNV A12 DA'},      # hypothesis D: stores past the edge as s08 / ep01
+    'CampA1Stq': {'UNIT - CNV A1Hold House m In 0', 'UNIT - CNV A1Hold House m In 1'},  # garrisoned at s0
+    'CampA1Str': {'UNIT - CNV A1Hold House n In 0', 'UNIT - CNV A1Hold House n In 1'},  # garrisoned at s0
+    'CampFrNear': {'UNIT - Friendly second'}, 'CampFrSwap': {'UNIT - Friendly MCV'},    # the far MCV of three
+}
+
+
+def off_the_map(m):
+    """A566: a unit put past the playable area (in the border round it) takes a script's garrison order but not its
+    attack order (engine_pkgx / pkgy / pkgar 450 south of a house at y 400), so what a bench reads there is the border,
+    not the rule. Every object and waypoint lies inside the map's playable area (its DIMS, else platmap.CONTAINER)."""
+    import platmap
+    w, h, b = getattr(m.map, 'DIMS', platmap.CONTAINER)
+    east, north = (w - 2 * b) * platmap.CELL, (h - 2 * b) * platmap.CELL
+    kept = OFF_MAP_AS_BENCHED.get(m.name, set())
+    points = [(f'object {o.template}', o.x, o.y) for o in m.objects if o.name not in kept]
+    points += [(f'waypoint {k!r}', x, y) for k, (x, y) in m.waypoints.items()]
+    return [f'{what} at ({x:g}, {y:g}): outside the playable area (0-{east:g}, 0-{north:g})'
+            for what, x, y in points if not (0 <= x <= east and 0 <= y <= north)]
+
+
 def contract(mission):
     """What the mission (merged with its check) uses that nobody published -- checked before any build:
-    objects placed by raw coordinates or on a site the map lacks; cast parts naming no object; script arguments
+    objects placed by raw coordinates, on a site the map lacks or past its playable area; cast parts naming no object; script arguments
     naming an object, waypoint, trigger area, team, player, string or special power nobody declared, a template
     that is neither cast nor one of the mission's units; a named object fired with a power its unit does not
     publish."""
@@ -701,6 +725,7 @@ def contract(mission):
     out += [f'object {o.template} at ({o.x:g}, {o.y:g}): placed by raw coordinates, not by a map site'
             for o in m.objects if not o.site]
     out += [f'object {o.template}: map has no site {o.site!r}' for o in m.objects if o.site and o.site not in sites]
+    out += off_the_map(m)
     # an object a script creates by name is declared by that script (the first argument of the CREATE_NAMED_* ones)
     created = {args[0] for s in m.scripts for name, *args in s.do if name in CREATES_NAMED}
     # ... and so is a name a script points at an unnamed unit of a kind (the retail campaign names a building so)

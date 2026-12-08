@@ -158,6 +158,22 @@ def test_contract_catches_what_nobody_published():
         m2.ability('carrier', 'fly')
 
 
+def test_contract_refuses_what_stands_past_the_playable_area():
+    """A566: a unit put in the border (pkgx's 450 south of a house at y 400 = y -50) takes a garrison order but not an
+    attack order, so nothing a build places stands there -- the edge itself is in (0-5000 on the 560-cell container,
+    border 30), and only a listed bench's named objects may stand past it (contract.OFF_MAP_AS_BENCHED)."""
+    from maps import island
+    m = parts.Mission(name='CampFrNear', map=island, units=[a8.mission().units[0]])
+    uid = m.units[0].id
+    for k, (x, y) in enumerate([(3800.0, -50.0), (5000.0, 5000.0), (0.0, 0.0), (5250.0, 3400.0)]):
+        m.put(uid, 'west shore', name=f'U{k}' if k < 3 else 'UNIT - Friendly second')
+        m.find(m.objects[-1].name).x, m.find(m.objects[-1].name).y = x, y
+    m.waypoints.update({'in': (4990.0, 10.0), 'out': (5050.0, 100.0)})
+    assert [p for p in parts.contract(m) if 'playable' in p] == [
+        f'object {uid} at (3800, -50): outside the playable area (0-5000, 0-5000)',
+        "waypoint 'out' at (5050, 100): outside the playable area (0-5000, 0-5000)"]
+
+
 def test_contract_refuses_a_role_key_that_is_another_objects_name():
     """A role's key that is another object's name, or an object named as a numbered group of roles stands, reads the
     role in a line (Sim.pick): the player's and autoplay's orders to the object went to another (same-name sweep 11-19b
