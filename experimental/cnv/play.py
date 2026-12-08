@@ -10,8 +10,8 @@ status recomputes the campaign's fingerprints from the missions (buildstamp.py: 
 cnv_build.json the build wrote; exit 0 fresh, 1 stale, 2 unknown. run starts <game>\\Data\\RA3_1.13.game directly
 through ra3ext_launch (gamecmd.py: the bench's command line too) and waits for the game to exit (or kills it after
 --seconds); the run folder work/playtest/<time>-<mod>/ holds ra3ext.log and meta.json; one line of JSON with --json.
-The Steam game takes no injection until the coordinator says so (section 6, before step 4): run --game steam
-refuses to inject. Nothing polls and nothing stays running once the game is gone.
+STEAM_INJECT gates injection into the Steam game (off until step 4, section 6). Scripted runs are windowed (WIN);
+only the gui's 开始 on Steam goes fullscreen by the player's Options.ini. Nothing polls and nothing stays running once the game is gone.
 """
 import argparse
 import contextlib
@@ -50,7 +50,7 @@ RUNS = os.path.join(labpaths.WORK, 'playtest')          # one folder a run; in n
 SETTINGS = os.path.join(MODS, 'CampShell', 'launcher_settings.json')   # options only: no paths, no user names
 BENCH_LIMIT = 15 * 60                   # gui on the bench: its slot comes free after this even if nobody closes the game
 WIN = (1280, 720)       # every scripted run is windowed; only the player's 开始 on Steam goes by Options.ini
-STEAM_INJECT = False                # flips at step 4, once the coordinator has said yes (launcher.md section 6)
+STEAM_INJECT = True                 # the user said yes to step 4 on 12-07 (launcher.md section 6)
 
 
 def shell_mod(lang):

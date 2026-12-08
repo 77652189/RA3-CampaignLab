@@ -182,7 +182,7 @@ python -I -X utf8 experimental/cnv/play.py update [<构建名>|campaign] [--lang
 
 每步一轮、能单独提交。第 3 步之前全在测试台副本上做；**第一次在用户的真游戏里注入之前停下问总控**。
 
-进度：第 1 步做完（`buildstamp.py`、`play.py status`）。第 2 步代码做完（12-07）：`gamecmd.py` 是台子和启动器共用的拼参数、读 `cap:` 行；`play.py run / update / gui`；dll 每项能力一行 `cap: name= state=`，日志只写文件名。`play.py` 里 `STEAM_INJECT = False`：第 4 步前真游戏只能不带注入开。第 2 步的台上验收（`run --game bench --json`、grep 日志里的用户目录）12-07 过。第 3 步 12-07 台上过：原版、别的 mod（直接起）、我们的 mod 直接起，三种进程里都没有 ra3ext.dll；经 `play.py run` 那种有（inject=yes）；每种关掉后没有留下我们的进程。台子上四种都有 `d3d9.dll`，那是台子自己的截图 shim，真游戏里是第三方的（第 4 条）。第 9 条"原版和我们的同时开"没测（台子同时只跑一局），留到第 4 步真游戏那次。
+进度：第 1 步做完（`buildstamp.py`、`play.py status`）。第 2 步代码做完（12-07）：`gamecmd.py` 是台子和启动器共用的拼参数、读 `cap:` 行；`play.py run / update / gui`；dll 每项能力一行 `cap: name= state=`，日志只写文件名。`play.py` 里 `STEAM_INJECT = False`：第 4 步前真游戏只能不带注入开。第 2 步的台上验收（`run --game bench --json`、grep 日志里的用户目录）12-07 过。第 3 步 12-07 台上过：原版、别的 mod（直接起）、我们的 mod 直接起，三种进程里都没有 ra3ext.dll；经 `play.py run` 那种有（inject=yes）；每种关掉后没有留下我们的进程。台子上四种都有 `d3d9.dll`，那是台子自己的截图 shim，真游戏里是第三方的（第 4 条）。第 9 条"原版和我们的同时开"没测（台子同时只跑一局），留到第 4 步真游戏那次。第 4 步 12-07 真游戏（用户同意）：自动化上台一律窗口化 1280×720（全屏会占用户前台），只有 gui 在 Steam 点"开始"照 Options.ini；`STEAM_INJECT = True`。带注入能力行和台子一样；第三方 d3d9（帧率补丁）和 DSOUND（联机补丁）主菜单下共存、互不挡补丁点，但全屏时它们俩的窗口过程互相转发、偶尔栈耗尽崩（不注入也崩，和我们无关，崩率待测）；第 9 条：原版开着时 `play.py` 不开，硬起第二份游戏会自己退，原版进程里没有我们的 dll；第 11 条 Defender 没拦；第 3 条（Steam 关着）没测。
 
 | 步 | 做什么 | 验收 |
 |---|---|---|
