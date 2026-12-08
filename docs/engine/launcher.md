@@ -182,7 +182,7 @@ python -I -X utf8 experimental/cnv/play.py update [<构建名>|campaign] [--lang
 
 每步一轮、能单独提交。第 3 步之前全在测试台副本上做；**第一次在用户的真游戏里注入之前停下问总控**。
 
-进度：第 1 步做完（`buildstamp.py`、`play.py status`）。第 2 步代码做完（12-07）：`gamecmd.py` 是台子和启动器共用的拼参数、读 `cap:` 行；`play.py run / update / gui`；dll 每项能力一行 `cap: name= state=`，日志只写文件名。`play.py` 里 `STEAM_INJECT = False`：第 4 步前真游戏只能不带注入开。第 2 步的台上验收（`run --game bench --json`、grep 日志里的用户目录）待台子空出来。
+进度：第 1 步做完（`buildstamp.py`、`play.py status`）。第 2 步代码做完（12-07）：`gamecmd.py` 是台子和启动器共用的拼参数、读 `cap:` 行；`play.py run / update / gui`；dll 每项能力一行 `cap: name= state=`，日志只写文件名。`play.py` 里 `STEAM_INJECT = False`：第 4 步前真游戏只能不带注入开。第 2 步的台上验收（`run --game bench --json`、grep 日志里的用户目录）12-07 过。第 3 步 12-07 台上过：原版、别的 mod（直接起）、我们的 mod 直接起，三种进程里都没有 ra3ext.dll；经 `play.py run` 那种有（inject=yes）；每种关掉后没有留下我们的进程。台子上四种都有 `d3d9.dll`，那是台子自己的截图 shim，真游戏里是第三方的（第 4 条）。第 9 条"原版和我们的同时开"没测（台子同时只跑一局），留到第 4 步真游戏那次。
 
 | 步 | 做什么 | 验收 |
 |---|---|---|
