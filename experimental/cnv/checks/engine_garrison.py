@@ -302,8 +302,40 @@ def pkx_test(m, lanes=PKX):
     return t
 
 
+# A569: pk / pkp's fight after the eject in the open -- lane: (peacekeepers, conscripts), 150 apart, all idle
+DUEL = {'base': (1, 1), 'high': (6, 5), 'order': (3, 5)}
+
+
+def duel_mission():
+    m = Mission(name='CampPkDuel', map=probe_range, units=[], facts={})
+    for lane, row in DUEL.items():
+        for side, n, tmpl, y in (('p1', row[0], PK, 200.0), ('s1', row[1], MAN, 350.0)):
+            for k in range(n):
+                m.put(tmpl, f'{lane} gun', -125.0 + 50.0 * k, y, side=side, role=f'{lane} {side} {k}',
+                      name=_man(lane, side, k))
+    return m
+
+
+def duel_test(m):
+    """单维 单动: base's peacekeeper's / conscript's health; 六五 三五: high's / order's peacekeepers alive (tens) +
+    conscripts alive (ones)."""
+    t = Test()
+    t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
+    counted('CNV_PkDuel_Pk', '单维', t, health=_man('base', 'p1', 0))
+    counted('CNV_PkDuel_Man', '单动', t, health=_man('base', 's1', 0))
+    for lane, label in (('high', '六五'), ('order', '三五')):
+        c = f'CNV_PkDuel_{lane}'
+        t.counters.append((c, label))
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        t.scripts += [Script(f'Test - {c} {side} {k}', [('NAMED_NOT_DESTROYED', _man(lane, side, k))],
+                             [('INCREMENT_COUNTER', step, c)], once=False)
+                      for side, step, n in (('p1', 10, DUEL[lane][0]), ('s1', 1, DUEL[lane][1])) for k in range(n)]
+    t.bench = [('bench_watch', dict(seconds=30.0, every=1, sheet=False, lines=len(t.counters)))]
+    return t
+
+
 MISSION = {'engine_garrison': mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
-           'engine_pkgy': lambda: pkx_mission(PKY)}
+           'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
                               'hp': lambda m: garrison_test(m, hp=True),
                               'del': del_test},       # R3 step X 4: CampGarrisonDel
@@ -312,4 +344,5 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
                            'pko': lambda m: pk_test(m, out=30),
                            'pkp': lambda m: pk_test(m, out=50)},      # A564 H3: the house at 50 %
           'engine_pkgx': {'x': pkx_test},            # A564 H1/H3: CampPkGxX
-          'engine_pkgy': {'y': lambda m: pkx_test(m, PKY)}}   # A565 side or kind: CampPkGyY
+          'engine_pkgy': {'y': lambda m: pkx_test(m, PKY)},   # A565 side or kind: CampPkGyY
+          'engine_pkduel': {'d': duel_test}}                  # A569: CampPkDuelD

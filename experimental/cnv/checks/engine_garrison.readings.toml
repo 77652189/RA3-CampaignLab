@@ -53,7 +53,7 @@ scene = {build = "engine_pkgar", check = "pk", until = 60}
 bench = "the same run: 打活 s8 65, s10 63, s12 61, s13-s61 60 -- the six peacekeepers kill the five out within 5 s and lose nobody"
 proves = "the fight after an eject (who shoots the men coming out)"
 expect = "rows[30]['打活'] == 60"
-mismatch = "模拟器 s11 放人，出楼的 5 个动员兵和维和对打、维和全死（打活 s12 55、s30 21、s58 1）；台上维和零损失 5 秒打完。A562 的出楼后是否还手，待 A567"
+mismatch = "模拟器 s11 放人，5 个动员兵叠在楼中心，维和的攻击令还挂着已归平民的空楼、不索敌，只有挨打的还手（打活 s12 55、s30 21）；台上 s8 放人，维和零损失 5 秒打完。A569 试了'目标不再是敌人就作废攻击令'：pk 到 40，但弄红 a1clr（台上 Javelin 不追出楼的 NO_ATTACK 动员兵），没提交；另外模拟器维和 s9 才到楼前开火，比台上晚约 2 秒"
 
 [[reading]]
 id = "test_a_house_set_under_a_third_by_script_keeps_its_men_however_it_is_shot_at_the_bench"
@@ -69,7 +69,7 @@ scene = {build = "engine_pkgar", check = "pkp", until = 60}
 bench = "engine_pkgar pkp (CampPkGarPkp_mcp_1207_195204) 出活 出楼血: s1-s7 565 50, s10 565 45, s13 545 39, s17 545 33, s18 35 33, s20 25, s25 12, s29-s61 1 -- set to 50 %: three peacekeepers left knock it to its line, the five come out and kill them"
 proves = "the eject on the line crossed by idle infantry's fire, and the fight after it"
 expect = "rows[20]['出楼血'] <= 33 and rows[30]['出活'] == 1"
-mismatch = "模拟器维和打到 34 就死光（出活 s30 505、出楼血 34），没放人；台上 s17 到 33、s18 放人。和上面那条同一个对打问题（模拟器动员兵偏强或维和偏弱），待 A567"
+mismatch = "模拟器维和打到 34 就死光（出活 s30 505、出楼血 34），没放人；台上 s17 到 33、s18 放人。这道没有攻击令，A569 的作废规则不涉及；空地单挑模拟器里维和占优，差在维和打楼时挨楼里动员兵的打（同上一条的出楼前），待查"
 
 [[reading]]
 id = "test_a_script_attack_on_a_held_house_is_taken_from_any_distance_at_the_bench"
@@ -85,3 +85,11 @@ scene = {build = "engine_pkgy", check = "y", until = 40}
 bench = "engine_pkgy y (CampPkGyY_mcp_1207_194109) 血B 血H 血O 血R: s1-s6 100 100 100 100, s10 92 95 96 92, s22-s41 80 92 93 81 -- 450 off an apartment five conscripts hold: s1's peacekeepers (B), p1's conscripts (H), s1's conscripts (O), p1's peacekeepers (R) all walk up and fire"
 proves = "the side and the kind do not split the order (engine_a1str r: nor who is inside, nor how many)"
 expect = "rows[5]['血B'] == rows[5]['血R'] == 100 and [rows[39][k] < 100 for k in ('血B', '血H', '血O', '血R')] == [True] * 4"
+
+[[reading]]
+id = "test_a_peacekeeper_kills_a_conscript_in_the_open_within_four_seconds_at_the_bench"
+scene = {build = "engine_pkduel", check = "d", until = 30}
+bench = "engine_pkduel d (CampPkDuelD_mcp_1207_204205) 单维 单动 六五 三五: s1 86 48 64 35, s2 80 48 64 35, s3 70 22 63 35, s4-s5 66 0 60 23, s9-s31 66 0 60 21 -- 150 apart, all idle: one peacekeeper kills one conscript by s4 at 66 %; six kill five losing none; three against five end two to one"
+proves = "the open fight under pk / pkp's eject: the peacekeeper's shotgun against conscripts"
+expect = "[rows[s]['单动'] for s in (1, 4)] == [48, 0] and rows[30]['单维'] == 66 and rows[30]['三五'] == 21"
+mismatch = "模拟器维和对动员兵伤害偏低、开局没有台上那一下 52%：单动 s1 83、s6 才 0，单维末 58；三五末 10（台上 21）。六五一致（60）。pk / pkp 出楼前后多死的维和可能同源，待查维和霰弹枪的伤害 / 首发"
