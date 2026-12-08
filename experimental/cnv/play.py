@@ -49,7 +49,8 @@ GAMES = {'bench': slots.BENCH, 'steam': labpaths.GAME}
 RUNS = os.path.join(labpaths.WORK, 'playtest')          # one folder a run; in no repository
 SETTINGS = os.path.join(MODS, 'CampShell', 'launcher_settings.json')   # options only: no paths, no user names
 BENCH_LIMIT = 15 * 60                   # gui on the bench: its slot comes free after this even if nobody closes the game
-STEAM_INJECT = False                   # flips at step 4, once the coordinator has said yes (launcher.md section 6)
+WIN = (1280, 720)       # every scripted run is windowed; only the player's 开始 on Steam goes by Options.ini
+STEAM_INJECT = False                # flips at step 4, once the coordinator has said yes (launcher.md section 6)
 
 
 def shell_mod(lang):
@@ -111,8 +112,9 @@ def _kill(pid):
     subprocess.run(['taskkill', '/PID', str(pid), '/F'], capture_output=True)
 
 
-def run(mod, game='bench', seconds=None, inject=True, win=None):
-    """Start `mod` on `game` and wait for it to exit (killed after `seconds`); the run's JSON (launcher.md R1)."""
+def run(mod, game='bench', seconds=None, inject=True, win=WIN):
+    """Start `mod` on `game` and wait for it to exit (killed after `seconds`); the run's JSON (launcher.md R1).
+    `win` (w, h) a window; None = the player's Options.ini (fullscreen: the gui's 开始 on Steam)."""
     t0 = time.monotonic()
     root = GAMES[game]
     checks = preflight(mod, game, inject)
@@ -121,7 +123,7 @@ def run(mod, game='bench', seconds=None, inject=True, win=None):
         return {'exit': None, 'inject': 'no', 'reason': stop[0], 'caps': {}, 'seconds': 0, 'run_dir': None}
     inject = inject and not checks
     began = datetime.datetime.now()
-    args = gamecmd.game_args(root, skudef(mod), win or ((1280, 720) if game == 'bench' else None))
+    args = gamecmd.game_args(root, skudef(mod), win)
     env = {k: v for k, v in os.environ.items() if not k.startswith('RA3EXT_')}
     slot = None
     if game == 'bench':                                 # the bench copy: one slot of its queue (slots.py)
@@ -303,7 +305,8 @@ def gui(game='steam'):
         say.set('游戏开着；关掉游戏后这里会写本局日志在哪')
         root.withdraw()
         threading.Thread(target=lambda: root.after(0, finished, run(mod, game, BENCH_LIMIT if game == 'bench' else None,
-                                                                       inject=inject)), daemon=True).start()
+                                                                       inject=inject, win=WIN if game == 'bench' else None)),
+                         daemon=True).start()
 
     def finished(out):
         root.deiconify()
