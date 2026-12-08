@@ -48,7 +48,8 @@ MODS = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods')
 GAMES = {'bench': slots.BENCH, 'steam': labpaths.GAME}
 RUNS = os.path.join(labpaths.WORK, 'playtest')          # one folder a run; in no repository
 SETTINGS = os.path.join(MODS, 'CampShell', 'launcher_settings.json')   # options only: no paths, no user names
-STEAM_INJECT = False                    # flips at step 4, once the coordinator has said yes (launcher.md section 6)
+BENCH_LIMIT = 15 * 60                   # gui on the bench: its slot comes free after this even if nobody closes the game
+STEAM_INJECT = False                   # flips at step 4, once the coordinator has said yes (launcher.md section 6)
 
 
 def shell_mod(lang):
@@ -217,7 +218,13 @@ def gui(game='steam'):
     from tkinter import messagebox
     BG, PANEL, FG, DIM, RED, RED2 = '#14161a', '#1f2228', '#efe6d0', '#8c8a84', '#b3221c', '#d8352a'
     st = load_settings()
+    try:                                                # sharp on a scaled screen (else Windows stretches a bitmap)
+        import ctypes
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except (AttributeError, OSError):
+        pass
     root = tk.Tk()
+    px = lambda n: round(n * root.winfo_fpixels('1i') / 96)     # noqa: E731  layout pixels at this screen's scale
     root.title('红警3 · 战役实验室')
     root.configure(bg=BG)
     root.resizable(False, False)
@@ -227,7 +234,7 @@ def gui(game='steam'):
     try:
         from PIL import Image, ImageTk
         import launcher
-        star = ImageTk.PhotoImage(launcher.draw_icon(256).resize((132, 132), Image.LANCZOS))
+        star = ImageTk.PhotoImage(launcher.draw_icon(256).resize((px(132), px(132)), Image.LANCZOS))
     except Exception:                                   # no PIL: the window goes without the star
         star = None
     font = ('Microsoft YaHei UI', 11)
@@ -295,7 +302,8 @@ def gui(game='steam'):
             return done('')
         say.set('游戏开着；关掉游戏后这里会写本局日志在哪')
         root.withdraw()
-        threading.Thread(target=lambda: root.after(0, finished, run(mod, game, inject=inject)), daemon=True).start()
+        threading.Thread(target=lambda: root.after(0, finished, run(mod, game, BENCH_LIMIT if game == 'bench' else None,
+                                                                       inject=inject)), daemon=True).start()
 
     def finished(out):
         root.deiconify()
@@ -307,7 +315,7 @@ def gui(game='steam'):
     go.config(command=start)
     show()
     home.pack(fill='both', expand=True)
-    root.geometry('420x470')
+    root.geometry(f'{px(420)}x{px(470)}')
     root.mainloop()
 
 
