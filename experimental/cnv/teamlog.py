@@ -778,3 +778,28 @@ def units(run, ids=None, frames=None):
             if (ids is None or row.get('id') in ids) and (frames is None or frames[0] <= row['frame'] <= frames[1]):
                 out.append(row)
     return out
+
+
+def events(run, player):
+    """A player's run as events (launcher.md section 4, play.py digest) off the unit log: spawn (an id's first line in
+    its segment: own tp x y; start=True when seen on the segment's first sample), unit_lost (an id of `player` gone) /
+    gone (anyone else's), load (the frame went back: a load or a new mission; ids start over). Only objects with an
+    AI are in the unit log; t = f / 15."""
+    out, last, first, top = [], {}, None, -1
+    for r in units(run):
+        f = r['frame']
+        if f < top:
+            out.append(dict(t=round(f / 15, 1), f=f, kind='load', after=top))
+            last, first = {}, None
+        top = f
+        if r['kind'] == 'unit' and r['id'] not in last:
+            first = f if first is None else first
+            out.append(dict(t=round(f / 15, 1), f=f, kind='spawn', id=r['id'], own=r['own'], tp=r['tp'], x=r['x'],
+                            y=r['y'], start=f == first))
+        if r['kind'] == 'unit':
+            last[r['id']] = r
+        elif r['kind'] == 'gone' and r['id'] in last:
+            u = last.pop(r['id'])
+            out.append(dict(t=round(f / 15, 1), f=f, kind='unit_lost' if u['own'] == player else 'gone', id=r['id'],
+                            own=u['own'], tp=u['tp']))
+    return out

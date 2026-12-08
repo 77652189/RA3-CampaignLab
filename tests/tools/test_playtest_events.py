@@ -1,0 +1,35 @@
+"""teamlog.events: a player's run as spawns, losses and loads off ra3ext's unit log (docs/engine/launcher.md step 5)."""
+import importlib.util
+from pathlib import Path
+
+_spec = importlib.util.spec_from_file_location(
+    'teamlog', Path(__file__).resolve().parents[2] / 'experimental' / 'cnv' / 'teamlog.py')
+teamlog = importlib.util.module_from_spec(_spec)     # by its path: no sys.path edit
+_spec.loader.exec_module(teamlog)
+
+
+def unit(f, i, own, x=1.0):
+    return f'unit: frame={f} id={i} own={own} tp=abc x={x} y=2.0 z=0.0 hd=0.000 st=0 goal=0 gp=0.0:0.0:0.0 cmd=0 in=0 ' \
+           's=0.0.0.0'
+
+
+def run(tmp_path, *lines):
+    log = tmp_path / 'ra3ext.log'
+    log.write_text('\n'.join(('cap: name=units state=ok new',) + lines) + '\n', encoding='utf-8')
+    return [(e['kind'], e['f'], e.get('id'), e.get('start')) for e in teamlog.events(str(log), 2)]
+
+
+def test_a_later_first_sight_is_a_spawn_and_a_moved_unit_is_not(tmp_path):
+    got = run(tmp_path, unit(15, 1, 2), unit(30, 1, 2, x=9.0), unit(30, 7, 3))
+    assert got == [('spawn', 15, 1, True), ('spawn', 30, 7, False)]
+
+
+def test_only_the_players_gone_units_are_losses(tmp_path):
+    got = run(tmp_path, unit(15, 1, 2), unit(15, 2, 3), 'unitgone: frame=45 id=1', 'unitgone: frame=45 id=2',
+              'unitgone: frame=60 id=9')
+    assert got[2:] == [('unit_lost', 45, 1, None), ('gone', 45, 2, None)]
+
+
+def test_a_frame_going_back_starts_a_segment_where_ids_spawn_again(tmp_path):
+    got = run(tmp_path, unit(15, 1, 2), unit(900, 1, 2, x=5.0), unit(15, 1, 2), 'unitgone: frame=30 id=1')
+    assert got == [('spawn', 15, 1, True), ('load', 15, None, None), ('spawn', 15, 1, True), ('unit_lost', 30, 1, None)]

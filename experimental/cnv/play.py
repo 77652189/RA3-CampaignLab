@@ -5,11 +5,13 @@ through the injector, bring the run's log home.
   python -I -X utf8 experimental/cnv/play.py run [<mod>] --game bench|steam [--seconds N] [--no-inject] [--json]
   python -I -X utf8 experimental/cnv/play.py update [campaign|<build>] [--lang zh|intl] [--json]
   pythonw experimental/cnv/play.py gui [--game bench|steam]          the player's window (tkinter)
+  python -I -X utf8 experimental/cnv/play.py digest <run folder>      events.jsonl + summary.md again (a bench run's too)
 
 status recomputes the campaign's fingerprints from the missions (buildstamp.py: no SDK, a few seconds) against the
 cnv_build.json the build wrote; exit 0 fresh, 1 stale, 2 unknown. run starts <game>\\Data\\RA3_1.13.game directly
 through ra3ext_launch (gamecmd.py: the bench's command line too) and waits for the game to exit (or kills it after
---seconds); the run folder work/playtest/<time>-<mod>/ holds ra3ext.log and meta.json; one line of JSON with --json.
+--seconds); the run folder work/playtest/<time>-<mod>/ holds ra3ext.log, meta.json and what digest makes of the log
+(events.jsonl, summary.md: spawns and losses off ra3ext's unit log, UNITS_PLAY); one line of JSON with --json.
 STEAM_INJECT gates injection into the Steam game (off until step 4, section 6). Scripted runs are windowed (WIN);
 only the gui's 开始 on Steam goes fullscreen by the player's Options.ini. Nothing polls and nothing stays running once the game is gone.
 """
@@ -40,6 +42,7 @@ build = _load('build', os.path.join(HERE, 'build.py'))     # it puts this folder
 slots = _load('slots', os.path.join(HERE, '..', 'testbench', 'slots.py'))
 import buildstamp                               # noqa: E402
 import gamecmd                                  # noqa: E402
+import teamlog                                  # noqa: E402
 import labpaths                                 # noqa: E402
 import langs                                    # noqa: E402
 import package                                  # noqa: E402
@@ -51,6 +54,8 @@ SETTINGS = os.path.join(MODS, 'CampShell', 'launcher_settings.json')   # options
 BENCH_LIMIT = 15 * 60                   # gui on the bench: its slot comes free after this even if nobody closes the game
 WIN = (1280, 720)       # every scripted run is windowed; only the player's 开始 on Steam goes by Options.ini
 STEAM_INJECT = True                 # the user said yes to step 4 on 12-07 (launcher.md section 6)
+UNITS_PLAY = 'new15'    # ra3ext's unit log for a player's run: first sight and gone, a walk every 15 frames (D199)
+PLAYER = 2              # the human's player index (own= in the unit log); INFERRED: every bench AI's enemy (D199)
 
 
 def shell_mod(lang):
@@ -137,6 +142,7 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN):
     log = os.path.join(run_dir, 'ra3ext.log')
     if inject and gamecmd.ext_wanted(args):
         env.update(gamecmd.ext_logs(args))
+        env.setdefault('RA3EXT_UNITS', UNITS_PLAY)          # the mod's own `units` word wins (a bench probe)
     cmd = gamecmd.launch_command(args, log, root, wait=True)
     if not inject:
         cmd.insert(1, '--no-inject')
@@ -177,7 +183,52 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN):
     meta.pop('run_dir')
     with open(os.path.join(run_dir, 'meta.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
+    if logtext:
+        digest(run_dir)
     return out
+
+
+def digest(run_dir, player=PLAYER):
+    """events.jsonl + summary.md beside the run's ra3ext.log: each segment's frames and time, spawns and the
+    player's losses (launcher.md step 5). Returns the summary's text."""
+    log = os.path.join(run_dir, 'ra3ext.log')
+    caps = gamecmd.caps(open(log, encoding='utf-8', errors='replace').read())
+    evs = [dict(kind='cap', name=k, state=s) for k, (s, _) in caps.items()] + teamlog.events(log, player)
+    with open(os.path.join(run_dir, 'events.jsonl'), 'w', encoding='utf-8') as f:
+        f.writelines(json.dumps(e, ensure_ascii=False) + '\n' for e in evs)
+    lines = ['# 试玩摘要', '']
+    bad = [f"{e['name']}={e['state']}" for e in evs if e['kind'] == 'cap' and e['state'] not in ('ok', 'off')]
+    lines.append('能力：' + ('全部 ok' if not bad else '有问题 ' + '、'.join(bad)))
+    segs, cur = [], []
+    for e in evs:
+        if e['kind'] == 'load':
+            segs.append(cur)
+            cur = []
+        elif 'f' in e:
+            cur.append(e)
+    segs.append(cur)
+    for i, seg in enumerate(s for s in segs if s):
+        f0, f1 = seg[0]['f'], seg[-1]['f']
+        spawn = [e for e in seg if e['kind'] == 'spawn' and not e['start']]
+        lost = [e for e in seg if e['kind'] == 'unit_lost']
+
+        def by_own(es):
+            n = {}
+            for e in es:
+                n[e['own']] = n.get(e['own'], 0) + 1
+            return '、'.join(f'玩家 {o}：{k}' for o, k in sorted(n.items())) or '无'
+        lines += ['', f'## 第 {i + 1} 段：帧 {f0}–{f1}（{(f1 - f0) / 15:.0f} 秒）', '',
+                  f"开局物体：{by_own([e for e in seg if e['kind'] == 'spawn' and e['start']])}",
+                  f'之后出现（刷兵、生产、召唤）：{by_own(spawn)}',
+                  f"别家没了：{by_own([e for e in seg if e['kind'] == 'gone'])}",
+                  f'玩家（{player}）损失：{len(lost)}']
+        if lost:
+            lines += ['', '| 秒 | 帧 | id | 模板 |', '|---|---|---|---|']
+            lines += [f"| {e['t']} | {e['f']} | {e['id']} | {e['tp']} |" for e in lost]
+    text = '\n'.join(lines) + '\n'
+    with open(os.path.join(run_dir, 'summary.md'), 'w', encoding='utf-8') as f:
+        f.write(text)
+    return text
 
 
 def update(target='campaign', lang='zh'):
@@ -324,7 +375,7 @@ def gui(game='steam'):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['status', 'run', 'update', 'gui'])
+    ap.add_argument('what', choices=['status', 'run', 'update', 'gui', 'digest'])
     ap.add_argument('target', nargs='?', help='run: the mod (default: the campaign shell of --lang); update: '
                                                'campaign (default) or a build name')
     ap.add_argument('--lang', default=None, choices=sorted(langs.EDITIONS))
@@ -340,6 +391,9 @@ def main(argv=None):
         st = status(lang)
         print(json.dumps(st, ensure_ascii=False) if a.json else text(st))
         return {'fresh': 0, 'stale': 1, 'unknown': 2}[st['state']]
+    if a.what == 'digest':
+        print(digest(a.target))
+        return 0
     if a.what == 'update':
         out = update(a.target or build.CAMPAIGN, lang)
     else:
