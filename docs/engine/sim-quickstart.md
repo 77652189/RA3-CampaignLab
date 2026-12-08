@@ -30,6 +30,26 @@ print(f'{s.t:.1f} 秒  楼 {house.hp:.0f}/{house.max_hp:.0f}  楼里 {len(obs.co
 
 现在的输出：`24.5 秒  楼 2557/3000  楼里 5 人  维和活着 0`——6 个维和打不动满员民房。
 
+## 在 A1 的 P4 打一场（坐标取自任务描述，ADR 0046 第 2 条）
+
+位置写 `'关名:命名点'`（可再跟 `dx, dy` 偏移），坐标从那关计划指定的地图（`docs/story/plans/a1.md` 的 `地图` → `maps/a1old.py`）的 `SITES` 取，地形一起载入；不再手写坐标。A1 的图还在改，下面的数字会跟着变（测试只核对能跑、位置等于 `SITES`）：
+
+```python
+import sys; sys.path.insert(0, 'experimental/cnv')
+from engine.testing.small import small_world, order, run_until
+from engine.ports.observe import Observe
+from glossary import template
+
+PK, CON = template('维和步兵', '盟军'), template('动员兵', '苏联')
+pks, cons = [f'pk{i}' for i in range(6)], [f'con{i}' for i in range(5)]
+s = small_world([(n, CON, 'Soviet_1', 'a1:st_p4', -50 + 25 * i, 120) for i, n in enumerate(cons)]
+                + [(n, PK, 'Player_1', 'a1:st_p4', -75 + 30 * i, 450) for i, n in enumerate(pks)], model=False)
+obs = Observe(s)
+order(s, 'hunt', pks)
+run_until(s, lambda: not any(obs.thing(n).alive for n in cons) or not any(obs.thing(n).alive for n in pks), max_s=120)
+print(f'{s.t:.1f} 秒  动员兵活着 {sum(obs.thing(n).alive for n in cons)}  维和活着 {sum(obs.thing(n).alive for n in pks)}')
+```
+
 ## 要知道的几件事
 
 | 事 | 怎么做 |
