@@ -895,8 +895,14 @@ def arm_drift(parts, a, b, *free):
         else:
             out.append(f'{u.id!r}: no twin {off(u.id)!r}')
     out += [f'{n!r}: no twin saying {a}' for n in list(twins) + [u for u in units if now.search(u)]]
+    # a step acting on both arms is shared, and may wait on one arm's state (E880 engine_slaughter_p z: both lanes'
+    # second targets placed once the retail lane's drones are home -- the control lane's never come home); so may a
+    # step that only observes (OBSERVE: z's count of the retail lane's drones out again)
+    both = lambda s: all(i[0] in OBSERVE for i in s.do) or \
+        all(any(t.search(str(v)) for i in s.do for v in i) for t in (was, now))     # noqa: E731
     said = lambda t: collections.Counter(repr(tuple(map(off, i))) for p in parts for s in getattr(p, 'scripts', ())  # noqa: E731
-                                         for i in s.when + s.do + s.orelse if any(t.search(str(v)) for v in i))
+                                         for i in ([] if both(s) else s.when) + s.do + s.orelse
+                                         if any(t.search(str(v)) for v in i))
     lost, more = said(was) - said(now), said(now) - said(was)      # a condition / action naming an arm's thing has
     out += [f'script {k}: only in arm {a}' for k in sorted(lost)] + \
         [f'script {k}: only in arm {b}' for k in sorted(more)]     # its twin in the other (weights free: tt P3 #7)
