@@ -667,5 +667,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fort': fort, 'bridge': bridge, 'escape': escape, 'partial': partial, 'midway': midway, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall},
+CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fort': fort, 'bridge': bridge, 'escape': escape, 'partial': partial, 'midway': midway, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall, 'yard': yard, 'split': split},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}

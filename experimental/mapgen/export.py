@@ -123,6 +123,7 @@ class CampaignMap:
 
                 def cache_entry():
                     data = entry()
+                    data.update(width=hm.width, height=hm.height, border=hm.border)
                     data['starts'] = [(slot, *starts.get(slot, (x, y)), z) for slot, x, y, z in data['starts']]
                     return data
 

@@ -277,16 +277,16 @@ def preview_tga(hm, tiles, size, bpp):
     """Radar / preview picture of the playable area (TGA, bottom row first, as the retail map pictures):
     ground colour by texture, shaded by height; under water a flat sea colour."""
     b = hm.border
-    span = hm.width - 2 * b
+    span_x, span_y = hm.width - 2 * b, hm.height - 2 * b
     names = {}
     for name, (s, cnt, _) in tiles.textures.items():
         for c in range(s, s + cnt):
             names[c] = name
     body = bytearray()
     for r in range(size):
-        j = b + int(r * span / size)
+        j = b + int(r * span_y / size)
         for q in range(size):
-            i = b + int(q * span / size)
+            i = b + int(q * span_x / size)
             e = hm.get(i, j)
             if e < WATERLINE:
                 rgb = (25, 60, 90)

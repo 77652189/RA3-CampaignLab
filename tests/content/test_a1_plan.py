@@ -65,7 +65,7 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
     from missions import a1
 
     white = a1.mission('CampA1', 'a1mc')  # the white box A1 ran on before the default moved to a1old (11-29)
-    dressed, _, _ = build.resolve('a1', '')
+    dressed = a1.mission('CampA1', 'a1old')
     assert white.map.__name__ == 'maps.a1mc' and dressed.map.__name__ == 'maps.a1old'
     assert build.parts.contract(dressed) == []
     assert dressed.map.BORDERS == white.map.BORDERS
@@ -144,6 +144,33 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
         assert dressed.strongpoint(name) == dressed.role(name).name
         if i <= 3:
             assert house.template == 'OD_Warehouse01'
+
+
+def test_a1_art_uses_the_native_borders_cast_and_bridge(tmp_path):
+    from mapscript import MapFile
+    from mapxml import objects
+    from package import preview
+
+    m, _, _ = build.resolve('a1', '')
+    assert m.map.__name__ == 'maps.a1art'
+    assert m.map.DIMS == (490, 430, 30)
+    assert build.parts.contract(m) == []
+    x0, y0, x1, y1 = m.map.BORDERS['whole']
+    assert all(x0 <= o.x <= x1 and y0 <= o.y <= y1 for o in (*m.map.OBJECTS, *m.objects))
+    for role in ('p4_guard', 'sov_dock_e', 'home_barracks', 'toll_troop'):
+        obj = m.find(m.role(role).name)
+        native = m.map.CAST_PLACEMENTS[role]
+        assert (obj.x, obj.y) == (native['x'], native['y'])
+        assert not any((o.x, o.y) == (obj.x, obj.y) and o.template == native['template']
+                       for o in m.map.OBJECTS)
+    assert [(o.x, o.y, o.flags) for o in m.map.OBJECTS if o.template == 'CNV_A1HYSpan'] == [
+        (850, 3210, 16), (850, 3660, 32),
+    ]
+    assert m.waypoints['CNV A1 Exit'] == m.site('convoy_escape')
+    path = tmp_path / 'a1art.map'
+    preview(m, out=str(path))
+    baked = MapFile(path.read_bytes())
+    assert all(x0 <= row['x'] <= x1 and y0 <= row['y'] <= y1 for row in objects(baked))
 
 
 def test_losing_both_starting_buildings_before_retake_loses():
