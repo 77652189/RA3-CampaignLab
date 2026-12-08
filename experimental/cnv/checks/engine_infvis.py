@@ -127,7 +127,10 @@ def trio_still(m):
 
 def trio_still_s4(m):
     """d (A410 H7): c with the near markers handed to the idle spare Soviet_4 (the yards stay s1's). Walks on:
-    the engineer's own idle behaviour; stays (moved keeps counting): Soviet_1 moves them (its yards / its AI)."""
+    the engineer's own idle behaviour; stays (moved keeps counting): Soviet_1 moves them (its yards / its AI).
+    B 12-08 (offline): pre-A465 Soviet_1 was the container's AIP_A03_Soviet01BaseMarshall; Lib_Skirmish_Setup's
+    UNIT_AI_TRANSFER_ALL puts its engineers on the default skirmish team and that personality's EngineerIdle
+    (IncludeKindOf ENGINEER, StaticDefense on a random own yard) takes them; Soviet_4 has no library."""
     for k in ('allied', 'soviet', 'japan'):
         m.role(k + ' near').side = m.find(m.role(k + ' near').name).side = 's4'
     return trio_still(m)
@@ -187,7 +190,7 @@ def trio_shroud(m):
 
 
 def trio_owner(m):
-    """i: h with the yard owner's own things 900 north -- a Soviet_1 engineer (s1 walks it, A410 H7) and 100 east of
+    """i: h with the yard owner's own things 900 north -- a Soviet_1 engineer (walked off pre-A465, d) and 100 east of
     it a Soviet_1 power plant (does not walk). Rows: engineer seen + 1000 x plant seen + 1000000 x passes the engineer
     stands in a 60-square at its spot (counted from the start). a / b's Soviet_1 markers went unseen 30 s after entry
     though within 1000: H9 a walking thing is not shown, H10 the owner's own things are not. Prediction (sim): both

@@ -57,7 +57,7 @@ let = {sample = "lambda lo, hi: [v for t, v in zip(times, vals(rows)) if lo <= t
 [[reading]]
 id = "spy_vision_markers_walk_off_unentered"
 scene = {build = "engine_infvis3", check = "c", until = 41}
-bench = "A410 c, re-shot 12-03 after A465: no spy sent; all three stay in their 60-squares and unseen through s41 (649 each, moved 649649649). Before A465 they walked off after 48 / 50 / 49 passes and Japan was seen at pass 352."
+bench = "A410 c, re-shot 12-03 after A465: no spy sent; all three stay in their 60-squares and unseen through s41 (649 each, moved 649649649). Before A465 they walked off after 48 / 50 / 49 passes and Japan was seen at pass 352 (the container's AIP_A03_Soviet01BaseMarshall's EngineerIdle took them, trio_still_s4)."
 proves = "The 12-03 no-entry control matches the stationary-marker control d. In A410's pre-A465 run, the unentered Japan discovery came with the markers walking off within 3 s, without InfiltratorContain VISION."
 expect = "all(v[3] == v[0] * 1001001 for v in vals(rows)) and all(rows[-1][k] > rows[-2][k] for k in ('allied', 'soviet', 'japan'))"
 

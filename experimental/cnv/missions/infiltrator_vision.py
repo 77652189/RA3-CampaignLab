@@ -32,8 +32,8 @@ def trio():
 
 def units():
     """A411 VISION_UNITS hosts our levels have (a4 Japan war factory, a2 / a5 Soviet barracks), each its own idle owner
-    (s2 / s3: s1 walks idle units away, A410 H7), a spy 180 south; markers 1400+ from both spies: a Tsunami and a
-    Japan infantry (the vehicle filter's outsider), a still and a walking conscript."""
+    (s2 / s3: s1 under a retail personality walks its units off, engine_infvis d), a spy 180 south; markers 1400+
+    from both spies: a Tsunami and a Japan infantry (the vehicle filter's outsider), a still and a walking conscript."""
     m = Mission(name='CampInfUnit', map=infiltrator_batch, units=[])
     for lane, host, site, side in (('veh', 'JapanWarFactory', 'air', 's2'), ('inf', 'SovietBarracks', 'infantry', 's3')):
         m.put(host, site, side=side, role=lane, name='Unitvis host ' + lane)
