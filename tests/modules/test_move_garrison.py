@@ -71,15 +71,16 @@ def test_a_man_turned_away_from_a_full_house_stops_at_its_side():
     assert second.dest[0] > 1440
 
 
-def test_a_house_set_under_its_line_keeps_its_men_until_a_hit():
-    """A564 (bench engine_pkgar pko): UNIT_SET_HEALTH 30 % on a held house lets nobody out; a hit under the line does."""
+def test_a_house_empties_only_on_a_hit_crossing_its_line():
+    """A566 (bench engine_pkgar pko / pkp): UNIT_SET_HEALTH 30 % on a held house lets nobody out, nor do hits once it is
+    under; a hit taking it from above the line to under it does."""
     s = simsmall.small_world(model=False)
     house = s.add('house', 'AM_Apartments_01', 'PlyrCivilian', 1400, 2500)
     assert s.garrison.put(s.add('in', 'SovietAntiInfantryInfantry', 'Player_2', 1400, 2500), house, script=True)
     body = house.find(interfaces.Body)
-    body.set_percent(30.0)
-    s.garrison.due()
-    assert len(s.garrison.held(house)) == 1
-    body.set_last_damage(None)
-    s.garrison.due()
-    assert s.garrison.held(house) == []
+    for pct, hit, out in ((30.0, False, False), (20.0, True, False), (50.0, False, False), (30.0, True, True)):
+        body.set_percent(pct)
+        if hit:
+            body.set_last_damage(None)
+        s.garrison.due()
+        assert (s.garrison.held(house) == []) == out, pct

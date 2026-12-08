@@ -152,6 +152,7 @@ class Garrisons:
         self.flying = []            # [lands at, passenger body, the spot]
         self.turned = {}            # host serial -> the ones it had no room for, standing round it (_turn_away)
         self.leaving = []           # emptied hosts whose eject runs them off (RunOffMapWhenDone): L5's flee_due's
+        self.low = set()            # held host serials already at / under the REALLYDAMAGED line (hurt: no crossing)
 
     def _box(self, b):
         """b's contain module a script may put a unit into: a building's garrison, else a TransportContain."""
@@ -733,7 +734,11 @@ class Garrisons:
             m = g.find(interfaces.Body)                 # only a hit this frame or the last empties it, never health a
             if m and m.hit_frame is not None and m.world.frame - m.hit_frame <= 1:      # script set (A564 pko)
                 self.hurt(g)
+            (self.low.add if self._under(g) else self.low.discard)(g.serial)
         self._throw()
+
+    def _under(self, g):
+        return bool(g.max_hp) and 100.0 * g.hp <= g.max_hp * really(g.template, self.world.own) + 1e-9
 
     def _turn_away(self, u, g, r):
         """u had no room in g: it does not walk on to the centre but takes its place round the building's side,
@@ -748,11 +753,12 @@ class Garrisons:
         simlocomotion.go_to(self.world, u, (g.x + r * math.cos(a), g.y + r * math.sin(a)))
 
     def hurt(self, g):
-        """At or under the REALLYDAMAGED line (and not GARRISONABLE_UNTIL_DESTROYED): everyone out. A script's damage
-        calls it at once; due() catches the fight's hits the frame after (INFERRED: the game's is in the damage)."""
+        """Crossing the REALLYDAMAGED line (and not GARRISONABLE_UNTIL_DESTROYED): everyone out. A script's damage
+        calls it at once; due() catches the fight's hits the frame after (INFERRED: the game's is in the damage). A566
+        engine_pkgar pko: a house a script set to 30 % (already under, self.low) is shot to 9 % and keeps its men."""
         world = self.world
         sp = self.spec(g) if self.held(g) else None
-        if sp and g.alive and g.max_hp and g.hp > 0 and 100.0 * g.hp <= g.max_hp * really(g.template, world.own) + 1e-9 \
+        if sp and g.alive and g.hp > 0 and self._under(g) and g.serial not in self.low \
                 and 'GARRISONABLE_UNTIL_DESTROYED' not in g.kinds:
             world.note('驻军', f'{world.label(g)} 残血，乘员全出来')
             self.empty(g)

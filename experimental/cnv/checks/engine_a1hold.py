@@ -272,6 +272,17 @@ STOP = {'s': ('base', SOV, (0.0, -1.0), 's2', 420, True), 'e': ('high', SOV, (1.
 # A565 stq: stp's j lane (r) once more and one thing changed a lane -- s1's (s), 450 off (d), the two inside firing (m)
 STQ = {'r': ('base', JAV, (0.0, -1.0), 's2', 420, True), 's': ('high', JAV, (0.0, -1.0), 's1', 420, True),
        'd': ('order', JAV, (0.0, -1.0), 's2', 450, True), 'm': ('removed', JAV, (0.0, -1.0), 's2', 420, False)}
+# A566 str: the j lane with one more thing changed -- a Peacekeeper (p), an untoggled conscript (c), five of the
+# player's conscripts inside (g), six Javelins (n). Optional columns: attackers, inside, how many, Molotov toggled
+STR = {'p': ('base', ALLY, (0.0, -1.0), 's2', 420, True),
+       'c': ('high', SOV, (0.0, -1.0), 's2', 420, True, 1, ALLY, 2, False),
+       'g': ('order', JAV, (0.0, -1.0), 's2', 420, True, 1, SOV, 5),
+       'n': ('removed', JAV, (0.0, -1.0), 's2', 420, True, 6)}
+
+
+def _row(v):
+    """(pad, who, way, side, off, mute, attackers, inside, how many inside, toggled) with the defaults filled."""
+    return v + (1, ALLY, 2, v[1] == SOV)[len(v) - 6:]
 
 
 def stop_mission(lanes=STOP):
@@ -281,19 +292,23 @@ def stop_mission(lanes=STOP):
     the south. 停S 停E 停J: 5 x the bands 'off <= d' (d 180..420 step 5) it stands in, so off ~ 425 - value.
     Predicted (sim: centre gap less both circles, range.in_range): s / e ~ 200 + 110 + the man's radius off (no side
     differs); the box (the gap to the shape) would give e ~55 and s ~15 nearer."""
-    m = Mission(name='CampA1Stop' if lanes is STOP else 'CampA1Stq', map=probe_range, units=[], facts={})
-    for lane, (pad, who, (ux, uy), side, off, _) in lanes.items():
+    m = Mission(name={id(STOP): 'CampA1Stop', id(STQ): 'CampA1Stq'}.get(id(lanes), 'CampA1Str'), map=probe_range,
+                units=[], facts={})
+    for lane, v in lanes.items():
+        pad, who, (ux, uy), side, off, _, men, inside, held, _ = _row(v)
         m.put('OD_Warehouse01', pad + ' gun', 0.0, 1700.0, side='civ', role=f'wh {lane}', name=_house(lane))
-        for j in range(2):
-            m.put(ALLY, pad + ' gun', -40.0 + 80.0 * j, 1950.0, role=f'in {lane} {j}', name=f'{_house(lane)} In {j}')
-        m.put(who, pad + ' gun', off * ux, 1700.0 + off * uy, side=side, role=f'at {lane}',
-              name=f'{_house(lane)} At')
+        for j in range(held):
+            m.put(inside, pad + ' gun', -40.0 * (held - 1) + 80.0 * j, 1950.0, role=f'in {lane} {j}',
+                  name=f'{_house(lane)} In {j}')
+        for k in range(men):    # a row across the way, the first (counted) on its line
+            m.put(who, pad + ' gun', off * ux + 50.0 * k * uy, 1700.0 + off * uy + 50.0 * k * ux, side=side,
+                  role=f'at {lane} {k}', name=f'{_house(lane)} At' + (f' {k}' if k else ''))
     return m
 
 
 def stop_test(m, lanes=STOP):
     t = Test()
-    ins = [f'{_house(lane)} In {j}' for lane in lanes for j in range(2)]
+    ins = [f'{_house(lane)} In {j}' for lane in lanes for j in range(_row(lanes[lane])[8])]
     start = [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_MILLISECOND_TIMER', 'Test Toggle', 1.0),
              ('SET_MILLISECOND_TIMER', 'Test Order', 3.0)]
     start += [a for n in ins for a in ((('UNIT_CHANGE_OBJECT_STATUS', n, 'NO_ATTACK', 1),)
@@ -302,9 +317,10 @@ def stop_test(m, lanes=STOP):
     t.scripts.append(Script('Test - start', [], start))
     t.scripts.append(Script('Test - toggle', [('TIMER_EXPIRED', 'Test Toggle')],
                             [('NAMED_USE_COMMANDBUTTON_ABILITY', f'{_house(k)} At', MOLOTOV) for k in lanes
-                             if lanes[k][1] == SOV]))
+                             if _row(lanes[k])[9]]))
     t.scripts.append(Script('Test - order', [('TIMER_EXPIRED', 'Test Order')],
-                            [('NAMED_ATTACK_NAMED', f'{_house(k)} At', _house(k)) for k in lanes]))
+                            [('NAMED_ATTACK_NAMED', f'{_house(k)} At' + (f' {j}' if j else ''), _house(k))
+                             for k in lanes for j in range(_row(lanes[k])[6])]))
     for lane, (pad, _, (ux, uy), *_) in lanes.items():
         x0, y0 = probe_range.LANES[pad][0], probe_range.LANES[pad][1] + 1700.0
         bands = []
@@ -389,7 +405,7 @@ def pick_test(m, ret=False):
 RUN['clr'], RUN['gar'], RUN['idle'], RUN['stp'], RUN['pri'] = 75.0, 30.0, 30.0, 20.0, 30.0
 MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire': gar_mission,
            'engine_a1idle': idle_mission, 'engine_a1stop': stop_mission, 'engine_a1pick': pick_mission,
-           'engine_a1stq': lambda: stop_mission(STQ)}
+           'engine_a1stq': lambda: stop_mission(STQ), 'engine_a1str': lambda: stop_mission(STR)}
 # ai: three of s1's untoggled ordered (does Soviet_1's AI pick the Molotov for an order?), Soviet_2's toggled ordered.
 # Bench 11-28 (A431; a swapped run too, CampA1HoldSwp: the lane does not matter): mol and ai, every toggled conscript
 # (ordered or not, s1's or s2's) burns its house's three out one at a time, a death about every 6 s (3 x 50), all dead
@@ -402,4 +418,5 @@ AI = {'base': (True, True), 'high': (False, True), 'order': (False, True), 'remo
 CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)},
           'engine_a1clr': {'clr': clr_test}, 'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test},
           'engine_a1stop': {'stp': stop_test}, 'engine_a1stq': {'q': lambda m: stop_test(m, STQ)},  # A565 CampA1StqQ
+          'engine_a1str': {'r': lambda m: stop_test(m, STR)},  # A566 CampA1StrR
           'engine_a1pick': {'pri': pick_test, 'ret': lambda m: pick_test(m, True)}}

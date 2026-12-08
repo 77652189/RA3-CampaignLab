@@ -179,12 +179,13 @@ HELD = PK_LANES[:3]                     # it; order, removed (pkh's controls): t
 
 
 def pk_mission():
-    """6 peacekeepers (p1) 450 south of a house 5 conscripts (s1) hold, in two lanes (docs/engine/sim-quickstart.md's
-    example on the bench)."""
+    """6 peacekeepers (p1) 450 north of a house 5 conscripts (s1) hold, in two lanes (docs/engine/sim-quickstart.md's
+    example on the bench). A566: they were south, at y -50 -- off the map, where a garrison order is taken and an
+    attack order is not."""
     m = Mission(name='CampPkGar', map=probe_range, units=[], facts={})
     for lane in PK_LANES:
         m.put(HOUSE, f'{lane} gun', side='civ', role=f'{lane} house', name=_house(lane))
-        for side, n, tmpl, row in (('s1', 5, MAN, -150.0 if lane in HELD else 300.0), ('p1', 6, PK, -450.0)):
+        for side, n, tmpl, row in (('s1', 5, MAN, 150.0 if lane in HELD else -300.0), ('p1', 6, PK, 450.0)):
             for k in range(n):
                 m.put(tmpl, f'{lane} gun', -125.0 + 50.0 * k, row, side=side, role=f'{lane} {side} {k}',
                       name=_man(lane, side, k))
@@ -203,7 +204,7 @@ def pk_test(m, near=False, out=False):
             100 %, removed on conscript 0 standing in the open 750 off) peacekeepers within 200 of their house: high
             (ones) + order (tens); + 100 while the removed lane's conscript 0 lives
       出活  (pko, in place of 盾楼 盾活: at Go the order house UNIT_SET_HEALTH 30 %, its conscripts come out, and its
-            peacekeepers MOVE_NAMED_UNIT_TO 100 south of it, then stand idle in each other's range) order conscripts
+            peacekeepers MOVE_NAMED_UNIT_TO 100 north of it, then stand idle in each other's range) order conscripts
             alive (ones) + peacekeepers alive (tens) + conscripts inside (hundreds)"""
     t = Test()
     p1, s1 = m.player('p1'), m.player('s1')
@@ -232,7 +233,7 @@ def pk_test(m, near=False, out=False):
     both = {'s1': 1, 'p1': 10}
     lines = [('CNV_PkGar_AtAl', '打活', rows('high', False, both) + rows('high', True, {'s1': 100}))]
     if out:
-        t.waypoints['PkGar Close'] = m.site('order gun', 0.0, -100.0)
+        t.waypoints['PkGar Close'] = m.site('order gun', 0.0, 100.0)
         lines.append(('CNV_PkGar_OutAl', '出活', rows('order', False, both) + rows('order', True, {'s1': 100})))
     elif near:                          # four counter lines at most: 打近 in place of the base lane's two
         for lane in ('high', 'order'):
@@ -257,12 +258,13 @@ def pk_test(m, near=False, out=False):
     return t
 
 
-# A564: house or garrison? lane -> (house, passengers NO_ATTACK, attackers' row south of its centre, their side, kind);
-# five conscripts of the other side hold the house. A565 PKY: side or kind? (apartments, 450 off)
-PKX = {'base': (HOUSE, True, -450.0, 'p1', PK), 'high': (HOUSE, False, -200.0, 'p1', PK),
-       'order': ('OD_Warehouse01', False, -450.0, 'p1', PK), 'removed': ('OD_Warehouse01', False, -250.0, 'p1', PK)}
-PKY = {'base': (HOUSE, False, -450.0, 's1', PK), 'high': (HOUSE, False, -450.0, 'p1', MAN),
-       'order': (HOUSE, False, -450.0, 's1', MAN), 'removed': (HOUSE, False, -450.0, 'p1', PK)}
+# A564: house or garrison? lane -> (house, passengers NO_ATTACK, attackers' row north of its centre, their side, kind);
+# five conscripts of the other side hold the house. A565 PKY: side or kind? (apartments, 450 off). A566: the rows were
+# south (y 400 - 450 = -50: off the map for base / high / order, the only lanes that never went), now north
+PKX = {'base': (HOUSE, True, 450.0, 'p1', PK), 'high': (HOUSE, False, 200.0, 'p1', PK),
+       'order': ('OD_Warehouse01', False, 450.0, 'p1', PK), 'removed': ('OD_Warehouse01', False, 250.0, 'p1', PK)}
+PKY = {'base': (HOUSE, False, 450.0, 's1', PK), 'high': (HOUSE, False, 450.0, 'p1', MAN),
+       'order': (HOUSE, False, 450.0, 's1', MAN), 'removed': (HOUSE, False, 450.0, 'p1', PK)}
 
 
 def _foe(side):
@@ -270,11 +272,11 @@ def _foe(side):
 
 
 def pkx_mission(lanes=PKX):
-    """Per lane a house five conscripts hold and 6 attackers of the other side on a row south of it (PKX / PKY)."""
+    """Per lane a house five conscripts hold and 6 attackers of the other side on a row north of it (PKX / PKY)."""
     m = Mission(name='CampPkGx' if lanes is PKX else 'CampPkGy', map=probe_range, units=[], facts={})
     for lane, (house, _, row, atk, kind) in lanes.items():
         m.put(house, f'{lane} gun', side='civ', role=f'{lane} house', name=_house(lane))
-        for side, n, tmpl, y in ((_foe(atk), 5, MAN, row - 150.0), (atk, 6, kind, row)):
+        for side, n, tmpl, y in ((_foe(atk), 5, MAN, row + 150.0), (atk, 6, kind, row)):
             for k in range(n):
                 m.put(tmpl, f'{lane} gun', -125.0 + 50.0 * k, y, side=side, role=f'{lane} {side} {k}',
                       name=_man(lane, side, k))
@@ -283,8 +285,7 @@ def pkx_mission(lanes=PKX):
 
 def pkx_test(m, lanes=PKX):
     """At the start the conscripts go in (base's NO_ATTACK), at Go every attacker NAMED_ATTACK_NAMED its lane's
-    house. 血B 血H 血O 血R: each house's health. PKY: 近 in place of 血R, attackers within 200 of their house: base
-    (ones) + high (tens) + order (hundreds) + removed (thousands)."""
+    house. 血B 血H 血O 血R: each house's health."""
     t = Test()
     held = [(lane, _man(lane, _foe(v[3]), k), v[1]) for lane, v in lanes.items() for k in range(5)]
     t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')),
@@ -295,16 +296,8 @@ def pkx_test(m, lanes=PKX):
     t.scripts.append(Script('Test - go', [('TIMER_EXPIRED', 'Test Go')],
                             [('NAMED_ATTACK_NAMED', _man(lane, v[3], k), _house(lane)) for lane, v in lanes.items()
                              for k in range(6)]))
-    for lane in list(lanes)[:4 if lanes is PKX else 3]:
+    for lane in lanes:
         counted(f'CNV_PkGx_Hp{lane[0].upper()}', f'血{lane[0].upper()}', t, health=_house(lane))
-    if lanes is PKY:
-        t.counters.append(('CNV_PkGy_Near', '近'))
-        t.scripts.append(Script('Test - CNV_PkGy_Near zero', [], [('SET_COUNTER', 'CNV_PkGy_Near', 0)], once=False))
-        for i, (lane, v) in enumerate(lanes.items()):
-            t.areas[f'PkGy Near {lane}'] = square(*m.site(f'{lane} gun'), 200.0)
-            t.scripts += [Script(f'Test - CNV_PkGy_Near {lane} {k}',
-                                 [('NAMED_INSIDE_AREA', _man(lane, v[3], k), f'PkGy Near {lane}')],
-                                 [('INCREMENT_COUNTER', 10 ** i, 'CNV_PkGy_Near')], once=False) for k in range(6)]
     t.bench = [('bench_watch', dict(seconds=40.0, every=1, sheet=False, lines=len(t.counters)))]
     return t
 

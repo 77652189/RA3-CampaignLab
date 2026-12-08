@@ -90,5 +90,13 @@ mismatch = "模拟器不符 (楼里那道)：jav / pk 两道一致 (不还手)�
 id = "a1stq_a_javelin_takes_the_order_on_a_held_warehouse_whatever_its_side_distance_or_the_mens_fire"
 scene = {build = "engine_a1stq", check = "q", until = 20}
 bench = "engine_a1stq q (CampA1StqQ_mcp_1207_192533) 停R 停S 停D 停M: s2 40 40 10 40, s5 190 190 160 190, s6-s10 190 190 190 190, s11-s21 190 190 190 0 -- stp's j lane again (r, s2, 420, the two inside NO_ATTACK), s1's (s), 450 off (d), the two firing (m: the Javelin killed at s11): every one walks up to 235 off"
-proves = "named_attack_named near: a Javelin ordered on a held warehouse goes, the side not counting (s1 as s2), nor 450 for 420, nor the men inside firing"
+proves = "named_attack_named: a Javelin ordered on a held warehouse goes, the side not counting (s1 as s2), nor 450 for 420, nor the men inside firing"
 expect = ["rows[9]['停R'] == rows[9]['停S'] == rows[9]['停D'] == 190", "rows[9]['停M'] == 190 and rows[19]['停M'] == 0"]
+
+# A566 (kind / who inside / how many?), bench 12-07.
+[[reading]]
+id = "a1str_any_kind_or_number_takes_the_order_on_a_held_warehouse_whoever_is_inside"
+scene = {build = "engine_a1str", check = "r", until = 20}
+bench = "engine_a1str r (CampA1StrR_mcp_1207_193647) 停P 停C 停G 停N: s2 45 45 45 45, s5 200 200 190 190, s6-s11 215 220 190 190, s12-s21 215 220 190 210 -- s2's Peacekeeper (p), untoggled conscript (c), a Javelin on five of the player's conscripts inside (g), six Javelins (n), all 420 off: every one walks up and stands its reach off (p ~210, c ~205, g / n 235; n's counted one steps in to ~215 at s12)"
+proves = "named_attack_named takes a held house as any target: not the kind (Peacekeeper, AK conscript), not who is inside, not one or six"
+expect = ["[rows[10][k] for k in ('停P', '停C', '停G', '停N')] == [215, 220, 190, 190]", "rows[-1]['停N'] >= 190"]

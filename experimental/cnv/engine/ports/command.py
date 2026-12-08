@@ -540,7 +540,7 @@ class Commands:
             units = self._units(cmd)    # an unseen named target is attacked all the same (A475 engine_reorder shut / swap)
             sent = []                       # a unit not there is ordered all the same and refuses nothing (as before)
             for b in units:
-                ok = r.order.order_attack(w, r.peers, b, t, cmd.force, near=cmd.arg('near'))
+                ok = r.order.order_attack(w, r.peers, b, t, cmd.force)
                 if b is not None:
                     sent.append(ok)
                 if ok and b is not None and cmd.arg('team') is not None:    # TEAM_ATTACK_TEAM ('' the default

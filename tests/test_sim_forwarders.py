@@ -110,10 +110,10 @@ SIM_SURFACE = {
                     'timers unknown unmodeled*2 upgrade_sellers wallet waypoints wfire_press who world',
     'engine.script': '_life*2 _tier_held act*4 active*7 add*5 ai*4 ai_paused*2 ai_priorities ai_switches all_revealed areas*11 '
                      'asked*3 assignments attachment_known_status*2 attacked_by*2 audio_end banned*2 banned_ups*2 '
-                     'base_construction_disabled*2 base_power blasts blocks*2 bodies*11 body*56 book_players books*2 '
+                     'base_construction_disabled*2 base_power blasts blocks*2 bodies*11 body*55 book_players books*2 '
                      'books_of*3 border*4 buildable camera*2 camera_been*2 can_hit casts*5 change*16 cloaked*3 clock*4 '
                      'commands*3 cond_memory*2 countdowns*3 counters*15 dying*3 end*2 enemy engineer_entry flags*4 frame_now*18 '
-                     'gap*19 garrison*25 ground*2 handed*2 has_model_condition hidden_home*2 hidden_members hotspots*3 human*9 '
+                     'gap*19 garrison*24 ground*2 handed*2 has_model_condition hidden_home*2 hidden_members hotspots*3 human*9 '
                      'infiltrators*3 input*2 kills*4 label*10 level*3 library_ai*2 living*24 looks lost_orders m*6 made_frame '
                      'markers members*30 mm*6 model_scripts*2 money*9 money_cap named_team nearest_ref*3 note*33 object_lists '
                      'objectives*2 of_types*12 off_teams*2 on_the_move own*29 peeks personality_of*2 player_team_rel '

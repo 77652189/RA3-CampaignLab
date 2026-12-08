@@ -94,14 +94,10 @@ def named_follow_waypoints(sim, name, a, script):
 
 
 def named_attack_named(sim, name, a, script):
-    # A564 bench engine_pkgx x (and engine_pkgar pkh, engine_a1clr clr): peacekeepers ordered on a house enemy
-    # conscripts hold fire on it from 200 / 250 off, apartment or warehouse, its men firing or not; from 450 they never
-    # walk up (the same order on a conscript in the open: they go and kill him). `near`: out of reach the order is
-    # dropped. Only the human's units: engine_a1stop stp, s2's conscripts / Javelin ordered from 420 on the player's
-    # held warehouse walk up (INFERRED which of side or kind splits it; any building with a live passenger)
-    g = sim.body(a[1])
-    held = g is not None and _sides(sim, _crew(sim, name, a[0]))[0] and any(p.alive for p in sim.garrison.held(g))
-    _order(sim, 'attack', [a[0]], *((('near', True),) if held else ()), target=a[1])
+    # A566: on a held house as on anything else -- engine_a1str r, engine_pkgx x, engine_pkgy y: from 420 / 450, either
+    # side, peacekeepers, conscripts toggled or not, Javelins, one or six, two or five inside, all walk up and fire
+    # (A564's "dropped out of reach" was attackers put off the map's south edge)
+    _order(sim, 'attack', [a[0]], target=a[1])
 
 
 def named_attack_area(sim, name, a, script):

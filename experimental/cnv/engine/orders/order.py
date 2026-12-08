@@ -131,10 +131,10 @@ def _target(world, target):
     return world.body(target) if isinstance(target, str) else target
 
 
-def order_attack(world, peers, b, target_name, force=False, near=False):
+def order_attack(world, peers, b, target_name, force=False):
     """True where `b` goes for the target (already on it too), False where the order is turned down: a unit or target
     missing or dead, or one of its own side or a neutral one without force (review 11-19 m: the port read a success
-    there), or out of reach with `near` (act_order.named_attack_named)."""
+    there)."""
     world.used.add('attack')
     target = _target(world, target_name)
     if b and target and not force and (_relation(world, b, target) in ('ALLIES', 'NEUTRAL')
@@ -147,8 +147,6 @@ def order_attack(world, peers, b, target_name, force=False, near=False):
     if not (b and target and target.alive and b.alive):
         return False
     reach = peers.reach(b, target)
-    if near and math.hypot(target.x - b.x, target.y - b.y) > reach:
-        return False
     walk = b.goal is not target or b.mode != 'attack' or not b.aiupdate.ordered   # a goal the AI's pursuit set
     #                                                       alone, after a ground fire or attack-move: not on it (jj #1, kk #2)
     b.aiupdate.command('attack', target, force)
