@@ -84,3 +84,11 @@ bench = "engine_a1pick ret, 2026-12-01 (983f2cf0 + this check): the foes free to
 proves = "No retaliation by itself: a standing unit shot at, or a passenger burnt by a Molotov, keeps on its target (AIData MaxRetaliateDistance 410 / RetaliateFriendsRadius 120 do not apply to the player's idle units here)."
 expect = ["all(row['兵'] % 100 == 22 for row in rows)", "all(row['兵'] == 222 for row in rows)"]
 mismatch = "模拟器不符 (楼里那道)：jav / pk 两道一致 (不还手)；楼里那道模拟器 s2 起三人全转去打楼外兵、打死 (兵 22)——楼外兵自己先拿 AK 走近打玩家的楼，走到离楼心约 200 (和敌楼一样近) 的地方。H3 试验下仍打死，差在楼外兵 AK 停的位置 (台上没量)，待查。"
+
+# A565 (A564 1: does side or kind split the script attack a held house drops out of reach?), bench 12-07.
+[[reading]]
+id = "a1stq_a_javelin_takes_the_order_on_a_held_warehouse_whatever_its_side_distance_or_the_mens_fire"
+scene = {build = "engine_a1stq", check = "q", until = 20}
+bench = "engine_a1stq q (CampA1StqQ_mcp_1207_192533) 停R 停S 停D 停M: s2 40 40 10 40, s5 190 190 160 190, s6-s10 190 190 190 190, s11-s21 190 190 190 0 -- stp's j lane again (r, s2, 420, the two inside NO_ATTACK), s1's (s), 450 off (d), the two firing (m: the Javelin killed at s11): every one walks up to 235 off"
+proves = "named_attack_named near: a Javelin ordered on a held warehouse goes, the side not counting (s1 as s2), nor 450 for 420, nor the men inside firing"
+expect = ["rows[9]['停R'] == rows[9]['停S'] == rows[9]['停D'] == 190", "rows[9]['停M'] == 190 and rows[19]['停M'] == 0"]
