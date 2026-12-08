@@ -9,7 +9,7 @@
 - 旧 PowerShell 测试台 `experimental/testbench/`：`make_bench.ps1` 建 Steam 目录的硬链接副本（`work/testbench/RA3`，游戏会写的小文件复制；不能往硬链接文件里写），`capture_shim.cpp` 截帧 / 钩输入 / 挡前台，`run_bench.ps1 -Mod -Clicks -Keys -Shots` 后台全自动跑（Esc 能跳过场：先发激活消息）。当时到关卡约 70 秒，菜单坐标见脚本调用示例。现行检查走下文第 1 条。
 - 已证实（全部在测试台上看到）：改原版关卡、新增关卡和改关卡数（`splice_assets.py`，新实例要放进最上层 static.12 及 _l/_m.12）、新地图文件夹（`mapcache.py` 往原版地图清单追加登记，否则加载即崩；文件夹要带编译好的 map.* 流，否则缺地形贴图和建筑）、中文新字符串（mod 里放 `gamestrings.csf`；`mod.str` 按 Latin-1 读）。最小完整新关卡：`make_campnew4.py`。
 - 自研地图工具 `mapscript.py`：27 张原版战役地图逐字节往返，脚本导出成可读文本，改字符串参数；`make_campnew5.py` 把开局通话换成 S01TH01，游戏里生效。写回 .map 时 EAR 后的大小必须是解压后的块文件大小，否则加载卡在约 60%。
-- 走不通的：SDK 编的 `data\additionalmaps\mapmetadata_mod` 流（军械库的做法）启动约 3 秒就崩，原因未明；旧 SDK 的 AllTypesHash 是 177706643，v3.0 与 1.12 游戏同为 1424942948。
+- SDK3 编的 `data\additionalmaps\mapmetadata_<名>` 流（军械库的做法）能装：当年"约 3 秒崩"是我们把 AllTypesHash 写进了清单头偏移 12（那是资产数）；它在偏移 8，SDK3 已与 1.12 同为 1424942948（旧 SDK 是 177706643），不用改字节。
 - 旧 PowerShell 台默认把游戏窗口挪到屏幕外、只静音测试进程自己的音频会话（`-Visible` / `-Sound` 关掉），游戏自己的 "Game crash" 弹窗会被识别并结束本次运行。
 - 脚本编辑器（`mapscript.py`）：按原版 379 种条件 / 动作的目录（`script_catalog.json`）新建条件和动作、新建脚本、增删脚本和其中的条件 / 动作、读写任务目标；`make_campnew6.py` 新增两条脚本弹出中文提示、删掉一段通话、改目标名，游戏里都生效。
 - 自己编 map.* 流（`mapxml.py` + `make_campnew7.py`）：从 .map 生成 map.xml（物体包含、GameMap、环境数据），BAB 只编 GameMap，其余实例按引用从 worldbuilder 流和原地图各层里取最新一层"链接"进来。**SDK 必须用 v3.0**：旧的 `C:\RA3ModSDK` 是 1.10 时代的，编出的 GameObject 是旧布局，能加载能显示（CampNew12 那次只是单位没活动），单位一开始运作就写坏堆内存、加载约 3 秒后崩（崩在游戏的内存分配器里，SDK 编的原样守护者 2/2 崩）；v3 编的同一单位 3/3 正常，链接器"旧布局"清单为空。构建脚本默认用实验室的 `sdk/RA3ModSDK3`，可用 `CNV_SDK` 覆盖。SDK 对模型的泛型引用仍要改到同名 W3DContainer（链接器已做）；默认仍优先用原版 1.12 数据。坑：大小为 0 的补丁条目也会更新类型哈希（用旧哈希会弹 "Type hash mismatch"）；缺 EnvironmentData 时整个画面变洋红。地形图集 SDK 里没有源贴图，只能沿用原版地图的。

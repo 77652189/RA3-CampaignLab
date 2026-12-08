@@ -108,8 +108,8 @@ def compile_stream():
         v = open(p, 'rb').read()
         if x == 'manifest':
             # the SDK stamps its own AllTypesHash (177706643); the 1.12 game and its patch streams (and Arsenal's
-            # working stream) carry 1424942948: with the SDK value the game crashes ~3 s after start
-            v = v[:12] + struct.pack('<I', GAME_ALL_TYPES_HASH) + v[16:]
+            # working stream) carry 1424942948 at offset 8 (offset 12 is the asset count: writing there crashed it)
+            v = v[:8] + struct.pack('<I', GAME_ALL_TYPES_HASH) + v[12:]
         files.append((f'data\\additionalmaps\\mapmetadata_mod.{x}', v))
     return files
 
