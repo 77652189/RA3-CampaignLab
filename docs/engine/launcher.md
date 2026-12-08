@@ -209,6 +209,8 @@ python -I -X utf8 experimental/cnv/play.py update [<构建名>|campaign] [--lang
 
 ## 8. 兼容模式发布（和别的 mod 一起装；台上三次试验，12-07，D 第 195–198 轮）
 
+**不做（用户 12-07）**："不做兼容模式，默认注入吧"。战役 mod 照旧占自己的 mod 槽，启动器默认带注入开局；下面的试验结论留作参考（配音包用的就是这套规则）。
+
 做法（学 RA3-VoicePacker 的规则）：我们的内容编成 `data\additionalmaps\mapmetadata_<独有后缀>` 流，往对方 mod 的 skudef 末尾加一行 `add-big <我们的>.big`；不带整份 `static.*`、`data\mapmetadata.*`。台上读到的规则：
 1. **附加流里的资产不许引用 static / global / audio**（清单的引用清单为空）：附加流比 static 先装，带引用就在加载阶段崩。所以单位、武器改动**不进附加流**，留在各关自己的 `map.*` 流（那里引用 static 没问题）。只放地图登记、任务 / 战役模板、外壳图这类自足的东西。
 2. 清单头偏移 8 是 AllTypesHash、偏移 12 是资产数，别写错位置（写错 = 约 3 秒访问违例）。
