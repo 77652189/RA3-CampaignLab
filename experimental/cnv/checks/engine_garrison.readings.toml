@@ -92,4 +92,4 @@ scene = {build = "engine_pkduel", check = "d", until = 30}
 bench = "engine_pkduel d (CampPkDuelD_mcp_1207_204205) 单维 单动 六五 三五: s1 86 48 64 35, s2 80 48 64 35, s3 70 22 63 35, s4-s5 66 0 60 23, s9-s31 66 0 60 21 -- 150 apart, all idle: one peacekeeper kills one conscript by s4 at 66 %; six kill five losing none; three against five end two to one"
 proves = "the open fight under pk / pkp's eject: the peacekeeper's shotgun against conscripts"
 expect = "[rows[s]['单动'] for s in (1, 4)] == [48, 0] and rows[30]['单维'] == 66 and rows[30]['三五'] == 21"
-mismatch = "模拟器维和对动员兵伤害偏低、开局没有台上那一下 52%：单动 s1 83、s6 才 0，单维末 58；三五末 10（台上 21）。六五一致（60）。pk / pkp 出楼前后多死的维和可能同源，待查维和霰弹枪的伤害 / 首发"
+mismatch = "单维末 58（台上 66）、三五末 10（台上 21），六五一致。A569 查明不是维和伤害偏低：每发 26（锥形递减，台上 48→22→0 也是一步 26）、周期 23 帧都对；台上 s1 已挨两发是因为这局没有逻辑帧号、s 秒是墙钟、观察开始前已开打，开头几秒不能比。单维差在粗算模式把每发摊成平均输出、少了首发（shot_clock 下 62，再去掉开局装弹 65）；三五差在模拟器的闲站追打（R8，守护者坦克对拍的）让幸存者走近接着打，台上 s9 后 2 维和 1 动员兵 22 秒互不交火"
