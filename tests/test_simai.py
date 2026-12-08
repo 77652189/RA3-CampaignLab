@@ -130,8 +130,10 @@ def test_strategic_facts_the_brain_gives(early):
                                         'Above': 'true'}, f) == 1.0
     assert st.value('StructureOrHarvesterUnderAttackHeuristic', {}, f) == float(f['attacked'](4))
     yard = next(t for t in b.view.things if t.owner == b.player and 'STRUCTURE' in t.kindof)
-    b.hurt_at[yard.id] = b.frame - 3 * 15
-    assert f['attacked'](4) and not f['attacked'](2)                                     # hurt 3 s ago
+    b.hurt_at[yard.id], b.hurt_by[yard.id] = b.frame - 3 * 15, next(x.serial for x in b.living())
+    assert f['attacked'](4) and not f['attacked'](2)                                     # hurt 3 s ago, source there
+    b.hurt_by[yard.id] = None
+    assert not f['attacked'](4)                                                          # A520: a sourceless hit is gone
 
 
 # ---- EnterBaseDefenses / EnterGarrisons (benches/ai/tactics/checks.py#engine_aibasedef, benches/ai/tactics/checks.py#engine_aigarrison, bench 11-09; public
