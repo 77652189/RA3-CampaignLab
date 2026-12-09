@@ -65,14 +65,14 @@ def test_structures_and_the_reach_cut():
     assert pick(body(0, 'us'), [big]) is big
 
 
-def test_a_passenger_picks_from_its_house_not_its_seat():
+def test_a_seated_passenger_picks_the_foe_nearest_its_seat():
     house = body(0, 'us', template='Nope', kinds={'STRUCTURE'}, radius=10.0)   # no box: a circle
-    a, man = body(8, 'us'), body(28)                            # the seat 20 off the man, the centre 28
-    held = body(-26, template='Nope', kinds={'STRUCTURE'}, status={'CONTAINER_OCCUPIED'}, radius=5.0)
-    assert pick(a, [man, held]) is man                          # standing at 8: the man is nearer and in reach
+    a, east, west = body(8, 'us'), body(28), body(-25)          # seated at 8: east 20 off it, west nearer the centre
     Q.garrison.where[a.serial] = house
-    try:                                                        # A487: by the house's centre (26 < 28) and circle
-        assert pick(a, [man, held]) is held
+    try:                                                        # A571 H18a (bench pkseat s): by its seat
+        assert pick(a, [west, east]) is east
+        a.x = 0.0                                               # not seated yet: from the centre
+        assert pick(a, [west, east]) is west
     finally:
         Q.garrison.where.clear()
 

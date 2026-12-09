@@ -424,7 +424,58 @@ def pkf_test(m):
     return t
 
 
-MISSION = {'engine_garrison': mission, 'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
+def pkg_test(m):
+    """A571 ③ H18: pkp's peacekeepers' health each second. 维血: one digit a peacekeeper of the order lane (k-th
+    digit from the right for the k-th), its health in tenths (0 dead .. 9 at 90 % or more); with 出活 and 出楼血."""
+    t = pk_test(m, out=50)
+    gone = ('Test - CNV_PkGar_AtAl', 'Test - count CNV_PkGar_AtHp')
+    t.counters = [('CNV_PkG_Hp', '维血')] + [c for c in t.counters if c[0] in ('CNV_PkGar_OutAl', 'CNV_PkGar_OutHp')]
+    t.scripts = [s for s in t.scripts if not s.name.startswith(gone)]
+    t.scripts.append(Script('Test - pkg zero', [], [('SET_COUNTER', 'CNV_PkG_Hp', 0)], once=False))
+    t.scripts += [Script(f'Test - pkg {k} {j}', [('UNIT_HEALTH', _man('order', 'p1', k), 3, 10 * j)],
+                         [('INCREMENT_COUNTER', 10 ** k, 'CNV_PkG_Hp')], once=False)
+                  for k in range(6) for j in range(1, 10)]
+    t.bench = [('bench_watch', dict(seconds=PK_RUN, every=1, sheet=False, lines=3))]
+    return t
+
+
+# A571 ③ H18a: does each passenger take the foe nearest its own seat? lane: (west, east) peacekeepers' (dx, dy) off
+# the house five conscripts hold, standing; base: west nearer by centre, high: east, order: west alone
+SEAT = {'base': ((-150.0, 200.0), (150.0, 210.0)), 'high': ((-150.0, 210.0), (150.0, 200.0)),
+        'order': ((-150.0, 200.0),)}
+
+
+def seat_mission():
+    m = Mission(name='CampPkSeat', map=probe_range, units=[], facts={})
+    for lane, spots in SEAT.items():
+        m.put(HOUSE, f'{lane} gun', side='civ', role=f'{lane} house', name=_house(lane))
+        for k in range(5):
+            m.put(MAN, f'{lane} gun', -100.0 + 50.0 * k, -300.0, side='s1', role=f'{lane} s1 {k}', name=_man(lane, 's1', k))
+        for k, (dx, dy) in enumerate(spots):
+            m.put(PK, f'{lane} gun', dx, dy, side='p1', role=f'{lane} p1 {k}', name=_man(lane, 'p1', k))
+    return m
+
+
+def seat_test(m):
+    """At the start the conscripts go in. 分B 分H: west's health in 5 % steps x 100 + east's (20 = 100 %, 0 dead);
+    单O: order's lone peacekeeper's health."""
+    t = Test()
+    t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
+                            + [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', _man(lane, 's1', k), _house(lane))
+                               for lane in SEAT for k in range(5)]))
+    for lane in ('base', 'high'):
+        c = f'CNV_PkSeat_{lane[0].upper()}'
+        t.counters.append((c, f'分{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        t.scripts += [Script(f'Test - {c} {k} {j}', [('UNIT_HEALTH', _man(lane, 'p1', k), 3, 5 * j)],
+                             [('INCREMENT_COUNTER', step, c)], once=False)
+                      for k, step in ((0, 100), (1, 1)) for j in range(1, 21)]
+    counted('CNV_PkSeat_O', '单O', t, health=_man('order', 'p1', 0))
+    t.bench = [('bench_watch', dict(seconds=30.0, every=1, sheet=False, lines=3))]
+    return t
+
+
+MISSION = {'engine_garrison': mission, 'engine_pkseat': seat_mission, 'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
                               'hp': lambda m: garrison_test(m, hp=True),
@@ -433,9 +484,11 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
                            'pkh': lambda m: pk_test(m, near=True),
                            'pko': lambda m: pk_test(m, out=30),
                            'pkp': lambda m: pk_test(m, out=50),       # A564 H3: the house at 50 %
-                           'pkf': pkf_test},                          # A571 ③ H17: pkp in logic frames
+                           'pkf': pkf_test,                           # A571 ③ H17: pkp in logic frames
+                           'pkg': pkg_test},                          # A571 ③ H18: pkp's peacekeepers' health
           'engine_pkgx': {'x': pkx_test},            # A564 H1/H3: CampPkGxX
           'engine_pkgy': {'y': lambda m: pkx_test(m, PKY)},   # A565 side or kind: CampPkGyY
           'engine_pkduel': {'d': duel_test},                  # A569: CampPkDuelD
           'engine_pkidle': {'i': idle_test},                  # A569 H5: CampPkIdleI
-          'engine_pkvoid': {'v': void_test}}                  # A570 H7 / H8: CampPkVoidV
+          'engine_pkseat': {'s': seat_test},                  # A571 ③ H18a: CampPkSeatS
+          'engine_pkvoid': {'v': void_test}}                # A570 H7 / H8: CampPkVoidV

@@ -164,11 +164,11 @@ def test_a_thing_under_a_taken_name_has_none_of_the_old_ones_passengers(end):
     tank = s.add('house', 'SovietAntiVehicleVehicleTech3', 'Player_1', 600.0, 300.0, shadow=True)  # (map load's path)
     assert s.garrison.held(tank) == [] and s.garrison.held(house) == [gi]
     s.garrison.due()                                # it rides with its own host, not the tank
-    assert (gi.x, gi.y) == (300.0, 300.0)
+    assert (gi.x, gi.y) == s.garrison.spot(gi, house)      # its seat in the house
     getattr(s.world, end)(tank, 'test')
     assert gi.alive and s.garrison.where.get(gi.serial) is house and s.garrison.held(house) == [gi]
     s.garrison.due()
-    assert gi.alive and s.garrison.where.get(gi.serial) is house and (gi.x, gi.y) == (300.0, 300.0)
+    assert gi.alive and s.garrison.where.get(gi.serial) is house and (gi.x, gi.y) == s.garrison.spot(gi, house)
     getattr(s.world, end)(house, 'test')
     assert gi.serial not in s.garrison.where and s.garrison.held(house) == [] and gi.alive == (end == 'kill')
 

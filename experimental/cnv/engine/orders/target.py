@@ -65,7 +65,8 @@ def picks(a, targets, aimable, tx, ty, q):
     four tanks hold on the plant as guards hit them).
     Nearest by centre, ties (two foes made on one point) by list order: the default quicksort broke them by the
     array's length (a4 r121); the scan stops at the biggest foe's radius past the reach (R8). A structure's passenger
-    orders by the house's centre and reaches by its box (simrange.from_house, A487)."""
+    orders by the gap from its seat (A571 H18a; at the centre before it has one) and reaches by the house's box
+    (simrange.from_house, A487)."""
     ks = [k for k, t in enumerate(targets) if t is not a and q.hostile(a, t)]
     if not ks:
         return None
@@ -76,7 +77,12 @@ def picks(a, targets, aimable, tx, ty, q):
         lambda t, v, dd=None: simrange.from_house(h, a, t, q.reach_of(v)))
     idx = np.array(ks)
     d = np.hypot(tx[idx] - o.x, ty[idx] - o.y)
-    order, pad, g = np.argsort(d, kind='stable'), max(targets[k].radius for k in ks), a.goal
+    seated = h is not None and (a.x, a.y) != (h.x, h.y)
+    # A571 ③ H18a: a seated passenger takes the foe nearest its seat by the gap (a house by its box: A487 a1pick pri)
+    # -- bench engine_pkseat s: two peacekeepers 250 off both hit at once, whichever nearer the house's centre;
+    # the reach stays the house's. INFERRED: the gap, not the centre (pri's men never took the man outside)
+    by = np.array([simrange.gap(a, targets[k], a.x, a.y) for k in ks]) if seated else d
+    order, pad, g = np.argsort(by, kind='stable'), max(targets[k].radius for k in ks), a.goal
     if isinstance(g, type(a)) and not q.hostile(a, g) and not getattr(a.aiupdate, 'forced', False):
         g = None    # an unforced order's goal turned neutral: left (A461 bench a1old fall: P5 held 33 %, P1 98 %)
     m = a.find(interfaces.WeaponSet) if getattr(a, 'modules', None) else None
@@ -104,7 +110,7 @@ def picks(a, targets, aimable, tx, ty, q):
         reach = max(q.reach_of(v) for v in lines)
         kept = [j for j in order if targets[idx[j]] is last][:1]    # A571 ②: what it took last, while it still may
         for j in kept + list(order):
-            if d[j] - o.radius - pad > reach and j not in kept:     # sorted by centre: nobody nearer after this
+            if by[j] - o.radius * (1 + seated) - pad > reach and j not in kept:     # sorted: nobody nearer after this
                 break
             t = targets[idx[j]]
             v = next((v for v in lines if not weaponset.power_only(v) and reaches(t, v, d[j])
