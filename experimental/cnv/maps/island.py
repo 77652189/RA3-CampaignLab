@@ -15,6 +15,7 @@ import numpy as np
 import make_campnew18 as c18
 import mapterrain
 import newmap
+import mapxml
 import platprops
 from platprops import area, clumps, scatter, shore
 from parts import Obj, Site
@@ -58,7 +59,7 @@ def like(m, objs, tmpl):
         key = {'*Waypoints/Waypoint': 'wp', 'AlliedAntiVehicleVehicleTech1': 'p1',
                'SovietAntiVehicleVehicleTech1': 's1'}.get(t)
         if key:
-            out.setdefault(key, newmap.typed_props_of(m, k))
+            out.setdefault(key, mapxml.typed_props_of(m, k))
     assert set(out) == {'wp', 'p1', 's1'}, out.keys()
     props, flags = out['s1']
     assert props['originalOwner'][1] == 'Soviet_1/teamSoviet_1', props['originalOwner']

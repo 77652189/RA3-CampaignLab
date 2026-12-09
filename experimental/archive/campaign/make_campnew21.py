@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_campnew18 as c18                    # noqa: E402
 import newmap                                   # noqa: E402
+import mapxml
 import w3x                                      # noqa: E402
 
 c7, c6, c4, c2 = c18.c7, c18.c6, c18.c4, c18.c2
@@ -161,8 +162,8 @@ def generate(m):
     s1 = next(k for k in objs.kids if b'SovietAntiVehicleVehicleTech1' in k.head[:60])
     for src, template, (px, py), angle in ((p1, UNIT, TANK_AT, 0.0),
                                            (s1, 'SovietAntiVehicleVehicleTech1', ENEMY_AT, -math.pi / 2)):
-        pr, flags = newmap.typed_props_of(m, src)
-        objs.kids.append(newmap.object_node(m, pr, flags, template, px, py, angle=angle,
+        pr, flags = mapxml.typed_props_of(m, src)
+        objs.kids.append(mapxml.object_node(m, pr, flags, template, px, py, angle=angle,
                                             uniqueID=f'{template} {len(objs.kids)}'))
 
 

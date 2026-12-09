@@ -10,6 +10,8 @@ import numpy as np
 
 from experimental.mapgen import buildings, checks, design, dressing, library, paint, roads, terrain
 from experimental.mapgen.campaign_writer import CONTAINER, MapFile, labpaths, mapterrain, newmap
+import maplight  # noqa: E402
+import mapxml  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -92,7 +94,7 @@ class MapBuild:
                 hm.set_borders(borders)
                 hm.store()
         if self.atmosphere is not None:
-            newmap.apply_atmosphere(m, self.atmosphere)
+            maplight.apply_atmosphere(m, self.atmosphere)
         return previews
 
     def outputs(self, m):
@@ -113,7 +115,7 @@ class MapBuild:
         objects = next(node for _, node in m.walk() if node.name == 'ObjectsList').kids
         for piece in self.placements():
             owner = 'PlyrNeutral' if piece.side == 'neutral' else 'PlyrCivilian'
-            objects.append(newmap.object_node(m, {}, piece.flags or 0, piece.template, piece.x, piece.y,
+            objects.append(mapxml.object_node(m, {}, piece.flags or 0, piece.template, piece.x, piece.y,
                                              z=piece.z, angle=piece.angle, originalOwner=f'{owner}/team{owner}',
                                              uniqueID=f'{piece.template} {len(objects)}'))
         answers = self.check_relations()

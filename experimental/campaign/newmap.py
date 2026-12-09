@@ -16,34 +16,15 @@ import struct
 import numpy as np
 
 import mapterrain
-import mapxml
 import terrain_rules
-from mapscript import Node
+# the read/write primitives live in the read/write layer (D S4); these names stay only for scripts outside the repo
+# (work/mappage, work/mapgen_probe), the repository's own code imports them from their homes
+from maplight import ATMOSPHERE_CHUNKS, apply_atmosphere, read_atmosphere  # noqa: F401
+from mapscript import clear_scripts  # noqa: F401
+from mapterrain import set_water, set_water_area  # noqa: F401
+from mapxml import object_node, typed_props_of  # noqa: F401
 
 WATERLINE = terrain_rules.WATERLINE
-ATMOSPHERE_CHUNKS = ('GlobalLighting', 'FogSettings', 'EnvironmentData', 'PostEffectsChunk')
-
-
-def read_atmosphere(m):
-    """Extract the map's atmosphere for a local library, keeping float and texture bytes intact."""
-    nodes = {n.name: n for n in m.nodes}
-    world = mapxml._typed_props(m, nodes['WorldInfo'].head, 0)
-    return {
-        'chunks': {name: (nodes[name].ver, nodes[name].head.hex()) for name in ATMOSPHERE_CHUNKS},
-        'weather': world['weather'],
-    }
-
-
-def apply_atmosphere(m, atmosphere):
-    """Transfer atmosphere leaves and remap the weather property's name into this map's table."""
-    nodes = {n.name: n for n in m.nodes}
-    for name in ATMOSPHERE_CHUNKS:
-        version, raw = atmosphere['chunks'][name]
-        nodes[name].ver, nodes[name].head = version, bytes.fromhex(raw)
-    world = nodes['WorldInfo']
-    props = mapxml._typed_props(m, world.head, 0)
-    props['weather'] = atmosphere['weather']
-    world.head = mapxml.encode_props(m, props)
 
 
 def value_noise(seed, cells):
@@ -205,70 +186,6 @@ def paint_grid(tiles, grid, rank=None, edge_texture=None):
                 blended += 1
                 break
     return {t: len(c) for t, c in by_tex.items()}, blended
-
-
-def set_water(m, x0, y0, x1, y1):
-    """The (single) standing water area becomes the rectangle (x0, y0)-(x1, y1); its other settings stay."""
-    pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-    node = next(n for _, n in m.walk() if n.name == 'StandingWaterAreas')
-    p, tail = _water_style(node.head)
-    node.head = node.head[:p] + _water_points(pts) + tail
-
-
-def _water_style(d):
-    p = 8
-    for _ in range(2):
-        p += 2 + struct.unpack_from('<H', d, p)[0]
-    p += 5
-    for _ in range(2):
-        p += 2 + struct.unpack_from('<H', d, p)[0]
-    k = struct.unpack_from('<I', d, p)[0]
-    return p, d[p + 4 + 8 * k:]
-
-
-def _water_points(points):
-    return struct.pack('<I', len(points)) + b''.join(struct.pack('<ff', *q) for q in points)
-
-
-def set_water_area(m, points, level):
-    """Write the global plane and its standing-water polygon, using the container's water style."""
-    standing = next(n for _, n in m.walk() if n.name == 'StandingWaterAreas')
-    if points:
-        if struct.unpack_from('<I', standing.head)[0] != 1:
-            raise ValueError('standing water needs a container with one water style')
-        p, tail = _water_style(standing.head)
-        standing.head = standing.head[:p] + _water_points(points) + struct.pack('<I', level) + tail[4:]
-    else:
-        standing.head = struct.pack('<I', 0)
-    for _, node in m.walk():
-        if node.name == 'GlobalWaterSettings':
-            node.head = struct.pack('<If', bool(points), level)
-        elif node.name in ('RiverAreas', 'StandingWaveAreas'):
-            node.head = struct.pack('<I', 0)
-
-
-def object_node(m, like_props, flags, template, x, y, z=0.0, angle=0.0, **props):
-    """An Object node with properties copied from `like_props` ({key: (type, value)}) and overridden."""
-    pr = dict(like_props)
-    for k, v in props.items():
-        t = pr[k][0] if k in pr else (1 if isinstance(v, int) else 3)
-        pr[k] = (t, v)
-    raw = template.encode('latin-1')
-    head = struct.pack('<ffffI', x, y, z, angle, flags) + struct.pack('<H', len(raw)) + raw + mapxml.encode_props(m, pr)
-    return Node('Object', 3, head, [])
-
-
-def typed_props_of(m, node):
-    ln = struct.unpack_from('<H', node.head, 20)[0]
-    return mapxml._typed_props(m, node.head, 22 + ln), struct.unpack_from('<I', node.head, 16)[0]
-
-
-def clear_scripts(m):
-    """Empty every player's script list; returns the lists (index 2 runs our scripts, as in CampNew6)."""
-    psl = next(n for _, n in m.walk() if n.name == 'PlayerScriptsList')
-    for sl in psl.kids:
-        sl.kids = []
-    return psl.kids
 
 
 COLORS = {'Dirt_Yucatan01': (40, 70, 95), 'Sand_SantaMonica01': (200, 185, 140), 'Dirt_Yucatan04': (150, 125, 85),

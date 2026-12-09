@@ -18,6 +18,7 @@ import maplight                                 # noqa: E402
 import mapterrain                               # noqa: E402
 import mapxml                                   # noqa: E402
 import newmap                                   # noqa: E402
+import mapscript
 
 c6, c4, c2 = c7.c6, c7.c4, c7.c2
 NAME = 'CampNew18'
@@ -52,13 +53,13 @@ def generate(m):
     PREVIEWS['art'] = newmap.preview_tga(hm, tiles, 512, 24)
     PREVIEWS['small'] = newmap.preview_tga(hm, tiles, 128, 32)
     print('terrain:', painted, 'blended cells', blended, 'blend descriptions', len(tiles.descs))
-    newmap.set_water(m, -300.0, -300.0, 5300.0, 5300.0)
+    mapterrain.set_water(m, -300.0, -300.0, 5300.0, 5300.0)
 
     # objects: keep property templates of a Player_1 unit, a Soviet_1 unit and a waypoint, then start empty
     objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
     like = {}
     for k in objs.kids:
-        pr, flags = newmap.typed_props_of(m, k)
+        pr, flags = mapxml.typed_props_of(m, k)
         owner = pr.get('originalOwner', (3, ''))[1]
         tmpl = k.head[22:22 + int.from_bytes(k.head[20:22], 'little')].decode('latin-1')
         if tmpl == '*Waypoints/Waypoint':
@@ -72,13 +73,13 @@ def generate(m):
 
     def waypoint(name, x, y):
         pr, flags = like['wp']
-        objs.kids.append(newmap.object_node(m, pr, flags, '*Waypoints/Waypoint', x, y, waypointName=name,
+        objs.kids.append(mapxml.object_node(m, pr, flags, '*Waypoints/Waypoint', x, y, waypointName=name,
                                             waypointID=wp_id[0], uniqueID=f'Waypoint {wp_id[0]}'))
         wp_id[0] += 1
 
     def unit(kind, template, x, y, angle, name=''):
         pr, flags = like[kind]
-        objs.kids.append(newmap.object_node(m, pr, 0, template, x, y, angle=angle, objectName=name,
+        objs.kids.append(mapxml.object_node(m, pr, 0, template, x, y, angle=angle, objectName=name,
                                             uniqueID=f'{template} {len(objs.kids)}'))
     waypoint('Player_1_Start', *START)
     waypoint('Player_2_Start', START[0] + 60, START[1] + 60)
@@ -96,7 +97,7 @@ def generate(m):
     script = m.new_script('CNV02 - Intro', [m.new_content('Condition', 'CONDITION_TRUE')],
                           [m.new_content('ScriptAction', 'SHOW_MILITARY_CAPTION', CAPTION, 20.0),
                            m.new_content('ScriptAction', 'SET_MISSION_OBJECTIVE_STATUS', OBJ, 0)])
-    lists = newmap.clear_scripts(m)
+    lists = mapscript.clear_scripts(m)
     lists[2].kids.append(script)
     m.set_objectives([dict(name=OBJ, title='MISSIONOBJ:CNV02_1', desc='MISSIONOBJ:CNV02_1_DESC', bonus=0, flags=1)])
 

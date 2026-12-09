@@ -22,6 +22,7 @@ import labpaths  # noqa: E402
 c31, c28, c23 = c32.c31, c32.c28, c32.c23
 c18, c7, c6, c4, c2 = c23.c18, c23.c7, c23.c6, c23.c4, c23.c2
 newmap = c23.newmap
+import mapxml  # noqa: E402
 NAME = 'CampNew33'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -60,12 +61,12 @@ def generate(m):
             b'SovietAntiVehicleVehicleTech1', b'SovietAntiInfantryVehicle')
     objs.kids[:] = [k for k in objs.kids if not any(u in head(k) for u in drop)]
     for template, (x, y) in PLAYER:
-        pr, flags = newmap.typed_props_of(m, p1)
-        objs.kids.append(newmap.object_node(m, pr, flags, template, x, y, angle=math.pi / 2,
+        pr, flags = mapxml.typed_props_of(m, p1)
+        objs.kids.append(mapxml.object_node(m, pr, flags, template, x, y, angle=math.pi / 2,
                                             uniqueID=f'{template} {len(objs.kids)}'))
     for (template, (x, y)), name in zip(ENEMY, NAMES):
-        pr, flags = newmap.typed_props_of(m, s1)
-        objs.kids.append(newmap.object_node(m, pr, flags, template, x, y, angle=-math.pi / 2, objectName=name,
+        pr, flags = mapxml.typed_props_of(m, s1)
+        objs.kids.append(mapxml.object_node(m, pr, flags, template, x, y, angle=-math.pi / 2, objectName=name,
                                             uniqueID=f'Enemy {len(objs.kids)}'))
     win = m.new_script('CNV04 - Win', [m.new_content('Condition', 'NAMED_DESTROYED', n) for n in NAMES],
                        [m.new_content('ScriptAction', 'SET_MISSION_OBJECTIVE_STATUS', OBJ, 2),

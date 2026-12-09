@@ -20,6 +20,7 @@ import labpaths  # noqa: E402
 c26, c23 = c27.c26, c27.c23
 c7, c6, c4, c2 = c23.c7, c23.c6, c23.c4, c23.c2
 newmap = c23.newmap
+import mapxml  # noqa: E402
 NAME = 'CampNew28'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -64,8 +65,8 @@ def generate(m):
                                          [(p1, 'AlliedSupportAircraft', at, 0.0) for at in cryo]
                                          + [(s1, os.environ.get('CNV_ENEMY', 'SovietAntiVehicleVehicleTech1'), at,
                                              -math.pi / 2) for at in hammers]):
-        pr, flags = newmap.typed_props_of(m, src)
-        objs.kids.append(newmap.object_node(m, pr, flags, template, x, y, angle=angle,
+        pr, flags = mapxml.typed_props_of(m, src)
+        objs.kids.append(mapxml.object_node(m, pr, flags, template, x, y, angle=angle,
                                             uniqueID=f'{template} {len(objs.kids)}'))
 
 

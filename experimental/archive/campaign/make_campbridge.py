@@ -26,6 +26,7 @@ import labpaths  # noqa: E402
 c23 = c29.c23
 c18, c7, c6, c4, c2 = c23.c18, c23.c7, c23.c6, c23.c4, c23.c2
 newmap = c23.newmap
+import mapxml                                   # noqa: E402
 NAME = 'CampBridge1'                            # <= 15 characters, no underscore (skudef rule)
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -121,7 +122,7 @@ def generate(m):
     missing = {t: len(v) - used[t] for t, v in PLAYER.items() if used[t] < len(v)}
     assert not missing, f'the units chain no longer places {missing}'
     objs.kids[:] = keep
-    pr, flags = newmap.typed_props_of(m, soviet)
+    pr, flags = mapxml.typed_props_of(m, soviet)
     placed = {}
     for spots, names, angle in ((SOUTH_GUARD, S_NAMES, -math.pi / 2), (NORTH_GUARD, N_NAMES, -math.pi / 2),
                                 (WAVE, W_NAMES, -math.pi / 2)):
@@ -129,13 +130,13 @@ def generate(m):
             x, y = dry(x, y)
             placed[name] = (round(x), round(y))
             extra = {'objectInitialHealth': 1} if TEST and name in S_NAMES else {}
-            objs.kids.append(newmap.object_node(m, pr, flags, 'SovietAntiVehicleVehicleTech1', x, y, angle=angle,
+            objs.kids.append(mapxml.object_node(m, pr, flags, 'SovietAntiVehicleVehicleTech1', x, y, angle=angle,
                                                 objectName=name, uniqueID=f'Hammer {len(objs.kids)}', **extra))
-    wpr, wflags = newmap.typed_props_of(m, wp_like)
-    ids = [p.get('waypointID', (1, 0))[1] for p in (newmap.typed_props_of(m, k)[0] for k in objs.kids
+    wpr, wflags = mapxml.typed_props_of(m, wp_like)
+    ids = [p.get('waypointID', (1, 0))[1] for p in (mapxml.typed_props_of(m, k)[0] for k in objs.kids
                                                       if tmpl(k) == '*Waypoints/Waypoint')]
     wid = max(ids) + 1
-    objs.kids.append(newmap.object_node(m, wpr, wflags, '*Waypoints/Waypoint', *BRIDGE_SOUTH,
+    objs.kids.append(mapxml.object_node(m, wpr, wflags, '*Waypoints/Waypoint', *BRIDGE_SOUTH,
                                         waypointName=WP_SOUTH, waypointID=wid, uniqueID=f'Waypoint {wid}'))
 
     south = m.new_script('CNV05 - South Taken', [m.new_content('Condition', 'NAMED_DESTROYED', n) for n in S_NAMES],

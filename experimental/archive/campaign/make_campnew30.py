@@ -21,6 +21,7 @@ import labpaths  # noqa: E402
 c28, c23 = c29.c28, c29.c23
 c18, c7, c6, c4, c2 = c23.c18, c23.c7, c23.c6, c23.c4, c23.c2
 newmap = c23.newmap
+import mapxml  # noqa: E402
 NAME = 'CampNew30'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -52,8 +53,8 @@ def generate(m):
     s1 = next(k for k in objs.kids if b'SovietAntiVehicleVehicleTech1' in head(k))
     objs.kids[:] = [k for k in objs.kids if b'SovietAntiVehicleVehicleTech1' not in head(k)]
     for (x, y), name in zip(HAMMERS, NAMES):
-        pr, flags = newmap.typed_props_of(m, s1)
-        objs.kids.append(newmap.object_node(m, pr, flags, 'SovietAntiVehicleVehicleTech1', x, y, angle=-math.pi / 2,
+        pr, flags = mapxml.typed_props_of(m, s1)
+        objs.kids.append(mapxml.object_node(m, pr, flags, 'SovietAntiVehicleVehicleTech1', x, y, angle=-math.pi / 2,
                                             objectName=name, uniqueID=f'Hammer {len(objs.kids)}'))
     win = m.new_script('CNV03 - Win', [m.new_content('Condition', 'NAMED_DESTROYED', n) for n in NAMES],
                        [m.new_content('ScriptAction', 'SET_MISSION_OBJECTIVE_STATUS', OBJ, 2),

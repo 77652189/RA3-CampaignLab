@@ -35,6 +35,7 @@ import make_campnew38 as c38                    # noqa: E402
 c23, c18 = c38.c23, c38.c23.c18
 c7, c6, c4, c2 = c38.c7, c38.c6, c38.c4, c38.c2
 newmap = c38.newmap
+import mapxml                                   # noqa: E402
 NAME = 'CampA7'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -79,19 +80,19 @@ def generate(m):
     ours = next(k for k in objs.kids if tmpl(k) == 'AlliedAntiAirVehicleTech1')
     theirs = next(k for k in objs.kids if tmpl(k) == 'AlliedAntiVehicleVehicleTech1'
                   and struct.unpack_from('<f', k.head, 4)[0] > 3000)
-    pr, fl = newmap.typed_props_of(m, theirs)
+    pr, fl = mapxml.typed_props_of(m, theirs)
     at, hp = (STRIKE, {'objectInitialHealth': 1}) if TEST == 'win' else (HOME, {})
-    objs.kids.append(newmap.object_node(m, pr, fl, c38.UNIT, *at, angle=math.pi, objectName=CARRIER,
+    objs.kids.append(mapxml.object_node(m, pr, fl, c38.UNIT, *at, angle=math.pi, objectName=CARRIER,
                                         uniqueID='CNV A7 Liberty', **hp))
-    objs.kids.append(newmap.object_node(m, pr, fl, 'AlliedPowerPlant', *POWER_AT, angle=math.pi, objectName=POWER,
+    objs.kids.append(mapxml.object_node(m, pr, fl, 'AlliedPowerPlant', *POWER_AT, angle=math.pi, objectName=POWER,
                                         uniqueID='CNV A7 Power'))
     wp_like = next(k for k in objs.kids if tmpl(k) == '*Waypoints/Waypoint')
-    wpr, wfl = newmap.typed_props_of(m, wp_like)
-    ids = [newmap.typed_props_of(m, k)[0].get('waypointID', (1, 0))[1] for k in objs.kids
+    wpr, wfl = mapxml.typed_props_of(m, wp_like)
+    ids = [mapxml.typed_props_of(m, k)[0].get('waypointID', (1, 0))[1] for k in objs.kids
            if tmpl(k) == '*Waypoints/Waypoint']
     wid = max(ids) + 1
     for name, xy in ((WP_STRIKE, STRIKE), (WP_HOME, HOME)):
-        objs.kids.append(newmap.object_node(m, wpr, wfl, '*Waypoints/Waypoint', *xy, waypointName=name,
+        objs.kids.append(mapxml.object_node(m, wpr, wfl, '*Waypoints/Waypoint', *xy, waypointName=name,
                                             waypointID=wid, uniqueID=f'Waypoint {wid}'))
         wid += 1
     alive = m.new_content('Condition', 'NAMED_DESTROYED', POWER, inverted=True)

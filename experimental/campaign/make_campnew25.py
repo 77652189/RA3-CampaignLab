@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'units'))
 import make_campnew24 as c24                    # noqa: E402
+import mapxml                                   # noqa: E402
 sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.')))
 import labpaths  # noqa: E402
 
@@ -65,8 +66,8 @@ if os.environ.get('CNV_CLOSEUP') == '1':
         _gen(m)
         objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
         p1 = next(k for k in objs.kids if b'AlliedAntiVehicleVehicleTech1' in k.head[:60])
-        pr, flags = c24.newmap.typed_props_of(m, p1)
-        objs.kids.append(c24.newmap.object_node(m, pr, flags, 'AlliedAntiVehicleVehicleTech1', 1222.0, 2380.0,
+        pr, flags = mapxml.typed_props_of(m, p1)
+        objs.kids.append(mapxml.object_node(m, pr, flags, 'AlliedAntiVehicleVehicleTech1', 1222.0, 2380.0,
                                                 angle=0.0, uniqueID=f'Guardian closeup {len(objs.kids)}'))
     c24.c6.edit = _with_guardian
 

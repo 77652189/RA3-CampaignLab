@@ -223,6 +223,7 @@ ROADS = [Road(((0, ROAD_Y), (4050, ROAD_Y)), 160.0), Road(LANE_WAY, 90.0), *[Roa
 def _dry(flat=False):
     """Whether (x, y) is dry ground, and with flat=True also level enough for a house (the walls may stand on a shore)."""
     import newmap
+    import mapxml
     e, _ = platmap.heights(Layout(shapes=SHAPES, ramps=RAMPS), *platmap.CONTAINER)
     b, cell = platmap.CONTAINER[2], platmap.CELL
     return lambda x, y: bool(e[int(round(y / cell)) + b, int(round(x / cell)) + b] > newmap.WATERLINE + 10
@@ -371,6 +372,7 @@ def terrain(m):
     """CampNew18's generate with the platform terrain over its island, and the starts moved to this map's own
     (c18 puts them at island.py's, the template's default)."""
     import newmap
+    import mapxml
     c18.generate(m)
     c18.c7.OWN_ATLAS = True                     # the snow is not in Heidelberg's atlas: ours, from the SDK's sources
     newmap.COLORS.update({'Snow_Solvang01': (225, 230, 235), 'Snow_Solvang02': (210, 215, 225),
@@ -379,7 +381,7 @@ def terrain(m):
     c18.PREVIEWS.update(previews)
     objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
     for k in objs.kids:
-        name = newmap.typed_props_of(m, k)[0].get('waypointName', (0, ''))[1]
+        name = mapxml.typed_props_of(m, k)[0].get('waypointName', (0, ''))[1]
         if name in ('Player_1_Start', 'InitialCameraPosition', 'Player_2_Start'):
             dx = 60.0 if name == 'Player_2_Start' else 0.0
             k.head = struct.pack('<ff', START[0] + dx, START[1] + dx) + k.head[8:]

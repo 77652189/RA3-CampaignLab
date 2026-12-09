@@ -542,5 +542,23 @@ def main():
     print('no SageXML definition:', unknown)
 
 
+def typed_props_of(m, node):
+    """An Object node's properties ({key: (type, value)}) and flags (moved from newmap, D S4)."""
+    ln = struct.unpack_from('<H', node.head, 20)[0]
+    return _typed_props(m, node.head, 22 + ln), struct.unpack_from('<I', node.head, 16)[0]
+
+
+def object_node(m, like_props, flags, template, x, y, z=0.0, angle=0.0, **props):
+    """An Object node with properties copied from `like_props` ({key: (type, value)}) and overridden."""
+    from mapscript import Node
+    pr = dict(like_props)
+    for k, v in props.items():
+        t = pr[k][0] if k in pr else (1 if isinstance(v, int) else 3)
+        pr[k] = (t, v)
+    raw = template.encode('latin-1')
+    head = struct.pack('<ffffI', x, y, z, angle, flags) + struct.pack('<H', len(raw)) + raw + encode_props(m, pr)
+    return Node('Object', 3, head, [])
+
+
 if __name__ == '__main__':
     main()

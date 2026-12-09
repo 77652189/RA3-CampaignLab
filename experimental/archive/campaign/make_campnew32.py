@@ -28,6 +28,7 @@ c29, c28, c23, c26 = c31.c29, c31.c28, c31.c23, c31.c26
 c24 = c29.c24
 c7, c6, c4, c2 = c23.c7, c23.c6, c23.c4, c23.c2
 newmap, to_w3x = c23.newmap, c23.to_w3x
+import mapxml  # noqa: E402
 NAME = 'CampNew32'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -460,8 +461,8 @@ def generate(m):
         place += [(s1, 'SovietAntiVehicleVehicleTech1', at, -math.pi / 2) for at in HAMMERS]
         place.append((p1, JFACTORY, c26.FACTORY_AT, math.pi))
     for src, template, (x, y), angle in place:
-        pr, flags = newmap.typed_props_of(m, src)
-        objs.kids.append(newmap.object_node(m, pr, flags, template, x, y, angle=angle,
+        pr, flags = mapxml.typed_props_of(m, src)
+        objs.kids.append(mapxml.object_node(m, pr, flags, template, x, y, angle=angle,
                                             uniqueID=f'{template} {len(objs.kids)}'))
     print('CNV32:', len(place), 'placed')
 

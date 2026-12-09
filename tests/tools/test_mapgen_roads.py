@@ -214,7 +214,7 @@ def test_same_design_same_map_bytes(tmp_path, monkeypatch):
         m.name_id('Object')
         m.name_id('ObjectsList')
         m.nodes.append(Node('ObjectsList', 1, b'', [
-            newmap.object_node(m, {}, p.flags, p.template, p.x, p.y, angle=p.angle)
+            mapxml.object_node(m, {}, p.flags, p.template, p.x, p.y, angle=p.angle)
             for p in network.placements]))
         return m.map_file()
 

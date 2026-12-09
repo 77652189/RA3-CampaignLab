@@ -32,6 +32,7 @@ import make_campnew38 as c38                    # noqa: E402
 c23, c18 = c38.c23, c38.c23.c18
 c7, c6, c4, c2 = c38.c7, c38.c6, c38.c4, c38.c2
 newmap = c38.newmap
+import mapxml                                   # noqa: E402
 NAME = 'CampA8'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -78,21 +79,21 @@ def generate(m):
     objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
     ours = next(k for k in objs.kids if tmpl(k) == 'AlliedAntiVehicleVehicleTech1')
     theirs = next(k for k in objs.kids if tmpl(k) == 'SovietAntiAirShip_Ground')
-    opr, ofl = newmap.typed_props_of(m, ours)
-    epr, efl = newmap.typed_props_of(m, theirs)
+    opr, ofl = mapxml.typed_props_of(m, ours)
+    epr, efl = mapxml.typed_props_of(m, theirs)
     if not NO_CARRIER:
         at, hp = ((PLATFORMS[0][0] - 60, PLATFORMS[0][1] - 120), {'objectInitialHealth': 1}) if TEST == 'lose' \
             else (CARRIER_AT, {})
-        objs.kids.append(newmap.object_node(m, opr, ofl, c38.UNIT, *at, angle=0.0, objectName=CARRIER,
+        objs.kids.append(mapxml.object_node(m, opr, ofl, c38.UNIT, *at, angle=0.0, objectName=CARRIER,
                                             uniqueID='CNV A8 Liberty', **hp))
     for (x, y), name in zip(PLATFORMS, P_NAMES):
-        objs.kids.append(newmap.object_node(m, epr, efl, 'AlliedPowerPlant', x, y, angle=math.pi, objectName=name,
+        objs.kids.append(mapxml.object_node(m, epr, efl, 'AlliedPowerPlant', x, y, angle=math.pi, objectName=name,
                                             uniqueID=name))
     wp_like = next(k for k in objs.kids if tmpl(k) == '*Waypoints/Waypoint')
-    wpr, wfl = newmap.typed_props_of(m, wp_like)
-    wid = 1 + max(newmap.typed_props_of(m, k)[0].get('waypointID', (1, 0))[1] for k in objs.kids
+    wpr, wfl = mapxml.typed_props_of(m, wp_like)
+    wid = 1 + max(mapxml.typed_props_of(m, k)[0].get('waypointID', (1, 0))[1] for k in objs.kids
                   if tmpl(k) == '*Waypoints/Waypoint')
-    objs.kids.append(newmap.object_node(m, wpr, wfl, '*Waypoints/Waypoint', *NEAR_P1, waypointName=WP_P1,
+    objs.kids.append(mapxml.object_node(m, wpr, wfl, '*Waypoints/Waypoint', *NEAR_P1, waypointName=WP_P1,
                                         waypointID=wid, uniqueID=f'Waypoint {wid}'))
     act = lambda *a: m.new_content('ScriptAction', *a)                      # noqa: E731
     scripts = [

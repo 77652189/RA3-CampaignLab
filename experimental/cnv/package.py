@@ -33,6 +33,7 @@ def write_map(m, mm):
     import mapstudy
     import mapxml
     import newmap
+    import mapscript
     mm.map.terrain(m)
     own = mapstudy.players(m)                           # a side is a map key, or a container player without one
     sides = {side if side in own else mm.player(side): dict(props) for side, props in mm.sides.items()}
@@ -63,7 +64,7 @@ def write_map(m, mm):
     # the map's own objects (a bridge's two ends stay next to each other), its scenery (civilian props), the mission's
     _put_objects(m, objs, like, list(getattr(mm.map, 'OBJECTS', [])) + list(getattr(mm.map, 'SCENERY', [])) + mm.objects)
     ours = _script_nodes(m, unnot(mm.scripts))      # before clearing: chunk versions are read off existing nodes
-    newmap.clear_scripts(m)[2].kids += ours
+    mapscript.clear_scripts(m)[2].kids += ours
     m.set_trigger_areas(mm.areas)           # the base map's areas went with its scripts
     m.set_hotspots(mm.hotspots)
     m.set_objectives([dict(name=g.name, title=g.title, desc=g.desc, bonus=int(g.bonus), flags=1)
@@ -92,7 +93,7 @@ def write_more(m, waypoints, objects, scripts, areas, labels=None, links=(), hot
     _put_links(m, objs, links)
     _put_objects(m, objs, m.cnv_like, objects)
     psl = next(n for _, n in m.walk() if n.name == 'PlayerScriptsList')
-    psl.kids[2].kids += _script_nodes(m, scripts)       # newmap.clear_scripts: index 2 runs our scripts
+    psl.kids[2].kids += _script_nodes(m, scripts)       # mapscript.clear_scripts: index 2 runs our scripts
     m.set_trigger_areas(areas)
     if hotspots is not None:                            # the map's hot spots from now on (the mission's and the new)
         m.set_hotspots(hotspots)
@@ -102,14 +103,15 @@ def _put_waypoints(m, objs, like, waypoints, labels):
     """Waypoint objects after the map's, ids after its largest; one on a path carries its labels as retail writes
     them: waypointPathLabel1..3 all present, the unused ones empty (a01, every labelled waypoint)."""
     import newmap
-    wid = 1 + max(newmap.typed_props_of(m, k)[0].get('waypointID', (1, 0))[1] for k in objs.kids)
+    import mapxml
+    wid = 1 + max(mapxml.typed_props_of(m, k)[0].get('waypointID', (1, 0))[1] for k in objs.kids)
     props, flags = like['wp']
     props = {k: v for k, v in props.items() if not k.startswith('waypointPathLabel')}    # not the model's paths
     for k, (wname, (x, y)) in enumerate(waypoints.items()):
         have = labels.get(wname, [])
         assert len(have) <= 3, f'waypoint {wname}: {len(have)} path labels (3 at most)'
         path = {f'waypointPathLabel{j + 1}': (have + ['', '', ''])[j] for j in range(3)} if have else {}
-        objs.kids.append(newmap.object_node(m, props, flags, '*Waypoints/Waypoint', x, y, waypointName=wname,
+        objs.kids.append(mapxml.object_node(m, props, flags, '*Waypoints/Waypoint', x, y, waypointName=wname,
                                             waypointID=wid + k, uniqueID=f'Waypoint {wid + k}', **path))
 
 
@@ -118,7 +120,8 @@ def _drop_dangling_links(m, objs):
     gone, and ours are numbered from 4 on (_put_waypoints) -- left in, 8 -> 7, 10 -> 9 ... joined the mission's
     waypoints into paths nobody wrote (bench 11-10 engine_waypath: the truck went C -> B -> C ... and forked at A)."""
     import newmap
-    have = {newmap.typed_props_of(m, k)[0].get('waypointID', (0, None))[1] for k in objs.kids}
+    import mapxml
+    have = {mapxml.typed_props_of(m, k)[0].get('waypointID', (0, None))[1] for k in objs.kids}
     node = next((n for _, n in m.walk() if n.name == 'WaypointsList'), None)
     if node is None:
         return
@@ -135,9 +138,10 @@ def _put_links(m, objs, links):
     if not links:
         return
     import newmap
+    import mapxml
     ids = {}
     for k in objs.kids:
-        pr = newmap.typed_props_of(m, k)[0]
+        pr = mapxml.typed_props_of(m, k)[0]
         if 'waypointID' in pr and 'waypointName' in pr:
             ids[pr['waypointName'][1]] = pr['waypointID'][1]
     missing = sorted({n for pair in links for n in pair if n not in ids})
@@ -151,12 +155,13 @@ def _put_links(m, objs, links):
 
 def _put_objects(m, objs, like, objects):
     import newmap
+    import mapxml
     from model import facing
     for o in objects:
         angle = facing(o)
         extra = dict(o.props, **({'objectName': o.name} if o.name else {}))
         props, flags = like[o.side]
-        objs.kids.append(newmap.object_node(m, props, flags if o.flags is None else o.flags, o.template, o.x, o.y,
+        objs.kids.append(mapxml.object_node(m, props, flags if o.flags is None else o.flags, o.template, o.x, o.y,
                                             angle=angle, uniqueID=o.name or f'{o.template} {len(objs.kids)}', **extra))
 
 

@@ -92,19 +92,21 @@ class CampaignMap:
         import make_campnew18 as c18
         import mapterrain
         import newmap
+        import mapxml
+        import maplight
         from mapscript import MapFile
 
-        atmosphere = newmap.read_atmosphere(m) if self._render is not None else None
+        atmosphere = maplight.read_atmosphere(m) if self._render is not None else None
         c18.c7.OWN_ATLAS = True
         c18.generate(m)
         if self._render is not None:
-            newmap.apply_atmosphere(m, atmosphere)
+            maplight.apply_atmosphere(m, atmosphere)
             c18.PREVIEWS.update(self._render(m))
         else:
             source = MapFile(self.game_file.read_bytes())
             chunks = {n.name: n for n in source.nodes if n.name in GROUND_CHUNKS}
             m.nodes = [chunks.get(n.name, n) for n in m.nodes]
-            newmap.apply_atmosphere(m, newmap.read_atmosphere(source))
+            maplight.apply_atmosphere(m, maplight.read_atmosphere(source))
             hm = mapterrain.HeightMap(m)
             tiles = mapterrain.Tiles(m, hm.width)
             c18.PREVIEWS.update({key: newmap.preview_tga(hm, tiles, size, depth)
@@ -114,7 +116,7 @@ class CampaignMap:
             starts = {slot: self.SITES[point].at() for slot, point in self.STARTS.items()}
             for _, node in m.walk():
                 if node.name == 'Object' and node.head[22:].startswith(b'*Waypoints/Waypoint'):
-                    props, _ = newmap.typed_props_of(m, node)
+                    props, _ = mapxml.typed_props_of(m, node)
                     slot = props['waypointName'][1]
                     if slot in starts:
                         node.head = struct.pack('<ff', *starts[slot]) + node.head[8:]

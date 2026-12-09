@@ -26,6 +26,7 @@ c27, c26, c23 = c28.c27, c28.c26, c28.c23
 c24 = c23 and c26.c25.c24
 c7, c6, c4, c2 = c23.c7, c23.c6, c23.c4, c23.c2
 newmap, to_w3x = c23.newmap, c23.to_w3x
+import mapxml  # noqa: E402
 NAME = 'CampNew29'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -143,8 +144,8 @@ def generate(m):
     _generate(m)                                     # CampNew28's battle scene (factory, 游隼 x2, Cryocopter, Hammers)
     objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
     p1 = next(k for k in objs.kids if b'AlliedAntiVehicleVehicleTech1' in k.head[:60])
-    pr, flags = newmap.typed_props_of(m, p1)
-    objs.kids.append(newmap.object_node(m, pr, flags, UNIT, *SHRINK_AT, angle=math.pi / 2,
+    pr, flags = mapxml.typed_props_of(m, p1)
+    objs.kids.append(mapxml.object_node(m, pr, flags, UNIT, *SHRINK_AT, angle=math.pi / 2,
                                         uniqueID=f'{UNIT} {len(objs.kids)}'))
 
 

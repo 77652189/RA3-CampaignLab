@@ -1026,6 +1026,6 @@ def apply(m, plan, ground):
         # A common plane covers the basins. The dry grid between them clips the surface.
         x, y = zip(*(point for water in ground.water for point in water.points))
         points = ((min(x), min(y)), (max(x), min(y)), (max(x), max(y)), (min(x), max(y)))
-    newmap.set_water_area(m, points, level)
+    mapterrain.set_water_area(m, points, level)
     return {key: newmap.preview_tga(hm, tiles, size, depth)
             for key, size, depth in (('art', 512, 24), ('small', 128, 32))}

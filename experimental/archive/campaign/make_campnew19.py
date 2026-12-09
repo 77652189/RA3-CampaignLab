@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_campnew18 as c18                    # noqa: E402
 import newmap                                   # noqa: E402
+import mapxml
 import w3x                                      # noqa: E402
 
 c7, c6, c4, c2 = c18.c7, c18.c6, c18.c4, c18.c2
@@ -154,8 +155,8 @@ def generate(m):
     if os.environ.get('CNV_NO_ENEMY') == '1':           # bisect: no fight next to the tank
         placed = placed[:1]
     for src, template, (x, y), angle in placed:
-        pr, flags = newmap.typed_props_of(m, src)
-        objs.kids.append(newmap.object_node(m, pr, flags, template, x, y, angle=angle,
+        pr, flags = mapxml.typed_props_of(m, src)
+        objs.kids.append(mapxml.object_node(m, pr, flags, template, x, y, angle=angle,
                                             uniqueID=f'{template} {len(objs.kids)}'))
     print(f'{UNIT} at {TANK_AT} facing east, enemy at {ENEMY_AT}')
 

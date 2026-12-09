@@ -527,5 +527,13 @@ def main():
             print(text[:6000])
 
 
+def clear_scripts(m):
+    """Empty every player's script list; returns the lists (index 2 runs our scripts, as in CampNew6)."""
+    psl = next(n for _, n in m.walk() if n.name == 'PlayerScriptsList')
+    for sl in psl.kids:
+        sl.kids = []
+    return psl.kids
+
+
 if __name__ == '__main__':
     main()

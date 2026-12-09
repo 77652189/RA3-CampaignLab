@@ -284,7 +284,7 @@ def apply(m, layout, seed=11, swap=None):
     newmap.paint_grid(tiles, grid, [swap.get(t, t) for t in newmap.RANK] + sorted({r.texture for r in layout.roads + layout.grounds}))
     tiles.store()
     size = (w - 2 * b) * CELL
-    newmap.set_water(m, -300.0, -300.0, size + 300.0, size + 300.0)
+    mapterrain.set_water(m, -300.0, -300.0, size + 300.0, size + 300.0)
     return {'art': newmap.preview_tga(hm, tiles, 512, 24), 'small': newmap.preview_tga(hm, tiles, 128, 32)}, problems
 
 

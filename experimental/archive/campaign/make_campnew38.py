@@ -36,6 +36,7 @@ import labpaths  # noqa: E402
 c28, c23 = c29.c28, c29.c23
 c26, c7, c6, c4, c2 = c28.c26, c23.c7, c23.c6, c23.c4, c23.c2
 newmap = c23.newmap
+import mapxml  # noqa: E402
 NAME = 'CampNew38'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -443,9 +444,9 @@ def generate(m):
         gone += [k for k in objs.kids if b'WarFactory' in head(k)]
     objs.kids[:] = [k for k in objs.kids if k not in gone]
     for template, (x, y), ours in SCENE:
-        pr, flags = newmap.typed_props_of(m, p1 if ours else s1)
+        pr, flags = mapxml.typed_props_of(m, p1 if ours else s1)
         named = {'objectName': CARRIER} if TEST and template == UNIT else {}
-        objs.kids.append(newmap.object_node(m, pr, flags, template, x, y, angle=math.pi / 2 if ours else -math.pi / 2,
+        objs.kids.append(mapxml.object_node(m, pr, flags, template, x, y, angle=math.pi / 2 if ours else -math.pi / 2,
                                             uniqueID=f'{template} {len(objs.kids)}', **named))
     if TEST == 'jump':
         test_jump(m, objs)
@@ -470,9 +471,9 @@ if TEST:
 def test_jump(m, objs):
     tmpl = lambda k: k.head[22:22 + int.from_bytes(k.head[20:22], 'little')].decode('latin-1')   # noqa: E731
     wps = [k for k in objs.kids if tmpl(k) == '*Waypoints/Waypoint']
-    wpr, wfl = newmap.typed_props_of(m, wps[0])
-    wid = 1 + max(newmap.typed_props_of(m, k)[0].get('waypointID', (1, 0))[1] for k in wps)
-    objs.kids.append(newmap.object_node(m, wpr, wfl, '*Waypoints/Waypoint', *JUMP_TO, waypointName=WP_JUMP,
+    wpr, wfl = mapxml.typed_props_of(m, wps[0])
+    wid = 1 + max(mapxml.typed_props_of(m, k)[0].get('waypointID', (1, 0))[1] for k in wps)
+    objs.kids.append(mapxml.object_node(m, wpr, wfl, '*Waypoints/Waypoint', *JUMP_TO, waypointName=WP_JUMP,
                                         waypointID=wid, uniqueID=f'Waypoint {wid}'))
     act = lambda *a: m.new_content('ScriptAction', *a)                      # noqa: E731
     psl = next(n for _, n in m.walk() if n.name == 'PlayerScriptsList')

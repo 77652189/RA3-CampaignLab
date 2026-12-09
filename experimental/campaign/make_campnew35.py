@@ -39,6 +39,7 @@ import labpaths  # noqa: E402
 c28, c23 = c29.c28, c29.c23
 c26, c7, c6, c4, c2 = c28.c26, c23.c7, c23.c6, c23.c4, c23.c2
 newmap = c23.newmap
+import mapxml  # noqa: E402
 NAME = 'CampNew35'
 c4.NAME = c2.NAME = NAME
 c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
@@ -182,8 +183,8 @@ def generate(m):
             and b'AlliedConstructionYard' not in head(k)]
     objs.kids[:] = [k for k in objs.kids if k not in gone]
     for template, (x, y), ours in SCENE:
-        pr, flags = newmap.typed_props_of(m, p1 if ours else s1)
-        objs.kids.append(newmap.object_node(m, pr, flags, template, x, y, angle=math.pi / 2 if ours else -math.pi / 2,
+        pr, flags = mapxml.typed_props_of(m, p1 if ours else s1)
+        objs.kids.append(mapxml.object_node(m, pr, flags, template, x, y, angle=math.pi / 2 if ours else -math.pi / 2,
                                             uniqueID=f'{template} {len(objs.kids)}'))
     print('CNV35: removed', len(gone), 'units;', len(SCENE), 'placed', '(no phase)' if NO_PHASE else '')
 

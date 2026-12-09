@@ -328,12 +328,13 @@ SCENERY = [
 def terrain(m):
     """CampNew18's generate with the platform terrain over its island, and the starts moved to START."""
     import newmap
+    import mapxml
     c18.generate(m)
     previews, _ = platmap.apply(m, LAYOUT)
     c18.PREVIEWS.update(previews)
     objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
     for k in objs.kids:
-        name = newmap.typed_props_of(m, k)[0].get('waypointName', (0, ''))[1]
+        name = mapxml.typed_props_of(m, k)[0].get('waypointName', (0, ''))[1]
         if name in ('Player_1_Start', 'InitialCameraPosition', 'Player_2_Start'):
             dx = 60.0 if name == 'Player_2_Start' else 0.0
             k.head = struct.pack('<ff', START[0] + dx, START[1] + dx) + k.head[8:]
