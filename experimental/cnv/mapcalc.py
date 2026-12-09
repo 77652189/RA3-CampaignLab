@@ -1,10 +1,12 @@
 r"""What a map lets units do, worked out off any .map, committed or not (ADR 0047; needs and acceptance:
 docs/engine/sdk-surface.md 5). route: can a unit (or a group) get from one point to another? arrive: when does a
-force sent there get there, and first fire?
+force sent there get there, and first fire? battle: a fight cut out on the map -- losses, how long, a building held?
 
   python -X utf8 experimental/cnv/mapcalc.py route <map> <unit> <from> <to> [--count N] [--owner Player_1]
   python -X utf8 experimental/cnv/mapcalc.py arrive <map> <from> <move|attack_move|attack> <to> --unit 灰熊坦克:3
       [--unit ...] [--foe 动员兵:5@<point> ...] [--max-s 180] [--owner Player_1]
+  python -X utf8 experimental/cnv/mapcalc.py battle <map> --ours 维和步兵:6@<point>/attack/<building> [--ours ...]
+      --theirs 动员兵:5@<building> [--theirs ...] [--hold <building>] [--max-s 180] [--owner Player_1]
 
 <map>: a .map path, a retail map's name, or a level / maps module (a1 -> its plan's map). <unit>: a template, or a
 plan's unit name (维和步兵: glossary). <from> / <to>: a named point of the map (waypoint, named object) or x,y;
@@ -207,6 +209,11 @@ def route(src, unit, start, end, count=1, owner='Player_1'):
     return out
 
 
+def _shots(obs):
+    """This tick's shots, aimed and volleys, at a thing: [(shooter, target)]."""
+    return [(by, at) for at, _, by in [*obs.firing(), *obs.volleys()] if obs.is_thing(by) and obs.is_thing(at)]
+
+
 def arrive(src, force, start, kind, to, foes=(), owner='Player_1', max_s=180.0):
     """Send `force` ([(unit, count)], put down at `start`) on one order -- move / attack_move to a point, attack an
     object -- and run until all of it is there (and, with `foes`, has fired), it is all dead, or `max_s` seconds:
@@ -237,9 +244,7 @@ def arrive(src, force, start, kind, to, foes=(), owner='Player_1', max_s=180.0):
                 'target': at.name, 'target_at': places.at((at.x, at.y))}
     while obs.t - t0 < max_s - 1e-9 and obs.ending() is None:
         s.advance(1)
-        for by, at in [(by, at) for at, _, by in obs.firing()] + [(by, at) for at, _, by in obs.volleys()]:
-            if not (obs.is_thing(by) and obs.is_thing(at)):
-                continue
+        for by, at in _shots(obs):
             if out['fire'] is None and by.name in things:
                 out['fire'] = shot(by, at)
             if out['fired_on'] is None and at.name in things:
@@ -265,6 +270,72 @@ def arrive(src, force, start, kind, to, foes=(), owner='Player_1', max_s=180.0):
             'alive': sum(u.alive for u in things.values()), 'seconds': round(obs.t - t0, 2)}
 
 
+def battle(src, ours, theirs, hold='', owner='Player_1', max_s=180.0):
+    """A fight cut out on the map as it stands: `ours` (for `owner`) and `theirs` (for FOE) are rows (unit, count,
+    at[, kind, to]); `at` a point, or a building's name: the row goes in it (an enter order, run up to 30 s before
+    the fight); kind / to: the order given at the start (move / attack_move / attack ... as arrive's), none: they do
+    what they do unordered. Runs until a side is all dead or `max_s`:
+      first_shot   seconds from the start; seconds: how long it ran; fight: from the first shot to the end
+      ours, theirs {unit: [lost, of]}, and left: how many are alive
+      hold         `hold` (a building's name): held_by / inside at the start and the end, lost (whoever held it at the
+                   start no longer does), alive, regarrison (one of `owner`'s infantry may be sent into it now)"""
+    s = src if isinstance(src, sim.Sim) else open_world(src)
+    obs, places = Observe(s), Places(s)
+    where = lambda p: obs.point(p) if isinstance(p, str) else tuple(p)    # noqa: E731
+    sides, orders, setup = {}, [], []
+    for side, rows, who in (('ours', ours, owner), ('theirs', theirs, FOE)):
+        sides[side] = []
+        for k, (unit, count, at, *act) in enumerate(rows):
+            if isinstance(at, str) and (b := obs.thing(at)) is not None:
+                specimen = obs.specimen(f'{side}{k}_probe', _template(unit), who)
+                p = places.xy(_nearest_open(obs.open_cells(specimen), places.cell((b.x, b.y))))
+                names = _put(s, [(unit, count, p)], who, f'{side}{k}_')
+                setup.append((names, b))
+            else:
+                names = _put(s, [(unit, count, where(at))], who, f'{side}{k}_')
+            sides[side] += names
+            if act:
+                orders.append((names, *act))
+    for names, b in setup:
+        order(s, 'enter', names, target=b.name)
+    hall = obs.thing(hold) if hold else None
+    things = {n: obs.thing(n) for side in sides.values() for n in side}
+    end = obs.t + 30
+    while setup and obs.t < end and any(obs.boarding(things[n]) and things[n].name not in obs.contents(b)
+                                        for names, b in setup for n in names):
+        s.advance(1)
+    for names, kind, *to in orders:
+        kind = KINDS.get(kind, kind)
+        ok, why = order(s, kind, names, target=to[0]) if kind in ('attack', 'enter') else \
+            order(s, kind, names, pos=to[0] if to else None)
+        if not ok:
+            raise ValueError(why)
+    keep = (hall.owner, len(obs.contents(hall))) if hall else None
+    t0, first = obs.t, None
+    while obs.t - t0 < max_s - 1e-9 and obs.ending() is None and all(
+            any(things[n].alive for n in side) for side in sides.values()):
+        s.advance(1)
+        if first is None and _shots(obs):
+            first = obs.t
+    out = {'map': getattr(obs.mission(), 'name', ''), 'first_shot': first and round(first - t0, 2),
+           'seconds': round(obs.t - t0, 2), 'fight': first and round(obs.t - first, 2)}
+    for side, names in sides.items():
+        count = {}
+        for n in names:
+            lost = count.setdefault(things[n].template, [0, 0])
+            lost[0] += not things[n].alive
+            lost[1] += 1
+        out[side] = count
+        out[side + '_left'] = sum(things[n].alive for n in names)
+    if hall:
+        probe = obs.thing(_put(s, [('维和步兵', 1, (hall.x, hall.y))], owner, 'hold_probe')[0])   # the run is over
+        out['hold'] = {'name': hold, 'start': {'held_by': keep[0], 'inside': keep[1]},
+                       'end': {'held_by': hall.owner, 'inside': len(obs.contents(hall))}, 'alive': hall.alive,
+                       'lost': hall.owner != keep[0] or not obs.contents(hall) and keep[1] > 0,
+                       'regarrison': hall.alive and hall in obs.garrisons(probe, False), **places.at((hall.x, hall.y))}
+    return out
+
+
 def _point(text):
     try:
         x, y = (float(v) for v in text.split(','))
@@ -276,6 +347,13 @@ def _point(text):
 def _unit(text):
     unit, _, count = text.partition(':')
     return unit, int(count or 1)
+
+
+def _row(text):
+    """unit:count@at[/kind[/to]] -> (unit, count, at, kind, to): battle's row."""
+    head, _, at = text.partition('@')
+    at, *act = at.split('/')
+    return (*_unit(head), _point(at), *act[:1], *(_point(t) for t in act[1:2]))
 
 
 def main(argv=None):
@@ -298,9 +376,17 @@ def main(argv=None):
         t.split('@', 1)[1])), help='unit:count@point')
     v.add_argument('--max-s', type=float, default=180.0)
     v.add_argument('--owner', default='Player_1')
+    b = sub.add_parser('battle', help='a fight cut out on the map: losses, how long, whether a building held')
+    b.add_argument('map')
+    for side in ('--ours', '--theirs'):
+        b.add_argument(side, action='append', required=True, type=_row, help='unit:count@at[/kind[/to]]')
+    b.add_argument('--hold', default='')
+    b.add_argument('--max-s', type=float, default=180.0)
+    b.add_argument('--owner', default='Player_1')
     a = ap.parse_args(argv)
     got = route(a.map, a.unit, a.start, a.end, a.count, a.owner) if a.verb == 'route' else \
-        arrive(a.map, a.unit, a.start, a.kind, a.to, a.foe, a.owner, a.max_s)
+        arrive(a.map, a.unit, a.start, a.kind, a.to, a.foe, a.owner, a.max_s) if a.verb == 'arrive' else \
+        battle(a.map, a.ours, a.theirs, a.hold, a.owner, a.max_s)
     json.dump(got, sys.stdout, ensure_ascii=False, indent=1)
     print()
 

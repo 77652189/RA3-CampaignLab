@@ -63,3 +63,24 @@ def test_an_attack_is_there_when_it_fires_at_its_target(tmp_path):
     assert got['arrived'] == 2 and got['fire']['target'] == 'foe0' and got['first']['t'] == got['fire']['t'], got
     gap = math.dist((got['first']['x'], got['first']['y']), (got['fire']['target_at']['x'], 3740))
     assert 100 < gap <= 200 and got['seconds'] < 10, got           # stopped in its gun's range (150), not at the foe
+
+
+def test_the_command_line_cuts_out_peacekeepers_losing_to_a_full_warehouse(tmp_path):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        mapcalc.main(['battle', draft(tmp_path), '--ours', '维和步兵:6@2710,3150/attack/dock_w_house',
+                      '--theirs', '动员兵:5@dock_w_house', '--hold', 'dock_w_house'])
+    got = json.loads(out.getvalue())
+    hold = got['hold']
+    assert hold['start'] == {'held_by': mapcalc.FOE, 'inside': 5} == hold['end'], got     # went in before the fight
+    assert not hold['lost'] and not hold['regarrison'] and got['ours_left'] == 0, got
+    assert got['ours'] == {'AlliedAntiInfantryInfantry': [6, 6]}, got
+    assert got['theirs'] == {'SovietAntiInfantryInfantry': [0, 5]} and abs(got['fight'] + got['first_shot'] - got['seconds']) < 0.02
+
+
+def test_tanks_empty_the_warehouse_and_it_can_be_garrisoned_again(tmp_path):
+    got = mapcalc.battle(draft(tmp_path), [(TANK, 4, (2710, 3150), 'attack', 'dock_w_house')],
+                         [('动员兵', 5, 'dock_w_house')], hold='dock_w_house', max_s=40)
+    hold = got['hold']
+    assert hold['lost'] and hold['end']['inside'] == 0 and hold['end']['held_by'] != mapcalc.FOE, got
+    assert hold['regarrison'] and hold['alive'] and got['ours_left'] == 4, got
