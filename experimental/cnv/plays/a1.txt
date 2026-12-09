@@ -13,7 +13,9 @@ CNV_A1_Scene_1+2 走 peace 3 去 st_p2
 CNV_A1_Scene_1+2 派 peace 4 去 st_p6
 CNV_A1_Scene_1+2 派 peace 5 去 st_p6
 CNV_A1_Scene_1+2 派 peace 6 去 st_p6
-CNV_A1_Scene_1+2 派 jav 去 st_p6
+# The javelins leave 2 s after the peacekeepers: P6's guards keep the target they pick (A571②), and a peacekeeper,
+# not the lead javelin, must walk into their reach first (all leaving at +2: jav 1 dead at 1:26, the fort lost).
+CNV_A1_Scene_1+4 派 jav 去 st_p6
 CNV_A1_Scene_1+4 占领 名字含 SIM Made 0 进 st_p1
 CNV_A1_Scene_1+4 占领 名字含 SIM Made 1 进 st_p5
 CNV_A1_Scene_1+4 占领 名字含 SIM Made 2 进 st_p2
