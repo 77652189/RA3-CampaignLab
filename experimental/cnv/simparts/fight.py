@@ -7,6 +7,7 @@ import engine.combat.range as simrange
 import engine.data.units as simunits
 import engine.objects.body as simbody
 from engine.combat import attach as simattach, contained as simcontained, host as simdamage, grapple as simgrapple
+from engine.combat.damage import arc_victims
 from engine.kernel import interfaces as kernel_interfaces
 from engine.kernel import module as kernel_module, world as kernel_world
 from engine.modules import weaponset as kernel_weaponset
@@ -172,9 +173,11 @@ class FightPart:
                     if w.get('suppression'):
                         self.gap(GAP_WEAPON, 'SuppressionNugget',
                                  '连续DPS没有逐发命中事件；压制贡献仅在离散命中时钟中模拟')
-                    self.firing += [(pick, w['dps'] * a.dealt * (1.0 if w['type'] == 'UNRESISTABLE' else simunits.percent(
-                        pick.armor, w['type']) / 100.0 * pick.taken) * simdamage.flank_of(pick, a) * simdamage.taper_of(w, pick, a),
-                        a)] + simcontained.coarse(self.garrison.held(pick), w, a, simdamage.armor_scalar)    # passengers (A459)
+                    self.firing += [(v, w['dps'] * a.dealt * (1.0 if w['type'] == 'UNRESISTABLE' else simunits.percent(
+                        v.armor, w['type']) / 100.0 * v.taken) * simdamage.flank_of(v, a) * simdamage.taper_of(w, v, a), a)
+                        for v in [pick] + arc_victims(w, a, pick, [c for c in targets if 'arc' in w and
+                                                                   self.hostile(a, c) and self.can_hit(w, c)])] + \
+                        simcontained.coarse(self.garrison.held(pick), w, a, simdamage.armor_scalar)    # passengers (A459)
             if w.get('sdps') and not self.shot_clock:
                 self.chilling.append((pick, w['sdps'] * a.dealt, a))
             fired = True

@@ -4,6 +4,13 @@ import math
 from engine.combat.registry import nugget
 
 
+def foes(context):
+    """The living enemies the volley's weapon can hit (LineDamage's and damage.DamageArc's candidates)."""
+    by = context.by
+    return [c for c in context.world.living() if c is not by and context.world.hostile(by, c)
+            and context.can_hit(context.weapon, c)]
+
+
 @nugget('LineDamage', 'aim')
 class LineDamage:
     """UseDynamicLineLength: the line runs from the shooter through the aimed target, as long as their flat distance,
@@ -17,16 +24,14 @@ class LineDamage:
     def apply(self, context, line):
         if not line['dynamic']:
             return
-        t, by, w = context.target, context.by, context.weapon
+        t, by = context.target, context.by
         dx, dy = t.x - by.x, t.y - by.y
         length = math.hypot(dx, dy)
         if not length:
             return
         ux, uy = dx / length, dy / length
         victims = []
-        for candidate in context.world.living():
-            if candidate is by or not context.world.hostile(by, candidate) or not context.can_hit(w, candidate):
-                continue
+        for candidate in foes(context):
             cx, cy = candidate.x - by.x, candidate.y - by.y
             along, across = cx * ux + cy * uy, abs(cx * uy - cy * ux)
             if -line['lead'] <= along <= length + line['out'] and across <= line['width'] / 2 + candidate.radius:

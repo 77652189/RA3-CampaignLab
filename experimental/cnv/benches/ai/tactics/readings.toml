@@ -984,10 +984,7 @@ proves = """simai GarrisonBuilding: when the team gets in -- the team state's fi
 plant's death in the fight leaves the player a Peacekeeper (CreateObjectDie, 054620 ext f631) the team fights in \
 state 2 (f635-f659) before it is sent on (f662)"""
 expect = "win(12, 56, '商店归AI') == [0] * 45"
-mismatch = """\
-sim 商店归AI 1 from s56 (bench s56.3 / s61.4): plant to shop 15-17 s (bench 15.3 / 20.2, the Peacekeeper fought and \
-the team sent on, model be5d767); early as the plant falls early (the reading above: 27 frames the E288 start beats, \
-~30 the R2 path)"""
+# holds since A571 (the Peacekeeper's shotgun hits every man in its 5d arc, combat/damage.arc_victims).
 
 # Bench readings of benches/ai/tactics/checks.py#engine_aipassive_distance (format: experimental/cnv/readings.py; runner: tests/conformance).
 # E104: the four builds differ in AIMicroManagerData.PassiveTargetSearchDistance only (0 / 1 / 200 / 600). Bench: all

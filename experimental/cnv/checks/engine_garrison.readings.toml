@@ -53,7 +53,7 @@ scene = {build = "engine_pkgar", check = "pk", until = 60}
 bench = "the same run: 打活 s8 65, s10 63, s12 61, s13-s61 60 -- the six peacekeepers kill the five out within 5 s and lose nobody"
 proves = "the fight after an eject (who shoots the men coming out)"
 expect = "rows[30]['打活'] == 60"
-mismatch = "模拟器 s11 放人，5 个动员兵叠在楼中心，维和的攻击令还挂着已归平民的空楼、不索敌，只有挨打的还手（打活 s12 55、s30 40；A571 ② 乘员咬住目标前 s30 21）；台上 s8 放人，维和零损失 5 秒打完。A569 试了'目标不再是敌人就作废攻击令'：pk 到 40，但弄红 a1clr（台上 Javelin 不追出楼的 NO_ATTACK 动员兵），没提交；另外模拟器维和 s9 才到楼前开火，比台上晚约 2 秒"
+mismatch = "模拟器 s11 放人，5 个动员兵叠在楼中心；A571 ① 维和霰弹 5° 锥（DamageArc）一枪打一串后打活 s12 55、s30 50（之前 40）；台上 s8 放人，维和零损失 5 秒打完。剩一个维和的差额 = 粗算少首发（#20，总控定不追）+ 模拟器维和 s9 才到楼前开火，比台上晚约 2 秒"
 
 [[reading]]
 id = "test_a_house_set_under_a_third_by_script_keeps_its_men_however_it_is_shot_at_the_bench"
@@ -69,7 +69,7 @@ scene = {build = "engine_pkgar", check = "pkp", until = 60}
 bench = "engine_pkgar pkp (CampPkGarPkp_mcp_1207_195204) 出活 出楼血: s1-s7 565 50, s10 565 45, s13 545 39, s17 545 33, s18 35 33, s20 25, s25 12, s29-s61 1 -- set to 50 %: three peacekeepers left knock it to its line, the five come out and kill them"
 proves = "the eject on the line crossed by idle infantry's fire, and the fight after it"
 expect = "rows[20]['出楼血'] <= 33 and rows[30]['出活'] == 1"
-mismatch = "放人前已对上（A571 H18a 驻军按座位分开打，pkg）：模拟器 s20 到 33、剩 3 个维和时放人，台上 s18、也是 3 个。差在放人后空地交火：模拟器 s30 出活 4（五人剩四、维和死光），台上 1——同 pkvoid / pkduel 的出楼后，待查"
+mismatch = "放人前已对上（A571 H18a 驻军按座位分开打，pkg）：模拟器 s20 到 33、剩 3 个维和时放人，台上 s18、也是 3 个。差在放人后空地交火：A571 ① 维和霰弹 5° 锥后模拟器 s30 出活 10（维和剩一、五人死光；之前 4），台上 1——临界局；模拟器的人放出后一直叠在楼心（台上会散开几步，未建模），锥一枪打五个，偏向维和"
 
 [[reading]]
 id = "test_idle_peacekeepers_reach_and_hit_a_house_at_50_percent_on_the_bench_frames"
@@ -133,4 +133,4 @@ scene = {build = "engine_pkvoid", check = "v", until = 31}
 bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B 活H 活O 活R: s1-s6 565 565 565 565, s7 565 565 65 65, s8-s9 65 65 65 65, s10 64 64 55 55, s13 60 61 34 44, s17 60 60 4 13, s20-s41 60 60 4 3 -- a house five conscripts hold set to 37 % and six attackers 450 off ordered on it: peacekeepers (B, H) or Javelins (O, R), the men NO_ATTACK in H and R; men alive + attackers alive x 10 + men inside x 100"
 proves = "after the eject everyone fights: six peacekeepers kill five men losing none, five men kill six Javelins -- muted or not (s1's men put in NO_ATTACK fire once out)"
 expect = "[rows[30][k] for k in ('活B', '活H', '活O', '活R')] == [60, 60, 4, 3]"
-mismatch = "模拟器 21 65 4 65。B：攻击令挂着已归平民的空楼、只有挨打的还手，维和丢 4 个（作废补丁 void_order.patch 后 30）；H、R：模拟器出楼后 NO_ATTACK 还在。出楼清 NO_ATTACK（noattack_out.patch）R 到 2，但 a1clr j 台上 Soviet_2 的 NO_ATTACK 出楼后照样不开火——差别疑在 s1 有醒着的遭遇战 AI（A570 H10，未查）"
+mismatch = "模拟器 50 65 55 65。B：维和霰弹 5° 锥（A571 ①）一枪打一串叠在楼心的人，21 → 50，剩一个维和的差额同 pk（#20）；O：8809d649（AM_Apartments_01 补座位）后放出的人在楼心'追 → 丢 → 回家'每帧来回跳、不追标枪兵（之前 4 对上），待修；H、R：模拟器出楼后 NO_ATTACK 还在。出楼清 NO_ATTACK（noattack_out.patch）R 到 2，但 a1clr j 台上 Soviet_2 的 NO_ATTACK 出楼后照样不开火——差别疑在 s1 有醒着的遭遇战 AI（A570 H10，未查）"

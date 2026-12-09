@@ -1,6 +1,7 @@
 """DamageNugget (step N1): a direct hit's damage through the victim's armor and the flank scalar."""
 import math
 
+from engine.combat.line_damage import foes
 from engine.combat.registry import nugget
 
 
@@ -14,6 +15,37 @@ def tapered(dmg, taper, by, victim):
         return dmg
     d = min(hi, max(lo, math.hypot(victim.x - by.x, victim.y - by.y) - victim.radius))
     return dmg - (dmg - off) * (d - lo) / (hi - lo)
+
+
+def arc_victims(w, by, target, candidates):
+    """The others a DamageDealtAtSelfPosition shot with a DamageArc (w['arc'], degrees) hits beside its aimed target:
+    each of `candidates` (living enemies it can hit) within the nugget's Radius of the shooter less its bounding circle (as `tapered`),
+    its centre within the arc either side of the line to the target. A571 ① (bench engine_pkgar pk, engine_pkvoid
+    v): six Peacekeepers kill five conscripts stacked on an emptied house's centre in seconds, losing none. INFERRED:
+    the arc a half-angle like ShockWaveArc's (engine_knock_self); centre, not extent, in the arc."""
+    if 'arc' not in w or not w.get('taper'):
+        return []
+    base = math.atan2(target.y - by.y, target.x - by.x)
+    out = []
+    for c in candidates:
+        if c is target or c is by or not c.alive:
+            continue
+        d = math.hypot(c.x - by.x, c.y - by.y)
+        off = abs((math.atan2(c.y - by.y, c.x - by.x) - base + math.pi) % (2 * math.pi) - math.pi)
+        if d - c.radius <= w['taper'][0] and (d < 1e-6 or math.degrees(off) <= w['arc']):
+            out.append(c)
+    return out
+
+
+@nugget('DamageArc', 'aim')
+class DamageArc:
+    """A self-position shot's arc adds its other victims (arc_victims) to the volley's."""
+
+    def payload(self, weapon):
+        return True if 'arc' in weapon and weapon.get('taper') else None
+
+    def apply(self, context, _):
+        context.victims = context.victims + arc_victims(context.weapon, context.by, context.target, foes(context))
 
 
 @nugget('Damage', 'victim')

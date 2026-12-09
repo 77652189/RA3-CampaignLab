@@ -16,7 +16,7 @@ from engine.data.source import SAGEXML, _inherited, _reads, _xml, labpaths, numb
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
 
 
-COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v60.json')    # v60: first clip's load range and activation (CX256); v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
+COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v62.json')    # v62: the self-position shot's DamageArc (A571; a stray v61 file exists); v60: first clip's load range and activation (CX256); v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
                                                                     # (Flags ATTACK_NEEDS_LINE_OF_SIGHT)
 
 
@@ -459,6 +459,9 @@ def _weapons(texts, base_table=None):
                      for h, _ in _blocks(bare, 'DamageNugget') if _attr(h, 'DamageTaperOff') is not None]
             if _attr(head, 'DamageDealtAtSelfPosition') == 'true' and len(taper) == 1:
                 got['taper'] = taper[0]                     # (Radius, MinRadius, DamageTaperOff): combat/damage.py
+                arc = [_attr(h, 'DamageArc') for h, _ in _blocks(bare, 'DamageNugget') if _attr(h, 'DamageArc')]
+                if arc:
+                    got['arc'] = float(arc[0].rstrip('d'))   # degrees either side of the shot (damage.arc_victims)
             if _attr(head, 'DamageDealtAtSelfPosition') is not None:     # an inheritor keeps its parent's
                 got['at_self'] = _attr(head, 'DamageDealtAtSelfPosition') == 'true'
             if any(war):
@@ -576,6 +579,7 @@ def _resolve(w, weapons, own=None):
                 **({'grapple': w['grapple']} if w.get('grapple') else {}),
                 inform=w.get('inform', []), weapon_speed=w.get('weapon_speed', 999999.0),
                 weapon_key=w.get('weapon_key'), **({'taper': w['taper']} if w.get('taper') else {}),
+                **({'arc': w['arc']} if 'arc' in w else {}),
                 **({'at_self': True} if w.get('at_self') else {}),
                 **({'still': True} if not w.get('fire_moving') else {}),     # not on its way (Sim.aim)
                 **({'self_shell': True} if w.get('self_shell') else {}),     # the burst drone's leap (A441)
