@@ -144,6 +144,7 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN):
         env.update(gamecmd.ext_logs(args))
         env.setdefault('RA3EXT_UNITS', UNITS_PLAY)          # the mod's own `units` word wins (a bench probe)
         env.setdefault('RA3EXT_SCRIPTS', '1')               # D200: scr: lines, the script timeline
+        env.setdefault('RA3EXT_OVERLAY', '1')               # D201: range rings of the selection, recent scripts
     cmd = gamecmd.launch_command(args, log, root, wait=True)
     if not inject:
         cmd.insert(1, '--no-inject')

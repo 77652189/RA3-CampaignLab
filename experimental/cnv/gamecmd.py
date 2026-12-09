@@ -83,6 +83,10 @@ def ext_logs(args):
     out = {EXT_LOGS[w]: '1' for w in words if w in EXT_LOGS}
     units = [re.fullmatch(r'units(?:(\d+)to(\d+))?', w) for w in words]
     units = [u for u in units if u]
+    ovl = [re.fullmatch(r'overlay(\w*)', w) for w in words]
+    ovl = [o for o in ovl if o]
+    if ovl:     # D201: the debug overlay; overlayall = every armed unit's range (checks the projection), +probe lines
+        out['RA3EXT_OVERLAY'] = ovl[0].group(1) or '1'
     if units:   # A496: the per-frame unit log (unit: / ucmd: / money: lines, teamlog.units); units<F>to<T> = frames
         out['RA3EXT_UNITS'] = '-'.join(units[0].groups()) if units[0].group(1) else '1'
     specs = [entry_spec(w[len('entry'):]) for w in words if w.startswith('entry') and len(w) > len('entry')]
