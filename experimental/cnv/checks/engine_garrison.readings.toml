@@ -92,4 +92,11 @@ scene = {build = "engine_pkduel", check = "d", until = 30}
 bench = "engine_pkduel d (CampPkDuelD_mcp_1207_204205) 单维 单动 六五 三五: s1 86 48 64 35, s2 80 48 64 35, s3 70 22 63 35, s4-s5 66 0 60 23, s9-s31 66 0 60 21 -- 150 apart, all idle: one peacekeeper kills one conscript by s4 at 66 %; six kill five losing none; three against five end two to one"
 proves = "the open fight under pk / pkp's eject: the peacekeeper's shotgun against conscripts"
 expect = "[rows[s]['单动'] for s in (1, 4)] == [48, 0] and rows[30]['单维'] == 66 and rows[30]['三五'] == 21"
-mismatch = "单维末 58（台上 66）、三五末 10（台上 21），六五一致。A569 查明不是维和伤害偏低：每发 26（锥形递减，台上 48→22→0 也是一步 26）、周期 23 帧都对；台上 s1 已挨两发是因为这局没有逻辑帧号、s 秒是墙钟、观察开始前已开打，开头几秒不能比。单维差在粗算模式把每发摊成平均输出、少了首发（shot_clock 下 62，再去掉开局装弹 65）；三五差在模拟器的闲站追打（R8，守护者坦克对拍的）让幸存者走近接着打，台上 s9 后 2 维和 1 动员兵 22 秒互不交火"
+mismatch = "单维末 58（台上 66）、三五末 10（台上 21），六五一致。A569 查明不是维和伤害偏低：每发 26（锥形递减，台上 48→22→0 也是一步 26）、周期 23 帧都对；台上 s1 已挨两发是因为这局没有逻辑帧号、s 秒是墙钟、观察开始前已开打，开头几秒不能比。单维差在粗算模式把每发摊成平均输出、少了首发（shot_clock 下 62，再去掉开局装弹 65）；三五差在模拟器的闲站追打（R8，守护者坦克对拍的）让幸存者走近接着打，台上 s9 后 2 维和 1 动员兵 22 秒互不交火（但 engine_pkidle 台上一对一 175 / 195 都走近开打，闲站追打对步兵也对，三五的不交火另有原因，未查明）"
+
+[[reading]]
+id = "test_an_idle_infantryman_goes_after_an_enemy_in_sight_out_of_range_at_the_bench"
+scene = {build = "engine_pkidle", check = "i", until = 31}
+bench = "engine_pkidle i (CampPkIdleI_mcp_1208_184842) 维B 维H 维O 维R: s1 1048 1049 1049 74, s2 1048 1049 1049 49, s3 1022 1023 1023 23, s4 1000 1023 1023 23, s5-s31 1000 1000 1000 0 -- one peacekeeper, one conscript, idle, 150 / 175 / 195 / 195 apart (R: the conscript NO_ATTACK); the conscript's health + 1000 once the peacekeeper is hurt"
+proves = "A569 H5 out: idle infantry walk up to an enemy within sight (200) beyond the weapons' 150 (idle_chase, as the Guardian); both sides do (H, O: the peacekeeper hurt too)"
+expect = "[rows[30][k] for k in ('维B', '维H', '维O', '维R')] == [1000, 1000, 1000, 0]"

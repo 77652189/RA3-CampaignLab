@@ -334,8 +334,37 @@ def duel_test(m):
     return t
 
 
+# A569 H5: does an idle infantryman go after an enemy in sight (200) but out of range (150)? lane: (centre distance,
+# the conscript NO_ATTACK); one peacekeeper, one conscript
+IDLE = {'base': (150.0, False), 'high': (175.0, False), 'order': (195.0, False), 'removed': (195.0, True)}
+
+
+def idle_mission():
+    m = Mission(name='CampPkIdle', map=probe_range, units=[], facts={})
+    for lane, (d, _) in IDLE.items():
+        for side, tmpl, y in (('p1', PK, 200.0), ('s1', MAN, 200.0 + d)):
+            m.put(tmpl, f'{lane} gun', 0.0, y, side=side, role=f'{lane} {side} 0', name=_man(lane, side, 0))
+    return m
+
+
+def idle_test(m):
+    """维B 维H 维O 维R: per lane the conscript's health + 1000 while the peacekeeper is hurt."""
+    t = Test()
+    t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]
+                            + [('UNIT_CHANGE_OBJECT_STATUS', _man(lane, 's1', 0), 'NO_ATTACK', 1)
+                               for lane, (_, mute) in IDLE.items() if mute]))
+    for lane in IDLE:
+        c = f'CNV_PkIdle_{lane[0].upper()}'
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        counted(c, f'维{lane[0].upper()}', t, health=_man(lane, 's1', 0))
+        t.scripts.append(Script(f'Test - {c} hurt', [('UNIT_HEALTH', _man(lane, 'p1', 0), 0, 100)],
+                                [('INCREMENT_COUNTER', 1000, c)], once=False))
+    t.bench = [('bench_watch', dict(seconds=30.0, every=1, sheet=False, lines=len(t.counters)))]
+    return t
+
+
 MISSION = {'engine_garrison': mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
-           'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission}
+           'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
                               'hp': lambda m: garrison_test(m, hp=True),
                               'del': del_test},       # R3 step X 4: CampGarrisonDel
@@ -345,4 +374,5 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
                            'pkp': lambda m: pk_test(m, out=50)},      # A564 H3: the house at 50 %
           'engine_pkgx': {'x': pkx_test},            # A564 H1/H3: CampPkGxX
           'engine_pkgy': {'y': lambda m: pkx_test(m, PKY)},   # A565 side or kind: CampPkGyY
-          'engine_pkduel': {'d': duel_test}}                  # A569: CampPkDuelD
+          'engine_pkduel': {'d': duel_test},                  # A569: CampPkDuelD
+          'engine_pkidle': {'i': idle_test}}                  # A569 H5: CampPkIdleI
