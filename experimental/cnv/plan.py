@@ -1417,7 +1417,7 @@ class Compiler:
                 self.orders(spec, [n], w)))
         m.scripts.append(Script(f'CNV {self.tag} - Ferry {tag} off', [('NAMED_NOT_DESTROYED', ship)]
                                 + [inside(n, 'ENCLOSED') for n in names],
-                                [('MOVE_NAMED_UNIT_TO', ship, self.mark(away))], levels=levels))
+                                self.ctx.order('move', [ship], self.mark(away), 's1'), levels=levels))
         if ship not in self.ferried:
             self.ferried.add(ship)
             m.scripts.append(Script(f'CNV {self.tag} - Ferry {key} gone', [

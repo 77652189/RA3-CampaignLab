@@ -57,7 +57,10 @@ def test_the_docks_send_engineers_to_take_the_plants_back():
     m, _, _ = build.resolve('a1', '')
     takes = {a[1:] for s in m.scripts for a in s.do if a[0] == 'NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED'}
     assert {(who.split()[-2], what, at) for who, what, at in takes} == {
-        ('SovietEngineer', 'Command_CaptureBuilding', m.role(p).name) for p in ('st_p1', 'st_p3')}
+        ('SovietEngineer', 'Command_CaptureBuilding', m.role(p).name) for p in ('st_p5', 'st_p3')}
+    # by Bullfrog (载): each wave's engineer is thrown next to its plant (east sea: P5, west bay: P3)
+    assert any(a[0] == 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT' and 'EjectPassengers' in a[2]
+               for s in m.scripts for a in s.do)
 
 
 def test_only_forward_barracks_has_an_engineer_entry():

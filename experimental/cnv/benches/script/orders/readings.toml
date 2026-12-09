@@ -1463,3 +1463,18 @@ expect = [
     "all(r['新占'] == 1010 and r['抢回'] == 2020 for t, r in zip(times, rows) if 15 <= t <= 34)",
     "all(r['无敌血'] == 100 for r in rows)",
 ]
+
+[[reading]]
+id = "a_bullfrog_throws_its_engineer_who_takes_the_plant_once_down_and_the_empty_frog_may_be_sent_off"
+scene = {build = "engine_frogcap", check = "a", until = 40}
+bench = "CampFrogCapA_mcp_1209_021200 (帧数 from GO): 工兵 221 f7-45, 661 f53, 446 f159-188, 406 f196, 404 f265, 400 f303 to the end; 归属 0 to f188, 10 f196, 11 f303 on; 牛蛙 331 f7, 31 f29, 33 f75, 3 f91, 0 f212. sim: 446 f136, 归属 10 f181, 11 f241; 牛蛙 31 f46, 33 f76, 3 f91, 0 f196."
+proves = "garrison.eject + cond_object.named_building_is_empty: a man thrown by SpecialPower_EjectPassengers (B: made, put in and thrown in one frame, as plan.py's 载 wave) is AIRBORNE_TARGET in the air and takes a plant on Command_CaptureBuilding given once he is down; the same order given in the air is dropped (A: he stands at the landing, 工兵 4, for good); NAMED_BUILDING_IS_EMPTY holds for a living Bullfrog that has thrown its man (A's frog sent off and deleted at once). The airborne time is not asserted: bench B ~150 frames, C (thrown from ~1000) ~190, sim 125 both (garrison.CHUTE, engine_freefall)"
+expect = [
+    "all(r['归属'] == 0 for r in rows if r['帧数'] <= 165)",
+    "all(r['归属'] >= 10 for r in rows if r['帧数'] >= 200)",
+    "rows[-1]['归属'] == 11 and rows[-1]['工兵'] == 400",
+    "any(r['工兵'] == 221 for r in rows) and any(r['工兵'] == 446 for r in rows)",
+    "all(r['牛蛙'] < 100 for r in rows if r['帧数'] >= 50) and all(r['牛蛙'] < 10 for r in rows if r['帧数'] >= 95)",
+    "all(r['牛蛙'] == 0 for r in rows if r['帧数'] >= 230)",
+]
+

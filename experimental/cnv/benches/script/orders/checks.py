@@ -4282,7 +4282,7 @@ def engine_frogcap():
             (2, ('NAMED_BUILDING_IS_EMPTY', _n(f'{r} Frog'))),
             (4, ('NAMED_INSIDE_AREA', _n(f'{r} Frog'), boxes['exit', r])))])
         s8.frames(t, 'CNV_FC_Frames', '帧数', [going])
-        t.expect = [('归属', 40, '==', 111, RUN)]
+        t.expect = [('归属', 40, '==', 11, RUN)]        # bench 12-09: A's order in the air is dropped (readings.toml)
         t.bench = [('bench_watch', dict(every=0.5, sheet=False, lines=len(t.counters), seconds=RUN))]
         return t
 

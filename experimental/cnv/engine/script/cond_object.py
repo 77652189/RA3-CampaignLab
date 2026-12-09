@@ -249,9 +249,10 @@ def type_selected(sim, name, a):
 def named_building_is_empty(sim, name, a):
     # retail batch 4 (round 238, benches/script/orders/checks.py#engine_sighted all)
     # (object): a living garrison holding nobody -- 驻军 1 -> 3: H2 empty again once its man was ordered out;
-    # H3 killed reads false (gone), as do a barracks and a tank (no garrison). A transport INFERRED as these
+    # H3 killed reads false (gone), as do a barracks and a tank (no garrison). A transport the same: a Bullfrog
+    # empty once it threw its man (benches/script/orders/checks.py#engine_frogcap a, 牛蛙 A 1 -> 3, 12-09)
     b = sim.body(a[0])
-    return bool(b and b.alive and sim.garrison.spec(b) is not None
+    return bool(b and b.alive and sim.garrison.box(b) is not None
                 and not [u for u in sim.garrison.held(b) if u.alive])
 
 

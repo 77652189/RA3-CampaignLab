@@ -222,8 +222,13 @@ def landings(mm, ground=None):
     for s in mm.scripts:
         if s.name.startswith('Test'):
             continue
+        # a 载 wave (plan.ferry): its men go into the transport in the frame they are made, and the transport throws
+        # them and is sent off -- neither ever lands from that waypoint
+        ferried = {a[0] for name, *a in s.do if name == 'NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY'}
+        ferried |= {a[0] for name, *a in s.do if name == 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT'
+                    and 'EjectPassengers' in a[1]}
         for name, *a in s.do:
-            if name in CREATES and a[3] in mm.waypoints:
+            if name in CREATES and a[3] in mm.waypoints and a[0] not in ferried:
                 starts.setdefault(a[1], mm.waypoints[a[3]])
     out = []
     for tmpl, start in starts.items():
