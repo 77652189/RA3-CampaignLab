@@ -24,7 +24,8 @@ EXT_LAUNCH = os.environ.get('RA3EXT_LAUNCH') or os.path.join(EXT, 'ra3ext_launch
 DLL = os.path.join(EXT, 'ra3ext.dll')
 ENTRIES = os.path.join(labpaths.WORK, 're', 'inject_entries.json')   # private: entry set name -> RA3EXT_ENTRY spec
 EXT_LOGS = {'dock': 'RA3EXT_DOCK',      # ra3ext.allow word -> the variable the dll turns that log on by (D173)
-            'target': 'RA3EXT_TARGET'}  # D174: the tgt: hooks cut aiexpb50 from f2078 to ~f830; Mission.ext_logs
+            'target': 'RA3EXT_TARGET',  # D174: the tgt: hooks cut aiexpb50 from f2078 to ~f830; Mission.ext_logs
+            'scripts': 'RA3EXT_SCRIPTS'}  # D200: scr: a script's actions starting (launcher step 6)
 GAME_SHA = ('d9b6b37d09e4',)            # the .game we inject into: 1.13 with the large-memory patch (user 12-07)
 
 

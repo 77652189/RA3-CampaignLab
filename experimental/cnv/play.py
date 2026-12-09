@@ -143,6 +143,7 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN):
     if inject and gamecmd.ext_wanted(args):
         env.update(gamecmd.ext_logs(args))
         env.setdefault('RA3EXT_UNITS', UNITS_PLAY)          # the mod's own `units` word wins (a bench probe)
+        env.setdefault('RA3EXT_SCRIPTS', '1')               # D200: scr: lines, the script timeline
     cmd = gamecmd.launch_command(args, log, root, wait=True)
     if not inject:
         cmd.insert(1, '--no-inject')
@@ -251,6 +252,11 @@ def digest(run_dir, player=PLAYER):
             lines += ['', '| 秒 | 帧 | id | 模板 |', '|---|---|---|---|']
             names = template_names()
             lines += [f"| {e['t']} | {e['f']} | {e['id']} | {names.get(e['tp'], e['tp'])} |" for e in lost]
+        scr = [e for e in seg if e['kind'] == 'script']
+        if scr:   # D200: each run of a script once (a script firing every frame logs its first frame only)
+            lines += ['', f'脚本触发（{len(scr)} 次开头；T 条件真、F 走假动作、S 顺序脚本一步）：', '',
+                      '| 秒 | 帧 | 脚本 | 真假 |', '|---|---|---|---|']
+            lines += [f"| {e['t']} | {e['f']} | {e['name']} | {e['tf']} |" for e in scr]
     text = '\n'.join(lines) + '\n'
     with open(os.path.join(run_dir, 'summary.md'), 'w', encoding='utf-8') as f:
         f.write(text)

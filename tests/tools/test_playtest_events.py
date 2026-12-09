@@ -30,6 +30,13 @@ def test_only_the_players_gone_units_are_losses(tmp_path):
     assert got[2:4] == [('unit_lost', 45, 1, None), ('gone', 45, 2, None)]
 
 
+def test_a_script_line_is_a_script_event_with_its_whole_name(tmp_path):
+    (tmp_path / 'ra3ext.log').write_text('scr: frame=30 tf=T n=1 name=Wave 2 go\nscr: frame=45 tf=F n=3 name=007\n',
+                                         encoding='utf-8')
+    got = [(e['kind'], e['f'], e.get('name'), e.get('tf')) for e in teamlog.events(str(tmp_path / 'ra3ext.log'), 2)]
+    assert got == [('script', 30, 'Wave 2 go', 'T'), ('script', 45, '007', 'F'), ('end', 45, None, None)]
+
+
 def test_a_frame_going_back_starts_a_segment_where_ids_spawn_again(tmp_path):
     got = run(tmp_path, unit(15, 1, 2), 'unitn: frame=900 n=1', unit(15, 1, 2), 'unitgone: frame=30 id=1',
               'unitn: frame=60 n=0')
