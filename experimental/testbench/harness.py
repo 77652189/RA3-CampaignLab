@@ -448,6 +448,8 @@ class Session:
         self.run_from = None        # when the current running stretch began (time.monotonic), None while paused
         self.rate = 1.0             # the speed the mission runs at now: x1 till speed_up
         self.boxes = boxes          # pid -> the game's dialog boxes (a stand-in in tests)
+        self.ext = True             # False: never through the ra3ext launcher (play.py run --no-inject)
+        self.ext_env = {}           # ra3ext log defaults under the mod's own ra3ext.allow words (play.py run)
 
     # -- life cycle -------------------------------------------------------------------------------------------
     def start(self, mod, visible=False, timeout=150, hold=True, steps=None, chapter=None, menu_frames=0.0,
@@ -542,7 +544,7 @@ class Session:
         """The game's process: Popen, or -- for a mod that asks for ra3ext (ext_wanted) -- the launcher's child, held
         as a GameProcess (the launcher prints the game's pid and exits). ra3ext's log goes to the run folder."""
         self.ext_log = None
-        if not ext_wanted(args):
+        if not (self.ext and ext_wanted(args)):
             return subprocess.Popen(args, cwd=BENCH, env=env)
         if not os.path.isfile(EXT_LAUNCH):
             raise BenchError(f'the mod asks for ra3ext (ra3ext.allow) but {EXT_LAUNCH} is missing: build.bat in '
@@ -551,6 +553,7 @@ class Session:
         if hand_plan(args, self.run_dir):
             self._say('ra3ext plan handed to CNVCmd (ra3ext_plan.txt -> ra3ext_cmd.txt)')
         env = {k: v for k, v in env.items() if k not in EXT_LOGS.values() and k != 'RA3EXT_ENTRY'}
+        env.update(self.ext_env)
         env.update(ext_logs(args))
         r = subprocess.run(ext_command(args, self.ext_log), capture_output=True, text=True, errors='replace', env=env,
                            timeout=60)

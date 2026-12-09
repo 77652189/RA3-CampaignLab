@@ -2,7 +2,7 @@
 through the injector, bring the run's log home.
 
   python -I -X utf8 experimental/cnv/play.py status [--lang zh|intl] [--json]
-  python -I -X utf8 experimental/cnv/play.py run [<mod>] --game bench|steam [--seconds N] [--no-inject] [--json]
+  python -I -X utf8 experimental/cnv/play.py run [<mod>] --game bench|steam [--seconds N] [--no-inject] [--menus] [--json]
   python -I -X utf8 experimental/cnv/play.py update [campaign|<build>] [--lang zh|intl] [--json]
   pythonw experimental/cnv/play.py gui [--game bench|steam]          the player's window (tkinter)
   python -I -X utf8 experimental/cnv/play.py digest <run folder>      events.jsonl + summary.md again (a bench run's too)
@@ -10,7 +10,7 @@ through the injector, bring the run's log home.
 status recomputes the campaign's fingerprints from the missions (buildstamp.py: no SDK, a few seconds) against the
 cnv_build.json the build wrote; exit 0 fresh, 1 stale, 2 unknown. run starts <game>\\Data\\RA3_1.13.game directly
 through ra3ext_launch (gamecmd.py: the bench's command line too) and waits for the game to exit (or kills it after
---seconds); the run folder work/playtest/<time>-<mod>/ holds ra3ext.log, meta.json and what digest makes of the log
+--seconds; on the bench the harness walks the menus into the mission first, --menus stays on them); the run folder work/playtest/<time>-<mod>/ holds ra3ext.log, meta.json and what digest makes of the log
 (events.jsonl, summary.md: spawns and losses off ra3ext's unit log, UNITS_PLAY); one line of JSON with --json.
 STEAM_INJECT gates injection into the Steam game (off until step 4, section 6). Scripted runs are windowed (WIN);
 only the gui's 开始 on Steam goes fullscreen by the player's Options.ini. Nothing polls and nothing stays running once the game is gone.
@@ -22,6 +22,7 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -117,37 +118,8 @@ def _kill(pid):
     subprocess.run(['taskkill', '/PID', str(pid), '/F'], capture_output=True)
 
 
-def run(mod, game='bench', seconds=None, inject=True, win=WIN):
-    """Start `mod` on `game` and wait for it to exit (killed after `seconds`); the run's JSON (launcher.md R1).
-    `win` (w, h) a window; None = the player's Options.ini (fullscreen: the gui's 开始 on Steam)."""
-    t0 = time.monotonic()
-    root = GAMES[game]
-    checks = preflight(mod, game, inject)
-    stop = [w for k, w in checks if k == 'stop']
-    if stop:
-        return {'exit': None, 'inject': 'no', 'reason': stop[0], 'caps': {}, 'seconds': 0, 'run_dir': None}
-    inject = inject and not checks
-    began = datetime.datetime.now()
-    args = gamecmd.game_args(root, skudef(mod), win)
-    env = {k: v for k, v in os.environ.items() if not k.startswith('RA3EXT_')}
-    slot = None
-    if game == 'bench':                                 # the bench copy: one slot of its queue (slots.py)
-        slot = slots.take_waiting('play.py', note=skudef(mod))
-        if slot is None:
-            return {'exit': None, 'inject': 'no', 'reason': 'bench busy (no slot, or another game is up)', 'caps': {},
-                    'seconds': round(time.monotonic() - t0, 1), 'run_dir': None}
-        env['CNV_SHOT_DIR'] = slots.shots_dir(slot)
-    run_dir = os.path.join(RUNS, began.strftime('%Y%m%d-%H%M%S') + '-' + mod)
-    os.makedirs(run_dir, exist_ok=True)
-    log = os.path.join(run_dir, 'ra3ext.log')
-    if inject and gamecmd.ext_wanted(args):
-        env.update(gamecmd.ext_logs(args))
-        env.setdefault('RA3EXT_UNITS', UNITS_PLAY)          # the mod's own `units` word wins (a bench probe)
-        env.setdefault('RA3EXT_SCRIPTS', '1')               # D200: scr: lines, the script timeline
-        env.setdefault('RA3EXT_OVERLAY', '1')               # D201: range rings of the selection, recent scripts
-    cmd = gamecmd.launch_command(args, log, root, wait=True)
-    if not inject:
-        cmd.insert(1, '--no-inject')
+def _launched(cmd, env, slot, seconds):
+    """The launcher waits for the game (killed after `seconds`): its first line, killed, its fields."""
     try:
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace',
                              env=env)
@@ -172,12 +144,81 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN):
     finally:
         if slot:
             slots.release(slot)
+    return first, killed, got
+
+
+def _walked(mod, seconds, inject, ext_env, log):
+    """A bench run into the mission itself: the harness walks the menus (a game left on the main menu shows only the
+    "connection lost" box, D201), the mission runs `seconds` (None: till the game exits), ra3ext's log comes to `log`.
+    The launcher's fields of run(): pid, inject, dll_loaded, exit; plus bench_run, the harness's run folder."""
+    harness = _load('harness', os.path.join(HERE, '..', 'testbench', 'harness.py'))
+    S = harness.Session()
+    S.ext, S.ext_env = inject, ext_env
+    try:
+        r = S.start(mod, hold=False)
+    except harness.BenchError as e:
+        return {'inject': 'no', 'reason': f'menus: {e}', 'bench_run': S.run_dir}
+    t0 = time.monotonic()
+    while S.p.poll() is None and (seconds is None or time.monotonic() - t0 < seconds):
+        time.sleep(1)
+    code = S.p.poll()
+    S.stop()
+    ext = bool(S.ext_log)
+    got = {'pid': str(r['pid']), 'inject': 'yes' if ext else 'no', 'dll_loaded': 'yes' if ext else None,
+           'bench_run': S.run_dir, 'reason': next((x for x in S.log if x.startswith('in game')), '')}
+    if code is not None:
+        got['exit'] = str(code)
+    if ext and os.path.isfile(S.ext_log):
+        shutil.copyfile(S.ext_log, log)
+    return got
+
+
+def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None):
+    """Start `mod` on `game` and wait for it to exit (killed after `seconds`); the run's JSON (launcher.md R1).
+    `win` (w, h) a window; None = the player's Options.ini (fullscreen: the gui's 开始 on Steam). `walk` (default: on
+    the bench) walks the menus into the mission (_walked; the bench's window size); off, the game stays on its menus."""
+    walk = game == 'bench' if walk is None else walk
+    t0 = time.monotonic()
+    root = GAMES[game]
+    checks = preflight(mod, game, inject)
+    stop = [w for k, w in checks if k == 'stop']
+    if stop:
+        return {'exit': None, 'inject': 'no', 'reason': stop[0], 'caps': {}, 'seconds': 0, 'run_dir': None}
+    inject = inject and not checks
+    began = datetime.datetime.now()
+    args = gamecmd.game_args(root, skudef(mod), win)
+    env = {k: v for k, v in os.environ.items() if not k.startswith('RA3EXT_')}
+    slot = None
+    if game == 'bench' and not walk:                    # the bench copy: one slot of its queue (slots.py)
+        slot = slots.take_waiting('play.py', note=skudef(mod))
+        if slot is None:
+            return {'exit': None, 'inject': 'no', 'reason': 'bench busy (no slot, or another game is up)', 'caps': {},
+                    'seconds': round(time.monotonic() - t0, 1), 'run_dir': None}
+        env['CNV_SHOT_DIR'] = slots.shots_dir(slot)
+    run_dir = os.path.join(RUNS, began.strftime('%Y%m%d-%H%M%S') + '-' + mod)
+    os.makedirs(run_dir, exist_ok=True)
+    log = os.path.join(run_dir, 'ra3ext.log')
+    if inject and gamecmd.ext_wanted(args):
+        env.update(gamecmd.ext_logs(args))
+        env.setdefault('RA3EXT_UNITS', UNITS_PLAY)          # the mod's own `units` word wins (a bench probe)
+        env.setdefault('RA3EXT_SCRIPTS', '1')               # D200: scr: lines, the script timeline
+        env.setdefault('RA3EXT_OVERLAY', '1')               # D201: range rings of the selection, recent scripts
+    cmd = gamecmd.launch_command(args, log, root, wait=True)
+    if not inject:
+        cmd.insert(1, '--no-inject')
+    if walk:                                            # the harness takes the slot and walks the menus
+        got = _walked(mod, seconds, inject, {k: v for k, v in env.items() if k.startswith('RA3EXT_')}, log)
+        first, killed = '', 'exit' not in got and 'pid' in got
+    else:
+        first, killed, got = _launched(cmd, env, slot, seconds)
     logtext = open(log, encoding='utf-8', errors='replace').read() if os.path.isfile(log) else ''
     caps = {k: s for k, (s, _) in gamecmd.caps(logtext).items()}
     out = {'exit': None if killed else int(got['exit']) if got.get('exit', '').lstrip('-').isdigit() else None,
            'killed': killed, 'inject': got.get('inject', 'no'), 'reason': got.get('reason') or first.strip()[:200],
            'dll_loaded': got.get('dll_loaded'), 'caps': caps, 'seconds': round(time.monotonic() - t0, 1),
            'run_dir': run_dir, 'noinject': [w for _, w in checks]}
+    if got.get('bench_run'):
+        out['bench_run'] = got['bench_run']
     stamp = buildstamp.read(os.path.join(MODS, mod)) or {}
     meta = dict(out, build=mod, game=game, game_sha=gamecmd.game_sha(root), dll=buildstamp._file_sha(gamecmd.DLL),
                 stamp=stamp.get('spec'), began=began.isoformat(timespec='seconds'),
@@ -389,7 +430,8 @@ def gui(game='steam'):
         say.set('游戏开着；关掉游戏后这里会写本局日志在哪')
         root.withdraw()
         threading.Thread(target=lambda: root.after(0, finished, run(mod, game, BENCH_LIMIT if game == 'bench' else None,
-                                                                       inject=inject, win=WIN if game == 'bench' else None)),
+                                                                       inject=inject, win=WIN if game == 'bench' else None,
+                                                                       walk=False)),
                          daemon=True).start()
 
     def finished(out):
@@ -415,6 +457,7 @@ def main(argv=None):
     ap.add_argument('--game', default='bench', choices=sorted(GAMES))
     ap.add_argument('--seconds', type=float)
     ap.add_argument('--no-inject', action='store_true')
+    ap.add_argument('--menus', action='store_true', help='bench: stay on the menus, no walk into the mission')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
     lang = a.lang or load_settings()['lang']
@@ -430,7 +473,7 @@ def main(argv=None):
     if a.what == 'update':
         out = update(a.target or build.CAMPAIGN, lang)
     else:
-        out = run(a.target or shell_mod(lang), a.game, a.seconds, not a.no_inject)
+        out = run(a.target or shell_mod(lang), a.game, a.seconds, not a.no_inject, walk=False if a.menus else None)
     print(json.dumps(out, ensure_ascii=False) if a.json else '\n'.join(f'{k}: {v}' for k, v in out.items()))
     return 0 if out.get('ok', out.get('inject') == 'yes' or a.no_inject) else 1
 
