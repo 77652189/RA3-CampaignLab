@@ -102,5 +102,22 @@ def terrain(m):
     tiles.store()
 
 
+SCENERY = []
+
+
+def ground():
+    """The heights as the simulator asks them (sim.Ground): the level ground with the moats dug, without the map
+    (d_mapbase_plan S5 replaces this with reading the written .map)."""
+    import platprops
+    w, h, b = platmap.CONTAINER
+    return platprops.Ground(e=pens(np.full((h, w), GROUND, np.float32), b)[0].astype(np.float32))
+
+
+def impassable():
+    """Field 0's cells as the simulator asks them: the 'zero three' and 'zero' rings."""
+    w, h, b = platmap.CONTAINER
+    return pens(np.full((h, w), GROUND), b)[1][0]
+
+
 def like(m, objs, tmpl):
     return island.like(m, objs, tmpl)

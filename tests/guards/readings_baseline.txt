@@ -7,7 +7,7 @@
 25 experimental/cnv/benches/body_death/state/readings.toml
 58 experimental/cnv/benches/economy/construction/readings.toml
 23 experimental/cnv/benches/map/fixtures/readings.toml
-61 experimental/cnv/benches/movement/pathing/readings.toml
+63 experimental/cnv/benches/movement/pathing/readings.toml
 94 experimental/cnv/benches/script/control/readings.toml
 113 experimental/cnv/benches/script/orders/readings.toml
 11 experimental/cnv/benches/ui/presentation/readings.toml

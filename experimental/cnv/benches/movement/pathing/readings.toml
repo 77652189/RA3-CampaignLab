@@ -671,3 +671,23 @@ bench = "2026-12-02 engine_teamface:d after UNIT_SET_TEAM, tstate hd (alpha/beta
 proves = "act_order.team_face: both parked members turn towards the living named target; the outside tank keeps its heading. Moving members/targets, invalid targets and exact turn timing remain gaps."
 let = {roles = "('alpha', 'beta', 'control')", matches = "lambda scene, values: all(abs((heading(role, scene) - native + 180) % 360 - 180) <= 1 for role, native in zip(roles, values))", samples = "[row for row in held if row['逻辑帧'] >= 44]"}
 expect = ["matches('before', (0, 0, 0))", "matches('after', (-120, -135, 0))", "matches('held', (-120, -135, 0))", "samples and all(row['队员数'] == 2 and row['存活位'] == 7 for row in samples)"]
+
+# Bench readings of engine_bits in checks.py (maps/probe_bits.py): each pen's counter 11 both units out, 1 the first,
+# 10 the second, 0 neither (bench 2026-11-04 CampBitsBits / CampBitsWater, in checks.py's docstring until 12-09).
+
+[[reading]]
+id = "bits_field_one_holds_the_players_units_field_three_does_not_reopen_zero"
+scene = {build = "engine_bits", check = "bits", until = 25}
+bench = "玩家位 0 (field 1 holds the player's tank and warrior), 空军位 11 (field 6 holds neither the Cryocopter nor the tank), 零加三 0 (fields 0 + 3: field 3 does not reopen field 0), 玩家位敌 11 (field 1 does not hold the enemy's) (bench 2026-11-04 engine_bits bits)"
+proves = "sim.Ground: only BlendTileData field 0 shuts the ground (retail.Terrain / a probe's impassable()); fields 3 and 6 open and shut nothing"
+expect = "(rows[-1]['玩家位'], rows[-1]['空军位'], rows[-1]['零加三'], rows[-1]['玩家位敌']) == (0, 11, 0, 11)"
+mismatch = "sim 玩家位 11, bench 0: the simulator does not read field 1 (impassable to the player's units only)"
+
+[[reading]]
+id = "bits_moats_at_270_300_315_hold_330_lets_out"
+scene = {build = "engine_bits", check = "water", until = 25}
+bench = "沟270 0, 沟300 0, 沟315 0, 沟330 11: the water (200 world) holds a tank and a warrior on a moat floor at 315 ours (197 world) and not at 330 (206): its logic edge lies in (315, 330] ours, as 200 world = 320 by the 0.625 scale (bench 2026-11-04 engine_bits water)"
+proves = """sim.Ground: the simulator reads the same, but by the moat's sides (20 ours a cell > STEEP; 330's are 10 deep, half \
+a cell) and not by the water -- the game has no bit set on row 2. This reading does not pin the waterline: a run with \
+sides under STEEP would (d_mapbase_plan I1)."""
+expect = "(rows[-1]['沟270'], rows[-1]['沟300'], rows[-1]['沟315'], rows[-1]['沟330']) == (0, 0, 0, 11)"
