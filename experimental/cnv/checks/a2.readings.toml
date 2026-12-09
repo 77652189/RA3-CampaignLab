@@ -6,7 +6,6 @@ scene = {build = "a2", check = "routes", until = 120}
 bench = "After staging at bridgeFar, s25-s28 路线 1: a first-wave Conscript crossed bridgeCrossing; final 63"
 proves = "The plan's bridge force can move from the east camp to the west bridgehead over the map's native bridge."
 expect = "(counter('A2 Routes') & 1) == 1"
-mismatch = "sim 62, bench 63: the height-field route grid for a native map treats the water between the bridge endcaps as closed to infantry; the native game routes over the deck."
 
 [[reading]]
 id = "the_highway_river_and_lake_each_reach_their_approach"
