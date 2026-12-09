@@ -166,7 +166,7 @@ def _warehouses(name, lanes):
     return m
 
 
-def clr_test(m, jav=False):
+def clr_test(m, jav=False, pos=False):
     t = Test()
     p1 = m.player('p1')
     ins = {lane: [f'{_house(lane)} In {j}' for j in range(2)] for lane in CLR}
@@ -178,6 +178,24 @@ def clr_test(m, jav=False):
     t.scripts.append(Script('Test - start', [], start))
     t.scripts.append(Script('Test - order', [('TIMER_EXPIRED', 'Test Order')],
                             [('NAMED_ATTACK_NAMED', n, _house(lane)) for lane in CLR for n in ats[lane]]))
+    t.bench = [('bench_watch', dict(seconds=RUN['clr'], every=1, sheet=False, lines=4))]
+    if pos:                             # A571 H14: where the jav lane's two come out -- 20-wide strips off the house
+        cx, cy = m.site(CLR['jav'][0] + ' gun', 0.0, 1700.0)      # centre, x 1..20 from -200, y 1..15 from -200
+        for k, n in enumerate(ins['jav']):
+            for ax, bands in (('X', 20), ('Y', 15)):
+                c = f'CNV_A1C_{ax}{k}'
+                t.counters.append((c, f'{ax}{k}'))
+                t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+                for b in range(bands):
+                    lo = -200.0 + 20.0 * b
+                    box = (cx + lo, cy - 200, cx + lo + 20, cy + 200) if ax == 'X' else \
+                        (cx - 200, cy + lo, cx + 200, cy + lo + 20)
+                    area = f'CNV A1C {ax}{b}'
+                    t.areas[area] = [(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])]
+                    t.scripts.append(Script(f'Test - {c} {b}', [('NAMED_INSIDE_AREA', n, area)],
+                                            [('SET_COUNTER', c, b + 1)], once=False))
+        t.expect = [('X0', 0, 'ever>=', 1, RUN['clr'])]
+        return t
     step = {lane: 10 ** i for i, lane in enumerate(CLR)}
     _total(t, 'CNV_A1C_Men', '人', [(step[lane], ('UNIT_HAS_OBJECT_STATUS', n, status('ENCLOSED')))
                                    for lane in CLR for n in ins[lane]]
@@ -190,7 +208,6 @@ def clr_test(m, jav=False):
     t.scripts.append(Script('Test - hp', [], [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', _house(lane), c)
                                               for lane, (c, _) in zip(CLR, hp)], once=False))
     t.expect = [('人', 0, 'ever>=', 1, RUN['clr'])]
-    t.bench = [('bench_watch', dict(seconds=RUN['clr'], every=1, sheet=False, lines=4))]
     return t
 
 
@@ -418,7 +435,9 @@ MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire
 AI = {'base': (True, True), 'high': (False, True), 'order': (False, True), 'removed': (False, True),
       'switch': (True, True)}
 CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)},
-          'engine_a1clr': {'clr': clr_test, 'j': lambda m: clr_test(m, jav=True)},'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test},
+          'engine_a1clr': {'clr': clr_test, 'j': lambda m: clr_test(m, jav=True),
+                           'p': lambda m: clr_test(m, pos=True)},       # A571 H14: CampA1ClrP
+          'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test},
           'engine_a1stop': {'stp': stop_test}, 'engine_a1stq': {'q': lambda m: stop_test(m, STQ)},  # A565 CampA1StqQ
           'engine_a1str': {'r': lambda m: stop_test(m, STR)},  # A566 CampA1StrR
           'engine_a1pick': {'pri': pick_test, 'ret': lambda m: pick_test(m, True)}}

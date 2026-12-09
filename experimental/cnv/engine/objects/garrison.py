@@ -543,7 +543,8 @@ class Garrisons:
             u.aiupdate.command('goal')
 
     def out(self, u):
-        """u out of the building it is in (where the building stands, INFERRED)."""
+        """u out of the building it is in, where the building stands, not at its seat (A571 bench engine_a1clr p: both
+        out at the centre, then a few steps off it -- that walk not modelled)."""
         world = self.world
         g = self.where.pop(u.serial, None) if u is not None else None
         if g is None:
