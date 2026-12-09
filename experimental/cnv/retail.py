@@ -31,6 +31,7 @@ import sim  # first: it puts experimental/campaign on sys.path
 import mapstudy  # noqa: E402
 import mapterrain  # noqa: E402
 import mapxml  # noqa: E402
+import terrain_rules  # noqa: E402
 import maprender  # noqa: E402
 from model import Obj  # noqa: E402
 
@@ -57,6 +58,8 @@ class Terrain:
         self.e = np.array(hm.elev, np.float32).reshape(hm.height, hm.width) / mapterrain.SCALE
         water = mapstudy.water_height(m)
         self.WATERLINE = water / WORLD_PER_E if water is not None else -1e9
+        # the logic edge, ground units' dry line (测 engine_bits shore: the water height by the 0.625 scale)
+        self.DRY = water / terrain_rules.WORLD_PER_OURS if water is not None else -1e9
         try:
             tiles = mapterrain.Tiles(m, hm.width)
             bits = np.unpackbits(np.frombuffer(bytes(tiles.extra[:tiles.row_bytes * tiles.height]), np.uint8),

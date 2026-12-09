@@ -550,7 +550,7 @@ class Ground:
             e, walk, bridge = mapmod.e, mapmod.walk, mapmod.bridge
         else:
             e = mapmod.ground().e
-            walk = (e > waterline + 10) & (terrain_rules.slope(e) <= terrain_rules.STEEP)
+            walk = (e > getattr(mapmod, 'DRY', terrain_rules.DRY)) & (terrain_rules.slope(e) <= terrain_rules.STEEP)
             if hasattr(mapmod, 'impassable'):                   # a probe's field-0 cells (maps/probe_block.py)
                 walk &= ~mapmod.impassable()
             # a native map's bridge pairs (its OBJECTS, flags 16 / 32) lay their deck over the water as the layout's do
@@ -578,7 +578,8 @@ class Ground:
         self.grids ={'ground': fold(walk).all(axis=(1, 3)), 'water': fold(water).all(axis=(1, 3))}
         # the shore's shallows (between the water's edge and 'dry'): platmap.apply blocks only steep ground, so an
         # amphibian goes ashore through them; left out they cut every slip (a5, 2026-11-04)
-        shallow = (e >= waterline - 5) & (e <= waterline + 10) & (terrain_rules.slope(e) <= terrain_rules.STEEP)
+        shallow = (e >= waterline - 5) & (e <= max(waterline + 10, getattr(mapmod, 'DRY', terrain_rules.DRY))) & \
+            (terrain_rules.slope(e) <= terrain_rules.STEEP)
         # R7: an amphibian does not take a bridge -- its deck is up over the water, it swims under (bench 2026-11-07
         # engine_land: the A4 transport went straight at the quay, 89 frames to the shore area, where the simulator
         # had it drive out of the water onto the southern bridge's deck and round, 346)

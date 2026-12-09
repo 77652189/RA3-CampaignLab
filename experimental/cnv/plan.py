@@ -194,7 +194,7 @@ def load_generated_ground(native):
         blocked = blocked[:, :height.width].astype(bool)
         water = water_height(file)
         native.DIMS = height.width, height.height, height.border
-        native.WATERLINE = water / (REAL * SCALE) if water is not None else -1e9
+        native.WATERLINE = native.DRY = water / (REAL * SCALE) if water is not None else -1e9
         native.impassable = lambda: blocked
         native.ground = lambda: ground
 

@@ -698,4 +698,3 @@ scene = {build = "engine_bits", check = "shore", until = 25}
 bench = "缓300 0, 缓315 0, 缓325 11, 缓335 11: with sides under STEEP only the water holds, and it holds a tank and a warrior on a floor at 315 ours (197 world) and not at 325 (203): the logic edge lies in (315, 325] ours, 200 world = 320 by the 0.625 scale (bench 2026-12-09 engine_bits shore, CampBitsShore_mcp_1209_033243)"
 proves = "sim.Ground: the water's logic edge (row 3's sides are 6 ours a cell, under STEEP: only the water holds). Not a variant of the moats row: there the sides hold, here nothing but the water"
 expect = "(rows[-1]['缓300'], rows[-1]['缓315'], rows[-1]['缓325'], rows[-1]['缓335']) == (0, 0, 11, 11)"
-mismatch = "sim 11 11 11 11, bench 0 0 11 11: the simulator's dry line is WATERLINE 285.7 + 10, under every floor"

@@ -429,12 +429,13 @@ def _cells(dims):
 
 
 def walkable(layout, objects=(), dims=CONTAINER, e=None):
-    """Cells a ground unit can stand on: dry, not steeper than STEEP (the passability apply() writes), bridges laid
-    over the water from start to end, the map's wall pieces (WALLS) taken out."""
+    """Cells a ground unit can stand on: dry (above the water's logic edge, terrain_rules.DRY), not steeper than STEEP
+    (the passability apply() writes), bridges laid over the water from start to end, the map's wall pieces (WALLS)
+    taken out."""
     w, h, b = dims
     if e is None:
         e, _ = heights(layout, w, h, b)
-    ok = (e > newmap.WATERLINE + 10) & (slope_of(e) <= STEEP)
+    ok = (e > terrain_rules.DRY) & (slope_of(e) <= STEEP)
     objs = list(objects)
     for o, q in zip(objs, objs[1:]):
         if getattr(o, 'flags', None) == BRIDGE_START and getattr(q, 'flags', None) == BRIDGE_END:
