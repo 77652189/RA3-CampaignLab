@@ -55,7 +55,7 @@ def engine_acts2():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, PLANT, MAN, FROG = 'AlliedAntiVehicleVehicleTech1', 'SovietPowerPlant', 'SovietAntiInfantryInfantry', \
         'SovietAntiAirShip'
@@ -258,7 +258,7 @@ def engine_acts5():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, kindof, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, PLANT, MAN, BARRACKS = 'AlliedAntiVehicleVehicleTech1', 'SovietPowerPlant', 'SovietAntiInfantryInfantry', \
         'AlliedBarracks'
@@ -556,7 +556,7 @@ def engine_acts6():
     """
     from maps import probe_border
     from parts import Mission, Test, square
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, MAN, BARRACKS = 'AlliedAntiVehicleVehicleTech1', 'SovietAntiInfantryInfantry', 'AlliedBarracks'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -654,7 +654,7 @@ def engine_acts7():
     """
     from maps import probe_border
     from parts import Mission, Test
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, MAN = 'AlliedAntiVehicleVehicleTech1', 'SovietAntiInfantryInfantry'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -746,7 +746,7 @@ def engine_acts8():
     """
     from maps import probe_border
     from parts import Mission, Test, square
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     MAN, ENGINEER, BARRACKS = 'SovietAntiInfantryInfantry', 'AlliedEngineer', 'AlliedBarracks'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -840,7 +840,7 @@ def engine_acts9():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     MAN = 'SovietAntiInfantryInfantry'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -889,7 +889,7 @@ def engine_acts9():
 
 def engine_aichange():
     """A round 294: the AI's subsystem switches (benches/script/control/scenes.py#engine_aichange) -- s1's units out by kind, by logical frame."""
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from parts import Test, counted
 
 
@@ -1013,7 +1013,7 @@ def engine_aistart():
                 structure finished while paused is placed at the resume), paying again from f1300.
     """
     from parts import Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from checks import engine_aiskirm as ak
 
     OFF_AT, ON_AT = 25.0, 85.0
@@ -1087,7 +1087,7 @@ def engine_aixfer():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK = 'AlliedAntiVehicleVehicleTech1'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -1199,7 +1199,7 @@ def engine_basegate():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from checks import engine_aiskirm as ak
 
     PLANT, ENGINEER = 'AlliedPowerPlant', 'AlliedEngineer'
@@ -1348,7 +1348,7 @@ def engine_conds():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK = 'AlliedAntiVehicleVehicleTech1'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -1704,7 +1704,7 @@ def engine_killcount():
     Counters start at 77 to prove each query overwrites rather than increments.
     """
     from parts import Script, Test, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
 
     def check(m, active):
@@ -1806,7 +1806,7 @@ def engine_kind():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, kindof, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, ENG, TANYA, KING = ('AlliedAntiVehicleVehicleTech1', 'AlliedEngineer', 'AlliedCommandoTech1', 'JapanMechaKing')
     NATASHA = 'SovietCommandoTech1'
@@ -1950,7 +1950,7 @@ def engine_razed():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, MAN, HOUSE, POWER = ('AlliedAntiVehicleVehicleTech1', 'SovietAntiInfantryInfantry', 'AM_Apartments_01',
                                'AlliedPowerPlant')
@@ -2954,7 +2954,7 @@ def engine_scripts8():
               object's place (within 150). The simulator agrees.
     """
     from parts import Script, Test, square
-    from checks.engine_scripts8 import (
+    from benchscript import (
         ANCHOR, IDLE_ROW, RUN, SPAWNED, TANK, TEAM_ROW, at, frames, mission, total, watch,
     )
 
@@ -3086,7 +3086,7 @@ def engine_scripts8b():
               engine_super p / q).
     """
     from parts import Script, Test, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     OFF_AT, CAST, LATER = 10.0, 75, 300
     RUN = {'status': 20.0, 'power': 10.0, 'pfire': 20.0, 'pdis': 40.0, 'near': 20.0, 'nae': 20.0, 'nas': 20.0, 'team': 20.0, 'most': 20.0, 'two': 20.0}
@@ -3281,7 +3281,7 @@ def engine_scripts9():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK = 'AlliedAntiVehicleVehicleTech1'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -3586,7 +3586,7 @@ def engine_seqstop():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
 
     def mission():
@@ -4274,7 +4274,7 @@ def engine_unit_reference():
     The distinct named units start alive (3); killing through the reference should leave only the first (1).
     """
     from benches.script.control.scenes import unit_reference_mission
-    from checks.engine_scripts8 import at, total, watch
+    from benchscript import at, total, watch
     from parts import Test
 
     def check(m):
@@ -4304,7 +4304,7 @@ def engine_object_distance():
     comparison. Once the reference binds to the anchor, both of its bits should hold.
     """
     from benches.script.control.scenes import object_distance_mission
-    from checks.engine_scripts8 import at, total, watch
+    from benchscript import at, total, watch
     from parts import Test
 
     def check(m):
@@ -4339,7 +4339,7 @@ def engine_team_distance():
     member distance (~541). The centroid predicts 28 in the new counter.
     """
     from benches.script.control.scenes import team_distance_mission
-    from checks.engine_scripts8 import total, watch
+    from benchscript import total, watch
     from parts import Test
 
     def check(m):
@@ -4373,7 +4373,7 @@ def engine_threatxp():
     b: the same, p1's bonus disabled at s0 -> 400, veteran at the second kill. c: no losses (yellow) -> as b.
     Predicted (INFERRED): a veteran after the first kill, b and c after the second; the simulator before A553: never.
     """
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from maps import probe_border
     from parts import Mission, Script, Test
 

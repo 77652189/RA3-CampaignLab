@@ -1,6 +1,6 @@
 """Construction counters shared with the script benches."""
 from parts import Script, Test, counted
-from checks import engine_scripts8 as s8
+import benchscript as s8
 
 
 def a(m):

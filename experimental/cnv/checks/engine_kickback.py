@@ -4,7 +4,7 @@ Predict that all three carry a helper, but only the first death pays the
 caster 250 credits. The NO_REFUND tank dies next and the third tank drives
 outside the cast circle to distinguish a following helper from a static one.
 """
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from maps import probe_range
 from parts import Mission, Script, Test, square, status
 

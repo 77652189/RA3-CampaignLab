@@ -120,7 +120,7 @@ def check_timers(m):
     间谍位 ic 1 / chrono 2, 逻辑帧. Prediction (RESET = the host's timer restarts, cursor Infiltrate_ResetTimer):
     7 from ~f15; at entry ic and chrono drop; chrono stays off to the end (180 s); ic back after its own first charge
     (~150 frames, namedcount b) if that is what the curtain's charge is, still stays on."""
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     t = Test()
     hosts = (('ic', 'SpecialPowerIronCurtain'), ('still', 'SpecialPowerIronCurtain'),
              ('chrono', 'SpecialPowerChronosphereObjectSelect'))

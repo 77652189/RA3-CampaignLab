@@ -11,7 +11,7 @@ whether the declared UNDER_IRON_CURTAIN exclusion leaves the protected tank in p
 12-04 distance: stock mask 1123 at f487, 1059 at f492–506, 1187 at
 f511–598, and 163 after expiry; the removed lane stayed at its start.
 """
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from maps import probe_range
 from parts import Mission, Script, Test, Unit, square, status
 

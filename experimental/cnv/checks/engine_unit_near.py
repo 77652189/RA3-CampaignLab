@@ -6,7 +6,7 @@ Tank bits are west=1, east=2, idle=4. Arrival stores these bits in the
 ones digit for the west area and tens for the east area.
 """
 from parts import Test, square
-import checks.engine_scripts8 as s8
+import benchscript as s8
 
 STARTS = {'West tank': (2450, 1950), 'East tank': (3000, 1950), 'Idle tank': (2650, 2200)}
 TARGETS = {'West': (2100, 1950), 'East': (3350, 1950)}
@@ -17,10 +17,10 @@ ACTION = 'UNIT_ATTACK_MOVE_TOWARDS_NEAREST_OBJECT_TYPE'
 def mission():
     m = s8.border_mission('CampUnitNear')
     for name, (x, y) in STARTS.items():
-        s8._put(m, s8.TANK, x, y, name=name, role=name)
+        s8.put(m, s8.TANK, x, y, name=name, role=name)
     for name, (x, y) in TARGETS.items():
-        s8._put(m, ENGINEER, x, y, name=name, role=name)
-    s8._put(m, 'SovietAntiInfantryInfantry', 2725, 1950, name='Decoy', role='Decoy')
+        s8.put(m, ENGINEER, x, y, name=name, role=name)
+    s8.put(m, 'SovietAntiInfantryInfantry', 2725, 1950, name='Decoy', role='Decoy')
     return m
 
 

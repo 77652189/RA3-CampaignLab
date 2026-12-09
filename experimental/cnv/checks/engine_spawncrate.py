@@ -6,7 +6,7 @@ observe any new crate, so the spawn trigger and blocking filter remain gaps.
 """
 from types import SimpleNamespace
 
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from checks.engine_objectbatch import clone, remove
 from maps import island, probe_range
 from parts import Mission, Script, Test, square

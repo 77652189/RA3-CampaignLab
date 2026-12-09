@@ -255,3 +255,14 @@ def test_lint_catches_what_the_bench_caught():
     ends = [Obj('HB_Bridge_02', b[0], b[1], side='neutral', flags=f, site='map')
             for b, f in (((x, fest.SITES['plaza 1'].y), 16), ((3890, 3150), 32))]
     assert any('one level' in p or 'dry ground' in p for p in platmap.lint(fest.LAYOUT, {}, ends))
+
+
+def test_bench_probe_maps_stand_on_the_map_layer_alone():
+    """The probe maps are the benches' ground (probe_range alone ~105 importers, docs/engine/testing.md): they and the
+    island they take their scenery from import no make_campnew* build chain (S6b, 12-09: they used to go through c18)."""
+    import ast
+    for p in sorted(MAPS.glob('probe_*.py')) + [MAPS / 'island.py']:
+        tree = ast.parse(p.read_text(encoding='utf-8'))
+        names = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        names |= {n.module or '' for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        assert not {n for n in names if n.startswith('make_camp')}, p.name

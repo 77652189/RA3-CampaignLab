@@ -16,7 +16,7 @@ only the first ally and the captor have power at 500/525 demand (3).
 import re
 from types import SimpleNamespace
 
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from checks.engine_objectbatch import clone
 from maps import island, probe_range
 from parts import Mission, Script, Test

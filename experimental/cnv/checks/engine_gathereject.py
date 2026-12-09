@@ -3,7 +3,7 @@
 The stock lane pulls its named infantry and tank to the centre. The second
 lane tests whether they move when only the gather module is removed.
 """
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from maps import probe_range
 from parts import Mission, Script, Test, Unit, square, status
 

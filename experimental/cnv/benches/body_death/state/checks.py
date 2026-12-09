@@ -475,7 +475,7 @@ def engine_drain():
     """
     from maps import island
     from parts import Mission, Script, Test, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     SHIPS = {'P': 2200.0, 'C': 2500.0, 'S': 2800.0}
     PRESS = 'Command_ToggleRapidLaunchSpecialPower'
@@ -1643,7 +1643,7 @@ def engine_maxhealth():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK = 'AlliedAntiVehicleVehicleTech1'          # MaxHealth 480
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -1702,7 +1702,7 @@ def engine_playerkill():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     SIDES = ('p1', 's4', 's5')
 

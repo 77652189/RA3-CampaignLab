@@ -93,7 +93,7 @@ def frame_check(m):
     状态位 0 -> 2 the same frame. A fling (Amount 1.5 'augments the fling distance') would show the spy alive or
     DYING outside 250 after entry; a slow death, DYING frames before it goes.
     MEASURED 12-04: f74 3 -> 2, 状态位 3 (DYING, credited) inside 250 to f128; f135 on 距离位 0, 状态位 2 (readings)."""
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     t = check(m)
     t.scripts[0].do.remove(('SET_MILLISECOND_TIMER', 'Kill enter', 10.0))
     t.scripts[0].do.append(('SET_MILLISECOND_TIMER', 'Kill enter', 2.0))

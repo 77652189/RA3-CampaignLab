@@ -815,7 +815,7 @@ proves = "sim PLAYER_HAS_OBJECT_COMPARISON keeps its answer till the objects cha
 let = {by = "dict(zip(times, vals(rows)))"}
 expect = "by[9][0] == 4"
 
-# Bench readings of checks/engine_scripts8.py (format: experimental/cnv/readings.py; runner: tests/conformance).
+# Bench readings of checks.py#engine_scripts8 (format: experimental/cnv/readings.py; runner: tests/conformance).
 # Team scripts, bench 2026-11-09. The bench's seconds run 1-2 s ahead of the mission's timers: the simulator's
 # readings, in mission seconds, are asserted at most 2 s later than the bench's.
 

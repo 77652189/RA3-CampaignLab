@@ -2,7 +2,7 @@
 no spread to an ally, and a working direct-upgrade control. Separate the
 scripted cast from the grant to distinguish activation on cast from grant.
 """
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from model import status
 from parts import Script, Test
 

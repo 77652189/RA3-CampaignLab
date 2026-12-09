@@ -321,7 +321,7 @@ def engine_eyes():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, PK = 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryInfantry'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -427,7 +427,7 @@ def engine_joypad():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
 
     def mission():
@@ -616,7 +616,7 @@ def engine_mousehud():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
 
     def mission():

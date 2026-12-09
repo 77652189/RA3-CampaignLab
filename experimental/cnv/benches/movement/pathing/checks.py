@@ -282,7 +282,7 @@ def engine_airin():
     the friend's lane x 1000 on its own lane's counter (four counter lines at most)."""
     from maps import probe_range
     from parts import Mission, Test, square, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     JET, COPTER = 'AlliedFighterAircraft', 'AlliedSupportAircraft'
     LANES = {'base': ('己机', JET, 'p1', 'order'), 'high': ('友机', JET, 's2', 'order'),
@@ -1041,7 +1041,7 @@ def engine_dam():
     """
     from maps import probe_dam
     from parts import Mission, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     MAN = 'SovietAntiInfantryInfantry'
     BEAR = 'SovietScoutInfantry'
@@ -1395,7 +1395,7 @@ def engine_facewp():
     import labpaths
     from maps import probe_border
     from parts import Mission, Script, Test, Unit
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     TANK = 'AlliedAntiVehicleVehicleTech1'
     HOST = 'CNVFaceHost'
@@ -1979,7 +1979,7 @@ def engine_freefall():
 
     from maps import probe_border
     from parts import Mission, Script, Test, Unit, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     FROG, MAN = 'SovietAntiAirShip', 'SovietAntiInfantryInfantry'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -2111,7 +2111,7 @@ def engine_hull():
     DAMAGE = shot.DAMAGE
     _nuggets = shot._nuggets
     shot_v4 = shot.shot_v4
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     SHOOTER = 'CNV_HullV4'
     HULL_AT, HULL_REACH = 300.0, 250.0          # the Hammer this far north of its spot, the V4 this far south of it
@@ -2569,7 +2569,7 @@ def engine_pace():
     import labpaths
     from maps import probe_range
     from parts import Mission, Script, Test, Unit, square
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     IFV = 'AlliedAntiAirVehicleTech1'
     ENGINEER = 'AlliedEngineer'

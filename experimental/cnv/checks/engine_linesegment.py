@@ -4,7 +4,7 @@ Predict both hosts are irradiated and reach their goals. Only the near target
 beside the stock host's path should lose health. Later scripted hits test
 whether both outside targets can report damage.
 """
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from checks.engine_attackassist import tower, _sub1
 from maps import probe_range
 from parts import Mission, Script, Test, Unit, square, status

@@ -13,7 +13,7 @@ import re
 
 from maps import probe_range
 from parts import Mission, Script, Test, square
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from checks.engine_objectbatch import clone, remove
 
 MAN, TANK = 'AlliedAntiInfantryInfantry', 'AlliedAntiVehicleVehicleTech1'

@@ -107,7 +107,7 @@ def engine_acts():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, PLANT = 'AlliedAntiVehicleVehicleTech1', 'SovietPowerPlant'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -256,7 +256,7 @@ def engine_acts10():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     MAN, FROG = 'SovietAntiInfantryInfantry', 'SovietAntiAirShip'
     BOMBER, BLADE = 'SovietSupportBomber_S07', 'SovietAntiGroundAircraft'
@@ -405,7 +405,7 @@ def engine_acts11():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     MAN = 'SovietAntiInfantryInfantry'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -747,7 +747,7 @@ def engine_acts12():
     import labpaths
     from maps import probe_border
     from parts import Mission, Script, Test, Unit, kindof, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     MAN = 'SovietAntiInfantryInfantry'
     O = (1300.0, 4300.0)                            # probe_border's 'stop row'
@@ -1152,7 +1152,7 @@ def engine_acts13():
     """
     from maps import probe_air
     from parts import Mission, Script, Test, counted, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     MAN = 'SovietAntiInfantryInfantry'
     BEAR = 'SovietScoutInfantry'
@@ -1424,7 +1424,7 @@ def engine_acts3():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, PLANT, MAN, FROG = 'AlliedAntiVehicleVehicleTech1', 'SovietPowerPlant', 'SovietAntiInfantryInfantry', \
         'SovietAntiAirShip'
@@ -1553,7 +1553,7 @@ def engine_acts4():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, PLANT, ENG, CY = 'AlliedAntiVehicleVehicleTech1', 'SovietPowerPlant', 'AlliedEngineer', 'SovietConstructionYard'
     BARRACKS, APLANT = 'AlliedBarracks', 'AlliedPowerPlant'
@@ -1732,7 +1732,7 @@ def engine_attack():
     """
     from maps import festival
     from parts import Mission, Script, Test, counted, square
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
     from benches.map.fixtures.checks import FOES, FRIENDS, OURS
 
     GUARDIAN = 'AlliedAntiVehicleVehicleTech1'
@@ -1817,7 +1817,7 @@ def engine_attackarea():
     """
     from maps import island
     from parts import Mission, Script, Test, square
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
 
     def mission():
@@ -1982,7 +1982,7 @@ def engine_cast():
     """
     from maps import probe_air
     from parts import Mission, Script, Test
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     KING, TANYA, HIVE, TANK, FROG = ('JapanMechaKing', 'AlliedCommandoTech1', 'JapanSuperWeapon',
                                      'AlliedAntiVehicleVehicleTech1', 'SovietAntiAirShip')
@@ -2082,7 +2082,7 @@ def engine_eggcmd():
     """
     from maps import probe_border, niagara
     from parts import Mission, Script, Test, counted, square
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     ROLES = ('generic', 'power', 'concrete', 'control')
 
@@ -2247,7 +2247,7 @@ def engine_enter():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, MAN, TANYA, HOUSE, POWER = ('AlliedAntiVehicleVehicleTech1', 'SovietAntiInfantryInfantry', 'AlliedCommandoTech1',
                                       'AM_Apartments_01', 'AlliedPowerPlant')
@@ -2381,7 +2381,7 @@ def engine_exitbld():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     MAN = 'SovietAntiInfantryInfantry'
     MEN = ('west alpha', 'west beta', 'east alpha', 'east beta', 'outside')
@@ -2451,7 +2451,7 @@ def engine_jpndeploy():
     """
     from maps import probe_border
     from parts import Mission, Test, square
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     ROLES = ('first', 'second', 'control')
     BUTTON = 'Command_UnPackJapanMCV'
@@ -2510,7 +2510,7 @@ def engine_modeldur():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
 
     def mission():
@@ -2634,7 +2634,7 @@ def engine_namedcount():
 
     from maps import probe_border
     from parts import Mission, Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     SIDES = ('p1', 's4', 's5')
     POWER = 'SpecialPowerIronCurtain'
@@ -2899,7 +2899,7 @@ def engine_reinfat():
     import resources
     from maps import niagara
     from parts import Mission, Test, counted, square
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     A, TANK, HOUSE = 'AlliedAntiInfantryInfantry', 'AlliedAntiVehicleVehicleTech1', 'AM_Apartments_01'
     SITE = 'west field'
@@ -2997,7 +2997,7 @@ def engine_sighted():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     TANK, PK, MAN = 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiInfantryInfantry', 'SovietAntiInfantryInfantry'
     HOUSE, BARRACKS, POWER, ENGINEER = 'AM_Apartments_01', 'AlliedBarracks', 'AlliedPowerPlant', 'AlliedEngineer'
@@ -3091,7 +3091,7 @@ def engine_sovdeploy():
     """
     from maps import probe_border
     from parts import Mission, Test, square
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     ROLES = ('first', 'second', 'control')
     VARIANTS = {
@@ -3153,7 +3153,7 @@ def engine_teamexit():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     MAN = 'SovietAntiInfantryInfantry'
     ROLES = ('target house', 'target frog', 'target outside', 'other house', 'other frog')
@@ -3249,7 +3249,7 @@ def engine_teamgarr():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     MEN = ('target 1', 'target 2', 'other')
     HOUSES = ('west', 'east')
@@ -3328,7 +3328,7 @@ def engine_teamhp():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     ROLES = ('first', 'second', 'other', 'enemy')
 
@@ -3436,7 +3436,7 @@ def engine_teamup():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     UPGRADE = 'Upgrade_Veterancy_HEROIC'
     ROLES = ('first', 'second', 'other', 'enemy')
@@ -3499,7 +3499,7 @@ def engine_unitban():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     ENGINEER = 'AlliedEngineer'
     BUTTON = 'Command_ConstructAlliedEngineer'
@@ -3734,7 +3734,7 @@ def engine_no_ai_attack():
     The two human right clicks are bench inputs and are observed separately.
     """
     from benches.ai.targets.scenes import aitargetpick_bench
-    from checks.engine_scripts8 import at, total
+    from benchscript import at, total
     from parts import Script, Test, status
 
     base = aitargetpick_bench()['shared']
@@ -3812,7 +3812,7 @@ def engine_engsprint():
     position: expect a lead at the first, then about BusyDurationOnExit
     (5 s) added before reaching the second. MEASURED e: 187/293/249/294.
     """
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from maps import probe_border
     from parts import Mission, Script, Test, square
 
@@ -3858,7 +3858,7 @@ def engine_spybutton():
     Predict all six alive and no disguise before the press. Afterwards the
     button and attack lanes should disguise while the hold-fire control stays bare.
     """
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from maps import probe_border
     from parts import Mission, Test, status
 
@@ -3904,7 +3904,7 @@ def engine_yurikodynamics():
     Measured on 1.12: both base units reached both goals, the raw name read back
     before clear, and neither expansion unit appeared. See work/re/x31_yurikodynamics.md.
     """
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from maps import probe_border
     from parts import Mission, Test, square, status
 
@@ -3960,7 +3960,7 @@ def engine_evacbutton():
     When fired after selection, the grey HUD button persisted on the untreated
     vehicle. Only the restored vehicle unloaded. See work/re/x32_evacbutton.md.
     """
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from parts import Mission, Script, Test, status
 
     lanes = ('disabled', 'control', 'restored')
@@ -4037,7 +4037,7 @@ def engine_guardianpainter():
     """
     from benches.weapon.firing.checks import engine_missile
     from benches.weapon.target_effects.checks import engine_weaponfx
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from maps import probe_range
     from parts import Mission, Script, Test, status
 
@@ -4094,7 +4094,7 @@ def engine_izumishield():
     its readiness with the idle Athena's. The Izumi button and readiness power
     are unpublished in this packager; see work/re/x53_izumi_shield.md.
     """
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
     from maps import probe_range
     from parts import Mission, Test
 
@@ -4212,7 +4212,7 @@ def engine_frogcap():
     given in the air is kept (归属 A 1); B ~2 s after its landing; C late by the drive in; 牛蛙 111 -> 333 -> 0."""
     from maps import island
     from parts import NOT, Mission, Script, Test, square, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     FROG, MAN, PLANT = 'SovietAntiAirShip', 'SovietEngineer', 'NR_PowerPlnt'
     LANES = {'A': (1900.0, 700.0, 600.0), 'B': (2200.0, 700.0, 600.0), 'C': (2800.0, 300.0, 1400.0)}  # y, frog x, landing dx

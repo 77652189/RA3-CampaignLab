@@ -39,7 +39,7 @@ The simulator (simgarrison's transports, round 152) reads the same, 2 s later: è
 """
 from maps import probe_border
 from parts import Mission, Test, square, status
-import checks.engine_scripts8 as s8
+import benchscript as s8
 
 FROG, MAN, HOUSE = 'SovietAntiAirShip', 'SovietAntiInfantryInfantry', 'AM_Apartments_01'
 O = (1300.0, 4300.0)                            # probe_border's 'stop row'

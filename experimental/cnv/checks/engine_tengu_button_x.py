@@ -4,7 +4,7 @@ The SDK button builds one JapanAntiInfantryVehicle for 800 in ten seconds.
 Expect the stock factory to debit 800 over construction and produce one
 Tengu. The Uprising factory gets a later press in a separate window.
 """
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from maps import island
 from model import counted
 from parts import Mission, Script, Test

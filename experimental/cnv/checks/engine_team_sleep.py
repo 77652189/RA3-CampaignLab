@@ -6,7 +6,7 @@ stays quiet. Each counter is a persistent two-bit mask for the first observed
 damage to each target. The last counter records the sleep and wake phases.
 """
 from parts import Script, Test, status
-import checks.engine_scripts8 as s8
+import benchscript as s8
 
 ROWS = {'Sleep': (3900, '休眠'), 'Wake': (4350, '唤醒'), 'Control': (4800, '对照')}
 LANES = (650, 1450)
@@ -22,10 +22,10 @@ def mission(name='CampSleep'):
     for row, (y, _) in ROWS.items():
         team = m.crew(row)
         for i, x in enumerate(LANES):
-            s8._put(m, TANK, x, y, angle=0.0, name=_name(row, i, 'Tank'),
-                    role=f'{row} tank {i}', props={'originalOwner': team})
-            s8._put(m, TANK, x + 120, y, angle=3.141593, name=_name(row, i, 'Target'),
-                    role=f'{row} target {i}', side='s1')
+            s8.put(m, TANK, x, y, angle=0.0, name=_name(row, i, 'Tank'),
+                   role=f'{row} tank {i}', props={'originalOwner': team})
+            s8.put(m, TANK, x + 120, y, angle=3.141593, name=_name(row, i, 'Target'),
+                   role=f'{row} target {i}', side='s1')
     return m
 
 

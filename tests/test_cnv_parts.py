@@ -734,3 +734,24 @@ def test_a_whole_number_for_a_real_argument_lands_in_the_real_slot():
     t, i, f = struct.unpack_from('<Iif', mapscript.encode_arg(mapscript.REAL, 2))
     assert (t, i, f) == (mapscript.REAL, 0, 2.0)
     assert struct.unpack_from('<Iif', mapscript.encode_arg(0, 2))[1:] == (2, 0.0)
+
+
+def test_bench_script_helpers_write_what_the_benches_count_on():
+    """benchscript (was checks/engine_scripts8.py; ~36 bench files take their timers and counters from it): at()
+    starts a timer and acts when it runs out, total() recounts its weights every frame, watch() shows every counter,
+    put() and the waypoints place absolutely on probe_border."""
+    import benchscript as s8
+    t = parts.Test()
+    s8.at(t, 'go', 2.0, [('NOOP',)])
+    s8.total(t, 'c', 'C', [(1, ('A',)), (10, ('B',))])
+    s8.watch(t, 30.0)
+    assert [(s.name, s.when, s.do, s.once) for s in t.scripts] == [
+        ('Test - S8 go timer', [], [('SET_MILLISECOND_TIMER', 'Test S8 go Timer', 2.0)], True),
+        ('Test - S8 go', [('TIMER_EXPIRED', 'Test S8 go Timer')], [('NOOP',)], True),
+        ('Test - c zero', [], [('SET_COUNTER', 'c', 0)], False),
+        ('Test - c 0', [('A',)], [('INCREMENT_COUNTER', 1, 'c')], False),
+        ('Test - c 1', [('B',)], [('INCREMENT_COUNTER', 10, 'c')], False)]
+    assert t.bench == [('bench_watch', dict(seconds=30.0, every=1.0, sheet=False, lines=1))]
+    m = s8.mission('CampX')
+    anchor = next(o for o in m.objects if o.name == m.role('anchor').name)
+    assert (anchor.x, anchor.y) == s8.ANCHOR and m.point('merge M') == s8.GOALS['merge M']

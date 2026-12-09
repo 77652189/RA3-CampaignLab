@@ -8,7 +8,7 @@ not a claim about all passengers, weapon updates, visuals or exact timing.
 See work/re/e174_secondary.md for measurements and remaining gaps.
 """
 from model import Script, Test
-from checks import engine_scripts8 as s8
+import benchscript as s8
 
 
 def check(m):

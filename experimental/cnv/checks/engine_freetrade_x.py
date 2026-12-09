@@ -4,7 +4,7 @@ Predict a 250-credit baseline and a 25% / 5% bonus for the owner / ally
 once the protocol takes effect. The enemy's own wallet is the control.
 Grant and cast are separated to distinguish a passive effect from a cast.
 """
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from parts import Script, Test
 
 

@@ -5,7 +5,7 @@ Predict that a loaded transport answers ready, an empty one does not, and a
 team with a loaded and an empty transport passes the partial test. The cargo
 status and named survival counters verify the inputs independently.
 """
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from maps import probe_border
 from parts import Mission, Script, Test
 

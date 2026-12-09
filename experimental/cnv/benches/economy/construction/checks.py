@@ -97,7 +97,7 @@ def engine_assistplace_e():
         counted('E169Click', '点击处数量', t, template='AlliedRefinery', area='E169 Click', player=m.player('p1'), most=2)
         on = int(m.facts['enabled'])
         t.expect = [('矿场总数', 0, 'ever==', 1), ('提示位20内', 0, 'ever==', on), ('点击处数量', 0, 'ever==', 1 - on)]
-        from checks import engine_scripts8 as s8
+        import benchscript as s8
         t.waypoints['E169 view'] = PAD
         s8.at(t, 'view', 1., [('MOVE_CAMERA_TO', 'E169 view', 0.5, 0.0, 1.0, 1.0)])
         x, y = m.site('probe refinery')
@@ -226,7 +226,7 @@ def engine_baseban():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, square
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     CORE = 'JapanPowerPlantEgg'
     BUTTON = 'Command_ConstructJapanPowerPlantEgg'
@@ -1743,7 +1743,7 @@ def engine_sellall():
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     SIDES = ('p1', 's4', 's5')
 
@@ -1823,7 +1823,7 @@ def engine_share():
         NAMED_SELECTED / TYPE_SELECTED (tests/test_simbench.py test_share_all_as_the_bench).
     """
     from parts import Script, Test, status
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
     mining = engine_mining()
 
@@ -1970,7 +1970,7 @@ def engine_structureplace_e():
         bench_camera's minimap click is off by ~100), every click looked at, and a 40 s wait for the 10 s plant in place of
         the 9200 sentinel the miner's income (+250 a trip) keeps money above: a paid 800 shows as money off the 250 grid."""
         t = check(m)
-        from checks import engine_scripts8 as s8
+        import benchscript as s8
         t.waypoints['E183 view'] = CLICK
         s8.at(t, 'view', 1., [('MOVE_CAMERA_TO', 'E183 view', 0.5, 0.0, 1.0, 1.0)])
         # off: a plant in front some time (when is the bench's queue); on: none ever
@@ -2105,7 +2105,7 @@ def engine_threatbonus():
     """
     from maps import probe_border
     from parts import Mission, Script, Test
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     TANK = 'SovietAntiVehicleVehicleTech3'
     SIDES = ('p1', 's5')
@@ -2299,7 +2299,7 @@ def engine_unpack():
 
     def miner_check(m):
         """1 = name in its start area, 2 = name in its destination, 4 = outpost in that destination, 8 = name alive."""
-        from checks import engine_scripts8 as s8
+        import benchscript as s8
 
         t = Test()
         p1 = m.player('p1')

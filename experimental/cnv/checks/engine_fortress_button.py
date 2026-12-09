@@ -7,7 +7,7 @@ The dolphin's move stays in water and checks that placement and orders work.
 """
 from maps import probe_air
 from parts import Mission, Script, Test, square
-from checks import engine_scripts8 as s8
+import benchscript as s8
 
 FORTRESS = 'JapanFortressShip'
 BUTTON = 'Command_ToggleJapanFortressShipTransformMode'

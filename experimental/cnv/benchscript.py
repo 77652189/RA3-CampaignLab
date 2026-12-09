@@ -1,4 +1,6 @@
-"""Scene and script helpers shared by the script, UI and other benches."""
+"""Script helpers shared by the benches: at / total / frames / watch (a timed script, an on-screen counter, the
+bench's watch step), and absolute places on maps/probe_border.py (border_mission, put). mission() is the script
+batch 8 scene (benches/script/control/checks.py). Was checks/engine_scripts8.py (S6b, 12-09)."""
 from maps import probe_border
 from parts import Mission, Script
 
@@ -20,7 +22,7 @@ def _n(part):
     return f'UNIT - CNV S8 {part}'
 
 
-def _put(m, template, x, y, **kw):
+def put(m, template, x, y, **kw):
     m.put(template, 'stop row', x - O[0], y - O[1], **kw)
 
 
@@ -34,28 +36,28 @@ def mission(name='CampScr8'):
     for crew, x in TEAM_ROW.items():
         c = m.crew(crew)
         for k in (1, 2):
-            _put(m, TANK, x + 150.0 * (k - 1), 1000.0, angle=0.0, name=_n(f'{crew} {k}'), role=f'{crew} {k}',
-                 props={'originalOwner': c})
+            put(m, TANK, x + 150.0 * (k - 1), 1000.0, angle=0.0, name=_n(f'{crew} {k}'), role=f'{crew} {k}',
+                props={'originalOwner': c})
     for crew, y in IDLE_ROW.items():
         c = m.crew(crew)
         for k in (1, 2):
-            _put(m, TANK, 700.0 + 150.0 * k, y, angle=0.0, name=_n(f'{crew} {k}'), role=f'{crew} {k}',
-                 props={'originalOwner': c})
+            put(m, TANK, 700.0 + 150.0 * k, y, angle=0.0, name=_n(f'{crew} {k}'), role=f'{crew} {k}',
+                props={'originalOwner': c})
     for crew, (y, n) in MERGE_ROW.items():
         c = m.crew(crew)
         for k in range(1, n + 1):
-            _put(m, TANK, 700.0 + 150.0 * k, y, angle=0.0, name=_n(f'{crew} {k}'), role=f'{crew} {k}',
-                 props={'originalOwner': c})
+            put(m, TANK, 700.0 + 150.0 * k, y, angle=0.0, name=_n(f'{crew} {k}'), role=f'{crew} {k}',
+                props={'originalOwner': c})
     for part, (x, y) in GOALS.items():
         m.waypoint(part, f'CNV S8 {part.title()}', 'stop row', x - O[0], y - O[1])
     hold = m.crew('Hold')
     for part, (a, b, e) in STATUS.items():      # pending_scripts8 status's scene
         kw = {'props': {'originalOwner': hold}} if part == 'hold' else {}
-        _put(m, TANK, *a, angle=0.0, name=_n(f'{part.title()} 1'), role=f'{part} 1', **kw)
+        put(m, TANK, *a, angle=0.0, name=_n(f'{part.title()} 1'), role=f'{part} 1', **kw)
         if b:
-            _put(m, TANK, *b, angle=0.0, name=_n(f'{part.title()} 2'), role=f'{part} 2', **kw)
-        _put(m, TANK, *e, side='s1', angle=3.1416, name=_n(f'{part.title()} Foe'), role=f'{part} foe')
-    _put(m, TANK, *ANCHOR, angle=1.5708, name=_n('Anchor'), role='anchor')
+            put(m, TANK, *b, angle=0.0, name=_n(f'{part.title()} 2'), role=f'{part} 2', **kw)
+        put(m, TANK, *e, side='s1', angle=3.1416, name=_n(f'{part.title()} Foe'), role=f'{part} foe')
+    put(m, TANK, *ANCHOR, angle=1.5708, name=_n('Anchor'), role='anchor')
     return m
 
 

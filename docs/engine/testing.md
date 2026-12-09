@@ -37,6 +37,11 @@
 5. 改旧文件时先录改前每个变体的 `build.resolve(构建名, 变体)` 输出（任务 + 检查，深比较）和模拟器逐秒读数，改后逐项相同才提交。
 6. 结构真的不同的场景（换地图、按鼠标、加假设分支）照旧单写一个函数，别为了进表加开关参数。
 
+## 台子地基
+
+- 探针图 `experimental/cnv/maps/probe_*.py`（`probe_range` 约 105 处引用，`probe_border` / `probe_air` / `probe_block` 次之）是各台子共用的地面：改一个坐标，上百个台子的读数一起变。只依赖地图层（platmap、`maps/island`），不经 make_campnew* 打包链（`tests/test_maps.py` 守着）。要新场地就新加一张探针图，不改旧图的已有场地。
+- 台子公用的脚本助手在 `experimental/cnv/benchscript.py`：`at`（定时动作）、`total` / `frames`（每帧重算的计数器）、`watch`（台子看全部计数器）、`border_mission` / `put`（在 `probe_border` 上按绝对坐标摆）。烟雾测试在 `tests/test_cnv_parts.py`。
+
 ## 耗时
 
 - 日常选测查 `python -X utf8 experimental/testbench/affected_tests.py --cmd`、该脚本文件头和 `AGENTS.md` 的测试条款（回放、CPU 令牌）。默认排除 `tests/replay_tests.txt` 的 `[game]`（含一致性跑器、golden）和 `[bench]`，改到回放文件本身或加 `--with-replays` 可纳入。G3B 静态构建检查留在 `tests/guards/test_architecture.py`，16 关字幕回放在 `[game]` 的 `tests/guards/test_g3b_queue.py`。

@@ -13,7 +13,7 @@ from functools import partial
 from pathlib import Path
 
 import labpaths
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from maps import probe_range
 from parts import Mission, Script, Test, Unit, square
 

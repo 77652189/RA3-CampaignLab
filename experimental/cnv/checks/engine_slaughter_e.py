@@ -27,7 +27,7 @@ import labpaths
 
 
 from checks.engine_modulebatch import native
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from maps import infiltrator_batch
 from parts import Mission, Script, Test, Unit, counted, kindof, square, status
 from units import liberty

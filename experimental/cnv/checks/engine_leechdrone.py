@@ -22,7 +22,7 @@ from pathlib import Path
 import labpaths
 from maps import probe_range
 from model import Mission, Script, Test, counted, kindof, square
-from checks import engine_scripts8 as s8
+import benchscript as s8
 
 HAMMER, DRONE, UP = 'SovietAntiVehicleVehicleTech1', 'AlliedAttackDrone_Leeched', 'Leech_AircraftCarrier_Upgrade'
 NAME, FROG = 'UNIT - E244 Hammer', 'UNIT - E244 Frog'

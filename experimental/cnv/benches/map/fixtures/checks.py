@@ -87,7 +87,7 @@ def engine_area():
     """
     from maps import festival
     from parts import Mission, Script, Test, counted, kindof, square
-    import checks.engine_scripts8 as s8
+    import benchscript as s8
 
 
     WARRIOR = 'JapanAntiInfantryInfantry'
@@ -362,7 +362,7 @@ def engine_bridgesegment():
         reach the east bank but gives the ground-only runner no route to the island.
         """
         from parts import square
-        from checks.engine_scripts8 import at, frames, watch
+        from benchscript import at, frames, watch
 
         start = next(o for o in m.objects if o.name == proxy)
         ox, oy = m.site('front')

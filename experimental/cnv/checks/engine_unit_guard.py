@@ -6,7 +6,7 @@ A later explicit attack gives a positive control for hitting the Hammer.
 The near counter reserves bits 4 and 8 for a living ward and the order marker.
 """
 from parts import Script, Test, counted, square
-from checks import engine_scripts8 as s8
+import benchscript as s8
 
 STARTS = {'Guard': (2100, 1950), 'Idle': (3400, 1950)}
 TARGET = (2750, 1950)
@@ -15,9 +15,9 @@ TARGET = (2750, 1950)
 def mission():
     m = s8.border_mission('CampUnitGuard')
     for name, (x, y) in STARTS.items():
-        s8._put(m, 'AlliedAntiVehicleInfantry', x, y, name=name, role=name)
-    s8._put(m, 'AlliedEngineer', *TARGET, name='Ward', role='Ward')
-    s8._put(m, 'SovietAntiVehicleVehicleTech1', 2750, 2160, side='s1', name='Hammer', role='Hammer')
+        s8.put(m, 'AlliedAntiVehicleInfantry', x, y, name=name, role=name)
+    s8.put(m, 'AlliedEngineer', *TARGET, name='Ward', role='Ward')
+    s8.put(m, 'SovietAntiVehicleVehicleTech1', 2750, 2160, side='s1', name='Hammer', role='Hammer')
     return m
 
 

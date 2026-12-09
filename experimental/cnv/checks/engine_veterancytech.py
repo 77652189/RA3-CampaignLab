@@ -23,7 +23,7 @@ s91–103 10/1/0 (academy/recruit/rank).
 from math import pi
 from types import SimpleNamespace
 
-from checks import engine_scripts8 as s8
+import benchscript as s8
 from checks.engine_objectbatch import clone, remove
 from maps import island, probe_range
 from parts import Mission, Obj, Script, Test, square

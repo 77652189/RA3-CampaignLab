@@ -105,7 +105,7 @@ MODEL_START_SCENES = {
 
 
 def model_start(m, variant, default_model_mask=1, spawn=False):
-    from checks import engine_scripts8 as s8
+    import benchscript as s8
 
     change_role, status_value, late_status = MODEL_START_SCENES[variant]
     roles = ('default', 'custom', 'disabled')
