@@ -9,11 +9,18 @@ engine_bits). On make_campnew14's CNV_BANDS picture cells showed above ~285 ours
 (item I1 of work/re/d_mapbase_plan.md).
 """
 import math
+import os
 import struct
+import types
+
+import numpy as np
+
+import terrain_rules
 
 CELL = 10.0
 MAGIC = b'\xff\xff\xff\xff\x00\x00\xda\x7a'      # the end of every blend description
 SCALE = 16.0
+WORLD_PER_E = 0.7               # world per height-field unit for WATERLINE: the old 0.7, not terrain_rules' 0.625 (I1)
 
 
 class HeightMap:
@@ -259,3 +266,46 @@ def set_water_area(m, points, level):
             node.head = struct.pack('<If', bool(points), level)
         elif node.name in ('RiverAreas', 'StandingWaveAreas'):
             node.head = struct.pack('<I', 0)
+
+
+def water_height(m):
+    """The map's water height (world; GlobalWaterSettings), None when it has no water."""
+    node = next((x for _, x in m.walk() if x.name == 'GlobalWaterSettings'), None)
+    if node is None or len(node.head) < 8:
+        return None
+    on, h = struct.unpack_from('<If', node.head, 0)
+    return h if on else None
+
+
+def impassable(m, hm):
+    """The engine's own impassable cells (BlendTileData bit field 0), border included; None when unreadable."""
+    try:
+        tiles = Tiles(m, hm.width)
+    except (AssertionError, ValueError, StopIteration):
+        return None
+    bits = np.unpackbits(np.frombuffer(bytes(tiles.extra[:tiles.row_bytes * tiles.height]), np.uint8),
+                         bitorder='little').reshape(tiles.height, 8 * tiles.row_bytes)[:, :hm.width]
+    return bits.astype(bool)
+
+
+def terrain(m):
+    """Any .map's ground facts (a MapFile, or a .map's path: committed or not), as the engine's Ground takes them:
+    DIMS (cells: width, height, border), e (the whole height field in our units, border included), WATERLINE (ours,
+    the routing's shore), DRY (ours, the water's logic edge: 测 engine_bits shore), BORDERS, ground() (itself) and
+    impassable() (field 0)."""
+    if isinstance(m, (str, os.PathLike)):
+        import mapscript
+        with open(m, 'rb') as f:
+            m = mapscript.MapFile(f.read())
+    hm = HeightMap(m)
+    e = np.array(hm.elev, np.float32).reshape(hm.height, hm.width) / SCALE
+    water = water_height(m)
+    blocked = impassable(m, hm)
+    t = types.SimpleNamespace(
+        DIMS=(hm.width, hm.height, hm.border), e=e,
+        WATERLINE=water / WORLD_PER_E if water is not None else -1e9,
+        DRY=water / terrain_rules.WORLD_PER_OURS if water is not None else -1e9,
+        BORDERS={str(k): tuple(v * CELL for v in r) for k, r in enumerate(hm.borders()) if r[2] > r[0] and r[3] > r[1]})
+    t.ground = lambda: t
+    t.impassable = lambda: np.zeros_like(e, bool) if blocked is None else blocked
+    return t

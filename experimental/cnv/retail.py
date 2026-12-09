@@ -25,17 +25,13 @@ import functools
 import os
 import struct
 
-import numpy as np
-
 import sim  # first: it puts experimental/campaign on sys.path
 import mapstudy  # noqa: E402
 import mapterrain  # noqa: E402
 import mapxml  # noqa: E402
-import terrain_rules  # noqa: E402
 import maprender  # noqa: E402
 from model import Obj  # noqa: E402
 
-WORLD_PER_E = 0.7               # world per height-field unit: the old 0.7, not terrain_rules' 0.625 (I1, d_mapbase_plan)
 WAYPOINT = '*Waypoints/Waypoint'
 CIVILIAN = 'PlayerTemplate:Civilian'
 KEEP_KINDS = ('tech', 'ore', 'bridge', 'civ_building')       # mapstudy.kind: unowned things that are bodies
@@ -46,35 +42,6 @@ class Goal:
     name: str
     title: str
     bonus: bool
-
-
-class Terrain:
-    """What sim.Ground asks of a map: DIMS (cells: width, height, border), WATERLINE (height-field units), ground().e
-    (the whole height field, border included) and impassable() (the engine's own blocked cells)."""
-
-    def __init__(self, m):
-        hm = mapterrain.HeightMap(m)
-        self.DIMS = (hm.width, hm.height, hm.border)
-        self.e = np.array(hm.elev, np.float32).reshape(hm.height, hm.width) / mapterrain.SCALE
-        water = mapstudy.water_height(m)
-        self.WATERLINE = water / WORLD_PER_E if water is not None else -1e9
-        # the logic edge, ground units' dry line (测 engine_bits shore: the water height by the 0.625 scale)
-        self.DRY = water / terrain_rules.WORLD_PER_OURS if water is not None else -1e9
-        try:
-            tiles = mapterrain.Tiles(m, hm.width)
-            bits = np.unpackbits(np.frombuffer(bytes(tiles.extra[:tiles.row_bytes * tiles.height]), np.uint8),
-                                 bitorder='little').reshape(tiles.height, 8 * tiles.row_bytes)[:, :hm.width]
-            self._blocked = bits.astype(bool)
-        except (AssertionError, ValueError, StopIteration):
-            self._blocked = np.zeros_like(self.e, bool)
-        self.BORDERS = {str(k): tuple(v * mapterrain.CELL for v in r)
-                        for k, r in enumerate(hm.borders()) if r[2] > r[0] and r[3] > r[1]}
-
-    def ground(self):
-        return self
-
-    def impassable(self):
-        return self._blocked
 
 
 def waypoint_links(m, ids):
@@ -146,7 +113,7 @@ class RetailMission:
         self.links = waypoint_links(m, ids)
         self.areas = m.trigger_areas()
         self.hotspots = m.hotspots()
-        terrain = Terrain(m)
+        terrain = mapterrain.terrain(m)
         self.map = terrain
         terrain.PLAYERS, terrain.TEAMS, terrain.OBJECTS, terrain.SCENERY = players, {}, objs, []
         try:

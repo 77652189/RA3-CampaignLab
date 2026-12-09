@@ -540,9 +540,9 @@ class Ground:
 
     def __init__(self, mapmod, scene_objects=()):
         """mapmod: a ground port with e / walk / bridge worked out (platmap.ground_port: our LAYOUT maps, sim.Ground
-        routes them there) or a map that gives ground() (retail.Terrain, the probes). scene_objects: read by the port."""
+        routes them there) or a map that gives ground() (mapterrain.terrain: any .map; the probes). scene_objects: read by the port."""
         import terrain_rules
-        dims = getattr(mapmod, 'DIMS', terrain_rules.CONTAINER)       # a retail map's own size (retail.Terrain)
+        dims = getattr(mapmod, 'DIMS', terrain_rules.CONTAINER)       # a retail map's own size (mapterrain.terrain)
         w, h, b = dims
         objs = list(getattr(mapmod, 'OBJECTS', []))
         waterline = getattr(mapmod, 'WATERLINE', terrain_rules.WATERLINE)
@@ -564,7 +564,7 @@ class Ground:
             walk |= decks
         self.waterline = waterline
         # the water's logic edge in our height units (terrain_rules: 320 on our maps, not the routing's WATERLINE);
-        # a retail map's (DIMS, retail.Terrain) own water height is not read (INFERRED: its WATERLINE)
+        # a retail map's (DIMS, mapterrain.terrain) own water height is not read (INFERRED: its WATERLINE)
         self.water = getattr(mapmod, 'water', None)
         if self.water is None:
             self.water = waterline if hasattr(mapmod, 'DIMS') else float(terrain_rules.ours(terrain_rules.WATER_WORLD))

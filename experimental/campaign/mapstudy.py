@@ -21,7 +21,6 @@ import argparse
 import glob
 import json
 import os
-import struct
 import sys
 
 import numpy as np
@@ -35,6 +34,7 @@ sys.path.insert(0, labpaths.ROOT)
 from ra3voice import big, csf  # noqa: E402
 import mapscript  # noqa: E402
 import mapterrain  # noqa: E402
+from mapterrain import water_height  # noqa: E402  (re-exported: its readers ask mapstudy)
 import mapxml  # noqa: E402
 
 STEAM = os.path.dirname(labpaths.GAME)
@@ -79,14 +79,6 @@ def players(m):
         if name and len(pr) > len(out.get(name, {})):
             out[name] = pr
     return out
-
-
-def water_height(m):
-    node = next((x for _, x in m.walk() if x.name == 'GlobalWaterSettings'), None)
-    if node is None or len(node.head) < 8:
-        return None
-    on, h = struct.unpack_from('<If', node.head, 0)
-    return h if on else None
 
 
 _index = None
@@ -147,12 +139,10 @@ def terrain(m):
     e = np.array(hm.elev, np.float32).reshape(hm.height, hm.width)[b:b + h, b:b + w] * REAL
     water = water_height(m)
     land = e > (water + 0.5) if water is not None else np.ones_like(e, bool)
-    try:                                    # the engine's own impassable bits (BlendTileData field 0)
-        tiles = mapterrain.Tiles(m, hm.width)
-        bits = np.unpackbits(np.frombuffer(bytes(tiles.extra[:tiles.row_bytes * tiles.height]), np.uint8),
-                             bitorder='little').reshape(tiles.height, 8 * tiles.row_bytes)[:, :hm.width]
-        cliff = bits[b:b + h, b:b + w].astype(bool) & land
-    except (AssertionError, ValueError, StopIteration):
+    bits = mapterrain.impassable(m, hm)     # the engine's own impassable bits (BlendTileData field 0)
+    if bits is not None:
+        cliff = bits[b:b + h, b:b + w] & land
+    else:
         rise = np.zeros_like(e)
         rise[:, 1:] = np.maximum(rise[:, 1:], abs(np.diff(e, axis=1)))
         rise[1:, :] = np.maximum(rise[1:, :], abs(np.diff(e, axis=0)))
