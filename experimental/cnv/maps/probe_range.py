@@ -8,7 +8,6 @@ Published: SITES (the guns, the target spots, 'power 1'..'power 3', 'probe refin
 one ore node 180 ahead), PLAYERS, TEAMS, LANES {lane: (x, y)}, DISTANCES {lane: the target distances}, FIELDS,
 OBJECTS (that ore node).
 """
-import make_campnew18 as c18
 import platmap
 import resources
 from platmap import Layout, poly
@@ -56,10 +55,10 @@ _LAYOUT = Layout(shapes=[poly([(-300, -300), (5300, -300), (5300, 5300), (-300, 
 
 
 def terrain(m):
-    """CampNew18's generate (objects, scripts, light, the start), then the level ground."""
-    c18.generate(m)
+    """The blank board (platmap.blank), then the level ground."""
+    platmap.blank(m)
     previews, _ = platmap.apply(m, _LAYOUT)
-    c18.PREVIEWS.update(previews)
+    return previews
 
 
 def ground():

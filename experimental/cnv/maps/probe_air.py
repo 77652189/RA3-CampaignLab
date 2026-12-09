@@ -16,7 +16,6 @@ stays clear. Published: SITES (S / E of each lane, the two spots), PLAYERS, TEAM
 """
 import numpy as np
 
-import make_campnew18 as c18
 import mapterrain
 import platmap
 import terrain_rules
@@ -71,10 +70,9 @@ def shape(e, border):
 
 
 def terrain(m):
-    """CampNew18's generate (objects, scripts, light, the start), the level ground, then the trench and the cliff."""
-    c18.generate(m)
+    """The blank board (platmap.blank), the level ground, then the trench and the cliff."""
+    platmap.blank(m)
     previews, _ = platmap.apply(m, _LAYOUT)
-    c18.PREVIEWS.update(previews)
     hm = mapterrain.HeightMap(m)
     w, h, b = hm.width, hm.height, hm.border
     e0 = np.array(hm.elev, dtype=float).reshape(h, w) / mapterrain.SCALE
@@ -85,6 +83,7 @@ def terrain(m):
     for j, i in zip(*np.nonzero(face)):
         tiles.set_bit(terrain_rules.IMPASSABLE, int(i), int(j), True)
     tiles.store()
+    return previews
 
 
 def ground():

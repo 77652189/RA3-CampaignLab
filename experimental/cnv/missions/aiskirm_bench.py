@@ -63,10 +63,11 @@ def ai_map(base, library=True, player='Soviet_1'):
         mod.LIBRARIES = dict(getattr(base, 'LIBRARIES', {}), **{player: ()})    # what model.libraries reads (line A)
 
         def terrain(m):
-            base.terrain(m)
+            pictures = base.terrain(m)
             names = [''] + list(mapstudy.players(m))
             libs = [n for _, n in m.walk() if n.name == 'LibraryMaps']
             libs[names.index(player)].head = bytes(4)
+            return pictures
         mod.terrain = terrain
     return mod
 

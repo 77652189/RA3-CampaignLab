@@ -6,9 +6,7 @@ level line has looked it over and moved it into experimental/cnv/maps/ (ADR 0017
 
 Published: SITES, PLAYERS, TEAMS, BORDERS, OBJECTS, SCENERY, LAYOUT, FIELDS, DERRICKS, BRIDGES, START.
 """
-import struct
 
-import make_campnew18 as c18
 import platmap
 import resources
 from platmap import Block, Gap, Layout, Ramp, Road, Shape
@@ -104,18 +102,10 @@ SCENERY = []
 
 
 def terrain(m):
-    """CampNew18's generate with the platform terrain over its island, and the starts moved to START."""
-    import newmap
-    import mapxml
-    c18.generate(m)
+    """The blank board (platmap.blank, the starts at START) with the platform terrain; returns its radar pictures."""
+    platmap.blank(m, START)
     previews, _ = platmap.apply(m, LAYOUT)
-    c18.PREVIEWS.update(previews)
-    objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
-    for k in objs.kids:
-        name = mapxml.typed_props_of(m, k)[0].get('waypointName', (0, ''))[1]
-        if name in ('Player_1_Start', 'InitialCameraPosition', 'Player_2_Start'):
-            dx = 60.0 if name == 'Player_2_Start' else 0.0
-            k.head = struct.pack('<ff', START[0] + dx, START[1] + dx) + k.head[8:]
+    return previews
 
 
 def like(m, objs, tmpl):

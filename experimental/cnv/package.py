@@ -29,12 +29,12 @@ NO_AI = 'AIPersonalityDefinition:DefaultPersonality'
 
 def write_map(m, mm):
     """The mission (merged) written into the container map: the map's terrain and its own objects (ore, tech,
-    bridges: map.OBJECTS), then the mission's waypoints, objects, scripts, trigger areas and objectives."""
+    bridges: map.OBJECTS), then the mission's waypoints, objects, scripts, trigger areas and objectives. Returns the
+    radar pictures the map's terrain drew ({'art', 'small'}: TGA bytes; none: the container's stay)."""
     import mapstudy
     import mapxml
-    import newmap
     import mapscript
-    mm.map.terrain(m)
+    previews = mm.map.terrain(m) or {}
     own = mapstudy.players(m)                           # a side is a map key, or a container player without one
     sides = {side if side in own else mm.player(side): dict(props) for side, props in mm.sides.items()}
     for name, props in own.items():                     # the container's computer players keep no AI of their own
@@ -69,6 +69,7 @@ def write_map(m, mm):
     m.set_hotspots(mm.hotspots)
     m.set_objectives([dict(name=g.name, title=g.title, desc=g.desc, bonus=int(g.bonus), flags=1)
                       for g in mm.objectives])
+    return previews
 
 
 def set_libraries(m, libraries):
@@ -286,9 +287,10 @@ def spec_of(mission, test=None, shell=False, name=None, layers=()):
         tuple(('static', p) for p in mm.statics)
 
     def edit(m):
-        write_map(m, mm)
+        pictures = write_map(m, mm)
         print(f'{name}: {len(mm.objects)} objects, {len(mm.waypoints)} waypoints, {len(mm.areas)} areas, '
               f'{len(mm.scripts)} scripts, units {sorted(seen)}')
+        return pictures
 
     spec = ModSpec(name=name, mission=mm.name, title=str(getattr(mm, 'title', '') or ''),
                    map_name=mm.map.__name__.split('.')[-1], map_edits=(edit,),
@@ -590,13 +592,17 @@ def _map_part(spec, c4, c6, c7, sdk):
     borders, drawn = [], []
 
     def edit(m):
+        pictures = {}
         for e in spec.map_edits:
-            e(m)
+            pictures.update(e(m) or {})
         import mapterrain
         names = spec.border_names
         borders[:] = [(names[k] if k < len(names) else str(k), [v * mapterrain.CELL for v in r])
                       for k, r in enumerate(mapterrain.HeightMap(m).borders())]
-        drawn[:] = [f for make in spec.map_files for f in make(m)]
+        # the map's radar pictures over the container's (same path: c4.main keeps a file named twice once, the last)
+        c2 = c4.c2
+        drawn[:] = [(c2.NEW_DIR + c2.NEW_STEM + leaf, pictures[k]) for k, leaf in (('art', '_art.tga'), ('small', '.tga'))
+                    if k in pictures] + [f for make in spec.map_files for f in make(m)]
 
     c6.edit = edit
     return borders, drawn

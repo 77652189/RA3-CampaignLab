@@ -10,7 +10,6 @@ like Himeji -- a castle on its hill over a town -- shaped by what the level need
 Published: SITES, PLAYERS, TEAMS, OBJECTS (none), SCENERY (houses along the streets, woods, rocks: platprops, kept
 off every way and place), LAYOUT, BORDERS.
 """
-import make_campnew18 as c18
 import platmap
 import platprops
 from platmap import Layout, Ramp, Road, poly, wobble
@@ -95,10 +94,10 @@ SCENERY = _scenery()
 
 
 def terrain(m):
-    """CampNew18's generate (objects, scripts, light, the start) with the platform terrain over its island."""
-    c18.generate(m)
+    """The blank board (platmap.blank) with the platform terrain; returns its radar pictures."""
+    platmap.blank(m)
     previews, _ = platmap.apply(m, LAYOUT)
-    c18.PREVIEWS.update(previews)
+    return previews
 
 
 def like(m, objs, tmpl):

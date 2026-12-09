@@ -17,7 +17,6 @@ the river, wooded banks and a gorge below the falls -- shaped by what the level 
 Published: SITES, PLAYERS, TEAMS, OBJECTS (ore, a derrick, the bridges), SCENERY (retail trees, rocks, cabins ...:
 platprops, kept off every way and place), LAYOUT, BORDERS.
 """
-import make_campnew18 as c18
 import platmap
 import platprops
 import resources
@@ -211,10 +210,10 @@ SCENERY = _scenery()
 
 
 def terrain(m):
-    """CampNew18's generate (objects, scripts, light, the start) with the platform terrain over its island."""
-    c18.generate(m)
+    """The blank board (platmap.blank) with the platform terrain; returns its radar pictures."""
+    platmap.blank(m)
     previews, _ = platmap.apply(m, LAYOUT)
-    c18.PREVIEWS.update(previews)
+    return previews
 
 
 def like(m, objs, tmpl):

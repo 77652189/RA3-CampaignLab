@@ -1,5 +1,4 @@
 """Four isolated infiltration lanes, with open water for the naval lane."""
-import make_campnew18 as c18
 import platmap
 import platprops
 from platmap import Layout, poly
@@ -22,9 +21,9 @@ _LAYOUT = Layout(shapes=[
 
 
 def terrain(m):
-    c18.generate(m)
+    platmap.blank(m)
     previews, _ = platmap.apply(m, _LAYOUT)
-    c18.PREVIEWS.update(previews)
+    return previews
 
 
 def ground():

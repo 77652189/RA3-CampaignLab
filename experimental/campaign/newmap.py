@@ -119,6 +119,20 @@ def island_heights(hm, seed=7, center=None, radius=1800.0):
     return {(i, j): height for (j, i), height in zip(product(range(h), range(w)), field.ravel().tolist())}
 
 
+def island(m, center=None, radius=1800.0):
+    """The noise island written into the map (heights, ground textures, blends); returns its radar pictures."""
+    hm = mapterrain.HeightMap(m)
+    for (i, j), v in island_heights(hm, center=center, radius=radius).items():
+        hm.set(i, j, v)
+    hm.store()
+    tiles = mapterrain.Tiles(m, hm.width)
+    for f in range(8):
+        tiles.fill_field(f, f == 4)          # field 4 is set nearly everywhere on retail maps
+    paint_terrain(m, hm, tiles)
+    tiles.store()
+    return {'art': preview_tga(hm, tiles, 512, 24), 'small': preview_tga(hm, tiles, 128, 32)}
+
+
 def texture_for(height, slope, x, y, patch):
     if height < WATERLINE - 12:
         return 'Dirt_Yucatan01'                 # sea floor

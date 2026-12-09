@@ -13,7 +13,6 @@ Every lane is its own box (fenced with field 0) so no way round one leaks into a
 """
 import numpy as np
 
-import make_campnew18 as c18
 import mapterrain
 import platmap
 from platmap import Layout, poly
@@ -98,15 +97,15 @@ def walls(h, w, border):
 
 
 def terrain(m):
-    """CampNew18's generate (objects, scripts, light, the start), the level ground, then the walls on field 0."""
-    c18.generate(m)
+    """The blank board (platmap.blank), the level ground, then the walls on field 0."""
+    platmap.blank(m)
     previews, _ = platmap.apply(m, _LAYOUT)
-    c18.PREVIEWS.update(previews)
     hm = mapterrain.HeightMap(m)
     tiles = mapterrain.Tiles(m, hm.width)
     for j, i in zip(*np.nonzero(walls(hm.height, hm.width, hm.border))):
         tiles.set_bit(0, int(i), int(j), True)
     tiles.store()
+    return previews
 
 
 from maps.probe_block import SCENERY, ground  # noqa: E402,F401  (level ground: the simulator reads this map too)

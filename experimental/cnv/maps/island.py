@@ -12,16 +12,16 @@ SCENERY (computed on first use).
 """
 import numpy as np
 
-import make_campnew18 as c18
 import mapterrain
 import newmap
 import mapxml
+import platmap
 import platprops
 from platprops import area, clumps, scatter, shore
 from parts import Obj, Site
 
-START = c18.START                                # (1250, 2500): the start and the camera
-CENTER, RADIUS = c18.CENTER, c18.RADIUS
+START = platmap.START                            # (1250, 2500): the start and the camera
+CENTER, RADIUS = (2500.0, 2500.0), 1800.0        # make_campnew18's
 
 SITES = {
     'island': Site(*CENTER, RADIUS, 'the whole island (2500, 2500), radius 1800'),
@@ -47,20 +47,15 @@ TEAMS = {'p1': 'Player_1/teamPlayer_1',           # the player's default team: e
 
 
 def terrain(m):
-    """Heights, ground textures, water, lighting (CampNew18's generate; its demo units go again in assemble)."""
-    c18.generate(m)
+    """The blank board (platmap.blank) with CampNew18's noise island; returns its radar pictures."""
+    platmap.blank(m)
+    return newmap.island(m, CENTER, RADIUS)
 
 
 def like(m, objs, tmpl):
-    """Property templates for placing: a plain player unit, a plain Soviet unit, a waypoint."""
-    out = {}
-    for k in objs.kids:
-        t = tmpl(k)
-        key = {'*Waypoints/Waypoint': 'wp', 'AlliedAntiVehicleVehicleTech1': 'p1',
-               'SovietAntiVehicleVehicleTech1': 's1'}.get(t)
-        if key:
-            out.setdefault(key, mapxml.typed_props_of(m, k))
-    assert set(out) == {'wp', 'p1', 's1'}, out.keys()
+    """Property templates for placing: a plain player unit, a plain Soviet unit (the blank board's), a waypoint (the
+    starts')."""
+    out = dict(m.cnv_blank, wp=next(mapxml.typed_props_of(m, k) for k in objs.kids if tmpl(k) == '*Waypoints/Waypoint'))
     props, flags = out['s1']
     assert props['originalOwner'][1] == 'Soviet_1/teamSoviet_1', props['originalOwner']
     for side, player in {**SPARE, **NEUTRAL}.items():

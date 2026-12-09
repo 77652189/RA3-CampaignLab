@@ -94,14 +94,15 @@ class CampaignMap:
         import newmap
         import mapxml
         import maplight
+        import platmap
         from mapscript import MapFile
 
         atmosphere = maplight.read_atmosphere(m) if self._render is not None else None
         c18.c7.OWN_ATLAS = True
-        c18.generate(m)
+        platmap.blank(m)
         if self._render is not None:
             maplight.apply_atmosphere(m, atmosphere)
-            c18.PREVIEWS.update(self._render(m))
+            previews = self._render(m)
         else:
             source = MapFile(self.game_file.read_bytes())
             chunks = {n.name: n for n in source.nodes if n.name in GROUND_CHUNKS}
@@ -109,8 +110,8 @@ class CampaignMap:
             maplight.apply_atmosphere(m, maplight.read_atmosphere(source))
             hm = mapterrain.HeightMap(m)
             tiles = mapterrain.Tiles(m, hm.width)
-            c18.PREVIEWS.update({key: newmap.preview_tga(hm, tiles, size, depth)
-                                 for key, size, depth in (('art', 512, 24), ('small', 128, 32))})
+            previews = {key: newmap.preview_tga(hm, tiles, size, depth)
+                        for key, size, depth in (('art', 512, 24), ('small', 128, 32))}
 
         if self.STARTS:
             starts = {slot: self.SITES[point].at() for slot, point in self.STARTS.items()}
@@ -130,6 +131,7 @@ class CampaignMap:
                     return data
 
                 c18.c4.cache_entry = cache_entry
+        return previews
 
     @staticmethod
     def like(m, objs, template):

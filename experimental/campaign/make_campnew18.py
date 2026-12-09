@@ -14,16 +14,15 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_campnew7 as c7                      # noqa: E402
-import maplight                                 # noqa: E402
-import mapterrain                               # noqa: E402
 import mapxml                                   # noqa: E402
 import newmap                                   # noqa: E402
-import mapscript
+import mapscript                                # noqa: E402
+import platmap                                  # noqa: E402
 
 c6, c4, c2 = c7.c6, c7.c4, c7.c2
 NAME = 'CampNew18'
 CENTER, RADIUS = (2500.0, 2500.0), 1800.0
-START = (1250.0, 2500.0)                         # west end of the island
+START = platmap.START                            # west end of the island
 ENEMY = (3700.0, 2500.0)
 CAPTION = 'SCRIPT:CNV02_INTRO'
 OBJ = 'Objective01 - CNV Island'
@@ -40,50 +39,14 @@ def cache_entry():
 
 
 def generate(m):
-    hm = mapterrain.HeightMap(m)
-    heights = newmap.island_heights(hm, center=CENTER, radius=RADIUS)
-    for (i, j), v in heights.items():
-        hm.set(i, j, v)
-    hm.store()
-    tiles = mapterrain.Tiles(m, hm.width)
-    for f in range(8):
-        tiles.fill_field(f, f == 4)          # field 4 is set nearly everywhere on retail maps
-    painted, blended = newmap.paint_terrain(m, hm, tiles)
-    tiles.store()
-    PREVIEWS['art'] = newmap.preview_tga(hm, tiles, 512, 24)
-    PREVIEWS['small'] = newmap.preview_tga(hm, tiles, 128, 32)
-    print('terrain:', painted, 'blended cells', blended, 'blend descriptions', len(tiles.descs))
-    mapterrain.set_water(m, -300.0, -300.0, 5300.0, 5300.0)
-
-    # objects: keep property templates of a Player_1 unit, a Soviet_1 unit and a waypoint, then start empty
+    """CampNew18's map: the blank board, the noise island, demo units, one caption and objective."""
+    platmap.blank(m, START)
+    PREVIEWS.update(newmap.island(m, CENTER, RADIUS))
     objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
-    like = {}
-    for k in objs.kids:
-        pr, flags = mapxml.typed_props_of(m, k)
-        owner = pr.get('originalOwner', (3, ''))[1]
-        tmpl = k.head[22:22 + int.from_bytes(k.head[20:22], 'little')].decode('latin-1')
-        if tmpl == '*Waypoints/Waypoint':
-            like.setdefault('wp', (pr, flags))
-        elif owner == 'Player_1/teamPlayer_1':
-            like.setdefault('p1', (pr, flags))
-        elif owner == 'Soviet_1/teamSoviet_1' and 'objectInitialStance' not in pr:
-            like.setdefault('s1', (pr, flags))
-    objs.kids = []
-    wp_id = [1]
-
-    def waypoint(name, x, y):
-        pr, flags = like['wp']
-        objs.kids.append(mapxml.object_node(m, pr, flags, '*Waypoints/Waypoint', x, y, waypointName=name,
-                                            waypointID=wp_id[0], uniqueID=f'Waypoint {wp_id[0]}'))
-        wp_id[0] += 1
 
     def unit(kind, template, x, y, angle, name=''):
-        pr, flags = like[kind]
-        objs.kids.append(mapxml.object_node(m, pr, 0, template, x, y, angle=angle, objectName=name,
+        objs.kids.append(mapxml.object_node(m, m.cnv_blank[kind][0], 0, template, x, y, angle=angle, objectName=name,
                                             uniqueID=f'{template} {len(objs.kids)}'))
-    waypoint('Player_1_Start', *START)
-    waypoint('Player_2_Start', START[0] + 60, START[1] + 60)
-    waypoint('InitialCameraPosition', *START)
     unit('p1', 'AlliedMCV', START[0] + 150, START[1], 0.0, 'UNIT - CNV MCV')
     for k in range(4):
         unit('p1', 'AlliedAntiVehicleVehicleTech1', START[0] + 260, START[1] - 150 + 100 * k, 0.0)
@@ -91,7 +54,6 @@ def generate(m):
         unit('p1', 'AlliedAntiInfantryVehicle', START[0] + 360, START[1] - 100 + 100 * k, 0.0)
     for k in range(5):
         unit('s1', 'SovietAntiVehicleVehicleTech1', ENEMY[0], ENEMY[1] - 200 + 100 * k, 3.14)
-    print('objects:', len(objs.kids), {k: v[1] for k, v in like.items()})
 
     # scripts: only ours (built before clearing: chunk versions are read off existing nodes)
     script = m.new_script('CNV02 - Intro', [m.new_content('Condition', 'CONDITION_TRUE')],
@@ -101,27 +63,17 @@ def generate(m):
     lists[2].kids.append(script)
     m.set_objectives([dict(name=OBJ, title='MISSIONOBJ:CNV02_1', desc='MISSIONOBJ:CNV02_1_DESC', bonus=0, flags=1)])
 
-    lt = maplight.lighting(m)
-    lt['time_of_day'] = 1                    # morning: Heidelberg's brightest group (afternoon read dark)
-    maplight.set_lighting(m, lt)
-
 
 PREVIEWS = {}
 _edited = c7._edited
 
 
 def edited_with_previews():
-    """The map folder with our radar / preview pictures in place of Heidelberg's."""
+    """The map folder with CampNew18's radar / preview pictures in place of Heidelberg's (a package build hands its
+    map's own on by file: package._map_part)."""
     files = _edited()
-    out = []
-    for path, data in files:
-        leaf = path.split(chr(92))[-1].lower()
-        if leaf == c2.NEW_STEM + '_art.tga':
-            data = PREVIEWS['art']
-        elif leaf == c2.NEW_STEM + '.tga':
-            data = PREVIEWS['small']
-        out.append((path, data))
-    return out
+    return [(path, PREVIEWS.get({c2.NEW_STEM + '_art.tga': 'art', c2.NEW_STEM + '.tga': 'small'}.get(
+        path.split(chr(92))[-1].lower()), data)) for path, data in files]
 
 
 def install():

@@ -18,7 +18,6 @@ Published: SITES (the island's start, base and field sites, and the festival's),
 own: ore nodes, tech buildings, bridges -- placed with the terrain, not by a mission), SCENERY (kept off every way
 and place, the plazas whole), LAYOUT (the terrain).
 """
-import make_campnew18 as c18
 import platmap
 import platprops
 import resources
@@ -256,10 +255,10 @@ SCENERY = _scenery()
 
 
 def terrain(m):
-    """CampNew18's generate (objects, scripts, light, the start) with the platform terrain over its island."""
-    c18.generate(m)
+    """The blank board (platmap.blank) with the platform terrain; returns its radar pictures."""
+    platmap.blank(m)
     previews, _ = platmap.apply(m, LAYOUT)
-    c18.PREVIEWS.update(previews)
+    return previews
 
 
 def like(m, objs, tmpl):

@@ -24,9 +24,6 @@ camp) with the same meaning; the rest are new.
 
 Published: SITES, BORDERS, PLAYERS, TEAMS, OBJECTS, SCENERY, LAYOUT (shapes, ramps, roads, blocks, gaps).
 """
-import struct
-
-import make_campnew18 as c18
 import platmap
 import platprops
 import resources
@@ -369,22 +366,15 @@ SNOW = {'Grass_Heidelberg01': 'Snow_Solvang01', 'Grass_Heidelberg02': 'Snow_Solv
 
 
 def terrain(m):
-    """CampNew18's generate with the platform terrain over its island, and the starts moved to this map's own
-    (c18 puts them at island.py's, the template's default)."""
+    """The blank board (platmap.blank, the starts at START) with the snow platform terrain; returns its radar pictures."""
+    import make_campnew7
     import newmap
-    import mapxml
-    c18.generate(m)
-    c18.c7.OWN_ATLAS = True                     # the snow is not in Heidelberg's atlas: ours, from the SDK's sources
+    platmap.blank(m, START)
+    make_campnew7.OWN_ATLAS = True                    # the snow is not in Heidelberg's atlas: ours, from the SDK's sources
     newmap.COLORS.update({'Snow_Solvang01': (225, 230, 235), 'Snow_Solvang02': (210, 215, 225),
                           'Snow_Solvang03': (200, 208, 220)})
     previews, _ = platmap.apply(m, LAYOUT, swap=SNOW)
-    c18.PREVIEWS.update(previews)
-    objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
-    for k in objs.kids:
-        name = mapxml.typed_props_of(m, k)[0].get('waypointName', (0, ''))[1]
-        if name in ('Player_1_Start', 'InitialCameraPosition', 'Player_2_Start'):
-            dx = 60.0 if name == 'Player_2_Start' else 0.0
-            k.head = struct.pack('<ff', START[0] + dx, START[1] + dx) + k.head[8:]
+    return previews
 
 
 def like(m, objs, tmpl):

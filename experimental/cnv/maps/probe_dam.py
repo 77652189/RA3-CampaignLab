@@ -5,7 +5,6 @@ other: a ship's way across is a jump over the dam. Everything else (lanes, sites
 Published: SITES (probe_air's), PLAYERS, TEAMS, DAM_Y, DAM_HALF, POOL_S / POOL_N (the pools' x0, x1, y0, y1)."""
 import numpy as np
 
-import make_campnew18 as c18
 import mapterrain
 import platmap
 import terrain_rules
@@ -35,9 +34,8 @@ def shape(e, border):
 
 def terrain(m):
     """probe_air's terrain with the dam."""
-    c18.generate(m)
+    platmap.blank(m)
     previews, _ = platmap.apply(m, probe_air._LAYOUT)
-    c18.PREVIEWS.update(previews)
     hm = mapterrain.HeightMap(m)
     w, h, b = hm.width, hm.height, hm.border
     e0 = np.array(hm.elev, dtype=float).reshape(h, w) / mapterrain.SCALE
@@ -48,6 +46,7 @@ def terrain(m):
     for j, i in zip(*np.nonzero(face)):
         tiles.set_bit(terrain_rules.IMPASSABLE, int(i), int(j), True)
     tiles.store()
+    return previews
 
 
 def ground():

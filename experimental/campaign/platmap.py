@@ -244,6 +244,37 @@ def heights(layout, w, h, b):
 
 
 slope_of = terrain_rules.slope
+START = (1250.0, 2500.0)        # the starts and the start camera unless a map moves them (CampNew18's island, west end)
+
+
+def blank(m, start=START):
+    """The container map (Heidelberg) as a blank board for a map's terrain (ADR 0047 底板): no objects but the three
+    start waypoints at `start` (Player_2's 60 / 60 off), water over the whole map, morning light (Heidelberg's
+    brightest group). The property templates of a plain player unit and a plain Soviet_1 unit, taken from the
+    container's own objects, are kept on the map as m.cnv_blank (island.like reads them); a waypoint's is the starts'."""
+    import maplight
+    import mapxml
+    objs = next(n for _, n in m.walk() if n.name == 'ObjectsList')
+    like = {}
+    for k in objs.kids:
+        pr, flags = mapxml.typed_props_of(m, k)
+        owner = pr.get('originalOwner', (3, ''))[1]
+        if k.head[22:22 + int.from_bytes(k.head[20:22], 'little')] == b'*Waypoints/Waypoint':
+            like.setdefault('wp', (pr, flags))
+        elif owner == 'Player_1/teamPlayer_1' or owner == 'Soviet_1/teamSoviet_1' and 'objectInitialStance' not in pr:
+            # unnamed, flags 0, as CampNew18 placed its demo units (uniqueID: every placement gives its own)
+            like.setdefault('p1' if owner[0] == 'P' else 's1', ({**pr, 'objectName': (pr.get('objectName', (3,))[0], ''),
+                                                                  'uniqueID': (pr.get('uniqueID', (3,))[0], '')}, 0))
+    pr, flags = like.pop('wp')
+    objs.kids = [mapxml.object_node(m, pr, flags, '*Waypoints/Waypoint', x, y, waypointName=name, waypointID=k + 1,
+                                    uniqueID=f'Waypoint {k + 1}')
+                 for k, (name, x, y) in enumerate([('Player_1_Start', *start), ('Player_2_Start', start[0] + 60,
+                                                   start[1] + 60), ('InitialCameraPosition', *start)])]
+    m.cnv_blank = like
+    mapterrain.set_water(m, -300.0, -300.0, 5300.0, 5300.0)
+    lt = maplight.lighting(m)
+    lt['time_of_day'] = 1
+    maplight.set_lighting(m, lt)
 
 
 def apply(m, layout, seed=11, swap=None):

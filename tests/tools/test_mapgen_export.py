@@ -231,8 +231,8 @@ def test_moodless_campaign_export_preserves_container_lighting(monkeypatch):
     from mapscript import Node
     import make_campnew18 as c18
     import mapxml
-    import newmap
     import maplight
+    import platmap
 
     m = _container(11, 11, 0)
     for name in maplight.ATMOSPHERE_CHUNKS:
@@ -240,8 +240,7 @@ def test_moodless_campaign_export_preserves_container_lighting(monkeypatch):
     m.nodes.append(Node('WorldInfo', 1, mapxml.encode_props(m, {'weather': (1, 0)}), []))
     theme = maplight.read_atmosphere(m)
     lighting = next(n for n in m.nodes if n.name == 'GlobalLighting')
-    monkeypatch.setattr(c18, 'generate', lambda m: setattr(lighting, 'head', b'\x01'))
-    monkeypatch.setattr(c18, 'PREVIEWS', {})
+    monkeypatch.setattr(platmap, 'blank', lambda m: setattr(lighting, 'head', b'\x01'))
     monkeypatch.setattr(c18.c7, 'OWN_ATLAS', False)
     native = CampaignMap('Generated.py', {}, [], {}, {}, {}, {}, {}, {}, render=lambda m: {})
     native.terrain(m)
