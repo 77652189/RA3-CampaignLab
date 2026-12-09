@@ -11,7 +11,7 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 | `engine.ports.observe.Observe`（查询） | cnv 顶层工具、autoplay、simui、demo | 约 75 个只读方法，返回只读视图。最接近 SDK 的查询面 |
 | `engine.ports.command`（`Command`、`queued`、`split`、`RunSwitch`；每局一个 `Commands`，含 `post` / `queue`） | simui、autoplay、cnv 顶层 | 命令面 |
 | `sim.Sim(...)` + `.run(until, each)` / `.advance(frames)`，常量 `DT`、`UNTIL`、`QUIET`、`mmss` | demo、offline、playcheck、autoplay、simui、simproxy、graybox_cards | 跑局入口（推进只经这两个；`advance(1)` = 一拍）；常量散在 `sim` 模块上 |
-| `engine.data.units` | cnv 顶层、proxy、mappage、autoplay、simui、docs 脚本 | 模板数据的实际入口。上层用公开的：`xml_chain`（沿继承链取 XML）、`module_blocks`（合并后的模块块）和各模板查询；读块的属性和子块用 `engine.ports.templates` 的 `blocks`、`attr`、`num`（`units` 里的 `_blocks` 等只是它们的内部别名）。12-06 上层已不调 `units` 的私有函数 |
+| `engine.data.units` | cnv 顶层、proxy、mappage、autoplay、simui、docs 脚本 | 模板数据的实际入口。上层用公开的：`xml_chain`（沿继承链取 XML）、`module_blocks`（合并后的模块块）和各模板查询；读块的属性和子块用 `engine.ports.templates` 的 `blocks`、`attr`、`num`（12-08 起 `units` 不再转出 `_blocks` 等别名，引擎内各层也改走 `engine.ports.templates`）。12-06 上层已不调 `units` 的私有函数 |
 
 声明式检查（`cnv/checks` 共 253 个文件）、`mapgen`、`campaign` 基本不直接碰内核：checks 只有 3 处，mapgen 和 campaign 是 0 处。它们走 `parts.Mission` 这种描述，由 `simchecks` 驱动。这正是 0045 想要的形状。
 

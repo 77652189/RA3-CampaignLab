@@ -5,6 +5,7 @@ still runs out), 5 (the stasis zone: an aura, everyone within stops, free within
 from test_plans import named, small  # (puts experimental/cnv on the path)  # noqa: F401, I001
 import sim  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
+import engine.ports.templates as tport
 import engine.world.handle as simworld  # noqa: E402
 from engine.kernel import world as kernel_world  # noqa: E402
 from engine.modules import aura  # noqa: E402
@@ -21,7 +22,7 @@ def test_stacking_adds_the_raises_and_multiplies_the_cuts():
 
 def test_the_stasis_zone_modifier_and_aura_read():
     u = stasis_zone.zone()
-    (blk,) = simunits._blocks(u.xml, 'AttributeModifierAuraUpdate')
+    (blk,) = tport.blocks(u.xml, 'AttributeModifierAuraUpdate')
     a = aura.AuraData.parse(*blk).rule                                   # its aura module's data (step M12)
     assert a['range'] == stasis_zone.RADIUS and a['refresh'] == 4 and a['relation'] == {'ALLIES', 'ENEMIES', 'NEUTRAL'}
     assert a['include'] == set(stasis_zone.INCLUDE.split()) and a['active']

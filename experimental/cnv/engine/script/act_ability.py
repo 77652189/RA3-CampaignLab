@@ -20,6 +20,7 @@ import random
 
 import engine.objects.garrison as simgarrison
 import engine.data.units as simunits
+import engine.ports.templates as tport
 import engine.objects.locomotion as simlocomotion
 import engine.players.tech as simtech
 from engine.kernel import interfaces, module
@@ -446,7 +447,7 @@ def skirmish_fire_special_power_at_most_cost(sim, name, a, script):
     # (bench engine_scripts8bm most: the y sides kept -- both pulled in missed the 300 one). INFERRED: a human caster
     # (no AI) aims at nothing
     head = next((v for k, v in simunits._retail_power_heads().items() if k.lower() == a[1].lower()), '')
-    r = max(50.0, simunits._num(simunits._attr(head, 'RadiusCursorRadius'), 0.0))
+    r = max(50.0, tport.num(tport.attr(head, 'RadiusCursorRadius'), 0.0))
     human = sim.human
     if a[0] == human:
         return

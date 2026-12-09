@@ -5,8 +5,6 @@ here is engine.objects.knock."""
 from engine.data.source import (  # noqa: F401  (the old home's names: template location, the chain, defines)
     DEFINE, GLOBAL_DEFINES, HERE, INDEX, SAGEXML, _chain, _inherited, _reads, _sdk_source, _text, _xml, defines,
     edit_kinds, equivalent_to, expand, labpaths, number, parent, retail_xml, xml_chain)
-# the block readers are the template port's (public there; review ss #5: one duration parser, '500ms' too)
-from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs  # noqa: F401
 from engine.data.merge import BODY, _ModuleTemplates, module_blocks  # noqa: F401  (the effective module tree)
 from engine.data.weapons import (  # noqa: F401  (weapons, the fire rhythm, the combat cache)
     _ally_scalar, _clip_frames, COMBAT_CACHE, declared_weapons, fight, _fight_data, FPS, _frames, HIT_NUGGETS,

@@ -10,6 +10,7 @@ handed in by the caller (the command port's `power` via 'micro', B3: the AI's ch
 """
 import engine.objects.power as simpower
 import engine.data.units as simunits
+import engine.ports.templates as tport
 
 COMMAND = 'Command_JapanAntiInfantryInfantryBonzai'
 
@@ -19,17 +20,17 @@ def recipe(world, body, command):
         return None
     xml = world.xml_of(body.template)
     power = simunits.command_power(command, world.own)
-    heads = [h for h, _ in simunits._blocks(xml, 'SpecialPower')
-             if simunits._attr(h, 'SpecialPowerTemplate') == power]
-    updates = [h for h, _ in simunits._blocks(xml, 'SpecialAbilityUpdate')
-               if simunits._attr(h, 'SpecialPowerTemplate') == power]
+    heads = [h for h, _ in tport.blocks(xml, 'SpecialPower')
+             if tport.attr(h, 'SpecialPowerTemplate') == power]
+    updates = [h for h, _ in tport.blocks(xml, 'SpecialAbilityUpdate')
+               if tport.attr(h, 'SpecialPowerTemplate') == power]
     if len(heads) != 1 or len(updates) != 1:
         return None
-    if simunits._attr(heads[0], 'AttributeModifierAffectsSelf') != 'true':
+    if tport.attr(heads[0], 'AttributeModifierAffectsSelf') != 'true':
         return None
-    if simunits._secs(simunits._attr(updates[0], 'UnpackTime')) != 0:
+    if tport.secs(tport.attr(updates[0], 'UnpackTime')) != 0:
         return None
-    mid = simunits._attr(heads[0], 'AttributeModifier')
+    mid = tport.attr(heads[0], 'AttributeModifier')
     modifier = simunits.modifier(xml, mid)
     rules = simunits.power_rules(body.template, power, world.own)
     if not modifier or modifier['frames'] is None or not rules:

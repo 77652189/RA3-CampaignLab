@@ -1,8 +1,8 @@
 """The template data port (docs/engine/sim-modules.md 3, 6): the helpers a module's data class reads its XML block
 with. The port itself -- blocks(template, tag) -> [(attributes text, inner text)], from the nearest template up the
 inheritance chain that has the tag -- is handed to World by its host (today Sim: simunits.module_blocks); step P moves
-simunits' readers behind it. simunits' _attr / _blocks / _num / _secs are these (review ss #5: two parsers read
-'500ms' two ways); code outside the kernel reads a template's blocks with these, not simunits' private names."""
+simunits' readers behind it. engine.data's own _attr / _blocks / _num / _secs are these (review ss #5: two parsers read
+'500ms' two ways); code outside engine.data reads a template's blocks with these (12-08: simunits no longer re-exports them)."""
 import re
 
 

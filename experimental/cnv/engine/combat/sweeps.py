@@ -23,6 +23,7 @@ import math
 import re
 
 import engine.data.units as simunits
+import engine.ports.templates as tport
 from engine.combat.registry import standing
 
 _memo, _weapon_blocks = {}, None
@@ -47,14 +48,14 @@ def _weapon(wid, own):
     """(head, body) of WeaponTemplate `wid`: the mission's own XML first, then retail's."""
     global _weapon_blocks
     for text in (own or {}).values():
-        for head, body in simunits._blocks(text or '', 'WeaponTemplate'):
-            if simunits._attr(head, 'id') == wid:
+        for head, body in tport.blocks(text or '', 'WeaponTemplate'):
+            if tport.attr(head, 'id') == wid:
                 return head, body
     if _weapon_blocks is None:
         _weapon_blocks = {}
         for text in simunits._weapon_files():
-            for head, body in simunits._blocks(re.sub(r'<!--.*?-->', '', text, flags=re.S), 'WeaponTemplate'):
-                _weapon_blocks.setdefault(simunits._attr(head, 'id'), (head, body))
+            for head, body in tport.blocks(re.sub(r'<!--.*?-->', '', text, flags=re.S), 'WeaponTemplate'):
+                _weapon_blocks.setdefault(tport.attr(head, 'id'), (head, body))
     return _weapon_blocks.get(wid, ('', ''))
 
 
@@ -64,7 +65,7 @@ def linear_damage(template, own=None):
     key = (template, (own or {}).get(template))
     if key not in _memo:
         def read(xml):
-            for head, _ in simunits._blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S), 'LinearDamageUpdate'):
+            for head, _ in tport.blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S), 'LinearDamageUpdate'):
                 return head
             return None
         try:
@@ -74,16 +75,16 @@ def linear_damage(template, own=None):
         if head is None:
             _memo[key] = None
         else:
-            whead, wbody = _weapon(simunits._attr(head, 'SweepWeapon'), own)
-            hits = [(simunits._num(simunits._attr(h, 'Damage'), 0.0), simunits._attr(h, 'DamageType') or '',
-                     simunits._num(simunits._attr(h, 'Radius'), 0.0))
-                    for h, _ in simunits._blocks(re.sub(r'<!--.*?-->', '', wbody, flags=re.S), 'DamageNugget')]
-            _memo[key] = dict(start=simunits._num(simunits._attr(head, 'StartDistanceOffset'), 0.0),
-                              radius=simunits._num(simunits._attr(head, 'Radius'), 0.0),
-                              length=simunits._num(simunits._attr(head, 'Length'), 0.0),
-                              speed=simunits._num(simunits._attr(head, 'Speed'), 0.0) / 5.0,
+            whead, wbody = _weapon(tport.attr(head, 'SweepWeapon'), own)
+            hits = [(tport.num(tport.attr(h, 'Damage'), 0.0), tport.attr(h, 'DamageType') or '',
+                     tport.num(tport.attr(h, 'Radius'), 0.0))
+                    for h, _ in tport.blocks(re.sub(r'<!--.*?-->', '', wbody, flags=re.S), 'DamageNugget')]
+            _memo[key] = dict(start=tport.num(tport.attr(head, 'StartDistanceOffset'), 0.0),
+                              radius=tport.num(tport.attr(head, 'Radius'), 0.0),
+                              length=tport.num(tport.attr(head, 'Length'), 0.0),
+                              speed=tport.num(tport.attr(head, 'Speed'), 0.0) / 5.0,
                               hits=hits,
-                              affects=frozenset((simunits._attr(whead, 'RadiusDamageAffects')
+                              affects=frozenset((tport.attr(whead, 'RadiusDamageAffects')
                                                  or 'ENEMIES NEUTRALS').split()))
     return _memo[key]
 
@@ -94,7 +95,7 @@ def circular_damage(template, own=None):
     key = ('circle', template, (own or {}).get(template))
     if key not in _memo:
         def read(xml):
-            return next(simunits._blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S), 'CircularDamageUpdate'), None)
+            return next(tport.blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S), 'CircularDamageUpdate'), None)
         try:
             block = simunits._chain(template, own, read)
         except (OSError, ValueError):
@@ -102,15 +103,15 @@ def circular_damage(template, own=None):
         _memo[key] = None
         if block is not None:
             head, inner = block
-            fh, _ = next(simunits._blocks(inner or '', 'ObjectFilter'), ('', ''))
-            _, wbody = _weapon(simunits._attr(head, 'SweepWeapon'), own)
-            _memo[key] = dict(max=simunits._num(simunits._attr(head, 'MaxRadius'), 100.0),
-                              hits=[(simunits._num(simunits._attr(h, 'Damage'), 0.0), simunits._attr(h, 'DamageType') or '')
-                                    for h, _ in simunits._blocks(re.sub(r'<!--.*?-->', '', wbody, flags=re.S), 'DamageNugget')],
-                              relation={r.rstrip('S') for r in (simunits._attr(fh, 'Relationship') or '').split()},
-                              kinds=frozenset((simunits._attr(fh, 'Include') or '').split()),
-                              rule=simunits._attr(fh, 'Rule') or 'ANY',
-                              water='ONLY_ON_WATER' in (simunits._attr(head, 'Flags') or ''))
+            fh, _ = next(tport.blocks(inner or '', 'ObjectFilter'), ('', ''))
+            _, wbody = _weapon(tport.attr(head, 'SweepWeapon'), own)
+            _memo[key] = dict(max=tport.num(tport.attr(head, 'MaxRadius'), 100.0),
+                              hits=[(tport.num(tport.attr(h, 'Damage'), 0.0), tport.attr(h, 'DamageType') or '')
+                                    for h, _ in tport.blocks(re.sub(r'<!--.*?-->', '', wbody, flags=re.S), 'DamageNugget')],
+                              relation={r.rstrip('S') for r in (tport.attr(fh, 'Relationship') or '').split()},
+                              kinds=frozenset((tport.attr(fh, 'Include') or '').split()),
+                              rule=tport.attr(fh, 'Rule') or 'ANY',
+                              water='ONLY_ON_WATER' in (tport.attr(head, 'Flags') or ''))
     return _memo[key]
 
 

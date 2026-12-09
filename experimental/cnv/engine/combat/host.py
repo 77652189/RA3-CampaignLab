@@ -20,6 +20,7 @@ import math
 import re
 
 import engine.data.units as simunits
+import engine.ports.templates as tport
 import engine.objects.knock as simknock
 from engine.combat import attach, dot, leech, meta_impact
 from engine.combat import projectile as flight
@@ -223,11 +224,11 @@ def straight_speed(projectile, own):
             xml = re.sub(r'<!--.*?-->', '', text or '', flags=re.S)
             if '<BezierProjectile' in xml:
                 return flight.BEZIER
-            update = next(simunits._blocks(xml, 'ProjectileUpdate'), None)
+            update = next(tport.blocks(xml, 'ProjectileUpdate'), None)
             if update:
-                movement = next(simunits._blocks(update[1], 'MoveInStraightLine'), ('', ''))
-                return (simunits._num(simunits._attr(movement[0], 'MuzzleVelocity'))
-                        if simunits._attr(update[0], 'StateMachine') == 'StraightLineProjectile' else 0)
+                movement = next(tport.blocks(update[1], 'MoveInStraightLine'), ('', ''))
+                return (tport.num(tport.attr(movement[0], 'MuzzleVelocity'))
+                        if tport.attr(update[0], 'StateMachine') == 'StraightLineProjectile' else 0)
         return flight.NO_FLIGHT if xml and 'inheritFrom=' not in xml else 0
     except (OSError, ValueError):
         return 0
@@ -272,8 +273,8 @@ def _filter(p, rel, t):
 def track_rule(template, own=None):
     """TrackDamage: (frames kept -- TimeToTrack, ceil --, InstantWeaponsOnly); None without one."""
     heads = simunits.module_blocks(template, 'TrackDamage', own)
-    return (simunits._frames(simunits._secs(simunits._attr(heads[0][0], 'TimeToTrack', '0s'))),
-            simunits._attr(heads[0][0], 'InstantWeaponsOnly') == 'true') if heads else None
+    return (simunits._frames(tport.secs(tport.attr(heads[0][0], 'TimeToTrack', '0s'))),
+            tport.attr(heads[0][0], 'InstantWeaponsOnly') == 'true') if heads else None
 
 
 def death_blast_due(world, frame, peers):

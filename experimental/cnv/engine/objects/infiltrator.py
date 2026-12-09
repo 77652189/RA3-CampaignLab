@@ -25,6 +25,7 @@ import math
 import re
 
 import engine.data.units as simunits
+import engine.ports.templates as tport
 import engine.objects.locomotion as simlocomotion
 import engine.objects.power as simpower
 from engine.kernel import factory, interfaces
@@ -56,27 +57,27 @@ def spec(template, own=None):
 def filter_spec(name):
     """Retail named NONE filters; complex filters remain unsupported."""
     text = simunits.retail_xml('InfiltratorContainFilters')
-    for head, body in simunits._blocks(text, 'ObjectFilterAsset'):
-        if simunits._attr(head, 'id') != name:
+    for head, body in tport.blocks(text, 'ObjectFilterAsset'):
+        if tport.attr(head, 'id') != name:
             continue
-        fh, fi = next(simunits._blocks(body, 'Filter'), ('', ''))
-        if (simunits._attr(fh, 'Rule') != 'NONE'
+        fh, fi = next(tport.blocks(body, 'Filter'), ('', ''))
+        if (tport.attr(fh, 'Rule') != 'NONE'
                 or set(re.findall(r'(\w+)\s*=', fh)) - {'Rule', 'Relationship'}):
             return None
         things = frozenset(x.strip().lower() for x in re.findall(r'<IncludeThing>([^<]+)</IncludeThing>', fi))
         if re.sub(r'<IncludeThing>[^<]+</IncludeThing>', '', fi).strip():
             return None
-        return things, frozenset(simunits._attr(fh, 'Relationship', '').split())
+        return things, frozenset(tport.attr(fh, 'Relationship', '').split())
     return None
 
 
 def kind_filter(name):
     """A retail filter that is a plain KindOf include (Rule NONE, Include only, nothing inside): its kinds, else None."""
-    for head, body in simunits._blocks(simunits.retail_xml('InfiltratorContainFilters'), 'ObjectFilterAsset'):
-        if simunits._attr(head, 'id') == name:
-            fh, fi = next(simunits._blocks(body, 'Filter'), ('', ''))
-            plain = simunits._attr(fh, 'Rule') == 'NONE' and set(re.findall(r'(\w+)\s*=', fh)) == {'Rule', 'Include'}
-            return frozenset(simunits._attr(fh, 'Include').split()) if plain and not fi.strip() else None
+    for head, body in tport.blocks(simunits.retail_xml('InfiltratorContainFilters'), 'ObjectFilterAsset'):
+        if tport.attr(head, 'id') == name:
+            fh, fi = next(tport.blocks(body, 'Filter'), ('', ''))
+            plain = tport.attr(fh, 'Rule') == 'NONE' and set(re.findall(r'(\w+)\s*=', fh)) == {'Rule', 'Include'}
+            return frozenset(tport.attr(fh, 'Include').split()) if plain and not fi.strip() else None
     return None
 
 
@@ -239,7 +240,7 @@ class Infiltrators:
         barracks too) from the pass after entry for UnitDuration + 10 s. Units made later (the StructureFilter's
         part?) are not watched: unmeasured."""
         start = self.world.frame_now() + 1
-        end = start + simunits._frames(simunits._secs(rule.get('UnitDuration', '30s')) + 10.0)
+        end = start + simunits._frames(tport.secs(rule.get('UnitDuration', '30s')) + 10.0)
         self.unit_observers += [(spy.owner, body, start, end) for body in self.world.living()
                                 if body.owner == target.owner and kinds & set(body.kinds)]
 
@@ -332,7 +333,7 @@ class Infiltrators:
                     continue
                 # INFERRED: XML duration beyond the measured second-entry window;
                 # E201 observes blocking through 41s, not its distant expiry.
-                self.module(target).block(now + simunits._frames(simunits._secs(rule['BlockedDuration'])))
+                self.module(target).block(now + simunits._frames(tport.secs(rule['BlockedDuration'])))
                 # INFERRED: attach local sight at accepted entry; exact activation
                 # phase/observer identity were not measured. Keep ordinary yards' delay.
                 self.observers.append((spy.owner, target, now))
@@ -404,7 +405,7 @@ class Infiltrators:
                     continue
                 # INFERRED: apply once to existing units at entry, for the XML duration.
                 # E128 b/E129 a/E133 a support stable movement windows, not exact expiry or new units.
-                end = world.frame_now() + simunits._frames(simunits._secs(rule['Duration']))
+                end = world.frame_now() + simunits._frames(tport.secs(rule['Duration']))
                 self.mark(target, 'paralyze')
                 for body in world.living():
                     if body.owner != target.owner or body.template.lower() not in selected[0]:

@@ -16,6 +16,7 @@ import math
 import re
 
 import engine.data.units as simunits
+import engine.ports.templates as tport
 import engine.objects.knock as simknock
 import engine.objects.level as simlevel
 import engine.objects.modifier as simmodifier
@@ -30,7 +31,7 @@ HOVER_DRIFT = 0.2               # a frame: a hovering plane's velocity (air_cras
 def _attached_object(ocl, own):
     """X140: one ground-aligned object made with IGNORE_ALL_OBJECTS and ATTACH_TO_SOURCE."""
     got = simunits._ocl(ocl, own) if ocl else None
-    if not got or simunits._attr(got[0], 'Flags'):
+    if not got or tport.attr(got[0], 'Flags'):
         return None
     match = re.fullmatch(r'\s*<CreateObject\b([^<>]*)>\s*<CreateObject>(\w+)</CreateObject>'
                          r'\s*</CreateObject>\s*', got[1])

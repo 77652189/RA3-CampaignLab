@@ -46,6 +46,7 @@ import parts  # noqa: E402
 import sim  # noqa: E402
 import engine.data.source as simsource  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
+import engine.ports.templates as tport
 from engine.ports import templates  # noqa: E402
 
 WEAPON, UPGRADE, ACTION, IGNORED_ACTION, CONDITION, DEVICE, COMMAND, STUCK = (
@@ -245,8 +246,8 @@ def weapon_body(wid):
     """(attributes, body) of a retail WeaponTemplate, and what it inherits from, as nugget tags over the chain."""
     if not _weapon_bodies:
         for text in simunits._weapon_files():
-            for head, body in simunits._blocks(text, 'WeaponTemplate'):
-                w = simunits._attr(head, 'id')
+            for head, body in tport.blocks(text, 'WeaponTemplate'):
+                w = tport.attr(head, 'id')
                 if w:
                     _weapon_bodies[w] = (head, re.sub(r'<!--.*?-->', '', body, flags=re.S))
     return _weapon_bodies.get(wid)
@@ -257,9 +258,9 @@ def nuggets_of(wid, own=None):
     XML declare."""
     mine = {}
     for text in (own or {}).values():
-        for head, body in simunits._blocks(text, 'WeaponTemplate'):
-            if simunits._attr(head, 'id'):
-                mine[simunits._attr(head, 'id')] = (head, re.sub(r'<!--.*?-->', '', body, flags=re.S))
+        for head, body in tport.blocks(text, 'WeaponTemplate'):
+            if tport.attr(head, 'id'):
+                mine[tport.attr(head, 'id')] = (head, re.sub(r'<!--.*?-->', '', body, flags=re.S))
     out, seen = set(), set()
     while wid in mine or wid in _weapon_bodies or weapon_body(wid):
         if wid in seen:
@@ -267,7 +268,7 @@ def nuggets_of(wid, own=None):
         seen.add(wid)
         head, body = mine.get(wid) or _weapon_bodies[wid]
         out |= set(re.findall(r'<(\w*Nugget)\b', body))
-        wid = simunits._attr(head, 'inheritFrom')
+        wid = tport.attr(head, 'inheritFrom')
     return sorted(out)
 
 
@@ -322,12 +323,12 @@ def upgrade_items(inf):
     # (the jammer's needs its ToggleState's bit: never on in sim)
     for uid, xml in sorted(inf.own.items()):
         mods = {}
-        for head, body in simunits._blocks(xml, 'AttributeModifier'):
-            if simunits._attr(head, 'id'):
-                mods[simunits._attr(head, 'id')] = (re.findall(r'<Modifier\s+Type="(\w+)"', body),
-                                                    simunits._attr(head, 'ObjectStatusToSet'))
-        by_upgrade = {simunits._attr(h, 'AttributeModifier'): ' '.join(re.findall(r'<TriggeredBy>([^<]*)</TriggeredBy>', b))
-                      for h, b in simunits._blocks(xml, 'AttributeModifierUpgrade')}
+        for head, body in tport.blocks(xml, 'AttributeModifier'):
+            if tport.attr(head, 'id'):
+                mods[tport.attr(head, 'id')] = (re.findall(r'<Modifier\s+Type="(\w+)"', body),
+                                                tport.attr(head, 'ObjectStatusToSet'))
+        by_upgrade = {tport.attr(h, 'AttributeModifier'): ' '.join(re.findall(r'<TriggeredBy>([^<]*)</TriggeredBy>', b))
+                      for h, b in tport.blocks(xml, 'AttributeModifierUpgrade')}
         for mid, (types, status) in sorted(mods.items()):
             read = mid in by_upgrade or mid in aura_mods
             via = f'升级 {by_upgrade[mid].strip()}' if mid in by_upgrade else '光环' if mid in aura_mods else \
@@ -342,8 +343,8 @@ def upgrade_items(inf):
                     continue
                 out.append(Item(inf.name, UPGRADE, f'{uid}:状态 {st}', f'属性修改器 {mid} 设状态位 {st}（{via}），'
                                 + ('模拟器不管这个状态位' if read else '模拟器不读这种来源')))
-        for head, body in simunits._blocks(xml, 'StatusBitsUpgrade'):
-            for st in (simunits._attr(head, 'StatusToSet') or '').split():
+        for head, body in tport.blocks(xml, 'StatusBitsUpgrade'):
+            for st in (tport.attr(head, 'StatusToSet') or '').split():
                 if st not in simunits.ACTING_BITS:
                     out.append(Item(inf.name, UPGRADE, f'{uid}:状态 {st}', f'StatusBitsUpgrade 设状态位 {st}，模拟器不管这个状态位'))
         # (not inside a comment: the retail power plant's copy carries a commented-out "no worky" block)

@@ -10,6 +10,7 @@ import math
 import re
 
 import engine.data.units as simunits
+import engine.ports.templates as tport
 
 _shapes, _motion = {}, {}
 
@@ -23,16 +24,16 @@ def shape(template, own=None):
     key = _key(template, own)
     if key not in _shapes:
         def read(xml):
-            geometry = next(simunits._blocks(xml or '', 'Geometry'), None)
+            geometry = next(tport.blocks(xml or '', 'Geometry'), None)
             if geometry is None:
                 return None
-            h, inner = next(simunits._blocks(geometry[1], 'Shape'), ('', ''))
+            h, inner = next(tport.blocks(geometry[1], 'Shape'), ('', ''))
             def num(text, name):
                 m = re.search(rf'\b{name}\s*=\s*"([\d.eE+-]+)"', text)
                 return float(m[1]) if m else 0.0
             major = num(h, 'MajorRadius')
             minor = num(h, 'MinorRadius') if re.search(r'Type\s*=\s*"BOX"', h) else major
-            offset = next(simunits._blocks(inner, 'Offset'), ('', ''))[0]
+            offset = next(tport.blocks(inner, 'Offset'), ('', ''))[0]
             return major, minor, num(offset, 'x'), num(offset, 'y')
         _shapes[key] = simunits._chain(template, own, read) or (0.0, 0.0, 0.0, 0.0)
     return _shapes[key]
@@ -68,12 +69,12 @@ def motion(template, own=None):
     key = _key(template, own)
     if key not in _motion:
         def read(xml):
-            for h, _ in simunits._blocks(xml or '', 'LocomotorSet'):
-                if simunits._attr(h, 'Condition', 'NORMAL') == 'NORMAL' and simunits._attr(h, 'Speed') is not None:
-                    return float(simunits._attr(h, 'Speed')), simunits._attr(h, 'Locomotor')
+            for h, _ in tport.blocks(xml or '', 'LocomotorSet'):
+                if tport.attr(h, 'Condition', 'NORMAL') == 'NORMAL' and tport.attr(h, 'Speed') is not None:
+                    return float(tport.attr(h, 'Speed')), tport.attr(h, 'Locomotor')
             return None
         speed, locomotor = simunits._chain(template, own, read) or (None, None)
         text = open(simunits.LOCOMOTORS, encoding='utf-8').read()
-        h = next((h for h, _ in simunits._blocks(text, 'LocomotorTemplate') if simunits._attr(h, 'id') == locomotor), '')
-        _motion[key] = speed, simunits._secs(simunits._attr(h, 'AccelerationSeconds'))
+        h = next((h for h, _ in tport.blocks(text, 'LocomotorTemplate') if tport.attr(h, 'id') == locomotor), '')
+        _motion[key] = speed, tport.secs(tport.attr(h, 'AccelerationSeconds'))
     return _motion[key]

@@ -47,6 +47,7 @@ import os
 import re
 
 import engine.data.units as simunits
+import engine.ports.templates as tport
 
 INITIAL_CAP = -1
 AI_FROM = 10                    # the first frame a computer player buys in
@@ -68,18 +69,18 @@ def _texts(inner, tag):
 def ranks():
     """rank id -> (experience to the next, points it gives, protocols it gives)."""
     out = {}
-    for head, inner in simunits._blocks(_xml('System', 'PlayerTechRanks.xml'), 'PlayerTechRank'):
-        out[simunits._attr(head, 'id')] = (simunits._num(simunits._attr(head, 'ExperiencePointsToNextRank'), 0.0),
-                                           int(simunits._num(simunits._attr(head, 'TechPointsGranted'), 0)),
-                                           tuple(_texts(inner, 'TechGranted')))
+    for head, inner in tport.blocks(_xml('System', 'PlayerTechRanks.xml'), 'PlayerTechRank'):
+        out[tport.attr(head, 'id')] = (tport.num(tport.attr(head, 'ExperiencePointsToNextRank'), 0.0),
+                                       int(tport.num(tport.attr(head, 'TechPointsGranted'), 0)),
+                                       tuple(_texts(inner, 'TechGranted')))
     return out
 
 
 @functools.lru_cache(maxsize=None)
 def red_alert():
     """BaseRedAlert (GlobalData/RedAlerts.xml): thresholds, cap, kill / death multipliers, decay a second by level."""
-    head = next(simunits._blocks(_xml('GlobalData', 'RedAlerts.xml'), 'RedAlertTemplate'))[0]
-    n = lambda k: simunits._num(simunits._attr(head, k), 0.0)
+    head = next(tport.blocks(_xml('GlobalData', 'RedAlerts.xml'), 'RedAlertTemplate'))[0]
+    n = lambda k: tport.num(tport.attr(head, k), 0.0)
     return dict(orange=n('OrangeAreaThreatThreshold'), red=n('RedAreaThreatThreshold'), max=n('MaxAllowedThreat'),
                 kill=n('KillThreatMultiplier'), death=n('DeathThreatMultiplier'),
                 decay=tuple(n(c + 'AreaThreatDecayPerSecond') for c in ('Yellow', 'Orange', 'Red')))
@@ -104,13 +105,13 @@ def factions():
     """faction -> {'default', 'pps', 'initial', 'cash', 'ranks': [rank id ...]} for the playable ones; cash = the
     template's StartingMoney (each 10000; no campaign override)."""
     out = {}
-    for head, inner in simunits._blocks(_xml('System', 'PlayerTemplates.xml'), 'PlayerTemplate'):
-        fid = simunits._attr(head, 'id')
+    for head, inner in tport.blocks(_xml('System', 'PlayerTemplates.xml'), 'PlayerTemplate'):
+        fid = tport.attr(head, 'id')
         if fid in PLAYABLE:
             cash = re.search(r'<StartingMoney\b[^>]*\bAmount="(\d+)"', inner)
-            out[fid] = dict(default=simunits._attr(head, 'DefaultTech'), cash=int(cash.group(1)) if cash else 0,
-                            pps=simunits._num(simunits._attr(head, 'TechRankPointsPerSecond'), 0.0),
-                            initial=int(simunits._num(simunits._attr(head, 'InitialTechPoints'), 0)),
+            out[fid] = dict(default=tport.attr(head, 'DefaultTech'), cash=int(cash.group(1)) if cash else 0,
+                            pps=tport.num(tport.attr(head, 'TechRankPointsPerSecond'), 0.0),
+                            initial=int(tport.num(tport.attr(head, 'InitialTechPoints'), 0)),
                             ranks=_texts(inner, 'TechRank'))
     return out
 
@@ -121,11 +122,11 @@ def protocols():
     PlayerTechs_CAMP.xml replaces 48 of them: cost 1, a chain of dependencies) over the multiplayer ones."""
     out = {}
     for rel in (('System', 'PlayerTechs.xml'), ('Includes', 'CampaignOverrides', 'PlayerTechs_CAMP.xml')):
-        for head, inner in simunits._blocks(_xml(*rel), 'PlayerTech'):
-            pid = simunits._attr(head, 'id')
+        for head, inner in tport.blocks(_xml(*rel), 'PlayerTech'):
+            pid = tport.attr(head, 'id')
             old = out.get(pid.lower())
-            cost = simunits._attr(head, 'TechPointsRequired')
-            out[pid.lower()] = (pid, int(simunits._num(cost, 0)) if cost is not None else (old[1] if old else 0),
+            cost = tport.attr(head, 'TechPointsRequired')
+            out[pid.lower()] = (pid, int(tport.num(cost, 0)) if cost is not None else (old[1] if old else 0),
                                 tuple(_texts(inner, 'TechDependency')))
     return out
 
@@ -144,18 +145,18 @@ def _personalities():
 
 def _read(text, out):
     for head, inner in re.findall(r'<AIPersonalityDefinition\b([^>]*)>(.*?)</AIPersonalityDefinition>', text, re.S):
-        pid = simunits._attr(head, 'id')
+        pid = tport.attr(head, 'id')
         if pid:
-            lines = [(simunits._attr(h, 'PlayerPower'), _weight(simunits._attr(h, 'Weight')))
-                     for h, _ in simunits._blocks(inner, 'PowerChoice')]
-            out[pid.lower()] = (simunits._attr(head, 'inheritFrom'), lines)
+            lines = [(tport.attr(h, 'PlayerPower'), _weight(tport.attr(h, 'Weight')))
+                     for h, _ in tport.blocks(inner, 'PowerChoice')]
+            out[pid.lower()] = (tport.attr(head, 'inheritFrom'), lines)
     return out
 
 
 def _weight(v):
     """A PowerChoice Weight ('200%' -> 2.0); none: the XSD's default 20%."""
     v = (v or '20%').strip()
-    return simunits._num(v[:-1], 20.0) / 100.0 if v.endswith('%') else simunits._num(v, 0.2)
+    return tport.num(v[:-1], 20.0) / 100.0 if v.endswith('%') else tport.num(v, 0.2)
 
 
 SOLO_BASE = {'Allies': 'alliedsolobasepersonality', 'Soviet': 'sovietsolobasepersonality',

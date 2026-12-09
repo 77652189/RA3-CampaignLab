@@ -54,6 +54,7 @@ from fractions import Fraction
 
 import engine.data.source as simsource
 import engine.data.units as simunits
+import engine.ports.templates as tport
 import engine.kernel.interfaces as interfaces
 import engine.modules.locomotor as locomotor
 import engine.objects.locomotion as simlocomotion
@@ -95,14 +96,14 @@ def really(template, own=None):
         bodies = []
 
         def walk(xml):
-            bodies.extend(h for h, _ in simunits._blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S),
-                                                         'ActiveBody'))
+            bodies.extend(h for h, _ in tport.blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S),
+                                                     'ActiveBody'))
         try:
             simunits._chain(template, own, walk)
         except (OSError, ValueError):
             pass
-        v = next((simunits._attr(h, 'MaxHealthReallyDamagedPercentage') for h in bodies
-                  if simunits._attr(h, 'MaxHealthReallyDamagedPercentage')), None)
+        v = next((tport.attr(h, 'MaxHealthReallyDamagedPercentage') for h in bodies
+                  if tport.attr(h, 'MaxHealthReallyDamagedPercentage')), None)
         _memo[key] = float(v.rstrip('%')) if v else REALLY_DAMAGED
     return _memo[key]
 
@@ -304,13 +305,13 @@ class Garrisons:
             return None
 
         def read(xml):
-            block = next(simunits._blocks(xml, 'SlaughterHordeContain'), None)
+            block = next(tport.blocks(xml, 'SlaughterHordeContain'), None)
             if block is None:
                 return None
             head, entry = block
             # E779: omitting the rate still recycles a named Hammer with zero refund.
             # Right-click and other omitted-rate inputs are INFERRED.
-            return simunits._attr(head, 'CashBackPercent', '0%'), entry
+            return tport.attr(head, 'CashBackPercent', '0%'), entry
 
         rate, entry = simunits._chain(g.template, self.templates, read) or (None, '')
         # E757 verifies an edited 80% rate. Other untested nonnegative decimal rates are INFERRED.
@@ -321,7 +322,7 @@ class Garrisons:
             stock = read(simunits.retail_xml('SovietCrane'))
             if stock is None:
                 return None
-            _, filter_body = next(simunits._blocks(entry, 'CanAlwaysEnterObjectFilter'), ('', ''))
+            _, filter_body = next(tport.blocks(entry, 'CanAlwaysEnterObjectFilter'), ('', ''))
             exclude = r'<ExcludeThing>\s*([^<>\s]+)\s*</ExcludeThing>'
             excluded = {name.lower() for name in re.findall(exclude, filter_body)}
             base_filter = re.sub(exclude, '', filter_body)
@@ -429,15 +430,15 @@ class Garrisons:
 
         def read(xml):
             text = re.sub(r'<!--.*?-->', '', simunits._with_includes(xml or ''), flags=re.S)
-            modules = list(simunits._blocks(text, 'SecondaryObjectListenerModule'))
+            modules = list(tport.blocks(text, 'SecondaryObjectListenerModule'))
             if not modules:
                 return None
             upgrades = set()
             for head, inner in modules:
-                if simunits._attr(head, 'Flags') != 'NOTIFY_WEAPON_SET_UPDATE' or '<SelfValidation' in inner:
+                if tport.attr(head, 'Flags') != 'NOTIFY_WEAPON_SET_UPDATE' or '<SelfValidation' in inner:
                     continue
-                for _, effect in simunits._blocks(inner, 'ObjectEffectTuple'):
-                    filt = next(simunits._blocks(effect, 'ObjectFilter'), None)
+                for _, effect in tport.blocks(inner, 'ObjectEffectTuple'):
+                    filt = next(tport.blocks(effect, 'ObjectFilter'), None)
                     if not filt or dict(re.findall(r'(\w+)="([^"]*)"', filt[0])) != {'Rule': 'NONE'}:
                         continue
                     names = re.findall(r'<IncludeThing>\s*([^<]+?)\s*</IncludeThing>', filt[1])
@@ -598,9 +599,9 @@ class Garrisons:
         found = []
 
         def walk(xml):
-            for head, _ in simunits._blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S),
-                                            'EjectPassengersSpecialAbilityUpdate'):
-                if power and simunits._attr(head, 'SpecialPowerTemplate') == power:
+            for head, _ in tport.blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S),
+                                        'EjectPassengersSpecialAbilityUpdate'):
+                if power and tport.attr(head, 'SpecialPowerTemplate') == power:
                     found.append(head)
         try:
             simunits._chain(g.template, own, walk)
@@ -609,10 +610,10 @@ class Garrisons:
         if not found or g is None or not g.alive:
             return False
         h = found[0]
-        per = simunits._secs(simunits._attr(h, 'TimePerPassenger') or '0.5s')
-        reach = simunits._num(simunits._attr(h, 'StartAbilityRange'), 0.0) or \
+        per = tport.secs(tport.attr(h, 'TimePerPassenger') or '0.5s')
+        reach = tport.num(tport.attr(h, 'StartAbilityRange'), 0.0) or \
             (ARRIVE if math.hypot(where[0] - g.x, where[1] - g.y) > ARRIVE else 0.0)
-        self.ejecting[g.serial] = [where, per, reach, None, simunits._attr(h, 'RunOffMapWhenDone') == 'true']
+        self.ejecting[g.serial] = [where, per, reach, None, tport.attr(h, 'RunOffMapWhenDone') == 'true']
         if reach and math.hypot(where[0] - g.x, where[1] - g.y) > reach:
             simlocomotion.go_to(world, g, where)                     # INFERRED: drives in, then throws
         world.note('驻军', f'{world.label(g)} 往外弹乘员')
@@ -774,10 +775,10 @@ def ocl_transports(ocl, own=None):
     for ch, cb in re.findall(r'<CreateObject\b(\s[^>]*)>(.*?</CreateObject>)\s*</CreateObject>', got[1] if got else '',
                              re.S):
         made, off = re.search(r'<CreateObject>\s*([^<\s]+)', cb), re.search(r'<Offset\b([^>]*)', cb)
-        if made and 'FIRE_SPECIAL_POWER' in (simunits._attr(ch, 'Options') or ''):
-            out.append((made.group(1), simunits._num(simunits._attr(off.group(1), 'x') if off else 0),
-                        simunits._num(simunits._attr(off.group(1), 'y') if off else 0),
-                        simunits._attr(ch, 'FireSpecialPowerTemplate')))
+        if made and 'FIRE_SPECIAL_POWER' in (tport.attr(ch, 'Options') or ''):
+            out.append((made.group(1), tport.num(tport.attr(off.group(1), 'x') if off else 0),
+                        tport.num(tport.attr(off.group(1), 'y') if off else 0),
+                        tport.attr(ch, 'FireSpecialPowerTemplate')))
     return out
 
 
@@ -787,17 +788,17 @@ def _ocl_anywhere(ocl):
         tag = f'id="{ocl}"'
         simunits._reads['ocl anywhere', ocl] = next(
             ((h, b) for p in simsource._retail_files.values() if tag in simunits._text(p)
-             for h, b in simunits._blocks(re.sub(r'<!--.*?-->', '', simunits._text(p), flags=re.S),
+             for h, b in tport.blocks(re.sub(r'<!--.*?-->', '', simunits._text(p), flags=re.S),
                                            'ObjectCreationList')
-             if simunits._attr(h, 'id') == ocl), None)
+             if tport.attr(h, 'id') == ocl), None)
     return simunits._reads['ocl anywhere', ocl]
 
 
 def initial_payload(template, own=None):
     """Its TransportContain's InitialPayload: [(template, count)], [] without one."""
     def read(xml):
-        got = [(simunits._attr(h, 'Name'), int(simunits._num(simunits._attr(h, 'Count'), 1))) for _, tb in
-               simunits._blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S), 'TransportContain')
-               for h, _ in simunits._blocks(tb, 'InitialPayload')]
+        got = [(tport.attr(h, 'Name'), int(tport.num(tport.attr(h, 'Count'), 1))) for _, tb in
+               tport.blocks(re.sub(r'<!--.*?-->', '', xml or '', flags=re.S), 'TransportContain')
+               for h, _ in tport.blocks(tb, 'InitialPayload')]
         return got or None
     return simunits._chain(template, own, read) or []
