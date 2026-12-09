@@ -4122,6 +4122,74 @@ def engine_izumishield():
     return dict(MISSION={build: mission}, CHECKS={build: {'spawn': check}})
 
 
+def engine_techcap():
+    """A1's power plants as tech buildings (12-08): the retail NR_PowerPlnt (BaseTechStructure + GenericEngineerContain,
+    1500 HP, NOT_AUTOACQUIRABLE) on probe_range's six lanes, a plant on each `<lane> gun`; at 10 s every engineer gets
+    Command_CaptureBuilding on its lane's plant and every Hammer NAMED_ATTACK_NAMED on its own. Lanes (role: the plant's
+    owner, UNATTACKABLE = the plan's 无敌; who comes):
+      base    new shield   neutral, UNATTACKABLE        the player's engineer 180 south
+      high    new plain    neutral                      the player's engineer 180 south
+      order   held shield  the player's, UNATTACKABLE   s1's engineer 180 south (the enemy takes it back)
+      removed held plain   the player's                 s1's engineer 180 south
+      switch  tank shield  the player's, UNATTACKABLE   s1's Hammer 250 south
+      low     tank plain   the player's                 s1's Hammer 250 south
+    Counters (four lines): 新占 / 抢回 the two engineer lanes of a pair, shield then plain, each two digits: the owner
+    (1 NAMED_OWNED_BY_PLAYER the player -- the plan's 占点 count asks just this --, 2 s1's, 0 neutral) and 1 while
+    its engineer lives; 无敌血 / 对照血 the tank lanes' plant HP %.
+    Prediction (the simulator: order.capture_due takes no notice of UNATTACKABLE): the captures land a few seconds
+    after the order, the engineer consumed: 新占 0101 -> 1010, 抢回 1111 -> 2020; 无敌血 stays 100, 对照血 falls."""
+    from maps import probe_range
+    from parts import Mission, Script, Test, counted
+
+    LANES = (('base', 'new shield', 'neutral', 'AlliedEngineer', 'p1'),
+             ('high', 'new plain', 'neutral', 'AlliedEngineer', 'p1'),
+             ('order', 'held shield', 'p1', 'SovietEngineer', 's1'),
+             ('removed', 'held plain', 'p1', 'SovietEngineer', 's1'),
+             ('switch', 'tank shield', 'p1', 'SovietAntiVehicleVehicleTech1', 's1'),
+             ('low', 'tank plain', 'p1', 'SovietAntiVehicleVehicleTech1', 's1'))
+    ORDER, RUN = 10.0, 40
+
+    def mission():
+        m = Mission(name='CampTechCap', map=probe_range, units=[])
+        for lane, role, side, man, man_side in LANES:
+            m.put('NR_PowerPlnt', lane + ' gun', side=side, role=role, name='Plant ' + role)
+            m.put(man, lane + ' gun', 0, -250 if 'tank' in role else -180, side=man_side, role=role + ' man',
+                  name='Man ' + role)
+        return m
+
+    def check(m):
+        t = Test()
+        p, s1 = m.player('p1'), m.player('s1')
+        order = []
+        for _, role, *_ in LANES:
+            plant, man = m.role(role).name, m.role(role + ' man').name
+            order.append(('NAMED_ATTACK_NAMED', man, plant) if 'tank' in role else
+                         ('NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED', man, 'Command_CaptureBuilding', plant))
+        t.scripts = [
+            Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', p), ('SET_MILLISECOND_TIMER', 'Test Order', ORDER)] +
+                   [('UNIT_CHANGE_OBJECT_STATUS', m.role(role).name, 'UNATTACKABLE', 1)
+                    for _, role, *_ in LANES if 'shield' in role]),
+            Script('Test - no money', [], [('PLAYER_SET_MONEY', s1, 0)], once=False),
+            Script('Test - order', [('TIMER_EXPIRED', 'Test Order')], order)]
+        for c, label, pair in (('Test New', '新占', LANES[:2]), ('Test Held', '抢回', LANES[2:4])):
+            t.counters.append((c, label))
+            t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+            for k, (_, role, *_) in zip((100, 1), pair):
+                plant, man = m.role(role).name, m.role(role + ' man').name
+                t.scripts += [Script(f'Test - {role} {who}', [('NAMED_OWNED_BY_PLAYER', m.player(who), plant)],
+                                     [('INCREMENT_COUNTER', d * k * 10, c)], once=False) for who, d in (('p1', 1), ('s1', 2))]
+                t.scripts.append(Script(f'Test - {role} alive', [('NAMED_NOT_DESTROYED', man)],
+                                        [('INCREMENT_COUNTER', k, c)], once=False))
+        counted('Test Shield HP', '无敌血', t, health=m.role('tank shield').name)
+        counted('Test Plain HP', '对照血', t, health=m.role('tank plain').name)
+        t.expect = [('新占', 30, '==', 1010, 34), ('抢回', 30, '==', 2020, 34), ('无敌血', 30, '==', 100, 34)]
+        t.bench = [('bench_watch', dict(seconds=RUN, every=1, sheet=False, lines=len(t.counters)))]
+        return t
+
+    build = 'engine_techcap'
+    return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
@@ -4130,5 +4198,5 @@ BENCHES = (
     engine_izumishield, engine_jpndeploy, engine_modeldur,
     engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
     engine_sighted, engine_sovdeploy, engine_spybutton, engine_teamexit, engine_teamgarr,
-    engine_teamhp, engine_teamup, engine_unitban, engine_wayatk, engine_yurikodynamics,
+    engine_teamhp, engine_teamup, engine_techcap, engine_unitban, engine_wayatk, engine_yurikodynamics,
 )

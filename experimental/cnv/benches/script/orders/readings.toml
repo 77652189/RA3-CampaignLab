@@ -1452,3 +1452,14 @@ expect = [
     "all(r['存活'] & 3 == 3 and r['就绪'] == 3 for t, r in zip(times, rows) if 3 <= t <= 4)",
     "all(r['存活'] & 3 == 3 and r['就绪'] == 2 for t, r in zip(times, rows) if 6 <= t <= 13)",
 ]
+
+[[reading]]
+id = "an_unattackable_tech_plant_is_still_taken_by_an_engineer_and_retaken_by_the_enemys"
+scene = {build = "engine_techcap", check = "a", until = 34}
+bench = "CampTechCapA_mcp_1208_201250 (orders at s10): 新占 101 / 抢回 1111 to s11, 1010 / 2020 from s12 to s41; 无敌血 100 throughout; 对照血 95 at s10 down to 2 at s31-s41."
+proves = "order.capture_due: Command_CaptureBuilding takes a retail tech building (NR_PowerPlnt, GenericEngineerContain) whatever its UNATTACKABLE status -- neutral to the player, the player's to the enemy -- within about 2 s of the order, the engineer consumed, and NAMED_OWNED_BY_PLAYER follows the new owner; an UNATTACKABLE plant takes no damage from a Hammer told to attack it (A1 power plants as tech buildings, 12-08)"
+expect = [
+    "all(r['新占'] == 101 and r['抢回'] == 1111 for t, r in zip(times, rows) if t <= 9)",
+    "all(r['新占'] == 1010 and r['抢回'] == 2020 for t, r in zip(times, rows) if 15 <= t <= 34)",
+    "all(r['无敌血'] == 100 for r in rows)",
+]
