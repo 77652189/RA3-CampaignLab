@@ -1,10 +1,10 @@
 """Compile A1's plan, with its fortress reserve, street waves and convoy route."""
 import plan
+from engine.data.units import engineer_contain
 from model import view_rect
 from parts import Mission, Script, square
 
 
-MOLOTOV = 'Command_ToggleMolotovCocktailSpecialPower'
 A1OLD_CONVOY_SPEED = 27.0  # convoy_escape on the bridge is the exit. Keep the lead truck's original interception window.
 
 
@@ -52,25 +52,6 @@ class A1Compiler(plan.Compiler):
             a = {'偏移': [0, -250], **a}
         return super().camera(a, secs, ease_in, ease_out, tight)
 
-    def orders(self, spec, names, wave, side='s1'):
-        if spec not in (self.d.get('进攻') or []) or spec.get('守'):
-            return super().orders(spec, names, wave, side)
-        m = self.m
-        house = m.role(spec['打']).name
-        # Newly sent conscripts occupy a building if it is open, or switch to Molotovs if the player holds it.
-        orders = []
-        for k, man in enumerate(names):
-            target = m.role('wash_house').name if k == 0 and spec['名字'] == '东码头' else house
-            at = ('NAMED_OWNED_BY_PLAYER', m.player('p1'), target)
-            orders.append(('NAMED_GARRISON_SPECIFIC_BUILDING', man, target))
-            label = man.removeprefix('UNIT - CNV A1 ').replace('SovietAntiInfantryInfantry', '')
-            title = f'A1 - Molotov {label}'
-            if not any(s.name == title for s in m.scripts):
-                m.scripts.append(Script(title, [('NAMED_NOT_DESTROYED', man), at],
-                    [('NAMED_USE_COMMANDBUTTON_ABILITY', man, MOLOTOV)]
-                    + self.ctx.order('attack', [man], target, side)))
-        return orders
-
     def troops(self, names):
         """A1's reserve counts only its listed troops near the fortress, once as the convoy leaves."""
         m = self.m
@@ -100,12 +81,13 @@ class A1Compiler(plan.Compiler):
         # The generated map supplies the mesh and frontage. The plan owns the script names and sides.
         if strongpoints := getattr(m.map, 'STRONGPOINTS', {}):
             placed = {o.name: o for o in m.objects if o.name}
-            replacements = {}
+            own, replacements = {u.id: u.xml for u in m.units}, {}
             for role, obj in strongpoints.items():
                 if role in m.cast and (new := placed.get(m.role(role).name)) is not None:
                     if (new.x, new.y) != (obj.x, obj.y):
                         raise plan.PlanError(f'{role}: map strongpoint moved from its plan site')
-                    m.role(role).template = new.template = obj.template
+                    if engineer_contain(new.template, own) is None:   # a plant an engineer takes stays the plan's
+                        m.role(role).template = new.template = obj.template      # (12-08: NR_PowerPlnt, not a house)
                     new.angle = obj.angle
                     replacements[obj.name] = new
             m.map.OBJECTS = [o for o in m.map.OBJECTS if o.name not in replacements]

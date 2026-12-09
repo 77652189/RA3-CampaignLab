@@ -708,8 +708,9 @@ class Compiler:
             return [('UNIT_CHANGE_OBJECT_STATUS', n, 'IMMOBILE', int(on))
                     for n in self.part_names(a['锁住' if on else '放开'])]
         if '出动' in a:                            # placed troops sent off (retail: an ambush set out on time)
-            if not (a.get('打') or a.get('守') or a.get('进')):
-                raise PlanError(f'action {a!r}: 出动 <role> with 打 <site / role / 猎杀>, 守 <site> or 进 <building>')
+            if not (a.get('打') or a.get('守') or a.get('进') or a.get('占')):
+                raise PlanError(f'action {a!r}: 出动 <role> with 打 <site / role / 猎杀>, 守 <site>, 进 <building> '
+                                f'or 占 <building>')
             if a.get('打') in self.devices:
                 raise PlanError(f'action {a!r}: 出动 can not 打 a device (a wave can)')
             groups = a['出动'] if isinstance(a['出动'], list) else [a['出动']]
@@ -1453,6 +1454,9 @@ class Compiler:
         w['names'] += names
         target = spec.get('打')
         order = lambda kind, at=None: self.ctx.order(kind, names, at, side)      # (a wave is the enemy's)
+        if spec.get('占'):     # engineers sent to take it (bench engine_techcap: owner changes ~2 s after, they are used up)
+            return [('NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED', n, 'Command_CaptureBuilding', self.m.role(spec['占']).name)
+                    for n in names]
         if spec.get('守'):
             return order('guard', self.area(spec['守'])) if names else []    # (the area is made only for someone)
         if spec.get('先到'):

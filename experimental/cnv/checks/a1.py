@@ -3,9 +3,6 @@ import playcheck
 from parts import NOT, Script, Test, square, status
 
 
-BRIBE = 'Command_ActivateBribeSpecialPower'
-MOLOTOV = 'Command_ToggleMolotovCocktailSpecialPower'
-CAPTURE = 'Command_CaptureBuilding'
 CONSCRIPT = 'SovietAntiInfantryInfantry'
 SPY = 'AlliedInfiltrationInfantry'
 HAND_BACK = 'CNV_A1_Scene_1'
@@ -19,158 +16,10 @@ def lost_counter(t):
                   Script('Test - lost on', [('FLAG', 'Mission Lost', 1)], [('SET_COUNTER', 'Test Lost', 1)], once=False)]
 
 
-class A1Play(playcheck.Compiler):
-    def actions(self, event, now):
-        _, verb, *args = event
-        if verb == '占领' and len(args) == 2 and args[1].startswith('st_p'):
-            return [('NAMED_GARRISON_SPECIFIC_BUILDING', man, self.m.role(args[1]).name)
-                    for man in self.who(args[0], now)]
-        return super().actions(event, now)
-
-
 def play(m):
     test = Test()
-    A1Play(m, test).play('a1')
+    playcheck.Compiler(m, test).play('a1')
     return test
-
-
-def yard(m):
-    """Read the live mission's ownership and visibility after real bribe, capture and training commands."""
-    held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
-    t = Test(counters=[(held, '电站'), ('YardTaken', '收编'), ('YardEvidence', '进度'), ('YardWalk', '步行')])
-    m.scripts = [s for s in m.scripts if not any(a[:2] == ('DISPLAY_COUNTER', held) for a in s.do)]
-    p1 = m.player('p1')
-    unit = lambda part: m.role(part).name  # noqa: E731
-    spy, engineer, barracks = map(unit, ('spy', 'engineer', 'sov_forward'))
-    hands = [('FLAG', HAND_BACK, 1)]
-    muster = [r.name for key, r in m.cast.items() if key.startswith('muster_')]
-    donor, sentry = 'A1 Test Disguise Donor', 'A1 Test Gate Target'
-    trained = 'UNITRef - A1 Trained Conscript'
-    t.waypoints[donor] = m.site('spy_start', -60, 0)
-    t.waypoints[sentry] = m.site('gate_main', -60, 0)
-    mouth = 'A1 Test Bribe Point'
-    # Inside the west lip: the ninth conscript (the north-east corner) is outside the stock 65 radius.
-    t.waypoints[mouth] = m.site('forward_mouth', -13, 6)
-    t.areas[mouth] = square(*t.waypoints[mouth], 5)
-    # The yard from P7 to just short of the barracks: no Soviet infantry standing in it (garrisons are not counted).
-    # By template: the KindOf count ignores the player and would count the recruits (parts.counted). Only templates
-    # the mission publishes can be named (no flak troopers in A1).
-    s1, p7, yard_area = m.player('s1'), unit('st_p7'), 'A1 Test Yard'
-    behind = [unit('fwd_n_2'), unit('fwd_n_3')]
-    (x7, y7), (_, yd) = m.site('st_p7'), m.site('barracks_door')
-    t.areas[yard_area] = [(x7 - 100, y7 - 60), (x7 + 100, y7 - 60), (x7 + 100, yd + 35), (x7 - 100, yd + 35)]
-    yard_clear = [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 2, 0, tpl, yard_area) for tpl in
-                  (CONSCRIPT, 'SovietScoutInfantry', 'SovietHeavyAntiVehicleInfantry')]
-    corner = 'A1 Test Corner'
-    t.areas[corner] = square(*m.point('spy_start'), 25)
-    start = 'Yard Start'
-    at = lambda what: ('TIMER_EXPIRED', what)  # noqa: E731
-    quiet = lambda who, on=1: ('UNIT_CHANGE_OBJECT_STATUS', who, status('NO_ATTACK'), on)  # noqa: E731
-    # The spy walks from the base to the square's NE corner as a player would send it (A457: it was teleported,
-    # and the opening's garrisons killed it on that stretch in the live game). Walk: 1 sent, 2 there alive, 3 dead.
-    walking = ('COUNTER', 'YardWalk', 2, 1)
-    t.scripts = [
-        Script('Test - arm yard', hands, [
-            ('SET_COUNTER', 'YardWalk', 1), ('MOVE_NAMED_UNIT_TO', spy, m.mark('spy_start')),
-            ('SET_MILLISECOND_TIMER', 'Yard P6', 29.0),
-            ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', sentry, CONSCRIPT, m.team('s1'), sentry),
-            *map(quiet, [sentry, *muster]),
-            ('MOVE_CAMERA_TO', m.mark('forward_rally'), 0.5, 0., 1., 1.),
-        ]),
-        Script('Test - spy at the corner', [walking, ('NAMED_INSIDE_AREA', spy, corner)], [
-            ('SET_COUNTER', 'YardWalk', 2), ('SET_MILLISECOND_TIMER', start, 1.0),
-            ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', donor, CONSCRIPT, m.team('s1'), donor), quiet(donor),
-        ]),
-        Script('Test - spy lost on the walk', [walking, ('NAMED_DESTROYED', spy)], [('SET_COUNTER', 'YardWalk', 3)]),
-        Script('Test - get disguise', [at(start)], [
-            ('NAMED_ATTACK_NAMED', spy, donor),
-            ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', unit('peace 1'), unit('st_p1')),
-        ]),
-        Script('Test - start alley', [('UNIT_HAS_MODELCONDITION', spy, 'DISGUISED')], [
-            ('SET_COUNTER', 'YardApproach', 100), ('MOVE_NAMED_UNIT_TO', spy, m.mark(ALLEY[0])),
-            ('UNIT_CHANGE_OBJECT_STATUS', spy, 'UNATTACKABLE', 1),
-        ]),
-    ]
-    for site, following in zip(ALLEY, ALLEY[1:]):
-        point = m.mark(site)
-        t.areas[point] = square(*m.point(site), 18)
-        # Isolate the bribe from combat on the last stretch out of the alley.
-        order = ('UNIT_TELEPORT_TO_WAYPOINT', spy, mouth) if following == 'forward_mouth' else (
-            'MOVE_NAMED_UNIT_TO', spy, m.mark(following))
-        t.scripts.append(Script(f'Test - spy past {site}', [('NAMED_INSIDE_AREA', spy, point)], [order]))
-    t.scripts += [
-        Script('Test - spy at the mouth', [('NAMED_INSIDE_AREA', spy, mouth)], [
-            ('SET_COUNTER', 'YardApproach', 200), ('NAMED_STOP', spy),
-            ('SET_MILLISECOND_TIMER', 'Yard Bribe', 0.2),
-        ]),
-        Script('Test - bribe once', [at('Yard Bribe'), ('NAMED_NOT_DESTROYED', spy)], [
-            ('SET_COUNTER', 'YardApproach', 300), ('NAMED_USE_COMMANDBUTTON_ABILITY', spy, BRIBE),
-            ('SET_FLAG', 'Yard Bribed', 1),
-        ]),
-        # In the player's order: the recruits clear the yard with rifles, then burn P7 empty with Molotovs (toggle,
-        # PackTime 1 s, then attack: engine_a1hold), and only then the engineer walks in from the alley's last bend.
-        Script('Test - recruits fight', [('COUNTER', 'YardTaken', 3, 8)], [
-            ('UNIT_CHANGE_OBJECT_STATUS', spy, 'UNATTACKABLE', 0), *[quiet(n, 0) for n in muster],
-            ('SET_MILLISECOND_TIMER', 'Yard Settle', 3.0),
-        ]),
-        Script('Test - recruits burn P7', [at('Yard Settle'), *yard_clear],
-               [('NAMED_USE_COMMANDBUTTON_ABILITY', n, MOLOTOV) for n in muster]
-               + [('SET_MILLISECOND_TIMER', 'Yard Throw', 3.0)]),
-        Script('Test - throw at P7', [at('Yard Throw')], [('NAMED_ATTACK_NAMED', n, p7) for n in muster]
-               + [('SET_FLAG', 'Yard Thrown', 1)]),
-        # Then the two houses behind the barracks (the opening's garrisons cover its door), half the recruits each.
-        Script('Test - throw behind', [('FLAG', 'Yard Thrown', 1), ('NAMED_OWNED_BY_PLAYER', s1, p7, NOT)],
-               [('NAMED_ATTACK_NAMED', n, behind[k % 2]) for k, n in enumerate(muster)]),
-        Script('Test - engineer approaches', [('FLAG', 'Yard Thrown', 1), *yard_clear,
-                *[('NAMED_OWNED_BY_PLAYER', s1, h, NOT) for h in (p7, *behind)]], [
-            ('SET_COUNTER', 'YardP7', 1000), ('UNIT_TELEPORT_TO_WAYPOINT', engineer, m.mark('spy_return')),
-            ('SET_MILLISECOND_TIMER', 'Yard Capture', 0.5),
-        ]),
-        Script('Test - engineer captures', [at('Yard Capture')],
-               [('NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED', engineer, CAPTURE, barracks)]),
-        Script('Test - captured barracks', [('NAMED_OWNED_BY_PLAYER', p1, barracks)], [
-            ('SET_COUNTER', 'YardBarracks', 1), ('SET_MILLISECOND_TIMER', 'Yard Train', 1.0),
-        ]),
-        Script('Test - train from captured barracks', [at('Yard Train')], [
-            ('NAMED_USE_COMMANDBUTTON_ABILITY', barracks, 'Command_Construct' + CONSCRIPT),
-            ('SET_FLAG', 'Yard Training Ordered', 1),
-        ]),
-        # The recruits all have names. Find the factory's unnamed product even if recruits die around it.
-        Script('Test - find trained conscript', [('FLAG', 'Yard Training Ordered', 1), ('COUNTER', 'YardBarracks', 2, 1)],
-               [('SET_REF_TO_NEREST_TEAM_OF_UNNAMED_TYPE_OWNED_BY_PLAYER', CONSCRIPT, p1, m.team('s1'), trained)],
-               once=False),
-        Script('Test - trained conscript', [('NAMED_NOT_DESTROYED', trained)],
-               [('SET_COUNTER', 'YardBarracks', 2)]),
-        Script('Test - take P6', [at('Yard P6')], [
-            ('NAMED_EXIT_BUILDING', unit('garrison_p6')), ('NAMED_DELETE', unit('garrison_p6')),
-            ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', unit('peace 2'), unit('st_p6')),
-        ]),
-        Script('Test - gate found too early', [('NAMED_DISCOVERED', p1, sentry),
-                ('NAMED_OWNED_BY_PLAYER', p1, unit('st_p6'), NOT)], [('SET_COUNTER', 'YardGate', 20)]),
-        Script('Test - gate discovered', [('NAMED_DISCOVERED', p1, sentry),
-                ('NAMED_OWNED_BY_PLAYER', p1, unit('st_p6')), ('COUNTER', 'YardGate', 2, 0)],
-               [('SET_COUNTER', 'YardGate', 10)]),
-        # Ones: barracks owned / trained (1 / 2). Tens: gate found after P6 / too soon (1 / 2).
-        # Hundreds: disguise acquired / at the mouth / bribe ordered (1 / 2 / 3). Thousands: yard clear, P7 and the two behind empty.
-        Script('Test - evidence', [], [('SET_COUNTER_TO_COUNTER', 'YardEvidence', 'YardBarracks'),
-               ('COUNTER_MATH_COUNTER', 'YardEvidence', 0, 'YardGate'),
-               ('COUNTER_MATH_COUNTER', 'YardEvidence', 0, 'YardP7'),
-               ('COUNTER_MATH_COUNTER', 'YardEvidence', 0, 'YardApproach')], once=False),
-    ]
-    for man in muster:
-        t.scripts.append(Script(f'Test - recruited {man}', [('FLAG', 'Yard Bribed', 1),
-                                ('NAMED_OWNED_BY_PLAYER', p1, man)], [('INCREMENT_COUNTER', 1, 'YardTaken')]))
-    # The forward yard's waves stop at the bribe (the plan's 直到): one sent after the first recruit sets 步行 to 9.
-    sent = 'CNV_A1_Wave_1_Sent'
-    t.scripts.append(Script('Test - waves at the bribe', [('COUNTER', 'YardTaken', 3, 1)],
-                            [('SET_COUNTER_TO_COUNTER', 'YardWavesAtBribe', sent)]))
-    t.scripts += [Script(f'Test - wave {i} after the bribe', [('COUNTER', 'YardTaken', 3, 1),
-                         ('COUNTER', 'YardWavesAtBribe', 2, i - 1), ('COUNTER', sent, 3, i)],
-                         [('SET_COUNTER', 'YardWalk', 9)]) for i in range(1, 13)]
-    t.expect = [('电站', 0, 'ever==', 1), ('电站', 0, 'ever==', 2), ('收编', 0, 'ever>=', 8),
-                ('进度', 0, 'ever==', 1312), ('步行', 0, 'ever==', 2), ('步行', 0, '<=', 3)]
-    t.bench = [('bench_watch', dict(seconds=s, every=0.5, sheet=False, lines=4)) for s in (60, 78, 150)]
-    return t
 
 
 def branch(m):
@@ -210,48 +59,6 @@ def branch(m):
     ]
     t.expect = [('收编', 0, 'ever==', len(muster)), ('出过', 0, 'ever>=', 1), ('再出', 0, '==', 0),
                 ('兵营', 0, 'ever==', 2)]
-    return t
-
-
-def hold(m):
-    """A457's play, scripted: six peacekeepers garrison P1 and the dog walks there at the hand-back, then nobody moves.
-    A second a reading of who holds P1 and what stands around it (A458: live, P1 empties ~30 s after it is taken)."""
-    held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
-    m.scripts = [s for s in m.scripts if not any(a[:2] == ('DISPLAY_COUNTER', held) for a in s.do)]
-    p1, s1 = m.player('p1'), m.player('s1')
-    unit = lambda part: m.role(part).name  # noqa: E731
-    plant, peace = unit('st_p1'), [unit(f'peace {i}') for i in range(1, 7)]
-    near, door = 'A1 Test P1 Reach', 'A1 Test P1'
-    t = Test(counters=[('HoldP1', '占活'), ('HoldHp', 'P1血'), ('HoldFoes', '兵熊'), ('HoldSide', '四面')])
-    t.waypoints[door] = m.site('st_p1')
-    t.areas[near] = square(*t.waypoints[door], 250)
-    # 四面 (A459): peacekeepers standing by each side of P1, digits +x / +y / -x / -y (80 off the centre, 45 square)
-    x0, y0 = t.waypoints[door]
-    sides = [(f'A1 Test P1 side {k}', 10 ** (3 - k), dx, dy) for k, (dx, dy) in enumerate(((80, 0), (0, 80), (-80, 0), (0, -80)))]
-    for area, _, dx, dy in sides:
-        t.areas[area] = square(x0 + dx, y0 + dy, 45)
-    ladder = lambda tpl, n: ('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 3, n, tpl, near)  # noqa: E731
-    # 占活: ones = peacekeepers alive, tens = P1 is the player's. 兵熊: conscripts in reach + 100 a bear.
-    t.scripts = [
-        Script('Test - hold P1', [('FLAG', HAND_BACK, 1)], [
-            *[('NAMED_GARRISON_SPECIFIC_BUILDING', man, plant) for man in peace],
-            ('MOVE_NAMED_UNIT_TO', unit('dog'), door), ('MOVE_NAMED_UNIT_TO', unit('spy'), m.mark('spy_start')),
-            ('MOVE_CAMERA_TO', door, 0.5, 0., 1., 1.)]),
-        Script('Test - read', [], [
-            ('SET_COUNTER', 'HoldP1', 0), ('SET_COUNTER', 'HoldFoes', 0), ('SET_COUNTER', 'HoldSide', 0),
-            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', plant, 'HoldHp')], once=False),
-        Script('Test - P1 held', [('NAMED_OWNED_BY_PLAYER', p1, plant)], [('INCREMENT_COUNTER', 10, 'HoldP1')],
-               once=False),
-        *[Script(f'Test - alive {man}', [('NAMED_NOT_DESTROYED', man)], [('INCREMENT_COUNTER', 1, 'HoldP1')],
-                 once=False) for man in peace],
-        *[Script(f'Test - foes {tpl} {n}', [ladder(tpl, n)], [('INCREMENT_COUNTER', step, 'HoldFoes')], once=False)
-          for tpl, step, top in ((CONSCRIPT, 1, 20), ('SovietScoutInfantry', 100, 4)) for n in range(1, top + 1)],
-        *[Script(f'Test - side {area[-1]} {n}', [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', p1, 3, n,
-                                                   'AlliedAntiInfantryInfantry', area)],
-                 [('INCREMENT_COUNTER', step, 'HoldSide')], once=False) for area, step, _, _ in sides for n in range(1, 6)],
-    ]
-    t.expect = [('占活', 0, 'ever==', 16)]
-    t.bench = [('bench_watch', dict(seconds=s, every=e, sheet=False, lines=4)) for s, e in ((40, 1), (60, .5), (100, 1))]
     return t
 
 
@@ -415,89 +222,6 @@ def partial(m):
 
 def midway(m):
     return bridge(m, late=MIDWAY)
-
-
-def split(m):
-    """Pressure on a split hold: three peacekeepers into P1, three into P5, javelins and the dog to P1's door at the
-    hand-back, then nobody moves. 占 = 100000 the dog + 10000 a javelin alive + 1000 P5 ours + 100 P1 ours + 10 a P5
-    peacekeeper alive + 1 a P1 one; 敌 = conscripts in reach of P1 + 100 one in reach of P5 + 1000 the coast tank alive
-    + 10000 it at home (150) + 100000 it near P5 (450)."""
-    held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
-    m.scripts = [s for s in m.scripts if not any(a[:2] == ('DISPLAY_COUNTER', held) for a in s.do)]
-    p1, s1 = m.player('p1'), m.player('s1')
-    unit = lambda part: m.role(part).name  # noqa: E731
-    one, five, door = unit('st_p1'), unit('st_p5'), 'A1 Test P1'
-    peace, jav = [unit(f'peace {i}') for i in range(1, 7)], [unit(f'jav {i}') for i in range(1, 4)]
-    t = Test(counters=[('SplitUp', '占'), ('SplitHp1', 'P1血'), ('SplitHp5', 'P5血'), ('SplitFoes', '敌')])
-    t.waypoints[door] = m.site('st_p1')
-    for k in (1, 5):
-        t.areas[f'A1 Test P{k} Reach'] = square(*m.site(f'st_p{k}'), 250)
-    dock_x, dock_y = m.site('sov_dock_e')
-    t.areas['A1 Test Tank Home'] = square(dock_x + 187, dock_y - 250, 150)
-    t.areas['A1 Test Tank P5'] = square(*m.site('st_p5'), 450)
-    up = [(('NAMED_NOT_DESTROYED', man), 1 if i < 3 else 10) for i, man in enumerate(peace)] + \
-         [(('NAMED_NOT_DESTROYED', man), 10000) for man in jav] + [(('NAMED_NOT_DESTROYED', unit('dog')), 100000),
-                                                                   (('NAMED_OWNED_BY_PLAYER', p1, one), 100),
-                                                                   (('NAMED_OWNED_BY_PLAYER', p1, five), 1000)]
-    foes = [(('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 3, n, CONSCRIPT, f'A1 Test P{k} Reach'), step)
-            for k, step, top in ((1, 1, 20), (5, 100, 9)) for n in range(1, top + 1)]
-    t.scripts = [
-        Script('Test - split go', [('FLAG', HAND_BACK, 1)], [
-            *[('NAMED_GARRISON_SPECIFIC_BUILDING', man, one if i < 3 else five) for i, man in enumerate(peace)],
-            *[('MOVE_NAMED_UNIT_TO', man, door) for man in jav + [unit('dog')]],
-            ('MOVE_NAMED_UNIT_TO', unit('spy'), m.mark('spy_start')), ('MOVE_CAMERA_TO', door, 0.5, 0., 1., 1.)]),
-        Script('Test - split read', [], [
-            ('SET_COUNTER', 'SplitUp', 0), ('SET_COUNTER', 'SplitFoes', 0),
-            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', one, 'SplitHp1'),
-            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', five, 'SplitHp5')], once=False),
-        *[Script(f'Test - split {k}', [cond], [('INCREMENT_COUNTER', step, counter)], once=False)
-          for k, (cond, step, counter) in enumerate([(c, s, 'SplitUp') for c, s in up] +
-                                                    [(c, s, 'SplitFoes') for c, s in foes] +
-                                                    [(('NAMED_NOT_DESTROYED', unit('coast_tank')), 1000, 'SplitFoes'),
-                                                     (('NAMED_INSIDE_AREA', unit('coast_tank'), 'A1 Test Tank Home'),
-                                                      10000, 'SplitFoes'),
-                                                     (('NAMED_INSIDE_AREA', unit('coast_tank'), 'A1 Test Tank P5'),
-                                                      100000, 'SplitFoes')])],
-    ]
-    t.expect = [('占', 0, 'ever==', 131133)]
-    t.bench = [('bench_watch', dict(seconds=s, every=e, sheet=False, lines=4)) for s, e in ((40, 1), (60, 1), (120, 1), (120, 2))]
-    return t
-
-
-def fall(m):
-    """A461: do the plant houses fall? One peacekeeper into P1 and one into P5 at the hand-back (P1 holds one), the rest
-    stay home: the plan's coast tank shoots P5 (抢电站 + 10 s), the Molotov men burn P1 empty and on.
-    血 = P1 / P5 health; 在 = 1000 P1 stands, 100 P5 stands, 10 P1 ours, 1 P5 ours; 敌 = conscripts in reach of P1
-    + 100 the coast tank alive."""
-    held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
-    m.scripts = [s for s in m.scripts if not any(a[:2] == ('DISPLAY_COUNTER', held) for a in s.do)]
-    p1, s1 = m.player('p1'), m.player('s1')
-    unit = lambda part: m.role(part).name  # noqa: E731
-    one, five, tank = unit('st_p1'), unit('st_p5'), unit('coast_tank')
-    near = 'A1 Test P1 Reach'
-    t = Test(counters=[('FallHp1', 'P1血'), ('FallHp5', 'P5血'), ('FallUp', '在'), ('FallFoes', '敌')])
-    t.areas[near] = square(*m.site('st_p1'), 250)
-    t.scripts = [
-        Script('Test - fall go', [('FLAG', HAND_BACK, 1)], [
-            ('NAMED_GARRISON_SPECIFIC_BUILDING', unit('peace 1'), one),
-            ('NAMED_GARRISON_SPECIFIC_BUILDING', unit('peace 2'), five)]),
-        Script('Test - fall read', [], [
-            ('SET_COUNTER', 'FallUp', 0), ('SET_COUNTER', 'FallFoes', 0),
-            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', one, 'FallHp1'),
-            ('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', five, 'FallHp5')], once=False),
-        *[Script(f'Test - fall up {k}', [cond], [('INCREMENT_COUNTER', step, 'FallUp')], once=False)
-          for k, (cond, step) in enumerate(((('NAMED_NOT_DESTROYED', one), 1000), (('NAMED_NOT_DESTROYED', five), 100),
-                                            (('NAMED_OWNED_BY_PLAYER', p1, one), 10),
-                                            (('NAMED_OWNED_BY_PLAYER', p1, five), 1)))],
-        Script('Test - fall tank', [('NAMED_NOT_DESTROYED', tank)], [('INCREMENT_COUNTER', 100, 'FallFoes')],
-               once=False),
-        *[Script(f'Test - fall foes {n}', [('PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA', s1, 3, n, CONSCRIPT,
-                                            near)], [('INCREMENT_COUNTER', 1, 'FallFoes')], once=False)
-          for n in range(1, 21)],
-    ]
-    t.expect = [('在', 0, 'ever==', 1111)]
-    t.bench = [('bench_watch', dict(seconds=300, every=2, sheet=False, lines=4))]
-    return t
 
 
 TARGETS = ('gate_test', 'lombard_test')
@@ -667,5 +391,5 @@ def opening(m):
     return t
 
 
-CHECKS = {'a1': {'play': play, 'yard': yard, 'branch': branch, 'opening': opening, 'hold': hold, 'split': split, 'grab': grab, 'docks': docks, 'fort': fort, 'bridge': bridge, 'escape': escape, 'partial': partial, 'midway': midway, 'fall': fall}, 'a1old': {'play': play, 'open': opening, 'hold': hold, 'fall': fall, 'yard': yard, 'split': split},
+CHECKS = {'a1': {'play': play, 'branch': branch, 'opening': opening, 'grab': grab, 'docks': docks, 'fort': fort, 'bridge': bridge, 'escape': escape, 'partial': partial, 'midway': midway}, 'a1old': {'play': play, 'open': opening},
           'a1old214': {'sight': sight_214, 'yard': yard_214}}

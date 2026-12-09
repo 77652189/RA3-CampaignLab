@@ -1,31 +1,37 @@
-# Run with sim.py a1 --check play. For infantry, 占领...进 sends a garrison order.
-# Take the bay-side approach to P4 so the coils are dark before the teleport.
+# Run with sim.py a1 --check play. The plants are engineers' (12-08): 占领 <engineer> 进 <plant> is the capture order.
+# The four engineers the barracks would train are made at the base (造, 500 each, the derrick pays 450 a minute).
+# Each plant's peacekeeper stands by it. Take the bay-side approach to P4 so the coils are dark before the teleport.
+CNV_A1_Scene_1+2 造 AlliedEngineer 在 start
+CNV_A1_Scene_1+2 造 AlliedEngineer 在 start
+CNV_A1_Scene_1+2 造 AlliedEngineer 在 start
+CNV_A1_Scene_1+2 造 AlliedEngineer 在 start
 CNV_A1_Scene_1+2 走 peace 1 去 st_p1
 CNV_A1_Scene_1+2 走 peace 2 去 st_p3
 CNV_A1_Scene_1+2 走 peace 3 去 st_p2
 CNV_A1_Scene_1+2 走 peace 4 去 marina_green
 CNV_A1_Scene_1+2 走 engineer 去 marina_green
+CNV_A1_Scene_1+2 走 名字含 SIM Made 3 去 marina_green
 CNV_A1_Scene_1+2 走 peace 5 去 marina_green
 CNV_A1_Scene_1+2 走 peace 6 去 marina_green
 CNV_A1_Scene_1+2 走 jav 去 marina_green
-CNV_A1_Scene_1+65 占领 peace 1 进 st_p1
-CNV_A1_Scene_1+65 占领 peace 2 进 st_p3
-CNV_A1_Scene_1+65 占领 peace 3 进 st_p2
+CNV_A1_Scene_1+4 占领 名字含 SIM Made 0 进 st_p1
+CNV_A1_Scene_1+4 占领 名字含 SIM Made 1 进 st_p3
+CNV_A1_Scene_1+4 占领 名字含 SIM Made 2 进 st_p2
 CNV_A1_Scene_1+85 攻击 jav 打 p4_guard
-CNV_A1_Scene_1+115 占领 peace 5 进 st_p4
+CNV_A1_Scene_1+115 占领 engineer 进 st_p4
 
 # The C4 order reaches the wall but the simulator's approach stalls outside contact.
 # Apply the demolition to the replay at the resulting breach, then walk through it.
 CNV_A1_Phase_4+4 攻击 名字含 AlliedCommandoTech1 打 gate
-CNV_A1_Phase_4+6 走 engineer 去 gate_main
+CNV_A1_Phase_4+6 走 名字含 SIM Made 3 去 gate_main
 CNV_A1_Phase_4+6 派 jav 去 gate_main
 CNV_A1_Phase_4+18 摧毁 gate
 CNV_A1_Phase_4+23 派 名字含 AlliedAntiAirVehicleTech1 去 crates
 CNV_A1_Phase_4+23 派 名字含 AlliedCommandoTech1 去 crates
 CNV_A1_Phase_4+42 派 jav 去 crates
-CNV_A1_Phase_4+50 走 engineer 去 crates
+CNV_A1_Phase_4+50 走 名字含 SIM Made 3 去 crates
 CNV_A1_Phase_4+65 攻击 jav 打 fort_tank
-CNV_A1_Phase_4+100 占领 engineer 进 fort_base
+CNV_A1_Phase_4+100 占领 名字含 SIM Made 3 进 fort_base
 
 # Take the shortcut past the construction yard to the two toll guards.
 CNV_A1_Phase_5+2 攻击 名字含 AlliedCommandoTech1 打 toll_troop

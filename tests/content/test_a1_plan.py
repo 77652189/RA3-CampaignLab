@@ -10,27 +10,32 @@ def state():
     return m, sim.Sim(m, script='不打')
 
 
-def test_four_current_garrisons_trigger_the_prototype_only_once():
+def test_four_plants_held_trigger_the_prototype_only_once():
     m, s = state()
     role = lambda k: m.role(k).name  # noqa: E731
     held = next(g.held_counter for g in m.objectives if g.title_text == '占领电站')
     light = held + ' light 4'
+
+    def owner(plant, side):  # an engineer's capture (bench engine_techcap): the plant changes hands
+        s.act('NAMED_TRANSFER_OWNERSHIP_PLAYER', [role(f'st_p{plant}'), m.player(side)], 'test')
+
+    assert {m.role(f'st_p{k}').template for k in range(1, 8)} == {'NR_PowerPlnt'}
     s.advance(700)  # beyond the opening (about 39 s, 15 frames a second) and into the street fight
-    for man, plant in ((1, 1), (2, 4), (3, 5)):
-        s.act('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', [role(f'peace {man}'), role(f'st_p{plant}')], 'test')
+    for plant in (1, 4, 5):
+        owner(plant, 'p1')
     s.advance(120)  # the objective's normal reveal delay
     assert s.counters[held] == 3
     assert s.body(light).alive
     assert not s.flags.get('CNV_A1_Phase_4')
     assert all('SCRIPT_DISABLED' in s.script_disabled[s.body(role(coil)).serial] for coil in ('coil_n', 'coil_s'))
 
-    s.act('NAMED_EXIT_BUILDING', [role('peace 2')], 'test')
+    owner(4, 's1')  # taken back
     s.advance(2)
     assert s.counters[held] == 2
     assert not s.body(light).alive
     assert not any(s.body(role(coil)).serial in s.script_disabled for coil in ('coil_n', 'coil_s'))
-    for man, plant in ((2, 2), (4, 3)):
-        s.act('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', [role(f'peace {man}'), role(f'st_p{plant}')], 'test')
+    for plant in (2, 3):
+        owner(plant, 'p1')
     s.advance(4)
     assert s.counters[held] == 4
     assert s.flags['CNV_A1_Phase_4'] == 1
@@ -40,12 +45,19 @@ def test_four_current_garrisons_trigger_the_prototype_only_once():
 
     squad = delivered()
     assert len(squad) == 2
-    s.act('NAMED_EXIT_BUILDING', [role('peace 4')], 'test')
+    owner(3, 's1')
     s.advance(2)
     assert s.counters[held] == 3
-    s.act('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', [role('peace 4'), role('st_p3')], 'test')
+    owner(3, 'p1')
     s.advance(4)
     assert delivered() == squad
+
+
+def test_the_docks_send_engineers_to_take_the_plants_back():
+    m, _, _ = build.resolve('a1', '')
+    takes = {a[1:] for s in m.scripts for a in s.do if a[0] == 'NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED'}
+    assert {(who.split()[-2], what, at) for who, what, at in takes} == {
+        ('SovietEngineer', 'Command_CaptureBuilding', m.role(p).name) for p in ('st_p1', 'st_p3')}
 
 
 def test_only_forward_barracks_has_an_engineer_entry():
@@ -81,7 +93,7 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
     assert dressed.cast.keys() == white.cast.keys()
     for role, original in white.cast.items():
         strongpoint = a1old.STRONGPOINTS.get(role)
-        if strongpoint:
+        if strongpoint and engineer_contain(original.template, {}) is None:  # the plants stay the plan's
             expected = replace(original, template=strongpoint.template)
         elif role in ('gate_s', 'gate', 'gate_n'):
             expected = replace(original, template='SovietWallSegmentPiece')
@@ -101,9 +113,7 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
         expected = white.where('bridgehead') if name == 'road exit' else site
         assert (dressed.where(name).at(), dressed.where(name).r) == (expected.at(), expected.r)
     placed = [*dressed.map.OBJECTS, *dressed.objects]
-    # The live yard check passed with the original P7 shell and no new props at its door.
-    assert [(o.name, o.template) for o in placed if o.template.startswith('MJ_')] == [
-        (dressed.role('st_p7').name, 'MJ_Structure_02')]
+    assert not [o for o in placed if o.template.startswith('MJ_')]
     assert not any(o.template in ('HB_Bridge_02', 'TH_rainbow_bridgeB01') for o in placed)
     bridge, = (o for o in placed if o.template == 'CNV_GoldenGate')
     assert bridge.flags not in (16, 32) and bridge.props['z'] > 0
