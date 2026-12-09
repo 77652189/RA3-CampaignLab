@@ -763,7 +763,7 @@ def units(run, ids=None, frames=None):
     a dict with kind 'unit' (a change of an object with an AI: id own tp x y z hd st goal gp cmd in s), 'gone' (id left
     the object map), 'order' (`ucmd:` an order reaching the object's AI: id type src obj p) or 'money' (`money:` a
     money add: at ra a ref). `ids` / `frames` (a, b) narrow it. Numbers stay raw readings (in = container id INFERRED)."""
-    kinds = {'unit: ': 'unit', 'unitgone: ': 'gone', 'ucmd: ': 'order', 'money: ': 'money'}
+    kinds = {'unit: ': 'unit', 'unitgone: ': 'gone', 'ucmd: ': 'order', 'money: ': 'money', 'unitn: ': 'count'}
     out = []
     with open(_log(run), encoding='utf-8', errors='replace') as f:
         for line in f:
@@ -783,23 +783,27 @@ def units(run, ids=None, frames=None):
 def events(run, player):
     """A player's run as events (launcher.md section 4, play.py digest) off the unit log: spawn (an id's first line in
     its segment: own tp x y; start=True when seen on the segment's first sample), unit_lost (an id of `player` gone) /
-    gone (anyone else's), load (the frame went back: a load or a new mission; ids start over). Only objects with an
-    AI are in the unit log; t = f / 15."""
+    gone (anyone else's), load (the frame went back: a load or a new mission; ids start over), end (a segment's last
+    sampled frame). tp = the template's name hash nk (FastHash of the lower-case name) when logged, else its pointer.
+    Only objects with an AI are in the unit log; t = f / 15."""
     out, last, first, top = [], {}, None, -1
     for r in units(run):
         f = r['frame']
         if f < top:
+            out.append(dict(t=round(top / 15, 1), f=top, kind='end'))
             out.append(dict(t=round(f / 15, 1), f=f, kind='load', after=top))
             last, first = {}, None
         top = f
         if r['kind'] == 'unit' and r['id'] not in last:
             first = f if first is None else first
-            out.append(dict(t=round(f / 15, 1), f=f, kind='spawn', id=r['id'], own=r['own'], tp=r['tp'], x=r['x'],
-                            y=r['y'], start=f == first))
+            out.append(dict(t=round(f / 15, 1), f=f, kind='spawn', id=r['id'], own=r['own'], tp=r.get('nk', r['tp']),
+                            x=r['x'], y=r['y'], start=f == first))
         if r['kind'] == 'unit':
             last[r['id']] = r
         elif r['kind'] == 'gone' and r['id'] in last:
             u = last.pop(r['id'])
             out.append(dict(t=round(f / 15, 1), f=f, kind='unit_lost' if u['own'] == player else 'gone', id=r['id'],
-                            own=u['own'], tp=u['tp']))
+                            own=u['own'], tp=u.get('nk', u['tp'])))
+    if top >= 0:
+        out.append(dict(t=round(top / 15, 1), f=top, kind='end'))
     return out

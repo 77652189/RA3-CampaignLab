@@ -21,15 +21,17 @@ def run(tmp_path, *lines):
 
 def test_a_later_first_sight_is_a_spawn_and_a_moved_unit_is_not(tmp_path):
     got = run(tmp_path, unit(15, 1, 2), unit(30, 1, 2, x=9.0), unit(30, 7, 3))
-    assert got == [('spawn', 15, 1, True), ('spawn', 30, 7, False)]
+    assert got == [('spawn', 15, 1, True), ('spawn', 30, 7, False), ('end', 30, None, None)]
 
 
 def test_only_the_players_gone_units_are_losses(tmp_path):
     got = run(tmp_path, unit(15, 1, 2), unit(15, 2, 3), 'unitgone: frame=45 id=1', 'unitgone: frame=45 id=2',
               'unitgone: frame=60 id=9')
-    assert got[2:] == [('unit_lost', 45, 1, None), ('gone', 45, 2, None)]
+    assert got[2:4] == [('unit_lost', 45, 1, None), ('gone', 45, 2, None)]
 
 
 def test_a_frame_going_back_starts_a_segment_where_ids_spawn_again(tmp_path):
-    got = run(tmp_path, unit(15, 1, 2), unit(900, 1, 2, x=5.0), unit(15, 1, 2), 'unitgone: frame=30 id=1')
-    assert got == [('spawn', 15, 1, True), ('load', 15, None, None), ('spawn', 15, 1, True), ('unit_lost', 30, 1, None)]
+    got = run(tmp_path, unit(15, 1, 2), 'unitn: frame=900 n=1', unit(15, 1, 2), 'unitgone: frame=30 id=1',
+              'unitn: frame=60 n=0')
+    assert got == [('spawn', 15, 1, True), ('end', 900, None, None), ('load', 15, None, None), ('spawn', 15, 1, True),
+                   ('unit_lost', 30, 1, None), ('end', 60, None, None)]

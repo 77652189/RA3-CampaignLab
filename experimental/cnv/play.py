@@ -188,6 +188,31 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN):
     return out
 
 
+def template_names():
+    """{nk: name} for the unit log's template hashes (nk = 'x' + FastHash(lower-case id), D199): every retail
+    GameObject id in the SDK's SageXML, hashed once (sagehash) into work/playtest/names.json. Our own units are not
+    in it yet: they stay as hashes."""
+    path = os.path.join(RUNS, 'names.json')
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        pass
+    import glob
+    import re
+    import sagehash
+    ids = set()
+    for p in glob.glob(os.path.join(labpaths.SDK3, 'SageXML', '**', '*.xml'), recursive=True):
+        with open(p, encoding='utf-8-sig', errors='replace') as f:
+            ids.update(re.findall(r'<GameObject\b[^>]*?\bid="([^"]+)"', f.read()))
+    low = {i.lower(): i for i in ids}
+    out = {'x%x' % h: low[n] for n, h in sagehash.fast_hash_many(sorted(low)).items()}
+    os.makedirs(RUNS, exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(out, f)
+    return out
+
+
 def digest(run_dir, player=PLAYER):
     """events.jsonl + summary.md beside the run's ra3ext.log: each segment's frames and time, spawns and the
     player's losses (launcher.md step 5). Returns the summary's text."""
@@ -224,7 +249,8 @@ def digest(run_dir, player=PLAYER):
                   f'玩家（{player}）损失：{len(lost)}']
         if lost:
             lines += ['', '| 秒 | 帧 | id | 模板 |', '|---|---|---|---|']
-            lines += [f"| {e['t']} | {e['f']} | {e['id']} | {e['tp']} |" for e in lost]
+            names = template_names()
+            lines += [f"| {e['t']} | {e['f']} | {e['id']} | {names.get(e['tp'], e['tp'])} |" for e in lost]
     text = '\n'.join(lines) + '\n'
     with open(os.path.join(run_dir, 'summary.md'), 'w', encoding='utf-8') as f:
         f.write(text)
