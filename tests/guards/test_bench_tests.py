@@ -311,3 +311,43 @@ def test_no_stale_bench_paths():
             line = data.count(b'\n', 0, match.start()) + 1
             stale.append(f'{name}:{line}: {target}')
     assert not stale, 'Stale bench paths:\n' + '\n'.join(stale)
+
+
+# ---------------------------------------------------------------- readings grow in view
+# A readings.toml's reading count is held in readings_baseline.txt (arch 12-07 3 ①: E / X piled up variants of one
+# behaviour, A cut ~9000 lines later). Any change in a count -- a new file, more readings, fewer, a file gone -- writes
+# the new line there in the same commit; a commit that adds readings says why the new one is not a variant of one there.
+
+READINGS_BASELINE = ROOT / 'tests' / 'guards' / 'readings_baseline.txt'
+
+
+def reading_counts(root=ROOT):
+    import tomllib
+    out = subprocess.run(['git', 'ls-files', '*readings.toml'], cwd=root, capture_output=True, text=True, check=True)
+    return {p: len(tomllib.loads((root / p).read_text(encoding='utf-8')).get('reading', []))
+            for p in out.stdout.split()}
+
+
+def read_counts(path=READINGS_BASELINE):
+    rows = (line.split() for line in path.read_text(encoding='utf-8').splitlines() if line and line[0] != '#')
+    return {p: int(n) for n, p in rows}
+
+
+def count_changes(now, base):
+    """The baseline lines to write: 'n path' (n 0: the file is gone)."""
+    return [f'{now.get(p, 0)} {p}' for p in sorted(set(now) | set(base)) if now.get(p, 0) != base.get(p, 0)]
+
+
+def test_reading_counts_are_the_baseline():
+    changed = count_changes(reading_counts(), read_counts())
+    assert not changed, (f'readings counts changed -- write these lines into {READINGS_BASELINE.name} (0: delete the '
+                         'line) in the same commit; a new reading says in the commit why it is not a variant:\n'
+                         + '\n'.join(changed))
+
+
+def test_a_reading_count_change_is_caught():
+    base = {'a.readings.toml': 2, 'b.readings.toml': 1}
+    assert count_changes(dict(base), base) == []
+    assert count_changes({'a.readings.toml': 3, 'b.readings.toml': 1, 'c.readings.toml': 1}, base) == [
+        '3 a.readings.toml', '1 c.readings.toml']
+    assert count_changes({'a.readings.toml': 2}, base) == ['0 b.readings.toml']
