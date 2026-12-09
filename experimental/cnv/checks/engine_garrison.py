@@ -271,9 +271,9 @@ def _foe(side):
     return 's1' if side == 'p1' else 'p1'
 
 
-def pkx_mission(lanes=PKX):
+def pkx_mission(lanes=PKX, name=None):
     """Per lane a house five conscripts hold and 6 attackers of the other side on a row north of it (PKX / PKY)."""
-    m = Mission(name='CampPkGx' if lanes is PKX else 'CampPkGy', map=probe_range, units=[], facts={})
+    m = Mission(name=name or ('CampPkGx' if lanes is PKX else 'CampPkGy'), map=probe_range, units=[], facts={})
     for lane, (house, _, row, atk, kind) in lanes.items():
         m.put(house, f'{lane} gun', side='civ', role=f'{lane} house', name=_house(lane))
         for side, n, tmpl, y in ((_foe(atk), 5, MAN, row + 150.0), (atk, 6, kind, row)):
@@ -283,7 +283,7 @@ def pkx_mission(lanes=PKX):
     return m
 
 
-def pkx_test(m, lanes=PKX):
+def pkx_test(m, lanes=PKX, counters=True):
     """At the start the conscripts go in (base's NO_ATTACK), at Go every attacker NAMED_ATTACK_NAMED its lane's
     house. 血B 血H 血O 血R: each house's health."""
     t = Test()
@@ -296,9 +296,9 @@ def pkx_test(m, lanes=PKX):
     t.scripts.append(Script('Test - go', [('TIMER_EXPIRED', 'Test Go')],
                             [('NAMED_ATTACK_NAMED', _man(lane, v[3], k), _house(lane)) for lane, v in lanes.items()
                              for k in range(6)]))
-    for lane in lanes:
+    for lane in lanes if counters else ():
         counted(f'CNV_PkGx_Hp{lane[0].upper()}', f'血{lane[0].upper()}', t, health=_house(lane))
-    t.bench = [('bench_watch', dict(seconds=40.0, every=1, sheet=False, lines=len(t.counters)))]
+    t.bench = [('bench_watch', dict(seconds=40.0, every=1, sheet=False, lines=4))]
     return t
 
 
@@ -363,7 +363,37 @@ def idle_test(m):
     return t
 
 
-MISSION = {'engine_garrison': mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
+# A570 H7 / H8: after the house they were ordered on empties, who goes after its men? lane: (attackers, men NO_ATTACK)
+VOID = {'base': (PK, False), 'high': (PK, True), 'order': ('AlliedAntiVehicleInfantry', False),
+        'removed': ('AlliedAntiVehicleInfantry', True)}
+
+
+def void_mission():
+    return pkx_mission({lane: (HOUSE, mute, 450.0, 'p1', kind) for lane, (kind, mute) in VOID.items()}, 'CampPkVoid')
+
+
+def void_test(m):
+    """At the start five conscripts go in (NO_ATTACK where the lane says), at Go the house UNIT_SET_HEALTH 37 % and
+    six attackers NAMED_ATTACK_NAMED it. 活B 活H 活O 活R: men alive (ones) + attackers alive (tens) + men inside
+    (hundreds)."""
+    t = pkx_test(m, {lane: (HOUSE, mute, 450.0, 'p1', kind) for lane, (kind, mute) in VOID.items()}, counters=False)
+    t.scripts.append(Script('Test - hurt', [('TIMER_EXPIRED', 'Test Go')],
+                            [('UNIT_SET_HEALTH', _house(lane), 37.0) for lane in VOID]))
+    enclosed = status('ENCLOSED')
+    for lane in VOID:
+        c = f'CNV_PkVoid_{lane[0].upper()}'
+        t.counters.append((c, f'活{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        t.scripts += [Script(f'Test - {c} {side} {k} {step}', [cond(_man(lane, side, k))],
+                             [('INCREMENT_COUNTER', step, c)], once=False)
+                      for side, n, step, cond in (
+                          ('s1', 5, 1, lambda u: ('NAMED_NOT_DESTROYED', u)),
+                          ('p1', 6, 10, lambda u: ('NAMED_NOT_DESTROYED', u)),
+                          ('s1', 5, 100, lambda u: ('UNIT_HAS_OBJECT_STATUS', u, enclosed))) for k in range(n)]
+    return t
+
+
+MISSION = {'engine_garrison': mission, 'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
                               'hp': lambda m: garrison_test(m, hp=True),
@@ -375,4 +405,5 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkgx': {'x': pkx_test},            # A564 H1/H3: CampPkGxX
           'engine_pkgy': {'y': lambda m: pkx_test(m, PKY)},   # A565 side or kind: CampPkGyY
           'engine_pkduel': {'d': duel_test},                  # A569: CampPkDuelD
-          'engine_pkidle': {'i': idle_test}}                  # A569 H5: CampPkIdleI
+          'engine_pkidle': {'i': idle_test},                  # A569 H5: CampPkIdleI
+          'engine_pkvoid': {'v': void_test}}                  # A570 H7 / H8: CampPkVoidV

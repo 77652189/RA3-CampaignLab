@@ -166,7 +166,7 @@ def _warehouses(name, lanes):
     return m
 
 
-def clr_test(m):
+def clr_test(m, jav=False):
     t = Test()
     p1 = m.player('p1')
     ins = {lane: [f'{_house(lane)} In {j}' for j in range(2)] for lane in CLR}
@@ -183,8 +183,10 @@ def clr_test(m):
                                    for lane in CLR for n in ins[lane]]
            + [(1000 * step[lane], ('NAMED_NOT_DESTROYED', n)) for lane in CLR for n in ins[lane]]
            + [(10 ** 6, ('NAMED_NOT_DESTROYED', n)) for n in ats['duel']])
-    hp = [(f'CNV_A1C_Hp{k}', f'血{k[0].upper()}') for k in CLR]
+    hp = [(f'CNV_A1C_Hp{k}', f'血{k[0].upper()}') for k in CLR][:2 if jav else 3]
     t.counters += hp
+    if jav:                             # A570 clj: 血D's line for the jav lane's Javelins alive
+        _total(t, 'CNV_A1C_JavAt', '标活', [(1, ('NAMED_NOT_DESTROYED', n)) for n in ats['jav']])
     t.scripts.append(Script('Test - hp', [], [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', _house(lane), c)
                                               for lane, (c, _) in zip(CLR, hp)], once=False))
     t.expect = [('人', 0, 'ever>=', 1, RUN['clr'])]
@@ -416,7 +418,7 @@ MISSION = {'engine_a1hold': mission, 'engine_a1clr': clr_mission, 'engine_a1fire
 AI = {'base': (True, True), 'high': (False, True), 'order': (False, True), 'removed': (False, True),
       'switch': (True, True)}
 CHECKS = {'engine_a1hold': {'pts': pts_test, 'mol': mol_test, 'ai': lambda m: mol_test(m, AI)},
-          'engine_a1clr': {'clr': clr_test}, 'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test},
+          'engine_a1clr': {'clr': clr_test, 'j': lambda m: clr_test(m, jav=True)},'engine_a1fire': {'gar': gar_test}, 'engine_a1idle': {'idl': idle_test},
           'engine_a1stop': {'stp': stop_test}, 'engine_a1stq': {'q': lambda m: stop_test(m, STQ)},  # A565 CampA1StqQ
           'engine_a1str': {'r': lambda m: stop_test(m, STR)},  # A566 CampA1StrR
           'engine_a1pick': {'pri': pick_test, 'ret': lambda m: pick_test(m, True)}}

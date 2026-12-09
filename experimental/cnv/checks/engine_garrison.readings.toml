@@ -100,3 +100,11 @@ scene = {build = "engine_pkidle", check = "i", until = 31}
 bench = "engine_pkidle i (CampPkIdleI_mcp_1208_184842) 维B 维H 维O 维R: s1 1048 1049 1049 74, s2 1048 1049 1049 49, s3 1022 1023 1023 23, s4 1000 1023 1023 23, s5-s31 1000 1000 1000 0 -- one peacekeeper, one conscript, idle, 150 / 175 / 195 / 195 apart (R: the conscript NO_ATTACK); the conscript's health + 1000 once the peacekeeper is hurt"
 proves = "A569 H5 out: idle infantry walk up to an enemy within sight (200) beyond the weapons' 150 (idle_chase, as the Guardian); both sides do (H, O: the peacekeeper hurt too)"
 expect = "[rows[30][k] for k in ('维B', '维H', '维O', '维R')] == [1000, 1000, 1000, 0]"
+
+[[reading]]
+id = "test_attackers_on_a_house_they_emptied_and_its_men_fight_it_out_even_muted_at_the_bench"
+scene = {build = "engine_pkvoid", check = "v", until = 31}
+bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B 活H 活O 活R: s1-s6 565 565 565 565, s7 565 565 65 65, s8-s9 65 65 65 65, s10 64 64 55 55, s13 60 61 34 44, s17 60 60 4 13, s20-s41 60 60 4 3 -- a house five conscripts hold set to 37 % and six attackers 450 off ordered on it: peacekeepers (B, H) or Javelins (O, R), the men NO_ATTACK in H and R; men alive + attackers alive x 10 + men inside x 100"
+proves = "after the eject everyone fights: six peacekeepers kill five men losing none, five men kill six Javelins -- muted or not (s1's men put in NO_ATTACK fire once out)"
+expect = "[rows[30][k] for k in ('活B', '活H', '活O', '活R')] == [60, 60, 4, 3]"
+mismatch = "模拟器 21 65 4 65。B：攻击令挂着已归平民的空楼、只有挨打的还手，维和丢 4 个（作废补丁 void_order.patch 后 30）；H、R：模拟器出楼后 NO_ATTACK 还在。出楼清 NO_ATTACK（noattack_out.patch）R 到 2，但 a1clr j 台上 Soviet_2 的 NO_ATTACK 出楼后照样不开火——差别疑在 s1 有醒着的遭遇战 AI（A570 H10，未查）"

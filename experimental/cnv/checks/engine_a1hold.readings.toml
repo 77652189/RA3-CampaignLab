@@ -100,3 +100,11 @@ scene = {build = "engine_a1str", check = "r", until = 20}
 bench = "engine_a1str r (CampA1StrR_mcp_1207_193647) 停P 停C 停G 停N: s2 45 45 45 45, s5 200 200 190 190, s6-s11 215 220 190 190, s12-s21 215 220 190 210 -- s2's Peacekeeper (p), untoggled conscript (c), a Javelin on five of the player's conscripts inside (g), six Javelins (n), all 420 off: every one walks up and stands its reach off (p ~210, c ~205, g / n 235; n's counted one steps in to ~215 at s12)"
 proves = "named_attack_named takes a held house as any target: not the kind (Peacekeeper, AK conscript), not who is inside, not one or six"
 expect = ["[rows[10][k] for k in ('停P', '停C', '停G', '停N')] == [215, 220, 190, 190]", "rows[-1]['停N'] >= 190"]
+
+# A570: clr's run again with the jav lane's Javelins counted in place of 血D
+[[reading]]
+id = "a1clr_javelins_by_the_muted_men_they_drove_out_neither_fire_nor_die"
+scene = {build = "engine_a1clr", check = "j", until = 75}
+bench = "engine_a1clr j (CampA1ClrJ_mcp_1208_191108) 人 血J 血P 标活: s1 3222222 85 96 3, s9 222222 37 89 3, s10 222220 30 87 3, s11-s64 222220 28 (P to 33) 3, s65-s76 222200 28 32 3"
+proves = "Soviet_2's two NO_ATTACK men out of the warehouse stay harmless and the three Javelins ordered on it leave them be: nobody dies to s76"
+expect = "rows[72]['人'] % 10**6 == 222200 and rows[72]['标活'] == 3"
