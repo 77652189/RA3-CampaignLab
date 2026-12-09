@@ -27,21 +27,21 @@ def proxy_health(world, template):
 
 def place_parts(world, ground, objects):
     """After the map load, place named pairs' gatehouses and the measured bridge centers."""
-    add = world.add
+    add, bodies, kernel = world.add, world.bodies, world.world
     for start, end in zip(objects, objects[1:]):
         if not start.name or getattr(start, 'flags', None) != 16 or getattr(end, 'flags', None) != 32:
             continue
-        head = next(iter(world.world.blocks_of(start.template, 'BridgeBuilder')), ('', ''))[0]
+        head = next(iter(kernel.blocks_of(start.template, 'BridgeBuilder')), ('', ''))[0]
         first = templates.attr(head, 'GateHouse')
-        proxy = world.bodies.get(start.name)
+        proxy = bodies.get(start.name)
         if not first or proxy is None:
             continue
         owner = world.players.get(start.side, CIV)
         for k, (template, at) in enumerate(((first, start), (templates.attr(head, 'GateHouse2') or first, end)), 1):
             g = add(f'{start.name}_GateHouse{k}', template, owner, at.x, at.y)
             g.find(interfaces.Body).manager = proxy.find(interfaces.Body)
-        if end.name != start.name and end.name in world.bodies:   # C aibridgeon: the generator takes the end
-            world.world.remove(world.bodies[end.name], 'bridge end')  # marker (alive 0, NamedObject none)
+        if end.name != start.name and end.name in bodies:   # C aibridgeon: the generator takes the end
+            kernel.remove(bodies[end.name], 'bridge end')  # marker (alive 0, NamedObject none)
         length = end.x - start.x
         if (end.template != start.template or end.y != start.y
                 or simunits.bridge_generation_counts(start.template, length, head=head) is None):
