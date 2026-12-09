@@ -2,7 +2,7 @@
 the oldest kept MaxTime + SPAN frames back -- where Tanya's time belt takes her. On the bench: benches/body_death/state/checks.py#engine_storestate_e
 (the belt's press itself: its readings, tests/conformance)."""
 from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import storestate  # noqa: E402
 

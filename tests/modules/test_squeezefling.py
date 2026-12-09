@@ -1,5 +1,5 @@
 """SqueezeFlingUpdate settled ground-vehicle result (X141/X172)."""
-from engine.testing.small import small_world
+from simsmall import small_world
 
 
 def test_singularity_gathers_only_the_near_unprotected_tank():

@@ -4,7 +4,7 @@ tank moves, the formation kept, and dies landing on a parked tank (the frames: t
 import pytest
 
 import engine.script.act_ability as act
-import engine.testing.small as simsmall
+import simsmall
 from engine.kernel import interfaces
 from engine.modules import teleport
 

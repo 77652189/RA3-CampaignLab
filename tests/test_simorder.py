@@ -4,7 +4,7 @@ from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the p
 import engine.orders.hunt as simhunt  # noqa: E402
 import engine.orders.order as simorder  # noqa: E402
 import engine.orders.seq as simseq  # noqa: E402
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 
 APOC = 'SovietAntiVehicleVehicleTech3'
 

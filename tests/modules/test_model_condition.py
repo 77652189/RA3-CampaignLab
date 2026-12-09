@@ -2,7 +2,7 @@
 condition on every member of the team, for the unit action's measured span (seconds * 15 + 1 frames, the boundary
 included). On the bench: engine_modeldur a / b (the unit action), t (the team action as s03 calls it)."""
 from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 import engine.script.act_object as act_object  # noqa: E402
 import engine.script.cond_object as cond_object  # noqa: E402
 

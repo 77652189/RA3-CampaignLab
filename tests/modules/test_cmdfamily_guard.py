@@ -1,7 +1,7 @@
 """Guard area hands off to idle acquisition and the stance's return rule."""
 import pytest
 
-import engine.testing.small as simsmall
+import simsmall
 import engine.orders.order as simorder
 from engine.ports.command import Command
 

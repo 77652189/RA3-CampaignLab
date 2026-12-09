@@ -7,7 +7,7 @@ from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the p
 import engine.data.units as simunits  # noqa: E402
 import engine.objects.knock as simknock  # noqa: E402
 from sim import Ground  # noqa: E402
-from engine.testing.small import small_world  # noqa: E402
+from simsmall import small_world  # noqa: E402
 from engine.combat.host import impact_ground_z  # noqa: E402
 from engine.world.handle import GAP_WEAPON  # noqa: E402
 

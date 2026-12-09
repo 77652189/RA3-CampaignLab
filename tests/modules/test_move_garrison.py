@@ -1,7 +1,7 @@
 """An approach stays pending until movement reaches entry range."""
 import math
 
-import engine.testing.small as simsmall
+import simsmall
 from engine.kernel import interfaces
 from engine.modules import locomotor  # noqa: E402
 from engine.orders import order as simorder  # noqa: E402

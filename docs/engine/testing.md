@@ -8,7 +8,7 @@
 
 | 目录 | 回答 | 怎么写 | 不许 |
 |---|---|---|---|
-| `tests/modules/` | 这条规则写对没有 | 直接用 `engine.kernel.world.World`，或用 `engine.testing.small.small_world(..., model=False)` 摆一两个物体。后者默认带岛图，省略 `model=False` 会请求私有模型。推进几帧，断言模块输出，测试名写行为 | 依赖私有模型、载入整张任务图、跑整局 |
+| `tests/modules/` | 这条规则写对没有 | 直接用 `engine.kernel.world.World`，或用 `simsmall.small_world(..., model=False)` 摆一两个物体。后者默认带岛图，省略 `model=False` 会请求私有模型。推进几帧，断言模块输出，测试名写行为 | 依赖私有模型、载入整张任务图、跑整局 |
 | `tests/conformance/` | 和游戏一致吗 | `tests/conformance/test_readings.py` 按构建名、检查名和运行选项归并场景。跨场景比较把关联的运行合成一组，每个运行只做一次 | 为每条读数手写测试，或重复运行同一场景 |
 | `tests/golden/` | 重构改了行为没有 | `simrecord` 固定任务在底版提交和本工作区逐帧比对（底版按提交号现录，选版、钉版不同时的跳过条件见 `tests/golden/README.md` 和 `experimental/testbench/golden.py:records`）；有意改行为时提交说明写 `Golden-Changed: <任务>` | 断言单个数值 |
 | `tests/guards/` | 结构守住没有 | 检查分层、零依赖、特定文件的行数（如 `AGENTS.md`）、已登记的写点和记录耗时是否越线，按需做静态检查或小型运行；每条做过变异检验 | 断言"当前值"；目录不存在时空转 |

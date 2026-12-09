@@ -88,7 +88,7 @@ def test_a_campaign_override_is_read_first_as_max_health_reads_it():
 # --- step B2b: the module (one a thing, made by Sim.add; hp / max_hp / health_floor its state)
 
 def _world(*objects):
-    import engine.testing.small as simsmall
+    import simsmall
     return simsmall.small_world([(n, t, 'Player_1', 0.0, 0.0) for n, t in objects], model=False)
 
 
@@ -242,7 +242,7 @@ def test_a_damage_kill_keeps_its_bits_readable_that_frame_on_the_module_step_b4a
 def test_a_killed_prop_that_stays_is_counted_until_deleted():
     """engine_block gk: a killed GV_Ring02 (no die module) stays with NO_COLLISIONS and a status count sees it; a
     NAMED_DELETE after the kill takes it out of the count (review tt P2 #4)."""
-    import engine.testing.small as simsmall
+    import simsmall
     from engine.script.cond_object import player_has_number_objects_with_object_status as count
     s = simsmall.small_world([('cage', 'GV_Ring02', 'Player_1', 300, 300)], model=False)
     cage, ask = s.bodies['cage'], ('Player_1', 2, 1, 'NO_COLLISIONS')
@@ -256,7 +256,7 @@ def test_a_killed_prop_that_stays_is_counted_until_deleted():
 def test_an_object_count_kept_past_its_list_growing_is_asked_again_at_a_death():
     """engine_scripts7 list: PLAYER_HAS_OBJECT_COMPARISON keeps its answer till the objects change, a type added to
     the list later unseen; a death (any player's, the body still lying) is a change (review 1125 P2 C)."""
-    import engine.testing.small as simsmall
+    import simsmall
     from engine.script.cond_object import player_has_object_comparison as has
     s = simsmall.small_world([('a', 'AlliedPowerPlant', 'Player_1', 300, 300),
                               ('b', 'SovietPowerPlant', 'Player_1', 600, 300),

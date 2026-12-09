@@ -37,7 +37,7 @@
 
 ## 测试分层
 
-- **规则测试**：直接用 `engine.kernel.world.World`，或用 `engine.testing.small.small_world(..., model=False)` 组装带岛图数据的 `Sim`。只推进相关部件几帧，目标是每条测试几秒。
+- **规则测试**：直接用 `engine.kernel.world.World`，或用 `simsmall.small_world(..., model=False)` 组装带岛图数据的 `Sim`。只推进相关部件几帧，目标是每条测试几秒。
 - **台上对拍**：把台上读数写成数据，由一致性跑器核对。五层测试的用途见 [testing.md](testing.md)。
 - **搬迁不改行为**：纯搬迁用 golden 固定任务的逐帧记录核对前后一致。分支跑受影响测试，默认排除 `[game]` 和 `[bench]`（改到回放文件本身时可纳入），全量由总控跑。
 

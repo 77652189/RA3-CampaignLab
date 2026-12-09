@@ -29,7 +29,7 @@ def test_any_other_shape_is_false():
 
 def test_the_body_forwards_its_rules_and_the_known_statuses():
     import sim
-    import engine.testing.small as simsmall
+    import simsmall
     e = simsmall.small_world()
     e.own['CNV_TestAttach'] = ('<GameObject id="CNV_TestAttach" Side="Neutral" KindOf="INFANTRY"><Behaviors>'
                                f'<AttachUpdate{HEAD} /></Behaviors></GameObject>')
@@ -49,7 +49,7 @@ def test_the_body_forwards_its_rules_and_the_known_statuses():
 
 def test_the_repair_drones_take_one_hurt_vehicle_each_mend_it_and_let_go():
     """E181 / E235 (checks/engine_assignslaves.py): the war factory's drones, each to its own hurt vehicle within 200."""
-    import engine.testing.small as simsmall
+    import simsmall
     e = simsmall.small_world()
     f = e.add('factory', 'AlliedWarFactory', 'Player_1', 1000.0, 1000.0)
     near, near2, far = (e.add(n, 'AlliedAntiVehicleVehicleTech1', 'Player_1', 1000.0 + dx, 1100.0)

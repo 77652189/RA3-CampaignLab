@@ -19,7 +19,7 @@ import pytest
 from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
 import simbench_peak  # noqa: E402
 import engine.loop.frame as simloop  # noqa: E402
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 
 BASELINE = 1.13         # the whole run's simulated / wall seconds at 016c411a (B0 11-17; raise it as steps speed up)
 WORST = 0.45            # the slowest 10 s then (the first): the peak, the one under real time

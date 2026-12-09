@@ -8,7 +8,7 @@
 
 ```python
 import sys; sys.path.insert(0, 'experimental/cnv')        # 在仓库根目录运行
-from engine.testing.small import small_world, order, run_until
+from simsmall import small_world, order, run_until
 from engine.ports.observe import Observe
 from glossary import template                              # 中文名 -> 原版模板名
 
@@ -36,7 +36,7 @@ print(f'{s.t:.1f} 秒  楼 {house.hp:.0f}/{house.max_hp:.0f}  楼里 {len(obs.co
 
 ```python
 import sys; sys.path.insert(0, 'experimental/cnv')
-from engine.testing.small import small_world, order, run_until
+from simsmall import small_world, order, run_until
 from engine.ports.observe import Observe
 from glossary import template
 

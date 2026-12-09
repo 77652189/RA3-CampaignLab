@@ -25,7 +25,7 @@ def test_the_quickstart_example_runs_and_prints_what_the_page_says():
 
 def test_the_a1_example_stands_on_a1s_named_point_and_ground():
     _, env = run(BLOCKS[1])
-    from engine.testing.small import level_map, small_world
+    from simsmall import level_map, small_world
     a1 = level_map('a1')
     p = a1.SITES['st_p4']
     s = small_world([('pk', env['PK'], 'Player_1', 'a1:st_p4', 30, -20)], model=False)

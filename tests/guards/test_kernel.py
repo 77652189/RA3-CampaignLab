@@ -31,7 +31,7 @@ import pytest
 
 from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
 import simrecord  # noqa: E402
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.kernel import factory, interfaces, module, schedule, world  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 from maps import probe_block  # noqa: E402
@@ -672,7 +672,7 @@ HOST_MODULES = {'engine.' + n for n in (
     'script.act_ability', 'script.act_object', 'script.act_order', 'script.act_player', 'script.act_show',
     'script.act_vision', 'script.act_world', 'script.common', 'script.cond', 'script.cond_object',
     'script.cond_player', 'script.cond_show', 'script.cond_vision', 'script.cond_world', 'script.host',
-    'state.ai_snapshot', 'state.battlefield', 'state.snapshot', 'testing.small', 'world.handle', 'world.living',
+    'state.ai_snapshot', 'state.battlefield', 'state.snapshot', 'world.handle', 'world.living',
 )}
 
 

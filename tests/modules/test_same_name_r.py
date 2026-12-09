@@ -16,7 +16,7 @@ import engine.script.cond_world as simcond_world  # noqa: E402
 import engine.objects.mine as simmine  # noqa: E402
 import engine.orders.order as simorder  # noqa: E402
 import engine.orders.seq as simseq  # noqa: E402
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 
 GI = 'AlliedAntiInfantryInfantry'

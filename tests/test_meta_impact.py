@@ -872,7 +872,7 @@ def test_physics_p5_the_apollo_s_air_death_reads_its_crash_from_the_data():
     assert choose and [w['template'] for w in wrecks] == ['AlliedFighterAircraft_Collapse', 'AlliedFighterAircraft_Dying']
     dying = wrecks[1]
     import engine.objects.body as simbody
-    import engine.testing.small as simsmall
+    import simsmall
     s = simsmall.small_world()                  # the wreck's death weapons: its FireWeaponWhenDead's data (step B5c)
     assert (dying['scale'], dying['gravity'], dying['falls']) == (0.5, 1.0, True)
     assert not simbody.Life().wreck_blasts(s, wrecks[0]['template'])

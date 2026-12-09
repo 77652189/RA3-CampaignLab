@@ -1,5 +1,5 @@
 """The skirmish AI's script actions on a small world (engine/script/act_player.py)."""
-import engine.testing.small as simsmall
+import simsmall
 
 
 def test_consider_all_enemies_is_taken_and_leaves_the_ai_as_it_was():

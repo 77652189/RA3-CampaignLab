@@ -36,7 +36,7 @@ import time
 
 import engine.loop.frame as simloop
 import engine.orders.order as simorder
-import engine.testing.small as simsmall
+import simsmall
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(

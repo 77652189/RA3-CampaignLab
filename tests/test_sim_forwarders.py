@@ -128,7 +128,7 @@ SIM_SURFACE = {
                     'script t used*3 world*9',
     # A562 small.order / run_until (ADR 0045's 算): advance (推进) and commands (下令) are the verbs the SDK entry is
     # there to expose, allowed on purpose (总控 12-07); t / ending go through Observe
-    'engine.testing': 'add advance bodies*2 commands world',
+    'simsmall': 'add advance bodies*2 commands world',
     'engine.world': 'bodies*3 world',
     'simai_run': 'advance who',
     'simbench': 'run waypoints',

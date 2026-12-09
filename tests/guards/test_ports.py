@@ -132,7 +132,7 @@ EXEMPT = [
     (CNV / 'simai_run.py', None, 'AI 的整局入口：造局（build / sim）交给 simai.SimAI（R3 13f-2d）'),
     (CNV / 'simproxy.py', None, '代理玩家：自己造局、驱动、读世界（下令经命令端口，GIVERS 守，R3 13e）'),
     (CNV / 'retail.py', None, '造原版关的局（同 build，造局的一边）'),
-    (CNV / 'engine/testing/small.py', None, '规则测试的小世界：造局'),
+    (CNV / 'simsmall.py', None, '规则测试的小世界：造局'),
     (CNV / 'simstatic.py', None, '静态半边：只用 sim.CMP 比较表和 sim.Ground 地面，不读跑着的世界'),
     (AUTOPLAY / 'levels.py', None, '只读 simproxy 的常量 LEADS / ESCORT（任务数据）'),
 ]
@@ -182,7 +182,7 @@ READER_PARTS = [(GAME, 'Play', set()), (GAME, 'Picture', {'engine.data.units'}),
 
 # What makes or hands out a world (a sim.Sim): a file outside the simulator that imports one of these, or loads one by
 # file (`_load('sim', ...)`), touches the world and must be a reader or in EXEMPT.
-WORLD_MAKERS = {'sim', 'engine.ai.core', 'simai_run', 'simproxy', 'retail', 'engine.testing.small'}
+WORLD_MAKERS = {'sim', 'engine.ai.core', 'simai_run', 'simproxy', 'retail', 'simsmall'}
 _spec = importlib.util.spec_from_file_location('test_sim_layers_registry_p', ROOT / 'tests' / 'test_sim_layers.py')
 _layers = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_layers)

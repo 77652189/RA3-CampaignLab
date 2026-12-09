@@ -210,6 +210,31 @@ def test_g_layers_model_and_contract_do_not_import_upwards():
         assert not bad, f'{rel} imports {sorted(bad)}: the dependency direction is model <- contract <- package'
 
 
+# G-engine (D 12-09, work/re/d_mapbase_plan.md S3): the simulator's package experimental/cnv/engine imports nothing
+# above it -- the standard library, numpy / scipy / skimage and itself, plus the few names below, each only in the
+# files listed (imports inside functions count). terrain_rules: the map layer's units and rules; labpaths: the paths,
+# engine.data.source the one way in; modelpin: the model's pin check, a boundary module (docs/engine/sim-layers.md 1).
+ENGINE_FREE = {'engine', 'numpy', 'scipy', 'skimage'}
+ENGINE_OUTSIDE = {'terrain_rules': {'ai/hunt.py', 'ai/spots.py', 'combat/host.py', 'objects/path.py'},
+                  'labpaths': {'data/source.py'}, 'modelpin': {'ai/consts.py'}}
+
+
+def engine_breaks(sources):
+    """(file, name) for an import of an engine file (path relative to engine/) the lists above do not allow."""
+    import sys
+    return sorted((f, t) for f, src in sources.items() for t in _imported_tops(src)
+                  if t not in ENGINE_FREE and t not in sys.stdlib_module_names and f not in ENGINE_OUTSIDE.get(t, ()))
+
+
+def test_g_engine_imports_nothing_above_it():
+    eng = f'{CNV}/engine/'
+    src = {f[len(eng):]: _read(f) for f in _under(_tracked(), eng[:-1], '.py')}
+    assert not engine_breaks(src), 'engine imports a layer above it: pass it in instead (a port)'
+    assert engine_breaks({'objects/path.py': 'def f():\n    import platmap\n', 'ai/hunt.py': 'import modelpin\n',
+                          'x.py': 'from simsmall import order\n'}) == \
+        [('ai/hunt.py', 'modelpin'), ('objects/path.py', 'platmap'), ('x.py', 'simsmall')]
+
+
 # G7 (ADR 0016): importing the packaging chain changes nothing. make_campnew4/6/7/18 used to point make_campnew2 at
 # themselves (NAME, OUT ...) and swap each other's functions on import; that now happens only in their install(),
 # which a build calls. Each module's state is taken right after its own import, before anything above it is imported,

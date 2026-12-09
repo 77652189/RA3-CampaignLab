@@ -11,7 +11,7 @@ _spec = importlib.util.spec_from_file_location('simbench', ROOT / 'experimental/
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
 from sim import Ground  # noqa: E402
-from engine.testing.small import small_world  # noqa: E402
+from simsmall import small_world  # noqa: E402
 
 
 def terrain(cells):

@@ -5,7 +5,7 @@ import pytest
 
 from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
 import engine.data.units as simunits  # noqa: E402
-from engine.testing.small import island, small_world  # noqa: E402
+from simsmall import island, small_world  # noqa: E402
 
 
 @pytest.fixture(scope='session')

@@ -3,7 +3,7 @@ V4 rockets landing on it until elapsed / 20 s + taken / 4000 reaches 1, and the 
 fire at once: their first volley (f83, 525 each from the side) is taken and the shield still up at f150 (with taken /
 2000 it would be down at once); the second (f173) uses it up and kills the 400-health Athena."""
 from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import shield as shieldmod  # noqa: E402
 

@@ -11,7 +11,7 @@ import pytest
 
 from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
 import sim  # noqa: E402
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.orders import order as simorder, seq as simseq  # noqa: E402
 from engine.ports import command as command_port  # noqa: E402
 from engine.ports.command import Command, Commands, ROUTED, command, event, queued, text  # noqa: E402

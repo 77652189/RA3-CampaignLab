@@ -1,5 +1,5 @@
 """DestroyObjectsUpdate only models the stock civilian filter."""
-from engine.testing.small import small_world
+from simsmall import small_world
 
 
 def test_custom_relationship_is_logged_without_removing_the_civilian():

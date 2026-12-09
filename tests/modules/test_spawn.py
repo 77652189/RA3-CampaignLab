@@ -133,7 +133,7 @@ def test_two_queued_replacements_each_come_on_their_own_frame():
 
 
 def test_a_child_without_slavedupdate_is_given_one_and_the_record_keeps_the_old_fields():
-    import engine.testing.small as simsmall
+    import simsmall
     e = simsmall.small_world([('factory', 'AlliedWarFactory', 'Player_1', 100.0, 100.0)])
     parent = e.bodies['factory']
     (sp,) = parent.find(interfaces.Spawn)

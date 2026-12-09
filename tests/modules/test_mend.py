@@ -2,7 +2,7 @@
 vehicle in reach -- not while its host may not fire, NO_ATTACK or EMP (review 109 #2)."""
 import pytest
 
-import engine.testing.small as simsmall
+import simsmall
 
 
 @pytest.mark.parametrize('stop, mended', [(None, True), ('NO_ATTACK', False), ('EMP', False)])

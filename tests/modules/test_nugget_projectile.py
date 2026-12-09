@@ -3,7 +3,7 @@ import pytest
 
 import parts
 import sim
-from engine.testing.small import island
+from simsmall import island
 
 FRAME = 1 / 15
 BEZIER = '<BezierProjectile id="Flight"/>'

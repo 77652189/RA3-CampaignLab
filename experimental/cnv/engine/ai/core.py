@@ -52,12 +52,8 @@ HOOKS (numbers the other files cite; 2-5 and 8 are done in the simulator and gon
 import os
 import random
 import re
-import sys
 
-HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-sys.path[:0] = [p for p in (HERE, os.path.join(os.path.dirname(HERE), 'campaign')) if p not in sys.path]
-
-import labpaths  # noqa: E402
+from engine.data.source import labpaths  # noqa: E402  (the paths: engine.data.source is the one way in)
 import engine.data.units as simunits  # noqa: E402
 import engine.world.handle as simworld  # noqa: E402
 from engine.ports import ai as ai_port, templates  # noqa: E402

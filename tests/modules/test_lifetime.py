@@ -5,7 +5,7 @@ in the frame record where the body's field was. On the bench: benches/body_death
 from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
 import engine.objects.body as simbody  # noqa: E402
 import simrecord  # noqa: E402
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import lifetime  # noqa: E402

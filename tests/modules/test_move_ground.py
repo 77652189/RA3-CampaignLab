@@ -2,7 +2,7 @@
 import pytest
 
 import engine.objects.locomotion as simlocomotion  # noqa: E402
-import engine.testing.small as simsmall
+import simsmall
 from engine.modules import locomotor  # noqa: E402
 import engine.orders.order as simorder  # noqa: E402
 

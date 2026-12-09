@@ -1,7 +1,7 @@
 """ParkingPlaceBehavior (engine/modules/parking.py): what the bench's counters cannot see. Read on the bench:
 checks/engine_parking.readings.toml (4 of 5 Apollos at the retail airfield, none without the module)."""
 from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 
 APOLLO = 'AlliedFighterAircraft'
 

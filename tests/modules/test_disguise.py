@@ -2,7 +2,7 @@
 transport's DISGUISED one UnpackTime after the hit), checks/engine_spncancel.readings.toml (a foe of the hit's owner
 leaves the disguised one alone)."""
 from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.orders import target  # noqa: E402
 

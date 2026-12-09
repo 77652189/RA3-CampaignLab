@@ -1,6 +1,6 @@
 """engine.modules.aiupdate (cmd_pack C2): AIOrderState, HOLD_FIRE's kept attack (stance.md a / b / f), an order's writes."""
 from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 import engine.orders.order as simorder  # noqa: E402

@@ -1,6 +1,6 @@
 """Movement's swept segment, using the CrusherInfo modules on the bodies."""
 import engine.objects.locomotion as simlocomotion  # noqa: E402
-import engine.testing.small as simsmall
+import simsmall
 from engine.modules import locomotor  # noqa: E402
 
 

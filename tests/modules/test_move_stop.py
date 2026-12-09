@@ -1,7 +1,7 @@
 """Stopping early and exhausting a fallback route retain the command's intent."""
 import engine.orders.order as simorder
 import engine.orders.ability as simability
-import engine.testing.small as simsmall
+import simsmall
 from engine.ports.command import Command
 from engine.modules import locomotor  # noqa: E402
 

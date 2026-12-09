@@ -3,7 +3,7 @@
 import pytest
 
 from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.modules.healcrate import AttributeCrate, HealCrate, MoneyCrate, UnitCrate, VeterancyCrate  # noqa: E402
 
 

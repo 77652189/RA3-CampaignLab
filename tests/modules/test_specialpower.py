@@ -25,7 +25,7 @@ def test_every_tag_is_named_here_and_reads_its_power():
 
 
 def _collider():
-    import engine.testing.small as simsmall
+    import simsmall
     e = simsmall.small_world()
     e.add('collider', COLLIDER, 'Player_1', 300.0, 300.0)
     return e, e.bodies['collider']
@@ -64,7 +64,7 @@ def test_the_cannon_module_refuses_the_click_until_its_reload_ends():
 def test_the_first_charge_runs_from_the_frame_it_was_made():
     # review 141 A388: a thing made later (a script's at frame 19) charges from that frame, not from its seconds label
     import sim
-    import engine.testing.small as simsmall
+    import simsmall
     e = simsmall.small_world().advance(19)
     made = e.frame_now()
     e.add('collider', COLLIDER, 'Player_1', 300.0, 300.0, at=1.2)
@@ -152,7 +152,7 @@ def test_assign_reads_the_plain_shape_only():
     assert plain.plain and plain.power == 'SpecialPower_TargetedRepairVehicle'
     assert not specialpower.AssignData.parse(' id="M" SpecialPowerTemplate="X" Other="1"', '').plain
     assert not specialpower.AssignData.parse(' id="M" SpecialPowerTemplate="X"', '<Child/>').plain
-    import engine.testing.small as simsmall
+    import simsmall
     from engine.kernel import interfaces
     s = simsmall.small_world()
     factory = s.add('factory', 'AlliedWarFactory', 'Player_1', 300.0, 300.0)
@@ -203,7 +203,7 @@ def test_the_press_sends_an_idle_drone_and_heals_the_fourth_itself():
     """The host's press (simassign): E235 c / d, an idle drone of the factory flies to the target (attached later,
     not at the press); E181, its three drones busy, the module heals the fourth itself. A target a drone already holds
     is not given another (unmeasured, deliberately not inferred)."""
-    import engine.testing.small as simsmall
+    import simsmall
     from engine.kernel import interfaces
     s = simsmall.small_world()
     one = s.add('one', 'AlliedWarFactory', 'Player_1', 300.0, 300.0)
@@ -229,7 +229,7 @@ def test_the_press_sends_an_idle_drone_and_heals_the_fourth_itself():
 def test_a_cast_at_the_nearest_needs_the_team_to_be_found():
     # review 1121oo #2 (work/re a283): no such team, nothing; the team found, the cast at the target player's nearest
     # -- an AI's team found by its own lookup too, not being a map team (review 1121pp #1)
-    import engine.testing.small as simsmall
+    import simsmall
     s = simsmall.small_world([('gun', COLLIDER, 'Player_1', 1500.0, 2500.0),
                               ('pill', 'AlliedBaseDefense', 'Player_2', 3000.0, 2500.0)], model=False)
     s.add_team_lookup(lambda t: {'Player_1/X_0_0': (True, [s.bodies['gun']]), 'Player_1/X_0_1': (False, [])}.get(t))
@@ -242,7 +242,7 @@ def test_a_cast_at_the_nearest_needs_the_team_to_be_found():
 def test_a_mask_of_target_players_takes_the_first_in_slot_order_that_has_one():
     # A344 (bench engine_scripts8bs nae / nas): <This Player's Enemies> -- Player_1's (ours run in its list) --
     # Soviet_1's pill though Soviet_4's is nearer; Soviet_1 with none, Soviet_4's
-    import engine.testing.small as simsmall
+    import simsmall
     s = simsmall.small_world([('gun', COLLIDER, 'Player_1', 1500.0, 2500.0),
                               ('far', 'AlliedBaseDefense', 'Soviet_1', 3000.0, 2500.0),
                               ('near', 'AlliedBaseDefense', 'Soviet_4', 2000.0, 2500.0)], model=False)
@@ -257,7 +257,7 @@ def test_a_mask_of_target_players_takes_the_first_in_slot_order_that_has_one():
 def test_an_availability_mask_sets_each_of_its_players_own_word():
     # A346 (retail ep01 j03's 64 lines): "<1st Human Player's Enemies>" turns the enemies' power off, not ours; <All
     # Players> then one player's Available: that player's own word
-    import engine.testing.small as simsmall
+    import simsmall
     from engine.orders import ability as simability, order as simorder
     power = 'SpecialPower_ToggleShieldSphere'
     s = simsmall.small_world([('ours', 'AlliedAntiStructureVehicle', 'Player_1', 1000.0, 1000.0),
@@ -275,7 +275,7 @@ def test_an_availability_mask_sets_each_of_its_players_own_word():
 def test_the_shrink_ray_spares_an_airborne_target_and_a_scripts_own_condition():
     # review 1122yy #2: an airborne target (excluded by AIRBORNE_TARGET) was shrunk, so was one an EMP'd caster
     # pressed at; #3: the shrink's end cleared the SHRINK_EFFECT a script had set for good
-    import engine.testing.small as simsmall
+    import simsmall
     rows = ('kept', 'air', 'emp')
     s = simsmall.small_world([o for i, r in enumerate(rows) for o in (
         (f'c {r}', 'AlliedSupportAircraft', 'Player_1', 1000.0, 1000.0 + 400 * i),
@@ -301,7 +301,7 @@ def test_the_shrink_ray_spares_an_airborne_target_and_a_scripts_own_condition():
     (set(), False, ('a', None))])            # no OCLMonitorUpdate: the run drops all the same
 def test_a_bombing_run_drops_after_its_delay_and_the_monitor_holds_or_lets_it_go(options, at_b, dies):
     """A375 (checks/engine_oclmonitor_e.readings.toml): OCLSpecialPower's ParabolicCurve run under OCLMonitorUpdate."""
-    import engine.testing.small as simsmall
+    import simsmall
     from engine.data import units as simunits
     from engine.kernel import interfaces
     power = 'SpecialPowerBombingRun'
@@ -328,7 +328,7 @@ def test_a_bombing_run_drops_after_its_delay_and_the_monitor_holds_or_lets_it_go
 def test_natasha_calls_her_bombing_run_on_the_default_clock_too(shot_down):
     """Review 133: her attack order brings the run without the opt-in shot clock (P1: the levels' replays run
     without); a bomber killed at f70, before it is over the target, drops nothing (P2, INFERRED)."""
-    import engine.testing.small as simsmall
+    import simsmall
     from engine.ports.command import Command
     s = simsmall.small_world([('n', 'SovietCommandoTech1', 'Player_1', 1400.0, 2400.0),
                               ('t', 'SovietAntiVehicleVehicleTech3', 'Soviet_1', 1400.0, 2530.0)], model=False)
@@ -344,7 +344,7 @@ def test_natasha_calls_her_bombing_run_on_the_default_clock_too(shot_down):
 def test_the_players_bribe_takes_the_foes_round_the_spy_then_waits_its_reload():
     # a1:yard: the player's press (order_power, the power at a spot) takes as the script's button does
     # (engine_dominate_e a: within 65, not 90); the click then waits the 10 s ReloadTime (INFERRED)
-    import engine.testing.small as simsmall
+    import simsmall
     s = simsmall.small_world([('spy', 'AlliedInfiltrationInfantry', 'Player_1', 1000.0, 1000.0),
                               ('near', 'SovietAntiVehicleInfantry', 'Soviet_1', 1040.0, 1000.0),
                               ('far', 'SovietAntiVehicleInfantry', 'Soviet_1', 1000.0, 1090.0)], model=False)

@@ -10,7 +10,7 @@ from engine.modules import weaponset  # noqa: E402
 
 
 def _tower(at):
-    import engine.testing.small as simsmall
+    import simsmall
     s = simsmall.small_world([('tower', 'JapanBaseDefenseAdvanced', 'Player_1', 0.0, 0.0)])
     s.t = at
     s.clock.frame = round(at * s.fps)

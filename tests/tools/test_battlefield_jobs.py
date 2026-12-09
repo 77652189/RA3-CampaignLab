@@ -11,7 +11,7 @@ from pathlib import Path
 
 from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
 import engine.state.battlefield as simbattlefield  # noqa: E402
-import engine.testing.small as simsmall  # noqa: E402
+import simsmall  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 from maps import niagara, probe_range  # noqa: E402
 

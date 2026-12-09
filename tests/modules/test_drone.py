@@ -1,6 +1,6 @@
 """AttackDroneSortie (engine/modules/drone.py) and the carrier's WeaponOCLNugget launch (engine/combat/drone.py). Read
 on the bench: checks/engine_slaughter_e.readings.toml (p, q, engine_droneproducer_on / off)."""
-import engine.testing.small as simsmall
+import simsmall
 from engine.kernel import interfaces
 from engine.ports.command import Command
 

@@ -3,7 +3,7 @@ within its Radius onto it; off, or the shooter beyond the Radius, the shooter ke
 import pytest
 
 import engine.objects.toggle as simtoggle
-import engine.testing.small as simsmall
+import simsmall
 from engine.ports.command import Command
 
 
