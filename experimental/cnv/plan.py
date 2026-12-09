@@ -40,6 +40,7 @@ GAPS = {'紧凑': 20.0, '宽松': 190.0}            # between a 基地's boxes: 
 PACE_ARRIVE = 250.0                             # half-side of the area a 齐步 force is released in (a wave stops short of the point)
 AIM_SEEN = 100.0                            # 打 <role>: the target shown to the attackers' player this far round it
 DEFAULT_AREA = 150.0                           # half-side of a site's trigger area when the site has no radius
+DROP_AREA = 120.0                              # half-side of the area a 载 wave's troops count as down in (engine_freefall)
 CHRONO_FLASH = 'fxprop_chronoflash'             # retail's chrono flash prop (its FX plays on create, lives 1 s)
 EASE = 1.0                                     # seconds a pan eases in / out (retail's most used eased pan: 1/1)
 PAN_SPEED = 250.0                               # map units a second at most between two sites of a 过场
@@ -243,6 +244,7 @@ class Compiler:
         self.dev_units = {}         # unit name a device publishes -> its Unit
         self.made = {}              # retail template -> the player's copy that builds ours too (可造)
         self.phases, self.waves, self.goals = [], {}, {}
+        self.ferried = set()        # the troops and transports of 载 waves given their scripts (one each, every level)
         self.last = []              # the scripts the last when() made
         self.view = None            # the border a 过场's camera keeps to (view_point); None: every border the level uses
         self.counted = {}           # group -> the counter of its losses (摧毁 <group> <n> 个)
@@ -303,20 +305,30 @@ class Compiler:
         self.m.strings[key] = str(s)
         return key
 
-    def area(self, site):
-        name = f'CNV {self.tag} Area {site}'
+    def area(self, site, r=None):
+        key, (dx, dy) = self.spot(site)
+        name = f'CNV {self.tag} Area {key}'
         if name not in self.m.areas:
-            w = self.m.where(site)
-            self.m.areas[name] = square(w.x, w.y, w.r or DEFAULT_AREA)
+            w = self.m.where(site['在'] if isinstance(site, dict) else site)
+            self.m.areas[name] = square(*w.at(dx, dy), r or (w.r if not (dx or dy) else 0) or DEFAULT_AREA)
         return name
 
     def mark(self, site):
-        """A waypoint at a site, published as a mark under the site's name (unless a mark of that name is)."""
-        if site in self.m.marks:
-            return self.m.marks[site]
-        name = f'CNV {self.tag} At {site}'
-        self.m.waypoint(site, name, site)
+        """A waypoint at a site, published as a mark under the site's name (unless a mark of that name is); a site
+        may be {在: <site>, 偏移: [east, north]}, a point by it (a sea spot the map has no site for)."""
+        key, (dx, dy) = self.spot(site)
+        if key in self.m.marks:
+            return self.m.marks[key]
+        name = f'CNV {self.tag} At {key}'
+        self.m.waypoint(key, name, site['在'] if isinstance(site, dict) else site, dx, dy)
         return name
+
+    @staticmethod
+    def spot(site):
+        if not isinstance(site, dict):
+            return site, (0.0, 0.0)
+        dx, dy = (float(v) for v in site.get('偏移') or (0, 0))
+        return f"{site['在']} {dx:+g} {dy:+g}", (dx, dy)
 
     def unit(self, name, side='p1'):
         if name in self.dev_units:
@@ -1359,7 +1371,12 @@ class Compiler:
                     if not names:
                         continue
                     acts += [('NAMED_RECEIVE_UPGRADE', up, obj) for obj, up in slowed]
-                    acts += self.orders(spec, names, w) + [('INCREMENT_COUNTER', 1, sent)] + warn
+                    if spec.get('载'):
+                        acts += self.ferry(spec, f'W{k}-{i}', names, w, wp, levels,
+                                           f'{k} {i}{"+" if bonus else ""} {TAGS[lv]}')
+                    else:
+                        acts += self.orders(spec, names, w)
+                    acts += [('INCREMENT_COUNTER', 1, sent)] + warn
                     if spec.get('先到'):
                         acts += self.via(spec, names, 's1', f'{k} {i}{"+" if bonus else ""} {TAGS[lv]}', levels)
                     if slowed:                  # released as the first of them gets there (one script each: it may fall)
@@ -1379,6 +1396,36 @@ class Compiler:
         target = spec.get('打')
         if target in self.devices and not spec.get('守'):
             m.scripts += self.devices[target].attack(sorted(set(w['names'])))
+
+    def ferry(self, spec, key, names, w, wp, levels, tag):
+        """载 <transport>: the wave's troops put in it at 从 and thrown at 落 (its eject power: the Bullfrog's man
+        cannon, within StartAbilityRange 1000 of 从); each given the wave's order once down -- inside the area at 落,
+        neither ENCLOSED nor AIRBORNE_TARGET (bench 11-11 engine_freefall: ~8 s in the air) --, the transport sent to
+        撤 (else 从) once they are all out, and deleted there (retail j02: Bullfrogs thrown from the river)."""
+        m = self.m
+        if not spec.get('落'):
+            raise PlanError(f'进攻 {spec["名字"]}: 载 needs 落 <site>, where its troops are thrown')
+        tmpl = self.unit(spec['载'], 's1')
+        m.spawns.add(tmpl)
+        ship, land = f'UNIT - CNV {self.tag} {key} {tmpl}', self.area(spec['落'], DROP_AREA)
+        away = spec.get('撤') or spec['从']
+        inside = lambda n, bit: ('UNIT_HAS_OBJECT_STATUS', n, bit, NOT)
+        for n in [n for n in names if n not in self.ferried]:
+            self.ferried.add(n)
+            m.scripts.append(Script(f'CNV {self.tag} - Down {n[len("UNIT - CNV "):]}', [
+                ('NAMED_INSIDE_AREA', n, land), inside(n, 'ENCLOSED'), inside(n, 'AIRBORNE_TARGET')],
+                self.orders(spec, [n], w)))
+        m.scripts.append(Script(f'CNV {self.tag} - Ferry {tag} off', [('NAMED_NOT_DESTROYED', ship)]
+                                + [inside(n, 'ENCLOSED') for n in names],
+                                [('MOVE_NAMED_UNIT_TO', ship, self.mark(away))], levels=levels))
+        if ship not in self.ferried:
+            self.ferried.add(ship)
+            m.scripts.append(Script(f'CNV {self.tag} - Ferry {key} gone', [
+                ('NAMED_INSIDE_AREA', ship, self.area(away, DROP_AREA))], [('NAMED_DELETE', ship)]))
+        return ([('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', ship, tmpl, m.team('s1'), wp)]
+                + [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', n, ship) for n in names]
+                + [('NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', ship, 'Command_ActivateEjectPassengersSpecialPower',
+                    self.mark(spec['落']))])
 
     def via(self, spec, names, side, key, levels=ALL):
         """One member reaching each waypoint sends the whole group on to the next leg, then to 打."""

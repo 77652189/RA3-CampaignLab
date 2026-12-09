@@ -34,7 +34,7 @@ Transports (TransportContain: the Bullfrog, the Riptide, the bomber; bench 11-10
   ride         a passenger stands where its transport is, every frame (inside an area with it, ENCLOSED all along)
   eject        a button whose power an EjectPassengersSpecialAbilityUpdate serves, at a waypoint: one out every
                TimePerPassenger from the moment it is pressed (within StartAbilityRange; farther, the transport drives
-               in first -- INFERRED), each landing on the spot EJECT_FLIGHT later (out of ENCLOSED at once)
+               in first -- INFERRED), each landing on the spot EJECT_FLIGHT later (out of ENCLOSED at once), AIRBORNE_TARGET till CHUTE
   the end      KillPassengersOnDeath (every retail transport): a killed transport kills them (NAMED_KILL too)
   not          the REALLYDAMAGED walk-out (a house's only), the passengers' fire, the parachute (untargeted) eject
 Not modelled: a turret's weapon set by its passenger, clearing weapons, the exit point (they come out where the
@@ -67,6 +67,8 @@ TRANSPORT = ('TransportContain',)
 EVACUATE_DELAY = 1.5            # INFERRED from engine_acts_btn EV (round 221): all in 1 s after the press, all out at 2 s
 EJECT_FLIGHT = 2.0             # INFERRED from bench 11-10 engine_transport load 跳 (ENCLOSED 3 1 0 at s2-s4, inside
                                 # the far square 0 2 3 at s4-s6: out 0.5 s apart, down ~2 s later, 500 away)
+CHUTE = 125 / 15                # bench 11-11 engine_freefall: a thrown man is AIRBORNE_TARGET frames 1-125 from the
+                                # press (the parachute, ~6 s over the spot after the EJECT_FLIGHT)
 REALLY_DAMAGED = 33.333333      # ActiveBody.xsd MaxHealthReallyDamagedPercentage's default (percent)
 ENTER_REACH = 20.0              # INFERRED: in at the building's side (its round + this; as Sim.capture_due's)
 ARRIVE = 10.0                   # INFERRED: StartAbilityRange 0's "there" (a frame of the bomber's flight, 150 / 15)
@@ -150,7 +152,7 @@ class Garrisons:
         self.ejecting = {}          # host serial -> [the spot, seconds between, reach, next out at]: by the thing, as
                                     # boxes (B5 review g #1: a thing made under its name since neither drops nor takes
                                     # the job)
-        self.flying = []            # [lands at, passenger body, the spot]
+        self.flying = []            # [lands at, passenger body, the spot] / [parachute off at, body, None]
         self.turned = {}            # host serial -> the ones it had no room for, standing round it (_turn_away)
         self.leaving = []           # emptied hosts whose eject runs them off (RunOffMapWhenDone): L5's flee_due's
         self.low = set()            # held host serials already at / under the REALLYDAMAGED line (hurt: no crossing)
@@ -676,15 +678,20 @@ class Garrisons:
                 at = job[3] = now
             if now + 1e-9 >= at:
                 u = held[0]
+                u.engine_status.add(module.AIRBORNE)
                 self.out(u)
                 self.flying.append([now + EJECT_FLIGHT, u, where])
+                self.flying.append([now + CHUTE, u, None])      # its parachute's end: AIRBORNE_TARGET off
                 job[3] = at + per
         for f in list(self.flying):
             if now + 1e-9 >= f[0]:
                 self.flying.remove(f)
                 u = f[1]
-                if u.alive:
+                if f[2] is None:
+                    u.engine_status.discard(module.AIRBORNE)
+                elif u.alive:
                     self._set_down(u, f[2][0], f[2][1])
+                if u.alive:
                     simmodifier.modify(world, u)
                     world.change()
 

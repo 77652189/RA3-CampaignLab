@@ -4190,11 +4190,111 @@ def engine_techcap():
     return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
 
 
+def engine_frogcap():
+    """A1's retake waves by Bullfrog (12-09): s1's Bullfrog (SovietAntiAirShip: TransportContain, SpecialPower_EjectPassengers
+    StartAbilityRange 1000, TimePerPassenger 0.5 s) off the island's west coast (no scenery, a gentle beach at
+    x ~1000-1150), a SovietEngineer put in it by NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY (A: placed, in at 2 s;
+    B, C: made at the frog's waypoint at GO, in and thrown in that frame, as plan.py's 载 wave); at 3 s (GO) each throws its man at its lane's landing spot
+    (NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT Command_ActivateEjectPassengersSpecialPower), 150 short of a retail
+    NR_PowerPlnt the player owns, UNATTACKABLE (engine_techcap's 抢回 lane). Lanes (y 1900 / 2200 / 2800, the landings on the
+    west field's grass, the plants 150 east of them):
+      A  frog at x 700, landing 600 east; Command_CaptureBuilding at GO + 1 s (the man in the air); the frog sent off when
+         NAMED_BUILDING_IS_EMPTY holds for it
+      B  frog at x 700, landing 600 east; the capture once the man is inside the 120 square at the landing, neither ENCLOSED nor
+         AIRBORNE_TARGET; the frog sent off at GO + 4 s
+      C  frog at x 300, landing 1400 east (beyond the range); the capture as B's; the frog sent off once the man is in the square
+    A frog sent off moves to its exit (250 south of where it started, at sea) and is NAMED_DELETEd inside the 120 square
+    there. Counters (A x100 + B x10 + C):
+      归属  the plant s1's (1)          工兵  ENCLOSED 1 + AIRBORNE_TARGET 2 + in the landing square 4 (0: gone)
+      牛蛙  alive 1 + NAMED_BUILDING_IS_EMPTY 2 + in the exit square 4        帧数  frames since GO
+    Prediction (engine_freefall: airborne ~8.3 s, over the spot from ~1.5 s; engine_techcap: owner ~2 s after the
+    order; garrison.py: out of range, it drives in first -- INFERRED): 工兵 111 -> 222 -> 666 -> 444 -> 0; a capture
+    given in the air is kept (归属 A 1); B ~2 s after its landing; C late by the drive in; 牛蛙 111 -> 333 -> 0."""
+    from maps import island
+    from parts import NOT, Mission, Script, Test, square, status
+    import checks.engine_scripts8 as s8
+
+    FROG, MAN, PLANT = 'SovietAntiAirShip', 'SovietEngineer', 'NR_PowerPlnt'
+    LANES = {'A': (1900.0, 700.0, 600.0), 'B': (2200.0, 700.0, 600.0), 'C': (2800.0, 300.0, 1400.0)}  # y, frog x, landing dx
+    EXIT, BOX = -250.0, 120.0                   # the exit: 250 south of where the frog starts
+    S = island.START                            # 'start' (1250, 2500): the places by it
+    LOAD, GO, RUN = 2.0, 3.0, 50
+    W = {'A': 100, 'B': 10, 'C': 1}
+
+    def _n(part):
+        return f'UNIT - CNV FC {part}'
+
+    def mission():
+        m = Mission(name='CampFrogCap', map=island, units=[], facts={})
+        m.spawns |= {FROG, MAN}
+        for r, (y, x, land) in LANES.items():
+            at = lambda px: (px - S[0], y - S[1])
+            m.put(FROG, 'start', *at(x), side='s1', angle=0.0, name=_n(f'{r} Frog'), role=f'{r} frog')
+            if r == 'A':                        # B, C: made in the water at GO, as a plan's 载 wave makes them
+                m.put(MAN, 'start', *at(2100.0), side='s1', name=_n(f'{r} Man'), role=f'{r} man')
+            m.waypoint(f'frog {r}', f'CNV FC Frog {r}', 'start', *at(x))
+            m.put(PLANT, 'start', *at(x + land + 150.0), side='p1', name=_n(f'{r} Plant'), role=f'{r} plant')
+            m.waypoint(f'land {r}', f'CNV FC Land {r}', 'start', *at(x + land))
+            m.waypoint(f'exit {r}', f'CNV FC Exit {r}', 'start', x - S[0], y + EXIT - S[1])
+        return m
+
+    def check(m):
+        t = Test()
+        p, s1 = m.player('p1'), m.player('s1')
+        going = ('FLAG', 'Test FC Going', 1)
+        boxes = {}
+        for r in LANES:
+            for k in ('land', 'exit'):
+                boxes[k, r] = f'Test FC {k} {r}'
+                t.areas[boxes[k, r]] = square(*m.point(f'{k} {r}'), BOX)
+        hold = [('UNIT_CHANGE_OBJECT_STATUS', _n(f'{r} Frog'), status('NO_ATTACK'), 1) for r in LANES]
+        hold += [('UNIT_CHANGE_OBJECT_STATUS', _n(f'{r} Plant'), 'UNATTACKABLE', 1) for r in LANES]
+        t.scripts.append(Script('Test - no money', [], [('PLAYER_SET_MONEY', s1, 0)], once=False))
+        s8.at(t, 'hold', 0.1, hold + [('MAP_REVEAL_ALL_PERM', p)])
+        s8.at(t, 'load', LOAD, [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', _n('A Man'), _n('A Frog'))])
+        s8.at(t, 'go', GO, [('SET_FLAG', 'Test FC Going', 1)]
+              + [a for r in 'BC' for a in (
+                  ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', _n(f'{r} Man'), MAN, m.team('s1'), m.mark(f'frog {r}')),
+                  ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', _n(f'{r} Man'), _n(f'{r} Frog')))]
+              + [('NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT', _n(f'{r} Frog'),
+                  'Command_ActivateEjectPassengersSpecialPower', m.mark(f'land {r}')) for r in LANES])
+        cap = lambda r: ('NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED', _n(f'{r} Man'), 'Command_CaptureBuilding',
+                         _n(f'{r} Plant'))
+        off = lambda r: ('MOVE_NAMED_UNIT_TO', _n(f'{r} Frog'), m.mark(f'exit {r}'))
+        s8.at(t, 'cap A', GO + 1.0, [cap('A')])
+        s8.at(t, 'off B', GO + 4.0, [off('B')])
+        down = lambda r: [going, ('NAMED_INSIDE_AREA', _n(f'{r} Man'), boxes['land', r]),
+                          ('UNIT_HAS_OBJECT_STATUS', _n(f'{r} Man'), status('ENCLOSED'), NOT),
+                          ('UNIT_HAS_OBJECT_STATUS', _n(f'{r} Man'), status('AIRBORNE_TARGET'), NOT)]
+        t.scripts += [Script(f'Test - cap {r}', down(r), [cap(r)]) for r in 'BC']
+        t.scripts.append(Script('Test - off A', [going, ('NAMED_BUILDING_IS_EMPTY', _n('A Frog'))], [off('A')]))
+        t.scripts.append(Script('Test - off C', [going, ('NAMED_INSIDE_AREA', _n('C Man'), boxes['land', 'C'])],
+                                [off('C')]))
+        t.scripts += [Script(f'Test - gone {r}', [('NAMED_INSIDE_AREA', _n(f'{r} Frog'), boxes['exit', r])],
+                             [('NAMED_DELETE', _n(f'{r} Frog'))]) for r in LANES]
+        s8.total(t, 'CNV_FC_Own', '归属', [(W[r], ('NAMED_OWNED_BY_PLAYER', s1, _n(f'{r} Plant'))) for r in LANES])
+        s8.total(t, 'CNV_FC_Man', '工兵', [(W[r] * k, c) for r in LANES for k, c in (
+            (1, ('UNIT_HAS_OBJECT_STATUS', _n(f'{r} Man'), status('ENCLOSED'))),
+            (2, ('UNIT_HAS_OBJECT_STATUS', _n(f'{r} Man'), status('AIRBORNE_TARGET'))),
+            (4, ('NAMED_INSIDE_AREA', _n(f'{r} Man'), boxes['land', r])))])
+        s8.total(t, 'CNV_FC_Frog', '牛蛙', [(W[r] * k, c) for r in LANES for k, c in (
+            (1, ('NAMED_NOT_DESTROYED', _n(f'{r} Frog'))),
+            (2, ('NAMED_BUILDING_IS_EMPTY', _n(f'{r} Frog'))),
+            (4, ('NAMED_INSIDE_AREA', _n(f'{r} Frog'), boxes['exit', r])))])
+        s8.frames(t, 'CNV_FC_Frames', '帧数', [going])
+        t.expect = [('归属', 40, '==', 111, RUN)]
+        t.bench = [('bench_watch', dict(every=0.5, sheet=False, lines=len(t.counters), seconds=RUN))]
+        return t
+
+    build = 'engine_frogcap'
+    return dict(MISSION={build: mission}, CHECKS={build: {'a': check}})
+
+
 BENCHES = (
     ally, engine_acts, engine_acts10, engine_acts11,
     engine_acts12, engine_acts13, engine_acts3, engine_acts4,
     engine_attack, engine_attackarea, engine_cast, engine_eggcmd,
-    engine_engsprint, engine_enter, engine_evacbutton, engine_exitbld, engine_guardianpainter,
+    engine_engsprint, engine_enter, engine_frogcap, engine_evacbutton, engine_exitbld, engine_guardianpainter,
     engine_izumishield, engine_jpndeploy, engine_modeldur,
     engine_namedcount, engine_no_ai_attack, engine_ref, engine_reinf, engine_reinfat,
     engine_sighted, engine_sovdeploy, engine_spybutton, engine_teamexit, engine_teamgarr,
