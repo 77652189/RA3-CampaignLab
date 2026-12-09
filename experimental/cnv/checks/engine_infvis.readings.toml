@@ -62,6 +62,14 @@ proves = "The 12-03 no-entry control matches the stationary-marker control d. In
 expect = "all(v[3] == v[0] * 1001001 for v in vals(rows)) and all(rows[-1][k] > rows[-2][k] for k in ('allied', 'soviet', 'japan'))"
 
 [[reading]]
+id = "retail_engineer_idle_takes_soviet_1s_engineers_to_one_yard"
+scene = {build = "engine_infvis3", check = "j", until = 41}
+bench = "B A410 CampInfVis3J (head cdfcddb3, 12-08): c with Soviet_1 given AIP_A03_Soviet01BaseMarshall back; moved 48050049 from s2 (= pre-A465 c's 48 / 50 / 49 passes); only the Japan yard's row rises: one engineer-pass a pass in its 300-square from s10, in its 150-square from s14 to s41 (4150472); the Allied / Soviet yards' 0"
+proves = "Soviet_1's placed engineers walk off under a retail personality (Lib_Skirmish_Setup's transfer + EngineerIdle): all three at once, to one yard only (picked at random: the simulator's seed takes the Allied one), into its centre (inside 150, not stopped at StaticDefense's 200)"
+let = {yards = "('allied', 'soviet', 'japan')"}
+expect = "all(rows[-1]['moved'] == rows[3]['moved'] and rows[3]['moved'] // m % 1000 < 70 for m in (1, 1000, 1000000)) and sum(rows[-1][k] > 0 for k in yards) == 1 and max(rows[-1][k] for k in yards) >= 10000"
+
+[[reading]]
 id = "spy_vision_spare_owner_markers_stay_unseen"
 scene = {build = "engine_infvis3", check = "d", until = 41}
 bench = "A410 CampInfVis3D (head ee15a009): c with the markers owned by the idle Soviet_4; moved = allied x 1001001 every second to s41 (651651651): none leaves its square, none is discovered"

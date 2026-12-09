@@ -136,6 +136,26 @@ def trio_still_s4(m):
     return trio_still(m)
 
 
+def trio_still_retail(m):
+    """j (B A410 positive): c with Soviet_1 given the container's own AIP_A03_Soviet01BaseMarshall back (pre-A465).
+    Rows allied / soviet / japan (yards): engineer-passes in the yard's 300-square + 10000 x those in its 150-square
+    (moved as c). Prediction (sim, EngineerIdle): all three leave by s3 for one random yard and walk to its centre
+    (the 150 part rises); StaticDefense Distance 200 would stop them outside 150."""
+    m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Soviet',
+                     'aiPersonality': 'AIPersonalityDefinition:AIP_A03_Soviet01BaseMarshall'}
+    t = trio_still(m)
+    t.scripts = [s for s in t.scripts if not s.name.startswith('Vision3 wait')]
+    for yard in ('allied', 'soviet', 'japan'):
+        y = m.find(m.role(yard).name)
+        for r, unit in ((300.0, 1), (150.0, 10000)):
+            area = 'Vision3 %s r%d' % (yard, r)
+            t.areas[area] = square(y.x, y.y, r)
+            t.scripts += [Script('%s %s' % (area, k), [('NAMED_INSIDE_AREA', m.role(k + ' near').name, area)],
+                                 [('INCREMENT_COUNTER', unit, 'Vision3 ' + yard)], once=False)
+                          for k in ('allied', 'soviet', 'japan')]
+    return t
+
+
 # A430: (near, far) north of each yard's centre: inside / outside its VisionRange (150 / 150 / Japan 100), outside
 # its footprint (bounding radius 85 / 58 / 61) and 300+ from its spy's start (sight 200).
 CLOSE = {'allied': (120, 250), 'soviet': (120, 250), 'japan': (90, 200)}
@@ -253,7 +273,7 @@ def units_long(m):
 
 
 CHECKS = {'engine_infvis': {v: (lambda m, v=v: check(m, v)) for v in SCENES},
-          'engine_infvis3': {'a': trio, 'b': trio_allied, 'c': trio_still, 'd': trio_still_s4,
+          'engine_infvis3': {'a': trio, 'b': trio_allied, 'c': trio_still, 'd': trio_still_s4, 'j': trio_still_retail,
                              'e': trio_close, 'f': trio_close_unsent, 'g': trio_close_deleted,
                              'h': trio_shroud, 'i': trio_owner},
           'engine_infunit': {'a': units, 'b': units_long}}
