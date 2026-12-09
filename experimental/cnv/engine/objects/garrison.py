@@ -678,10 +678,12 @@ class Garrisons:
                 at = job[3] = now
             if now + 1e-9 >= at:
                 u = held[0]
-                u.engine_status.add(module.AIRBORNE)
+                if off:                                         # an eject's (not an EVACUATE's): the parachute
+                    u.engine_status.add(module.AIRBORNE)
                 self.out(u)
                 self.flying.append([now + EJECT_FLIGHT, u, where])
-                self.flying.append([now + CHUTE, u, None])      # its parachute's end: AIRBORNE_TARGET off
+                if off:
+                    self.flying.append([now + CHUTE, u, None])  # its parachute's end: AIRBORNE_TARGET off
                 job[3] = at + per
         for f in list(self.flying):
             if now + 1e-9 >= f[0]:
