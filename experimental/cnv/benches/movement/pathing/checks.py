@@ -354,10 +354,13 @@ def engine_bits():
       obey field 0 too -- run it when players enemy reads 0.
     water (row 2): moats with floors at 270 / 300 / 315 / 330 ours (169 / 187.5 / 197 / 206 world, the water at 200
       world); the player's tank (1), warrior (10) each.
+    shore (row 3): the same with sides at 6 ours a cell (under STEEP), floors 300 / 315 / 325 / 335: only the water
+      holds, in the simulator too (row 2's sides hold it there by slope).
 
     Expected (测, 2026-11-04, run CampBitsBits / CampBitsWater): field 1 holds the player's units but not the enemy's;
     field 3 does not open field 0; field 6 held neither the Cryocopter nor the tank (the first run guessed "aircraft only"
     and read 11); the water's logic edge lies between 315 and 330 ours, as the game's scale puts 200 world at 320.
+    shore (测 2026-12-09, CampBitsShore): 0 0 11 11 -- the edge lies in (315, 325].
     """
     from maps import probe_bits
     from parts import Mission, Script, Test, square
@@ -379,13 +382,17 @@ def engine_bits():
         'moat 300': _PAIR,
         'moat 315': _PAIR,
         'moat 330': _PAIR,
+        **{f'shore {h}': _PAIR for h in (300, 315, 325, 335)},
     }
     LABEL = {'players': '玩家位', 'air': '空军位', 'zero three': '零加三', 'players enemy': '玩家位敌', 'zero': '零位敌',
-             'moat 270': '沟270', 'moat 300': '沟300', 'moat 315': '沟315', 'moat 330': '沟330'}
+             'moat 270': '沟270', 'moat 300': '沟300', 'moat 315': '沟315', 'moat 330': '沟330',
+             **{f'shore {h}': f'缓{h}' for h in (300, 315, 325, 335)}}
     ROWS = {'bits': ('players', 'air', 'zero three', 'players enemy'), 'enemy': ('players enemy', 'zero'),
-            'water': ('moat 270', 'moat 300', 'moat 315', 'moat 330')}
+            'water': ('moat 270', 'moat 300', 'moat 315', 'moat 330'),
+            'shore': ('shore 300', 'shore 315', 'shore 325', 'shore 335')}
     EXPECT = {'players': 0, 'air': 11, 'zero three': 0, 'players enemy': 11, 'zero': 0,
-              'moat 270': 0, 'moat 300': 0, 'moat 315': 0, 'moat 330': 11}
+              'moat 270': 0, 'moat 300': 0, 'moat 315': 0, 'moat 330': 11,
+              'shore 300': 0, 'shore 315': 0, 'shore 325': 11, 'shore 335': 11}     # shore: 测 2026-12-09, CampBitsShore
     RUN = 24.0
 
 
@@ -435,9 +442,13 @@ def engine_bits():
         return _row(m, ROWS['water'])
 
 
+    def shore(m):
+        return _row(m, ROWS['shore'])
+
+
     # the builds this module makes and their checks (cnv/registry.py)
     MISSION = {'engine_bits': mission}
-    CHECKS = {'engine_bits': {'bits': bits, 'enemy': enemy, 'water': water}}
+    CHECKS = {'engine_bits': {'bits': bits, 'enemy': enemy, 'water': water, 'shore': shore}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

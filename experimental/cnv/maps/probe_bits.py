@@ -10,6 +10,8 @@
   row 2 (y 3300), moats dug down to a floor of a given height (ours) -- the water stands at 200 world (GlobalWaterSettings
   and the StandingWaterAreas entry) = 320 ours by the game's height scale (terrain.md 1):
     'moat 270' (169 world), 'moat 300' (187.5), 'moat 315' (197), 'moat 330' (206)
+  row 3 (y 4000), the same with sides under STEEP (GENTLE ours a cell), so that only the water holds -- in the
+    simulator too, which goes by slopes (d_mapbase_plan I1): 'shore 300', 'shore 315', 'shore 325', 'shore 335'
 
 Whether a unit ordered out of a pen gets out answers what each bit field does, and at what height the game's logic
 puts the water. No bits are set in row 2; the ground textures stay grass everywhere.
@@ -28,9 +30,11 @@ from parts import Site
 FLOOR = 100.0                      # a pen's floor radius (world units)
 RING = 60.0                        # a level ring's width
 SLOPE = 20.0                       # a moat's sides: ours per cell (the game goes by field 0, not slopes: terrain.md 3)
+GENTLE = 6.0                       # row 3's sides: under terrain_rules.STEEP (9), so no slope holds a unit
 MOAT_BOTTOM = 40.0                 # a moat's flat floor across
 GROUND = platmap.TIER[1]
 OUT = 280.0                        # the point outside a pen, north of its centre
+OUT_SHORE = 380.0                  # row 3's: its moats are wider (GENTLE)
 # name: (centre, bit fields on the ring, moat floor height or None)
 PENS = {
     'players': ((2000.0, 2500.0), (1,), None),
@@ -42,27 +46,32 @@ PENS = {
     'moat 300': ((2500.0, 3300.0), (), 300.0),
     'moat 315': ((3000.0, 3300.0), (), 315.0),
     'moat 330': ((3500.0, 3300.0), (), 330.0),
+    'shore 300': ((1700.0, 4000.0), (), 300.0),
+    'shore 315': ((2300.0, 4000.0), (), 315.0),
+    'shore 325': ((2900.0, 4000.0), (), 325.0),
+    'shore 335': ((3500.0, 4000.0), (), 335.0),
 }
 
 SITES = {k: island.SITES[k] for k in ('island', 'start', 'base factory', 'base power', 'west field')}
 for _name, ((_x, _y), _bits, _floor) in PENS.items():
     SITES[_name] = Site(_x, _y, FLOOR - 20.0, f'the floor of the {_name} pen')
-    SITES[f'{_name} out'] = Site(_x, _y + OUT, 60.0, f'open ground north of the {_name} pen')
+    SITES[f'{_name} out'] = Site(_x, _y + (OUT_SHORE if _name.startswith('shore') else OUT), 60.0,
+                                 f'open ground north of the {_name} pen')
 PLAYERS = island.PLAYERS
 TEAMS = island.TEAMS
 
 _LAYOUT = Layout(shapes=[poly([(-300, -300), (5300, -300), (5300, 5300), (-300, 5300)], 1, 'level ground')])
 
 
-def moat_width(floor):
-    """A moat's width: down at SLOPE per cell to `floor`, MOAT_BOTTOM across, up again (world units)."""
-    return 2 * (GROUND - floor) / SLOPE * mapterrain.CELL + MOAT_BOTTOM
+def moat_width(floor, slope=SLOPE):
+    """A moat's width: down at `slope` per cell to `floor`, MOAT_BOTTOM across, up again (world units)."""
+    return 2 * (GROUND - floor) / slope * mapterrain.CELL + MOAT_BOTTOM
 
 
-def moat_depth(d, floor):
+def moat_depth(d, floor, slope=SLOPE):
     """How far a moat lies below the ground (ours) at distance d past the pen's floor edge."""
-    w, depth = moat_width(floor), GROUND - floor
-    side = depth / SLOPE * mapterrain.CELL
+    w, depth = moat_width(floor, slope), GROUND - floor
+    side = depth / slope * mapterrain.CELL
     return float(np.clip(min(d / side, (w - d) / side, 1.0), 0.0, 1.0)) * depth if 0 <= d <= w else 0.0
 
 
@@ -73,11 +82,12 @@ def pens(e, border):
     bits = {}
     jj, ii = np.mgrid[0:h, 0:w]
     xs, ys = (ii - border) * mapterrain.CELL, (jj - border) * mapterrain.CELL
-    for (x, y), fields, floor in PENS.values():
+    for name, ((x, y), fields, floor) in PENS.items():
         d = np.hypot(xs - x, ys - y)
         if floor is not None:
-            moat = (d >= FLOOR) & (d <= FLOOR + moat_width(floor))
-            e[moat] -= np.vectorize(lambda r: moat_depth(r - FLOOR, floor))(d[moat])
+            slope = GENTLE if name.startswith('shore') else SLOPE
+            moat = (d >= FLOOR) & (d <= FLOOR + moat_width(floor, slope))
+            e[moat] -= np.vectorize(lambda r: moat_depth(r - FLOOR, floor, slope))(d[moat])
         ring = (d >= FLOOR) & (d <= FLOOR + RING)
         for f in fields:
             bits[f] = bits.get(f, np.zeros((h, w), bool)) | ring
