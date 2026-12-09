@@ -2,6 +2,7 @@
 from test_plans import small  # noqa: F401, I001
 import build  # noqa: E402
 import sim  # noqa: E402
+from parts import NOT  # noqa: E402
 from engine.data.units import engineer_contain  # noqa: E402
 
 
@@ -58,6 +59,10 @@ def test_the_docks_send_engineers_to_take_the_plants_back():
     takes = {a[1:] for s in m.scripts for a in s.do if a[0] == 'NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED'}
     assert {(who.split()[-2], what, at) for who, what, at in takes} == {
         ('SovietEngineer', 'Command_CaptureBuilding', m.role(p).name) for p in ('st_p5', 'st_p3')}
+    # no wave while its plant is the enemy's already (else its engineer lands and stands by it)
+    waves = [s for s in m.scripts if any(a[0] == 'CREATE_NAMED_ON_TEAM_AT_WAYPOINT' and 'SovietEngineer' in a[1] for a in s.do)]
+    assert waves and all(any(c[0] == 'NAMED_OWNED_BY_PLAYER' and c[1] == m.player('s1') and c[-1] == NOT for c in s.when)
+                         for s in waves)
     # by Bullfrog (载): each wave's engineer is thrown next to its plant (east sea: P5, west bay: P3)
     assert any(a[0] == 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT' and 'EjectPassengers' in a[2]
                for s in m.scripts for a in s.do)

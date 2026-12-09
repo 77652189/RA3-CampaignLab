@@ -1389,6 +1389,8 @@ class Compiler:
                     gate = [('FLAG', w['on'], 1), ('TIMER_EXPIRED', timer), ('COUNTER', sent, 2, i - 1)]
                     if stepped:
                         gate.append(('FLAG', more_flag, int(bonus)))
+                    if spec.get('占'):      # not while the building is ours already (the player takes it back: on again)
+                        gate.append(('NAMED_OWNED_BY_PLAYER', m.player('s1'), m.role(spec['占']).name, NOT))
                     for a, alt in enumerate(alive):
                         m.scripts.append(Script(f'CNV {self.tag} - Wave {k} {i}{"+" if bonus else ""} {TAGS[lv]}'
                                                 + (f' ({a + 1})' if len(alive) > 1 else ''),
