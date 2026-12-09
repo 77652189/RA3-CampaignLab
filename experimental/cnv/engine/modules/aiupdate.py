@@ -9,8 +9,9 @@ from engine.kernel import factory, interfaces, module
 class AIOrderState(module.Module, interfaces.AIUpdate):
     RECORDED = ('hold_fire', 'hold_paused', 'stance', 'ai_acquire', 'acquire', 'goal', 'mode', 'ground_fire',
                 'chase', 'home', 'auto_to', 'resume', 'spot', 'engaged', 'follow', 'move_to')
-    STATE = RECORDED + ('ordered', 'drawn', 'forced', 'parked', 'script_sleep')  # snapshot only
+    STATE = RECORDED + ('ordered', 'drawn', 'forced', 'parked', 'script_sleep', 'victim')  # snapshot only
     parked = -9         # the frame an area order last stopped it (it takes nothing by itself then: target.picks)
+    victim = None       # a passenger's own pick at its last aim: kept first while it still may (target.picks, A571 ②)
     hold_fire, hold_paused, stance, ai_acquire, acquire = False, False, 0, False, frozenset()
     ordered = False     # its goal is an attack order's (not the AI's pursuit alone; an attack-move clears it)
     script_sleep = False

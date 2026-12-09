@@ -80,6 +80,8 @@ def picks(a, targets, aimable, tx, ty, q):
     if isinstance(g, type(a)) and not q.hostile(a, g) and not getattr(a.aiupdate, 'forced', False):
         g = None    # an unforced order's goal turned neutral: left (A461 bench a1old fall: P5 held 33 %, P1 98 %)
     m = a.find(interfaces.WeaponSet) if getattr(a, 'modules', None) else None
+    keeps = h is not None and bool(getattr(a, 'modules', None))     # A571 ②: a passenger keeps its own pick (INFERRED)
+    last, took = getattr(a.aiupdate, 'victim', None) if keeps else None, None
     out, fired = [], []
     faces = lambda i, t: m is None or m.faces(i, math.atan2(t.y - a.y, t.x - a.x) - a.angle)  # its turret's arc
     for i, w in enumerate(a.weapons):
@@ -100,8 +102,9 @@ def picks(a, targets, aimable, tx, ty, q):
                 and getattr(a.aiupdate, 'ordered', False):
             continue    # an attack order on a target it can hit: no other (bench aicrush1t ext 11-22, f230-346)
         reach = max(q.reach_of(v) for v in lines)
-        for j in order:
-            if d[j] - o.radius - pad > reach:               # sorted by centre: nobody nearer after this
+        kept = [j for j in order if targets[idx[j]] is last][:1]    # A571 ②: what it took last, while it still may
+        for j in kept + list(order):
+            if d[j] - o.radius - pad > reach and j not in kept:     # sorted by centre: nobody nearer after this
                 break
             t = targets[idx[j]]
             v = next((v for v in lines if not weaponset.power_only(v) and reaches(t, v, d[j])
@@ -109,7 +112,9 @@ def picks(a, targets, aimable, tx, ty, q):
                       not in t.status and q.can_hit(v, t) and q.side_sees(a.owner, t) and not q.shot_blocked(a, t, v)
                       and faces(i, t)), None)
             if v is not None:
-                out[-1], fired[-1] = t, v
+                out[-1], fired[-1], took = t, v, t
                 break
+    if keeps and last is not took:
+        a.aiupdate.victim = took
     q.garrison.track(a, out, lambda: any(p is not None and q.shot_blocked(a, p, v) for p, v in zip(out, fired)))
     return d, idx, out, fired

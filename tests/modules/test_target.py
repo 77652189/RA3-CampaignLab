@@ -75,3 +75,20 @@ def test_a_passenger_picks_from_its_house_not_its_seat():
         assert pick(a, [man, held]) is held
     finally:
         Q.garrison.where.clear()
+
+
+def test_what_it_took_by_itself_is_kept_while_it_may():
+    """A571 ② (bench a1pick ret 兵 222): a passenger is not drawn off its own pick by a nearer foe; a lost one is
+    replaced. Standing units and turrets take the nearest each time (aitargetnear a, aipullpctlo b: they focus)."""
+    from engine.kernel import interfaces
+    ai = types.SimpleNamespace(victim=None)
+    a = body(0, 'us', aiupdate=ai, modules=[ai], find=lambda k: ai if k is interfaces.AIUpdate else None)
+    old, new = body(15), body(5)
+    assert pick(a, [old]) is old and pick(a, [new, old]) is new  # standing: the nearest
+    Q.garrison.where[a.serial] = body(0, 'us', template='Nope', kinds={'STRUCTURE'})
+    try:
+        assert pick(a, [old]) is old and ai.victim is old
+        assert pick(a, [new, old]) is old                       # a nearer one now: it keeps on its own target
+        assert pick(a, [new, body(40)]) is new and ai.victim is new  # the old one gone: the nearest again
+    finally:
+        Q.garrison.where.clear()

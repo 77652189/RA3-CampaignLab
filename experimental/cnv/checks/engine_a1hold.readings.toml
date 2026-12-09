@@ -83,7 +83,8 @@ scene = {build = "engine_a1pick", check = "ret", until = 30}
 bench = "engine_a1pick ret, 2026-12-01 (983f2cf0 + this check): the foes free to fire; 血J stops at 85 from s6 (the Javelin dead), 血P at 93 from s13 (the Peacekeeper dead), 血G at 82 from s16 (the three passengers burnt one by one by the toggled conscript sent on their house at 3 s); 兵 222 every second: nobody ever turned on the man killing it"
 proves = "No retaliation by itself: a standing unit shot at, or a passenger burnt by a Molotov, keeps on its target (AIData MaxRetaliateDistance 410 / RetaliateFriendsRadius 120 do not apply to the player's idle units here)."
 expect = ["all(row['兵'] % 100 == 22 for row in rows)", "all(row['兵'] == 222 for row in rows)"]
-mismatch = "模拟器不符 (楼里那道)：jav / pk 两道一致 (不还手)；楼里那道模拟器 s2 起三人全转去打楼外兵、打死 (兵 22)——楼外兵自己先拿 AK 走近打玩家的楼，走到离楼心约 200 (和敌楼一样近) 的地方。H3 试验下仍打死，差在楼外兵 AK 停的位置 (台上没量)，待查。"
+# A571 ②: the passengers had turned on the man walking up as near as the house (兵 22); a passenger now keeps its
+# own pick while it still may (target.picks, INFERRED; standing units and turrets still take the nearest).
 
 # A565 (A564 1: does side or kind split the script attack a held house drops out of reach?), bench 12-07.
 [[reading]]

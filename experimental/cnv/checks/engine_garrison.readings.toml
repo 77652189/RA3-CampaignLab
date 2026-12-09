@@ -53,7 +53,7 @@ scene = {build = "engine_pkgar", check = "pk", until = 60}
 bench = "the same run: 打活 s8 65, s10 63, s12 61, s13-s61 60 -- the six peacekeepers kill the five out within 5 s and lose nobody"
 proves = "the fight after an eject (who shoots the men coming out)"
 expect = "rows[30]['打活'] == 60"
-mismatch = "模拟器 s11 放人，5 个动员兵叠在楼中心，维和的攻击令还挂着已归平民的空楼、不索敌，只有挨打的还手（打活 s12 55、s30 21）；台上 s8 放人，维和零损失 5 秒打完。A569 试了'目标不再是敌人就作废攻击令'：pk 到 40，但弄红 a1clr（台上 Javelin 不追出楼的 NO_ATTACK 动员兵），没提交；另外模拟器维和 s9 才到楼前开火，比台上晚约 2 秒"
+mismatch = "模拟器 s11 放人，5 个动员兵叠在楼中心，维和的攻击令还挂着已归平民的空楼、不索敌，只有挨打的还手（打活 s12 55、s30 40；A571 ② 乘员咬住目标前 s30 21）；台上 s8 放人，维和零损失 5 秒打完。A569 试了'目标不再是敌人就作废攻击令'：pk 到 40，但弄红 a1clr（台上 Javelin 不追出楼的 NO_ATTACK 动员兵），没提交；另外模拟器维和 s9 才到楼前开火，比台上晚约 2 秒"
 
 [[reading]]
 id = "test_a_house_set_under_a_third_by_script_keeps_its_men_however_it_is_shot_at_the_bench"
