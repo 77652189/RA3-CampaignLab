@@ -1,6 +1,4 @@
 """Compile A1's plan, with its fortress reserve, street waves and convoy route."""
-from types import ModuleType
-
 import plan
 from model import view_rect
 from parts import Mission, Script, square
@@ -17,15 +15,7 @@ class A1Compiler(plan.Compiler):
         # a probe route and a preview camera for its standalone build.
         if not hasattr(mapmod, 'STATE_BORDERS'):
             return Mission(name=name, map=mapmod)
-        native = ModuleType(mapmod.__name__)
-        vars(native).update(vars(mapmod))
-        native.game_file = mapmod.MAP.game_file
-        plan.load_generated_ground(native)
-        m = Mission(name=name, map=native)
-        mapmod.MAP.add_map_units(m)
-        if register_units := getattr(mapmod, 'register_units', None):
-            register_units(m)
-        return m
+        return plan.native_mission(mapmod, name)
 
     def bases(self, specs):
         placed = super().bases(specs)

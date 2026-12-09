@@ -159,6 +159,21 @@ def generated_mission(mapmod, name):
     return mission
 
 
+def native_mission(mapmod, name):
+    """A finished native map (maps.a1art: no mission() seeding): its placements and its own units only; the plan
+    publishes the sites. The ground is the game file's, on a copy of the module."""
+    from types import ModuleType
+    native = ModuleType(mapmod.__name__)
+    vars(native).update(vars(mapmod))
+    native.game_file = mapmod.MAP.game_file
+    load_generated_ground(native)
+    m = Mission(name=name, map=native)
+    mapmod.MAP.add_map_units(m)
+    if register_units := getattr(mapmod, 'register_units', None):
+        register_units(m)
+    return m
+
+
 def load_generated_ground(native):
     """Give the simulator the same elevation and blocked cells as the native game map."""
     if not hasattr(native, 'ground'):
@@ -190,7 +205,7 @@ class Compiler:
     @staticmethod
     def map_mission(mapmod, name):
         if hasattr(mapmod, 'STATE_BORDERS'):
-            return generated_mission(mapmod, name)
+            return (generated_mission if hasattr(mapmod, 'mission') else native_mission)(mapmod, name)
         return Mission(name=name, map=mapmod)
 
     def __init__(self, data, name=None, lang='zh'):
