@@ -393,6 +393,37 @@ def void_test(m):
     return t
 
 
+def pkf_test(m):
+    """A571 ③ H17: pkp in logic frames. Each counter counts every frame by each step until its latch: the first of
+    the order lane's peacekeepers to show it (走火 MOVING 1000 / FIRING_A 1; bench only, the simulator has neither),
+    伤 the order house under 50 % (1000) / a peacekeeper under 100 % (1), 近 within 190 (10**6) / 150 (1000) /
+    120 (1) of the house centre (square areas), and 出楼血."""
+    t, pks, house = pk_test(m, out=50), [_man('order', 'p1', k) for k in range(6)], _house('order')
+    t.counters, t.scripts = [], [s for s in t.scripts if not s.name.startswith('Test - CNV_')]
+    latches = {'走火': [(1000, lambda u: ('UNIT_HAS_MODELCONDITION', u, 'MOVING')),
+                       (1, lambda u: ('UNIT_HAS_MODELCONDITION', u, 'FIRING_A'))],
+               '伤': [(1000, None), (1, lambda u: ('UNIT_HEALTH', u, 0, 100))],
+               '近': [(10 ** 6, 190.0), (1000, 150.0), (1, 120.0)]}
+    for c, (label, steps) in enumerate(latches.items()):
+        t.counters.append((f'CNV_PkF_{c}', label))
+        for step, how in steps:
+            flag = f'PkF {c} {step}'
+            t.scripts[0].do.append(('SET_FLAG', flag, 0))
+            t.scripts.append(Script(f'Test - pkf tick {c} {step}', [('FLAG', flag, 0)],
+                                    [('INCREMENT_COUNTER', step, f'CNV_PkF_{c}')], once=False))
+            if how is None:
+                conds = [('UNIT_HEALTH', house, 0, 50)]
+            elif isinstance(how, float):
+                t.areas[f'PkF Near {how:.0f}'] = square(*m.site('order gun'), how)
+                conds = [('NAMED_INSIDE_AREA', u, f'PkF Near {how:.0f}') for u in pks]
+            else:
+                conds = [how(u) for u in pks]
+            t.scripts += [Script(f'Test - pkf latch {c} {step} {i}', [cond], [('SET_FLAG', flag, 1)])
+                          for i, cond in enumerate(conds)]
+    t.counters.append(('CNV_PkGar_OutHp', '出楼血'))
+    return t
+
+
 MISSION = {'engine_garrison': mission, 'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
@@ -401,7 +432,8 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkgar': {'pk': pk_test,             # A563: CampPkGarPk
                            'pkh': lambda m: pk_test(m, near=True),
                            'pko': lambda m: pk_test(m, out=30),
-                           'pkp': lambda m: pk_test(m, out=50)},      # A564 H3: the house at 50 %
+                           'pkp': lambda m: pk_test(m, out=50),       # A564 H3: the house at 50 %
+                           'pkf': pkf_test},                          # A571 ③ H17: pkp in logic frames
           'engine_pkgx': {'x': pkx_test},            # A564 H1/H3: CampPkGxX
           'engine_pkgy': {'y': lambda m: pkx_test(m, PKY)},   # A565 side or kind: CampPkGyY
           'engine_pkduel': {'d': duel_test},                  # A569: CampPkDuelD

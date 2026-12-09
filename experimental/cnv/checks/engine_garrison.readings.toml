@@ -69,7 +69,16 @@ scene = {build = "engine_pkgar", check = "pkp", until = 60}
 bench = "engine_pkgar pkp (CampPkGarPkp_mcp_1207_195204) 出活 出楼血: s1-s7 565 50, s10 565 45, s13 545 39, s17 545 33, s18 35 33, s20 25, s25 12, s29-s61 1 -- set to 50 %: three peacekeepers left knock it to its line, the five come out and kill them"
 proves = "the eject on the line crossed by idle infantry's fire, and the fight after it"
 expect = "rows[20]['出楼血'] <= 33 and rows[30]['出活'] == 1"
-mismatch = "模拟器维和打到 34 就死光（出活 s30 505、出楼血 34），没放人；台上 s17 到 33、s18 放人。这道没有攻击令，A569 的作废规则不涉及；空地单挑模拟器里维和占优，差在维和打楼时挨楼里动员兵的打（同上一条的出楼前），待查"
+mismatch = "模拟器维和打到 34 就死光（出活 s30 505、出楼血 34），没放人；台上 s17 到 33、s18 放人。这道没有攻击令，A569 的作废规则不涉及；空地单挑模拟器里维和占优，差在维和打楼时挨楼里动员兵的打（同上一条的出楼前），待查；走到、首发、首伤的帧和台上差 4 帧以内（pkf），不是到位晚"
+
+[[reading]]
+id = "test_idle_peacekeepers_reach_and_hit_a_house_at_50_percent_on_the_bench_frames"
+scene = {build = "engine_pkgar", check = "pkf", until = 20}
+bench = "engine_pkgar pkf (CampPkGarPkf_mcp_1209_023220) 走火 伤 近 出楼血 latched in logic frames: MOVING f47, FIRING_A f146; the house under 50 % f146, a peacekeeper hurt f104; within 190 / 150 / 120 of the house f125 / f137 / f146; 出楼血 s17-s61 33 -- pkp's walk and first shots (A571 H17: not late)"
+proves = "the move order's walk to the house, the garrison's first hits on the walkers and the walkers' first hit on the house by the frame (MOVING / FIRING_A: bench only)"
+let = {house = "rows[19]['伤'] // 1000", hurt = "rows[19]['伤'] % 1000", n190 = "rows[19]['近'] // 1000000", n150 = "rows[19]['近'] // 1000 % 1000", n120 = "rows[19]['近'] % 1000"}
+expect = "140 <= house <= 150 and 98 <= hurt <= 108 and 118 <= n190 <= 128 and 132 <= n150 <= 142 and 140 <= n120 <= 150"
+# the simulator: 伤 144100, 近 122137145 (12-09).
 
 [[reading]]
 id = "test_a_script_attack_on_a_held_house_is_taken_from_any_distance_at_the_bench"
