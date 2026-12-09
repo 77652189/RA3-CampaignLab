@@ -198,7 +198,7 @@ def covered(shapes, x, y, side=0.0):
     thick in a line on y = 800 left the way open (both 10), a line on a cell's edge misses both centres (795 / 805)
     -- on the points (on 800) it shut the way; three rows 5 apart (gd) went round. Other thin bars (a mission's own
     wall) keep the points (review vv #2: a 5.3 wall of ours on y = 800 is not walked through). INFERRED."""
-    import platmap
+    import terrain_rules
     m = np.zeros(x.shape, bool)
     xs, ys = x[0], y[:, 0]
     for s in shapes:
@@ -213,8 +213,8 @@ def covered(shapes, x, y, side=0.0):
         circle = wall or len(s) == 3
         r = s[2] if circle else math.hypot(s[3], s[4]) / 2
         half = side / 2 if wall else 0.0
-        offs = (0.0,) if len(s) < 6 or not s[5] or s[4] >= platmap.CELL or not side else \
-            np.arange(platmap.CELL / 2, side, platmap.CELL)
+        offs = (0.0,) if len(s) < 6 or not s[5] or s[4] >= terrain_rules.CELL or not side else \
+            np.arange(terrain_rules.CELL / 2, side, terrain_rules.CELL)
         j0, j1 = np.searchsorted(ys, s[1] - r - side), np.searchsorted(ys, s[1] + r + half, 'right')
         i0, i1 = np.searchsorted(xs, s[0] - r - side), np.searchsorted(xs, s[0] + r + half, 'right')
         for ox in offs:
@@ -539,40 +539,37 @@ class Ground:
     least cost, cached per surface and goal cell."""
 
     def __init__(self, mapmod, scene_objects=()):
-        import platmap
-        dims = getattr(mapmod, 'DIMS', platmap.CONTAINER)       # a retail map's own size (retail.Terrain)
+        """mapmod: a ground port with e / walk / bridge worked out (platmap.ground_port: our LAYOUT maps, sim.Ground
+        routes them there) or a map that gives ground() (retail.Terrain, the probes). scene_objects: read by the port."""
+        import terrain_rules
+        dims = getattr(mapmod, 'DIMS', terrain_rules.CONTAINER)       # a retail map's own size (retail.Terrain)
         w, h, b = dims
         objs = list(getattr(mapmod, 'OBJECTS', []))
-        if hasattr(mapmod, 'LAYOUT'):
-            # E302: preplaced scene bridge pairs also lay a deck over the map's water.
-            for start, end in zip(scene_objects, scene_objects[1:]):
-                if start.flags == platmap.BRIDGE_START and end.flags == platmap.BRIDGE_END:
-                    objs.extend((start, end))
-            e, _ = platmap.heights(mapmod.LAYOUT, w, h, b)
-            walk = platmap.walkable(mapmod.LAYOUT, objs, dims, e)
-            bridge = walk & ~platmap.walkable(mapmod.LAYOUT, [], dims, e)    # walkable only for a bridge laid on it
+        waterline = getattr(mapmod, 'WATERLINE', terrain_rules.WATERLINE)
+        if hasattr(mapmod, 'walk'):
+            e, walk, bridge = mapmod.e, mapmod.walk, mapmod.bridge
         else:
             e = mapmod.ground().e
-            import newmap
-            walk = (e > getattr(mapmod, 'WATERLINE', newmap.WATERLINE) + 10) & (platmap.slope_of(e) <= platmap.STEEP)
+            walk = (e > waterline + 10) & (terrain_rules.slope(e) <= terrain_rules.STEEP)
             if hasattr(mapmod, 'impassable'):                   # a probe's field-0 cells (maps/probe_block.py)
                 walk &= ~mapmod.impassable()
             # a native map's bridge pairs (its OBJECTS, flags 16 / 32) lay their deck over the water as the layout's do
             decks = np.zeros_like(walk)
             for o, q in zip(objs, objs[1:]):
-                if getattr(o, 'flags', None) == platmap.BRIDGE_START and getattr(q, 'flags', None) == platmap.BRIDGE_END:
-                    decks |= platmap._strip((o.x, o.y), (q.x, q.y), platmap.BRIDGE_DECK, walk.shape[1], walk.shape[0], b)[0]
+                if getattr(o, 'flags', None) == terrain_rules.BRIDGE_START and \
+                        getattr(q, 'flags', None) == terrain_rules.BRIDGE_END:
+                    decks |= terrain_rules.strip((o.x, o.y), (q.x, q.y), terrain_rules.BRIDGE_DECK,
+                                                 walk.shape[1], walk.shape[0], b)[0]
             bridge = decks & ~walk
             walk |= decks
-        import newmap
-        import terrain_rules
-        waterline = getattr(mapmod, 'WATERLINE', newmap.WATERLINE)
         self.waterline = waterline
         # the water's logic edge in our height units (terrain_rules: 320 on our maps, not the routing's WATERLINE);
         # a retail map's (DIMS, retail.Terrain) own water height is not read (INFERRED: its WATERLINE)
-        self.water = waterline if hasattr(mapmod, 'DIMS') else float(terrain_rules.ours(terrain_rules.WATER_WORLD))
+        self.water = getattr(mapmod, 'water', None)
+        if self.water is None:
+            self.water = waterline if hasattr(mapmod, 'DIMS') else float(terrain_rules.ours(terrain_rules.WATER_WORLD))
         water = e < waterline - 5
-        d = int(GRID // platmap.CELL)
+        d = int(GRID // terrain_rules.CELL)
         hh, ww = h // d, w // d
         fold = lambda a: a[:hh * d, :ww * d].reshape(hh, d, ww, d)            # noqa: E731
         self.b, self.d = b, d
@@ -581,7 +578,7 @@ class Ground:
         self.grids ={'ground': fold(walk).all(axis=(1, 3)), 'water': fold(water).all(axis=(1, 3))}
         # the shore's shallows (between the water's edge and 'dry'): platmap.apply blocks only steep ground, so an
         # amphibian goes ashore through them; left out they cut every slip (a5, 2026-11-04)
-        shallow = (e >= waterline - 5) & (e <= waterline + 10) & (platmap.slope_of(e) <= platmap.STEEP)
+        shallow = (e >= waterline - 5) & (e <= waterline + 10) & (terrain_rules.slope(e) <= terrain_rules.STEEP)
         # R7: an amphibian does not take a bridge -- its deck is up over the water, it swims under (bench 2026-11-07
         # engine_land: the A4 transport went straight at the quay, 89 frames to the shore area, where the simulator
         # had it drive out of the water onto the southern bridge's deck and round, 346)
@@ -603,11 +600,11 @@ class Ground:
         jj, ii = np.mgrid[0:self.blocked.shape[0], 0:self.blocked.shape[1]]
         self.xy, self.shapes, self.foot_shapes = self.world((jj, ii)), [], []
         for o, q in zip(objs, objs[1:]):
-            if getattr(o, 'flags', None) == platmap.BRIDGE_START and getattr(q, 'flags', None) == platmap.BRIDGE_END:
+            if getattr(o, 'flags', None) == terrain_rules.BRIDGE_START and getattr(q, 'flags', None) == terrain_rules.BRIDGE_END:
                 pair = self._bridge_pair(o, q)
                 p, z = pair[:2]
                 self.bridge_pairs[pair] = None
-                self.deck |= self.strip(p, z, platmap.BRIDGE_DECK, 0.0)
+                self.deck |= self.strip(p, z, terrain_rules.BRIDGE_DECK, 0.0)
 
     @staticmethod
     def _bridge_pair(start, end):
@@ -631,13 +628,13 @@ class Ground:
 
     def rebuild_bridge_decks(self):
         """Rebuild routing from the remaining bridge pairs after a loss or snapshot restore."""
-        import platmap
+        import terrain_rules
         self.deck.fill(False)
         walk = self.fine['ground']
         decks = np.zeros_like(walk)
         for p, z, _, _ in self.bridge_pairs:
-            self.deck |= self.strip(p, z, platmap.BRIDGE_DECK, 0.0)
-            decks |= platmap._strip(p, z, platmap.BRIDGE_DECK, walk.shape[1], walk.shape[0], self.b)[0]
+            self.deck |= self.strip(p, z, terrain_rules.BRIDGE_DECK, 0.0)
+            decks |= terrain_rules.strip(p, z, terrain_rules.BRIDGE_DECK, walk.shape[1], walk.shape[0], self.b)[0]
         walk &= ~self.bridge_only | decks
         h, w = self.deck.shape
         self.grids['foot'] = self.grids['ground'] = walk.reshape(h, self.d, w, self.d).all(axis=(1, 3))
@@ -686,9 +683,9 @@ class Ground:
         return covered(shapes, *self.xy, GRID) & ~self.deck
 
     def _fine_mask(self, shapes):
-        import platmap
+        import terrain_rules
         h, w = self.fine['ground'].shape
-        cell = platmap.CELL
+        cell = terrain_rules.CELL
         x = (np.arange(w) - self.b) * cell
         y = (np.arange(h) - self.b) * cell
         xx, yy = np.broadcast_arrays(x[None, :], y[:, None])
@@ -709,12 +706,12 @@ class Ground:
         walk) and within STEEP of each other, and not blocked now -- the engine's own 10-cell test of a knocked
         body's landing (Physics P3, bench 11-11 engine_knock_water far: (2500, 3280) at the top of the far bank's
         slope is standable, which the 20 routing cell round it is not). Other surfaces: open()."""
-        import platmap
+        import terrain_rules
         if surface != 'ground':
             return self.open(surface, x, y)
         corners, free = self.corners(x, y)
         return bool(corners is not None and corners.min() > self.waterline + 10 and
-                    corners.max() - corners.min() <= platmap.STEEP and free)
+                    corners.max() - corners.min() <= terrain_rules.STEEP and free)
 
     KNOCK_SEARCH = 15               # lattice steps the nearest-standable search reaches (INFERRED: the search routine is unread, work/re/handoff.md)
 
@@ -743,8 +740,8 @@ class Ground:
 
     def corners(self, x, y):
         """(the four corner heights of the CELL cell [x, x + CELL) x [y, y + CELL) or None off the map, not blocked now)."""
-        import platmap
-        j, i = math.floor(y / platmap.CELL + self.b), math.floor(x / platmap.CELL + self.b)
+        import terrain_rules
+        j, i = math.floor(y / terrain_rules.CELL + self.b), math.floor(x / terrain_rules.CELL + self.b)
         if not (0 <= j < self.e.shape[0] - 1 and 0 <= i < self.e.shape[1] - 1):
             return None, False
         c = self.cell(x, y)
@@ -769,8 +766,8 @@ class Ground:
 
     def z_smooth(self, x, y):
         """The ground's height at a world point, bilinear between the CELL corners (a curve's terrain test)."""
-        import platmap
-        fy, fx = y / platmap.CELL + self.b, x / platmap.CELL + self.b
+        import terrain_rules
+        fy, fx = y / terrain_rules.CELL + self.b, x / terrain_rules.CELL + self.b
         j = min(max(math.floor(fy), 0), self.e.shape[0] - 2)
         i = min(max(math.floor(fx), 0), self.e.shape[1] - 2)
         v, u = min(max(fy - j, 0.0), 1.0), min(max(fx - i, 0.0), 1.0)
@@ -778,8 +775,8 @@ class Ground:
         return float((q[0, 0] * (1 - u) + q[0, 1] * u) * (1 - v) + (q[1, 0] * (1 - u) + q[1, 1] * u) * v)
 
     def cell(self, x, y):
-        import platmap
-        return (int(round((y / platmap.CELL + self.b) / self.d)), int(round((x / platmap.CELL + self.b) / self.d)))
+        import terrain_rules
+        return (int(round((y / terrain_rules.CELL + self.b) / self.d)), int(round((x / terrain_rules.CELL + self.b) / self.d)))
 
     def route_cells(self, surface, p, q):
         a, z = self.cell(*p), self.cell(*q)
@@ -816,14 +813,14 @@ class Ground:
 
     def z(self, x, y):
         """The ground's height at a world point (the nearest CELL)."""
-        import platmap
-        j = min(max(int(round(y / platmap.CELL + self.b)), 0), self.e.shape[0] - 1)
-        i = min(max(int(round(x / platmap.CELL + self.b)), 0), self.e.shape[1] - 1)
+        import terrain_rules
+        j = min(max(int(round(y / terrain_rules.CELL + self.b)), 0), self.e.shape[0] - 1)
+        i = min(max(int(round(x / terrain_rules.CELL + self.b)), 0), self.e.shape[1] - 1)
         return float(self.e[j, i])
 
     def world(self, c):
-        import platmap
-        return ((c[1] * self.d - self.b) * platmap.CELL, (c[0] * self.d - self.b) * platmap.CELL)
+        import terrain_rules
+        return ((c[1] * self.d - self.b) * terrain_rules.CELL, (c[0] * self.d - self.b) * terrain_rules.CELL)
 
     def can_way(self, surface, p, q, closest=False):
         """Whether way() would return a path, including an empty closest path."""
@@ -898,7 +895,7 @@ class Ground:
         """R3: an attacker's way -- to the cell it reaches soonest from which q is within `reach` (Generals' attack
         path: the way to a spot in range, not to the target; bench 2026-11-07 a4 smash: the Ghost King at the ice wall
         12 s after landing, not round the wall to its far side). [] when p is in range already, None when no cell is."""
-        import platmap
+        import terrain_rules
         if math.hypot(q[0] - p[0], q[1] - p[1]) <= reach:
             return []
         if surface == 'air':
@@ -911,8 +908,8 @@ class Ground:
         m = graph.MCP_Geometric(np.where(grid.cells, 1.0, np.inf))
         cost, _ = m.find_costs([a])
         jj, ii = np.nonzero(np.isfinite(cost))
-        x = (ii * self.d - self.b) * platmap.CELL
-        y = (jj * self.d - self.b) * platmap.CELL
+        x = (ii * self.d - self.b) * terrain_rules.CELL
+        y = (jj * self.d - self.b) * terrain_rules.CELL
         ok = np.hypot(x - q[0], y - q[1]) <= reach
         if not ok.any():
             return None

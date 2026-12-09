@@ -23,8 +23,8 @@ class Hunt:
         if not self.yards():
             return None
         tg, g = self.host.mod['targets'], self.world.ground
-        import platmap
-        size = [(n - 2 * g.b) * platmap.CELL for n in g.e.shape]
+        import terrain_rules
+        size = [(n - 2 * g.b) * terrain_rules.CELL for n in g.e.shape]
         rng, (ox, oy), out = self.point_rng, self.home, []
         for _ in range(40):
             if sum(c.ok for c in out) == 10:

@@ -74,7 +74,7 @@ from engine.objects import body as simbody, knock as simknock  # noqa: E402
 import engine.objects.bridge as simbridge  # noqa: E402
 import engine.objects.mine as simmine  # noqa: E402
 import engine.objects.path as simpath  # noqa: E402
-from engine.objects.path import Ground  # noqa: E402,F401  (the routing world, M1; tests and simstatic read sim.Ground)
+Ground = lambda m, objs=(): simpath.Ground(__import__('platmap').ground_port(m, objs) if hasattr(m, 'LAYOUT') else m, objs)  # noqa: E731,E501  (M1 routing world, read by tests / simstatic; LAYOUT maps: the builder's ground)
 import engine.objects.modifier as simmodifier  # noqa: E402
 import engine.players.money as simmoney  # noqa: E402
 import engine.objects.infiltrator as siminfiltrator  # noqa: E402

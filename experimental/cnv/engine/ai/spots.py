@@ -311,7 +311,7 @@ class Spots:
         radius, of the surface's routing mask (LAND 'ground', WATER / DEEP_WATER 'water', INFERRED the same), and
         off what a placement sees as taken."""
         import numpy as np
-        import platmap
+        import terrain_rules
         g = self.ground
         want = {s.upper() for s in str(surfaces).split()}
         keys = ['ground'] * ('LAND' in want) + ['water'] * bool(want & {'WATER', 'DEEP_WATER'})
@@ -320,7 +320,7 @@ class Spots:
         fine = np.logical_or.reduce([g.fine[k] for k in keys])
         fine = fine & ~g.placed.repeat(g.d, 0).repeat(g.d, 1)[:fine.shape[0], :fine.shape[1]]
         jj, ii = np.mgrid[0:fine.shape[0], 0:fine.shape[1]]
-        x, y = (ii - g.b) * platmap.CELL, (jj - g.b) * platmap.CELL
+        x, y = (ii - g.b) * terrain_rules.CELL, (jj - g.b) * terrain_rules.CELL
         area = np.zeros(fine.shape, bool)
         for b, r in self._radii():
             if b.owner == self.player:

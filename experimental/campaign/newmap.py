@@ -20,7 +20,7 @@ import mapxml
 import terrain_rules
 from mapscript import Node
 
-WATERLINE = 285.7
+WATERLINE = terrain_rules.WATERLINE
 ATMOSPHERE_CHUNKS = ('GlobalLighting', 'FogSettings', 'EnvironmentData', 'PostEffectsChunk')
 
 

@@ -30,7 +30,8 @@ def main(name, palettes=PALETTES):
     mod = s2m.load(os.path.join(folder, name + '.py'))
     sk = json.load(open(os.path.join(folder, 'sketch.json'), encoding='utf-8'))
     from engine.objects.path import Ground                       # on the path build.py set
-    g = Ground(mod)                     # a way's ends snap to the nearest open cell (a house may stand on a site)
+    import platmap
+    g = Ground(platmap.ground_port(mod))    # a way's ends snap to the nearest open cell (a house may stand on a site)
     g.set_blocks([(o['x'], o['y'], o['angle'], *foot[o['template']][:2]) for o in sk['objects']
                   if foot.get(o['template']) and foot[o['template']][0] * foot[o['template']][1] >= BIG
                   and o.get('side', 'neutral') == 'neutral' and not o.get('name')])   # barracks, stations: the ends

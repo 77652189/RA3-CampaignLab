@@ -15,6 +15,7 @@ object list; the game builds the deck and its segments between them (BridgeBuild
 """
 import dataclasses
 import math
+import types
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -27,7 +28,7 @@ CELL = mapterrain.CELL
 TIER = {0: 220.0, 1: 340.0, 2: 455.0, 3: 570.0}
 STEEP = terrain_rules.STEEP     # rise per cell (elevation / 16) above which dry ground is impassable
 RAMP_MAX = 6.5                  # a ramp's rise per cell: well under STEEP, so its middle stays passable
-BRIDGE_START, BRIDGE_END = 16, 32
+BRIDGE_START, BRIDGE_END = terrain_rules.BRIDGE_START, terrain_rules.BRIDGE_END
 
 
 @dataclasses.dataclass
@@ -208,16 +209,7 @@ def _mask(shape, w, h, b):
     return np.asarray(img, bool)
 
 
-def _strip(p, q, width, w, h, b):
-    """Cells within width / 2 of segment p-q: (mask, t along it 0..1)."""
-    jj, ii = np.mgrid[0:h, 0:w]
-    x, y = (ii - b) * CELL, (jj - b) * CELL
-    dx, dy = q[0] - p[0], q[1] - p[1]
-    length2 = dx * dx + dy * dy
-    t = ((x - p[0]) * dx + (y - p[1]) * dy) / length2
-    px, py = p[0] + t * dx, p[1] + t * dy
-    near = np.hypot(x - px, y - py) <= width / 2
-    return near & (t >= 0) & (t <= 1), np.clip(t, 0, 1)
+_strip = terrain_rules.strip
 
 
 def heights(layout, w, h, b):
@@ -251,10 +243,7 @@ def heights(layout, w, h, b):
     return e, problems
 
 
-def slope_of(e):
-    p = np.pad(e, 1, mode='edge')
-    c = p[1:-1, 1:-1]
-    return np.maximum.reduce([abs(p[1:-1, 2:] - c), abs(p[1:-1, :-2] - c), abs(p[2:, 1:-1] - c), abs(p[:-2, 1:-1] - c)])
+slope_of = terrain_rules.slope
 
 
 def apply(m, layout, seed=11, swap=None):
@@ -299,7 +288,7 @@ def apply(m, layout, seed=11, swap=None):
     return {'art': newmap.preview_tga(hm, tiles, 512, 24), 'small': newmap.preview_tga(hm, tiles, 128, 32)}, problems
 
 
-CONTAINER = (560, 560, 30)      # Heidelberg's height map (the container every generated map is written into)
+CONTAINER = terrain_rules.CONTAINER
 SHORE = ('NY_SeaWallPiece', 'NY_Pier')   # quay wall and pier pieces stand on the waterline (retail S09 puts the centre on the water side): not held to dry flat ground
 FLAT = 8.0                      # elevation / 16 the map's own objects (ore, tech, bridge ends) may rise across; the sites a
                                 # player builds or casts on use level_enough (the game's 3 world units = 4.8 of ours)
@@ -409,7 +398,6 @@ def _gap_to(o, px, py):
         u = (px - o.x) * math.cos(a) + (py - o.y) * math.sin(a)
         v = -(px - o.x) * math.sin(a) + (py - o.y) * math.cos(a)
         return math.hypot(max(abs(u) - box[0], 0.0), max(abs(v) - box[1], 0.0))
-    import terrain_rules
     rad = terrain_rules.footprint(o.template, 0.0)
     return max(math.dist((o.x, o.y), (px, py)) - rad, 0.0)
 
@@ -423,7 +411,7 @@ WALLS ={'MJ_PalaceWall01': (60.0, 20.0)}       # wall pieces that bar the way (b
 HOUSES = {'MJ_Structure_02': (26.4, 25.5), 'HA_Building16_02': (26.9, 31.0), 'HA_Building16_03': (26.9, 31.0),
           'TH_SushiBar_01': (23.1, 28.6)}
 HOUSE_OVERLAP = 0.97                            # a row's houses stand this fraction of their shorter side apart (touching)
-BRIDGE_DECK = 120.0                             # a bridge's walkable width laid over the water
+BRIDGE_DECK = terrain_rules.BRIDGE_DECK
 
 
 def bar_box(template):
@@ -461,6 +449,22 @@ def walkable(layout, objects=(), dims=CONTAINER, e=None):
             v = -(x - o.x) * math.sin(a) + (y - o.y) * math.cos(a)
             ok &= ~((abs(u) <= box[0]) & (abs(v) <= box[1]))
     return ok
+
+
+def ground_port(mapmod, scene_objects=()):
+    """A LAYOUT map's ground as the engine's Ground takes it: heights, walkable cells, the cells only a bridge makes
+    walkable; the scene's bridge pairs (E302) lay their decks too."""
+    dims = getattr(mapmod, 'DIMS', CONTAINER)
+    objs = list(getattr(mapmod, 'OBJECTS', []))
+    for start, end in zip(scene_objects, scene_objects[1:]):
+        if start.flags == BRIDGE_START and end.flags == BRIDGE_END:
+            objs.extend((start, end))
+    e, _ = heights(mapmod.LAYOUT, *dims)
+    walk = walkable(mapmod.LAYOUT, objs, dims, e)
+    return types.SimpleNamespace(
+        DIMS=dims, WATERLINE=getattr(mapmod, 'WATERLINE', terrain_rules.WATERLINE), OBJECTS=objs,
+        BORDERS=getattr(mapmod, 'BORDERS', {}), water=float(terrain_rules.ours(terrain_rules.WATER_WORLD)),
+        e=e, walk=walk, bridge=walk & ~walkable(mapmod.LAYOUT, [], dims, e))
 
 
 def reach(walk, x, y, dims=CONTAINER):

@@ -583,7 +583,7 @@ def way(g, p, q, surface='ground'):
 def pathing(mod, pairs):
     """Whether ground units find a way between pairs of sites (way(), on the map's own ground and bridges)."""
     from engine.objects.path import Ground
-    g, out = Ground(mod), []
+    g, out = Ground(platmap.ground_port(mod)), []
     for a, z in pairs:
         sa, sz = mod.SITES[a], mod.SITES[z]
         d = way(g, (sa.x, sa.y), (sz.x, sz.y))

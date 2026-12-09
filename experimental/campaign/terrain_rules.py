@@ -16,6 +16,11 @@ RAW_PER_WORLD = 25.6                # the game: world height = raw elevation * 0
 WORLD_PER_OURS = RAW_PER_OURS / RAW_PER_WORLD     # 0.625
 
 STEEP = 9.0                         # ours per cell: steeper dry ground gets the impassable bit (platmap.STEEP, newmap)
+CONTAINER = (560, 560, 30)          # our maps' height map (w, h, border): Heidelberg's, the container they're written in
+WATERLINE = 285.7                   # ours: where our maps' routing puts the shore (newmap, Ground); I1: the game's
+                                    # logic edge is WATER_WORLD (320 ours), see d_mapbase_plan
+BRIDGE_START, BRIDGE_END = 16, 32   # a bridge's two end objects' flags
+BRIDGE_DECK = 120.0                 # a bridge's walkable width laid over the water (world)
 BUILD_VARIATION = 3.0               # world: BuildSystemSettings.AllowedHeightVariationForBuildingPlacement (schema
                                     # default; retail's BuildSystemSettings.xml sets nothing, so 3.0 holds)
 
@@ -88,6 +93,18 @@ def footprint(template, default=40.0):
     return PROPS[template][1] if template in PROPS else default
 
 
+def strip(p, q, width, w, h, b):
+    """Cells within width / 2 of segment p-q: (mask, t along it 0..1)."""
+    jj, ii = np.mgrid[0:h, 0:w]
+    x, y = (ii - b) * CELL, (jj - b) * CELL
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    length2 = dx * dx + dy * dy
+    t = ((x - p[0]) * dx + (y - p[1]) * dy) / length2
+    px, py = p[0] + t * dx, p[1] + t * dy
+    near = np.hypot(x - px, y - py) <= width / 2
+    return near & (t >= 0) & (t <= 1), np.clip(t, 0, 1)
+
+
 def world(h):
     """Our height units -> world units (also for differences)."""
     return np.asarray(h, dtype=float) * WORLD_PER_OURS
@@ -100,8 +117,7 @@ def ours(h):
 
 def slope(e):
     """Per cell, the largest rise to one of its four neighbours (ours per cell), edges padded -- platmap.slope_of."""
-    e = np.asarray(e, dtype=float)
-    p = np.pad(e, 1, mode='edge')
+    p = np.pad(np.asarray(e), 1, mode='edge')
     c = p[1:-1, 1:-1]
     return np.maximum.reduce([abs(p[1:-1, 2:] - c), abs(p[1:-1, :-2] - c), abs(p[2:, 1:-1] - c), abs(p[:-2, 1:-1] - c)])
 
