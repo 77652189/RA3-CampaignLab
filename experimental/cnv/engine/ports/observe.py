@@ -17,7 +17,7 @@ Three groups and an internal door:
   `log()`, `series()`, `unknown()`, `ending_line()`, `first('threat' / 'death')`, `known_at()`, `stalled(quiet)`;
   stepping it is the run's own (sim.Sim `run(until, each)`, `advance(frames)`), never a reader's;
 - players and sight: `human`, `foe`, `relations()`, `enemy(a, b)`, `sees(x, y)`, `side_sees(side, thing)`,
-  `looks(viewer, x, y)`, `can_hit(weapon, thing)`, `ground_z(x, y)`;
+  `looks(viewer, x, y)`, `can_hit(weapon, thing)`, `ground_z(x, y)`, `ground_map()`, `open_cells(thing)`;
 - internal (the simulator's own bookkeeping, which a game adapter does not have): `state(thing)` (every field a
   thing records, its modules' RECORDED and Body.FORWARDS by their old names), `report(name)` (log, used, unknown, ...),
   `log_since(n)`, `gaps()`, `pending()`, `fresh_sight()`, `specimen(...)` (a dead body made to read a template's
@@ -266,6 +266,13 @@ class Observe:
         g = self._w.ground
         x0, y0 = g.world((0, 0))
         return _fixed(g.grids['ground']), _fixed(g.grids['water']), _fixed(g.zgrid), (x0, y0), g.world((0, 1))[0] - x0
+
+    def open_cells(self, thing):
+        """The routing cells `thing` may stand on now, as ground_map lays them out (its own ground: infantry's goes
+        round what only infantry does); None for an aircraft."""
+        g = self._w.ground
+        surface = g.walks(thing)
+        return None if surface == 'air' else _fixed(g.grids[surface] & ~g.shut(surface))
 
     # --- internal
     @staticmethod
