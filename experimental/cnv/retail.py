@@ -34,7 +34,7 @@ import mapxml  # noqa: E402
 import maprender  # noqa: E402
 from model import Obj  # noqa: E402
 
-WORLD_PER_E = 0.7               # world height per height-field unit (elevation / 16; platmap's header)
+WORLD_PER_E = 0.7               # world per height-field unit: the old 0.7, not terrain_rules' 0.625 (I1, d_mapbase_plan)
 WAYPOINT = '*Waypoints/Waypoint'
 CIVILIAN = 'PlayerTemplate:Civilian'
 KEEP_KINDS = ('tech', 'ore', 'bridge', 'civ_building')       # mapstudy.kind: unowned things that are bodies

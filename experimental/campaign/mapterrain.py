@@ -2,10 +2,11 @@
 
 HeightMapData v6 (Heidelberg: 627316 bytes): u32 width, height, border width (cells), u32 border count, borders
 of 4 x u32, u32 cell count (= width * height), then u16 elevation per cell, row by row. A cell is 10 world units,
-world (0, 0) is cell (border, border); height in world units = elevation / 16 (Heidelberg 114..629, water at 200,
-GlobalWaterSettings and the StandingWaterAreas entry). But on the bench (make_campnew14, CNV_BANDS=1) only cells
-above ~285 by that scale stick out of Heidelberg's river, so either the scale or the water height means something
-else; treat 285 as the measured waterline there.
+world (0, 0) is cell (border, border). Our height unit is elevation / 16 (SCALE; Heidelberg 114..629); the game's world
+height is elevation * 0.0390625 (code-read), so one of ours is 0.625 world (terrain_rules.world / ours). Water at 200
+world (GlobalWaterSettings, StandingWaterAreas) is 320 ours, and the bench's water edge for units lies there (315..330,
+engine_bits). On make_campnew14's CNV_BANDS picture cells showed above ~285 ours: newmap.WATERLINE still uses that
+(item I1 of work/re/d_mapbase_plan.md).
 """
 import math
 import struct

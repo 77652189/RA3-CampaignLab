@@ -7,8 +7,9 @@ strip from a low point to a high point, its height interpolated), then roads (a 
 apply(m, layout) writes heights, ground textures, passability (steep dry ground impassable, as retail) and the radar
 pictures into the container map. The map's objects (ore, tech buildings, bridges) are the map module's to publish.
 
-Heights are elevation / 16 like newmap (world height = that * 0.7): TIER 1 / 2 / 3 stand at world ~238 / 318 / 399,
-retail's three usual levels (220 / 300 / 380 above sea floor, water at 200) a little higher; TIER 0 is sea floor.
+Heights are elevation / 16 like newmap (world = that * 0.625, terrain_rules). TIER 1 / 2 / 3 were set against retail's
+three usual levels (220 / 300 / 380 above sea floor, water at 200) on a 0.7 scale (item I1 of work/re/d_mapbase_plan.md);
+TIER 0 is sea floor.
 A bridge (bridge()) is two objects, as retail: its start flagged 16, its end flagged 32, next to each other in the
 object list; the game builds the deck and its segments between them (BridgeBuilder: end caps 75, centre pieces 150).
 """
@@ -24,7 +25,7 @@ import terrain_rules
 
 CELL = mapterrain.CELL
 TIER = {0: 220.0, 1: 340.0, 2: 455.0, 3: 570.0}
-STEEP = 9.0                     # rise per cell (elevation / 16) above which dry ground is impassable (newmap)
+STEEP = terrain_rules.STEEP     # rise per cell (elevation / 16) above which dry ground is impassable
 RAMP_MAX = 6.5                  # a ramp's rise per cell: well under STEEP, so its middle stays passable
 BRIDGE_START, BRIDGE_END = 16, 32
 

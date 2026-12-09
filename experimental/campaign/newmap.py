@@ -2,8 +2,9 @@
 terrain texture set, everything else is ours): terrain, water, ground textures + blends, passability, objects,
 waypoints, scripts, objectives, time of day.
 
-Heights here are elevation / 16 (mapterrain). Heidelberg's water area says 200 but cells only stick out above
-~285 on that scale -- consistent with real height = elevation * 0.04375 (= 200 at 285.7); WATERLINE uses that.
+Heights here are elevation / 16 (mapterrain). WATERLINE 285.7 (= 200 / 0.7) is where cells showed above Heidelberg's
+water on a picture (make_campnew14); the game's own scale puts its 200 world at 320 ours (mapterrain, terrain_rules):
+item I1 of work/re/d_mapbase_plan.md.
 World units: a cell is 10, world (0, 0) is cell (border, border).
 """
 from functools import lru_cache
@@ -16,6 +17,7 @@ import numpy as np
 
 import mapterrain
 import mapxml
+import terrain_rules
 from mapscript import Node
 
 WATERLINE = 285.7
@@ -141,7 +143,7 @@ def texture_for(height, slope, x, y, patch):
         return 'Dirt_Yucatan01'                 # sea floor
     if height < WATERLINE + 10:
         return 'Sand_SantaMonica01'             # beach
-    if slope > 9:
+    if slope > terrain_rules.STEEP:
         return 'Rock_Yucatan01'
     if patch(x, y) > 0.8:
         return 'Dirt_Yucatan04'
@@ -164,7 +166,7 @@ def paint_terrain(m, hm, tiles, seed=11):
                         for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)))
             grid[(i, j)] = texture_for(e, slope, (i - b) * 10.0, (j - b) * 10.0, patch)
             # passability: steep dry ground is impassable (field 0, as on retail maps)
-            tiles.set_bit(0, i, j, slope > 9 and e > WATERLINE)
+            tiles.set_bit(0, i, j, slope > terrain_rules.STEEP and e > WATERLINE)
     return paint_grid(tiles, grid)
 
 
