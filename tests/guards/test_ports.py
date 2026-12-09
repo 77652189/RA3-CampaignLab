@@ -133,7 +133,7 @@ EXEMPT = [
     (CNV / 'simproxy.py', None, '代理玩家：自己造局、驱动、读世界（下令经命令端口，GIVERS 守，R3 13e）'),
     (CNV / 'retail.py', None, '造原版关的局（同 build，造局的一边）'),
     (CNV / 'simsmall.py', None, '规则测试的小世界：造局'),
-    (CNV / 'mapcalc.py', None, 'ADR 0047 的"算"：开一局不跑的图、摆兵（Sim.add），下令经命令端口、读经 Observe'),
+    (CNV / 'mapcalc.py', None, 'ADR 0047 的"算"：开一局图、摆兵（Sim.add）、逐帧推进（Sim.advance），下令经命令端口、读经 Observe'),
     (CNV / 'simstatic.py', None, '静态半边：只用 sim.CMP 比较表和 sim.Ground 地面，不读跑着的世界'),
     (AUTOPLAY / 'levels.py', None, '只读 simproxy 的常量 LEADS / ESCORT（任务数据）'),
 ]

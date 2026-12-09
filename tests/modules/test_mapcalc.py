@@ -1,6 +1,6 @@
-"""mapcalc route (ADR 0047, docs/engine/sdk-surface.md 5) on a .map written to a temporary folder -- a map nobody
-committed: the command line's JSON, and the A1 bridge the art release came in with (12-08, ed503244: the deck not laid
-into the routing grid) reported as 桥面没接上, stuck on the bridge."""
+"""mapcalc route and arrive (ADR 0047, docs/engine/sdk-surface.md 5) on a .map written to a temporary folder -- a map
+nobody committed: the command line's JSON, the A1 bridge the art release came in with (12-08, ed503244: the deck not
+laid into the routing grid) reported as 桥面没接上, stuck on the bridge, and a force's arrival and first shot."""
 import contextlib
 import io
 import json
@@ -42,3 +42,24 @@ def test_a_deck_left_out_of_the_routing_grid_is_reported_on_the_bridge(tmp_path)
     n = math.dist(a, z)
     u = ((p[0] - a[0]) * (z[0] - a[0]) + (p[1] - a[1]) * (z[1] - a[1])) / n
     assert 0 <= u <= n and abs(((p[0] - a[0]) * (z[1] - a[1]) - (p[1] - a[1]) * (z[0] - a[0])) / n) <= 60
+
+
+def test_the_command_line_times_a_mixed_force_attack_moving_past_a_conscript(tmp_path):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        mapcalc.main(['arrive', draft(tmp_path), 'toll', '攻击移动', 'convoy_escape', '--unit', '维和步兵:4',
+                      '--unit', f'{TANK}:2', '--foe', '动员兵:1@824,3790'])
+    got = json.loads(out.getvalue())
+    fire, first, half = got['fire'], got['first'], got['half']
+    assert fire['who'].startswith('calc') and fire['target'] == 'foe0', got        # ours, at the foe
+    assert math.dist((fire['x'], fire['y']), (fire['target_at']['x'], fire['target_at']['y'])) <= 250, fire
+    assert got['fired_on']['who'] == 'foe0' and 0 < first['t'] <= half['t'] < got['seconds'] + 0.5, got
+    assert got['arrived'] == 6 and first['near'] in ('convoy_escape', 'bridgehead', 'convoy_crossing'), got
+
+
+def test_an_attack_is_there_when_it_fires_at_its_target(tmp_path):
+    got = mapcalc.arrive(draft(tmp_path), [(TANK, 2)], (824, 3740), 'attack', 'foe0',
+                         foes=[('SovietAntiInfantryInfantry', 1, (1124, 3740))])
+    assert got['arrived'] == 2 and got['fire']['target'] == 'foe0' and got['first']['t'] == got['fire']['t'], got
+    gap = math.dist((got['first']['x'], got['first']['y']), (got['fire']['target_at']['x'], 3740))
+    assert 100 < gap <= 200 and got['seconds'] < 10, got           # stopped in its gun's range (150), not at the foe

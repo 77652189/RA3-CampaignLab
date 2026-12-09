@@ -1,11 +1,14 @@
 r"""What a map lets units do, worked out off any .map, committed or not (ADR 0047; needs and acceptance:
-docs/engine/sdk-surface.md 5). Slice 1, route: can a unit (or a group) get from one point to another?
+docs/engine/sdk-surface.md 5). route: can a unit (or a group) get from one point to another? arrive: when does a
+force sent there get there, and first fire?
 
   python -X utf8 experimental/cnv/mapcalc.py route <map> <unit> <from> <to> [--count N] [--owner Player_1]
+  python -X utf8 experimental/cnv/mapcalc.py arrive <map> <from> <move|attack_move|attack> <to> --unit 灰熊坦克:3
+      [--unit ...] [--foe 动员兵:5@<point> ...] [--max-s 180] [--owner Player_1]
 
 <map>: a .map path, a retail map's name, or a level / maps module (a1 -> its plan's map). <unit>: a template, or a
-plan's unit name (维和步兵: glossary). <from> / <to>: a named point of the map (waypoint, named object) or x,y.
-Prints JSON. Every place in it is {x, y, cell: [row, col] of the 20 routing grid, near: the nearest named point, off}.
+plan's unit name (维和步兵: glossary). <from> / <to>: a named point of the map (waypoint, named object) or x,y;
+attack's <to> an object's name (the foes are foe0, foe1, ... in --foe order). Prints JSON. Every place in it is {x, y, cell: [row, col] of the 20 routing grid, near: the nearest named point, off}.
 """
 import argparse
 import contextlib
@@ -24,6 +27,8 @@ from engine.ports.observe import Observe
 from simsmall import order
 
 BLOCK = 40.0            # engine/objects/path.BLOCK: an infantry block's files stand 40 apart
+FOE = 'CalcFoe'         # the side open_world makes the human's enemy: arrive's foes
+KINDS = {'走': 'move', '攻击移动': 'attack_move', '攻击': 'attack'}
 
 
 def map_file(src):
@@ -48,9 +53,13 @@ def map_file(src):
 
 def open_world(src):
     """A Sim of the map, nothing run, no model: the one place that reads a map. The reading is retail.RetailMission's
-    (maprender.load, retail.Terrain); D's S5 `load(src)` / `terrain(m)` (work/re/d_mapbase_plan.md 3) take their place
-    there, and here at most the call below changes."""
-    return sim.Sim(retail.RetailMission(map_file(src)), model=False)
+    (maprender.load, mapterrain.terrain: D's S5); D's S8 `load(src)` (work/re/d_mapbase_plan.md 3) takes the first's
+    place there, and here at most the call below changes. The human and FOE take each other as enemies (a draft map
+    names no enemy side)."""
+    m = retail.RetailMission(map_file(src))
+    for pair in ((m.map.PLAYERS['p1'], FOE), (FOE, m.map.PLAYERS['p1'])):
+        m.relations.setdefault(pair, 'Enemy')
+    return sim.Sim(m, model=False)
 
 
 def _template(unit):
@@ -81,6 +90,16 @@ class Places:
         name, q = min(self.named.items(), key=lambda kv: math.dist(kv[1], p), default=('', p))
         return {'x': round(float(p[0]), 1), 'y': round(float(p[1]), 1), 'cell': list(self.cell(p)), 'near': name,
                 'off': round(math.dist(q, p))}
+
+
+def _put(s, rows, owner, prefix):
+    """Put down `rows` ([(unit, count, (x, y))]) for `owner`: their names, prefix0, prefix1, ..."""
+    names = []
+    for unit, count, at in rows:
+        for _ in range(count):
+            names.append(f'{prefix}{len(names)}')
+            s.add(names[-1], _template(unit), owner, *at)
+    return names
 
 
 def _decks(s, places, shape):
@@ -146,9 +165,7 @@ def route(src, unit, start, end, count=1, owner='Player_1'):
     s = src if isinstance(src, sim.Sim) else open_world(src)
     obs, places = Observe(s), Places(s)
     start, end = (obs.point(p) if isinstance(p, str) else tuple(p) for p in (start, end))
-    names = [f'calc{k}' for k in range(count)]
-    for n in names:
-        s.add(n, _template(unit), owner, *start)
+    names = _put(s, [(unit, count, start)], owner, 'calc')
     units = [obs.thing(n) for n in names]
     lead = units[0]
     if (cells := obs.open_cells(lead)) is None:
@@ -190,12 +207,75 @@ def route(src, unit, start, end, count=1, owner='Player_1'):
     return out
 
 
+def arrive(src, force, start, kind, to, foes=(), owner='Player_1', max_s=180.0):
+    """Send `force` ([(unit, count)], put down at `start`) on one order -- move / attack_move to a point, attack an
+    object -- and run until all of it is there (and, with `foes`, has fired), it is all dead, or `max_s` seconds:
+      first, half  the first unit there, and the one that makes more than half: t (seconds from the order), who,
+                   unit, where. There = a move's own spot (the group order gives each unit one) within two routing
+                   cells; attack's: firing at its target. None: not in the run
+      fire         the force's first shot (aimed or a volley): t, who, unit, where, target and where that stood
+      fired_on     the first shot at the force, the same fields
+      arrived, alive, seconds: how many got there, are alive, how long it ran
+    `foes` [(unit, count, point)] go down for FOE (foe0, foe1, ...) and do what they do unordered. `src` a map
+    (open_world's) or a Sim of one; points named or (x, y)."""
+    s = src if isinstance(src, sim.Sim) else open_world(src)
+    obs, places = Observe(s), Places(s)
+    kind = KINDS.get(kind, kind)
+    start = obs.point(start) if isinstance(start, str) else tuple(start)
+    _put(s, [(u, c, obs.point(p) if isinstance(p, str) else tuple(p)) for u, c, p in foes], FOE, 'foe')
+    names = _put(s, [(u, c, start) for u, c in force], owner, 'calc')
+    ok, why = order(s, kind, names, target=to) if kind == 'attack' else order(s, kind, names, pos=to)
+    if not ok:
+        raise ValueError(why)
+    things = {n: obs.thing(n) for n in names}
+    goal = to if kind == 'attack' else obs.point(to) if isinstance(to, str) else tuple(to)
+    spots = {} if kind == 'attack' else {n: tuple(obs.state(u)['dest'] or goal) for n, u in things.items()}
+    t0, there, out = obs.t, {}, {'fire': None, 'fired_on': None}
+
+    def shot(by, at):
+        return {'t': round(obs.t - t0, 2), 'who': by.name, 'unit': by.template, **places.at((by.x, by.y)),
+                'target': at.name, 'target_at': places.at((at.x, at.y))}
+    while obs.t - t0 < max_s - 1e-9 and obs.ending() is None:
+        s.advance(1)
+        for by, at in [(by, at) for at, _, by in obs.firing()] + [(by, at) for at, _, by in obs.volleys()]:
+            if not (obs.is_thing(by) and obs.is_thing(at)):
+                continue
+            if out['fire'] is None and by.name in things:
+                out['fire'] = shot(by, at)
+            if out['fired_on'] is None and at.name in things:
+                out['fired_on'] = shot(by, at)
+            if by.name in things and at.name == goal:
+                there.setdefault(by.name, (obs.t, (by.x, by.y)))
+        for n, p in spots.items():
+            if n not in there and (u := things[n]).alive and math.dist((u.x, u.y), p) <= 2 * places.step:
+                there[n] = (obs.t, (u.x, u.y))
+        alive = [n for n, u in things.items() if u.alive]
+        if not alive or all(n in there for n in alive) and (out['fire'] or not foes):
+            break
+    firsts = sorted(there.items(), key=lambda kv: kv[1][0])
+
+    def nth(k):
+        if len(firsts) < k:
+            return None
+        n, (t, p) = firsts[k - 1]
+        return {'t': round(t - t0, 2), 'who': n, 'unit': things[n].template, **places.at(p)}
+    return {'map': getattr(obs.mission(), 'name', ''), 'kind': kind, 'force': [list(f) for f in force],
+            'from': places.at(start), 'to': goal if kind == 'attack' else places.at(goal), 'first': nth(1),
+            'half': nth(len(names) // 2 + 1), **out, 'arrived': len(there),
+            'alive': sum(u.alive for u in things.values()), 'seconds': round(obs.t - t0, 2)}
+
+
 def _point(text):
     try:
         x, y = (float(v) for v in text.split(','))
         return x, y
     except ValueError:
         return text
+
+
+def _unit(text):
+    unit, _, count = text.partition(':')
+    return unit, int(count or 1)
 
 
 def main(argv=None):
@@ -208,8 +288,20 @@ def main(argv=None):
     r.add_argument('end', type=_point)
     r.add_argument('--count', type=int, default=1)
     r.add_argument('--owner', default='Player_1')
+    v = sub.add_parser('arrive', help='when a force sent on one order gets there and first fires')
+    v.add_argument('map')
+    v.add_argument('start', type=_point)
+    v.add_argument('kind', choices=[*KINDS.values(), *KINDS])
+    v.add_argument('to', type=_point)
+    v.add_argument('--unit', action='append', required=True, type=_unit, help='unit:count')
+    v.add_argument('--foe', action='append', default=[], type=lambda t: (*_unit(t.split('@')[0]), _point(
+        t.split('@', 1)[1])), help='unit:count@point')
+    v.add_argument('--max-s', type=float, default=180.0)
+    v.add_argument('--owner', default='Player_1')
     a = ap.parse_args(argv)
-    json.dump(route(a.map, a.unit, a.start, a.end, a.count, a.owner), sys.stdout, ensure_ascii=False, indent=1)
+    got = route(a.map, a.unit, a.start, a.end, a.count, a.owner) if a.verb == 'route' else \
+        arrive(a.map, a.unit, a.start, a.kind, a.to, a.foe, a.owner, a.max_s)
+    json.dump(got, sys.stdout, ensure_ascii=False, indent=1)
     print()
 
 

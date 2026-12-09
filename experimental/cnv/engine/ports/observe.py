@@ -257,20 +257,23 @@ class Observe:
 
     def ground_z(self, x, y):
         """The ground's height at a point."""
-        return self._w.ground.z(x, y)
+        return self._ground().z(x, y)
+
+    def _ground(self):
+        return self._w.ground
 
     def ground_map(self):
         """The routing grid as a picture of the ground: (walkable, water, the height at each cell's corner -- arrays
         of the grid's rows and columns; the height's may be a row / column longer --, (x, y) of cell (0, 0), a cell's
         size in map units)."""
-        g = self._w.ground
+        g = self._ground()
         x0, y0 = g.world((0, 0))
         return _fixed(g.grids['ground']), _fixed(g.grids['water']), _fixed(g.zgrid), (x0, y0), g.world((0, 1))[0] - x0
 
     def open_cells(self, thing):
         """The routing cells `thing` may stand on now, as ground_map lays them out (its own ground: infantry's goes
         round what only infantry does); None for an aircraft."""
-        g = self._w.ground
+        g = self._ground()
         surface = g.walks(thing)
         return None if surface == 'air' else _fixed(g.grids[surface] & ~g.shut(surface))
 
