@@ -33,6 +33,41 @@ FIELDS = ('impassable', 'impassable_to_players', 'passage_width', 'extra_passabl
           'impassable_to_air', 'tiberium_growable')
 IMPASSABLE = FIELDS.index('impassable')
 
+# Props by template: kind, footprint radius (world units: buildings from their SageXML geometry, the rest as
+# they sit on retail maps; INFERRED for the non-buildings). Shared by the scenery builder (platprops) and the engine
+# (ai.spots). tree / bush / rock / fence / lamp / deco: crushable or small, kept off ways only; house: a civilian
+# building -- flat ground under its square, clear of every way by its radius
+PROPS = {
+    # trees
+    'HB_Tree03': ('tree', 14), 'HB_Tree04': ('tree', 14), 'HB_Tree05': ('tree', 14), 'HB_TREE09': ('tree', 14),
+    'HB_Tree02': ('tree', 14), 'MR_Redwood01': ('tree', 16), 'MR_Tree04': ('tree', 14), 'MR_TREE01': ('tree', 14),
+    'MR_Tree05': ('tree', 14), 'MR_Tree06': ('tree', 14), 'YP_Tree02': ('tree', 14), 'CC_Tree03': ('tree', 14),
+    'OK_Tree01': ('tree', 14), 'OK_Tree02': ('tree', 14), 'TH_Tree01': ('tree', 12), 'TH_Tree02': ('tree', 12),
+    # bushes, grass, ferns
+    'CC_Bush01': ('bush', 8), 'CC_BUSH02': ('bush', 8), 'OK_Shrub01': ('bush', 8), 'OK_Shrub04': ('bush', 8),
+    'YP_Fern01': ('bush', 6), 'CC_Grass01': ('bush', 5), 'CC_GRASS06': ('bush', 5), 'HB_GRASS02': ('bush', 5),
+    'YU_BUSH05': ('bush', 8), 'ST_PLANT09': ('bush', 6), 'GC_Bush01': ('bush', 8),
+    # rocks, logs
+    'YU_LARGEROCKS02': ('rock', 26), 'YU_SMALLROCKS01': ('rock', 10), 'YU_SMALLROCKS02': ('rock', 10),
+    'HA_GardenRock01': ('rock', 12), 'OK_GARDENROCK03': ('rock', 12), 'YP_LOG01': ('rock', 14),
+    'YP_LOG02': ('rock', 14),
+    # fences, lamps, street and festival things
+    'CC_WOODFENCE01': ('fence', 16), 'CC_WOODFENCE02': ('fence', 16), 'OK_StoneFence01': ('fence', 16),
+    'TH_JAPANFENCE01': ('fence', 16), 'TH_LAMPPOST04': ('lamp', 4), 'OK_LANTERN01': ('lamp', 6),
+    'MJ_WOODLANTERN01': ('lamp', 6), 'TH_LAMPDECO03': ('lamp', 6), 'MJ_BANNER01': ('deco', 6),
+    'MJ_BANNER02': ('deco', 6), 'GE_BENCH': ('deco', 10), 'TH_PLANTER01': ('deco', 10), 'YP_PICNIC01': ('deco', 14),
+    'TH_JAPANCRATE01': ('deco', 10), 'TH_JAPANOILDRUM01': ('deco', 6),
+    'OK_ARCH01': ('deco', 12),                                                    # a torii
+    # civilian buildings, ones retail maps place (SageXML geometry: the box's half sides -> its half diagonal)
+    'YP_Cabin': ('house', 44), 'YP_RSTATION': ('house', 50), 'YP_WatchTower': ('house', 35),
+    'CCHOUSE02D': ('house', 77), 'HV_Shop01': ('house', 43), 'HB_House03': ('house', 57), 'HB_HOUSE04': ('house', 36),
+    'TH_PHpagoda_01': ('house', 56), 'TH_PHpagoda_02': ('house', 42), 'TH_PHpagoda_04': ('house', 54),
+    'MJ_Structure_02': ('house', 37), 'MJ_Structure_04': ('house', 60), 'MJ_GUARDHOUSE01': ('house', 20),
+    'HA_Building16_02': ('house', 41), 'HA_Building16_03': ('house', 41), 'TH_SushiBar_01': ('house', 37),
+    'TH_Fish_Market02': ('house', 25), 'TH_Fish_Market03': ('house', 39), 'TH_FISH_MARKET04': ('house', 34),
+    'TH_harbor_crane01': ('house', 42), 'OK_Pagoda01': ('house', 64),
+}
+
 # What a height edit must bring along, in the order a writer does it (platmap.apply is the reference writer).
 MUST_FOLLOW = (
     ('HeightMapData.elev', 'the raw elevations: round(ours * 16), clipped to 0..65535'),
@@ -46,6 +81,11 @@ MUST_FOLLOW = (
                               'small lifts such as a fence at 4, which an absolute height would bury)'),
     ('sites and lint', 'Site.build / Site.cast squares, ramps (RAMP_MAX), water edges: platmap.lint'),
 )
+
+
+def footprint(template, default=40.0):
+    """A prop's footprint radius (world units); `default` for a template not in PROPS (INFERRED)."""
+    return PROPS[template][1] if template in PROPS else default
 
 
 def world(h):

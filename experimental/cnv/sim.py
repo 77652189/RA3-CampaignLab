@@ -594,8 +594,8 @@ class Sim(ShowPart, ObservePart, TeamsPart, VisionPart, PlayersPart, FightPart):
                 return (b.x, b.y, b.radius)
             return (b.x, b.y, b.angle, 2 * (simpath.ORE_PLATE[0] + GRID), 2 * (simpath.ORE_PLATE[1] + GRID))
         if 'STRUCTURE' in b.kinds and 'bridge' not in b.template.lower():
-            import platprops
-            return (b.x, b.y, platprops.radius(b.template) if b.template in platprops.CATALOG else 40.0)
+            import terrain_rules
+            return (b.x, b.y, terrain_rules.footprint(b.template))
         return None
 
     def reblock(self):

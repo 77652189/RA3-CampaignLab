@@ -409,8 +409,8 @@ def _gap_to(o, px, py):
         u = (px - o.x) * math.cos(a) + (py - o.y) * math.sin(a)
         v = -(px - o.x) * math.sin(a) + (py - o.y) * math.cos(a)
         return math.hypot(max(abs(u) - box[0], 0.0), max(abs(v) - box[1], 0.0))
-    import platprops
-    rad = platprops.radius(o.template) if o.template in platprops.CATALOG else 0.0
+    import terrain_rules
+    rad = terrain_rules.footprint(o.template, 0.0)
     return max(math.dist((o.x, o.y), (px, py)) - rad, 0.0)
 
 

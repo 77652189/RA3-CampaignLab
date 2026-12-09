@@ -90,9 +90,9 @@ class Spots:
 
     def spot(self, yard, template):
         """Where a structure goes: the first free point on the rings round the yard (INFERRED)."""
-        import platprops
+        import terrain_rules
         world = self.world
-        r = platprops.radius(template) if template in platprops.CATALOG else 40.0
+        r = terrain_rules.footprint(template)
         alive = world.living()
         xs = [b.x for b in alive] or [yard.x]
         ys = [b.y for b in alive] or [yard.y]
@@ -132,7 +132,7 @@ class Spots:
         where = (info.attrs.get('BaseBuildingLocation') or '').upper() if info is not None else ''
         if df is None or where not in ('FRONT', 'SIDE', 'BACK', 'SPREAD', 'CENTER'):
             return None
-        import platprops
+        import terrain_rules
         world = self.world
         rects = self.settings.borders
         if rects:
@@ -141,7 +141,7 @@ class Spots:
             xs, ys = [b.x for b in world.living()] or [yard.x], [b.y for b in world.living()] or [yard.y]
             x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
         facing = math.atan2((y0 + y1) / 2 - yard.y, (x0 + x1) / 2 - yard.x)
-        r = platprops.radius(template) if template in platprops.CATALOG else 40.0
+        r = terrain_rules.footprint(template)
         mine = [b for b in world.living() if b.owner == self.player and 'STRUCTURE' in b.kinds]
         taken = self.taken()
         block = self.placer(df)
@@ -171,12 +171,12 @@ class Spots:
         +-0.05 jitter, five tries 36 deg apart) round the own structure nearest the yard (the yard itself), the
         first angle k x 36 deg (bench engine_aitower 11-07: round the yard, not toward the enemy -- the model's
         "no enemy found" branch); the first try clear of every structure, None = the yard's rings."""
-        import platprops
+        import terrain_rules
         world = self.world
         df = (model() or {}).get('defense')
         if df is None:
             return None
-        r = platprops.radius(template) if template in platprops.CATALOG else 40.0
+        r = terrain_rules.footprint(template)
         taken = self.taken()
         angle = df.SPREAD_STEP * self.tower_rng.randint(0, 9)
         block = self.placer(df)
@@ -199,11 +199,11 @@ class Spots:
         bench 2026-11-14 CampaignLab engine_aiskirm rpx (B188, work/bench_results/<build>__rpx.json): aiskirm's two at
         strips x26 y9 / x28 y11 (k -3, r ~250 of the east nodes 4173,2987 / 4279,3093, facing 0), no third; aiskin0
         (Ticks 0) = aiskin1 (StartDistanceDelta 1000): x27 y18, x16 y8, x27 y25, then two more by the yard."""
-        import platprops
+        import terrain_rules
         world = self.world
         a = self.ai.personality.attrs
         near, start, inc, ticks = (float(a.get(k)) if a.get(k) is not None else d for k, d in REFINERY_FIELDS)
-        r = platprops.radius(template) if template in platprops.CATALOG else 40.0
+        r = terrain_rules.footprint(template)
         yards = self.yards()
         if not yards:
             return None
@@ -245,9 +245,9 @@ class Spots:
         df = (model() or {}).get('defense')
         if df is None or not nodes:
             return None
-        import platprops
+        import terrain_rules
         world = self.world
-        r = platprops.radius(template) if template in platprops.CATALOG else 40.0
+        r = terrain_rules.footprint(template)
         taken = self.taken()
         n = min(nodes, key=lambda n: math.hypot(n.x - yard.x, n.y - yard.y))
         a, step = math.atan2(n.y - yard.y, n.x - yard.x), df.SPREAD_STEP
