@@ -557,7 +557,13 @@ class Ground:
             walk = (e > getattr(mapmod, 'WATERLINE', newmap.WATERLINE) + 10) & (platmap.slope_of(e) <= platmap.STEEP)
             if hasattr(mapmod, 'impassable'):                   # a probe's field-0 cells (maps/probe_block.py)
                 walk &= ~mapmod.impassable()
-            bridge = np.zeros_like(walk)
+            # a native map's bridge pairs (its OBJECTS, flags 16 / 32) lay their deck over the water as the layout's do
+            decks = np.zeros_like(walk)
+            for o, q in zip(objs, objs[1:]):
+                if getattr(o, 'flags', None) == platmap.BRIDGE_START and getattr(q, 'flags', None) == platmap.BRIDGE_END:
+                    decks |= platmap._strip((o.x, o.y), (q.x, q.y), platmap.BRIDGE_DECK, walk.shape[1], walk.shape[0], b)[0]
+            bridge = decks & ~walk
+            walk |= decks
         import newmap
         import terrain_rules
         waterline = getattr(mapmod, 'WATERLINE', newmap.WATERLINE)
