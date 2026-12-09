@@ -14,9 +14,10 @@ expect = "win(2, 45, '射程甲') == [0] * 44"
 [[reading]]
 id = "d_the_idle_coil_takes_the_plants_300_to_355_off"
 scene = {build = "engine_a1near", check = "d", until = 46}
-bench = "CampA1NearD (11-25, A382, head f8eff838): 射程甲 1111 at s2-s46 (centres 300 / 320 / 340 / 355, no order)"
-proves = "engine/orders/target.takes_by_itself: an IMMOBILE shooter (the coil) takes an enemy building by itself, a NOT_AUTOACQUIRABLE + AUTO_ACQUIRABLE_BY_AI one too (the plant; mobile shooters do not, engine_seal); other immobile shooters INFERRED"
-expect = "win(2, 45, '射程甲') == [1111] * 44"
+bench = "CampA1NearD (11-25, A382, head f8eff838): 射程甲 1111 at s2-s46 (centres 300 / 320 / 340 / 355, no order). Re-shot 12-08 twice (CampA1NearD_mcp_1208_201415 / _203701): 0 0 throughout -- as a1cap b (A541), the 11-25 shots were s1's woken AI; with no AI (A465) the idle coil takes nothing"
+mismatch = "sim 1111 (the 11-25 AI run): A1's s1 is run by the AI, so takes_by_itself keeps the computer's immobile shooter on buildings; the AI-less bench now reads 0 (A571)"
+proves = "engine/orders/target.takes_by_itself: an AI-less side's idle coil leaves an enemy building alone (the 11-25 run: an AI side's takes it, NOT_AUTOACQUIRABLE + AUTO_ACQUIRABLE_BY_AI too; mobile shooters do not, engine_seal)"
+expect = "win(2, 45, '射程甲') == [0] * 44"
 
 [[reading]]
 id = "d_an_order_does_not_stretch_the_coil_to_370"
