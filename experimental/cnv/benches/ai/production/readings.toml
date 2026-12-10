@@ -1870,7 +1870,7 @@ id = "skirmish_ai_engineer_tactic_captures_the_derrick"
 scene = {build = "aiskirm", check = "et", until = 230, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 # re-shot 12-03 after A465: empty team s128, engineer s145, at derrick s218, captured s223.
 # B 12-10 (model c9d864e, the unit builder draws every update; coord 12-10 chose seeds, no single seed's draw): the
-# state's weight turns > 0 at s131 in every seed, then the slots draw it by weight once a second (0x8d72f0), so the
+# state's weight turns > 0 at s131 in every seed, then the slots draw it by weight once a second (the strategic draw), so the
 # empty team is the draw's -- s131 in 6 of 8 seeds, s132 in one, s134 in seed 1 (before the change s131 in 8 of 8;
 # the bench s128). Hence most in s128-s132 and none past s135; the engineer joins s141-s147 in every seed
 let = {after = "lambda run, key, v, t0=0: next((t for t, r in zip(run.times, run.rows) if t >= t0 and r[key] == v), None)", owned = "lambda run: after(run, '油井', 1)"}
