@@ -1848,10 +1848,17 @@ def engine_aiskirm():
         return t
 
 
-    def wv(m):
+    VEHICLES = ('AlliedAntiAirVehicleTech1', 'AlliedAntiVehicleVehicleTech1', 'AlliedAntiVehicleVehicleTech3',
+                'AlliedAntiStructureVehicle', 'AlliedAntiInfantryVehicle')
+    AIRCRAFT = ('AlliedAntiGroundAircraft', 'AlliedFighterAircraft', 'AlliedSupportAircraft')
+
+    def wv(m, more=False):
         """aiskirm with a wave of ours (llm_exp B, 12-10): 180 s after the wake 10 Guardian tanks of the player's appear
         at the east gate and attack-move (ATTACK_MOVE_TEAM_TO) into the east base. Read: s1's buildings (yard, power,
-        barracks, refinery, war factory, towers), s1's army (Peacekeepers, Javelins, Riptides, dogs) and our tanks left."""
+        barracks, refinery, war factory, towers), s1's army (Peacekeepers, Javelins, Riptides, dogs), the rest of its
+        army (vehicles, aircraft, spies, Tanya) and our tanks left. wvx (more): the same run, read s1's vehicles,
+        aircraft, towers alone and money (the bench shows four lines); wvb: its power plants, barracks, refineries and
+        war factories."""
         from parts import Script
         t, s1, tank = Test(), m.player('s1'), 'AlliedAntiVehicleVehicleTech1'
         w = m.facts['wake at']
@@ -1864,9 +1871,21 @@ def engine_aiskirm():
         t.scripts.append(Script('Test - wave', [('TIMER_EXPIRED', 'CNV Wave')],
                                 [('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', f'UNIT - CNV Wave {k}', tank, team, m.mark('wave gate'))
                                  for k in range(10)] + [('ATTACK_MOVE_TEAM_TO', team, m.mark('wave base'))]))
-        _sum(t, m, s1, 'CNV_AK_WvB', '敌方建筑', BUILDINGS + TOWERS)
-        _sum(t, m, s1, 'CNV_AK_WvA', '敌方兵力', ARMY)
-        counted('CNV_AK_WvT', '我方坦克', t, template=tank, player=m.player('p1'), most=12)
+        if more == 'b':
+            for i, (tpl, label) in enumerate(zip(BUILDINGS[1:], ('电厂', '兵营', '矿厂', '战车工厂'))):
+                _sum(t, m, s1, f'CNV_AK_WvF{i}', label, (tpl,), cap=12)
+        elif more:
+            _sum(t, m, s1, 'CNV_AK_WvV', '敌方车辆', VEHICLES, cap=12)
+            _sum(t, m, s1, 'CNV_AK_WvP', '敌方飞机', AIRCRAFT, cap=12)
+            _sum(t, m, s1, 'CNV_AK_WvD', '敌方塔', TOWERS, cap=12)
+            t.counters.append(('CNV_AK_WvM', '敌方资金'))
+            t.scripts.append(Script('Test - wv money', [], [('SET_PLAYER_MONEY_TO_COUNTER', s1, 'CNV_AK_WvM')], once=False))
+        else:
+            _sum(t, m, s1, 'CNV_AK_WvB', '敌方建筑', BUILDINGS + TOWERS)
+            _sum(t, m, s1, 'CNV_AK_WvA', '敌方兵力', ARMY)
+            _sum(t, m, s1, 'CNV_AK_WvO', '敌方其他兵', VEHICLES + AIRCRAFT + ('AlliedInfiltrationInfantry', 'AlliedCommandoTech1'),
+                 cap=12)
+            counted('CNV_AK_WvT', '我方坦克', t, template=tank, player=m.player('p1'), most=12)
         t.bench = [('bench_watch', dict(seconds=w + 330.0, every=1, sheet=False, lines=len(t.counters)))]
         return t
 
@@ -2968,7 +2987,7 @@ def engine_aiskirm():
 
 
     CHECKS = {'aiskirm': {'a': a, 'b': b, 'c': c, 'd': d, 'g': g, 'h': h, 'i': i, 'j': j, 'k': k, 'l': l, 'm': m,
-                          'n': n, 'o': o, 'p': p, 'pr': pr, 'q': q, 'r': r, 'u': u, 'wv': wv, 'x': x, 'et': et, 'ep': ep, 'eb': eb, 'es': es, 'ib': ib, 'rp': rp, 'rpx': rpx},
+                          'n': n, 'o': o, 'p': p, 'pr': pr, 'q': q, 'r': r, 'u': u, 'wv': wv, 'wvx': lambda m: wv(m, True), 'wvb': lambda m: wv(m, 'b'), 'x': x, 'et': et, 'ep': ep, 'eb': eb, 'es': es, 'ib': ib, 'rp': rp, 'rpx': rpx},
               'aiskinb': {'ib': ib},
               'aiskinc': {'ib': ib},
               'aiskind': {'ib': ib},

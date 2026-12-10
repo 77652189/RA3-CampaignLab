@@ -1642,8 +1642,10 @@ let = {made = "lambda r: r['警犬总数'] + r['维和总数'] + r['标枪总数
 expect = "again is not None and again <= 153"
 
 # Not a variant: the first reading of the AI's base defence against a wave of ours (llm_exp B, 12-10). Simulator:
-# tanks s190, gone s240 (bench 43 s, simulator ~50 s), 敌方兵力 23 at the wave. After it the simulator stops at 14
-# buildings / 24 army where the bench goes on to 17 / 42 by s347 (the after-opening production class; not asserted).
+# tanks s190, gone s240 (bench 43 s, simulator ~50 s), 敌方兵力 23 at the wave. By s347 the bench has 17 buildings
+# (2 more power plants at s280-290, 6 towers to the simulator's 4-5), 敌方兵力 42 + 其他兵 25 where the simulator
+# (draw every update, 2 seeds) has 13 / 35-51 + 20-23, and money 7346 to its 1300-2100 (not asserted: the fight's
+# losses and the income, two refineries' miners stuck in the simulator, are in it too).
 [[reading]]
 id = "ten_guardians_attack_moving_into_the_skirmish_base_die_without_a_building"
 scene = {build = "aiskirm", check = "wv", until = 260}
@@ -1653,6 +1655,18 @@ aiskirm wv (bench 12-10): 10 我方坦克 s187, 8 s202, 5 s211, 2 s223, 0 s230; 
 proves = "simai base defence: the skirmish AI's army at home stops a 10-tank attack-move before a building falls"
 let = {at = "lambda s: next(r for t, r in zip(times, rows) if t >= s)", gone = "next((t for t, r in zip(times, rows) if t > 185 and r['我方坦克'] == 0), 999)"}
 expect = ["at(192)['我方坦克'] == 10 and gone <= 250", "min(r['敌方建筑'] for t, r in zip(times, rows) if 185 <= t <= 255) >= 11", "at(192)['敌方兵力'] >= 15"]
+
+# B 12-10: with no delay entry (AlliedBalanced has none) the unit builder draws a new random number every update
+# (work/re l4_unitbuilder.md 7), so an idle factory is drawn within a few updates. One draw per evaluation left the
+# barracks idle: 8 seeds at s180 敌方兵力 13-20 / 其他兵 4-6 before, 19-23 / 7 after.
+[[reading]]
+id = "the_skirmish_ai_keeps_its_factories_busy_before_the_wave"
+scene = {build = "aiskirm", check = "wv", until = 181, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
+bench = """\
+aiskirm wv (bench 12-10): 敌方兵力 21, 敌方其他兵 7 at s180, before our wave (s187); 20731f78's run: 23 at s187"""
+proves = "simai unit builder: with no delay entry the draw is made afresh every update, so the factories seldom idle"
+let = {at = "lambda run: next(r for t, r in zip(run.times, run.rows) if t >= 180)"}
+expect = "share(lambda run: at(run)['敌方兵力'] >= 19 and at(run)['敌方其他兵'] >= 6) >= 0.75"
 
 # Not a variant of the aiskirm readings: another retail personality's OpeningMove (AlliedVindicatorRush / AlliedIFVRush)
 # picked and run, the only reading of which opening a non-Balanced skirmish personality builds. Simulator 12-10: airfield
