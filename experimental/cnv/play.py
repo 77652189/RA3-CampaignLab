@@ -248,6 +248,7 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=N
         env.setdefault('RA3EXT_SCRIPTS', '1')               # D200: scr: lines, the script timeline
         env.setdefault('RA3EXT_OVERLAY', '1')               # D201: range rings of the selection, recent scripts
         env.setdefault('RA3EXT_SPAWN', '1')                 # D209: `play.py cmd "spawn ..."` while it runs
+        env.setdefault('RA3EXT_AIPLAN', '15')               # D211: aip:/aib: what each AI's teams and builder do
         if save:                                            # D206: into this run's folder, never the player's saves
             os.makedirs(os.path.join(run_dir, 'saves'), exist_ok=True)
             env['RA3EXT_SAVE'] = f'every{save}@' + os.path.join(run_dir, 'saves')
@@ -387,10 +388,37 @@ def digest(run_dir, player=PLAYER):
             lines += ['', f'脚本触发（{len(scr)} 次开头；T 条件真、F 走假动作、S 顺序脚本一步）：', '',
                       '| 秒 | 帧 | 脚本 | 真假 |', '|---|---|---|---|']
             lines += [f"| {e['t']} | {e['f']} | {e['name']} | {e['tf']} |" for e in scr]
-    text = '\n'.join(lines) + '\n'
+        lines += ai_plan(seg)
+    text ='\n'.join(lines) + '\n'
     with open(os.path.join(run_dir, 'summary.md'), 'w', encoding='utf-8') as f:
         f.write(text)
     return text
+
+
+MICRO = {8: '待命', 6: '交战', 1: '撤退', 2: '集结', 3: '集结', 4: '集结', 5: '集结'}   # Micro_state (aiteamstate.md)
+
+
+def ai_plan(seg, rows=60):
+    """D211: a segment's AI plan for the summary: each AI team's state / destination when it changes (a team's first
+    row too), and the build orders sent per player by template."""
+    out, last, sent = [], {}, {}
+    names = template_names()
+    for e in seg:
+        if e['kind'] == 'ai_order' and e.get('st') == 'sent':
+            k = sent.setdefault(e['pl'], {})
+            k[names.get(e.get('nk'), e.get('nk'))] = k.get(names.get(e.get('nk'), e.get('nk')), 0) + 1
+        if e['kind'] != 'ai_team' or e.get('gone') or last.get(e['team']) == (e['st'], e['dest']):
+            continue
+        last[e['team']] = (e['st'], e['dest'])
+        dest = '%.0f,%.0f' % e['dest'] if isinstance(e['dest'], tuple) else '-'
+        out.append(f"| {e['t']} | {e['f']} | {e['pl']} | {e.get('name', '')} | {e['n']} | "
+                   f"{MICRO.get(e['st'], e['st'])} | {dest} |")
+    if not out and not sent:
+        return []
+    more = [f'（另有 {len(out) - rows} 行见 events.jsonl）'] if len(out) > rows else []
+    return (['', 'AI 计划（队伍状态或去向一变一行）：', '', '| 秒 | 帧 | 玩家 | 队 | 人数 | 状态 | 去哪 |',
+             '|---|---|---|---|---|---|---|'] + out[:rows] + more +
+            [f"AI 发出的造兵订单：玩家 {p}：" + '、'.join(f'{n}×{c}' for n, c in sorted(k.items())) for p, k in sent.items()])
 
 
 def update(target='campaign', lang='zh'):

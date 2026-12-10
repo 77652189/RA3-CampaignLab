@@ -42,3 +42,17 @@ def test_a_frame_going_back_starts_a_segment_where_ids_spawn_again(tmp_path):
               'unitn: frame=60 n=0')
     assert got == [('spawn', 15, 1, True), ('end', 900, None, None), ('load', 15, None, None), ('spawn', 15, 1, True),
                    ('unit_lost', 30, 1, None), ('end', 60, None, None)]
+
+
+def test_ai_plan_lines_are_events_with_the_whole_team_name_and_points(tmp_path):
+    (tmp_path / 'ra3ext.log').write_text(
+        'aip: frame=15 pl=3 team=0A1 n=4 st=8 c=10:20 tgt=-1 dest=- name=Attack Team 2\n'
+        'aib: frame=15 pl=3 id=7 tmpl=x1 nk=xab st=wait fl=2\n'
+        'aip: frame=30 pl=3 team=0A1 n=4 st=6 c=11:20 tgt=88 dest=500:600 name=Attack Team 2\n'
+        'aip: frame=45 pl=3 team=0A1 gone=1\n', encoding='utf-8')
+    got = [(e['kind'], e['f'], e.get('name'), e.get('st'), e.get('dest'), e.get('pl'), e.get('nk'), e.get('gone'))
+           for e in teamlog.events(str(tmp_path / 'ra3ext.log'), 2)]
+    assert got[:4] == [('ai_team', 15, 'Attack Team 2', 8, '-', 3, None, None),
+                       ('ai_order', 15, None, 'wait', None, 3, 'xab', None),
+                       ('ai_team', 30, 'Attack Team 2', 6, (500.0, 600.0), 3, None, None),
+                       ('ai_team', 45, None, None, None, 3, None, 1)]

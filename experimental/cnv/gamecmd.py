@@ -94,6 +94,9 @@ def ext_logs(args):
     speed = [w[len('speed'):] for w in words if re.fullmatch(r'speed(ffwd|\d+)', w)]
     if speed:   # D205: speed<n> = the mission's clock n times as fast (words are alphanumeric: whole n); speedffwd = the game's fast-forward (no limit)
         out['RA3EXT_SPEED'] = speed[0]
+    aip = [w[len('aiplan'):] for w in words if re.fullmatch(r'aiplan\d*', w)]
+    if aip:     # D211: aip:/aib: lines, every AI player's teams and build orders every N frames (default 15)
+        out['RA3EXT_AIPLAN'] = aip[0] or '15'
     if units:   # A496: the per-frame unit log (unit: / ucmd: / money: lines, teamlog.units); units<F>to<T> = frames
         out['RA3EXT_UNITS'] = '-'.join(units[0].groups()) if units[0].group(1) else '1'
     specs = [entry_spec(w[len('entry'):]) for w in words if w.startswith('entry') and len(w) > len('entry')]

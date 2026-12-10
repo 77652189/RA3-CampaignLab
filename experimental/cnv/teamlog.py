@@ -764,20 +764,22 @@ def units(run, ids=None, frames=None):
     the object map), 'order' (`ucmd:` an order reaching the object's AI: id type src obj p) or 'money' (`money:` a
     money add: at ra a ref). `ids` / `frames` (a, b) narrow it. Numbers stay raw readings (in = container id INFERRED)."""
     kinds = {'unit: ': 'unit', 'unitgone: ': 'gone', 'ucmd: ': 'order', 'money: ': 'money', 'unitn: ': 'count',
-             'scr: ': 'script'}   # D200: scr: frame tf n name (a script's actions starting; name last, kept whole)
+             'scr: ': 'script',   # D200: scr: frame tf n name (a script's actions starting; name last, kept whole)
+             'aip: ': 'ai_team', 'aib: ': 'ai_order'}   # D211: an AI team new / changed / gone, a build order
     out = []
     with open(_log(run), encoding='utf-8', errors='replace') as f:
         for line in f:
             kind = next((k for p, k in kinds.items() if line.startswith(p)), None)
-            head, _, name = line.rstrip('\n').partition(' name=') if kind == 'script' else (line, '', '')
+            named = kind in ('script', 'ai_team') and ' name=' in line
+            head, _, name = line.rstrip('\n').partition(' name=') if named else (line, '', '')
             d = dict(re.findall(r'(\w+)=(\S+)', head)) if kind else {}
-            if kind == 'script':
+            if named:
                 d['name'] = name
             if 'frame' not in d or (kind == 'unit' and 'id' not in d):
                 continue
             row = dict(kind=kind, frame=int(d.pop('frame')))
             for k, v in d.items():
-                row[k] = tuple(float(x) for x in v.split(':')) if k in ('gp', 'p') else (
+                row[k] = tuple(float(x) for x in v.split(':')) if k in ('gp', 'p', 'c') or (k == 'dest' and v != '-') else (
                     float(v) if k in ('x', 'y', 'z', 'hd') else int(v) if k != 'name' and re.fullmatch(r'-?\d+', v)
                     else v)
             if (ids is None or row.get('id') in ids) and (frames is None or frames[0] <= row['frame'] <= frames[1]):
@@ -789,7 +791,8 @@ def events(run, player):
     """A player's run as events (launcher.md section 4, play.py digest) off the unit log: spawn (an id's first line in
     its segment: own tp x y; start=True when seen on the segment's first sample), unit_lost (an id of `player` gone) /
     gone (anyone else's), load (the frame went back: a load or a new mission; ids start over), end (a segment's last
-    sampled frame), script (`scr:` a script's actions starting: name, tf T / F / S, n = its firings so far). tp = the template's name hash nk (FastHash of the lower-case name) when logged, else its pointer.
+    sampled frame), script (`scr:` a script's actions starting: name, tf T / F / S, n = its firings so far), ai_team
+    (`aip:` an AI team new / changed: pl team n st c tgt dest name, or gone=...) and ai_order (`aib:` pl id nk st). tp = the template's name hash nk (FastHash of the lower-case name) when logged, else its pointer.
     Only objects with an AI are in the unit log; t = f / 15."""
     out, last, first, top = [], {}, None, -1
     for r in units(run):
@@ -801,6 +804,8 @@ def events(run, player):
         top = f
         if r['kind'] == 'script':
             out.append(dict(t=round(f / 15, 1), f=f, kind='script', name=r['name'], tf=r['tf'], n=r['n']))
+        if r['kind'] in ('ai_team', 'ai_order'):   # D211: passed through (pl team n st c tgt dest name / pl id nk st)
+            out.append(dict(t=round(f / 15, 1), f=f, **{k: v for k, v in r.items() if k != 'frame'}))
         if r['kind'] == 'unit' and r['id'] not in last:
             first = f if first is None else first
             out.append(dict(t=round(f / 15, 1), f=f, kind='spawn', id=r['id'], own=r['own'], tp=r.get('nk', r['tp']),
