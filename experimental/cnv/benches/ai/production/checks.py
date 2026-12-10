@@ -1848,6 +1848,29 @@ def engine_aiskirm():
         return t
 
 
+    def wv(m):
+        """aiskirm with a wave of ours (llm_exp B, 12-10): 180 s after the wake 10 Guardian tanks of the player's appear
+        at the east gate and attack-move (ATTACK_MOVE_TEAM_TO) into the east base. Read: s1's buildings (yard, power,
+        barracks, refinery, war factory, towers), s1's army (Peacekeepers, Javelins, Riptides, dogs) and our tanks left."""
+        from parts import Script
+        t, s1, tank = Test(), m.player('s1'), 'AlliedAntiVehicleVehicleTech1'
+        w = m.facts['wake at']
+        m.waypoint('wave gate', 'CNV Wave Gate', 'east gate')
+        m.waypoint('wave base', 'CNV Wave Base', 'east base')
+        team = m.crew('Wave')
+        m.spawns.add(tank)
+        t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
+        t.scripts.append(Script('Test - wave timer', [('TIMER_EXPIRED', 'CNV AI Wake')], [('SET_MILLISECOND_TIMER', 'CNV Wave', 180.0)]))
+        t.scripts.append(Script('Test - wave', [('TIMER_EXPIRED', 'CNV Wave')],
+                                [('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', f'UNIT - CNV Wave {k}', tank, team, m.mark('wave gate'))
+                                 for k in range(10)] + [('ATTACK_MOVE_TEAM_TO', team, m.mark('wave base'))]))
+        _sum(t, m, s1, 'CNV_AK_WvB', '敌方建筑', BUILDINGS + TOWERS)
+        _sum(t, m, s1, 'CNV_AK_WvA', '敌方兵力', ARMY)
+        counted('CNV_AK_WvT', '我方坦克', t, template=tank, player=m.player('p1'), most=12)
+        t.bench = [('bench_watch', dict(seconds=w + 330.0, every=1, sheet=False, lines=len(t.counters)))]
+        return t
+
+
     def op(m):
         """aiskgil / aisklis: the retail Giles (SquadronLeader, opening AlliedVindicatorRush: airfield, 4 Vindicators)
         and Lissette (SpecialForces, AlliedIFVRush: barracks, 8 soldiers, war factory, 5 IFVs) in aiskirm's place, to
@@ -2945,7 +2968,7 @@ def engine_aiskirm():
 
 
     CHECKS = {'aiskirm': {'a': a, 'b': b, 'c': c, 'd': d, 'g': g, 'h': h, 'i': i, 'j': j, 'k': k, 'l': l, 'm': m,
-                          'n': n, 'o': o, 'p': p, 'pr': pr, 'q': q, 'r': r, 'u': u, 'x': x, 'et': et, 'ep': ep, 'eb': eb, 'es': es, 'ib': ib, 'rp': rp, 'rpx': rpx},
+                          'n': n, 'o': o, 'p': p, 'pr': pr, 'q': q, 'r': r, 'u': u, 'wv': wv, 'x': x, 'et': et, 'ep': ep, 'eb': eb, 'es': es, 'ib': ib, 'rp': rp, 'rpx': rpx},
               'aiskinb': {'ib': ib},
               'aiskinc': {'ib': ib},
               'aiskind': {'ib': ib},

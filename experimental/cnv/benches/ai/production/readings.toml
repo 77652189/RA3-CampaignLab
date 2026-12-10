@@ -1636,6 +1636,19 @@ proves = "simai budget: the barracks spends its share of the bank as soon as the
 let = {made = "lambda r: r['警犬总数'] + r['维和总数'] + r['标枪总数']", base = "made(next(r for t, r in zip(times, rows) if t >= 127))", again = "next((t for t, r in zip(times, rows) if t > 127 and made(r) > base), None)"}
 expect = "again is not None and again <= 153"
 
+# Not a variant: the first reading of the AI's base defence against a wave of ours (llm_exp B, 12-10). Simulator:
+# tanks s190, gone s240 (bench 43 s, simulator ~50 s), 敌方兵力 23 at the wave. After it the simulator stops at 14
+# buildings / 24 army where the bench goes on to 17 / 42 by s347 (the after-opening production class; not asserted).
+[[reading]]
+id = "ten_guardians_attack_moving_into_the_skirmish_base_die_without_a_building"
+scene = {build = "aiskirm", check = "wv", until = 260}
+bench = """\
+aiskirm wv (bench 12-10): 10 我方坦克 s187, 8 s202, 5 s211, 2 s223, 0 s230; 敌方建筑 11 -> 13 meanwhile (none lost); \
+敌方兵力 23 at s187, 26-29 through the fight"""
+proves = "simai base defence: the skirmish AI's army at home stops a 10-tank attack-move before a building falls"
+let = {at = "lambda s: next(r for t, r in zip(times, rows) if t >= s)", gone = "next((t for t, r in zip(times, rows) if t > 185 and r['我方坦克'] == 0), 999)"}
+expect = ["at(192)['我方坦克'] == 10 and gone <= 250", "min(r['敌方建筑'] for t, r in zip(times, rows) if 185 <= t <= 255) >= 11", "at(192)['敌方兵力'] >= 15"]
+
 # Not a variant of the aiskirm readings: another retail personality's OpeningMove (AlliedVindicatorRush / AlliedIFVRush)
 # picked and run, the only reading of which opening a non-Balanced skirmish personality builds. Simulator 12-10: airfield
 # s56, Vindicator s74 / war factory s101, IFV s114 -- but it stops at 5 Vindicators / 8 IFVs after the opening where the

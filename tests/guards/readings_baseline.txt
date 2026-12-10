@@ -1,7 +1,7 @@
 # Readings per readings.toml ('count path'), held by tests/guards/test_bench_tests.py (test_reading_counts_are_the_baseline).
 # Any change writes its line here in the same commit; a commit that adds readings says why the new one is not a
 # variant of one already there (arch 12-07 3 ①). 12-08: 111 files, 1597 readings.
-197 experimental/cnv/benches/ai/production/readings.toml
+198 experimental/cnv/benches/ai/production/readings.toml
 155 experimental/cnv/benches/ai/tactics/readings.toml
 81 experimental/cnv/benches/ai/targets/readings.toml
 25 experimental/cnv/benches/body_death/state/readings.toml
