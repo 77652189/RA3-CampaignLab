@@ -547,7 +547,9 @@ def idle_chase(world, peers, a, fired, near):
     sees, when the centre distance less the target's radius is within its own VisionRange (220 < limit < 240:
     200 + 23.3; INFERRED, the scan itself not read), walks to `reach` of it, and goes home when it has none left.
     Idle = not building, no goal, no way of its own (a way this rule gave it does not count); any order since
-    (another way) drops the chase and the home. `near`: [(centre distance, enemy)] nearest first.
+    (another way) drops the chase and the home. The reach is asked again only once the chase's way is walked: a
+    way round a house leads off at first (A571 ① engine_pkvoid O: men out at its centre, dropped at the first step,
+    ran to and from it for good; INFERRED). `near`: [(centre distance, enemy)] nearest first.
     Stances (bench 2026-11-10 engine_acquire hold180 / hold220 / agg220 / agg240 / agg260): HOLD_POSITION fires
     in place at 180 as GUARD does but at 220 never moves nor fires -- it walks after nothing; AGGRESSIVE takes the
     same reach (220 yes, 240 / 260 nothing) but stays where the chase ended, never walking back (near 1 to s26
@@ -568,7 +570,7 @@ def idle_chase(world, peers, a, fired, near):
     sight = a.sight
     c = m.chase
     if c is not None and c.alive and sees(peers, a.owner, c) and \
-            math.hypot(c.x - a.x, c.y - a.y) - c.radius <= sight:
+            (a.path or math.hypot(c.x - a.x, c.y - a.y) - c.radius <= sight):
         if not a.path:                      # got there and it is still out of reach: after it again
             simlocomotion.go_to(world, a, (c.x, c.y), reach=peers.reach(a, c))
             m.auto_to = a.dest
