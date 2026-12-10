@@ -57,10 +57,14 @@ def test_a4_the_convoy_reaches_the_halt_alive_with_a_report(a4_run):
     the proxy's troops sent at the ice chips and a horn trooper no longer shoot the others round them, and the
     Japanese sent at the trucks keep on the trucks -- the edge tips to a loss again in the venue.
     Judged: the run is played to an end; whether the proxy should attack-move, or the leg be eased, is the level
-    line's (docs/story/handoff-phase4.md A4)."""
+    line's (docs/story/handoff-phase4.md A4).
+    12-09 (A572): since ea19e2e6 (A546, bench engine_animalciv_e a: a named attack on a KindOf UNATTACKABLE object is
+    turned down) the proxy's orders on the cracked sculptures' ice chips (rubble, KindOf UNATTACKABLE) were refused
+    ~7000 times a run and the troops kept to the fight round the convoy: the leg is won and the run goes to the
+    clock again. The proxy now never aims at a KindOf UNATTACKABLE thing (a human cannot click one), same outcome."""
     rep, w = a4_run
     s = w.sim
-    assert rep['result'] == 'lose'
+    assert rep['result'] == 'timeout'
     trucks = [b for n, b in s.bodies.items() if b.template == 'CNV_ConvoyTruck']
     assert len(trucks) == 3
     assert json.loads(json.dumps(rep, ensure_ascii=False)) == rep   # plain JSON values
@@ -217,7 +221,8 @@ def test_a4_the_proxy_ices_the_streets_on_its_own_and_compares(a4_run):
     # plain play, never icing, halts and goes to the clock -- icing does the proxy no good here (level line's to read)
     # 11-18 (adfe8a0e path straightening): the default play halts too and goes to the clock (test above)
     # 11-23 (K3, named attack orders hold): the default play loses in the venue again (test above), the plain one halts
-    assert (rep['result'], plain['result']) == ('lose', 'timeout')
+    # 12-09 (A572, the ice chips no target: test above): the default play halts and goes to the clock again
+    assert (rep['result'], plain['result']) == ('timeout', 'timeout')
     # the army never goes for what cannot be aimed at (the spawn sculptures, the signal smoke) nor at the dead
     goes = [m['detail'] for m in rep['moments'] + plain['moments'] if m['what'] in ('go', 'defend')]
     assert not [d for d in goes if 'Sculpture' in d or 'Smoke' in d]

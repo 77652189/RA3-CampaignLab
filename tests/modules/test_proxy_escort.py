@@ -23,13 +23,15 @@ ARMY = [_mine(i) for i in (1, 2, 3)]
 
 
 def test_never_aims_at_what_cannot_be_aimed_at():
-    """UNATTACKABLE (a level's spawn sculpture) and INERT (smoke, props) are skipped, at home and away."""
+    """UNATTACKABLE (a level's spawn sculpture; KindOf: A4's ice chips) and INERT (smoke, props) are skipped, at
+    home and away."""
     sculpture = _foe(5, 200, 0, kindof=('STRUCTURE',), status=('UNATTACKABLE',), hits=F())
     smoke = _foe(6, 100, 0, kindof=('IMMOBILE', 'INERT'), hits=F())
+    chips = _foe(8, 150, 0, kindof=('UNATTACKABLE',), hits=F())
     p = pp.ProxyPlayer()
-    p.decide(_obs(ARMY, [sculpture, smoke]))
+    p.decide(_obs(ARMY, [sculpture, smoke, chips]))
     assert p.target is None
-    p.decide(_obs(ARMY, [sculpture, smoke, _foe(7, 2000, 0)], frame=15))
+    p.decide(_obs(ARMY, [sculpture, smoke, chips, _foe(7, 2000, 0)], frame=15))
     assert p.target == ('unit', 7)
 
 

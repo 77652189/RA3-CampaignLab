@@ -95,6 +95,12 @@ class Style:
     guard_angle: float = 45.0       # a flash within this angle (seen from home) of a fight at home is that fight's
 
 
+def _aimable(t):
+    """UNATTACKABLE (status, or KindOf: rubble, civilians -- a named attack on one is turned down, CampaignLab
+    engine_animalciv_e a) and INERT (KindOf: props, smoke) cannot be aimed at in retail: never a target."""
+    return 'UNATTACKABLE' not in t.status and not {'UNATTACKABLE', 'INERT'} & t.kindof
+
+
 def _d(a, b):
     return math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -260,9 +266,8 @@ class ProxyPlayer:
 
     def _pick_target(self, obs):
         st = self.style
-        # UNATTACKABLE (status) and INERT (KindOf: props, smoke) cannot be aimed at in retail -- never a target; at home
-        # only what can hurt is answered
-        foes = [t for t, _ in self.known.values() if 'UNATTACKABLE' not in t.status and 'INERT' not in t.kindof]
+        # at home only what can hurt is answered
+        foes = [t for t, _ in self.known.values() if _aimable(t)]
         near_home = [t for t in foes if pw.kind_of(t) != 'structure' and _d(_at(t), obs.home) < st.defend_radius
                      and (t.hits or t.attacking_us or t.kindof & st.source_kinds)]
         self.at_home = near_home
@@ -389,8 +394,7 @@ class ProxyPlayer:
     def _threats(self, obs):
         """Known enemies that can hurt (the filter _pick_target answers at home with), wherever they are."""
         st = self.style
-        return [t for t, _ in self.known.values() if 'UNATTACKABLE' not in t.status and 'INERT' not in t.kindof
-                and pw.kind_of(t) != 'structure' and (t.hits or t.attacking_us or t.kindof & st.source_kinds)]
+        return [t for t, _ in self.known.values() if _aimable(t) and pw.kind_of(t) != 'structure' and (t.hits or t.attacking_us or t.kindof & st.source_kinds)]
 
     def _split(self, obs, army, pool, dz, eff):
         """Style.split_defend: the enemies at home in bands (Style.split_link apart at most, single link); each band gets
