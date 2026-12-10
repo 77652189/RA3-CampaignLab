@@ -2,8 +2,8 @@
 sim_split/bf_pack/plan.md): a run cut with the player's barracks part way through a scout (some of its 200 paid), its file
 placed onto an empty run of the same map: the job reads back whole, and run on the host pays only what is left and
 comes out as many frames after the cut as on the source; a job full and waiting at its door at the cut comes out at
-the source's frame too; an upgrade bought at a yard goes on the same. The sample barracks (ai_open) reads back at half,
-paid 100. A job the source holds for a ban is named by the export (the file does not carry the ban: placed, it goes
+the source's frame too; an upgrade bought at a yard goes on the same. The sample barracks (ai_open) reads back as its
+file holds it. A job the source holds for a ban is named by the export (the file does not carry the ban: placed, it goes
 on); a job the host's factory does not build is named and not placed, the job behind it placed; paid over the host's
 cost is named."""
 import json
@@ -94,20 +94,21 @@ def test_an_upgrade_bought_at_a_yard_goes_on_the_same():
 
 
 def test_the_sample_barracks_reads_back():
-    """ai_open's barracks at frame 623 (since HOOKS 1, B 12-10, a Javelin full at its door; before, paid 60 of 300;
-    before model 929e5a8, a scout at 100 of 200) reads back and puts it out, nothing more to pay (part paid: above)."""
+    """ai_open's barracks at frame 623 reads back as the file holds it and puts that one unit out, paying only what is
+    left. Which unit and how far is the AI's draw and moves with the model (B 12-10: it draws every update), so it is
+    read from the file, not written here."""
     from test_battlefield_place import _load     # without the AI yard's structures (test_battlefield_ai)
     doc = _load('ai_open')
+    [want] = _job(doc, '#ai 285 AlliedBarracks')
     host = simsmall.small_world(model=False, map=niagara)
     assert simbattlefield.place_things(host, doc) == []
     [job] = host.production.queues[host.bodies['#ai 285 AlliedBarracks'].serial]
-    javelin = 'AlliedAntiVehicleInfantry'
-    assert (job['template'], job['owner'], job['paid'], job['cost']) == (javelin, 'Soviet_1', 300, 300)
-    assert job['full'] is not None
+    assert (job['template'], job['owner'], job['paid']) == (want['template'], 'Soviet_1', want['paid'])
+    assert (job['full'] is None) == (want['full'] is None)
     host.money['Soviet_1'] = 1000
-    host.run(host.t + 5.0)
-    assert host.money['Soviet_1'] == 1000
-    assert [b.template for b in host.living() if b.made_by == '#ai 285 AlliedBarracks'] == [javelin]
+    host.run(host.t + 30.0)
+    assert 1000 - host.money['Soviet_1'] == job['cost'] - want['paid']
+    assert [b.template for b in host.living() if b.made_by == '#ai 285 AlliedBarracks'] == [want['template']]
 
 
 def test_a_job_held_for_a_ban_is_named_and_goes_on_where_placed():
