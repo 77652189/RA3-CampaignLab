@@ -904,7 +904,7 @@ expect = ["rows[-1]['激流总数'] >= 1", "all(r['激流在家'] == min(r['激�
 [[reading]]
 id = "max_recruit_distance_1_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.MaxRecruitDistance"
-scene = {build = "aiskmrd", check = "fm", until = 250}
+scenes = {got = {build = "aiskmrd", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkMRDFm_mcp_1202_231345, PASS): 激流到 1 at \
 s189, 3 at s207, 维和到 1 at s189 (with the Riptides), home again by s238, at most 3 there -- as aiskfon in the same \
@@ -914,13 +914,13 @@ B 11-26 aiskmrd (CampAISkMRDFm_mcp_1126_021052; MaxRecruitDistance 1 spliced int
 second as aiskfon run beside it: 激流到 1 at s156, 3 at s185, 6 at s215-s229, home again by s237. The program reads the \
 field only on the script-team recruit path (work/re l4_aidata_readers.md), not the skirmish team maker's"""
 proves = "simai team maker: the skirmish AI's recruit takes no distance limit -- MaxRecruitDistance does not reach it"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "team_seconds_600_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.TeamSeconds"
-scene = {build = "aiskts", check = "fm", until = 250}
+scenes = {got = {build = "aiskts", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkTSFm_mcp_1202_231745, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -930,14 +930,14 @@ B 11-26 aiskts (CampAISkTSFm_mcp_1126_021212; TeamSeconds 600 spliced into the g
 second as aiskfon run beside it: 激流到 1 at s156, 3 at s185, 6 at s215-s229, home again by s237. The program keeps the \
 field on a per-player AI object only (work/re l4_aidata_readers.md), the skirmish team maker does not wait on it"""
 proves = "simai team maker: the first attack team is not held back by TeamSeconds"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "the_wealth_constants_leave_the_skirmish_team_as_stock"
 item = ["AI 全局常量/AIData.ResourcesWealthy", "AI 全局常量/AIData.ResourcesPoor", "AI 全局常量/AIData.TeamWealthyMod",
         "AI 全局常量/AIData.TeamPoorMod", "AI 全局常量/AIData.TeamResourcesToBuild"]
-scene = {build = "aiskwp", check = "fm", until = 250}
+scenes = {got = {build = "aiskwp", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkWPFm_mcp_1202_231910, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -950,8 +950,8 @@ s215-s229, home again by s238 / s238, the next wave home by s271 / s270. The pro
 reads the five only on Generals' AIPlayer team building -- pick a map team template by priority, build a named one, \
 can the player afford it (work/re l4_aidata_readers.md) -- not the skirmish team maker"""
 proves = "simai team maker: the skirmish attack team waits on no wealth timer and no team-cost reserve"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "the_ai_layer_constants_leave_the_skirmish_team_as_stock"
@@ -959,7 +959,7 @@ item = ["AI 全局常量/AIData.ForceSkirmishAI", "AI 全局常量/AIData.WaitFo
         "AI 全局常量/AIData.AttackMoveUsesFormations", "AI 全局常量/AIData.FormationRowDepth",
         "AI 全局常量/AIData.NarrowPassageScale", "AI 全局常量/AIData.CastleSiegeStandBackDistance",
         "AI 全局常量/AIData.AIDozerBoredRadiusModifier"]
-scene = {build = "aiskrd", check = "fm", until = 250}
+scenes = {got = {build = "aiskrd", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkRDFm_mcp_1202_232159, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -973,14 +973,14 @@ s186, 6 at s215-s229 / s215-s229, home again by s238 / s238, the next wave home 
 them on Generals' AIPlayer-or-AISkirmishPlayer pick at player setup, the formation move of a group and its waiting, \
 horde path cells, standing back from a castle and a dozer's bored radius (work/re l4_aidata_readers.md)"""
 proves = "simai: the skirmish attack team takes none of these: no other AI player class, no formation spacing or waiting"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "the_unit_layer_constants_leave_the_skirmish_team_as_stock"
 item = ["AI 全局常量/AIData.RepulsedDistance", "AI 全局常量/AIData.EnableRepulsors", "AI 全局常量/AIData.WadeWaterDepth",
         "AI 全局常量/AIData.DeepWaterDepth", "AI 全局常量/AIData.AttackUsesLineOfSight"]
-scene = {build = "aiskru", check = "fm", until = 250}
+scenes = {got = {build = "aiskru", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkRUFm_mcp_1202_232325, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -994,13 +994,13 @@ the start jitter). The program reads them on a repulsed unit's flight, water dep
 of sight through buildings (work/re l4_aidata_readers.md); this march fires past no building (buildings in the line \
 of fire are engine_seal's), whether it wades was not read"""
 proves = "simai: the skirmish attack's march and fight take no repulsor flight and no wading depth"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "a_transport_entry_cache_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TimeToCacheCanEnterTransport"
-scene = {build = "aiskot", check = "fm", until = 250}
+scenes = {got = {build = "aiskot", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkOTFm_mcp_1202_232556, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -1012,13 +1012,13 @@ at s156 / s157, 3 at s185 / s185, 6 at s215-s229 / s216-s228, 维和到 1 at s17
 next wave from s250 / s249. The field is how long a can-this-unit-enter-that-transport answer is kept (work/re \
 l4_aidata_readers.md); the Peacekeepers board the Riptides all the same"""
 proves = "simai: the Cleanup riders board their transports without a cached can-enter answer holding them back"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "a_mobile_reach_cache_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TimeToCacheCanReachMobileTarget"
-scene = {build = "aiskocm", check = "fm", until = 250}
+scenes = {got = {build = "aiskocm", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkOCMFm_mcp_1202_232724, PASS): 激流到 1 at \
 s189, 3 at s204, 维和到 1 at s189 (with the Riptides), home again by s236, at most 3 there -- as aiskfon in the same \
@@ -1029,13 +1029,13 @@ reads as aiskfon run in the same batch (CampAISkFOnFm_mcp_1127_123144) second fo
 3 at s185, 6 at s215-s229, 维和到 1 at s174, home again by s237, the next wave from s249 / s250. Of the three aiskoc \
 fields only the immobile cache splits it (aiskoci)"""
 proves = "simai: the skirmish attack team runs as stock with a can-reach answer for a moving target held an hour"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "a_tactics_kick_period_of_an_hour_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_TacticsEmergencyKickPeriod"
-scene = {build = "aiskock", check = "fm", until = 250}
+scenes = {got = {build = "aiskock", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkOCKFm_mcp_1202_233017, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -1045,8 +1045,8 @@ B 11-27 aiskock (CampAISkOCKFm_mcp_1127_122739, PASS; Optimization_TacticsEmerge
 as aiskfon run in the same batch (CampAISkFOnFm_mcp_1127_123144) second for second to s248, the next wave from s249 \
 / s250. The period clocks the tactics' periodic check (work/re l4_tactics); this team's attack run is never ended by it"""
 proves = "simai: the skirmish attack team runs as stock with the tactics' periodic check held off an hour"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "no_efficiency_updates_leave_the_attack_team_at_the_player_s_base"
@@ -1064,7 +1064,7 @@ expect = ["rows[-1]['激流到'] >= 3", "all(r['维和到'] == 0 for r in rows)"
 [[reading]]
 id = "one_efficiency_update_a_frame_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.Optimization_NumEfficiencyUpdates"
-scene = {build = "aiskoe1", check = "fm", until = 250}
+scenes = {got = {build = "aiskoe1", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkOE1Fm_mcp_1202_233416, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -1076,8 +1076,8 @@ s216-s229 / s216-s230, 维和到 1 at s172 / s173, home again by s238 / s239, th
 stock rate fills the efficiency table as well; only 0 (aiskoe, nothing ever filled in) splits it -- the simulator's \
 table filled at once stands for the stock 2"""
 proves = "simai: the skirmish attack team runs as stock with the efficiency table filled one entry a frame"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "an_immobile_reach_cache_of_an_hour_brings_the_riders_in_with_the_riptides"
@@ -1109,7 +1109,7 @@ expect = ["pk - riptide >= 12"]
 [[reading]]
 id = "use_formations_false_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.UseFormations"
-scene = {build = "aiskfof", check = "fm", until = 250}
+scenes = {got = {build = "aiskfof", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkFOffFm_mcp_1202_233542, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -1120,8 +1120,8 @@ the whole run some 8 s earlier from the first Peacekeeper on (s44 / s48; a start
 was as early): the first Riptide in the player's base at s158 / s166, the first Peacekeeper at s173 / s183, 6 Riptides \
 at s217 / s228 -- with formations on or off the team does not march as one"""
 proves = "simai team maker: UseFormations does not reach the skirmish attack team"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "the_attack_teams_peacekeepers_reach_the_base_with_its_riptides"
@@ -1159,7 +1159,7 @@ expect = ["178 <= times[first] <= 199", "10 <= times[three] - times[first] <= 20
 [[reading]]
 id = "group_fudge_200_leaves_the_skirmish_team_as_stock"
 item = "AI 全局常量/AIData.SkirmishGroupFudgeValue"
-scene = {build = "aiskgf", check = "fm", until = 250}
+scenes = {got = {build = "aiskgf", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkGFFm_mcp_1202_233834, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -1169,13 +1169,13 @@ B 11-26 aiskgf (aiskgf__fm 05:14; SkirmishGroupFudgeValue 200, stock 4, spliced 
 aiskfon / aiskfof, shifted by the start jitter: the first Riptide in the player's base at s163, the first Peacekeeper \
 at s179, 6 Riptides at s224, home again by s247"""
 proves = "simai team maker: the skirmish attack team's arrival takes no group fudge radius"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "a_peacekeeper_gatherer_leaves_the_skirmish_ai_as_stock"
 item = "AI 阵营/ArmyDefinition.GathererTemplate"
-scene = {build = "aiskga", check = "fm", until = 250}
+scenes = {got = {build = "aiskga", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkGAFm_mcp_1202_234002, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -1186,14 +1186,13 @@ only that asset differs from aiskfon's in the built .big) reads as aiskfon run b
 s53, 2 from s73 on, the first Riptide in the player's base at s157, 6 Riptides at s216-s230, home again by s238. No \
 reader of the field was found in the program (work/re b1126_armydef.md)"""
 proves = "simai: no GathererTemplate is read -- the miners and the first attack team come as stock"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0",
-          "rows[-1]['矿车'] == 2"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到'], r['矿车']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "an_energy_producer_and_wall_piece_swap_leaves_the_skirmish_ai_as_stock"
 item = ["AI 阵营/ArmyDefinition.EnergyProducer", "AI 阵营/ArmyDefinition.WallPiece"]
-scene = {build = "aiskew", check = "fm", until = 250}
+scenes = {got = {build = "aiskew", check = "fm", until = 250}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI; CampAISkEWFm_mcp_1202_234232, PASS): 激流到 1 at \
 s188, 3 at s202, 维和到 1 at s188 (with the Riptides), home again by s233, at most 3 there -- as aiskfon in the same \
@@ -1205,9 +1204,8 @@ first Riptide in the player's base at s157, 6 Riptides at s217-s230, home again 
 resolves the template and drops it (work/re b1126_armydef.md); WallPiece's use is not read (INFERRED: none here). \
 The override takes: aipullsvx (SovietArmy's VehicleRepairFacility the barracks) sends no hurt tank home"""
 proves = "simai: neither EnergyProducer nor WallPiece is read -- the build and the first attack team come as stock"
-let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["150 <= times[first] <= 199", "10 <= times[three] - times[first] <= 30", "pk - first <= 2", "rows[-1]['激流到'] == 0",
-          "rows[-1]['矿车'] == 2"]
+let = {cols = "lambda rows: [(r['激流到'], r['维和到'], r['矿车']) for r in rows]"}
+expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the same run as the control, any seed
 
 [[reading]]
 id = "a_new_barracks_first_unit_is_the_unit_builders"
