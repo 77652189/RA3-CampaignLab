@@ -109,8 +109,10 @@ class CampaignMap:
             maplight.apply_atmosphere(m, maplight.read_atmosphere(source))
             hm = mapterrain.HeightMap(m)
             tiles = mapterrain.Tiles(m, hm.width)
-            previews = {key: newmap.preview_tga(hm, tiles, size, depth)
-                        for key, size, depth in (('art', 512, 24), ('small', 128, 32))}
+            previews = {}
+            for key, suffix, size, depth in (('art', '_art.tga', 512, 24), ('small', '.tga', 128, 32)):
+                picture = self.game_file.with_name(self.__name__ + suffix)
+                previews[key] = picture.read_bytes() if picture.is_file() else newmap.preview_tga(hm, tiles, size, depth)
 
         if self.STARTS:
             starts = {slot: self.SITES[point].at() for slot, point in self.STARTS.items()}
