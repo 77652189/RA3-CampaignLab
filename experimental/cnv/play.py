@@ -20,6 +20,7 @@ STEAM_INJECT gates injection into the Steam game (off until step 4, section 6). 
 only the gui's 开始 on Steam goes fullscreen by the player's Options.ini. Nothing polls and nothing stays running once the game is gone.
 """
 import argparse
+import collections
 import contextlib
 import datetime
 import importlib.util
@@ -400,25 +401,32 @@ MICRO = {8: '待命', 6: '交战', 1: '撤退', 2: '集结', 3: '集结', 4: '�
 
 def ai_plan(seg, rows=60):
     """D211: a segment's AI plan for the summary: each AI team's state / destination when it changes (a team's first
-    row too), and the build orders sent per player by template."""
-    out, last, sent = [], {}, {}
+    row too), the build orders sent and (D212) the units the teams asked for, per player by template."""
+    out, last, sent, asked, had = [], {}, {}, {}, {}
     names = template_names()
     for e in seg:
         if e['kind'] == 'ai_order' and e.get('st') == 'sent':
             k = sent.setdefault(e['pl'], {})
             k[names.get(e.get('nk'), e.get('nk'))] = k.get(names.get(e.get('nk'), e.get('nk')), 0) + 1
+        if e['kind'] == 'ai_want':   # the list as it is now: count what it gained since the player's last line
+            now = collections.Counter(x for x in e['nk'].split(',') if x != '-')
+            for nk, c in (now - had.get(e['pl'], collections.Counter())).items():
+                k = asked.setdefault(e['pl'], {})
+                k[names.get(nk, nk)] = k.get(names.get(nk, nk), 0) + c
+            had[e['pl']] = now
         if e['kind'] != 'ai_team' or e.get('gone') or last.get(e['team']) == (e['st'], e['dest']):
             continue
         last[e['team']] = (e['st'], e['dest'])
         dest = '%.0f,%.0f' % e['dest'] if isinstance(e['dest'], tuple) else '-'
         out.append(f"| {e['t']} | {e['f']} | {e['pl']} | {e.get('name', '')} | {e['n']} | "
                    f"{MICRO.get(e['st'], e['st'])} | {dest} |")
-    if not out and not sent:
+    if not out and not sent and not asked:
         return []
     more = [f'（另有 {len(out) - rows} 行见 events.jsonl）'] if len(out) > rows else []
     return (['', 'AI 计划（队伍状态或去向一变一行）：', '', '| 秒 | 帧 | 玩家 | 队 | 人数 | 状态 | 去哪 |',
              '|---|---|---|---|---|---|---|'] + out[:rows] + more +
-            [f"AI 发出的造兵订单：玩家 {p}：" + '、'.join(f'{n}×{c}' for n, c in sorted(k.items())) for p, k in sent.items()])
+            [f"AI 发出的造兵订单：玩家 {p}：" + '、'.join(f'{n}×{c}' for n, c in sorted(k.items())) for p, k in sent.items()] +
+            [f"AI 队伍点名要的兵：玩家 {p}：" + '、'.join(f'{n}×{c}' for n, c in sorted(k.items())) for p, k in asked.items()])
 
 
 def update(target='campaign', lang='zh'):

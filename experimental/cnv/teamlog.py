@@ -765,7 +765,8 @@ def units(run, ids=None, frames=None):
     money add: at ra a ref). `ids` / `frames` (a, b) narrow it. Numbers stay raw readings (in = container id INFERRED)."""
     kinds = {'unit: ': 'unit', 'unitgone: ': 'gone', 'ucmd: ': 'order', 'money: ': 'money', 'unitn: ': 'count',
              'scr: ': 'script',   # D200: scr: frame tf n name (a script's actions starting; name last, kept whole)
-             'aip: ': 'ai_team', 'aib: ': 'ai_order'}   # D211: an AI team new / changed / gone, a build order
+             'aip: ': 'ai_team', 'aib: ': 'ai_order',   # D211: an AI team new / changed / gone, a build order
+             'aiw: ': 'ai_want'}   # D212: the units the player's teams ask for (nk = 'x..,x..' or '-'), on change
     out = []
     with open(_log(run), encoding='utf-8', errors='replace') as f:
         for line in f:
@@ -792,7 +793,7 @@ def events(run, player):
     its segment: own tp x y; start=True when seen on the segment's first sample), unit_lost (an id of `player` gone) /
     gone (anyone else's), load (the frame went back: a load or a new mission; ids start over), end (a segment's last
     sampled frame), script (`scr:` a script's actions starting: name, tf T / F / S, n = its firings so far), ai_team
-    (`aip:` an AI team new / changed: pl team n st c tgt dest name, or gone=...) and ai_order (`aib:` pl id nk st). tp = the template's name hash nk (FastHash of the lower-case name) when logged, else its pointer.
+    (`aip:` an AI team new / changed: pl team n st c tgt dest name, or gone=...) ai_order (`aib:` pl id nk st) and ai_want (`aiw:` pl n nk: what its teams ask for now). tp = the template's name hash nk (FastHash of the lower-case name) when logged, else its pointer.
     Only objects with an AI are in the unit log; t = f / 15."""
     out, last, first, top = [], {}, None, -1
     for r in units(run):
@@ -804,7 +805,7 @@ def events(run, player):
         top = f
         if r['kind'] == 'script':
             out.append(dict(t=round(f / 15, 1), f=f, kind='script', name=r['name'], tf=r['tf'], n=r['n']))
-        if r['kind'] in ('ai_team', 'ai_order'):   # D211: passed through (pl team n st c tgt dest name / pl id nk st)
+        if r['kind'] in ('ai_team', 'ai_order', 'ai_want'):   # D211: passed through (aip: / aib: / aiw: fields)
             out.append(dict(t=round(f / 15, 1), f=f, **{k: v for k, v in r.items() if k != 'frame'}))
         if r['kind'] == 'unit' and r['id'] not in last:
             first = f if first is None else first
