@@ -46,6 +46,11 @@ def crosses(b, o, start, end, own):
         co, si = math.cos(angle), math.sin(angle)
         return a, c, (co, si), (-si, co), (co * x - si * y, si * x + co * y)
     dx, dy = end[0] - start[0], end[1] - start[1]
+    px, py, s2 = o.x - start[0], o.y - start[1], dx * dx + dy * dy
+    t = max(0.0, min(1.0, (px * dx + py * dy) / s2)) if s2 else 0.0
+    reach = sum(math.hypot(a, c) + math.hypot(x, y) for a, c, x, y in (shape(b.template, own), shape(o.template, own)))
+    if math.hypot(px - t * dx, py - t * dy) > reach + 1.0:     # the bounding circles miss, so do the boxes (speed)
+        return False
     a, c, u, v, off = box(b, math.atan2(dy, dx) if dx or dy else b.angle)
     oa, oc, ou, ov, oo = box(o, o.angle)
     rx, ry = start[0] + off[0] - o.x - oo[0], start[1] + off[1] - o.y - oo[1]

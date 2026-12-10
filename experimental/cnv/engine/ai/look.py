@@ -165,7 +165,7 @@ class Look:
         not count their writes (B 12-09 speed: the team maker asked reach of the same idle units every frame)."""
         writes = getattr(self.world.relations, 'writes', None)
         stamp = (self.world.t, self.ground.version, writes)
-        if writes is None or self._still[0] != stamp:
+        if writes is None or self.__dict__.get('_still', (None,))[0] != stamp:   # a test's bare Brain has none
             self._still = (stamp, {})
         return self._still[1]
 

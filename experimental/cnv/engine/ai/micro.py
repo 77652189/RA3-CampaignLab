@@ -87,10 +87,12 @@ class Micro:
         # chaser out of reach raised the Peacekeeper's shield on the way home and one died, the bench's four live);
         # a weapon that cannot hit the member (a Bullfrog's flak at a Peacekeeper) does not count, nor for the member's
         # own target_reached (an Apollo by a Peacekeeper; review 134 P2, as Unit.engaged; no bench, INFERRED)
-        foes, thing = self.view.enemies, self.observe.is_thing
-        aimed = {t.serial for e in self.living() if e.owner in foes
-                 for t in (e.goal, getattr(e, 'chase', None)) if thing(t) and reaches(self.observe, e, t)}
-        aimed |= {pick.serial for pick, _, a in self.observe.firing() if a.owner in foes}
+        foes, thing, memo = self.view.enemies, self.observe.is_thing, self.still()
+        if ('aimed', frame) not in memo:       # once a frame for all the teams (the other brain orders between frames)
+            memo['aimed', frame] = {t.serial for e in self.living() if e.owner in foes for t in
+                                    (e.goal, getattr(e, 'chase', None)) if thing(t) and reaches(self.observe, e, t)} \
+                | {pick.serial for pick, _, a in self.observe.firing() if a.owner in foes}
+        aimed = memo['aimed', frame]
         for u in team.members:
             b = u.body
             reach = max((w.get('range') or 0.0 for w in b.weapons), default=0.0)

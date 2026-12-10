@@ -229,7 +229,10 @@ class Orders:
         for t in (b.goal, getattr(b, 'chase', None)):
             if self.observe.is_thing(t) and t.alive and t.owner in self.view.enemies:
                 return t
-        near = [(math.hypot(t.x - b.x, t.y - b.y), k, t) for k, t in enumerate(self.living())
-                if not t.scenery and t.owner in self.view.enemies]
+        memo = self.still()
+        if ('aim pool', self.frame) not in memo:    # the enemies by their place in living(), once a frame
+            memo['aim pool', self.frame] = [(k, t) for k, t in enumerate(self.living())
+                                            if not t.scenery and t.owner in self.view.enemies]
+        near = [(math.hypot(t.x - b.x, t.y - b.y), k, t) for k, t in memo['aim pool', self.frame]]
         near = [n for n in near if n[0] - n[2].radius <= reach]
         return min(near)[2] if near else None

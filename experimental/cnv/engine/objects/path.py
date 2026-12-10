@@ -914,11 +914,14 @@ class Ground:
         a = grid.endpoint(self.cell(*p))
         if a is None:
             return None
-        m = graph.MCP_Geometric(np.where(grid.cells, 1.0, np.inf))
-        cost, _ = m.find_costs([a])
-        jj, ii = np.nonzero(np.isfinite(cost))
-        x = (ii * self.d - self.b) * terrain_rules.CELL
-        y = (jj * self.d - self.b) * terrain_rules.CELL
+        key = ('within', surface, a)                # the costs from a, kept till set_blocks (as way's to its goal)
+        if key not in self.cache:
+            m = graph.MCP_Geometric(np.where(grid.cells, 1.0, np.inf))
+            cost, _ = m.find_costs([a])
+            jj, ii = np.nonzero(np.isfinite(cost))
+            self.cache[key] = (m, cost, jj, ii, (ii * self.d - self.b) * terrain_rules.CELL,
+                               (jj * self.d - self.b) * terrain_rules.CELL)
+        m, cost, jj, ii, x, y = self.cache[key]
         ok = np.hypot(x - q[0], y - q[1]) <= reach
         if not ok.any():
             return None
