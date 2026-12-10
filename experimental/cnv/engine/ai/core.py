@@ -160,6 +160,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
                                        index=side_index(side), side=faction and f'PlayerTemplate:{faction}')
         # the short-opening rule (opening.kept_orders) covers structure Builds only: a unit Build is kept (D157,
         # INFERRED -- bench aiexpb*: Time 0s Deposit, Build AlliedMiner, Time 5s made its miner): structure_of
+        self.ai.beats = host.retail_beats
         self.hook('ai', self.ai)
         # ResourceMultiplierCheat: the AI's deposits x the line for its difficulty (Mining.mine_due; data.resource_multiplier)
         mult = getattr(host.data, 'resource_multiplier', lambda *a: 1.0)(personality, self.ai.difficulty)
@@ -419,7 +420,7 @@ class SimAI:
     # builder alone, as before round 129.
     efficiency = True
 
-    def __init__(self, s, level='normal', seed=1, lib=None, data=None, blocks=BLOCKS, record=False):
+    def __init__(self, s, level='normal', seed=1, lib=None, data=None, blocks=BLOCKS, record=False, retail_beats=False):
         mod = model()                   # None: no brain is ever made (NoModel where one would be)
         self.sim, self.mod, self.level, self.seed = s, mod, level, seed   # sim: for the callers (main, tests)
         self.world = s                  # the world API: all the AI reads of its host beyond the ports
@@ -436,6 +437,8 @@ class SimAI:
         import engine.ai.pullback as simpullback
         self.pullback = simpullback.Pullbacks(s, simpullback.Peers(s))
         self.record = record            # HOOKS 9: each Brain.rec gets the read-only trail (Brain.snap); off: none
+        self.retail_beats = retail_beats    # the brains' recruiting and team starts on their retail beats (AIPlayer.beats,
+                                            # read: work/re b1128 rules 1, 2); off (the readings, golden): every frame
         self._assigned = {}             # player -> its personality, settled before the first frame (the engine does
         for side, info in self.settings.sides.items():   # it as it makes the player; bench aisksd2
             player, pid = s.players.get(side), ((info or {}).get('aiPersonality') or '').split(':')[-1]   # 136 at s1)

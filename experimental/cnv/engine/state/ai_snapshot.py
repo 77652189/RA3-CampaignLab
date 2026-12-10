@@ -40,13 +40,13 @@ SEMANTICS = 2           # manual fallback for a format change outside version()'
 # The SimAI's settings restore asks the new SimAI to have been made with, taken with the snapshot; another one is
 # refused whole (review 1119s: one of record=True written onto a SimAI made with record=False, or the other way,
 # came back and its trail held half the run -- 525 / 36 lines the whole run, 262 / 24 off to on, 263 / 12 on to off).
-SETUP = ('level', 'seed', 'blocks', 'record')
+SETUP = ('level', 'seed', 'blocks', 'record', 'retail_beats')
 
 SIMAI = {
     'sim': HOST, 'world': ALIAS, 'settings': WIRE,   # the AI port's view (13f-2a)
     'observe': WIRE,                    # the observation port (13f-2b)
     'commands': ALIAS, 'systems': WIRE,     # the command port (13f-1, the Sim's own) and the players' systems (13f-2c)
-    'mod': STATIC, 'level': STATIC, 'seed': STATIC, 'blocks': STATIC, 'record': STATIC,
+    'mod': STATIC, 'level': STATIC, 'seed': STATIC, 'blocks': STATIC, 'record': STATIC, 'retail_beats': STATIC,
     'lib': STATIC, 'data': STATIC,      # the model's library and AI data; the mission's own personalities added once
     '_assigned': STATIC,                # (own_personalities) the same way on the new SimAI; the personalities the
     #                                     sides settle on, in SimAI.__init__
