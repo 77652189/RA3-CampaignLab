@@ -486,29 +486,34 @@ def campaign_maps():
     return p, [n for n, _, _ in big.read_index(p) if n.lower().endswith('.map')]
 
 
+def round_trips(data):
+    """True when the map file `data` (any compression: retail, ours, WorldBuilder's EAR) reads and writes back chunk
+    for chunk byte for byte, and the editor's encoders reproduce every argument, script header, objective list and
+    hot spot in it."""
+    m = MapFile(data)
+    same = m.chunk_file() == m.chunk_bytes
+    again = MapFile(m.map_file()).chunk_file() == m.chunk_bytes
+    enc = all(m.content(x)[2] == x.head[len(_encode_content(m, x)):] and x.head.startswith(_encode_content(m, x))
+              for _, x in m.walk() if x.name in CONTENT)
+    objs = list(m.objectives()) if any(x.name == 'MissionObjectives' for _, x in m.walk()) else None
+    if objs is not None:
+        before = m._objectives_node().head
+        m.set_objectives(objs)
+        enc = enc and m._objectives_node().head == before
+    spot = next((x for _, x in m.walk() if x.name == 'MissionHotSpots'), None)
+    if spot is not None:
+        before = spot.head
+        m.set_hotspots(m.hotspots())
+        enc = enc and spot.head == before
+    return same and again and enc
+
+
 def selftest():
     arc, maps = campaign_maps()
     ok = 0
     for n in maps:
-        m = MapFile(big.read_files(arc, [n])[n])
-        same = m.chunk_file() == m.chunk_bytes
-        again = MapFile(m.map_file()).chunk_file() == m.chunk_bytes
-        scripts = sum(1 for _, x in m.walk() if x.name == 'Script')
-        # the editor's encoders reproduce every retail argument, script header and objective list
-        enc = all(m.content(x)[2] == x.head[len(_encode_content(m, x)):] and x.head.startswith(_encode_content(m, x))
-                  for _, x in m.walk() if x.name in CONTENT)
-        objs = list(m.objectives()) if any(x.name == 'MissionObjectives' for _, x in m.walk()) else None
-        if objs is not None:
-            before = m._objectives_node().head
-            m.set_objectives(objs)
-            enc = enc and m._objectives_node().head == before
-        spot = next((x for _, x in m.walk() if x.name == 'MissionHotSpots'), None)
-        if spot is not None:
-            before = spot.head
-            m.set_hotspots(m.hotspots())
-            enc = enc and spot.head == before
-        good = same and again and enc
-        print(f'{"OK " if good else "BAD"} {n.split(chr(92))[-1]:45} {scripts:4d} scripts')
+        good = round_trips(big.read_files(arc, [n])[n])
+        print(f'{"OK " if good else "BAD"} {n.split(chr(92))[-1]}')
         ok += good
     print(f'{ok}/{len(maps)} maps round-trip byte for byte')
     return ok == len(maps)
