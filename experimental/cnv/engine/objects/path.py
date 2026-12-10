@@ -206,7 +206,7 @@ def covered(shapes, x, y, side=0.0):
     thick in a line on y = 800 left the way open (both 10), a line on a cell's edge misses both centres (795 / 805)
     -- on the points (on 800) it shut the way; three rows 5 apart (gd) went round. Other thin bars (a mission's own
     wall) keep the points (review vv #2: a 5.3 wall of ours on y = 800 is not walked through). INFERRED."""
-    import terrain_rules
+    from engine.data.source import terrain_rules
     m = np.zeros(x.shape, bool)
     xs, ys = x[0], y[:, 0]
     for s in shapes:
@@ -549,7 +549,7 @@ class Ground:
     def __init__(self, mapmod, scene_objects=()):
         """mapmod: a ground port with e / walk / bridge worked out (platmap.ground_port: our LAYOUT maps, sim.Ground
         routes them there) or a map that gives ground() (mapterrain.terrain: any .map; the probes). scene_objects: read by the port."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         dims = getattr(mapmod, 'DIMS', terrain_rules.CONTAINER)       # a retail map's own size (mapterrain.terrain)
         w, h, b = dims
         objs = list(getattr(mapmod, 'OBJECTS', []))
@@ -637,7 +637,7 @@ class Ground:
 
     def rebuild_bridge_decks(self):
         """Rebuild routing from the remaining bridge pairs after a loss or snapshot restore."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         self.deck.fill(False)
         walk = self.fine['ground']
         decks = np.zeros_like(walk)
@@ -692,7 +692,7 @@ class Ground:
         return covered(shapes, *self.xy, GRID) & ~self.deck
 
     def _fine_mask(self, shapes):
-        import terrain_rules
+        from engine.data.source import terrain_rules
         h, w = self.fine['ground'].shape
         cell = terrain_rules.CELL
         x = (np.arange(w) - self.b) * cell
@@ -715,7 +715,7 @@ class Ground:
         walk) and within STEEP of each other, and not blocked now -- the engine's own 10-cell test of a knocked
         body's landing (Physics P3, bench 11-11 engine_knock_water far: (2500, 3280) at the top of the far bank's
         slope is standable, which the 20 routing cell round it is not). Other surfaces: open()."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         if surface != 'ground':
             return self.open(surface, x, y)
         corners, free = self.corners(x, y)
@@ -749,7 +749,7 @@ class Ground:
 
     def corners(self, x, y):
         """(the four corner heights of the CELL cell [x, x + CELL) x [y, y + CELL) or None off the map, not blocked now)."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         j, i = math.floor(y / terrain_rules.CELL + self.b), math.floor(x / terrain_rules.CELL + self.b)
         if not (0 <= j < self.e.shape[0] - 1 and 0 <= i < self.e.shape[1] - 1):
             return None, False
@@ -775,7 +775,7 @@ class Ground:
 
     def z_smooth(self, x, y):
         """The ground's height at a world point, bilinear between the CELL corners (a curve's terrain test)."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         fy, fx = y / terrain_rules.CELL + self.b, x / terrain_rules.CELL + self.b
         j = min(max(math.floor(fy), 0), self.e.shape[0] - 2)
         i = min(max(math.floor(fx), 0), self.e.shape[1] - 2)
@@ -784,7 +784,7 @@ class Ground:
         return float((q[0, 0] * (1 - u) + q[0, 1] * u) * (1 - v) + (q[1, 0] * (1 - u) + q[1, 1] * u) * v)
 
     def cell(self, x, y):
-        import terrain_rules
+        from engine.data.source import terrain_rules
         return (int(round((y / terrain_rules.CELL + self.b) / self.d)), int(round((x / terrain_rules.CELL + self.b) / self.d)))
 
     def route_cells(self, surface, p, q):
@@ -822,13 +822,13 @@ class Ground:
 
     def z(self, x, y):
         """The ground's height at a world point (the nearest CELL)."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         j = min(max(int(round(y / terrain_rules.CELL + self.b)), 0), self.e.shape[0] - 1)
         i = min(max(int(round(x / terrain_rules.CELL + self.b)), 0), self.e.shape[1] - 1)
         return float(self.e[j, i])
 
     def world(self, c):
-        import terrain_rules
+        from engine.data.source import terrain_rules
         return ((c[1] * self.d - self.b) * terrain_rules.CELL, (c[0] * self.d - self.b) * terrain_rules.CELL)
 
     def can_way(self, surface, p, q, closest=False):
@@ -904,7 +904,7 @@ class Ground:
         """R3: an attacker's way -- to the cell it reaches soonest from which q is within `reach` (Generals' attack
         path: the way to a spot in range, not to the target; bench 2026-11-07 a4 smash: the Ghost King at the ice wall
         12 s after landing, not round the wall to its far side). [] when p is in range already, None when no cell is."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         if math.hypot(q[0] - p[0], q[1] - p[1]) <= reach:
             return []
         if surface == 'air':

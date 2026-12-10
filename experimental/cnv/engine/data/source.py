@@ -1,14 +1,29 @@
 """Where a template's XML is and what it inherits: the SageXML index and files, a mission's own GameObjects over them,
 the inheritFrom chain (xml_chain), and the <Define>s a value names. The bottom of engine.data: everything else there
-reads templates through this; engine.data.units re-exports these names (its old home)."""
+reads templates through this; engine.data.units re-exports these names (its old home). It is also the engine's one
+way to the two modules it uses from outside experimental/cnv (tests/guards/test_architecture.py G-engine): labpaths
+(the paths) and terrain_rules (the map layer's units and rules), loaded by file -- nothing added to sys.path -- and
+kept under their own names in sys.modules, so an importer that reaches them by name gets the same module."""
+import importlib.util
 import json
 import os
 import re
 import sys
 
-HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'campaign'))
-import labpaths  # noqa: E402
+HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))      # experimental/cnv
+EXPERIMENTAL = os.path.dirname(HERE)
+
+
+def _outside(name, folder):
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, os.path.join(EXPERIMENTAL, folder, name + '.py'))
+        sys.modules[name] = module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    return sys.modules[name]
+
+
+labpaths = _outside('labpaths', 'campaign')
+terrain_rules = _outside('terrain_rules', 'mapio')
 
 INDEX = os.path.join(labpaths.WORK, 'sagexml_gameobjects.json')
 

@@ -90,7 +90,7 @@ class Spots:
 
     def spot(self, yard, template):
         """Where a structure goes: the first free point on the rings round the yard (INFERRED)."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         world = self.world
         r = terrain_rules.footprint(template)
         alive = world.living()
@@ -132,7 +132,7 @@ class Spots:
         where = (info.attrs.get('BaseBuildingLocation') or '').upper() if info is not None else ''
         if df is None or where not in ('FRONT', 'SIDE', 'BACK', 'SPREAD', 'CENTER'):
             return None
-        import terrain_rules
+        from engine.data.source import terrain_rules
         world = self.world
         rects = self.settings.borders
         if rects:
@@ -171,7 +171,7 @@ class Spots:
         +-0.05 jitter, five tries 36 deg apart) round the own structure nearest the yard (the yard itself), the
         first angle k x 36 deg (bench engine_aitower 11-07: round the yard, not toward the enemy -- the model's
         "no enemy found" branch); the first try clear of every structure, None = the yard's rings."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         world = self.world
         df = (model() or {}).get('defense')
         if df is None:
@@ -199,7 +199,7 @@ class Spots:
         bench 2026-11-14 CampaignLab engine_aiskirm rpx (B188, work/bench_results/<build>__rpx.json): aiskirm's two at
         strips x26 y9 / x28 y11 (k -3, r ~250 of the east nodes 4173,2987 / 4279,3093, facing 0), no third; aiskin0
         (Ticks 0) = aiskin1 (StartDistanceDelta 1000): x27 y18, x16 y8, x27 y25, then two more by the yard."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         world = self.world
         a = self.ai.personality.attrs
         near, start, inc, ticks = (float(a.get(k)) if a.get(k) is not None else d for k, d in REFINERY_FIELDS)
@@ -245,7 +245,7 @@ class Spots:
         df = (model() or {}).get('defense')
         if df is None or not nodes:
             return None
-        import terrain_rules
+        from engine.data.source import terrain_rules
         world = self.world
         r = terrain_rules.footprint(template)
         taken = self.taken()
@@ -311,7 +311,7 @@ class Spots:
         radius, of the surface's routing mask (LAND 'ground', WATER / DEEP_WATER 'water', INFERRED the same), and
         off what a placement sees as taken."""
         import numpy as np
-        import terrain_rules
+        from engine.data.source import terrain_rules
         g = self.ground
         want = {s.upper() for s in str(surfaces).split()}
         keys = ['ground'] * ('LAND' in want) + ['water'] * bool(want & {'WATER', 'DEEP_WATER'})

@@ -211,12 +211,12 @@ def test_g_layers_model_and_contract_do_not_import_upwards():
 
 
 # G-engine (D 12-09, work/re/d_mapbase_plan.md S3): the simulator's package experimental/cnv/engine imports nothing
-# above it -- the standard library, numpy / scipy / skimage and itself, plus the few names below, each only in the
-# files listed (imports inside functions count). terrain_rules: the map layer's units and rules; labpaths: the paths,
-# engine.data.source the one way in; modelpin: the model's pin check, a boundary module (docs/engine/sim-layers.md 1).
+# above it -- the standard library, numpy / scipy / skimage and itself (imports inside functions count), plus
+# modelpin in ai/consts.py only: the private model's pin check stays outside engine, which may not name the model
+# (tests/guards/test_kernel.py PRIVATE_NAMES; a boundary module, docs/engine/sim-layers.md 1). labpaths and
+# terrain_rules come in through engine.data.source, which loads them by file (D 12-09 S9 tails).
 ENGINE_FREE = {'engine', 'numpy', 'scipy', 'skimage'}
-ENGINE_OUTSIDE = {'terrain_rules': {'ai/hunt.py', 'ai/spots.py', 'combat/host.py', 'objects/path.py'},
-                  'labpaths': {'data/source.py'}, 'modelpin': {'ai/consts.py'}}
+ENGINE_OUTSIDE = {'modelpin': {'ai/consts.py'}}
 
 
 def engine_breaks(sources):

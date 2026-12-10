@@ -98,7 +98,7 @@ class EffectHost:
 
     def smooth_z(self, x, y):
         """The smoothed terrain's world height (a knocked curve dipping under it is a gap)."""
-        import terrain_rules
+        from engine.data.source import terrain_rules
         return terrain_rules.world(self.world.ground.z_smooth(x, y))
 
     def lift_rule(self, template):
@@ -239,7 +239,7 @@ def impact_ground_z(world, x, y):
 
     docs/engine/terrain.md: world height = legacy height * 0.625.
     """
-    import terrain_rules
+    from engine.data.source import terrain_rules
     return float(terrain_rules.world(world.ground.z(x, y)))
 
 

@@ -23,7 +23,7 @@ class Hunt:
         if not self.yards():
             return None
         tg, g = self.host.mod['targets'], self.world.ground
-        import terrain_rules
+        from engine.data.source import terrain_rules
         size = [(n - 2 * g.b) * terrain_rules.CELL for n in g.e.shape]
         rng, (ox, oy), out = self.point_rng, self.home, []
         for _ in range(40):
