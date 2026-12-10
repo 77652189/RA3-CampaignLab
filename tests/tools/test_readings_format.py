@@ -415,6 +415,49 @@ def test_blocks_empty_is_a_run_of_its_own_and_all_of_them_is_the_default(tmp_pat
                                                                      'b1.a~blocks=targets+micro']
 
 
+SEEDS = '''
+[[reading]]
+id = "drawn"
+scene = {build = "b1", check = "a", until = 2, seeds = [3, 1, 2]}
+bench = "-"
+proves = "x: y"
+expect = ["[r.counters['seed'] for r in runs] == [3, 1, 2]", "share(lambda r: r.counters['seed'] >= 2) == 2 / 3",
+          "spread(lambda r: len(r.rows)) == (2, 2)", "first('n', rows=runs[0].rows) == 0"]
+
+[[reading]]
+id = "pair"
+scenes = {a = {build = "b1", check = "a", until = 2, seeds = [1, 2]}, b = {build = "b2", check = "a", until = 2}}
+bench = "-"
+proves = "x: y"
+expect = "share(lambda r: r.rows[-1]['n'] == b[-1]['n'], a) == 1.0"
+
+[[reading]]
+id = "one"
+scene = {build = "b1", check = "a", until = 2, seeds = [1]}
+bench = "-"
+proves = "x: y"
+expect = "rows[-1]['n'] == 2"
+'''
+
+
+def test_seeds_run_the_scene_once_a_seed_and_the_expressions_see_every_run(tmp_path):
+    """seeds = [...]: one start a seed, the scene's name bound to their Runs; [1] is the default run."""
+    rs = rd.load(write(tmp_path, SEEDS))
+    assert rs[2]['scenes']['rows'] == ('b1', 'a', 2.0, ())
+    assert run(rs) == []
+    assert sorted(Fake.started, key=str) == sorted([('b1', 'a'), ('b2', 'a')] + [('b1', 'a', {'seed': s})
+                                                                                 for s in (3, 1, 2, 1, 2)], key=str)
+    assert sorted(rd.label(k) for ks, _ in rd.groups(rs) for k in ks) == ['b1.a', 'b1.a~seeds=1+2', 'b1.a~seeds=3+1+2',
+                                                                          'b2.a']
+
+
+@pytest.mark.parametrize('seeds', ['[]', '[1, 1]', '["1"]', '1'])
+def test_seeds_is_a_list_of_distinct_ints(tmp_path, seeds):
+    text = f'[[reading]]\nid = "a"\nscene = {{build = "b", until = 1, seeds = {seeds}}}\nbench = "-"\nproves = "-"\nexpect = "1"\n'
+    with pytest.raises(rd.ReadingError, match='seeds'):
+        rd.load(write(tmp_path, text))
+
+
 @pytest.mark.parametrize('blocks', ['"targets"', '["targets", "targets"]', '["tactics"]'])
 def test_blocks_names_simai_blocks_each_at_most_once(tmp_path, blocks):
     text = f'[[reading]]\nid = "a"\nscene = {{build = "b", until = 1, blocks = {blocks}}}\nbench = "-"\nproves = "-"\nexpect = "1"\n'

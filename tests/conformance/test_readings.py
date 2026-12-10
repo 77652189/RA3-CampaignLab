@@ -44,11 +44,11 @@ def _rows_of(w):
             [o for b in w.brains.values() for o in b.rec['orders']], headings)
 
 
-def _start(lib, build, check, script='', shot_clock=False, blocks=simai.BLOCKS, teams=False):
+def _start(lib, build, check, script='', shot_clock=False, blocks=simai.BLOCKS, teams=False, seed=1):
     """A scene's run at frame 0 (readings.RUN_OPTS): the player's script given to the Sim, its clock set before a frame,
-    the AI brains given the blocks and (teams) keeping their team trail."""
+    the AI brains given the blocks and (teams) keeping their team trail, and the seed (one of seeds)."""
     try:
-        w = simai_run.run(build, check, 0, lib=lib, script=script, blocks=blocks, record=teams)
+        w = simai_run.run(build, check, 0, seed=seed, lib=lib, script=script, blocks=blocks, record=teams)
     except simai.NoModel as e:
         pytest.skip(f'needs ra3model.ai: {e}')
     w.sim.shot_clock = shot_clock
@@ -66,9 +66,10 @@ def test_the_runner_gives_a_scene_its_run_options(lib):
     """script reaches the Sim (不打: the player's units hold fire, Sim.combat), shot_clock is set before a frame and
     the brains get the blocks."""
     build, check = GROUPS[0][0][0][:2]              # any scene of the data: the options are the runner's, not a bench's
-    plain, opted = _start(lib, build, check), _start(lib, build, check, '不打', True, ())
-    assert (plain.sim.combat, plain.sim.shot_clock, plain.sim.t, plain.blocks) == (True, False, 0.0, simai.BLOCKS)
-    assert (opted.sim.combat, opted.sim.shot_clock, opted.sim.t, opted.blocks) == (False, True, 0.0, ())
+    plain, opted = _start(lib, build, check), _start(lib, build, check, '不打', True, (), seed=3)
+    assert (plain.sim.combat, plain.sim.shot_clock, plain.sim.t, plain.blocks, plain.seed) == (
+        True, False, 0.0, simai.BLOCKS, 1)
+    assert (opted.sim.combat, opted.sim.shot_clock, opted.sim.t, opted.blocks, opted.seed) == (False, True, 0.0, (), 3)
 
 
 class KnownMismatch(AssertionError):

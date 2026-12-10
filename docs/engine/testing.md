@@ -19,7 +19,7 @@
 ## 加一条台上读数
 
 1. 台子在 `benches/<domain>/<group>/checks.py#engine_X` 摆场景、出计数器。
-2. 读数写进这个台子的读数数据 `benches/<domain>/<group>/readings.toml#engine_X`（格式写在 `experimental/cnv/readings.py` 开头，样板 `benches/ai/tactics/readings.toml#engine_aicrush`），写明证明哪个模块的哪条规则，以及模拟器对不对得上（预期始终不符用 `mismatch`，仅无私模时预期不符用 `mismatch_nomodel`，都写两边的数）。无私模时需要遭遇战 AI 的组会跳过。每个 `readings.toml` 的条数记在 `tests/guards/readings_baseline.txt`，增删都在同一次提交里改那一行；加读数的提交说明写它为什么不是已有某条的变体。
+2. 读数写进这个台子的读数数据 `benches/<domain>/<group>/readings.toml#engine_X`（格式写在 `experimental/cnv/readings.py` 开头，样板 `benches/ai/tactics/readings.toml#engine_aicrush`），写明证明哪个模块的哪条规则，以及模拟器对不对得上（预期始终不符用 `mismatch`，仅无私模时预期不符用 `mismatch_nomodel`，都写两边的数）。无私模时需要遭遇战 AI 的组会跳过。每个 `readings.toml` 的条数记在 `tests/guards/readings_baseline.txt`，增删都在同一次提交里改那一行；加读数的提交说明写它为什么不是已有某条的变体。结果靠抽签的（换种子会变）别断言种子 1 抽到什么：证明"某字段不起作用"的和对照场景比相同；其余场景写 `seeds`，断言台上值落在各种子的范围里（`spread`）、规则在多数种子成立（`share`）。
 3. 规则写进模块，`tests/modules/` 里加最小世界测试。
 4. 一致性跑器自动核对。点跑一组用 `tests/conformance/test_readings.py` 的 pytest 参数 ID，跨场景及运行选项写法见 `experimental/cnv/readings.py` 文件头。
    `mismatch = {xfail = "原因和笔记路径"}` 在组内所有读数验证完毕且已标记的差异仍存在时，将该组报告为严格 xfail。

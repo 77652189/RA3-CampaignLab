@@ -26,6 +26,10 @@ be on sys.path). A legacy checks/<bench>.readings.toml takes it from its filenam
                           any order); default all of them; [] = the opening, states and teams only (the opening benches)
     teams = true          the AI brains keep their team trail (simai record, the model's Brain.snap) for teams()
                           and orders() below -- the bench's side is its ext log's team: / cmd: lines; default false
+    seeds = [1, ..., 8]   one run per AI seed (simai.SimAI seed), for a bench read once whose outcome is a draw: the
+                          scene's name is bound to the list of Run (.rows .times .counters .teams ...), one a seed,
+                          `rows` to `runs`; assert the bench value lies in spread(f) and the rule holds in most,
+                          share(pred) -- never what one seed draws; default [1] (one run, rows as usual)
 - scenes = {name = {build, check, until}, ...} for a reading comparing runs: each name is bound to that run's rows
   (script / shot_clock / blocks as in scene, each scene its own).
 - each = [{build = "aiowt", plants = 0}, ...]: one reading per entry, id[build]; build (and check / until / script /
@@ -57,7 +61,8 @@ teams = true: every AI frame's team rows to until, the model's Brain.snap rows: 
 members, ...; [] without), orders(scene=None) (with teams = true: every order the AI's blocks gave, rec['orders']:
 frame, member, kind, target, point; [] without), heading(role, scene=None) (a living cast member's hull angle in
 degrees at until), the scene names, the each-entry keys, and the builtins. With scenes, counter / verdicts name
-the scene."""
+the scene. A seeded scene gives no times / win and counter() etc.: read them off each Run; share(pred, runs=runs) the
+share of its Runs pred holds on, spread(f, runs=runs) (min, max) of f over them."""
 import collections
 import os
 import tomllib
@@ -70,7 +75,8 @@ KEYS = {'id', 'scene', 'scenes', 'each', 'bench', 'proves', 'expect', 'mismatch'
 NEEDED = {'id', 'bench', 'proves', 'expect'}
 BLOCKS = ('targets', 'defense', 'micro', 'specials')   # simai.BLOCKS (checked by tests/tools/test_readings_format.py)
 # how the simulator runs a scene: name -> (its TOML type, its default as a run key holds it)
-RUN_OPTS = {'script': (str, ''), 'shot_clock': (bool, False), 'blocks': (list, BLOCKS), 'teams': (bool, False)}
+RUN_OPTS = {'script': (str, ''), 'shot_clock': (bool, False), 'blocks': (list, BLOCKS), 'teams': (bool, False),
+            'seeds': (list, (1,))}
 SCENE_KEYS = {'build', 'check', 'until'} | set(RUN_OPTS)
 
 
@@ -109,6 +115,9 @@ def _scene(d, where):
             raise ReadingError(f'{where}: {k} is a {kind.__name__}, got {d[k]!r}')
     if 'blocks' in d and (set(d['blocks']) - set(BLOCKS) or len(set(d['blocks'])) != len(d['blocks'])):
         raise ReadingError(f'{where}: blocks names each of {list(BLOCKS)} at most once, got {d["blocks"]!r}')
+    if 'seeds' in d and (not d['seeds'] or any(type(s) is not int for s in d['seeds'])
+                         or len(set(d['seeds'])) != len(d['seeds'])):
+        raise ReadingError(f'{where}: seeds is a list of distinct ints, got {d["seeds"]!r}')
     vals = {k: _opt_value(k, d[k]) for k in RUN_OPTS if k in d}
     opts = tuple((k, vals[k]) for k in sorted(vals) if vals[k] != RUN_OPTS[k][1])
     return (d['build'], d.get('check', ''), float(d['until']), opts)
@@ -116,15 +125,15 @@ def _scene(d, where):
 
 def _opt_value(k, v):
     """A run option as a run key holds it: blocks a tuple in BLOCKS order (how the list was written is no matter)."""
-    return tuple(b for b in BLOCKS if b in v) if k == 'blocks' else v
+    return tuple(b for b in BLOCKS if b in v) if k == 'blocks' else tuple(v) if k == 'seeds' else v
 
 
 def _opt_text(k, v):
     """A run option in an id: ~shot_clock, ~script=..., ~blocks=targets+micro (~blocks=none for [])."""
     if v is True:
         return f'~{k}'
-    if k == 'blocks':
-        return f'~{k}=' + ('+'.join(_opt_value(k, v)) or 'none')
+    if k in ('blocks', 'seeds'):
+        return f'~{k}=' + ('+'.join(map(str, _opt_value(k, v))) or 'none')
     return f'~{k}={v}'
 
 
@@ -271,18 +280,26 @@ def snapshots(start, advance, rows_of, wanted):
     """Run each (build, check, opts) once: start(build, check, **opts) -> world (no keyword for a scene with the
     default options), advance(world, frames), rows_of(world) -> (times, rows, counters, verdicts[, teams, orders]).
     {(build, check, until, opts): Run} for every until in wanted, the world advanced to each in turn: counters
-    {script counter name: value} then, verdicts the check's own [(ok, text)] on the rows so far."""
+    {script counter name: value} then, verdicts the check's own [(ok, text)] on the rows so far. With seeds: start(...,
+    seed=s) for each, a list of Run (one a seed) for each until."""
     out = {}
     for (b, c, opts), us in sorted(wanted.items()):
-        w, done = start(b, c, **dict(opts)), 0
-        for u in us:
-            frames = int(u * FPS) - done
-            advance(w, frames)
-            done += frames
-            times, rows, counters, verdicts, *extra = rows_of(w)
-            teams, orders, headings = extra + [[], [], {}][len(extra):]
-            out[(b, c, u, opts)] = Run(list(times), [dict(r) for r in rows], dict(counters), list(verdicts),
-                                       list(teams), list(orders), dict(headings))
+        rest = dict(opts)
+        seeds = rest.pop('seeds', None)
+        for seed in seeds or (None,):
+            w, done = start(b, c, **rest, **({} if seed is None else {'seed': seed})), 0
+            for u in us:
+                frames = int(u * FPS) - done
+                advance(w, frames)
+                done += frames
+                times, rows, counters, verdicts, *extra = rows_of(w)
+                teams, orders, headings = extra + [[], [], {}][len(extra):]
+                run = Run(list(times), [dict(r) for r in rows], dict(counters), list(verdicts),
+                          list(teams), list(orders), dict(headings))
+                if seed is None:
+                    out[(b, c, u, opts)] = run
+                else:
+                    out.setdefault((b, c, u, opts), []).append(run)
     return out
 
 
@@ -301,19 +318,29 @@ FPS = 15     # engine/ai/consts.py FPS (checked by tests/tools/test_readings_for
 def namespace(reading, runs):
     """The names a reading's expressions see, its runs given as {(build, check, until): Run}."""
     ns = dict(reading['vars'])
+    seeded = {n for n, k in reading['scenes'].items() if isinstance(runs[k], list)}
     for name, key in reading['scenes'].items():
-        ns[name] = runs[key].rows
+        ns['runs' if name == 'rows' and name in seeded else name] = runs[key] if name in seeded else runs[key].rows
 
     def run_of(scene):
         if scene is None and not reading['single']:
             raise ReadingError(f'{reading["id"]}: name the scene ({sorted(reading["scenes"])})')
+        if ('rows' if scene is None else scene) in seeded:
+            raise ReadingError(f'{reading["id"]}: a seeded scene is one Run a seed: read it off each')
         return runs[reading['scenes']['rows' if scene is None else scene]]
+
+    def over(rs):
+        if rs is None and 'runs' not in ns:
+            raise ReadingError(f'{reading["id"]}: share / spread over which seeded scene')
+        return ns['runs'] if rs is None else rs
+    ns['share'] = lambda pred, runs=None: sum(bool(pred(r)) for r in over(runs)) / len(over(runs))
+    ns['spread'] = lambda f, runs=None: (min(map(f, over(runs))), max(map(f, over(runs))))
     ns['counter'] = lambda name, scene=None: run_of(scene).counters[name]
     ns['verdicts'] = lambda scene=None: run_of(scene).verdicts
     ns['teams'] = lambda scene=None: run_of(scene).teams
     ns['orders'] = lambda scene=None: run_of(scene).orders
     ns['heading'] = lambda role, scene=None: run_of(scene).headings[role]
-    if reading['single']:
+    if reading['single'] and not seeded:
         times, rows = runs[reading['scenes']['rows']][:2]
         ns['times'] = times
 
