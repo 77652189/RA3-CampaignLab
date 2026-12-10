@@ -1848,6 +1848,22 @@ def engine_aiskirm():
         return t
 
 
+    def op(m):
+        """aiskgil / aisklis: the retail Giles (SquadronLeader, opening AlliedVindicatorRush: airfield, 4 Vindicators)
+        and Lissette (SpecialForces, AlliedIFVRush: barracks, 8 soldiers, war factory, 5 IFVs) in aiskirm's place, to
+        240 s after the wake: s1's airfields, Vindicators, war factories, IFVs."""
+        t = Test()
+        s1 = m.player('s1')
+        t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
+        for c, lab, tpl in (('CNV_AK_OAir', '机场', 'AlliedAirfield'), ('CNV_AK_OVin', '先锋战机', 'AlliedAntiGroundAircraft'),
+                            ('CNV_AK_OWf', '战车工厂', 'AlliedWarFactory'), ('CNV_AK_OIfv', '多功能车', 'AlliedAntiAirVehicleTech1')):
+            m.spawns.add(tpl)
+            counted(c, lab, t, template=tpl, player=s1)
+        w = m.facts['wake at']
+        t.bench = [('bench_watch', dict(seconds=w + 240.0, every=1, sheet=False, lines=len(t.counters)))]
+        return t
+
+
     def v(m):
         """Order Account (aiskacp / aiskacd: 1AlliedBalanced rebuilt with retail AlliedStandard as its one opening, the
         `Time 10s` line's Deposit 2000 into PRODUCTION (retail) / DEFENSE): 步兵 = the barracks' four (Peacekeeper, Javelin,
@@ -2949,6 +2965,7 @@ def engine_aiskirm():
               'aiskxn': {'l': l}, 'aiskxo': {'l': l, 'inc': inc},  # D 105: which half of the carrier moves the scout team
               'aiskexp': {'q': q},
               'aiskmod': {'u': u},
+              'aiskgil': {'op': op}, 'aisklis': {'op': op},
               'aiskuc': {'uc': uc},
               'aiskuc7': {'uc': uc},
               'aiskucn': {'ucn': ucn},

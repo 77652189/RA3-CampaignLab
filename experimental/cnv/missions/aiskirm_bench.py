@@ -701,10 +701,11 @@ def mission(name='CampAISkirm', money=MONEY, jav=False, lib=True, expire=None, u
             buffer=None, new=None, army=None, two=None, observe=False, cap=None, block=None, off=False,
             ptype=None, mintime=None, aidata=None, dear=None, dear_cost=DEAR_COST, power_more=None, mt_secs=300.0,
             carrier=None, unitcap=None, inert=False, power_adv=None, side=None, inert2=False, flip=False, defpref=None,
-            allied=None, wake='xfer', armydef=None, reserve=None, assist=None, near=None, eff=None):
+            allied=None, wake='xfer', armydef=None, reserve=None, assist=None, near=None, eff=None, pid=None):
     base = resources.measured(niagara)
     m = Mission(name=name, map=ai_map(flipped(base) if flip else base, lib), facts={'wake at': WAKE_AT, 'money': money})
-    m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies', 'aiPersonality': PERSONALITY}
+    m.sides['s1'] = {'playerFaction': 'PlayerTemplate:Allies',      # pid: aiskgil / aisklis, another retail personality
+                     'aiPersonality': 'AIPersonalityDefinition:' + pid if pid else PERSONALITY}
     m.draw = 0.6    # the AI's protocol draw (simtech.Book): bench aiskirmc bought the cryo satellite (0.6 on it)
     if side == 'none':                   # aisksd4 (check sd, d123 S4): s1 with no aiPersonality at all
         del m.sides['s1']['aiPersonality']

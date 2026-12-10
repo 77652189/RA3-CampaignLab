@@ -1636,6 +1636,30 @@ proves = "simai budget: the barracks spends its share of the bank as soon as the
 let = {made = "lambda r: r['警犬总数'] + r['维和总数'] + r['标枪总数']", base = "made(next(r for t, r in zip(times, rows) if t >= 127))", again = "next((t for t, r in zip(times, rows) if t > 127 and made(r) > base), None)"}
 expect = "again is not None and again <= 153"
 
+# Not a variant of the aiskirm readings: another retail personality's OpeningMove (AlliedVindicatorRush / AlliedIFVRush)
+# picked and run, the only reading of which opening a non-Balanced skirmish personality builds. Simulator 12-10: airfield
+# s56, Vindicator s74 / war factory s101, IFV s114 -- but it stops at 5 Vindicators / 8 IFVs after the opening where the
+# bench goes on to 8 / 11 by s258 (not asserted: the after-opening budget, the same open class as aicapmed).
+[[reading]]
+id = "giles_opens_with_an_airfield_and_vindicators"
+scene = {build = "aiskgil", check = "op", until = 250}
+bench = """\
+aiskgil op (2AlliedSquadronLeader, bench 12-10): 机场 1 s54, 2 s99; 先锋战机 1 s71, 2 s86, 3 s101, 5 s131, 8 s252; \
+战车工厂 / 多功能车 0 to s258"""
+proves = "simai opening moves: a personality's own OpeningMove (AlliedVindicatorRush) is the one built"
+let = {first = "lambda k: next((t for t, r in zip(times, rows) if r[k] > 0), 999)"}
+expect = ["first('机场') <= 62 and first('先锋战机') <= 80", "first('战车工厂') == 999 and first('多功能车') == 999"]
+
+[[reading]]
+id = "lissette_opens_with_a_war_factory_and_ifvs"
+scene = {build = "aisklis", check = "op", until = 250}
+bench = """\
+aisklis op (3AlliedSpecialForces, bench 12-10): 战车工厂 1 s99; 多功能车 1 s111, 4 s143, 8 s185, 11 s250; 机场 1 s202; \
+先锋战机 0 to s258"""
+proves = "simai opening moves: a personality's own OpeningMove (AlliedIFVRush) is the one built"
+let = {first = "lambda k: next((t for t, r in zip(times, rows) if r[k] > 0), 999)", at = "lambda s: next(r for t, r in zip(times, rows) if t >= s)"}
+expect = ["first('战车工厂') <= 107 and first('多功能车') <= 120", "first('机场') >= 190 and at(212)['多功能车'] >= 7"]
+
 [[reading]]
 id = "order_account_production_deposit_feeds_the_barracks"
 scene = {build = "aiskacp", check = "v", until = 110}

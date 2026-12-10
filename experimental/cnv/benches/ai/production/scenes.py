@@ -1974,6 +1974,8 @@ def aiskirm_bench():
         'aiskxn': lambda: mission('CampAISkXN', carrier='name'),   # D 105: the carrier's rename alone
         'aiskxo': lambda: mission('CampAISkXO', carrier='ext'),    # D 105: ra3ext loaded, stock yard, no host
         'aiskirmlow': lambda: mission('CampAISkLow', money=15000),
+        'aiskgil': lambda: mission('CampAISkGil', pid='2AlliedSquadronLeader'),   # check op: Giles' Vindicator rush
+        'aisklis': lambda: mission('CampAISkLis', pid='3AlliedSpecialForces'),    # check op: Lissette's IFV rush
         'aiskirm20': lambda: mission('CampAISk20', money=20000),    # check d: the first tower's time vs 50000
         'aiskjav': lambda: mission('CampAISkJav', jav=True),
         'aiskirmnl': lambda: mission('CampAISkNoLib', lib=False),

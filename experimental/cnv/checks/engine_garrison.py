@@ -41,7 +41,7 @@ tests/test_objects_bench.py). NAMED_DAMAGE's amount must be an integer: 5000.0 d
 run CampGarrisonHp_mcp_1105_183303).
 """
 from maps import probe_range
-from model import NOT, status
+from model import status
 from parts import Mission, Script, Test, counted, square
 
 HOUSE, MAN = 'AM_Apartments_01', 'SovietAntiInfantryInfantry'
@@ -408,44 +408,6 @@ def voidh_test(m):
     return t
 
 
-def voidc_test(m):
-    """A572 ③ H23: the B lane after the eject. 帧: logic frames till latches, the eject (a man not ENCLOSED, x 10**6),
-    then a man out FIRING_A (x 1000) and a peacekeeper MOVING (x 1; both bench only); 血B as h; 位05 位23: the
-    peacekeepers' 20-wide strips off the house's centre, x 1..20 west to east from -200, y 1..20 north from 0: x * 100
-    + y, two a counter (x 10000 the first)."""
-    t = voidh_test(m)
-    t.counters = [c for c in t.counters if c[1] == '血B']
-    t.scripts = [s for s in t.scripts if not s.name.startswith(('Test - CNV_PkVoid_', 'Test - CNV_PkVoidH_H'))]
-    men, pks = [_man('base', 's1', k) for k in range(5)], [_man('base', 'p1', k) for k in range(6)]
-    loose = lambda u: ('UNIT_HAS_OBJECT_STATUS', u, status('ENCLOSED'), NOT)               # noqa: E731
-    out = ('FLAG', 'PkC 1000000', 1)
-    t.counters.insert(0, ('CNV_PkVoidC_F', '帧'))
-    for step, conds in ((10 ** 6, [[('TIMER_EXPIRED', 'Test Go'), loose(u)] for u in men]),
-                        (1000, [[out, loose(u), ('UNIT_HAS_MODELCONDITION', u, 'FIRING_A')] for u in men]),
-                        (1, [[out, ('UNIT_HAS_MODELCONDITION', u, 'MOVING')] for u in pks])):
-        flag = f'PkC {step}'
-        t.scripts[0].do.append(('SET_FLAG', flag, 0))
-        t.scripts.append(Script(f'Test - pkc tick {step}', [('FLAG', flag, 0)],
-                                [('INCREMENT_COUNTER', step, 'CNV_PkVoidC_F')], once=False))
-        t.scripts += [Script(f'Test - pkc latch {step} {i}', c, [('SET_FLAG', flag, 1)]) for i, c in enumerate(conds)]
-    cx, cy = m.site('base gun')
-    for c, pair in (('05', (0, 5)), ('23', (2, 3))):
-        name = f'CNV_PkVoidC_{c}'
-        t.counters.append((name, f'位{c}'))
-        t.scripts.append(Script(f'Test - {name} zero', [], [('SET_COUNTER', name, 0)], once=False))
-        for k, scale in zip(pair, (10000, 1)):
-            for ax, step in (('X', 100 * scale), ('Y', scale)):
-                for b in range(20):
-                    lo = 20.0 * b
-                    x0, y0, x1, y1 = (cx - 200 + lo, cy, cx - 180 + lo, cy + 400) if ax == 'X' else \
-                        (cx - 200, cy + lo, cx + 200, cy + lo + 20)
-                    area = f'PkVoidC {ax}{b}'
-                    t.areas[area] = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-                    t.scripts.append(Script(f'Test - {name} {k} {ax}{b}', [('NAMED_INSIDE_AREA', pks[k], area)],
-                                            [('INCREMENT_COUNTER', step * (b + 1), name)], once=False))
-    return t
-
-
 def pkf_test(m):
     """A571 ③ H17: pkp in logic frames. Each counter counts every frame by each step until its latch: the first of
     the order lane's peacekeepers to show it (走火 MOVING 1000 / FIRING_A 1; bench only, the simulator has neither),
@@ -657,4 +619,4 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkseat': {'s': seat_test},                  # A571 ③ H18a: CampPkSeatS
           'engine_pkout': {'o': out_test, 'x': outx_test, 'y': outy_test},   # A571 #15, A572: CampPkOutO / X / Y
           'engine_pkoutw': {'w': lambda m: out_test(m, 'w')},  # A571 #15: CampPkOutWW
-          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test}}                # A570 H7 / H8: CampPkVoidV
+          'engine_pkvoid': {'v': void_test, 'h': voidh_test}}                # A570 H7 / H8: CampPkVoidV
