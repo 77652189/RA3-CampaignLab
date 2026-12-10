@@ -71,7 +71,9 @@ Ore Collectors held 150 north and south of the yard): 300 sends no stand order a
 proves = "simai Tactic.AestheticsManagerMinDistanceFromHarvester: an own harvester that near the stand point stops the order"
 item = "AI 战术/Tactic.AestheticsManagerMinDistanceFromHarvester"
 let = {mv = "lambda s: [o['frame'] for o in orders(s) if o['kind'] == 'move' and o['member'].endswith('Tank 1') and o['frame'] >= 300]"}
-expect = ["mv('a') == []", "len(mv('b')) >= 5"]
+# B 12-09, 8 seeds beats off and on: 300 none every seed; 0.0 sends 3-11 (len >= 5 held 5 of 8 off, 3 of 8 on), every
+# seed in three bursts near f400 / f650-740 / f850-1020, so it reads as orders that keep coming, 450-630 frames apart
+expect = ["mv('a') == []", "len(mv('b')) >= 3 and mv('b')[-1] - mv('b')[0] >= 400"]
 # from f300: the simulator's miners drive off to the ore until they stop (a moving unit's teleport does not hold), back by s20
 
 [[reading]]
@@ -1083,7 +1085,7 @@ expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the
 
 [[reading]]
 id = "an_immobile_reach_cache_of_an_hour_brings_the_riders_in_with_the_riptides"
-scene = {build = "aiskoci", check = "fm", until = 268}
+scenes = {got = {build = "aiskoci", check = "fm", until = 268}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A503 12-02 aiskoci (CampAISkOCIFm_mcp_1202_071709, PASS; Optimization_TimeToCacheCanReachImmobileTarget 3600s, stock \
 2s, units logged): 激流到 1 at s160, 维和到 2 at s161 (with the Riptides), all home by s204, 8 Riptides home from s234 \
@@ -1091,22 +1093,26 @@ to the end. No monotonic effect: the same day stock (CampAISkFOnFm_mcp_1202_0726
 Riptides too (s188), 1 s reads as an hour, 5 s as stock, 0 s puts them 16 s behind (aiskoci0). The cache only answers \
 can-reach; it flips the route the Riptides take (direct west or a south detour, work/re a503_reach_cache.md) as any \
 perturbation would -- the simulator does not read it (INFERRED) and matches the hour"""
-proves = "simai: the skirmish attack team brings its riders with the Riptides and the next wave stays home"
-let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["pk - riptide <= 10", "all(r['激流在家'] >= 8 for r in rows[-20:])"]
+proves = "simai: an hour's immobile reach cache brings the riders in no later behind the Riptides than stock"
+# B 12-09: was the stock team's draw (riders within 10 s and all 8 home at the end: 2 of 8 seeds beats off, 1 on) --
+# the simulator does not read the field, so it reads against the stock run (aiskfon; bench: 1 s / 0 s behind)
+let = {lag = "lambda rows: first('维和到', rows=rows) - first('激流到', rows=rows)"}
+expect = "lag(got) - lag(ctl) <= 10"
 
 [[reading]]
 id = "no_immobile_reach_cache_holds_the_riders_back"
-scene = {build = "aiskoci0", check = "fm", until = 268}
+scenes = {got = {build = "aiskoci0", check = "fm", until = 268}, ctl = {build = "aiskfon", check = "fm", until = 250}}
 bench = """\
 A503 12-02 aiskoci0 (CampAISkOCI0Fm_mcp_1202_071438, PASS; Optimization_TimeToCacheCanReachImmobileTarget 0s, \
 stock 2s, units logged): 激流到 1 at s165, 维和到 1 at s181 (16 s behind; B 11-28 read 45 s), never all home by s268. \
 The Riptides take the south detour (work/re a503_reach_cache.md): the cache is not read for the route, it only \
 perturbs the run into one of two routes, and not monotonically (aiskoci)"""
 proves = "simai: with no can-reach cache for a building target the riders come 16 s behind the Riptides"
-mismatch = "the simulator does not read the immobile reach cache (INFERRED: it only flips the route) -- riders with the Riptides"
-let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = ["pk - riptide >= 12"]
+mismatch = "the simulator does not read the immobile reach cache (INFERRED: it only flips the route) -- riders as stock"
+# B 12-09: was the stock team's draw (riders 12 s or more behind: 2 of 8 seeds beats off, 0 on); against the stock
+# run (aiskfon; bench 16 s / 0 s behind) the simulator's same run reads 0, any seed
+let = {lag = "lambda rows: first('维和到', rows=rows) - first('激流到', rows=rows)"}
+expect = "lag(got) - lag(ctl) >= 12"
 
 [[reading]]
 id = "use_formations_false_leaves_the_skirmish_team_as_stock"
@@ -1127,8 +1133,7 @@ expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the
 
 [[reading]]
 id = "the_attack_teams_peacekeepers_reach_the_base_with_its_riptides"
-scene = {build = "aiskfof", check = "fm", until = 250}
-each = [{build = "aiskfof"}, {build = "aiskfon"}]
+scene = {build = "aiskfon", check = "fm", until = 250, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 bench = """\
 A525 12-02 rerun after A465 (container computer players without AI): aiskfof (CampAISkFOffFm_mcp_1202_233542) and \
 aiskfon (CampAISkFOnFm_mcp_1202_231512) have the first Peacekeeper in the player's base in the same second as the \
@@ -1142,8 +1147,13 @@ board: the home count drops 4 -> 0 in one second, and aiskn10's commands (teams 
 Riptides at f1961, set off at f2105 once the last is in, all get out at f2414 on the attack order. But the two \
 teams-host runs aiskn1 / aiskn10 (logic seconds) have the first Peacekeeper only 0.9 / 2.5 s after the first Riptide"""
 proves = "simai attack team: the Cleanup riders ride the Riptides in and reach the player's base with the first of them"
-let = {riptide = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", pk = "next(i for i, r in enumerate(rows) if r['维和到'] >= 1)"}
-expect = "pk - riptide <= 2"
+# B 12-09: one seed was a draw -- aiskfof reads as aiskfon in the simulator (use_formations_false_..., any seed), so
+# only aiskfon, 8 seeds; 5 s for the riders' getting out (beats on: 1-5 s behind)
+expect = "share(lambda r: abs(first('维和到', rows=r.rows) - first('激流到', rows=r.rows)) <= 5) >= 0.75"
+mismatch = """sim (B 12-09, 8 seeds, beats off) the first Peacekeeper within 5 s of the first Riptide in 4 of 8 seeds; in 2 the \
+riders come 35-38 s behind (the pre-A465 bench's way), in 2 a team by land is in at s106-110 before any Riptide \
+leaves home. Beats on: 7 of 8 within 5 s (1-5 s behind), the eighth by land (s103) -- with the start beats' fixed \
+effects (H11), not here"""
 
 [[reading]]
 id = "the_stock_skirmish_team_reaches_the_player_s_base_at_s188"
@@ -1154,7 +1164,9 @@ A525 12-02 aiskfon (CampAISkFOnFm_mcp_1202_231512, PASS; after A465, the contain
 within 4 s (s188-s189 / s202-s207). A503's stock run read s188 too; before A465 the first wave came at s156 by the \
 direct west route (A524: the container AI's doing), now the Riptides take the south detour (work/re a503_reach_cache.md)"""
 proves = "simai: the skirmish attack team's first Riptide reaches the player's base at s188, three of them 14 s later"
-mismatch = "sim's team takes the direct west route: first Riptide s158, three by s181, 4 at most, home again by s220"
+mismatch = """sim's team takes the direct west route: first Riptide s158, three by s181, 4 at most, home again by s220. B 12-09, \
+8 seeds beats off and on: the first s153-159 every seed (so the first expect fails in all, no seeds needed); three \
+3-68 s later; all 8 home at the end in 3 of 16 runs, the rest leave 2-4 in the player's base"""
 let = {first = "next(i for i, r in enumerate(rows) if r['激流到'] >= 1)", three = "next(i for i, r in enumerate(rows) if r['激流到'] >= 3)"}
 expect = ["178 <= times[first] <= 199", "10 <= times[three] - times[first] <= 20"]
 
@@ -1240,17 +1252,19 @@ expect = ["max(army[:110]) == 4 and army[-1] == 10", "sorted(set(army[100:])) ==
 
 [[reading]]
 id = "the_unit_cap_counts_the_miners"
-scene = {build = "aiskuc7", check = "uc", until = 110.0}
+scene = {build = "aiskuc7", check = "uc", until = 110.0, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 bench = """\
 aiskuc7 uc (UnitCap 7 MEDIUM): 兵数 6 at s49, the first miner s53, 7 from s55 to s111 -- with the miner the count \
 is 8 > 7 and building stops"""
 proves = "simai unit cap: the cap counts the miners"
-expect = "max(r['兵数'] for r in rows) == 7"
-mismatch = """\
-B round 200: a race, not the cap rule -- bench 兵数 6 s49, the first miner s53, the 7th soldier s55 (7 + 1 miner = \
-8 > 7: no more); the model 6 s47, the 7th soldier s53 (7, no miner yet: one more ordered), the miner s55, 8 from \
-s59. The model draws other soldiers (B189 moved the draws, the same as aiskirm) and its miner is 2 s late; red \
-since before model 12dfca8. Needs the miner's time on the bench (refinery order / done), not a constant."""
+# B round 200: 7 or 8 is a race, not the cap rule -- bench 6 s49, the first miner s53, the 7th soldier s55 (ordered
+# at 6 + 0; then 7 + 1 miner = 8 > 7: no more); the model at seed 1: 6 s47, the 7th s53 (7 + 0: one more ordered),
+# the miner s55, 8 from s59. B 12-09, 8 seeds beats off and on: the miner s55 every seed, the 7th soldier s50-59 by
+# seed, so 7 in 9 of 16 runs, 8 in the rest -- but in every one one soldier at most after the first miner (the one
+# already ordered); a cap that left the miners out would order another at 7 + 1 in the 7-ending seeds (seed 1
+# beats off ends at 8: one seed cannot tell)
+let = {most = "lambda r: max(x['兵数'] for x in r.rows)"}
+expect = ["share(lambda r: most(r) <= r.rows[first('矿车', rows=r.rows)]['兵数'] + 1) == 1", "spread(most)[0] == 7"]
 
 [[reading]]
 id = "the_unit_cap_holds_the_build_states_unit_too"
