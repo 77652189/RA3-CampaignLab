@@ -215,10 +215,13 @@ def production(template, own=None):
 
 def energy(template, own=None):
     """EnergyProduction of the template (0 where it writes none): > 0 supplies the owner's power, < 0 is its demand."""
-    def read(xml):
-        m = re.search(r'\bEnergyProduction="(-?[\d.]+)"', xml)
-        return int(float(m.group(1))) if m else None
-    return _inherited(template, own, read, None) or 0
+    key = _ProductionTemplates.key('production_energy', template, own)
+    if key not in _reads:
+        def read(xml):
+            m = re.search(r'\bEnergyProduction="(-?[\d.]+)"', xml)
+            return int(float(m.group(1))) if m else None
+        _reads[key] = _inherited(template, own, read, None) or 0
+    return _reads[key]
 
 
 def needs(template, own=None):

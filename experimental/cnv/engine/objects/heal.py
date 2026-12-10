@@ -7,6 +7,7 @@ world only through simworld.WORLD_API. The frame loop calls it (simloop's passiv
 import math
 
 import engine.data.units as simunits
+import engine.world.living as simliving
 
 ALIGN = {'passive area heal': 'PassiveAreaEffectBehavior (simheal.py): the SDK rate in 20-frame batches on a shared '
                               'mission-frame phase (frame % 20 == 11, INFERRED), own / allied infantry, the source '
@@ -17,6 +18,13 @@ ALIGN = {'passive area heal': 'PassiveAreaEffectBehavior (simheal.py): the SDK r
 class Heal:
     def __init__(self):
         self.passive_area_of = {}      # template -> simunits.passive_area rule (False: an untested configuration)
+
+    def _areas(self, world, b):
+        """living's where= for passive_area_heal: a template with a PassiveAreaEffect rule (False too: its gap)."""
+        if b.template not in self.passive_area_of:
+            self.passive_area_of[b.template] = simunits.passive_area(b.template, world.own)
+        rule = self.passive_area_of[b.template]
+        return rule is False or bool(rule)
 
     def passive_area_heal(self, world):
         """E70/E163 single engineer, own/allied infantry, scripted status on/off.
@@ -41,12 +49,10 @@ class Heal:
         and self/beneficiary-cap interaction remain gaps.
         """
         cache = self.passive_area_of
-        sources, bodies = [], world.bodies.values()
-        for b in bodies:
+        sources = []
+        for b in simliving.having(world, self._areas):
             if not b.alive:
                 continue
-            if b.template not in cache:
-                cache[b.template] = simunits.passive_area(b.template, world.own)
             rule = cache[b.template]
             if rule is False:
                 world.gap('物体模块', 'PassiveAreaEffectBehavior configuration', '未测的范围效果配置')
@@ -64,7 +70,7 @@ class Heal:
         if any(rule[2] for _, rule in sources):
             world.gap('物体模块', 'PassiveAreaEffectBehavior beneficiary order',
                      'INFERRED: E145只量受益人数；按物体遍历次序选满一人，具体身份顺序未测，见work/re/e145_modulebatch.md')
-        for target in bodies:
+        for target in world.bodies.values():
             if not target.alive or target.hp >= target.max_hp or 'INFANTRY' not in target.kinds:
                 continue
             if target.template == 'SovietScoutVehicle':

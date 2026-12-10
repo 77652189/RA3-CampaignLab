@@ -23,6 +23,7 @@ import engine.objects.modifier as simmodifier
 import engine.world.handle as simworld
 from engine.kernel import interfaces, module
 from engine.modules import locomotor
+import engine.world.living as simliving
 
 SELL_PERCENT = 0.5              # SellPercentage (SDK default); SellTime: engine/modules/sell.py
 HOVER_DRIFT = 0.2               # a frame: a hovering plane's velocity (air_crash)
@@ -322,6 +323,13 @@ class Life:
         return [n for d in world.world.data_of(template, 'FireWeaponWhenDead') if d.fires('NORMAL')
                 for n in self.blasts(world, d.weapon)]
 
+    def _loses(self, world, b):
+        """living's where= for lose_health: a template with a drain (lose_of keeps the rule)."""
+        if b.template not in self.lose_of:
+            self.lose_of[b.template] = simunits.lose_health(b.template, world.own)
+        rule = self.lose_of[b.template]
+        return bool(rule and rule[0])
+
     def lose_health(self, world, frame, toggles_of):
         """LoseHealthUpdate gated by an ObjectStatusValidation (simunits.lose_health): DamagePerSecond / fps a frame
         while the body's own toggle (its ToggleState's bits) carries every RequiredStatus and it has no ForbiddenStatus
@@ -331,13 +339,11 @@ class Life:
         engine_drain a: the retail Dreadnought too -- the press drains (its ToggleState names the module), the script bit
         does not, UNDER_IRON_CURTAIN stops it."""
         cache = self.lose_of
-        for b in world.bodies.values():
+        for b in simliving.having(world, self._loses):
             if not b.alive:
                 continue
-            if b.template not in cache:
-                cache[b.template] = simunits.lose_health(b.template, world.own)
             rule = cache[b.template]
-            if not (rule and rule[0]) or rule[2] & set(b.status):
+            if rule[2] & set(b.status):
                 continue
             toggled = set()
             for i, tm in enumerate(toggles_of(b)):

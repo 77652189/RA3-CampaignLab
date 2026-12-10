@@ -4,6 +4,7 @@ import engine.ai.core as simai  # noqa: E402
 import simsmall  # noqa: E402
 import engine.state.snapshot as simsnap  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
+import engine.world.living as simliving  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 
 
@@ -119,3 +120,24 @@ def test_living_cache_invalidates_when_slaved_enslave_is_called_directly():
     _assert_view(brain.living(), a, b, yard)
     slave.enslave(yard, spawner)
     _assert_view(brain.living(), a, yard)
+
+
+def _lasting(world, body):                  # having's test: a module-level function, the list's key
+    return body.find(interfaces.Lifetime) is not None
+
+
+def test_having_follows_a_module_added_a_death_and_a_new_body_in_bodies_order():
+    world = simsmall.small_world(OBJECTS, model=False)
+    a, b = world.bodies.values()
+    assert simliving.having(world, _lasting) == []
+    world.world.attach(b, 'LifetimeUpdate')         # a module added to a living one (Thing.modules moves)
+    _assert_view(simliving.having(world, _lasting), b)
+    world.world.attach(a, 'LifetimeUpdate')
+    _assert_view(simliving.having(world, _lasting), a, b)
+    world.world.remove(a, 'test')
+    _assert_view(simliving.having(world, _lasting), b)
+    c = world.add('c', UNIT, world.human, 500, 300)
+    world.world.attach(c, 'LifetimeUpdate')
+    _assert_view(simliving.having(world, _lasting), b, c)
+    world.bodies = {k: v for k, v in world.bodies.items() if v is not b}      # another registry: read anew
+    _assert_view(simliving.having(world, _lasting), c)

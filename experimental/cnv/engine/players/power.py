@@ -2,6 +2,11 @@
 from engine.data import units
 
 
+def energetic(world, body):
+    """having's test for the balance: a body that makes or takes power (none other counts)."""
+    return units.energy(body.template, world.own) != 0
+
+
 def balance(owner, bodies, now, relations, energies, template_overrides, emp_disabled):
     """Supply and demand from objects; base power and infiltration are added by the caller.
 

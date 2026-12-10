@@ -4,6 +4,7 @@ sim re-exports them all (`sim.SUPERWEAPON_HITS`, `sim.CURTAIN` still work). The 
 the body's `ready_at` forward and starting a reload on the SpecialPower modules (engine/modules/specialpower.py)."""
 import engine.data.units as simunits
 from engine.kernel import interfaces
+import engine.world.living as simliving
 
 
 def reload_frames(world, b, m):
@@ -12,14 +13,19 @@ def reload_frames(world, b, m):
     return rules['reload'] if rules else 0
 
 
+def _charges(world, b):
+    """living's where= for charge_due: a thing with SpecialPower modules."""
+    return bool(b.modules and b.find(interfaces.SpecialPower))
+
+
 def charge_due(world, frame, unpowered):
     """The first charge of a SpecialPower module with AvailableAtStart false, kept on the module (first_charge): over
     ReloadTime after the frame its thing was made (made_frame; review 141 A388: a script's at frame 19 is ready at
     19 + ReloadTime, not the tick's 1.2 s x 15), a frame later for each frame the thing is unpowered before then
     (A382 bench 11-25 engine_a1cd g: a Chronosphere's 180 s, its owner short of power 30 s, ready 30 s late, paused
     not reset). INFERRED: the other disabled kinds (EMP ...) and a reload a cast started are not paused."""
-    for b in world.bodies.values():
-        for m in b.find(interfaces.SpecialPower) if b.alive and b.modules else ():
+    for b in simliving.having(world, _charges):
+        for m in b.find(interfaces.SpecialPower) if b.alive else ():
             if m.data.at_start or m.ready_at() is not None:
                 continue
             at = m.first_charge()

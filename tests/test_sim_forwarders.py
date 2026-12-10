@@ -65,10 +65,11 @@ FORWARDER_CALLS = {
     ('engine.ai.spots', 'living'): 8, ('engine.ai.build', 'living'): 5, ('engine.ai.hunt', 'living'): 1, ('engine.ai.recruit', 'living'): 1, ('engine.ai.look', 'living'): 4,     # moved with Brain's parts (center_split_plan.md 二), the 20 unchanged
     ('engine.script.cond_object', 'living'): 8, ('engine.script.cond_player', 'living'): 1, ('engine.script.cond_vision', 'living'): 3,
     ('engine.combat.host', 'living'): 3, ('engine.combat.meta_impact', 'living'): 1, ('engine.objects.garrison', 'living'): 1,
-    ('engine.objects.infiltrator', 'living'): 3, ('engine.objects.mine', 'living'): 3, ('engine.objects.modifier', 'living'): 1,
+    ('engine.objects.infiltrator', 'living'): 2, ('engine.objects.mine', 'living'): 1, ('engine.objects.modifier', 'living'): 1,
     ('engine.orders.order', 'living'): 3, ('engine.orders.ability', 'living'): 2, ('engine.orders.hunt', 'living'): 1, ('simproxy', 'living'): 3, ('engine.ai.pullback', 'living'): 1,
     ('engine.objects.special', 'living'): 2, ('engine.combat.sweeps', 'living'): 1,
     ('engine.objects.path', 'living'): 2,       # claims / goal_off_nodes, moved off the Sim (R3 M5 3a)
+    ('engine.world.living', 'living'): 1,       # the views' own method (_LivingViews.living), not the Sim's
 }
 
 # ADR 0037 S0: the Sim's names (methods and fields) each package reaches on the world it is handed, with how many
@@ -91,12 +92,12 @@ SIM_SURFACE = {
                    'production*2 repairs self_power_due seq series shot_clock*2 suppression_tick sweeps t*8 tech_due test*3 '
                    'toggles_of wallet wfire_due world*2',
     'engine.modules': 'pick',     # a module's self.world.gap / living / used are the kernel World's (world_names)
-    'engine.objects': 'add*2 blocks*4 bodies*9 body change*18 cold_of enemy*2 frame_movers*2 frame_now*31 gap*46 ground*5 '
-                      'guessed*5 human*7 kills*2 label*23 living*12 looks m*2 note*19 own*42 player_ups players*3 point '
+    'engine.objects': 'add*2 blocks*4 bodies*6 body change*18 cold_of enemy*2 frame_movers*2 frame_now*31 gap*46 ground*5 '
+                      'guessed*5 human*7 kills*2 label*23 living*9 looks m*2 note*19 own*42 player_ups players*3 point '
                       'reblock*2 relation*6 relations*4 shot_clock t*7 toggles_of topples used*18 weapon_upgrades world*21 '
                       'xml_of*6',   # objects.bridge (A315): the ManagerBody gap / own / blocks_of moved out of Sim.add
     'engine.orders': '_field _fire_obstacles act acting*5 aim areas blocks body*3 can_hit*4 change*5 engineer_entry*2 fight_field fire_spot firing*3 frame_now*10 gap garrison*2 ground*2 hostile hunts*5 in_range label*11 living*6 members mid_aims mm*2 note*9 own*13 point*2 powers_off production*3 reach*5 relation seen seq*7 short_of_power shot_blocked*4 side_sees team_targets*3 toggles_of used*15 wallet waypoints*8 who world*3 xml_of*2',
-    'engine.players': '_life add*3 banned blocks bodies*3 build_frames emp_book frame_now*3 label note own '
+    'engine.players': '_life add*3 banned blocks bodies*3 build_frames emp_book frame_now*3 label note own*2 '
                       'produce_out reblock relations script_disabled t*3 unit_construction_disabled upgrade_done wallet*2 world',
     'engine.ports': 'act*2 add*2 add_team_lookup advance ai ai_paused ai_priorities ai_switches anchored*3 areas '
                     'attachments banned base_construction_disabled blocks*2 bodies*6 body*2 books*2 border box_at '
@@ -129,7 +130,7 @@ SIM_SURFACE = {
     # A562 small.order / run_until (ADR 0045's 算): advance (推进) and commands (下令) are the verbs the SDK entry is
     # there to expose, allowed on purpose (总控 12-07); t / ending go through Observe
     'simsmall': 'add advance bodies*2 commands world',
-    'engine.world': 'bodies*3 world',
+    'engine.world': 'bodies*4 world*2',
     'simai_run': 'advance who',
     'simbench': 'run waypoints',
     'simbench_peak': 'advance*2 bodies*9 ending money move*2 order_build players step*2 t*4',

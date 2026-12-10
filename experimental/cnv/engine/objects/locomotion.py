@@ -14,6 +14,7 @@ import engine.objects.jet as simjet
 import engine.objects.topple as simtopple
 import engine.world.handle as simworld
 from engine.kernel import interfaces
+import engine.world.living as simliving
 
 
 def go_to(world, b, target, reach=0.0, face=None):
@@ -187,6 +188,11 @@ def _crush_box_reach(body, own):
     return math.hypot(major, minor) + math.hypot(x, y)
 
 
+def _crushable(world, o):
+    """living's where= for crush's pool: a thing with a CrushableLevel."""
+    return o.crushable is not None
+
+
 def crush(world, b, x0, y0, precise, pool, attached, topples, destroy):
     """R9 (docs/engine/crush.md, bench 11-06 engine_crush), the tail of b's drive from (x0, y0) (precise: a frame
     mover's frame): a crusher (interfaces.Crush) kills what its footprint passes over that is a lower level -- strictly
@@ -204,7 +210,7 @@ def crush(world, b, x0, y0, precise, pool, attached, topples, destroy):
     seg = dx * dx + dy * dy
     own = world.own
     if not pool:
-        low = [o for o in world.bodies.values() if o.alive and o.crushable is not None and not o.scenery  # living()
+        low = [o for o in simliving.having(world, _crushable) if not o.scenery
                and not o.topple and o.surface == 'ground' and o.serial not in attached]
         props = [_crush_box_reach(o, own) if 'CRUSHABLE_OBSTACLE' in o.kinds else 0.0 for o in low]
         pool += [low, np.array([o.x for o in low]), np.array([o.y for o in low]),

@@ -11,6 +11,7 @@ import math
 import engine.data.units as simunits
 from engine.kernel import interfaces
 from engine.world.handle import CIV, held
+import engine.world.living as simliving
 
 # HOOKS 7, ore mining (docs/engine/mining.md, bench 2026-11-05 engine_mining a-e): a load 250 (retail miners'
 # DeliveryCapacity), loaded at the node in 30 frames starting the frame after the miner docks, unloaded at the refinery
@@ -72,6 +73,15 @@ def mine_extra(node, far):
     return _by_turn(MINE_TURN_EXTRA, _turned_off(node, far))
 
 
+def _miner(world, b):
+    """living's where= for mine_due: a thing with an OreMinerBehavior."""
+    return bool(b.modules) and b.find(interfaces.OreMiner) is not None
+
+
+def _node(world, b):
+    return 'orenode' in b.template.lower()
+
+
 class Mining:
     def __init__(self):
         self.nodes = {}                     # ore node serial -> {'free': frame it takes a miner from, 'gathered', 'at',
@@ -98,11 +108,10 @@ class Mining:
         self.docks = {k: free for k, free in self.docks.items() if free > start}
         # an IMMOBILE one (a script's status) keeps its trip where it stands, as Sim.move skips it (engine_inform_ai:
         # the miners made IMMOBILE stay 450 off the guns; INFERRED: the trip's clock held, not read)
-        miners = [b for b in world.living() if b.modules and b.find(interfaces.OreMiner) is not None
-                  and b.owner != CIV and b.speed > 0 and 'IMMOBILE' not in b.status]
+        miners = [b for b in simliving.having(world, _miner) if b.owner != CIV and b.speed > 0 and 'IMMOBILE' not in b.status]
         if not miners:
             return
-        nodes = [b for b in world.living() if 'orenode' in b.template.lower()]
+        nodes = simliving.having(world, _node)
         # a refinery's own collector, not yet started, looks for its node after the miners already there (it fades
         # in after the map's objects are made; round 189: the placed one claims the node first)
         miners.sort(key=lambda b: b.mine is None and b.unpack_parent is not None)

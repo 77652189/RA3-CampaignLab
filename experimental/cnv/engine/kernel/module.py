@@ -17,6 +17,7 @@ class Thing:
     snapshot (docs/engine/sim-modules.md 9.2) can write the tables back as they were."""
     # The frame recorder reads instance fields. Keep the cache and the number outside that state.
     __slots__ = ('__dict__', '__weakref__', '_find_cache', 'serial')
+    moved = 0       # counts every thing's modules being set: the living views' filtered lists keep till it moves
 
     @property
     def modules(self):
@@ -25,6 +26,7 @@ class Thing:
     @modules.setter
     def modules(self, modules):
         modules = tuple(modules)
+        Thing.moved += 1
         if hasattr(self, '_find_cache'):
             del self._find_cache
         if modules:

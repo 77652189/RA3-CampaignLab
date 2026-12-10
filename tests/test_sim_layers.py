@@ -30,7 +30,7 @@ AI_BRAIN = tuple(sorted(n for n in map(enginefiles.name_of, enginefiles.files())
 # module -> layer (0 world, 1 data, 2 object modules, 3 combat, 4 player systems, 5 unit orders, 6 scripts,
 # 7 frame loop, 8 skirmish AI, 9 report)
 LAYER_OF = {
-    'engine.world.handle': 0,
+    'engine.world.handle': 0, 'engine.world.living': 0,
     'engine': 0, 'engine.kernel': 0, 'engine.kernel.interfaces': 0, 'engine.kernel.module': 0,   # the kernel
     'engine.kernel.factory': 0, 'engine.kernel.schedule': 0, 'engine.kernel.world': 0,          # (tests/test_kernel.py)
     'engine.kernel.snap': 0,                                                                     # step S's values

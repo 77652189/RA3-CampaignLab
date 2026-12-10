@@ -29,6 +29,7 @@ import engine.ports.templates as tport
 import engine.objects.locomotion as simlocomotion
 import engine.objects.power as simpower
 from engine.kernel import factory, interfaces
+import engine.world.living as simliving
 
 
 TAG = 'InfiltratorContain'
@@ -79,6 +80,11 @@ def kind_filter(name):
             plain = tport.attr(fh, 'Rule') == 'NONE' and set(re.findall(r'(\w+)\s*=', fh)) == {'Rule', 'Include'}
             return frozenset(tport.attr(fh, 'Include').split()) if plain and not fi.strip() else None
     return None
+
+
+def _darkens(world, b):
+    """living's where= for Infiltrators.disabled: a template with EnergyDisablingBehavior."""
+    return bool(simunits.module_blocks(b.template, 'EnergyDisablingBehavior'))
 
 
 PEERS = frozenset({'looks'})
@@ -435,5 +441,4 @@ class Infiltrators:
         templates only, a mission's own copy unmodelled)."""
         world = self.world
         return world.frame_now() < self.off_until.get(owner, 0) or any(
-            b.owner == owner and simunits.module_blocks(b.template, 'EnergyDisablingBehavior')
-            for b in world.living())
+            b.owner == owner for b in simliving.having(world, _darkens))

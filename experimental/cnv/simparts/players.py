@@ -11,6 +11,7 @@ import engine.players.power as simplayerpower
 import engine.players.tech as simtech
 import engine.world.handle as simworld
 from engine.world.handle import CIV, same_team
+import engine.world.living as simliving
 
 RALLY_PUSH = 40.0              # a new unit stops this far beyond its factory's NaturalRallyPoint, on the line from
                                # the factory's centre through it: INFERRED, fitted to bench 11-11 engine_production
@@ -271,7 +272,7 @@ class PlayersPart:
         return 'ALLIES'
 
     def power(self, owner):
-        sup, dem = simplayerpower.balance(owner, self.living(), self.frame_now(), self.relations,
+        sup, dem = simplayerpower.balance(owner, simliving.having(self, simplayerpower.energetic), self.frame_now(), self.relations,
                                           self.energies, self.own, self.emp_disabled)
         sup += self.base_power.get(owner, 0)
         return (0 if self.infiltrators.disabled(owner) else sup), dem
