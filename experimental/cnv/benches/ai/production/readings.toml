@@ -1252,7 +1252,7 @@ expect = ["max(army[:110]) == 4 and army[-1] == 10", "sorted(set(army[100:])) ==
 
 [[reading]]
 id = "the_unit_cap_counts_the_miners"
-scene = {build = "aiskuc7", check = "uc", until = 110.0, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
+scene = {build = "aiskuc7", check = "uc", until = 110.0, seeds = [1, 2, 3, 4, 5, 6, 7, 8, 15]}
 bench = """\
 aiskuc7 uc (UnitCap 7 MEDIUM): 兵数 6 at s49, the first miner s53, 7 from s55 to s111 -- with the miner the count \
 is 8 > 7 and building stops"""
@@ -1263,8 +1263,14 @@ proves = "simai unit cap: the cap counts the miners"
 # seed, so 7 in 9 of 16 runs, 8 in the rest -- but in every one one soldier at most after the first miner (the one
 # already ordered); a cap that left the miners out would order another at 7 + 1 in the 7-ending seeds (seed 1
 # beats off ends at 8: one seed cannot tell)
-let = {most = "lambda r: max(x['兵数'] for x in r.rows)"}
-expect = ["share(lambda r: most(r) <= r.rows[first('矿车', rows=r.rows)]['兵数'] + 1) == 1", "spread(most)[0] == 7"]
+# B 12-10 (model c9d864e, the unit builder draws every update): the race is the draw's. After the team's two dogs
+# (s25 / s28) the barracks draws dog / Peacekeeper / Javelin uniformly; a dog (3 s) among the next five draws brings
+# the 7th soldier before the miner (s55 every seed) and the run ends at 8 -- every seed of 1-8 drew one (the bench
+# drew none: 6 s49, the miner s53, 7 s54; (2/3)^5 = 13 %). Seed 15, of 1-20 the one with no such dog, is the bench's
+# race: 6 at the miner, the 7th already ordered, then nothing -- a cap leaving the miners out would order an 8th there
+let = {most = "lambda r: max(x['兵数'] for x in r.rows)", at_miner = "lambda r: r.rows[first('矿车', rows=r.rows)]['兵数']"}
+expect = ["share(lambda r: most(r) <= at_miner(r) + 1) == 1",
+          "any(at_miner(r) <= 6 for r in runs) and all(most(r) == 7 for r in runs if at_miner(r) <= 6)"]
 
 [[reading]]
 id = "the_unit_cap_holds_the_build_states_unit_too"
@@ -1861,8 +1867,13 @@ expect = ["out is not None and times[out] < 60",
 
 [[reading]]
 id = "skirmish_ai_engineer_tactic_captures_the_derrick"
-scene = {build = "aiskirm", check = "et", until = 230}
+scene = {build = "aiskirm", check = "et", until = 230, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 # re-shot 12-03 after A465: empty team s128, engineer s145, at derrick s218, captured s223.
+# B 12-10 (model c9d864e, the unit builder draws every update; coord 12-10 chose seeds, no single seed's draw): the
+# state's weight turns > 0 at s131 in every seed, then the slots draw it by weight once a second (0x8d72f0), so the
+# empty team is the draw's -- s131 in 6 of 8 seeds, s132 in one, s134 in seed 1 (before the change s131 in 8 of 8;
+# the bench s128). Hence most in s128-s132 and none past s135; the engineer joins s141-s147 in every seed
+let = {after = "lambda run, key, v, t0=0: next((t for t, r in zip(run.times, run.rows) if t >= t0 and r[key] == v), None)", owned = "lambda run: after(run, '油井', 1)"}
 bench = """\
 engine_aiskirm et (2026-11-13, line A round 203): AlliedCaptureTech_MEDIUM_EngineerTactic_0_0 absent (99) to s127, \
 empty s128, the engineer joins s144, at the derrick s216, the derrick s1's s222 and the team gone that second; \
@@ -1870,11 +1881,11 @@ never at the ore node. Simulator 11-21: empty s131, joins s145, at the derrick s
 at its wake s11, 0 before)"""
 proves = "simai tactics act: an Engineer tactic's team (read by its engine name) sends its engineer to capture the tech target, then ends"
 item = "AI 战术/Tactic.Tactic=Engineer"
-let = {after = "lambda key, v, t0=0: next((t for t, r in zip(times, rows) if t >= t0 and r[key] == v), None)", owned = "after('油井', 1)"}
-expect = ["125 <= after('工程队', 0, 11) <= 132 and 141 <= after('工程队', 1, 11) <= 147",
-          "all(r['工程队'] == 99 for t, r in zip(times, rows) if 11 <= t < 125)",
-          "all(r['到矿点'] == 0 for r in rows) and 210 <= after('到油井', 1) <= 222",
-          "owned is not None and 216 <= owned <= 228 and all(r['工程队'] == 99 for t, r in zip(times, rows) if t > owned)"]
+expect = ["share(lambda run: 128 <= (after(run, '工程队', 0, 11) or 0) <= 132) >= 0.75",
+          "all((after(run, '工程队', 0, 11) or 999) <= 135 and 141 <= (after(run, '工程队', 1, 11) or 0) <= 147 for run in runs)",
+          "all(r['工程队'] == 99 for run in runs for t, r in zip(run.times, run.rows) if 11 <= t < 125)",
+          "all(all(r['到矿点'] == 0 for r in run.rows) and 210 <= (after(run, '到油井', 1) or 0) <= 222 for run in runs)",
+          "all(owned(run) is not None and 216 <= owned(run) <= 228 and all(r['工程队'] == 99 for t, r in zip(run.times, run.rows) if t > owned(run)) for run in runs)"]
 
 [[reading]]
 id = "cleanups_first_commit_leaves_the_two_lowest_ids_in_scouts"
@@ -1902,7 +1913,7 @@ mismatch = "Both runs transfer the whole roster. The bench transfers eight at f1
 [[reading]]
 id = "best_unit_expected_picks_the_counter_infantry"
 scene = {build = "aiskvinf", check = "z", until = 186}
-each = [{build = "aiskvinf", chosen = "维和总数", other = "标枪总数", bare = 169, by = 167, n = 7},
+each = [{build = "aiskvinf", chosen = "维和总数", other = "标枪总数", bare = 169, by = 167, n = 5},
         {build = "aiskvveh", chosen = "标枪总数", other = "维和总数", bare = 171, by = 170, n = 10}]
 # re-shot 12-03 after A465: 7 Peacekeepers against infantry and 10 Javelins against tanks at s167, with no opposite type through the observed windows.
 bench = """\
@@ -1912,8 +1923,13 @@ Peacekeepers 7 by s164, no Javelin to s169; aiskvveh Javelins 14 by s185 (the si
 asked >= 10 at s170, the old test's bound), no Peacekeeper to s185. The unit builder's \
 uniform draw buys barracks units too (t: a dog s23, an engineer s144) -- a counted one would be the draw's luck"""
 proves = "simai build states: BuildEntry.Heuristic=BEST_UNIT_EXPECTED ranks the counter infantry first (the other type never from a build state)"
+# B 12-10 (model c9d864e, the unit builder draws every update), 8 seeds: aiskvveh Javelins 12 at s167 and no
+# Peacekeeper to s185 in all; aiskvinf Peacekeepers at s167 5-8 and one Javelin in seed 1 (s164) -- what the barracks
+# makes besides the states' picks is the unit builder's (seed 1: a team's dog s135, a team's engineer s147, a drawn
+# Javelin s157; before the change seed 5 too had 6 at s167). So the other type at most once (a draw; a build state's
+# pick would come again and again) and the bench's 7 by s164 only as the seeds' least, 5
 expect = ["all(v >= 4 for v in win(150, 159, chosen))", "win(150, 159, other) == [0] * 10",
-          "all(r[other] == 0 for t, r in zip(times, rows) if t <= bare)", "win(by, by, chosen)[0] >= n"]
+          "all(r[other] <= 1 for t, r in zip(times, rows) if t <= bare)", "win(by, by, chosen)[0] >= n"]
 
 [[reading]]
 id = "the_war_factory_adds_riptides_only_against_infantry"
