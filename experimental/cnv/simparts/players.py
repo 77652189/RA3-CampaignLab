@@ -50,9 +50,9 @@ for _n in ('__setitem__', '__delitem__', 'update', 'setdefault', 'pop', 'popitem
     setattr(Relations, _n, _counted(_n))
 
 
-def owned(sim, owner):
-    """The templates (lower case) of owner's living things: can_build's RequiredObject test."""
-    return {b.template.lower() for b in sim.living() if b.owner == owner}
+def owned(living, owner):
+    """The templates (lower case) of owner's things among `living`: can_build's RequiredObject test."""
+    return {b.template.lower() for b in living if b.owner == owner}
 
 
 def power_factor(supply, demand, rules=LOW_POWER):
@@ -160,7 +160,7 @@ class PlayersPart:
     def can_build(self, owner, template, factory=None, ban=True, have=None):
         """Whether owner's sidebar button for `template` is lit (at `factory`, else at any of owner's that builds it):
         not banned (ALLOW_DISALLOW_ONE_BUILDING; ban=False: the ban not asked), every RequiredObject standing, every
-        NeededUpgrade held there (holds_upgrade; all of them is an inference). have: owned(self, owner), when the
+        NeededUpgrade held there (holds_upgrade; all of them is an inference). have: owned(self.living(), owner), when the
         caller asks of many templates at once (offers)."""
         if ban and (owner, template.lower()) in self.banned:
             return False
@@ -170,7 +170,7 @@ class PlayersPart:
         if ban and status in (2, 3):        # NO / ONLY_BY_AI: a script's press builds all the same (bench, same run);
             return False                    # the player's button refused (INFERRED, not benched)
         objs, ups = simunits.needs(template, self.own)
-        if objs and not set(o.lower() for o in objs) <= (have or owned(self, owner)):
+        if objs and not set(o.lower() for o in objs) <= (have or owned(self.living(), owner)):
             return False
         if not ups:
             return True
@@ -186,7 +186,7 @@ class PlayersPart:
         if (owner, low) in self.banned_ups or ('<All Players>', low) in self.banned_ups:
             return []
         objs, ups = simunits.upgrade_needs(up)
-        if objs and not set(o.lower() for o in objs) <= owned(self, owner):
+        if objs and not set(o.lower() for o in objs) <= owned(self.living(), owner):
             return []
         queued = self.production.buying(owner, low)
         out = []
@@ -202,7 +202,7 @@ class PlayersPart:
     def offers(self, owner):
         """[(template or upgrade, cost, seconds)] owner can build or buy now, each once: the factories' units in their
         sidebar order, then the upgrades its structures' buttons buy (Upgrade_AlliedTech2 at the yard)."""
-        out, have = {}, owned(self, owner)
+        out, have = {}, owned(self.living(), owner)
         for f in self.factories(owner):
             for t in simunits.menu(f.template, self.own, f.upgrades):
                 if t not in out and self.can_build(owner, t, f, have=have):
