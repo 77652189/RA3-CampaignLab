@@ -27,6 +27,29 @@ LOW_POWER = {'penalty': 1.0, 'min': 0.3, 'max': 0.5}   # GameData LowEnergyPenal
                                                         # LowEnergyProductionSpeed (retail; work/re/l2_production.md)
 
 
+class Relations(dict):
+    """(a, b) -> Enemy / Neutral / Friend (Sim.relations; Sim.ai, the woken AIs, too, sharing `memo`): a write counts
+    in `writes` and empties `memo`, Players.enemy's answers (B 12-09: 7.7M calls in a five-minute AI game)."""
+    writes = 0
+    KEPT_AS_DICT = True     # a snapshot keeps it as a dict, written back in place (engine/state/snapshot.py)
+
+    def __init__(self, *a, memo=None):
+        super().__init__(*a)
+        self.memo = {} if memo is None else memo
+
+
+def _counted(name):
+    def write(self, *a, **k):
+        self.writes += 1
+        self.memo.clear()
+        return getattr(dict, name)(self, *a, **k)
+    return write
+
+
+for _n in ('__setitem__', '__delitem__', 'update', 'setdefault', 'pop', 'popitem', 'clear', '__ior__'):
+    setattr(Relations, _n, _counted(_n))
+
+
 def power_factor(supply, demand, rules=LOW_POWER):
     """A player's low-power speed (RA3 1.13, work/re/l2_production.md; docs/engine/production.md): 1 - (1 - min(1, supply / demand))
     x penalty, at least min, and while short at most max (retail: short of power is 0.3 to 0.5 whatever the
@@ -288,14 +311,21 @@ class PlayersPart:
         self.change()
 
     def enemy(self, a, b):
-        """Player a takes player b as an enemy."""
-        if (a, b) in self.relations:
-            return self.relations[(a, b)] == 'Enemy'
-        # the container (Heidelberg, maps/island.py) has Soviet_1..6 all in Player_1's playerEnemies, and they fire
-        # unprompted, woken or not (bench 11-09 engine_scripts9b rel 丁: Soviet_4's tank, no AI script, shoots at s1)
-        a, b = (self.human if p in simworld.OBJECTLESS and not self.retail else p for p in (a, b))   # as the human
-        return {a, b} == {self.human, self.foe} or (a != b and CIV not in (a, b) and self.human in (a, b)
-                                                   and (a in self.ai or b in self.ai or {a, b} <= set(self.players.values())))
+        """Player a takes player b as an enemy; kept in Relations.memo, which a relation written or an AI woken empties
+        (the human, the foe and the players are fixed at the start)."""
+        key, memo = (a, b), getattr(self.relations, 'memo', {})
+        got = memo.get(key)
+        if got is not None:
+            return got
+        if key in self.relations:
+            got = self.relations[key] == 'Enemy'
+        else:   # the container (Heidelberg, maps/island.py) has Soviet_1..6 all in Player_1's playerEnemies, and they
+            # fire unprompted, woken or not (bench 11-09 engine_scripts9b rel 丁: Soviet_4's tank, no AI script, shoots at s1)
+            a, b = (self.human if p in simworld.OBJECTLESS and not self.retail else p for p in key)   # as the human
+            got = {a, b} == {self.human, self.foe} or (a != b and CIV not in (a, b) and self.human in (a, b) and (
+                a in self.ai or b in self.ai or {a, b} <= set(self.players.values())))
+        memo[key] = got
+        return got
 
     def hostile(self, a, t):
         """Body a takes body t as an enemy: the team overrides first, then the players (Generals Team::getRelationship:

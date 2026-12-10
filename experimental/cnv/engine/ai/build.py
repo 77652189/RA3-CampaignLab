@@ -237,7 +237,7 @@ class Build:
         def rel(owner):
             if owner == self.player:
                 return 'SAME_PLAYER'
-            if owner == simworld.CIV or world.relations.get((self.player, owner)) == 'Neutral':
+            if owner == simworld.CIV or self.stance(owner) == 'Neutral':
                 return 'NEUTRAL'
             return 'ENEMIES' if owner in self.view.enemies else 'ALLIES'
         return [[(b.template, rel(b.owner)) for b in live

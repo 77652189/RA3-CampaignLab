@@ -379,6 +379,8 @@ class _Codec:
             return {'$book': snap.encode(dict(vars(v)), self.extra, 'book')}
         if isinstance(v, np.bool_):
             return {'$npbool': bool(v)}
+        if isinstance(v, dict) and getattr(v, 'KEPT_AS_DICT', False):     # simparts.players.Relations: a dict,
+            return snap.encode(dict(v), self.extra, 'dict')                # written back in place (_write)
         if isinstance(v, Command):      # an order the command port keeps (its names and numbers)
             return {'$command': snap.encode({f: getattr(v, f) for f in v.__dataclass_fields__}, self.extra, 'command')}
         if isinstance(v, script_lists.Script):      # one of the map's lists (the executor's): by its key
@@ -501,8 +503,8 @@ def _write(obj, f, e, decode, codec):
         n, e = e['$shared']
     new = decode(e)
     again = isinstance(e, dict) and len(e) == 1 and next(iter(e)) in _NAMED
-    if not again and not codec.template_data(old) and type(old) is type(new) and isinstance(old, _MUTABLE) \
-            and old is not new:
+    if not again and not codec.template_data(old) and isinstance(old, _MUTABLE) and old is not new \
+            and (type(old) is type(new) or getattr(old, 'KEPT_AS_DICT', False) and type(new) is dict):
         if isinstance(old, list):
             old[:] = new
         else:

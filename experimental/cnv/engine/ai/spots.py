@@ -353,9 +353,8 @@ class Spots:
             memo['on'] = str(v).lower() != 'true'
         if not memo['on']:
             return True
-        world = self.world
         near = [(b, br) for b, br in self._radii() if math.hypot(b.x - x, b.y - y) < br]
-        if not any(b.owner != self.player and world.relations.get((self.player, b.owner)) == 'Friend' for b, _ in near):
+        if not any(b.owner != self.player and self.stance(b.owner) == 'Friend' for b, _ in near):
             return True
         return ALLY_OVERLAP_OK and any(b.owner == self.player for b, _ in near)
 

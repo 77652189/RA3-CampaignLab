@@ -148,17 +148,34 @@ class Look:
     def foes(self):
         """The players this one takes as enemies now (Sim.enemy), in the player list's order (target_player walks it
         from the back)."""
-        w = self.world      # then the container's objectless players (an AI's enemy list holds them too)
-        return tuple(p for p in dict.fromkeys((*w.players.values(), *simworld.OBJECTLESS))
-                     if p != self.player and w.enemy(self.player, p))
+        w, memo = self.world, self.still()  # then the container's objectless players (an AI's enemy list holds them too)
+        if 'foes' not in memo:
+            memo['foes'] = tuple(p for p in dict.fromkeys((*w.players.values(), *simworld.OBJECTLESS))
+                                 if p != self.player and w.enemy(self.player, p))
+        return memo['foes']
+
+    def stance(self, owner):
+        """The relation the map or a script set from this player to owner: Enemy / Neutral / Friend, None unset."""
+        return self.world.relations.get((self.player, owner))
+
+    def still(self):
+        """A dict for answers that hold while the world stands still: it moves once a DT tick and the brain thinks
+        every frame (core.Brain.tick looks once a tick too), its ground (version) and relations (writes) change only
+        then -- a new one when the time, the version or a write changes; a fresh one each call where relations do
+        not count their writes (B 12-09 speed: the team maker asked reach of the same idle units every frame)."""
+        writes = getattr(self.world.relations, 'writes', None)
+        stamp = (self.world.t, self.ground.version, writes)
+        if writes is None or self._still[0] != stamp:
+            self._still = (stamp, {})
+        return self._still[1]
 
     def look(self, frame):
         """The view's things (living bodies, including garrisonable scenery, but not other scenery or slaves; the whole map,
         INFERRED) and who got hurt. Rebuilt once a DT tick (bodies move and fight once a tick)."""
         world, tg = self.world, self.host.mod['targets']
-        if self.seen_t == world.t:
+        if self.seen_t == (t := world.t):
             return
-        self.seen_t = world.t
+        self.seen_t = t
         # the enemies follow the relations as they change, no action needed: bench A274 aiallflip, the build picks
         # count s5 from the first pass after PLAYER_RELATES_PLAYER turns it enemy (engine_aiflip)
         self.view.enemies = self.foes()

@@ -109,9 +109,17 @@ def amphibian_on_land(ground, p):
 
 
 def can_route(ground, surface, p, q, drop=frozenset()):
-    """Whether Ground.route finds a way to q with closest=False (drop: route_grid's)."""
-    return (surface == 'air' or can_way(ground, surface, p, q, drop=drop)
-            or (surface == 'both' and amphibian_on_land(ground, p) and can_way(ground, 'ground', p, q, drop=drop)))
+    """Whether Ground.route finds a way to q with closest=False (drop: route_grid's). Kept per exact question until
+    set_blocks clears the cache (B 12-09: the AI's team maker asks the same of idle units every frame)."""
+    if surface == 'air':
+        return True
+    memo, key = ground.cache.setdefault('can route', {}), (surface, p[0], p[1], q[0], q[1], drop)
+    if key not in memo:
+        if len(memo) >= 200000:
+            memo.clear()
+        memo[key] = (can_way(ground, surface, p, q, drop=drop) or (
+            surface == 'both' and amphibian_on_land(ground, p) and can_way(ground, 'ground', p, q, drop=drop)))
+    return memo[key]
 
 
 class Sight:

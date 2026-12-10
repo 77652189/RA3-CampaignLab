@@ -116,7 +116,7 @@ from simparts.fight import FightPart, ATTACK_SLACK, REACH  # noqa: E402,F401  (t
 from engine.objects.modifier import UNDERSIZE  # noqa: E402,F401  (a weapon reach less this, L2)
 from simparts.teams import TeamsPart, SPREAD, TACTICAL_SIDES  # noqa: E402,F401  (the Sim's parts)
 from engine.world.handle import GRID  # noqa: E402,F401  (routing cells, world units; L0)
-from simparts.players import PlayersPart, RALLY_PUSH, LOW_POWER, f32, power_factor  # noqa: E402,F401  (the Sim's parts)
+from simparts.players import PlayersPart, Relations, RALLY_PUSH, LOW_POWER, f32, power_factor  # noqa: E402,F401  (the Sim's parts)
 from engine.objects.special import WFIRE_LAG, WFIRE_REAIM, NONE_TARGET_LAG  # noqa: E402,F401  (weapon-fire abilities, L2)
 import terrain_rules  # noqa: E402,F401  (offline reads sim.terrain_rules; ShroudClearingHeight is world units, our heights / 0.625: engine_visclear a)
 HIGH_STEP = 50.0                # ShroudClearingHeight's default, world (80 ours): a viewer does not discover a cell this much above its own (bench,
@@ -444,7 +444,7 @@ class Sim(ShowPart, ObservePart, TeamsPart, VisionPart, PlayersPart, FightPart):
         self.both = None                    # won and lost in one frame: (first, second)
         self.ra3_only = set()               # RA3-only action / condition names the run used
         self.last_change = 0.0
-        self.ai = {}                        # player -> woken at
+        self.ai = Relations()               # player -> woken at (sharing relations' memo: Players.enemy)
         self.handed = ()                    # skirmish_setup: players taken off their teams after the first frame
         self.library_ai = frozenset()       # the same players, kept (the wake: Sim.act SKIRMISH_AI_MAKE_BASE)
         self.ai_switches = {}               # player -> {AI_SWITCHES name: value} (simai.Brain reads them)
@@ -464,7 +464,7 @@ class Sim(ShowPart, ObservePart, TeamsPart, VisionPart, PlayersPart, FightPart):
         self.made_frame = {}                # team template -> frame its last instance was made by a script (TEAM_CREATED)
         self._engineer_rules = {}           # template -> EngineerContain rule (mission XML is fixed)
         self.mining = simmine.Mining()      # ore nodes and the harvesters' trips (L2)
-        self.relations = dict(getattr(mission, 'relations', {}))   # (a, b) -> Enemy / Neutral / Friend
+        self.relations = Relations(getattr(mission, 'relations', {}), memo=self.ai.memo)   # (a, b) -> Enemy / ...
         self.team_team_rel, self.team_player_rel, self.player_team_rel = {}, {}, {}   # the overrides (hostile)
         self.team_targets = {}                  # body.serial -> the team it was told to attack (TEAM_ATTACK_TEAM)
         self.players = self.wallet.start(dict(mission.map.PLAYERS), getattr(mission, 'sides', {}))   # template money

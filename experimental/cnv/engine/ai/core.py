@@ -183,6 +183,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
         self.ids, self.hp, self.hurt_at = {}, {}, {}     # body name -> Thing id; last hp; id -> frame last hurt
         self.hurt_by = {}               # id of mine -> serial of what hurt it last then (UnderAttackBy)
         self.seen_t = None              # the sim time the view was last built at
+        self._still = (None, {})        # Look.still: answers kept while the world stands still
         self.fired = []                 # (frame, team key, unit, command): unit powers the micro wanted
         self.rec = {'frames': [], 'orders': [], 'deaths': {}}   # HOOKS 9: filled only with SimAI(record=True)
         # the runs the trail saw, first seen first (a run's number is its place + 1; a Run is the plugin's dataclass,
@@ -323,7 +324,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
         """AlphaStrike (a)'s own / allied objects: not the enemies', the civilians' or a Neutral player's."""
         return self.fighters([
             b for b in self.living() if not b.scenery and b.owner and b.owner != simworld.CIV
-            and b.owner not in self.view.enemies and self.world.relations.get((self.player, b.owner)) != 'Neutral'])
+            and b.owner not in self.view.enemies and self.stance(b.owner) != 'Neutral'])
 
     def slot_target(self, ai, key, n):
         """The target of slot n of the team template `key`'s state, None when it has none."""

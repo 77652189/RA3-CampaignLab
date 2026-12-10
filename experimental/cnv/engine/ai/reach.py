@@ -39,14 +39,22 @@ class Reach:
 
     def _routes(self, b, point):
         """(the ground, (b routes to the point, it does through its enemies' walls: None when the first does), the
-        enemies' living wall pieces with their routing shapes)."""
-        g, foes = self.world.ground, self.foes()
+        enemies' living wall pieces with their routing shapes). Kept while the world stands still (Look.still)."""
+        g, memo = self.world.ground, self.still()
         here, way = (b.x, b.y), g.walks(b)
+        key = ('routes', way, here, point)
+        if key in memo:
+            return memo[key]
         if g.can_route(way, here, point):
-            return g, (True, None), []
-        walls = [(w, s) for w in self.living() if 'WALL_PIECE' in w.kinds and w.owner in foes
-                 for s in (simpath.routing_shape(w, None, False),) if s]
-        return g, (False, bool(walls) and g.can_route(way, here, point, frozenset(s for _, s in walls))), walls
+            memo[key] = got = g, (True, None), []
+            return got
+        if 'walls' not in memo:
+            foes = self.foes()
+            memo['walls'] = [(w, s) for w in self.living() if 'WALL_PIECE' in w.kinds and w.owner in foes
+                             for s in (simpath.routing_shape(w, None, False),) if s]
+        walls = memo['walls']
+        memo[key] = got = g, (False, bool(walls) and g.can_route(way, here, point, frozenset(s for _, s in walls))), walls
+        return got
 
     def blocker(self, ai, u, point):
         """TacticsBlock's state-9 hook (A518): None when u has a way to the point or the enemies' walls are not what
