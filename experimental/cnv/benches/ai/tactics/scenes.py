@@ -377,7 +377,8 @@ def aicreate_bench():
             m.units.append(Unit(host, xml, names=dict(unit=host),
                                 what='被动队伍日志电厂：每15帧记录AI队员和激活状态', params=dict(of=plant, every=15)))
             m.put(host, 'east base', 250.0, 400.0, side='s1', role='teams host')
-            m.name, m.ext = f'CampAICr{minimum}C', True
+            # B 12-10 (H12): per-frame unit log -- the frame each Guardian is made, against the team's beat
+            m.name, m.ext, m.ext_logs = f'CampAICr{minimum}C', True, ('units250to700',)
         return m
 
 
