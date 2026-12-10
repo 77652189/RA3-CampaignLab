@@ -24,7 +24,6 @@ from ra3voice import big                            # noqa: E402
 NAME = 'CampNew4'
 OUT = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods', NAME)
 NEW_MAP = c2.NEW_DIR + c2.NEW_STEM + '.map'
-assert c3.STRINGS and NEW_MAP == c3.NEW_DIR + c3.NEW_STEM + '.map'
 EXTRA_FILES = []        # more (big path, bytes) for the mod's big (a music pack's .mus: experimental/music/pack.py)
 CHECKS = []             # f(files) run on the finished file list before it is written (pack.check)
 CACHE_ENTRIES = []      # the map cache's entries of a mod with several maps (package.build_mod levels); [] = cache_entry()

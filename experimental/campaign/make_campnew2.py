@@ -1,13 +1,10 @@
-"""Minimal complete new mission probe (CampNew2): own map folder, own strings, all LOD streams.
+"""The mod's sources, static stream and map folder (once the CampNew2 probe: own map folder, all LOD streams).
 
-  python -I -X utf8 experimental/campaign/make_campnew2.py   -> Documents\\Red Alert 3\\Mods\\CampNew2
-
-Allied campaign = [Allies_New, Allies_1 .. Allies_9]. Allies_New is retail Allies_3 (Heidelberg) with
-  - MapName in a new folder, data\\maps\\official\\CAMP_CNV01_Probe\\ (a copy of the Heidelberg folder: map,
-    pictures, its map streams and their 1.10 / 1.11 patch streams)
-  - new string labels (title, short title, briefing summary, briefing objectives) from data\\mod.str
-Checks: the new strings show (UTF-8 Chinese, with an ASCII "CNV01" tag in case it does not), the copied map
-loads, and the mission exists at every LOD (static / static_l / static_m .12 tables).
+Allied campaign = [Allies_New, Allies_1 .. Allies_9]. Allies_New is retail Allies_3 (Heidelberg) with MapName in a
+new folder, data\\maps\\official\\<stem>\\ (a copy of the Heidelberg folder: map, pictures, and with SHIP_STREAMS
+its map streams and their 1.10 / 1.11 patch streams); the mission exists at every LOD (static / static_l /
+static_m .12 tables). Its own main() and mod.str went in the chain clean-up (C6, 12-09): a build is
+package.build_mod, the frozen probes go through make_campnew4.main.
 """
 import os
 import re
@@ -47,13 +44,6 @@ EXTRA_STATIC = []
 # 'no_portrait': drop the co-op commanders' pictures, 'maps': {slot: map path} more slots with a map of ours (a mod of
 # several missions: package.build_mod with levels)}
 SHELL = None
-STRINGS = [
-    ('MissionName:CNV01', 'CNV01 新关卡测试：海德堡'),
-    ('MissionName:CNV01_Short', 'CNV01 新关卡'),
-    ('BriefingSummary:CNV01', 'CNV01：这是由配音 mod 测试生成的新关卡。地图来自新的文件夹，标题和简报来自 mod 自己的字符串。'),
-    ('MISSIONOBJ:CNV01_1', 'CNV01 目标一：护送基地车'),
-    ('MISSIONOBJ:CNV01_2', 'CNV01 目标二：攻下苏军总部'),
-]
 
 
 def template(xml, base, new_id, label, attrs=None, map_path=None, no_portrait=False):
@@ -157,25 +147,3 @@ def map_files(b=None):
                 continue
             found[b.dir + leaf.lower().replace(OLD_STEM, b.stem)] = v     # the .map is named after its folder
     return sorted(found.items())
-
-
-def mod_str():
-    return ''.join(f'{k}\r\n"{v}"\r\nEND\r\n\r\n' for k, v in STRINGS).encode('utf-8')
-
-
-def main():
-    sources()
-    compile_mod()
-    files = splice_assets.spliced_files(BUILT)
-    maps = map_files()
-    print('map folder copy:', len(maps), 'files', [n.split('\\')[-1] for n, _ in maps])
-    files += maps + [('data\\mod.str', mod_str())]
-    os.makedirs(OUT, exist_ok=True)
-    big.write(os.path.join(OUT, f'{NAME}.big'), files)
-    with open(os.path.join(OUT, f'{NAME}_1.0.skudef'), 'w', encoding='ascii', newline='') as f:
-        f.write(f'mod-game 1.12\r\nadd-big {NAME}.big\r\n')
-    print('->', OUT)
-
-
-if __name__ == '__main__':
-    main()

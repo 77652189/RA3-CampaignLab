@@ -270,26 +270,18 @@ def test_g7_packaging_chain_has_no_import_side_effects():
     assert 'G7 BAD []' in r.stdout, f'importing the chain changed: {r.stdout.strip()}'
 
 
-# G7b (ADR 0016): the product's import tree (build.py, package, the shell; every import, inside functions too, by module
-# file name) reaches none of the frozen probes 23 .. 35 nor make_campchrono: they point the chain's globals at
-# themselves on import, and package.build_mod no longer puts those back (C4, 12-09).
-PRODUCT = (f'{CNV}/build.py', f'{CNV}/package.py', f'{CNV}/shell.py')
+# G7b (ADR 0016): no module but the frozen probes 23 .. 35 and make_campchrono imports one of them (imports inside
+# functions too, by module file name): they point the chain's globals at themselves on import, and
+# package.build_mod no longer puts those back (C4, 12-09), so importing cnv or the units library must never reach one
+# (C6: liberty_kit did, through make_campchrono, until C5).
 PROBES = {f'make_campnew{k}' for k in range(23, 36)} | {'make_campchrono'}
 
 
-def test_g7b_the_product_imports_no_probe():
+def test_g7b_only_probes_import_probes():
     files = [f for f in _tracked() if f.endswith('.py') and not f.startswith((ARCHIVE + '/', 'tests/'))]
-    by_stem = {}
-    for f in files:
-        by_stem.setdefault(PurePosixPath(f).stem, []).append(f)
-    seen, todo = set(PRODUCT), list(PRODUCT)
-    while todo:
-        for g in (g for name in _import_names(_read(todo.pop())) for g in by_stem.get(name, ())):
-            if g not in seen:
-                seen.add(g)
-                todo.append(g)
-    assert len(seen) > 50, 'the walk found almost nothing and would pass vacuously'
-    assert not sorted(f for f in seen if PurePosixPath(f).stem in PROBES)
+    found = {f: _import_names(_read(f)) & PROBES for f in files}
+    assert found['experimental/units/make_campchrono.py'] == {'make_campnew35'}, 'the scan would pass vacuously'
+    assert not sorted(f for f, names in found.items() if names and PurePosixPath(f).stem not in PROBES)
 
 
 # G11 (ADR 0016): an acceptance check only observes. contract.observes(mission, test) lists what a check does to the
