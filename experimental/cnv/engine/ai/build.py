@@ -10,6 +10,10 @@ from engine.ports.command import Command
 from engine.ai.consts import FPS
 
 PLACE_DELAY = 1                     # bench aiopen f1-f3 (opening.PLACE_DELAY): owned 1 frame after the head is full
+# where a refinery the AI set down gives its miner: this far ahead along its facing (bench aiskirm mn, B 12-10,
+# CampAISkirmMn_mcp_1210_124143: refinery 4468.5,2934.9 hd 2.356 at f1060, miner 4442.0,2961.4 at f1120). It decides
+# which node the miner takes (the nearest): 60 south (before) sent both aiskirm miners to one node, one stuck for good
+MINER_AHEAD = 37.5
 
 
 def f32(x):
@@ -291,7 +295,8 @@ class Build:
             self.made[placed.serial] = frame
         self.trace.append((frame, 'own', template))
         world.note('AI', f'{world.who(self.player)} 放下 {template}')
-        self.systems.bring(frame + self.host.unpack(template), template, self.player, x, y, yard.team)
+        gx, gy = (x + MINER_AHEAD * math.cos(a), y + MINER_AHEAD * math.sin(a)) if a is not None else (x, y + 60.0)
+        self.systems.bring(frame + self.host.unpack(template), template, self.player, gx, gy, yard.team)
 
     def later_due(self, frame):
         for b in self.systems.brought(self.player, frame):     # a refinery's free miner (the production rules')

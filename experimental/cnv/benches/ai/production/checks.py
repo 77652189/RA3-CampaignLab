@@ -2948,6 +2948,26 @@ def engine_aiskirm():
         return t
 
 
+    MN_NODES = (('矿点甲', (4173.0, 2987.0)), ('矿点乙', (4279.0, 3093.0)))   # the east field's two nodes, 150 apart
+
+    def mn(m):
+        """B 12-10 矿车卡住: s1's miners on each east node (a square 100 wide on it), its miners and refineries, to 150 s
+        after the wake; ra3ext's per-frame unit log s70-s130 for each miner's track. Simulator (seed 1): both
+        refineries' miners take node 乙, the second waits there from ~s80, 甲 never gets one."""
+        t = Test()
+        s1 = m.player('s1')
+        m.ext, m.ext_logs = True, ('units1050to1950',)
+        t.scripts.append(Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]))
+        m.spawns |= {'AlliedMiner', 'AlliedRefinery'}
+        for i, (lab, xy) in enumerate(MN_NODES):
+            t.areas[f'CNV AI MnNode {i}'] = square(*xy, 50.0)
+            counted(f'CNV_AK_MnN{i}', lab, t, template='AlliedMiner', player=s1, area=f'CNV AI MnNode {i}')
+        counted('CNV_AK_MnAll', '矿车', t, template='AlliedMiner', player=s1)
+        counted('CNV_AK_MnRef', '矿厂', t, template='AlliedRefinery', player=s1)
+        t.bench = [('bench_watch', dict(seconds=m.facts['wake at'] + 150.0, every=1, sheet=False, lines=4))]
+        return t
+
+
     def _strips(t, m, templates, counters):
         """矿场X / 矿场Y-style strip sums of s1's `templates` (rpx's 50-wide strips; up to 3 of a template a strip)."""
         s1 = m.player('s1')
@@ -2987,7 +3007,7 @@ def engine_aiskirm():
 
 
     CHECKS = {'aiskirm': {'a': a, 'b': b, 'c': c, 'd': d, 'g': g, 'h': h, 'i': i, 'j': j, 'k': k, 'l': l, 'm': m,
-                          'n': n, 'o': o, 'p': p, 'pr': pr, 'q': q, 'r': r, 'u': u, 'wv': wv, 'wvx': lambda m: wv(m, True), 'wvb': lambda m: wv(m, 'b'), 'x': x, 'et': et, 'ep': ep, 'eb': eb, 'es': es, 'ib': ib, 'rp': rp, 'rpx': rpx},
+                          'n': n, 'o': o, 'p': p, 'pr': pr, 'q': q, 'r': r, 'u': u, 'wv': wv, 'wvx': lambda m: wv(m, True), 'wvb': lambda m: wv(m, 'b'), 'x': x, 'et': et, 'ep': ep, 'eb': eb, 'es': es, 'ib': ib, 'rp': rp, 'rpx': rpx, 'mn': mn},
               'aiskinb': {'ib': ib},
               'aiskinc': {'ib': ib},
               'aiskind': {'ib': ib},

@@ -324,7 +324,7 @@ class Production:
     def bring(self, due, structure, owner, x, y, team):
         """A structure the skirmish AI's yard set down whole brings its free unit -- a refinery its miner, by name
         (INFERRED, bench aiopen 采矿车) -- out at `due` (its UnpackTime on, the giver's: bench aiopen 667 = refinery
-        + 60), 60 south of (x, y) on `team`; another structure nothing."""
+        + 60), at (x, y) on `team` (the giver works the spot out); another structure nothing."""
         if 'REFINERY' in simunits.stats(structure, self.own)['kinds']:
             unit = structure.replace('Refinery', 'Miner')
             if simunits.table().get(unit.lower()):
@@ -336,7 +336,7 @@ class Production:
         for g in [g for g in self.gifts if g[0] <= frame and g[2] == owner]:
             self.gifts.remove(g)
             _, t, _, x, y, team = g
-            out.append(world.add(simworld.free_name(world, '#ai', t), t, owner, x, y + 60.0, by='skirmish AI',
+            out.append(world.add(simworld.free_name(world, '#ai', t), t, owner, x, y, by='skirmish AI',
                                  at=world.t, team=team))
         return out
 

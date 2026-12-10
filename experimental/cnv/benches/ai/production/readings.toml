@@ -1377,6 +1377,17 @@ B191 (D138 pre-check, read): ring 4 at -3 stands 121 off node A's default spot; 
 test, R or the node radius is not as modelled (D138 1; asked in b191_refinery_ring4.md)"""
 
 [[reading]]
+id = "each_refinery_s_miner_works_its_own_east_node"
+scene = {build = "aiskirm", check = "mn", until = 160.0}
+bench = """\
+B 12-10 aiskirm mn (CampAISkirmMn_mcp_1210_124143, NOEXPECT; unit log f1050-f1950): refineries 4362,2829 / \
+4468,2935 (hd 2.356); the second's miner appears f1120 37.5 ahead along that facing and takes node 乙 (4279,3093), \
+the first's takes 甲 (4173,2987). 矿点甲 first s59, 矿点乙 s80, then each 1 for ~2 s every ~13.4 s, never 2, \
+to s166"""
+proves = "simai: an AI refinery's miner appears ahead along its facing and takes the nearest node (no stuck miner)"
+expect = ["max(win(80, 160, '矿点甲')) == 1", "max(win(80, 160, '矿点乙')) == 1", "min(win(90, 160, '矿点乙')) == 0"]
+
+[[reading]]
 id = "the_collector_shape_reserved_at_the_nodes_moves_no_refinery"
 item = "AI 阵营/ArmyDefinition.PrimaryResourceNodeCollector"
 scenes = {s = {build = "aiskirm", check = "rpx", until = 160.0}, w = {build = "aiskpnw", check = "rpx", until = 160.0}, p = {build = "aiskpnp", check = "rpx", until = 160.0}}
