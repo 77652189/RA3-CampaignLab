@@ -120,9 +120,10 @@ class Look:
         if owner and owner != self.player:
             return None
         if bare == f'defaultSkirmishTeam{self.player}':
+            # the world's team: a unit out is in it before the brain sees it (HOOKS 1: not living())
             held = {id(u) for t in self.ai.teams.teams.values() for u in t.members}
-            return True, [b for b in self.living() if b.owner == self.player and 'STRUCTURE' not in b.kinds
-                          and b.speed > 0 and id(self.wrappers.get(b.serial)) not in held]
+            return True, [b for b in self.world.living(unspawned=True) if b.owner == self.player
+                          and 'STRUCTURE' not in b.kinds and b.speed > 0 and id(self.wrappers.get(b.serial)) not in held]
         key = self.engine_team_names().get(bare)
         if key is None:
             parts = bare.rsplit('_', 2)
@@ -142,8 +143,16 @@ class Look:
         with the player's map-placed war factory and its 3 drones up, and the AI built, ranked and attacked as if
         they were not there; since sim.py spawns them (Codex E 7b9bb57) counting them turned the Peacekeeper's
         expected efficiency against conscripts 0.033 -> 1e-5 (nothing it has hits them) and moved the Cleanup
-        attack. Whether the engine's unit category and the target scan skip slaves (work/re/l4_efficiency.md) is NOT READ."""
-        return self.world.living(unspawned=True)
+        attack. Whether the engine's unit category and the target scan skip slaves (work/re/l4_efficiency.md) is NOT READ.
+        Nor what the world made after the frame the brain is at (HOOKS 1: came)."""
+        return [b for b in self.world.living(unspawned=True) if self.came(b)]
+
+    def came(self, b):
+        """Whether the body was in the world by the brain's frame: the world runs a DT tick before the brain catches
+        up, and a body made on the way to frame f has made_at (f - 1) / FPS (the frame's clock moves on in its
+        scripts cell); placed before the first frame (made_at 0) or since the tick (by the AI: made_at the world's t)
+        always."""
+        return b.made_at <= 0 or round(b.made_at * FPS) < self.frame or b.made_at >= self.world.t - 1e-6
 
     def foes(self):
         """The players this one takes as enemies now (Sim.enemy), in the player list's order (target_player walks it

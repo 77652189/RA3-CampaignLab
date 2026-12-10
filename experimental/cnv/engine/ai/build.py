@@ -183,6 +183,7 @@ class Build:
                 not any(template in self.host.menu(f.template) for f in self.factories()):
             return False
         self.unit_q.append(template)
+        self.order_units(self.frame)
         return True
 
     def upgrade_offers(self, ai, frame, upgrades):
@@ -209,7 +210,7 @@ class Build:
             fs = [f for f in ready if t in self.host.menu(f.template)]
             if not fs:
                 continue
-            idles = tuple(f.name for f in fs if not systems.busy(f)
+            idles = tuple(f.name for f in fs if not self.factory_busy(f)
                           and not any(q in self.host.menu(f.template) for q in self.unit_q))
             idle = bool(idles)
             kinds = self.host.kinds(t)
@@ -229,7 +230,7 @@ class Build:
         world, systems = self.world, self.systems
         ready = [f for f in self.factories() if self.frame >= self.made.get(f.serial, -10 ** 9)
                  + self.host.unpack(f.template) and template in self.host.menu(f.template)
-                 and not systems.busy(f) and not any(q in self.host.menu(f.template) for q in self.unit_q)]
+                 and not self.factory_busy(f) and not any(q in self.host.menu(f.template) for q in self.unit_q)]
         if not ready:
             return []
         live = [b for b in self.living() if not b.scenery]
@@ -299,16 +300,29 @@ class Build:
 
     # ---- units, one at a time a factory
     def unit_due(self, frame):
-        world, systems = self.world, self.systems
-        for b in world.living():                    # what came out of a factory since: the trace
+        self.later = set()
+        for b in self.world.living():               # what came out of a factory since: the trace
             if b.owner == self.player and b.name.startswith('#made') and b.serial not in self.made:
+                if not self.came(b):
+                    self.later.add(b.made_by)   # out later in the tick: its factory busy till then (HOOKS 1)
+                    continue
                 self.made[b.serial] = frame
                 self.trace.append((frame, 'out', b.template))
                 self.give('fill_body', b)       # a body simunits does not know (HOOKS 6)
+        self.order_units(frame)
+
+    def factory_busy(self, f):
+        """A job in its queue, or its last unit out later in the tick than the brain's frame (HOOKS 1)."""
+        return self.systems.busy(f) or f.name in self.later
+
+    def order_units(self, frame):
+        """unit_q's units ordered at free, unpacked factories that make them: as they come out and the frame the AI
+        wants one (bench aicr1c: brain f151, a Guardian out f312 = progress from f152)."""
+        systems = self.systems
         for t in list(self.unit_q):
             free = [f for f in self.factories() if t in self.host.menu(f.template)
                     and frame >= self.made.get(f.serial, -10 ** 9) + self.host.unpack(f.template)
-                    and not systems.busy(f)
+                    and not self.factory_busy(f)
                     and systems.can_build(self.player, t, f)]   # its tier there (review 1120aa: order_build's own test)
             if free and self.commands.do(Command(          # at the free one it picked, by serial (same-name 11-19b
                     'build', f'ai:{self.player}', player=self.player, template=t,   # N03: not the shortest queue,

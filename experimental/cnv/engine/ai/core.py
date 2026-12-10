@@ -44,8 +44,10 @@ every frame (the simulator moves in DT ticks; the AI is ticked for each frame of
               map (INFERRED; the view's things are every living body that is not scenery).
 
 HOOKS (numbers the other files cite; 2-5 and 8 are done in the simulator and gone, B 12-07):
-  1. the AI is ticked after a whole DT tick (ai_port.drive), SimAI.tick then catching up frame by frame, so a unit
-     queued once the last left the door starts up to 7 frames late (Riptides 165 apart, bench 161);
+  1. the AI is ticked after a whole DT tick (ai_port.drive), SimAI.tick then catching up frame by frame: a job it
+     queues at frame f is built on from f + 1 (Production.catch_up), and at f it sees only what the world had made
+     by f (Brain.living; a factory whose unit comes out later in the tick is busy) -- bench aicr1c / aicr3c 12-10,
+     a Guardian every 161 frames, each in the team at the recruit beat after it is out (work/re b1210_beats_split);
   6. a body the template table misses (the Riptide's AlliedAntiInfantryVehicle_Ground): engine/objects/body.fill;
   7. ore mining: engine/objects/mine.py;  9. the read-only run record: engine/ai/record.py.
 """
@@ -175,6 +177,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
         self.yard_q = {}                # yard serial, or (serial, 'defense') -> [job]
         self.yard_rest = {}             # the same key -> the last frame it starts nothing (the one after a put)
         self.unit_q = []                # [template] waiting for a free, unpacked factory that makes it
+        self.later = set()              # factories whose unit the world put out later in the tick (busy: unit_due)
         self.made = {}                  # body serial -> frame it came (same-name sweep 11-19b O63: not by name) (structures: unpack; units: the trace)
         self.wrappers = {}              # body serial -> Unit (by serial: review 11-19 q P2 #1)
         self.trace = []                 # (frame, 'own' | 'out', template): what came when
@@ -389,6 +392,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
 
     def tick(self, frame):
         self.frame = frame
+        self.systems.catch_up(self.player, frame - 1)   # what it ordered last frame builds from this one (HOOKS 1)
         # aiexpc, aibs3old and aieng hand over the starting yards after the brain is attached.
         if not self._has_initial_yards and (yards := self.yards()):
             self._set_initial_yards(yards)

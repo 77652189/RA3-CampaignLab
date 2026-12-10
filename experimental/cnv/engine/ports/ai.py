@@ -131,6 +131,10 @@ class PlayerSystems:
         """Whether the factory has a production job queued."""
         return self._production.busy(factory.serial)
 
+    def catch_up(self, player, frame):
+        """The player's jobs queued since the world's last frame built on from the frame after `frame` (Production.catch_up)."""
+        self._production.catch_up(player, frame)
+
     def making(self, factory):
         """The templates of the factory's queued production jobs."""
         return [j['template'] for j in self._production.jobs(factory.serial)]

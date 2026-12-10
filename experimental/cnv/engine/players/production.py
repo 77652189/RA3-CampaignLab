@@ -73,6 +73,7 @@ class Production:
         self.placing = []               # (frame, structure, owner, team, x, y, by): a builder's, to put down (R5)
         self.pack_hold = {}             # a yard packing's frames held after, by serial (review 1119p #3: unsorted)
         self.gifts = []                 # (due, unit, owner, x, y, team): free units brought, out when due (bring)
+        self.fresh = []                 # (serial, job) queued since due last ran (catch_up)
 
     @property
     def own(self):                     # the mission's own XML, the host's (one read point)
@@ -84,6 +85,7 @@ class Production:
     def queue(self, serial, job):
         """Sim.order_build's job at the end of the factory's queue."""
         self.queues.setdefault(serial, []).append(job)
+        self.fresh.append((serial, job))
 
     def put(self, serial, jobs):
         """The factory's queue set to `jobs` (simbattlefield's file), last in the order; none: no queue."""
@@ -102,41 +104,60 @@ class Production:
         (ALLOW_DISALLOW_ONE_BUILDING 0) stands, keeps what it paid and goes on when let go -- not cancelled, not
         refunded (bench 2026-11-09 engine_production g). A factory a script disabled (NAMED_SET_DISABLED, any type)
         pays nothing and makes nothing, click or press (bench engine_baseban e; its queue kept: INFERRED). A factory gone takes its queue (keyed by serial: O31)."""
-        world, peers = self.world, self.peers
         start = frame if self.produced_to is None else self.produced_to + 1
-        self.produced_to = frame
+        self.produced_to, self.fresh = frame, []
         if not self.queues:
             return
         for fr in range(start, frame + 1):
             for serial in list(self.queues):
-                f, q = self._factory(serial), self.queues[serial]
-                if f is None or not f.alive or not q:
-                    del self.queues[serial]
-                    continue
-                if serial in peers.script_disabled:
-                    continue                # NAMED_SET_DISABLED on: nothing paid, nothing out (engine_baseban e)
-                create, rally, door = simunits.exit_of(f.template, self.own)
-                for job in [j for j in q if j['full'] is not None and fr >= j['full'] + (0 if 'upgrade' in j else door)
-                            and not self.waits(f, j)]:
-                    if not peers.wallet.instal(job['owner'], job, 100.0):
-                        continue            # a file's full job not paid up (simbattlefield) waits for its rest
-                    q.remove(job)
-                    if 'upgrade' in job:
-                        peers.upgrade_done(f, job)
-                    else:
-                        peers.produce_out(f, job, create, rally)
-                job = q[0] if q and q[0]['full'] is None else None   # one at the door holds the line
-                if job is None or self.held(job):
-                    continue                # banned: the first job stands, paid so far kept, the queue behind it too
-                step = f32(100.0 / peers.build_frames(job['secs'], job['owner']))
-                nxt = f32(job['progress'] + step)
-                if not peers.wallet.instal(job['owner'], job, nxt):
-                    continue
-                if job['progress'] == 0.0 and 'upgrade' not in job:
-                    job['academy_friendships'] = self._academy_friendships(job['owner'])
-                job['progress'] = nxt
-                if nxt >= 100.0:
-                    job['full'] = fr
+                self._step(serial, fr)
+
+    def catch_up(self, owner, frame):
+        """The owner's jobs queued since due last ran, each while it heads its factory's queue, built on from `frame` + 1
+        to the frame due reached: an order the AI gave at `frame` after the world had run the whole DT tick (it is
+        ticked frame by frame after) starts the frame after it was given, as one given between the frames does (bench
+        aicr1c / aicr3c 12-10: a Guardian ordered f151 is out f312, 161 frames a Guardian; without it 165)."""
+        if self.produced_to is None:
+            return
+        mine = [(s, j) for s, j in self.fresh if j['owner'] == owner]
+        self.fresh = [(s, j) for s, j in self.fresh if j['owner'] != owner]
+        for serial, job in mine:
+            for fr in range(frame + 1, self.produced_to + 1):
+                if not (q := self.queues.get(serial)) or q[0] is not job:
+                    break               # gone (cancelled, or a job ahead of it)
+                self._step(serial, fr)
+
+    def _step(self, serial, fr):
+        """Frame `fr` of one factory's queue (due's rules)."""
+        peers = self.peers
+        f, q = self._factory(serial), self.queues[serial]
+        if f is None or not f.alive or not q:
+            del self.queues[serial]
+            return
+        if serial in peers.script_disabled:
+            return                      # NAMED_SET_DISABLED on: nothing paid, nothing out (engine_baseban e)
+        create, rally, door = simunits.exit_of(f.template, self.own)
+        for job in [j for j in q if j['full'] is not None and fr >= j['full'] + (0 if 'upgrade' in j else door)
+                    and not self.waits(f, j)]:
+            if not peers.wallet.instal(job['owner'], job, 100.0):
+                continue                # a file's full job not paid up (simbattlefield) waits for its rest
+            q.remove(job)
+            if 'upgrade' in job:
+                peers.upgrade_done(f, job)
+            else:
+                peers.produce_out(f, job, create, rally)
+        job = q[0] if q and q[0]['full'] is None else None   # one at the door holds the line
+        if job is None or self.held(job):
+            return                      # banned: the first job stands, paid so far kept, the queue behind it too
+        step = f32(100.0 / peers.build_frames(job['secs'], job['owner']))
+        nxt = f32(job['progress'] + step)
+        if not peers.wallet.instal(job['owner'], job, nxt):
+            return
+        if job['progress'] == 0.0 and 'upgrade' not in job:
+            job['academy_friendships'] = self._academy_friendships(job['owner'])
+        job['progress'] = nxt
+        if nxt >= 100.0:
+            job['full'] = fr
 
     def waits(self, f, job):
         """A yard's structure (CONSTRUCTION_YARD_CONSTRUCT) full in the queue waits there to be placed, holding the line
