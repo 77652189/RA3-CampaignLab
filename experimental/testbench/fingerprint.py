@@ -1,5 +1,5 @@
 """Build fingerprint: proof that a refactor leaves the built mods byte-identical (ADR 0016).
-Builds the three targets into work/fingerprint/<label>/out (CNV_OUT_DIR, parts.assemble: never into the
+Builds the targets into work/fingerprint/<label>/out/<target> (CNV_OUT_DIR, parts.assemble: never into the
 installed Mods) and records, per target, the sha1 of every file inside each .big plus every other file of the mod folder.
     python -I -X utf8 experimental/testbench/fingerprint.py record <label> [--verbose]
     python -I -X utf8 experimental/testbench/fingerprint.py diff <labelA> <labelB> [--verbose]   (exit 0 = identical)
@@ -19,9 +19,11 @@ from ra3voice import big  # noqa: E402
 
 BUILD = os.path.join(labpaths.ROOT, 'experimental', 'cnv', 'build.py')
 # target -> (build.py arguments, the mod folder it makes)
-TARGETS = {'a4': (['a4'], 'CampA4'),
+# (one level without packs, one with music / voice / video, a level in the shell, the shell with every level)
+TARGETS = {'a8': (['a8'], 'CampA8'),
+           'a4': (['a4'], 'CampA4'),
            'shell': (['a4', '--shell'], 'CampShell'),
-           'shell_intl': (['a4', '--shell', '--lang', 'intl'], 'CampShellEn')}
+           'campaign': (['campaign', '--shell'], 'CampShell')}
 FP = os.path.join(labpaths.WORK, 'fingerprint')
 CAP = 30                                        # diff lines per target without --verbose
 
@@ -67,10 +69,11 @@ def record(label, verbose):
     before, result, bad = mods_stamp(), {}, 0
     for target, (args, mod) in TARGETS.items():
         log = os.path.join(logs, f'fingerprint_{label}_{target}.log')
+        own = os.path.join(out_dir, target)       # shell and campaign are both CampShell: a folder each
         with open(log, 'wb') as f:
             code = subprocess.run([sys.executable, '-I', '-X', 'utf8', BUILD] + args, cwd=labpaths.ROOT, stdout=f,
-                                  stderr=subprocess.STDOUT, env=dict(os.environ, CNV_OUT_DIR=out_dir)).returncode
-        mod_dir = os.path.join(out_dir, mod)
+                                  stderr=subprocess.STDOUT, env=dict(os.environ, CNV_OUT_DIR=own)).returncode
+        mod_dir = os.path.join(own, mod)
         if code or not os.path.isdir(mod_dir):
             tail = open(log, encoding='utf-8', errors='replace').read().splitlines()[-5:]
             print(f'{target}: BUILD FAILED (exit {code}), see {log}\n  ' + '\n  '.join(tail))

@@ -39,6 +39,8 @@ def bridge_units():
             draw = ET.SubElement(draws, q + 'ScriptedModelDraw', id='ModuleTag_Draw')
             ET.SubElement(draw, q + 'ModelConditionState', ParseCondStateType='PARSE_DEFAULT')
         doc = ET.Element(q + 'AssetDeclaration')
+        bases = ET.SubElement(doc, q + 'Includes')  # the stock file's bases (BaseBridge ...), or the shell's map misses them
+        bases.extend(i for i in root.find(q + 'Includes') if i.get('source', '').startswith('DATA:'))
         doc.append(obj)
         yield Unit(name, ET.tostring(doc, encoding='unicode'), what='A1 bridge mechanics')
     yield Unit(ART, f'''<AssetDeclaration xmlns="{NS}">
