@@ -29,7 +29,7 @@ import sim  # first: it puts experimental/campaign on sys.path
 import mapstudy  # noqa: E402
 import mapterrain  # noqa: E402
 import mapxml  # noqa: E402
-import maprender  # noqa: E402
+import mapscript  # noqa: E402
 from model import Obj  # noqa: E402
 
 WAYPOINT = '*Waypoints/Waypoint'
@@ -65,7 +65,7 @@ class RetailMission:
 
     def __init__(self, name):
         self.name = name
-        self.file = m = maprender.load(name)
+        self.file = m = mapscript.load(name)
         props = mapstudy.players(m)
         self.sides = {n: p for n, p in props.items()}
         human = next((n for n, p in props.items() if p.get('playerIsHuman')), 'Player_1')
@@ -191,7 +191,7 @@ def _library_map(name):
     import labpaths
     arc = os.path.join(labpaths.GAME, 'Data', LIBRARIES)
     try:
-        return maprender.load(f'{arc}::libraries\\{name}\\{name}.map')
+        return mapscript.load(f'{arc}::libraries\\{name}\\{name}.map')
     except KeyError:
         return None
 

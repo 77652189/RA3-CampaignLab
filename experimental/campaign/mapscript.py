@@ -486,6 +486,70 @@ def campaign_maps():
     return p, [n for n, _, _ in big.read_index(p) if n.lower().endswith('.map')]
 
 
+MODS = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods')
+
+
+def _staging():
+    import labpaths
+    return os.path.join(labpaths.WORK, 'staging')
+
+
+def _retail(name):
+    """(archive, in-archive path) of the one retail campaign map whose name is `name` (exactly, else a part of it
+    matching one map), or None -- a mod folder of that name wins, so this runs only once that was not found."""
+    for base in (MODS, _staging()):
+        if os.path.exists(os.path.join(base, name, name + '.big')):
+            return None
+    import mapstudy
+    hits = mapstudy.retail_maps([name])
+    exact = [h for h in hits if h[3] == name]
+    hits = exact or hits
+    return (hits[0][1], hits[0][2]) if len(hits) == 1 else None
+
+
+def load(source):
+    """The map reader's one entrance (ADR 0047: any .map): MapFile from the bytes of a .map, a .map file (one not
+    committed too), a mod .big, a mod name (Mods folder, then work\\staging), or a retail campaign map by its name (a
+    part of it, e.g. 'camp_a01_brightonbeach_smith': read from the game's MapsCampaign.big by its in-archive path;
+    `archive.big::inner\\path.map` names one explicitly)."""
+    if isinstance(source, (bytes, bytearray)):
+        return MapFile(bytes(source))
+    if '::' in source:
+        arc, inner = source.split('::', 1)
+        return MapFile(big.read_files(arc, [inner])[inner])
+    if not os.path.exists(source):
+        retail = _retail(source)
+        if retail:
+            return MapFile(big.read_files(retail[0], [retail[1]])[retail[1]])
+    if not os.path.exists(source):
+        for base in (MODS, _staging()):
+            cand = os.path.join(base, source, source + '.big')
+            if os.path.exists(cand):
+                source = cand
+                break
+        else:
+            raise SystemExit(f'not found: {source} (no .map/.big, and no mod of that name in {MODS} or {_staging()})')
+    if source.lower().endswith('.big'):
+        names = [e[0] for e in big.read_index(source)]
+        maps = [n for n in names if n.lower().endswith('.map')]
+        if not maps:
+            raise SystemExit(f'{source}: no .map inside')
+        data = big.read_files(source, maps[:1])
+        data = data[maps[0]] if isinstance(data, dict) else data[0]
+    else:
+        with open(source, 'rb') as fh:
+            data = fh.read()
+    return MapFile(data)
+
+
+def save(m, path):
+    """Write MapFile `m` as a .map file at `path` (its folder made); returns the path."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(m.map_file())
+    return path
+
+
 def round_trips(data):
     """True when the map file `data` (any compression: retail, ours, WorldBuilder's EAR) reads and writes back chunk
     for chunk byte for byte, and the editor's encoders reproduce every argument, script header, objective list and

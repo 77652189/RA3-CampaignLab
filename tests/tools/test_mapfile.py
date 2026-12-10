@@ -26,6 +26,17 @@ def test_committed_maps_round_trip_worldbuilders_save_too():
     assert [p.name for p in maps if not mapscript.round_trips(p.read_bytes())] == []
 
 
+def test_load_takes_a_path_or_bytes_and_save_writes_it_back(tmp_path):
+    m = mapscript.load(str(WORLDBUILDER))
+    out = mapscript.save(m, str(tmp_path / 'draft' / 'a.map'))     # a folder not there yet
+    assert mapscript.load(pathlib.Path(out).read_bytes()).chunk_bytes == m.chunk_bytes
+
+
+@needs_game
+def test_load_finds_a_retail_map_by_its_name():
+    assert mapscript.load('camp_a01_brightonbeach').chunk_bytes[:4] == b'CkMp'
+
+
 @needs_game
 @pytest.mark.parametrize('name', mapscript.campaign_maps()[1] if os.path.exists(GAME_MAPS) else [])
 def test_retail_campaign_maps_round_trip(name):

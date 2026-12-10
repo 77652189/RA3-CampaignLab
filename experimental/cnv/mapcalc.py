@@ -55,8 +55,7 @@ def map_file(src):
 
 def open_world(src):
     """A Sim of the map, nothing run, no model: the one place that reads a map. The reading is retail.RetailMission's
-    (maprender.load, mapterrain.terrain: D's S5); D's S8 `load(src)` (work/re/d_mapbase_plan.md 3) takes the first's
-    place there, and here at most the call below changes. The human and FOE take each other as enemies (a draft map
+    (mapscript.load, mapterrain.terrain: the map reader's two entrances, docs/engine/sdk-surface.md 5). The human and FOE take each other as enemies (a draft map
     names no enemy side)."""
     m = retail.RetailMission(map_file(src))
     for pair in ((m.map.PLAYERS['p1'], FOE), (FOE, m.map.PLAYERS['p1'])):

@@ -65,8 +65,6 @@ def _retail_texture(name, _files={}):
     except (KeyError, OSError):
         return None
 OUT_DIR = os.path.join(labpaths.WORK, 'maps')
-MODS = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods')
-STAGING = os.path.join(labpaths.WORK, 'staging')
 OWNER_COLOURS = [('Soviet', (225, 50, 40)), ('Japan', (240, 200, 30)), ('Empire', (240, 200, 30)),
                  ('Allie', (50, 120, 240)), ('Player', (50, 120, 240))]
 NEUTRAL = (200, 200, 200)
@@ -260,50 +258,7 @@ def render(m, out, px=4, around=None, bench_view=False, water=newmap.WATERLINE, 
     return out
 
 
-def _retail(name):
-    """(archive, in-archive path) of the one retail campaign map whose name is `name` (exactly, else a part of it
-    matching one map), or None -- a mod folder of that name wins, so this runs only once that was not found."""
-    for base in (MODS, STAGING):
-        if os.path.exists(os.path.join(base, name, name + '.big')):
-            return None
-    sys.path.insert(0, HERE)
-    import mapstudy
-    hits = mapstudy.retail_maps([name])
-    exact = [h for h in hits if h[3] == name]
-    hits = exact or hits
-    return (hits[0][1], hits[0][2]) if len(hits) == 1 else None
-
-
-def load(source):
-    """MapFile from a .map file, a mod .big, a mod name (Mods folder, then work\\staging), or a retail campaign
-    map by its name (a part of it, e.g. 'camp_a01_brightonbeach_smith': read from the game's MapsCampaign.big by its
-    in-archive path; `archive.big::inner\\path.map` names one explicitly)."""
-    if '::' in source:
-        arc, inner = source.split('::', 1)
-        return mapscript.MapFile(big.read_files(arc, [inner])[inner])
-    if not os.path.exists(source):
-        retail = _retail(source)
-        if retail:
-            return mapscript.MapFile(big.read_files(retail[0], [retail[1]])[retail[1]])
-    if not os.path.exists(source):
-        for base in (MODS, STAGING):
-            cand = os.path.join(base, source, source + '.big')
-            if os.path.exists(cand):
-                source = cand
-                break
-        else:
-            raise SystemExit(f'not found: {source} (no .map/.big, and no mod of that name in {MODS} or {STAGING})')
-    if source.lower().endswith('.big'):
-        names = [e[0] for e in big.read_index(source)]
-        maps = [n for n in names if n.lower().endswith('.map')]
-        if not maps:
-            raise SystemExit(f'{source}: no .map inside')
-        data = big.read_files(source, maps[:1])
-        data = data[maps[0]] if isinstance(data, dict) else data[0]
-    else:
-        with open(source, 'rb') as fh:
-            data = fh.read()
-    return mapscript.MapFile(data)
+load = mapscript.load          # the finder is the read layer's (S8, 12-09): path / mod / retail name / bytes
 
 
 def main():
