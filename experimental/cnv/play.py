@@ -189,6 +189,8 @@ def _walked(mod, seconds, inject, ext_env, log, go=None, skirmish=False):
             r = S.start(mod, hold=False, steps=harness.skirmish_steps() if skirmish else None)
     except harness.BenchError as e:
         return {'inject': 'no', 'reason': f'menus: {e}', 'bench_run': S.run_dir}
+    with open(os.path.join(os.path.dirname(log), 'live.txt'), 'w', encoding='utf-8') as f:
+        f.write(S.run_dir)                              # where the log is while it runs (send)
     t0, x1_at, seen = time.monotonic(), None, 0
     while S.p.poll() is None and (seconds is None or time.monotonic() - t0 < seconds):
         time.sleep(1)
@@ -245,6 +247,7 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=N
         env.setdefault('RA3EXT_UNITS', UNITS_PLAY)          # the mod's own `units` word wins (a bench probe)
         env.setdefault('RA3EXT_SCRIPTS', '1')               # D200: scr: lines, the script timeline
         env.setdefault('RA3EXT_OVERLAY', '1')               # D201: range rings of the selection, recent scripts
+        env.setdefault('RA3EXT_SPAWN', '1')                 # D209: `play.py cmd "spawn ..."` while it runs
         if save:                                            # D206: into this run's folder, never the player's saves
             os.makedirs(os.path.join(run_dir, 'saves'), exist_ok=True)
             env['RA3EXT_SAVE'] = f'every{save}@' + os.path.join(run_dir, 'saves')
@@ -309,6 +312,36 @@ def template_names():
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f)
     return out
+
+
+def send(line, wait=10.0):
+    """D209: one command line into the newest unfinished run (no meta.json yet), e.g. `spawn <template> [n=<k>]
+    [p=<player>] [at=<x>,<y>|at=sel]`: ra3ext reads ra3ext_cmd.txt once a logic frame and deletes it. Written under
+    a temporary name, then renamed, so the game never reads half a file. Returns the log lines it added."""
+    runs = sorted(d for d in os.listdir(RUNS) if os.path.isdir(os.path.join(RUNS, d))) if os.path.isdir(RUNS) else []
+    run = os.path.join(RUNS, runs[-1]) if runs else ''
+    if not runs or os.path.isfile(os.path.join(run, 'meta.json')):
+        return ['no running game (start one with play.py run)']
+    if os.path.isfile(os.path.join(run, 'live.txt')):  # a bench walk: the log is in the harness's run folder
+        with open(os.path.join(run, 'live.txt'), encoding='utf-8') as f:
+            run = f.read().strip()
+    if not os.path.isfile(os.path.join(run, 'ra3ext.log')):
+        return ['the running game has no ra3ext log (not injected?)']
+    log, cmd = os.path.join(run, 'ra3ext.log'), os.path.join(run, 'ra3ext_cmd.txt')
+    seen = os.path.getsize(log)
+    with open(cmd + '.tmp', 'w', encoding='ascii') as f:
+        f.write(line + '\n')
+    os.replace(cmd + '.tmp', cmd)
+    t0 = time.monotonic()
+    while os.path.exists(cmd) and time.monotonic() - t0 < wait:
+        time.sleep(0.1)
+    if os.path.exists(cmd):
+        os.remove(cmd)
+        return [f'not taken in {wait:.0f} s (is the spawn capability on? see the cap: lines)']
+    time.sleep(0.3)
+    with open(log, encoding='utf-8', errors='replace') as f:
+        f.seek(seen)
+        return [x.rstrip() for x in f if x.startswith(('spawn:', 'cmd:'))]
 
 
 def digest(run_dir, player=PLAYER):
@@ -505,7 +538,7 @@ def gui(game='steam'):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['status', 'run', 'update', 'gui', 'digest'])
+    ap.add_argument('what', choices=['status', 'run', 'update', 'gui', 'digest', 'cmd'])
     ap.add_argument('target', nargs='?', help='run: the mod (default: the campaign shell of --lang); update: '
                                                'campaign (default) or a build name')
     ap.add_argument('--lang', default=None, choices=sorted(langs.EDITIONS))
@@ -528,6 +561,10 @@ def main(argv=None):
     if a.what == 'digest':
         print(digest(a.target))
         return 0
+    if a.what == 'cmd':                                 # D209: into the running game, e.g. "spawn <template> n=3"
+        got = send(a.target)
+        print('\n'.join(got))
+        return 0 if got and got[0].startswith(('spawn: frame', 'cmd:')) else 1
     if a.what == 'update':
         out = update(a.target or build.CAMPAIGN, lang)
     else:
