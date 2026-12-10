@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 # G1: no new experimental/campaign/make_campnewNN.py. The 14 that are still live (the packaging chain 2 3 4 6 7 18, and
-# 23..29 + 35 which make_campchrono -> liberty_kit still import); shrink as they are archived.
+# 23..29 + 35 which make_campchrono still imports); shrink as they are archived.
 CAMPNEW_FROZEN = {
     'make_campnew2', 'make_campnew3', 'make_campnew4', 'make_campnew6', 'make_campnew7', 'make_campnew18',
     'make_campnew23', 'make_campnew24', 'make_campnew25', 'make_campnew26', 'make_campnew27', 'make_campnew28',

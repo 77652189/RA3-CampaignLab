@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'campaign'))
 sys.path.insert(0, HERE)
 import labpaths                                 # noqa: E402
-import make_campchrono                          # noqa: E402  (its LOOK)
+import chrono_kit                               # noqa: E402  (the look, shared with make_campchrono)
 import retail_mesh                              # noqa: E402
 import retail_texture                           # noqa: E402
 import to_w3x                                   # noqa: E402
@@ -74,8 +74,8 @@ def body():
     pivots = [tuple(p) for p in data['_pivots']]
     # the turret sockets as bones TURRET01.. (not wired: liberty.py's turrets still follow as drones, 总控 2026-10-27)
     pivots += [(f'TURRET{k + 1:02d}', None, s) for k, s in enumerate(sockets(data['BODY']['vertices']))]
-    n = to_w3x.convert(SRC, MODEL, pivots, {'BODY': 'BODY'}, src_name=MODEL, level=make_campchrono.LEVEL,
-                       retail_maps=True, scale=SCALE, **make_campchrono.LOOK)
+    n = to_w3x.convert(SRC, MODEL, pivots, {'BODY': 'BODY'}, src_name=MODEL, level=chrono_kit.LEVEL,
+                       retail_maps=True, scale=SCALE, **chrono_kit.LOOK)
     print(MODEL, n, 'triangles')
     return dict((name, tuple(c * SCALE for c in at)) for name, _, at in pivots)
 

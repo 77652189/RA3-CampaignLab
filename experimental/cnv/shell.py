@@ -682,10 +682,9 @@ def _stream(prefix, get):
 
 def retail_labels():
     """{LABEL: text} of the string table the mod's csf starts from (make_campnew3.strings)."""
-    import make_campnew3 as c3
     from ra3voice import big, csf
     name = 'data' + B + 'gamestrings.csf'
-    data = big.read_files(os.path.join(c3.GAME, 'Data', 'CNVoice_text.big'), [name])[name]
+    data = big.read_files(os.path.join(labpaths.GAME, 'Data', 'CNVoice_text.big'), [name])[name]
     return {e[0].upper(): e[1] for e in csf.parse_full(data)[1]}
 
 

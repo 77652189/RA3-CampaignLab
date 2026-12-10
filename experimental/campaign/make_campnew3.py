@@ -20,9 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 from ra3voice import big, csf, refpack                   # noqa: E402
 sys.path.insert(0, HERE)
-from labpaths import SDK_OLD as SDK                      # noqa: E402  the 1.10-era SDK this probe used
+from labpaths import GAME, SDK_OLD as SDK                # noqa: E402  SDK: the 1.10-era SDK this probe used
 NAME = 'CampNew3'
-GAME = r'C:\Program Files (x86)\Steam\steamapps\common\Command and Conquer Red Alert 3'
 SRC_DIR = os.path.join(SDK, 'Mods', NAME, 'data', 'additionalmaps')
 BUILT = os.path.join(SDK, 'BuiltMods', 'mods', NAME.lower(), 'data', 'additionalmaps')
 OUT = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods', NAME)
