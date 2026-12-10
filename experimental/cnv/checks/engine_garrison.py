@@ -446,6 +446,42 @@ def voidc_test(m):
     return t
 
 
+def voidj_test(m):
+    """A572 H25: do the men put out go after the Javelins only once shot at (a) or anyway (b)? v's O lane as it is, R
+    the Javelins NO_ATTACK from the eject (a man not ENCLOSED) on. 位O 位R: men 0 (x 10000) and 1, voidc's 20-wide
+    strips (x 1..20 from -200, y 1..20 north from 0); 伤O 伤R: men hurt + Javelins hurt x 10 + Javelins alive x 100."""
+    t = void_test(m)
+    t.counters, t.scripts = [], [s for s in t.scripts if not s.name.startswith('Test - CNV_')]
+    loose = lambda u: ('UNIT_HAS_OBJECT_STATUS', u, status('ENCLOSED'), NOT)               # noqa: E731
+    jav = [_man('removed', 'p1', k) for k in range(6)]
+    t.scripts += [Script(f'Test - pkj mute {k}', [('TIMER_EXPIRED', 'Test Go'), loose(_man('removed', 's1', k))],
+                         [('UNIT_CHANGE_OBJECT_STATUS', u, 'NO_ATTACK', 1) for u in jav]) for k in range(5)]
+    for lane in ('order', 'removed'):
+        cx, cy = m.site(f'{lane} gun')
+        name = f'CNV_PkVoidJ_{lane[0].upper()}'
+        t.counters.append((name, f'位{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {name} zero', [], [('SET_COUNTER', name, 0)], once=False))
+        for k, scale in ((0, 10000), (1, 1)):
+            for ax, step in (('X', 100 * scale), ('Y', scale)):
+                for b in range(20):
+                    lo = 20.0 * b
+                    x0, y0, x1, y1 = (cx - 200 + lo, cy, cx - 180 + lo, cy + 400) if ax == 'X' else \
+                        (cx - 200, cy + lo, cx + 200, cy + lo + 20)
+                    area = f'PkVoidJ {lane} {ax}{b}'
+                    t.areas[area] = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+                    t.scripts.append(Script(f'Test - {name} {k} {ax}{b}', [('NAMED_INSIDE_AREA', _man(lane, 's1', k), area)],
+                                            [('INCREMENT_COUNTER', step * (b + 1), name)], once=False))
+        hit = f'CNV_PkVoidJ_H{lane[0].upper()}'
+        t.counters.append((hit, f'伤{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {hit} zero', [], [('SET_COUNTER', hit, 0)], once=False))
+        rows = [(1, ('UNIT_HEALTH', _man(lane, 's1', k), 0, 100)) for k in range(5)]
+        rows += [(s, c(_man(lane, 'p1', k))) for s, c in ((10, lambda u: ('UNIT_HEALTH', u, 0, 100)),
+                                                         (100, lambda u: ('NAMED_NOT_DESTROYED', u))) for k in range(6)]
+        t.scripts += [Script(f'Test - {hit} {i}', [c], [('INCREMENT_COUNTER', s, hit)], once=False)
+                      for i, (s, c) in enumerate(rows)]
+    return t
+
+
 def pkf_test(m):
     """A571 ③ H17: pkp in logic frames. Each counter counts every frame by each step until its latch: the first of
     the order lane's peacekeepers to show it (走火 MOVING 1000 / FIRING_A 1; bench only, the simulator has neither),
@@ -715,4 +751,4 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkstop': {'s': stop_test},                  # A572 H24: CampPkStopS
           'engine_pkplant': {'p': lambda m: stop_test(m, PLANT)},   # A572 H24 narrowed: CampPkPlantP
           'engine_pktank': {'t': lambda m: stop_test(m, TANK)},     # A572 H24c, Hammers: CampPkTankT
-          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test}}              # A570 H7 / H8: CampPkVoidV
+          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test, 'j': voidj_test}}              # A570 H7 / H8: CampPkVoidV
