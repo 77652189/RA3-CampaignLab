@@ -132,7 +132,6 @@ scene = {build = "engine_pkvoid", check = "v", until = 31}
 bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B 活H 活O 活R: s1-s6 565 565 565 565, s7 565 565 65 65, s8-s9 65 65 65 65, s10 64 64 55 55, s13 60 61 34 44, s17 60 60 4 13, s20-s41 60 60 4 3 -- a house five conscripts hold set to 37 % and six attackers 450 off ordered on it: peacekeepers (B, H) or Javelins (O, R), the men NO_ATTACK in H and R; men alive + attackers alive x 10 + men inside x 100"
 proves = "after the eject everyone fights, muted or not: out of the house the men's NO_ATTACK is gone (garrison.out; H, R) -- six peacekeepers kill five men losing none, five men kill six Javelins"
 expect = "rows[30]['活H'] == 60 and rows[30]['活R'] in (3, 4)"   # R: 4 since A572's side by side 20 apart (who of the five the Javelins hit first)
-mismatch = "模拟器 活H 60（对上）、活R 10（台上 3；改前 52）。A572 idle_chase 改按楼背站位（家）量、视野 + 6 后（engine_pkback b），出楼的人都追上去了（之前 0、2 号离最近标枪兵约 212 不动）；剩下是交火输赢：模拟器人到得参差，台上五人一起打赢，原因未查"
 
 [[reading]]
 id = "test_six_peacekeepers_on_an_emptied_house_kill_its_five_men_losing_none_at_the_bench"
@@ -147,7 +146,7 @@ scene = {build = "engine_pkvoid", check = "v", until = 31}
 bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活O: s7 65, s10 55, s13 34, s17 4, s20-s41 4 -- the lane O of the reading above: six Javelins ordered on the house, its five men out at its centre"
 proves = "a chase's own way round the house (out from its centre) is walked to its end though its first steps lead off out of sight: the men go after the Javelins and kill all six (idle_chase; A571 ①: dropped at once, they ran to and from the centre for good)"
 expect = "rows[30]['活O'] in (4, 5)"
-mismatch = "模拟器 活O 22（台上 4；改前 52）。A572 idle_chase 改按楼背站位（家）量、视野 + 6 后（engine_pkback b），出楼的人都追上去了（之前 0、2 号离最近标枪兵约 212 不动）；剩下是交火输赢：模拟器人到得参差，台上五人一起打赢，原因未查"
+mismatch = "模拟器 活O 3（台上 4；A573 粗算补压制前 22）：交火输赢差一个人，同 engine_pkvoid k"
 
 # A571 #15 (which way do men put out of a house step?): to the house's back, whichever way the attackers came.
 [[reading]]
@@ -163,7 +162,6 @@ scene = {build = "engine_pkout", check = "x", until = 31}
 bench = "engine_pkout x (CampPkOutX_mcp_1209_190007) 位0 伤: s10 1113 6602, s15 1114 6604, s17 1114 6304, s20 1114 6105, s23 0 6103, s30 0 6002 -- the high lane of the reading above"
 proves = "the high lane's men (Soviet_2, no AI, NO_ATTACK put on before they went in) step on toward the Javelins north of the house's back and kill all six, losing all of theirs: out of the house the NO_ATTACK no longer holds, AI or none (so a1clr j's quiet men were out of reach, not muted)"
 expect = "rows[30]['伤'] // 100 % 10 == 0"
-mismatch = "模拟器 伤 s30 6101（标枪兵剩 1，台上 6002 全死；改前剩 5）。A572 idle_chase 改按楼背站位（家）量、视野 + 6 后（engine_pkback b），出楼的人都追上去了（之前 0、2 号离最近标枪兵约 212 不动）；剩下是交火输赢：模拟器人到得参差，台上五人一起打赢，原因未查"
 
 # A572 H25: do the men put out go after Javelins out of their sight only once shot at?
 [[reading]]
@@ -179,7 +177,6 @@ scene = {build = "engine_pkvoid", check = "j", until = 31}
 bench = "engine_pkvoid j (CampPkVoidJ_mcp_1210_063753) 位O 伤O: s8 11031203 650, s12 11041204 464, s17 11031203 35, s21-s41 11021202 4 -- the O lane of the reading above (the Javelins shooting)"
 proves = "man 0, about 212 from the nearest Javelin at the back's middle, steps up too (40-80 north by s8-s12) and the men kill all six Javelins by s21, four of five hurt"
 expect = "rows[12]['位O'] // 10000 % 100 >= 3 and rows[30]['伤O'] // 100 == 0"
-mismatch = "模拟器 位O s12 11051304（对上：全员往北挪）、伤O s30 221（标枪兵剩 2，台上全死；改前 540）。A572 idle_chase 改按楼背站位（家）量、视野 + 6 后（engine_pkback b），出楼的人都追上去了（之前 0、2 号离最近标枪兵约 212 不动）；剩下是交火输赢：模拟器人到得参差，台上五人一起打赢，原因未查"
 
 # A572 H25b split: idle Javelins parked on a row north of the house, how far do the men put out go after them?
 [[reading]]
@@ -240,3 +237,28 @@ scene = {build = "engine_pktank", check = "t", until = 12}
 bench = "engine_pktank t (CampPkTankT_mcp_1210_052600) 停B 停H 停O 停R as engine_pkstop s: s5 1521 1820 1521 1521, s7-s11 1311 1817 1515 1312 -- six Hammers 450 north ordered on an enemy AlliedPowerPlant (B), AlliedConstructionYard (O), OD_Warehouse01 (H) and AM_Apartments_01 (R) five muted conscripts hold"
 proves = "range._box (H24d): the one box holds for infantry only -- Hammers (145 + 24.4) stop 270-280 off OD_Warehouse01, its 109.8 circle (box: 220-230; peacekeepers there 200-210, engine_pkstop s); off the compound plant / yard / apartment by H24c's circles"
 expect = "all(abs(rows[10][k] // 100 - v) <= 1 for k, v in zip(('停B', '停H', '停O', '停R'), (13, 18, 15, 13)))"
+
+# A573 H26b: why do Javelins hit men for 3.75, not 5? Infantry suppression (BaseInfantry's SuppressionUpdate, ARMOR 75 %).
+[[reading]]
+id = "javelins_hit_suppressed_conscripts_and_flak_troopers_for_three_quarters_their_armor_share"
+scene = {build = "engine_pkjavx", check = "x", until = 16}
+bench = "engine_pkjavx x (CampPkJavxX_mcp_1210_131642) 帧 血B 血H 血O: s1 42 80 83 90, s15 122 50 50 75, s31 211 16 12 56 -- one Javelin each 150 off a NO_ATTACK target: a Soviet_2 (no AI) conscript (B), a Sickle (H), a flak trooper (O); frames 42-211: 64, 71, 34 lost"
+proves = "the 0.75 is infantry suppression, not the AI or the rocket: the launcher's SuppressionNugget (10 a shot, 5 s, 20 round) sums past BaseInfantry's Suppressability 50 and Modifier_Test_Suppression's ARMOR 75 % holds -- 25 x 20 % x 0.75 = 3.75 a hit on the conscript, 25 x 10 % x 0.75 on the flak trooper, the Sickle (no SuppressionUpdate) unchanged; the coarse tick lays each tick's shots as one field (fight.aim, DT / cycle) -- a ratio to the Sickle's loss, the Javelin's period (H26c) cancels"
+let = {w = "[r for r in rows if r['帧'] >= 42 and r['血H'] > 5]", lost = "lambda k: w[0][k] - w[-1][k]"}
+expect = "0.85 <= lost('血B') / lost('血H') <= 0.95 and 0.4 <= lost('血O') / lost('血H') <= 0.55"
+
+[[reading]]
+id = "a_conscript_kills_a_javelin_150_off_keeping_half_his_health"
+scene = {build = "engine_pkjav", check = "f", until = 31}
+bench = "engine_pkjav f (CampPkJavF_mcp_1210_131257) 帧 血R (the conscript's health + the Javelin's x 1000): s1 43 62080, s6 71 32068, s12 105 2057, s13-s31 57 then 53 -- one Javelin and one conscript 150 apart, neither muted nor ordered"
+proves = "the duel's end with suppression: the man takes 5 a hit till pinned down, then 3.75"
+expect = "50 <= rows[30]['血R'] <= 56"
+mismatch = "模拟器 48（改前 40：粗算不留压制场）。剩下差在标枪兵周期：模拟器 8 帧一发，台上约 9.5（H26c，engine_clip 公式，报 C）"
+
+[[reading]]
+id = "men_put_out_and_shot_at_by_javelins_lose_one_of_five_at_the_bench"
+scene = {build = "engine_pkvoid", check = "k", until = 41}
+bench = "engine_pkvoid k (CampPkVoidK_mcp_1210_130326) 血M 血J 屋 (血: man / Javelin k a digit x 10**k, its health in tenths): s12 99999 999999 37, s16 99999 777978 32, s18 99999 777978 24, s22 98799 477977 24, s29 95199 7773 24, s41 93085 50 24 -- engine_pkvoid v's O lane: six Javelins on a house at 37 %, its five men out"
+proves = "with suppression the five men out beat six Javelins losing one (A573: the Javelins' 5 a hit killed three)"
+expect = "sum(rows[40]['血M'] // 10 ** k % 10 == 0 for k in range(5)) == 1"
+mismatch = "模拟器死 2（改前 3）。另：H26a 台上标枪兵把楼从 37 打到 24 才转火（模拟器 31 就停），待带帧号重测"

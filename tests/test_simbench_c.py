@@ -532,22 +532,6 @@ def test_suppression_predictions():
         assert b.taken == (.75 if suppressed else 1)
 
 
-def test_suppression_contributions_require_discrete_hit_events():
-    """Continuous DPS must not invent suppression hits on a second weapon clock."""
-    import build
-    import sim
-    for clock in (False, True):
-        m, t, _ = build.resolve('engine_suppression', 'threshold')
-        s = sim.Sim(m, t)
-        s.shot_clock = clock
-        s.run(9)
-        high = s.body('UNIT - CNV Supp high man')
-        assert bool(high.suppression_hits) is clock
-        assert high.speed == (37.5 if clock else 50)
-        assert high.taken == (.75 if clock else 1)
-        assert ((sim.GAP_WEAPON, 'SuppressionNugget') in s.unmodeled) is not clock
-
-
 def test_suppression_samples_entry_refresh_and_expiry_at_the_four_probe_readings():
     """D's read-only engine_suppress_probe wraps engine_suppression unchanged.
 

@@ -12,7 +12,7 @@ from engine.kernel import interfaces as kernel_interfaces
 from engine.kernel import module as kernel_module, world as kernel_world
 from engine.modules import weaponset as kernel_weaponset
 from engine.orders import target as simtarget
-from engine.world.handle import GAP_UPGRADE, GAP_WEAPON, inside
+from engine.world.handle import DT, GAP_UPGRADE, GAP_WEAPON, inside
 
 ATTACK_SLACK = 10.0             # R3: an attacker stops this far inside its range of the target (a guess)
 REACH = 300.0                  # 自动打掉: an enemy this close to something of the player's is being fought
@@ -169,10 +169,11 @@ class FightPart:
                 if 'sched' in w and (self.shot_clock or w.get('special_powers') or w.get('pounce') or w.get('drones')):
                     self.volleys.append((pick, w, a))
                 else:
-                    # Continuous DPS has no individual hit events. Do not run a second clip clock just for pressure (A4 guardians falsely suppressed at F1980).
-                    if w.get('suppression'):
-                        self.gap(GAP_WEAPON, 'SuppressionNugget',
-                                 '连续DPS没有逐发命中事件；压制贡献仅在离散命中时钟中模拟')
+                    # Continuous DPS has no hits: each tick leaves its shots' pressure as one field a nugget, the value
+                    # scaled by DT / cycle (A573: Javelins on conscripts 3.75 a hit, ARMOR 75 % suppressed, at the bench)
+                    now, k = self.frame_now(), DT / w['cycle']
+                    self.suppression_fields += [(now + simunits._frames(s), v * k, pick.x, pick.y, r)
+                                                for r, v, s in w.get('suppression', ())]
                     self.firing += [(v, w['dps'] * a.dealt * (1.0 if w['type'] == 'UNRESISTABLE' else simunits.percent(
                         v.armor, w['type']) / 100.0 * v.taken) * simdamage.flank_of(v, a) * simdamage.taper_of(w, v, a), a)
                         for v in [pick] + arc_victims(w, a, pick, [c for c in targets if 'arc' in w and
