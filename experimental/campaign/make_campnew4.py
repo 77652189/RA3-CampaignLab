@@ -70,7 +70,7 @@ def main(b=None):
     for entry in entries:
         print('map cache entry:', {k: v for k, v in entry.items() if k != 'starts'}, len(entry['starts']), 'starts')
     # `more` after map_files, whose map edit adds to it (package._map_part: what it draws from the map)
-    files += mapcache.with_maps(entries) + c2.map_files(b) + c3.strings(b) + more
+    files += mapcache.with_maps(entries) + (b.map_files or c2.map_files)(b) + c3.strings(b) + more
     files = list({n.lower(): (n, v) for n, v in files}.values())      # a file named twice: the last one (EXTRA_FILES over the copied map folder)
     for check in checks:
         check(files)

@@ -89,7 +89,6 @@ class CampaignMap:
             mission.put(obj.template, site, side=obj.side, angle=obj.angle, props=obj.props)
 
     def terrain(self, m):
-        import make_campnew18 as c18
         import mapterrain
         import newmap
         import mapxml
@@ -122,15 +121,12 @@ class CampaignMap:
                     if slot in starts:
                         node.head = struct.pack('<ff', *starts[slot]) + node.head[8:]
             if self._render is None:
-                entry = c18.c4.cache_entry
-
-                def cache_entry(b=None):
-                    data = entry(b)
+                def cache_entry(data):  # this map's map cache entry (package.Build.cache_fix)
                     data.update(width=hm.width, height=hm.height, border=hm.border)
                     data['starts'] = [(slot, *starts.get(slot, (x, y)), z) for slot, x, y, z in data['starts']]
                     return data
 
-                c18.c4.cache_entry = cache_entry
+                m.cnv_cache_entry = cache_entry
         return previews
 
     @staticmethod

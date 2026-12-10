@@ -8,7 +8,6 @@ parts.py (ADR 0016).
 
   python -I -X utf8 experimental/cnv/build.py a8 [--test liberty_jump] [--name CampX]
 """
-import copy
 import os
 import struct
 import sys
@@ -442,9 +441,9 @@ def mod_folder(name):
 @dataclass
 class Build:
     """One build, handed down the pipeline (c4.main, c2.sources / compile_mod / map_files, c7.compile_map / map_files,
-    c3.strings, c4.cache_entry) instead of its globals: names and paths, and what it gathers -- strings, files, the
-    names it links; the map's edit adds to it (own_atlas, the drawn files). Called without one, the pipeline reads its
-    globals (make_campnew2.globals_build: the probes)."""
+    c3.strings, c6.edited_map_files) instead of its globals: names and paths, the map's edit and files, and what it
+    gathers -- strings, files, the names it links; the map's edit adds to it (own_atlas, cache_fix, the drawn files).
+    Called without one, the pipeline reads its globals (make_campnew2.globals_build: the probes and their install())."""
     name: str
     out: str
     stem: str                       # the map's folder and file stem (level_stem)
@@ -464,6 +463,10 @@ class Build:
     spawns: list = field(default_factory=list)              # ... templates made at run time by name
     override: list = field(default_factory=list)            # ... retail instances recompiled under their id
     own_atlas: bool = False         # make_campnew7: compile the terrain atlas (a map's terrain sets m.cnv_own_atlas)
+    edit: object = None             # make_campnew6: f(MapFile) writes the map (package._map_part)
+    map_files: object = None        # make_campnew4.main: f(b) -> the map folder's files (make_campnew7.map_files)
+    cache_fix: object = None        # f(entry) -> the map cache entry as the map's terrain has it (m.cnv_cache_entry)
+    ship_streams: bool = field(default_factory=lambda: os.environ.get('CNV_MAP_STREAMS', '1') != '0')  # make_campnew2
 
     @property
     def dir(self):
@@ -485,40 +488,19 @@ class Build:
 CHAIN = ('make_campnew2','make_campnew3', 'make_campnew4', 'make_campnew6', 'make_campnew7', 'make_campnew18')
 
 
-def _held(modules):
-    """Every module-level value of `modules`, and a copy of each list / dict / set (restored in place by _restore)."""
-    return {m: {k: (v, copy.copy(v) if isinstance(v, (list, dict, set)) else None) for k, v in vars(m).items()
-                if not k.startswith('__')} for m in modules}
-
-
-def _restore(held):
-    for m, values in held.items():
-        for k in [k for k in vars(m) if not k.startswith('__') and k not in values]:
-            delattr(m, k)
-        for k, (v, contents) in values.items():
-            setattr(m, k, v)
-            if isinstance(v, list):
-                v[:] = contents
-            elif isinstance(v, (dict, set)):
-                v.clear()
-                v.update(contents)
-
-
-def _build(b, spec, c3, c7):
-    """`b` with the strings and linked names the pipeline's globals hold now (the probes' install() put some in: c18's
-    strings), and the map's includes of `spec`'s packs."""
-    b.strings = dict(c3.STRINGS)
-    b.templates, b.extra_all, b.extra_own = dict(c7.EXTRA_TEMPLATES), list(c7.EXTRA_ALL), list(c7.EXTRA_OWN)
-    b.spawns, b.override, b.own_atlas = list(c7.SPAWNS), list(c7.OVERRIDE), c7.OWN_ATLAS
+def _build(b, spec, c3, c6, c7, c18):
+    """`b` with the pipeline's strings (retail's, c6's caption, c18's island) and atlas setting, and the map's includes
+    of `spec`'s packs."""
+    b.strings = {**c3.STRINGS, **c6.STRINGS, **c18.STRINGS}
+    b.own_atlas = c7.OWN_ATLAS
     b.extra_static = [p.include for _, p in spec.packs]
     return b
 
 
 def build_mod(spec, out):
     """The one outlet of packaging (ADR 0016): the mod `spec` describes, built into the folder `out` (mod_folder); returns
-    `out`. Holds the SDK for the build, pours the spec into the CampNew7 pipeline's globals (make_campnew2 ... 18, which
-    stay as they were written) and puts every one of those globals back afterwards, so lists they only ever append to
-    (make_campnew7.EXTRA_OWN ...) do not carry one build into the next in the same process."""
+    `out`. Holds the SDK for the build and hands a Build down the CampNew7 pipeline (make_campnew2 ... 18): nothing of
+    the build goes into the pipeline's globals, so one build does not carry into the next in the same process."""
     import importlib
     name = spec.name
     # bench 2026-10-21: the same build as CampLibRidersJump (17) and CampBisjcdXXXXXXX (17) crashed before the main
@@ -526,23 +508,18 @@ def build_mod(spec, out):
     assert len(name) <= MAX_NAME, f'mod name {name!r} is {len(name)} characters: the game crashes above {MAX_NAME}'
     assert '_' not in name, f'mod name {name!r}: with an underscore the game crashes at start (CampA7East_What)'
     c2, c3, c4, c6, c7, c18 = [importlib.import_module(n) for n in CHAIN]
-    held = _held([c2, c3, c4, c6, c7, c18])
     release = sdk_build_lock(name)              # one build at a time: the SDK's CNVUnits folder is shared
     try:
         levels, maps = {}, []                   # several missions: each level's map on its own, first
         for slot, lv in spec.levels:
-            _restore(held)
-            c18.install()
-            b = _build(Build(name, out, level_stem(slot), f'{name}Map{slot}'), spec, c3, c7)
-            borders, drawn = _map_part(lv, b, c6, c7, c2.SDK)
-            files = c2.map_files(b)
-            maps.append((files, drawn, c4.cache_entry(b)))
+            b = _build(Build(name, out, level_stem(slot), f'{name}Map{slot}'), spec, c3, c6, c7, c18)
+            borders, drawn = _map_part(lv, b, c2.SDK)
+            files = c7.map_files(b)
+            entry = c18.cache_entry(b)          # the generated island's starts, then the map's own (its terrain's)
+            maps.append((files, drawn, b.cache_fix(entry) if b.cache_fix else entry))
             levels[slot] = dict(map=lv.map_name, borders=borders, mission=lv.mission)
             print(f'{name}: slot {slot} {lv.mission} -> {b.map}')
-        if spec.levels:
-            _restore(held)
-        c18.install()                           # the pipeline (c7 ... c2) and the generated island's start
-        b = _build(Build(name, out, c2.NEW_STEM, name + 'Map', spec.slot, spec.strings_base), spec, c3, c7)
+        b = _build(Build(name, out, c2.NEW_STEM, name + 'Map', spec.slot, spec.strings_base), spec, c3, c6, c7, c18)
         b.strings.update(spec.strings)
         for _, p in spec.packs:
             b.strings.update(getattr(p, 'strings', {}))
@@ -550,16 +527,17 @@ def build_mod(spec, out):
         b.extra_files += [f for _, p in spec.packs for f in p.files] + list(spec.big_files)
         b.checks += [p.check for _, p in spec.packs] + list(spec.checks)
         if spec.levels:                         # the maps are built: the mod gets their folders and cache entries
-            c2.map_files = lambda b=None: [f for files, _, _ in maps for f in files]
+            b.map_files = lambda b: [f for files, _, _ in maps for f in files]
             b.cache_entries = [e for _, _, e in maps]
             b.extra_files += [f for _, drawn, _ in maps for f in drawn]     # after big_files (a name twice: the last)
             borders = []
         else:                                   # the map's edit adds what it draws to b.extra_files: c4.main reads
-            borders, _ = _map_part(spec, b, c6, c7, c2.SDK)     # them after c2.map_files (which runs it) has returned
+            b.map_files = c7.map_files          # them after the map files (whose edit runs it) are made
+            b.cache_entries = [c18.cache_entry(b)]      # before the edit: no cache_fix (as it always was)
+            borders, _ = _map_part(spec, b, c2.SDK)
         c4.main(b)
     finally:
         release()
-        _restore(held)
     if not spec.launcher and os.path.isfile(os.path.join(out, f'Play_{name}.bat')):
         os.remove(os.path.join(out, f'Play_{name}.bat'))
     mark_ext(out, spec.ext, spec.ext_logs)
@@ -610,10 +588,10 @@ def ra3ext_plan_ok(lines):
             and sum(len(x) + 1 for x in lines) < 1000)
 
 
-def _map_part(spec, b, c6, c7, sdk):
+def _map_part(spec, b, sdk):
     """Set the pipeline up for the map of `spec` (a mod's or a level's): its units into the SDK's CNVUnits/Data, its
-    templates and linked names into `b`, the edit that writes it (c6.edit). Returns (borders, drawn): both fill when
-    the map is made (c2.map_files runs the edit) -- the map's borders in world units, and the files drawn from it
+    templates and linked names into `b`, the edit that writes it (b.edit). Returns (borders, drawn): both fill when
+    the map is made (b.map_files runs the edit) -- the map's borders in world units, and the files drawn from it
     (added to b.extra_files then)."""
     data = os.path.join(sdk, 'Mods', 'CNVUnits', 'Data')
     os.makedirs(data, exist_ok=True)
@@ -628,10 +606,17 @@ def _map_part(spec, b, c6, c7, sdk):
     borders, drawn = [], []
 
     def edit(m):
+        old = sys.modules.get('make_campnew18')     # a map draft outside the repo (work/mappage) still fills
+        if old:                                     # c18.PREVIEWS from its terrain: what it returns wins
+            old.PREVIEWS.clear()
         pictures = {}
         for e in spec.map_edits:
             pictures.update(e(m) or {})
+        if old:
+            pictures = {**old.PREVIEWS, **pictures}
+            old.PREVIEWS.clear()
         b.own_atlas = b.own_atlas or getattr(m, 'cnv_own_atlas', False)
+        b.cache_fix = getattr(m, 'cnv_cache_entry', None)
         import mapterrain
         names = spec.border_names
         borders[:] = [(names[k] if k < len(names) else str(k), [v * mapterrain.CELL for v in r])
@@ -641,7 +626,7 @@ def _map_part(spec, b, c6, c7, sdk):
                     if k in pictures] + [f for make in spec.map_files for f in make(m)]
         b.extra_files += drawn
 
-    c6.edit = edit
+    b.edit = edit
     return borders, drawn
 
 

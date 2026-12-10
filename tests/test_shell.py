@@ -348,14 +348,14 @@ def test_the_built_slots_screens_are_drawn_from_the_map_being_built(shipped, tmp
            f'data{B}maps{B}official{B}{shell.OWN_STEM}{B}{shell.OWN_STEM}.tga'}
     assert own <= {p for p, _ in drawn} and not own & {p for p, _ in early}
     import importlib
-    c2, c4, c6 = (importlib.import_module(n) for n in ('make_campnew2', 'make_campnew4', 'make_campnew6'))
+    c2, c4 = (importlib.import_module(n) for n in ('make_campnew2', 'make_campnew4'))
     if not os.path.isdir(c2.SDK):
         pytest.skip('no SDK')
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
     seen = []
 
     def main(b):                                # the pipeline edits the map, then reads b.extra_files
-        c6.edit(_container_map())
+        b.edit(_container_map())
         seen.append(list(b.extra_files))
         os.makedirs(b.out)
     monkeypatch.setattr(c4, 'main', main)
@@ -462,8 +462,8 @@ def test_a_retitled_mission_gets_a_new_intro_movie_not_the_cached_old_one(tmp_pa
     assert shell.intro_clip(1, '金门不锁') != shell.intro_clip(1, '金门不锁·桥塔先后拆') != shell.intro_clip(2, '金门不锁')
 
 
-# package.build_mod (ADR 0016): the one outlet of packaging pours a ModSpec into the make_campnew pipeline and puts the
-# pipeline's globals back afterwards, so two builds in one process do not carry into each other.
+# package.build_mod (ADR 0016): the one outlet of packaging hands a Build made from a ModSpec down the make_campnew
+# pipeline and leaves the pipeline's globals alone, so two builds in one process do not carry into each other.
 
 
 def test_with_more_appends_tuples_and_merges_dicts():
@@ -654,10 +654,9 @@ def test_build_mod_builds_each_levels_map_into_its_own_folder(tmp_path, monkeypa
     units; the mod's templates point each slot at its map, and the sidecar tells the bench every level (I18)."""
     import importlib
     import json
-    c2, c4, c6, c7 = (importlib.import_module(n) for n in ('make_campnew2', 'make_campnew4', 'make_campnew6',
-                                                           'make_campnew7'))
+    c4, c7 = (importlib.import_module(n) for n in ('make_campnew4', 'make_campnew7'))
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
-    def part(spec, b, c6, c7, sdk):            # the level's units in, nothing written to the SDK
+    def part(spec, b, sdk):                    # the level's units in, nothing written to the SDK
         b.templates.update(spec.templates)
         return [('whole', [0, 0, 1, 1])], [(f'data{B}drawn{B}{spec.mission}', b'')]
     monkeypatch.setattr(package, '_map_part', part)
@@ -670,7 +669,7 @@ def test_build_mod_builds_each_levels_map_into_its_own_folder(tmp_path, monkeypa
     seen = {}
 
     def main(b):
-        seen.update(maps=[p for p, _ in c2.map_files(b)], cache=[e['file'] for e in b.cache_entries],
+        seen.update(maps=[p for p, _ in b.map_files(b)], cache=[e['file'] for e in b.cache_entries],
                     shell=dict(b.shell), extra=[p for p, _ in b.extra_files], templates=dict(b.templates))
         os.makedirs(b.out)
     monkeypatch.setattr(c4, 'main', main)

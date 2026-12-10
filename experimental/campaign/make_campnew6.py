@@ -20,6 +20,7 @@ from mapscript import MapFile                   # noqa: E402
 NAME = 'CampNew6'
 CAPTION = 'SCRIPT:CNV01_HINT_INTRO'
 TIMER = 'TIMER - CNV Intro'
+STRINGS = {CAPTION: 'CNV01 测试：这条提示来自我们自己的脚本编辑器新增的脚本。'}
 
 _map_files = c4.c2.map_files
 
@@ -42,11 +43,12 @@ def edit(m):
 
 
 def edited_map_files(b=None):
+    b = b or c4.c2.globals_build()
     out = []
     for path, data in _map_files(b):
         if path.lower().endswith('.map'):
             m = MapFile(data)
-            edit(m)
+            (b.edit or edit)(m)
             data = m.map_file()
             again = MapFile(data)
             assert again.chunk_file() == m.chunk_file()
@@ -63,7 +65,7 @@ def install():
     """make_campnew4.install(), then this mod's name, its caption and the edited map in c2 (importing changes nothing)."""
     c4.install()
     c4.name_paths(NAME)
-    c4.c3.STRINGS[CAPTION] = 'CNV01 测试：这条提示来自我们自己的脚本编辑器新增的脚本。'
+    c4.c3.STRINGS.update(STRINGS)
     c4.c2.map_files = edited_map_files
 
 

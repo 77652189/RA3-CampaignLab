@@ -270,6 +270,28 @@ def test_g7_packaging_chain_has_no_import_side_effects():
     assert 'G7 BAD []' in r.stdout, f'importing the chain changed: {r.stdout.strip()}'
 
 
+# G7b (ADR 0016): the product's import tree (build.py, package, the shell; every import, inside functions too, by module
+# file name) reaches none of the frozen probes 23 .. 35 nor make_campchrono: they point the chain's globals at
+# themselves on import, and package.build_mod no longer puts those back (C4, 12-09).
+PRODUCT = (f'{CNV}/build.py', f'{CNV}/package.py', f'{CNV}/shell.py')
+PROBES = {f'make_campnew{k}' for k in range(23, 36)} | {'make_campchrono'}
+
+
+def test_g7b_the_product_imports_no_probe():
+    files = [f for f in _tracked() if f.endswith('.py') and not f.startswith((ARCHIVE + '/', 'tests/'))]
+    by_stem = {}
+    for f in files:
+        by_stem.setdefault(PurePosixPath(f).stem, []).append(f)
+    seen, todo = set(PRODUCT), list(PRODUCT)
+    while todo:
+        for g in (g for name in _import_names(_read(todo.pop())) for g in by_stem.get(name, ())):
+            if g not in seen:
+                seen.add(g)
+                todo.append(g)
+    assert len(seen) > 50, 'the walk found almost nothing and would pass vacuously'
+    assert not sorted(f for f in seen if PurePosixPath(f).stem in PROBES)
+
+
 # G11 (ADR 0016): an acceptance check only observes. contract.observes(mission, test) lists what a check does to the
 # level beyond reading it; a check that acts is a device unit test, never evidence for the player's game. The rule
 # is held on real checks (one that only counts, one that kills) and on each way a check can act.

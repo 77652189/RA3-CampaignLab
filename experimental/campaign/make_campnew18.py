@@ -26,6 +26,9 @@ START = platmap.START                            # west end of the island
 ENEMY = (3700.0, 2500.0)
 CAPTION = 'SCRIPT:CNV02_INTRO'
 OBJ = 'Objective01 - CNV Island'
+STRINGS = {CAPTION: 'CNV02：这张地图的地形、贴图、水面、单位和脚本全部由代码生成。',
+           'MISSIONOBJ:CNV02_1': 'CNV02 目标：消灭岛屿东侧的苏军坦克',
+           'MISSIONOBJ:CNV02_1_DESC': '一张完全由我们的工具生成的测试地图。'}
 
 _entry = c4.cache_entry
 
@@ -64,6 +67,9 @@ def generate(m):
     m.set_objectives([dict(name=OBJ, title='MISSIONOBJ:CNV02_1', desc='MISSIONOBJ:CNV02_1_DESC', bonus=0, flags=1)])
 
 
+# generate's radar pictures. Map drafts outside the repo (work/mappage: sketch2map) still fill it from their terrain
+# (c18.generate(m); c18.PREVIEWS.update(previews)): a package build takes them from here (package._map_part). New
+# terrain: return the pictures ({'art', 'small'}) instead.
 PREVIEWS = {}
 _edited = c7._edited
 
@@ -79,13 +85,11 @@ def edited_with_previews(b=None):
 
 def install():
     """make_campnew7.install(), then this mod: its name, strings, start positions, generated map and its pictures.
-    Importing this module changes nothing (ADR 0016, G7); a build calls this (package.build_mod, the probes above)."""
+    Importing this module changes nothing (ADR 0016, G7); the probes above call it (package.build_mod does not)."""
     c7.install()
     c4.name_paths(NAME)
     c7.MAP_MOD = NAME + 'Map'
-    c4.c3.STRINGS.update({CAPTION: 'CNV02：这张地图的地形、贴图、水面、单位和脚本全部由代码生成。',
-                          'MISSIONOBJ:CNV02_1': 'CNV02 目标：消灭岛屿东侧的苏军坦克',
-                          'MISSIONOBJ:CNV02_1_DESC': '一张完全由我们的工具生成的测试地图。'})
+    c4.c3.STRINGS.update(STRINGS)
     c4.cache_entry = cache_entry
     c6.edit = generate
     c7._edited = edited_with_previews

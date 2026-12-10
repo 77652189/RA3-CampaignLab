@@ -83,8 +83,8 @@ def template(xml, base, new_id, label, attrs=None, map_path=None, no_portrait=Fa
 def globals_build():
     """The build these globals describe (package.Build's fields): the probes call the chain without one. What the
     modules up the chain gather is None here: each reads its own globals (c3.STRINGS, c4.EXTRA_FILES, c7.EXTRA_OWN ...)."""
-    gathered = dict.fromkeys(('strings', 'overrides', 'prefix_overrides', 'extra_files', 'checks', 'cache_entries',
-                              'templates', 'extra_all', 'extra_own', 'spawns', 'override', 'own_atlas'))
+    gathered = dict.fromkeys(('edit', 'map_files', 'ship_streams', 'strings', 'overrides', 'prefix_overrides',
+                              'extra_files', 'checks', 'cache_entries', 'templates', 'extra_all', 'extra_own', 'spawns', 'override', 'own_atlas'))
     return types.SimpleNamespace(name=NAME, out=OUT, src_dir=SRC_DIR, built=BUILT, stem=NEW_STEM, dir=NEW_DIR,
                                  map=NEW_DIR + NEW_STEM + '.map', shell=SHELL, map_mod=None, strings_base=None,
                                  extra_static=EXTRA_STATIC, **gathered)
@@ -153,7 +153,7 @@ def map_files(b=None):
         names = [n for n, _, _ in big.read_index(p) if n.lower().startswith(OLD_DIR)]
         for n, v in big.read_files(p, names).items():
             leaf = n[len(OLD_DIR):]
-            if not SHIP_STREAMS and leaf.lower().startswith('map.'):
+            if not (SHIP_STREAMS if b.ship_streams is None else b.ship_streams) and leaf.lower().startswith('map.'):
                 continue
             found[b.dir + leaf.lower().replace(OLD_STEM, b.stem)] = v     # the .map is named after its folder
     return sorted(found.items())

@@ -2,7 +2,7 @@ r"""World -> screen calibration of the bench camera at the CNV mission start (ma
 the camera starts at its InitialCameraPosition), so bench clicks and box selections are computed, not guessed.
 
 Two frames 3 s after the mission start (run_bench.ps1 -Nav), built with make_campnew28.py: CNV_CALIB=base (no
-markers) and CNV_CALIB=grid (a 5 x 5 grid of Guardians, make_campnew28.CALIB_GRID). Their difference gives the
+markers) and CNV_CALIB=grid (a 5 x 5 grid of Guardians, make_campnew28.CALIB_GRID = CALIB_GRID below). Their difference gives the
 markers on screen; rows / columns are matched to the grid (rows top to bottom = north to south, columns left to
 right = west to east; points off screen are skipped) and a homography (ground plane -> screen) is fitted.
 
@@ -73,7 +73,11 @@ def _apply(H, x, y):
     return float(p[0] / p[2]), float(p[1] / p[2])
 
 
-# seed: units read off CampNew28 frames by eye (offsets from make_campnew28.A): the two 游隼 and the three Hammers
+# make_campnew28.A (the first 游隼, on the island's west field) and its CALIB_GRID, copied: importing make_campnew28 runs
+# the probes 23 .. 27, which point the packaging chain at themselves (the product's import tree has none: G7b)
+A = (1180.0, 2375.0)
+CALIB_GRID = [(A[0] + dx, A[1] + dy) for dy in (-150, 0, 150, 300, 450) for dx in (-300, -150, 0, 150, 300)]
+# seed: units read off CampNew28 frames by eye (offsets from A): the two 游隼 and the three Hammers
 SEED = [((0, 0), (530, 507)), ((45, 0), (580, 507)), ((-60, 460), (495, 62)), ((0, 460), (563, 62)),
         ((60, 460), (630, 62))]
 
@@ -81,14 +85,12 @@ SEED = [((0, 0), (530, 507)), ((45, 0), (580, 507)), ((-60, 460), (495, 62)), ((
 def fit(base, grid, radius=70):
     """Markers are matched to grid points by nearest prediction (seed homography first, then refitted), not by
     sorting into rows: perspective tilts the rows and units of the base map move between the two runs."""
-    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'campaign'))
-    import make_campnew28 as c28
     pts = [p[:2] for p in blobs(base, grid)]
-    ax, ay = c28.A
+    ax, ay = A
     H = homography([(ax + dx, ay + dy) for (dx, dy), _ in SEED], [s for _, s in SEED])
     for _ in range(4):
         world, screen = [], []
-        for g in c28.CALIB_GRID:
+        for g in CALIB_GRID:
             u, v = _apply(H, *g)
             d = [np.hypot(u - p[0], v - p[1]) for p in pts]
             if d and min(d) < radius:
@@ -100,7 +102,7 @@ def fit(base, grid, radius=70):
         json.dump(dict(H=H.tolist(), points=[dict(world=w, screen=[round(s[0], 1), round(s[1], 1)])
                                              for w, s in zip(world, screen)],
                        note='world (map units) -> 1280x720 screen at the CNV mission start camera'), f, indent=1)
-    print(f'{len(pts)} blobs, {len(world)} of {len(c28.CALIB_GRID)} grid points matched; residual mean {np.mean(err):.1f} px, '
+    print(f'{len(pts)} blobs, {len(world)} of {len(CALIB_GRID)} grid points matched; residual mean {np.mean(err):.1f} px, '
           f'max {np.max(err):.1f} px -> {OUT}')
 
 
