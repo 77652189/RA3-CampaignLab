@@ -482,6 +482,67 @@ def voidj_test(m):
     return t
 
 
+def voidk_test(m):
+    """A573 H26: who shoots whom in v's O lane after the eject? 血M 血J: a digit a man / Javelin (k-th from the right),
+    its health in tenths (as voidh); 屋: the house's health in percent; 动: men FIRING_A + Javelins FIRING_A x 10 +
+    Javelins MOVING x 100 (bench only)."""
+    t = void_test(m)
+    t.counters, t.scripts = [], [s for s in t.scripts if not s.name.startswith('Test - CNV_')]
+    men, jav = [_man('order', 's1', k) for k in range(5)], [_man('order', 'p1', k) for k in range(6)]
+    rows = {'M': [(10 ** k, ('UNIT_HEALTH', u, 3, 10 * j)) for k, u in enumerate(men) for j in range(1, 10)],
+            'J': [(10 ** k, ('UNIT_HEALTH', u, 3, 10 * j)) for k, u in enumerate(jav) for j in range(1, 10)],
+            'H': [(1, ('UNIT_HEALTH', _house('order'), 3, j)) for j in range(1, 101)],
+            'F': [(1, ('UNIT_HAS_MODELCONDITION', u, 'FIRING_A')) for u in men] +
+                 [(s, ('UNIT_HAS_MODELCONDITION', u, c)) for s, c in ((10, 'FIRING_A'), (100, 'MOVING')) for u in jav]}
+    for key, label in (('M', '血M'), ('J', '血J'), ('H', '屋'), ('F', '动')):
+        name = f'CNV_PkVoidK_{key}'
+        t.counters.append((name, label))
+        t.scripts.append(Script(f'Test - {name} zero', [], [('SET_COUNTER', name, 0)], once=False))
+        t.scripts += [Script(f'Test - {name} {i}', [c], [('INCREMENT_COUNTER', s, name)], once=False)
+                      for i, (s, c) in enumerate(rows[key])]
+    return t
+
+
+# A573 H26b: how fast do Javelins kill a man 150 off? lane -> (Javelins, the man muted, the Javelins ordered, his side,
+# his template); JAVX: is it his owner's AI or his kind?
+JAV = {'base': (1, True, False, 's1', MAN), 'high': (1, True, True, 's1', MAN), 'order': (3, True, False, 's1', MAN),
+       'removed': (1, False, False, 's1', MAN)}
+JAVX = {'base': (1, True, False, 's2', MAN), 'high': (1, True, False, 's1', 'SovietAntiInfantryVehicle'),
+        'order': (1, True, False, 's1', 'SovietAntiVehicleInfantry')}
+
+
+def jav_mission(rows=JAV, name='CampPkJav'):
+    m = Mission(name=name, map=probe_range, units=[], facts={})
+    for lane, (n, _, _, side, tmpl) in rows.items():
+        m.put(tmpl, f'{lane} gun', 0.0, 350.0, side=side, role=f'{lane} s1 0', name=_man(lane, 's1', 0))
+        for k in range(n):
+            m.put('AlliedAntiVehicleInfantry', f'{lane} gun', -50.0 + 50.0 * k if n > 1 else 0.0, 200.0, side='p1',
+                  role=f'{lane} p1 {k}', name=_man(lane, 'p1', k))
+    return m
+
+
+def jav_test(m, frames=False, rows=JAV):
+    """血B 血H 血O 血R: the man's health in percent (R: + the Javelin's x 1000); frames: 帧 (logic frames since the
+    start: the bench's s is wall clock, ~5.6 frames a second with these 400 scripts) in place of 血H."""
+    t = Test()
+    t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))] + [
+        ('UNIT_CHANGE_OBJECT_STATUS', _man(lane, 's1', 0), 'NO_ATTACK', 1) for lane, r in rows.items() if r[1]] + [
+        ('NAMED_ATTACK_NAMED', _man(lane, 'p1', k), _man(lane, 's1', 0))
+        for lane, r in rows.items() if r[2] for k in range(r[0])]))
+    if frames:
+        t.counters.append(('CNV_PkJav_F', '帧'))
+        t.scripts.append(Script('Test - CNV_PkJav_F', [], [('INCREMENT_COUNTER', 1, 'CNV_PkJav_F')], once=False))
+    for lane in [lane for lane in rows if not (frames and rows is JAV and lane == 'high')]:
+        c = f'CNV_PkJav_{lane[0].upper()}'
+        t.counters.append((c, f'血{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        units = [(1, _man(lane, 's1', 0))] + ([(1000, _man(lane, 'p1', 0))] if lane == 'removed' else [])
+        t.scripts += [Script(f'Test - {c} {s} {j}', [('UNIT_HEALTH', u, 3, j)], [('INCREMENT_COUNTER', s, c)], once=False)
+                      for s, u in units for j in range(1, 101)]
+    t.bench = [('bench_watch', dict(seconds=30.0, every=1, sheet=False, lines=4))]
+    return t
+
+
 # A572 H25b: how far off the back do men put out go after idle Javelins? lane -> the Javelins' row north of the centre
 BACK_ROW = {'base': 200.0, 'high': 230.0, 'order': 260.0, 'removed': 300.0}
 
@@ -779,7 +840,8 @@ def stop_test(m, lanes=STOP):
 MISSION = {'engine_garrison': mission, 'engine_pkstop': stop_mission, 'engine_pkplant': lambda: stop_mission(PLANT, 'CampPkPlant'),
            'engine_pktank': lambda: stop_mission(TANK, 'CampPkTank'),
 'engine_pkseat': seat_mission, 'engine_pkout': out_mission,
-           'engine_pkoutw': lambda: out_mission('w'),'engine_pkvoid': void_mission, 'engine_pkback': back_mission,
+           'engine_pkoutw': lambda: out_mission('w'),'engine_pkvoid': void_mission, 'engine_pkback': back_mission, 'engine_pkjav': jav_mission,
+           'engine_pkjavx': lambda: jav_mission(JAVX, 'CampPkJavx'),
            'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
@@ -802,4 +864,6 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkplant': {'p': lambda m: stop_test(m, PLANT)},   # A572 H24 narrowed: CampPkPlantP
           'engine_pktank': {'t': lambda m: stop_test(m, TANK)},     # A572 H24c, Hammers: CampPkTankT
           'engine_pkback': {'b': back_test},                  # A572 H25b: CampPkBackB
-          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test, 'j': voidj_test}}              # A570 H7 / H8: CampPkVoidV
+          'engine_pkjav': {'j': jav_test, 'f': lambda m: jav_test(m, True)},   # A573 H26b: CampPkJavJ / F
+          'engine_pkjavx': {'x': lambda m: jav_test(m, True, JAVX)},             # A573 H26b: CampPkJavxX
+          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test, 'j': voidj_test, 'k': voidk_test}}              # A570 H7 / H8: CampPkVoidV
