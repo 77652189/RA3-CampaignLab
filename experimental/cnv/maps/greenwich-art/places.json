@@ -1,0 +1,224 @@
+{
+  "points": {
+    "start": [
+      2810,
+      1570
+    ],
+    "observatory": [
+      3100,
+      1320
+    ],
+    "park avenue": [
+      3260,
+      850
+    ],
+    "blackheath": [
+      3160,
+      500
+    ],
+    "east road": [
+      4610,
+      2800
+    ],
+    "greenwich pier": [
+      2950,
+      2910
+    ],
+    "deptford dock": [
+      775,
+      2710
+    ],
+    "church": [
+      1700,
+      1925
+    ],
+    "church lane": [
+      1800,
+      2110
+    ],
+    "riverside junction": [
+      1810,
+      2575
+    ],
+    "west gap": [
+      1100,
+      2550
+    ],
+    "east gap": [
+      2740,
+      2560
+    ],
+    "trapped squad": [
+      2290,
+      2590
+    ],
+    "engineers": [
+      1240,
+      1790
+    ],
+    "frozen camp": [
+      3540,
+      1720
+    ],
+    "frozen raiders": [
+      4110,
+      2330
+    ],
+    "deptford entry": [
+      270,
+      2200
+    ],
+    "greenwich park": [
+      3150,
+      1960
+    ],
+    "college court": [
+      3170,
+      2580
+    ],
+    "south approach": [
+      3130,
+      1555
+    ],
+    "east approach": [
+      3650,
+      1475
+    ],
+    "peninsula road": [
+      4540,
+      3060
+    ],
+    "dockside lane": [
+      830,
+      2465
+    ],
+    "dock ramp": [
+      810,
+      2840
+    ],
+    "riverside road west": [
+      1330,
+      2530
+    ],
+    "river arrival": [
+      3400,
+      3370
+    ],
+    "royal quay": [
+      3200,
+      2940
+    ],
+    "time ball": [
+      3100,
+      1320
+    ],
+    "zone 1 a": [
+      4300,
+      550
+    ],
+    "zone 1 b": [
+      4300,
+      1370
+    ],
+    "zone 1 c": [
+      4300,
+      2200
+    ],
+    "zone 1 d": [
+      4300,
+      2760
+    ],
+    "zone 2 a": [
+      3500,
+      550
+    ],
+    "zone 2 b": [
+      3500,
+      1370
+    ],
+    "zone 2 c": [
+      3500,
+      2200
+    ],
+    "zone 2 d": [
+      3500,
+      2760
+    ],
+    "zone 3 b": [
+      2690,
+      2210
+    ],
+    "zone 3 c": [
+      2690,
+      1360
+    ],
+    "zone 3 d": [
+      2690,
+      620
+    ],
+    "zone 4 a": [
+      1840,
+      2700
+    ],
+    "zone 5 a": [
+      1040,
+      550
+    ],
+    "zone 5 b": [
+      1040,
+      1390
+    ],
+    "zone 5 c": [
+      1040,
+      2200
+    ],
+    "zone 5 d": [
+      1040,
+      2760
+    ]
+  },
+  "paths": {
+    "Deptford approach": [
+      "deptford entry",
+      "dockside lane",
+      "deptford dock",
+      "riverside road west"
+    ],
+    "Thames frontage": [
+      "deptford dock",
+      "west gap",
+      "riverside junction",
+      "trapped squad",
+      "east gap",
+      "greenwich pier"
+    ],
+    "Church lane circuit": [
+      "church",
+      "church lane",
+      "riverside junction",
+      "riverside road west",
+      "engineers",
+      "church"
+    ],
+    "Park and observatory": [
+      "college court",
+      "greenwich park",
+      "south approach",
+      "observatory",
+      "park avenue"
+    ],
+    "Observatory flank": [
+      "greenwich pier",
+      "frozen raiders",
+      "east approach",
+      "south approach",
+      "observatory"
+    ],
+    "Peninsula reinforcement": [
+      "peninsula road",
+      "east road",
+      "greenwich pier",
+      "college court"
+    ]
+  }
+}
