@@ -493,10 +493,7 @@ def build_mod(spec, out):
         if spec.levels:
             _restore(held)
         c18.install()                           # the pipeline (c7 ... c2) and the generated island's start
-        c4.NAME = c2.NAME = name
-        c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', name, 'data')
-        c2.BUILT = os.path.join(c2.SDK, 'BuiltMods', 'mods', name.lower(), 'data')
-        c2.OUT = c4.OUT = out
+        c4.name_paths(name, out)
         c7.MAP_MOD = name + 'Map'
         c3.STRINGS.update(spec.strings)
         for _, p in spec.packs:

@@ -33,14 +33,21 @@ CACHE_ENTRIES = []      # the map cache's entries of a mod with several maps (pa
 def install():
     """Point make_campnew2 at this mod (importing this module changes nothing: ADR 0016, G7). Each probe up the chain
     (c6, c7, c18) has its own install() that calls this one first, as their imports used to run in that order."""
-    c2.NAME = NAME
-    c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', NAME, 'data')
-    c2.BUILT = os.path.join(c2.SDK, 'BuiltMods', 'mods', NAME.lower(), 'data')
-    c2.OUT = OUT
+    name_paths(NAME, OUT)
     # bare .map (first run, 2026-10-16 03:20): loads and plays, but the terrain is black and the city props are gone,
     # they live in the map's compiled streams; so ship those too (CampNew2 crashed with them because the cache entry
     # was missing, not because of the streams). CNV_MAP_STREAMS=0 goes back to the bare map.
     c2.SHIP_STREAMS = os.environ.get('CNV_MAP_STREAMS', '1') != '0'
+
+
+def name_paths(name, out=None):
+    """The mod's name and what follows from it, in c2 and here: NAME, the SDK's SRC_DIR / BUILT, OUT (`out`, else the
+    installed Mods folder)."""
+    global NAME, OUT
+    NAME = c2.NAME = name
+    c2.SRC_DIR = os.path.join(c2.SDK, 'Mods', name, 'data')
+    c2.BUILT = os.path.join(c2.SDK, 'BuiltMods', 'mods', name.lower(), 'data')
+    OUT = c2.OUT = out or os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods', name)
 
 
 def cache_entry():
