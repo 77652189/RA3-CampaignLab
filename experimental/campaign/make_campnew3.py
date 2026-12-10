@@ -126,9 +126,9 @@ def map_files():
     return sorted(found.items())
 
 
-def strings():
+def strings(b=None):
     name = 'data\\gamestrings.csf'
-    data = big.read_files(os.path.join(GAME, 'Data', STRINGS_BASE), [name])[name]
+    data = big.read_files(os.path.join(GAME, 'Data', (b and b.strings_base) or STRINGS_BASE), [name])[name]
     header, entries = csf.parse_full(data)
     have = {e[0] for e in entries}
     entries = [(e[0], OVERRIDES[e[0]], None, 1) if e[0] in OVERRIDES else e for e in entries]

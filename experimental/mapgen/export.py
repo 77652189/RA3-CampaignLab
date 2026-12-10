@@ -124,8 +124,8 @@ class CampaignMap:
             if self._render is None:
                 entry = c18.c4.cache_entry
 
-                def cache_entry():
-                    data = entry()
+                def cache_entry(b=None):
+                    data = entry(b)
                     data.update(width=hm.width, height=hm.height, border=hm.border)
                     data['starts'] = [(slot, *starts.get(slot, (x, y)), z) for slot, x, y, z in data['starts']]
                     return data

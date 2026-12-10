@@ -354,10 +354,10 @@ def test_the_built_slots_screens_are_drawn_from_the_map_being_built(shipped, tmp
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
     seen = []
 
-    def main():                                 # the pipeline edits the map, then reads EXTRA_FILES
+    def main(b):                                # the pipeline edits the map, then reads EXTRA_FILES
         c6.edit(_container_map())
         seen.append(list(c4.EXTRA_FILES))
-        os.makedirs(c4.OUT)
+        os.makedirs(b.out)
     monkeypatch.setattr(c4, 'main', main)
     order = []
     spec = package.ModSpec(name='CampX', big_files=(('data\\x', b'early'),), map_edits=(lambda m: order.append(('edit', m)),),
@@ -482,10 +482,10 @@ def test_two_builds_in_one_process_do_not_carry_over(tmp_path, monkeypatch):
     seen = []
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
 
-    def main():                                 # what the pipeline would build from, instead of building it
-        seen.append((c2.NAME, c2.OUT, list(c7.EXTRA_OWN), list(c7.EXTRA_ALL), dict(c3.STRINGS), c2.SHELL,
+    def main(b):                                # what the pipeline would build from, instead of building it
+        seen.append((b.name, b.out, list(c7.EXTRA_OWN), list(c7.EXTRA_ALL), dict(c3.STRINGS), b.shell,
                      list(c4.EXTRA_FILES), list(c2.EXTRA_STATIC)))
-        os.makedirs(c4.OUT)
+        os.makedirs(b.out)
     monkeypatch.setattr(c4, 'main', main)
     before = {m: dict(vars(m)) for m in chain}
     own_before, strings_before = list(c7.EXTRA_OWN), dict(c3.STRINGS)
@@ -510,9 +510,9 @@ def test_a_spec_without_launcher_leaves_no_bat(tmp_path, monkeypatch):
         pytest.skip('no SDK')
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
 
-    def main():                                 # the pipeline writes its launcher next to the skudef
-        os.makedirs(c4.OUT)
-        open(os.path.join(c4.OUT, f'Play_{c4.NAME}.bat'), 'w').close()
+    def main(b):                                # the pipeline writes its launcher next to the skudef
+        os.makedirs(b.out)
+        open(os.path.join(b.out, f'Play_{b.name}.bat'), 'w').close()
     monkeypatch.setattr(c4, 'main', main)
     for launcher in (True, False):
         out = str(tmp_path / str(launcher))
@@ -657,22 +657,22 @@ def test_build_mod_builds_each_levels_map_into_its_own_folder(tmp_path, monkeypa
     c2, c4, c6, c7 = (importlib.import_module(n) for n in ('make_campnew2', 'make_campnew4', 'make_campnew6',
                                                            'make_campnew7'))
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
-    def part(spec, c4, c6, c7, sdk):            # the level's units in, nothing written to the SDK
+    def part(spec, b, c6, c7, sdk):            # the level's units in, nothing written to the SDK
         c7.EXTRA_TEMPLATES.update(spec.templates)
         return [('whole', [0, 0, 1, 1])], [(f'data{B}drawn{B}{spec.mission}', b'')]
     monkeypatch.setattr(package, '_map_part', part)
     built = {}
 
-    def maps():
-        built[c2.NEW_STEM] = sorted(c7.EXTRA_TEMPLATES)
-        return [(c2.NEW_DIR + c2.NEW_STEM + '.map', b'map')]
+    def maps(b):
+        built[b.stem] = sorted(c7.EXTRA_TEMPLATES)
+        return [(b.map, b'map')]
     monkeypatch.setattr(c7, 'map_files', maps)
     seen = {}
 
-    def main():
-        seen.update(maps=[p for p, _ in c2.map_files()], cache=[e['file'] for e in c4.CACHE_ENTRIES],
-                    shell=dict(c2.SHELL), extra=[p for p, _ in c4.EXTRA_FILES], templates=dict(c7.EXTRA_TEMPLATES))
-        os.makedirs(c4.OUT)
+    def main(b):
+        seen.update(maps=[p for p, _ in c2.map_files(b)], cache=[e['file'] for e in c4.CACHE_ENTRIES],
+                    shell=dict(b.shell), extra=[p for p, _ in c4.EXTRA_FILES], templates=dict(c7.EXTRA_TEMPLATES))
+        os.makedirs(b.out)
     monkeypatch.setattr(c4, 'main', main)
     lv = {k: package.ModSpec(name='l', mission=f'CampA{k}', map_name='m', templates={f'U{k}': {}}) for k in (1, 3)}
     spec = package.ModSpec(name='CampX', levels=tuple(lv.items()), big_files=((f'data{B}drawn{B}CampA1', b'early'),),

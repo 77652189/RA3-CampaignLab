@@ -30,8 +30,8 @@ OBJ = 'Objective01 - CNV Island'
 _entry = c4.cache_entry
 
 
-def cache_entry():
-    e = _entry()
+def cache_entry(b=None):
+    e = _entry(b)
     e['starts'] = [('InitialCameraPosition', START[0], START[1], 0.0), ('Player_1_Start', START[0], START[1], 0.0),
                    ('Player_2_Start', START[0] + 60, START[1] + 60, 0.0)]
     return e
@@ -68,11 +68,12 @@ PREVIEWS = {}
 _edited = c7._edited
 
 
-def edited_with_previews():
+def edited_with_previews(b=None):
     """The map folder with CampNew18's radar / preview pictures in place of Heidelberg's (a package build hands its
     map's own on by file: package._map_part)."""
-    files = _edited()
-    return [(path, PREVIEWS.get({c2.NEW_STEM + '_art.tga': 'art', c2.NEW_STEM + '.tga': 'small'}.get(
+    b = b or c2.globals_build()
+    files = _edited(b)
+    return [(path, PREVIEWS.get({b.stem + '_art.tga': 'art', b.stem + '.tga': 'small'}.get(
         path.split(chr(92))[-1].lower()), data)) for path, data in files]
 
 

@@ -41,9 +41,9 @@ def edit(m):
     m.set_objectives(objs)
 
 
-def edited_map_files():
+def edited_map_files(b=None):
     out = []
-    for path, data in _map_files():
+    for path, data in _map_files(b):
         if path.lower().endswith('.map'):
             m = MapFile(data)
             edit(m)

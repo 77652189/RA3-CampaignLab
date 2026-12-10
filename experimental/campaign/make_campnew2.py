@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -79,55 +80,66 @@ def template(xml, base, new_id, label, attrs=None, map_path=None, no_portrait=Fa
     return new
 
 
-def sources():
+def globals_build():
+    """The build these globals describe (package.Build's fields): the probes call the chain without one."""
+    return types.SimpleNamespace(name=NAME, out=OUT, src_dir=SRC_DIR, built=BUILT, stem=NEW_STEM, dir=NEW_DIR,
+                                 map=NEW_DIR + NEW_STEM + '.map', shell=SHELL, map_mod=None, strings_base=None)
+
+
+def sources(b=None):
+    b = b or globals_build()
     xml = open(os.path.join(SDK, 'SageXML', 'GlobalData', 'CampaignTemplates.xml'), encoding='ascii').read()
     camp = re.search(r'<CampaignTemplate\s+id="Allies".*?</CampaignTemplate>', xml, re.S).group(0)
-    if not SHELL:
-        new = template(xml, 'Allies_3', 'Allies_New', 'CNV01', map_path=NEW_DIR + NEW_STEM + '.map')
+    if not b.shell:
+        new = template(xml, 'Allies_3', 'Allies_New', 'CNV01', map_path=b.map)
         news = [new]
         camp = camp.replace('<Mission>Allies_1</Mission>', '<Mission>Allies_New</Mission>\n\t<Mission>Allies_1</Mission>', 1)
         assert camp.count('<Mission>') == 10
     else:
         # the campaign shell: every slot of the Allied campaign is a copy of retail's mission in that slot with our labels
         # (CNV0<slot>); the built mission's slot gets our map too, the others keep retail's map (a placeholder)
-        slot = SHELL.get('slot', 1)
+        shell = b.shell
+        slot = shell.get('slot', 1)
         news = []
         for k in range(1, 10):
             mine = k == slot
             new_id = 'Allies_New' if mine else f'Allies_S{k}'
-            attrs = SHELL.get('attrs', {}) if mine else SHELL.get('others', {}).get(k, {})
-            path = SHELL.get('maps', {}).get(k) or (NEW_DIR + NEW_STEM + '.map' if mine else None)
-            news.append(template(xml, f'Allies_{k}', new_id, f'CNV{k:02d}', attrs, path, SHELL.get('no_portrait', False)))
+            attrs = shell.get('attrs', {}) if mine else shell.get('others', {}).get(k, {})
+            path = shell.get('maps', {}).get(k) or (b.map if mine else None)
+            news.append(template(xml, f'Allies_{k}', new_id, f'CNV{k:02d}', attrs, path, shell.get('no_portrait', False)))
             camp = camp.replace(f'<Mission>Allies_{k}</Mission>', f'<Mission>{new_id}</Mission>', 1)
         assert camp.count('<Mission>') == 9
         new = news[slot - 1]
-    os.makedirs(SRC_DIR, exist_ok=True)
-    with open(os.path.join(SRC_DIR, f'{NAME}.xml'), 'w', encoding='ascii', newline='\r\n') as f:
+    os.makedirs(b.src_dir, exist_ok=True)
+    with open(os.path.join(b.src_dir, f'{b.name}.xml'), 'w', encoding='ascii', newline='\r\n') as f:
         f.write('<?xml version="1.0" encoding="us-ascii"?>\n<AssetDeclaration xmlns="uri:ea.com:eala:asset">\n\n')
         f.write('\n\n'.join(news) + '\n\n' + camp + '\n\n</AssetDeclaration>\n')
-    with open(os.path.join(SRC_DIR, 'mod.xml'), 'w', encoding='utf-8', newline='\r\n') as f:
+    with open(os.path.join(b.src_dir, 'mod.xml'), 'w', encoding='utf-8', newline='\r\n') as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
                 '<AssetDeclaration xmlns="uri:ea.com:eala:asset" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n'
                 '\t<Tags></Tags>\n\t<Includes>\n'
                 '\t\t<Include type="reference" source="DATA:static.xml" />\n'
                 '\t\t<Include type="reference" source="DATA:global.xml" />\n'
                 '\t\t<Include type="reference" source="DATA:audio.xml" />\n'
-                f'\t\t<Include type="all" source="DATA:{NAME}/Data/{NAME}.xml" />\n'
+                f'\t\t<Include type="all" source="DATA:{b.name}/Data/{b.name}.xml" />\n'
                 + ''.join(f'\t\t<Include type="all" source="{x}" />\n' for x in EXTRA_STATIC) +
                 '\t</Includes>\n</AssetDeclaration>\n')
     print('mission:', re.search(r'MapName="([^"]+)"', new).group(1), '| templates', len(news))
 
 
-def compile_mod():
-    r = subprocess.run([os.path.join(SDK, 'tools', 'BinaryAssetBuilder.exe'), os.path.join(SRC_DIR, 'mod.xml'),
+def compile_mod(b=None):
+    b = b or globals_build()
+    r = subprocess.run([os.path.join(SDK, 'tools', 'BinaryAssetBuilder.exe'), os.path.join(b.src_dir, 'mod.xml'),
                         f'/od:{SDK}\\BuiltMods', f'/iod:{SDK}\\BuiltMods', '/ls:true', '/gui:false',
                         '/pc:true', '/vf:false', '/el:0'], cwd=SDK, capture_output=True, text=True, errors='replace')
-    open(os.path.join(SDK, f'_build_{NAME}.log'), 'w', encoding='utf-8').write(r.stdout + r.stderr)
+    log = os.path.join(SDK, f'_build_{b.name}.log')
+    open(log, 'w', encoding='utf-8').write(r.stdout + r.stderr)
     if r.returncode or 'BinaryAssetBuilder complete' not in r.stdout:
-        sys.exit('BinaryAssetBuilder failed, see ' + os.path.join(SDK, f'_build_{NAME}.log'))
+        sys.exit('BinaryAssetBuilder failed, see ' + log)
 
 
-def map_files():
+def map_files(b=None):
+    b = b or globals_build()
     data = splice_assets.DATA
     found = {}
     for a in MAP_ARCHIVES:
@@ -139,7 +151,7 @@ def map_files():
             leaf = n[len(OLD_DIR):]
             if not SHIP_STREAMS and leaf.lower().startswith('map.'):
                 continue
-            found[NEW_DIR + leaf.lower().replace(OLD_STEM, NEW_STEM)] = v     # the .map is named after its folder
+            found[b.dir + leaf.lower().replace(OLD_STEM, b.stem)] = v     # the .map is named after its folder
     return sorted(found.items())
 
 

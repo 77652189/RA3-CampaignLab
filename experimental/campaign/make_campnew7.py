@@ -61,7 +61,9 @@ def placed_templates(m):
     return {k.head[22:22 + int.from_bytes(k.head[20:22], 'little')].decode('latin-1') for k in objs.kids}
 
 
-def compile_map(m):
+def compile_map(m, b=None):
+    b = b or c2.globals_build()
+    map_mod = b.map_mod or MAP_MOD
     import lint                 # the bench pitfalls, from the files alone, before the compile (lint.py)
     # an object linked by name (experimental/cnv parts.assemble links every unit) loads though the map places none
     # (bench 2026-10-22: ice_spawn's OCL made one), so it counts as placed for the spawn rule
@@ -72,30 +74,31 @@ def compile_map(m):
     text, unknown = mapxml.map_xml(m, GAME_MAP_ID, EXTRA_TEMPLATES, atlas=OWN_ATLAS, also=EXTRA_ALL, refs=c2.EXTRA_STATIC,
                                    made=SPAWNS)
     print('map.xml:', text.count('type="instance"'), 'object files; no definition (roads, waypoints):', unknown)
-    rel = os.path.join('data', 'maps', 'official', c2.NEW_STEM)
-    src = os.path.join(c2.SDK, 'Mods', MAP_MOD, rel)
+    rel = os.path.join('data', 'maps', 'official', b.stem)
+    src = os.path.join(c2.SDK, 'Mods', map_mod, rel)
     os.makedirs(src, exist_ok=True)
     with open(os.path.join(src, 'map.xml'), 'w', encoding='utf-8', newline='\r\n') as f:
         f.write(text)
-    log = os.path.join(c2.SDK, f'_build_{MAP_MOD}.log')
+    log = os.path.join(c2.SDK, f'_build_{map_mod}.log')
     with open(log, 'w') as f:
         subprocess.run([os.path.join(c2.SDK, 'tools', 'BinaryAssetBuilder.exe'), os.path.join(src, 'map.xml'),
                         f'/od:{c2.SDK}\\BuiltMods', f'/iod:{c2.SDK}\\BuiltMods', '/ls:true', '/gui:false',
                         '/pc:true', '/vf:false', '/el:0'], cwd=c2.SDK, stdout=f, stderr=subprocess.STDOUT, check=True)
-    out = os.path.join(c2.SDK, 'BuiltMods', 'mods', MAP_MOD.lower(), rel)
+    out = os.path.join(c2.SDK, 'BuiltMods', 'mods', map_mod.lower(), rel)
     return lambda name: open(os.path.join(out, name), 'rb').read()
 
 
-def map_files():
-    files = dict(_edited())
+def map_files(b=None):
+    b = b or c2.globals_build()
+    files = dict(_edited(b))
     the_map = next(p for p in files if p.lower().endswith('.map'))
-    (bh, bE, bC, bB), braw = mapxml.read_stream('map.', compile_map(MapFile(files[the_map])))
+    (bh, bE, bC, bB), braw = mapxml.read_stream('map.', compile_map(MapFile(files[the_map]), b))
     gm = next(k for k, e in enumerate(bE) if mapxml.sa.cstr(bB[2], e[6]).startswith(b'GameMap:'))
     own = [mapxml.Inst(list(bE[gm]), bC[gm], mapxml.sa.refs(bB, bE[gm]), mapxml.sa.cstr(bB[2], bE[gm][6]),
                        mapxml.sa.cstr(bB[3], bE[gm][7]), 'ours')]
     # retail Heidelberg's own layers (as shipped in the mod: map, map.10, map.11) on top of the worldbuilder stream
     get = files.__getitem__
-    base = mapxml.layered([(get, c2.NEW_DIR + s) for s in ('map.', 'map.10.', 'map.11.')])
+    base = mapxml.layered([(get, b.dir + s) for s in ('map.', 'map.10.', 'map.11.')])
     library = mapxml.layered(mapxml.WB_LAYERS)
     library.update(base)
     # the base map's own instances besides GameMap / script lists come along: its atlas and its campaign
@@ -140,9 +143,9 @@ def map_files():
         print('  SDK-compiled GameObjects used:', len(sdk))
     have = mapxml.table(mapxml.TOP_TABLES)
     type_hash = {k[0]: v for k, v in have.items()}
-    (man, b, r, i), missing, stale = mapxml.link(own, library, have, type_hash, bh, (braw[1][:4], braw[2][:4],
+    (man, bins, r, i), missing, stale = mapxml.link(own, library, have, type_hash, bh, (braw[1][:4], braw[2][:4],
                                                  braw[3][:4]), bB[1])
-    (h, E, _, bufs), _ = mapxml.read_stream('', {'manifest': man, 'bin': b, 'relo': r, 'imp': i}.__getitem__)
+    (h, E, _, bufs), _ = mapxml.read_stream('', {'manifest': man, 'bin': bins, 'relo': r, 'imp': i}.__getitem__)
     names = [mapxml.sa.cstr(bufs[2], e[6]).decode() for e in E]
     count = {}
     for n in names:
@@ -151,8 +154,8 @@ def map_files():
     print('  unresolved references:', [f'{t:08x}:{i:08x} (from {", ".join(v.name.decode() for v in own + list(library.values()) if (t, i) in v.refs)})'
                                        for t, i in missing], '; older layout:', stale[:10])
     keep = {p: v for p, v in files.items() if not p.split('\\')[-1].lower().startswith('map.')}
-    for x, v in zip(('manifest', 'bin', 'relo', 'imp'), (man, b, r, i)):
-        keep[c2.NEW_DIR + 'map.' + x] = v
+    for x, v in zip(('manifest', 'bin', 'relo', 'imp'), (man, bins, r, i)):
+        keep[b.dir + 'map.' + x] = v
     return sorted(keep.items())
 
 

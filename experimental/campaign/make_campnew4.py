@@ -50,30 +50,33 @@ def name_paths(name, out=None):
     OUT = c2.OUT = out or os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods', name)
 
 
-def cache_entry():
+def cache_entry(b=None):
+    path = (b or c2.globals_build()).map
     base = next(m for m in mapcache.decode(mapcache.retail()[1][1][4:]) if 'camp_a03_heidelberg' in m['file'].lower())
     m = dict(base)
-    m.update(file=NEW_MAP, id=zlib.crc32(NEW_MAP.lower().encode()), flags=0)
+    m.update(file=path, id=zlib.crc32(path.lower().encode()), flags=0)
     return m
 
 
-def main():
-    c2.sources()
-    c2.compile_mod()
-    files = splice_assets.spliced_files(c2.BUILT)
-    entries = list(CACHE_ENTRIES) or [cache_entry()]
+def main(b=None):
+    """Build the mod `b` describes (package.Build); without one, the one the globals describe (the probes)."""
+    b = b or c2.globals_build()
+    c2.sources(b)
+    c2.compile_mod(b)
+    files = splice_assets.spliced_files(b.built)
+    entries = list(CACHE_ENTRIES) or [cache_entry(b)]
     for entry in entries:
         print('map cache entry:', {k: v for k, v in entry.items() if k != 'starts'}, len(entry['starts']), 'starts')
-    files += mapcache.with_maps(entries) + c2.map_files() + c3.strings() + EXTRA_FILES
+    files += mapcache.with_maps(entries) + c2.map_files(b) + c3.strings(b) + EXTRA_FILES
     files = list({n.lower(): (n, v) for n, v in files}.values())      # a file named twice: the last one (EXTRA_FILES over the copied map folder)
     for check in CHECKS:
         check(files)
-    os.makedirs(OUT, exist_ok=True)
-    big.write(os.path.join(OUT, f'{NAME}.big'), files)
-    with open(os.path.join(OUT, f'{NAME}_1.0.skudef'), 'w', encoding='ascii', newline='') as f:
-        f.write(f'mod-game 1.12\r\nadd-big {NAME}.big\r\n')
-    write_launcher(OUT, NAME)
-    print('->', OUT, [n.split('\\')[-1] for n, _ in files if 'static' not in n])
+    os.makedirs(b.out, exist_ok=True)
+    big.write(os.path.join(b.out, f'{b.name}.big'), files)
+    with open(os.path.join(b.out, f'{b.name}_1.0.skudef'), 'w', encoding='ascii', newline='') as f:
+        f.write(f'mod-game 1.12\r\nadd-big {b.name}.big\r\n')
+    write_launcher(b.out, b.name)
+    print('->', b.out, [n.split('\\')[-1] for n, _ in files if 'static' not in n])
 
 
 def write_launcher(out, name):
