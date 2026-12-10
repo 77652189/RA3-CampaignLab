@@ -30,3 +30,33 @@ def test_a_walked_run_passes_the_log_words_and_brings_the_log_home(tmp_path, mon
     assert seen == dict(mod='M', hold=False, ext=True, env={'RA3EXT_SCRIPTS': '1'}, stopped=True)
     assert got['inject'] == 'yes' and 'exit' not in got and got['bench_run'] == 'bench'
     assert log.read_text(encoding='utf-8').startswith('scr:')
+
+
+def test_at_loads_the_nearest_earlier_save_of_the_newest_run_on_the_main_menu(tmp_path, monkeypatch):
+    for run, frames in (('20261201-000000-M', (300, 900)), ('20261202-000000-M', (300, 600, 1200)),
+                        ('20261203-000000-Other', (900,))):
+        (tmp_path / run / 'saves').mkdir(parents=True)
+        for f in frames:
+            (tmp_path / run / 'saves' / f'CNV_f{f}.RA3Campaign').write_bytes(b'')
+    monkeypatch.setattr(play, 'RUNS', str(tmp_path))
+    assert play.at_frame('1:00') == 900 and play.at_frame('45') == 675
+    assert play.nearest_save('M', 900)[0] == 600 and play.nearest_save('M', 299) is None
+    seen = {}
+
+    class Session:
+        def start(self, mod, hold, steps=None):
+            seen.update(steps=steps)
+            self.ext_log, self.run_dir, self.log = str(tmp_path / 'bench.log'), 'bench', []
+            Path(self.ext_log).write_text('clk: frame=900 back to x1\n', encoding='utf-8')
+            self.p = types.SimpleNamespace(poll=lambda: None)
+            return {'pid': 7}
+
+        def stop(self):
+            pass
+
+    (tmp_path / 'nav.json').write_text('[{"name": "main menu", "actions": [["click", 1, 2]]}, {"name": "next"}]')
+    monkeypatch.setitem(sys.modules, 'harness', types.SimpleNamespace(Session=Session, BenchError=RuntimeError,
+                                                                      nav=types.SimpleNamespace(OUT=str(tmp_path))))
+    go = tmp_path / 'load.req'
+    got = play._walked('M', 1.5, True, {'RA3EXT_SPEED': 'ffwd~900'}, str(tmp_path / 'run.log'), str(go))
+    assert seen['steps'] == [{'name': 'main menu', 'actions': []}] and go.exists() and got['x1_at']

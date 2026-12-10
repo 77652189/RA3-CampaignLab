@@ -2,7 +2,8 @@
 through the injector, bring the run's log home.
 
   python -I -X utf8 experimental/cnv/play.py status [--lang zh|intl] [--json]
-  python -I -X utf8 experimental/cnv/play.py run [<mod>] --game bench|steam [--seconds N] [--no-inject] [--menus] [--json]
+  python -I -X utf8 experimental/cnv/play.py run [<mod>] --game bench|steam [--seconds N] [--no-inject] [--menus]
+                                                     [--save S] [--at M:SS] [--json]
   python -I -X utf8 experimental/cnv/play.py update [campaign|<build>] [--lang zh|intl] [--json]
   pythonw experimental/cnv/play.py gui [--game bench|steam]          the player's window (tkinter)
   python -I -X utf8 experimental/cnv/play.py digest <run folder>      events.jsonl + summary.md again (a bench run's too)
@@ -12,6 +13,9 @@ cnv_build.json the build wrote; exit 0 fresh, 1 stale, 2 unknown. run starts <ga
 through ra3ext_launch (gamecmd.py: the bench's command line too) and waits for the game to exit (or kills it after
 --seconds; on the bench the harness walks the menus into the mission first, --menus stays on them); the run folder work/playtest/<time>-<mod>/ holds ra3ext.log, meta.json and what digest makes of the log
 (events.jsonl, summary.md: spawns and losses off ra3ext's unit log, UNITS_PLAY); one line of JSON with --json.
+Jumping to a moment (bench, D206): --save S keeps a CNV_f<frame> save every S mission seconds in the run folder's
+saves/ (never the player's save folder); --at M:SS loads the newest such save of the mod at or before that moment on the
+main menu (the game can load only there, D205) and fast-forwards to it, then x1 (none: fast-forward from the start).
 STEAM_INJECT gates injection into the Steam game (off until step 4, section 6). Scripted runs are windowed (WIN);
 only the gui's 开始 on Steam goes fullscreen by the player's Options.ini. Nothing polls and nothing stays running once the game is gone.
 """
@@ -57,6 +61,25 @@ WIN = (1280, 720)       # every scripted run is windowed; only the player's 开�
 STEAM_INJECT = True                 # the user said yes to step 4 on 12-07 (launcher.md section 6)
 UNITS_PLAY = 'new15'    # ra3ext's unit log for a player's run: first sight and gone, a walk every 15 frames (D199)
 PLAYER = 2              # the human's player index (own= in the unit log); INFERRED: every bench AI's enemy (D199)
+FPS = 15                # logic frames a mission second
+
+
+def at_frame(text):
+    """--at's moment, 'M:SS' or mission seconds, as a logic frame."""
+    m, _, s = text.rpartition(':')
+    return round((int(m or 0) * 60 + float(s)) * FPS)
+
+
+def nearest_save(mod, frame):
+    """(frame, path) of the latest CNV_ save at or before `frame` in the newest run of `mod` holding one, or None."""
+    for d in sorted((d for d in os.listdir(RUNS) if d.endswith('-' + mod)), reverse=True) if os.path.isdir(RUNS) else []:
+        saves = os.path.join(RUNS, d, 'saves')
+        got = sorted((int(n[5:n.index('.')]), os.path.join(saves, n)) for n in
+                     (os.listdir(saves) if os.path.isdir(saves) else []) if n.startswith('CNV_f') and '.' in n
+                     and n[5:n.index('.')].isdigit() and int(n[5:n.index('.')]) <= frame)
+        if got:
+            return got[-1]
+    return None
 
 
 def shell_mod(lang):
@@ -147,25 +170,38 @@ def _launched(cmd, env, slot, seconds):
     return first, killed, got
 
 
-def _walked(mod, seconds, inject, ext_env, log):
+def _walked(mod, seconds, inject, ext_env, log, go=None):
     """A bench run into the mission itself: the harness walks the menus (a game left on the main menu shows only the
     "connection lost" box, D201), the mission runs `seconds` (None: till the game exits), ra3ext's log comes to `log`.
-    The launcher's fields of run(): pid, inject, dll_loaded, exit; plus bench_run, the harness's run folder."""
+    `go` (--at with a save): the walk stops on the main menu and writes that file, ra3ext's cue to load (RA3EXT_LOAD).
+    The launcher's fields of run(): pid, inject, dll_loaded, exit; plus bench_run, the harness's run folder, and x1_at,
+    the time.monotonic() ra3ext's speed came back to x1 (its `back to x1` line)."""
     harness = _load('harness', os.path.join(HERE, '..', 'testbench', 'harness.py'))
     S = harness.Session()
     S.ext, S.ext_env = inject, ext_env
     try:
-        r = S.start(mod, hold=False)
+        if go:
+            with open(os.path.join(harness.nav.OUT, 'nav.json'), encoding='utf-8') as f:
+                r = S.start(mod, hold=False, steps=[dict(json.load(f)[0], actions=[])])
+            open(go, 'w').close()
+        else:
+            r = S.start(mod, hold=False)
     except harness.BenchError as e:
         return {'inject': 'no', 'reason': f'menus: {e}', 'bench_run': S.run_dir}
-    t0 = time.monotonic()
+    t0, x1_at, seen = time.monotonic(), None, 0
     while S.p.poll() is None and (seconds is None or time.monotonic() - t0 < seconds):
         time.sleep(1)
+        if x1_at is None and 'RA3EXT_SPEED' in ext_env and os.path.isfile(S.ext_log or ''):
+            with open(S.ext_log, 'rb') as f:
+                f.seek(max(0, seen - 16))                   # a line the last read cut in two
+                new = f.read()
+            seen = max(0, seen - 16) + len(new)
+            x1_at = time.monotonic() if b'back to x1' in new else None
     code = S.p.poll()
     S.stop()
     ext = bool(S.ext_log)
     got = {'pid': str(r['pid']), 'inject': 'yes' if ext else 'no', 'dll_loaded': 'yes' if ext else None,
-           'bench_run': S.run_dir, 'reason': next((x for x in S.log if x.startswith('in game')), '')}
+           'bench_run': S.run_dir, 'reason': next((x for x in S.log if x.startswith('in game')), ''), 'x1_at': x1_at}
     if code is not None:
         got['exit'] = str(code)
     if ext and os.path.isfile(S.ext_log):
@@ -173,11 +209,15 @@ def _walked(mod, seconds, inject, ext_env, log):
     return got
 
 
-def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None):
+def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=None, at=None):
     """Start `mod` on `game` and wait for it to exit (killed after `seconds`); the run's JSON (launcher.md R1).
     `win` (w, h) a window; None = the player's Options.ini (fullscreen: the gui's 开始 on Steam). `walk` (default: on
-    the bench) walks the menus into the mission (_walked; the bench's window size); off, the game stays on its menus."""
+    the bench) walks the menus into the mission (_walked; the bench's window size); off, the game stays on its menus.
+    `save` mission seconds between CNV_ saves; `at` a logic frame to jump to (bench walks only; module doc)."""
     walk = game == 'bench' if walk is None else walk
+    if at is not None and not (walk and game == 'bench'):
+        return {'exit': None, 'inject': 'no', 'reason': '--at: bench only, through the walk', 'caps': {}, 'seconds': 0,
+                'run_dir': None}
     t0 = time.monotonic()
     root = GAMES[game]
     checks = preflight(mod, game, inject)
@@ -203,11 +243,21 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None):
         env.setdefault('RA3EXT_UNITS', UNITS_PLAY)          # the mod's own `units` word wins (a bench probe)
         env.setdefault('RA3EXT_SCRIPTS', '1')               # D200: scr: lines, the script timeline
         env.setdefault('RA3EXT_OVERLAY', '1')               # D201: range rings of the selection, recent scripts
+        if save:                                            # D206: into this run's folder, never the player's saves
+            os.makedirs(os.path.join(run_dir, 'saves'), exist_ok=True)
+            env['RA3EXT_SAVE'] = f'every{save}@' + os.path.join(run_dir, 'saves')
+    go = from_save = None
+    if at is not None and inject and walk:
+        env['RA3EXT_SPEED'] = f'ffwd~{at}'
+        from_save = nearest_save(mod, at)
+        if from_save:
+            go = os.path.join(run_dir, 'load.req')
+            env['RA3EXT_LOAD'] = f'?{go}@{from_save[1]}'
     cmd = gamecmd.launch_command(args, log, root, wait=True)
     if not inject:
         cmd.insert(1, '--no-inject')
     if walk:                                            # the harness takes the slot and walks the menus
-        got = _walked(mod, seconds, inject, {k: v for k, v in env.items() if k.startswith('RA3EXT_')}, log)
+        got = _walked(mod, seconds, inject, {k: v for k, v in env.items() if k.startswith('RA3EXT_')}, log, go)
         first, killed = '', 'exit' not in got and 'pid' in got
     else:
         first, killed, got = _launched(cmd, env, slot, seconds)
@@ -219,6 +269,9 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None):
            'run_dir': run_dir, 'noinject': [w for _, w in checks]}
     if got.get('bench_run'):
         out['bench_run'] = got['bench_run']
+    if at is not None:      # D206: the save it came from and how long the jump took (None: never back to x1)
+        out['at'] = {'frame': at, 'save': os.path.basename(from_save[1]) if from_save else None,
+                     'seconds': round(got['x1_at'] - t0, 1) if got.get('x1_at') else None}
     stamp = buildstamp.read(os.path.join(MODS, mod)) or {}
     meta = dict(out, build=mod, game=game, game_sha=gamecmd.game_sha(root), dll=buildstamp._file_sha(gamecmd.DLL),
                 stamp=stamp.get('spec'), began=began.isoformat(timespec='seconds'),
@@ -458,6 +511,8 @@ def main(argv=None):
     ap.add_argument('--seconds', type=float)
     ap.add_argument('--no-inject', action='store_true')
     ap.add_argument('--menus', action='store_true', help='bench: stay on the menus, no walk into the mission')
+    ap.add_argument('--save', type=int, help='run: a CNV_ save every SAVE mission seconds, in the run folder')
+    ap.add_argument('--at', help='run (bench): jump to M:SS (the nearest earlier --save save, then fast-forward)')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
     lang = a.lang or load_settings()['lang']
@@ -473,7 +528,8 @@ def main(argv=None):
     if a.what == 'update':
         out = update(a.target or build.CAMPAIGN, lang)
     else:
-        out = run(a.target or shell_mod(lang), a.game, a.seconds, not a.no_inject, walk=False if a.menus else None)
+        out = run(a.target or shell_mod(lang), a.game, a.seconds, not a.no_inject, walk=False if a.menus else None,
+                  save=a.save, at=at_frame(a.at) if a.at else None)
     print(json.dumps(out, ensure_ascii=False) if a.json else '\n'.join(f'{k}: {v}' for k, v in out.items()))
     return 0 if out.get('ok', out.get('inject') == 'yes' or a.no_inject) else 1
 
