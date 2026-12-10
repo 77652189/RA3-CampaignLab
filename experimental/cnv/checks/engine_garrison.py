@@ -393,6 +393,21 @@ def void_test(m):
     return t
 
 
+def voidh_test(m):
+    """A572: do the unmuted men shoot the peacekeepers from inside before the eject? 活B 活H as v; 血B 血H: one digit a
+    peacekeeper (k-th from the right for the k-th), its health in tenths, as pkg_test."""
+    t = void_test(m)
+    t.counters = [c for c in t.counters if c[1] in ('活B', '活H')]
+    t.scripts = [s for s in t.scripts if not s.name.startswith(('Test - CNV_PkVoid_O', 'Test - CNV_PkVoid_R'))]
+    for lane in ('base', 'high'):
+        c = f'CNV_PkVoidH_{lane[0].upper()}'
+        t.counters.append((c, f'血{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        t.scripts += [Script(f'Test - {c} {k} {j}', [('UNIT_HEALTH', _man(lane, 'p1', k), 3, 10 * j)],
+                             [('INCREMENT_COUNTER', 10 ** k, c)], once=False) for k in range(6) for j in range(1, 10)]
+    return t
+
+
 def pkf_test(m):
     """A571 ③ H17: pkp in logic frames. Each counter counts every frame by each step until its latch: the first of
     the order lane's peacekeepers to show it (走火 MOVING 1000 / FIRING_A 1; bench only, the simulator has neither),
@@ -562,6 +577,29 @@ def outx_test(m):
     return t
 
 
+def outy_test(m):
+    """A572 (side by side how?): the base lane's five men each read: the 10-wide strip it stands in off the house's
+    centre, x * 100 + y (11 = 0..10 east / north), outx_test's 位 finer; 位01 位23: man 0 (1) x 10000 + man 1 (3), 位4."""
+    t = out_test(m)
+    t.counters, t.scripts = [], [s for s in t.scripts if not s.name.startswith('Test - CNV_')]
+    cx, cy = m.site('base gun', *OUT_AT)
+    for k in range(5):
+        name, scale = f'CNV_PkOutY_{k // 2}', 10000 if k % 2 == 0 and k < 4 else 1
+        if scale > 1 or k == 4:
+            t.counters.append((name, '位' + ('01', '23', '4')[k // 2]))
+            t.scripts.append(Script(f'Test - {name} zero', [], [('SET_COUNTER', name, 0)], once=False))
+        for ax, step in (('X', 100 * scale), ('Y', scale)):
+            for b in range(20):
+                lo = -100.0 + 10.0 * b
+                x0, y0, x1, y1 = (cx + lo, cy - 200, cx + lo + 10, cy + 200) if ax == 'X' else \
+                    (cx - 200, cy + lo, cx + 200, cy + lo + 10)
+                area = f'PkOutY {ax}{b}'
+                t.areas[area] = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+                t.scripts.append(Script(f'Test - CNV_PkOutY {k} {ax}{b}', [('NAMED_INSIDE_AREA', _man('base', 's2', k), area)],
+                                        [('INCREMENT_COUNTER', step * (b + 1), name)], once=False))
+    return t
+
+
 MISSION = {'engine_garrison': mission, 'engine_pkseat': seat_mission, 'engine_pkout': out_mission,
            'engine_pkoutw': lambda: out_mission('w'),'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
@@ -579,6 +617,6 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkduel': {'d': duel_test},                  # A569: CampPkDuelD
           'engine_pkidle': {'i': idle_test},                  # A569 H5: CampPkIdleI
           'engine_pkseat': {'s': seat_test},                  # A571 ③ H18a: CampPkSeatS
-          'engine_pkout': {'o': out_test, 'x': outx_test},    # A571 #15: CampPkOutO, CampPkOutX
+          'engine_pkout': {'o': out_test, 'x': outx_test, 'y': outy_test},   # A571 #15, A572: CampPkOutO / X / Y
           'engine_pkoutw': {'w': lambda m: out_test(m, 'w')},  # A571 #15: CampPkOutWW
-          'engine_pkvoid': {'v': void_test}}                # A570 H7 / H8: CampPkVoidV
+          'engine_pkvoid': {'v': void_test, 'h': voidh_test}}                # A570 H7 / H8: CampPkVoidV
