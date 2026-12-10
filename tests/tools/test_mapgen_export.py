@@ -241,7 +241,7 @@ def test_moodless_campaign_export_preserves_container_lighting(monkeypatch):
     theme = maplight.read_atmosphere(m)
     lighting = next(n for n in m.nodes if n.name == 'GlobalLighting')
     monkeypatch.setattr(platmap, 'blank', lambda m: setattr(lighting, 'head', b'\x01'))
-    monkeypatch.setattr(c18.c7, 'OWN_ATLAS', False)
     native = CampaignMap('Generated.py', {}, [], {}, {}, {}, {}, {}, {}, render=lambda m: {})
     native.terrain(m)
     assert maplight.read_atmosphere(m) == theme
+    assert m.cnv_own_atlas and not c18.c7.OWN_ATLAS         # on the map (package.Build), not the pipeline's global

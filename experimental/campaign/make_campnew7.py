@@ -12,6 +12,7 @@ terrain, city props, the CNV caption) means our linked stream works.
 import os
 import subprocess
 import sys
+import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,18 +40,28 @@ SPAWNS = []                     # templates made at run time by name, placed by 
 OVERRIDE = []
 
 
-def override_names():
-    """OVERRIDE as instance names (bytes): a bare id is a GameObject's."""
-    return {(n if ':' in n else 'GameObject:' + n).encode() for n in OVERRIDE}
+def linking(b):
+    """What the build `b` links (package.Build: templates, extra_all, extra_own, spawns, override, own_atlas); a probe's
+    build (make_campnew2.globals_build) has none of them: these globals."""
+    if b.extra_own is not None:
+        return b
+    return types.SimpleNamespace(templates=EXTRA_TEMPLATES, extra_all=EXTRA_ALL, extra_own=EXTRA_OWN, spawns=SPAWNS,
+                                 override=OVERRIDE, own_atlas=OWN_ATLAS)
 
 
-def spawn_names(new, own):
+def override_names(override=None):
+    """OVERRIDE (or `override`) as instance names (bytes): a bare id is a GameObject's."""
+    return {(n if ':' in n else 'GameObject:' + n).encode() for n in (OVERRIDE if override is None else override)}
+
+
+def spawn_names(new, own, spawns=None):
     """The instances of `new` (the link library: the worldbuilder / base map layers + BAB's output) that are a SPAWNS
     template's GameObject the static stream lacks and not in `own` yet: nothing on the map references them -- an OCL
     or a script names them at run time -- so the reference walk from the GameMap leaves them out (bench 11-17, A272:
     map.xml included CAMP_AlliedBomberAircraft_Infantry_1 type="all", BAB built it, the drop still made nothing; the
     worldbuilder layer has it, so it is the library's, not BAB-only)."""
-    wanted = {('gameobject:' + t).lower() for t in SPAWNS} - (mapxml.stream_names() if SPAWNS else set())
+    spawns = SPAWNS if spawns is None else spawns
+    wanted = {('gameobject:' + t).lower() for t in spawns} - (mapxml.stream_names() if spawns else set())
     have = {(x.entry[0], x.entry[1]) for x in own}
     return [v for v in new if v.name.decode('latin-1').lower() in wanted and (v.entry[0], v.entry[1]) not in have]
 
@@ -63,16 +74,16 @@ def placed_templates(m):
 
 def compile_map(m, b=None):
     b = b or c2.globals_build()
-    map_mod = b.map_mod or MAP_MOD
+    map_mod, links = b.map_mod or MAP_MOD, linking(b)
     import lint                 # the bench pitfalls, from the files alone, before the compile (lint.py)
     # an object linked by name (experimental/cnv parts.assemble links every unit) loads though the map places none
     # (bench 2026-10-22: ice_spawn's OCL made one), so it counts as placed for the spawn rule
-    linked = {e.decode('latin-1').split(':', 1)[1] for e in EXTRA_OWN
+    linked = {e.decode('latin-1').split(':', 1)[1] for e in links.extra_own
               if isinstance(e, bytes) and e.startswith(b'GameObject:')}
-    lint.run(EXTRA_TEMPLATES, EXTRA_ALL, placed=placed_templates(m) | linked,
-             overrides=[n for n in OVERRIDE if ':' not in n])
-    text, unknown = mapxml.map_xml(m, GAME_MAP_ID, EXTRA_TEMPLATES, atlas=OWN_ATLAS, also=EXTRA_ALL, refs=c2.EXTRA_STATIC,
-                                   made=SPAWNS)
+    lint.run(links.templates, links.extra_all, placed=placed_templates(m) | linked,
+             overrides=[n for n in links.override if ':' not in n])
+    text, unknown = mapxml.map_xml(m, GAME_MAP_ID, links.templates, atlas=links.own_atlas, also=links.extra_all,
+                                   refs=b.extra_static, made=links.spawns)
     print('map.xml:', text.count('type="instance"'), 'object files; no definition (roads, waypoints):', unknown)
     rel = os.path.join('data', 'maps', 'official', b.stem)
     src = os.path.join(c2.SDK, 'Mods', map_mod, rel)
@@ -91,6 +102,7 @@ def compile_map(m, b=None):
 def map_files(b=None):
     b = b or c2.globals_build()
     files = dict(_edited(b))
+    links = linking(b)          # after the edit: a map's terrain turns own_atlas on (package._map_part)
     the_map = next(p for p in files if p.lower().endswith('.map'))
     (bh, bE, bC, bB), braw = mapxml.read_stream('map.', compile_map(MapFile(files[the_map]), b))
     gm = next(k for k, e in enumerate(bE) if mapxml.sa.cstr(bB[2], e[6]).startswith(b'GameMap:'))
@@ -104,7 +116,7 @@ def map_files(b=None):
     # the base map's own instances besides GameMap / script lists come along: its atlas and its campaign
     # overrides of static objects (AlliedMCV ...), which no reference from the GameMap would pull in
     own += [x for x in base.values() if not x.name.startswith((b'GameMap:', b'GameScriptList:'))]
-    if OWN_ATLAS:       # our TerrainTextureAtlas (BAB, from SDK v3's ART:Terrain sources) replaces Heidelberg's
+    if links.own_atlas:     # our TerrainTextureAtlas (BAB, from SDK v3's ART:Terrain sources) replaces Heidelberg's
         atlas = [mapxml.Inst(list(e), c, mapxml.sa.refs(bB, e), mapxml.sa.cstr(bB[2], e[6]),
                              mapxml.sa.cstr(bB[3], e[7]), 'ours')
                  for e, c in zip(bE, bC) if mapxml.sa.cstr(bB[2], e[6]).startswith(b'TerrainTextureAtlas:')]
@@ -117,20 +129,20 @@ def map_files(b=None):
                                      mapxml.sa.cstr(bB[3], e[7]), 'sdk')
            for e, c in zip(bE, bC) if (e[0], e[1]) not in library}
     library.update({k: v for k, v in new.items() if not v.name.startswith(b'GameMap:')})
-    if EXTRA_OWN:
-        extra = [v for v in new.values() if v.name.startswith(tuple(EXTRA_OWN))]
+    if links.extra_own:
+        extra = [v for v in new.values() if v.name.startswith(tuple(links.extra_own))]
         own += extra
         print('  linked by name:', sorted(v.name.decode() for v in extra))
-    made = spawn_names(library.values(), own)
+    made = spawn_names(library.values(), own, links.spawns)
     if made:            # retail templates made at run time by name (map_xml made=), compiled because the stream lacks them
         own += made
         print('  made at run time, linked by name:', sorted(v.name.decode() for v in made))
-    if OVERRIDE:        # retail instances we recompiled (EXTRA_TEMPLATES / EXTRA_ALL under the retail id): ours, linked always
-        wanted = override_names()
+    if links.override:  # retail instances we recompiled (EXTRA_TEMPLATES / EXTRA_ALL under the retail id): ours, linked always
+        wanted = override_names(links.override)
         ov = {(e[0], e[1]): mapxml.Inst(list(e), c, mapxml.sa.refs(bB, e), mapxml.sa.cstr(bB[2], e[6]),
                                         mapxml.sa.cstr(bB[3], e[7]), 'sdk')
               for e, c in zip(bE, bC) if mapxml.sa.cstr(bB[2], e[6]) in wanted}
-        assert len(ov) == len(wanted), ('BAB did not build every override', len(ov), OVERRIDE)
+        assert len(ov) == len(wanted), ('BAB did not build every override', len(ov), links.override)
         library.update(ov)
         own = [x for x in own if (x.entry[0], x.entry[1]) not in ov] + list(ov.values())
         print('  retail instances overridden:', sorted(v.name.decode() for v in ov.values()))

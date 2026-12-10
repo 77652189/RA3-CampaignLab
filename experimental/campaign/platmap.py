@@ -280,7 +280,7 @@ def blank(m, start=START):
 def apply(m, layout, seed=11, swap=None):
     """Write the layout into the container map: heights, textures, passability, water area, radar pictures.
     swap: {ground texture: another} for the ground the generator picks (a winter map: grass -> snow); the others
-    must be in SDK v3's Terrain.xml and need our own atlas (make_campnew7.OWN_ATLAS, which the caller turns on).
+    must be in SDK v3's Terrain.xml and need our own atlas (the caller sets m.cnv_own_atlas: package.Build.own_atlas).
     Returns (previews {'art', 'small'}, problems)."""
     hm = mapterrain.HeightMap(m)
     w, h, b = hm.width, hm.height, hm.border

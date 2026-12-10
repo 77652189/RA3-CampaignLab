@@ -131,10 +131,12 @@ def strings(b=None):
     data = big.read_files(os.path.join(GAME, 'Data', (b and b.strings_base) or STRINGS_BASE), [name])[name]
     header, entries = csf.parse_full(data)
     have = {e[0] for e in entries}
-    entries = [(e[0], OVERRIDES[e[0]], None, 1) if e[0] in OVERRIDES else e for e in entries]
-    for prefix, text in PREFIX_OVERRIDES.items():            # every retail label starting so (the commanders' names)
+    new, over, prefixed = ((b.strings, b.overrides, b.prefix_overrides) if b and b.strings is not None
+                           else (STRINGS, OVERRIDES, PREFIX_OVERRIDES))      # a probe's build: these globals
+    entries = [(e[0], over[e[0]], None, 1) if e[0] in over else e for e in entries]
+    for prefix, text in prefixed.items():            # every retail label starting so (the commanders' names)
         entries = [(e[0], text, None, 1) if e[0].startswith(prefix) else e for e in entries]
-    entries += [(k, v, None, 1) for k, v in STRINGS.items() if k not in have]
+    entries += [(k, v, None, 1) for k, v in new.items() if k not in have]
     return [(name, refpack.compress_literal(csf.write(header, entries)))]
 
 

@@ -439,17 +439,31 @@ def mod_folder(name):
     return os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods', name)
 
 
-@dataclass(frozen=True)
+@dataclass
 class Build:
-    """One build's names and paths, handed down the pipeline (c4.main, c2.sources / compile_mod / map_files,
-    c7.compile_map, c3.strings, c4.cache_entry) instead of its globals; called without one, those read their globals
-    (make_campnew2.globals_build: the probes)."""
+    """One build, handed down the pipeline (c4.main, c2.sources / compile_mod / map_files, c7.compile_map / map_files,
+    c3.strings, c4.cache_entry) instead of its globals: names and paths, and what it gathers -- strings, files, the
+    names it links; the map's edit adds to it (own_atlas, the drawn files). Called without one, the pipeline reads its
+    globals (make_campnew2.globals_build: the probes)."""
     name: str
     out: str
     stem: str                       # the map's folder and file stem (level_stem)
     map_mod: str                    # the SDK mod folder the map compiles in
     shell: dict = None              # make_campnew2.sources: ModSpec.slot
     strings_base: str = ''          # make_campnew3.strings: '' = its STRINGS_BASE
+    strings: dict = field(default_factory=dict)             # make_campnew3.strings: new labels -> text
+    overrides: dict = field(default_factory=dict)           # ... retail labels rewritten
+    prefix_overrides: dict = field(default_factory=dict)    # ... retail label prefix -> text
+    extra_static: list = field(default_factory=list)        # includes type="all" of mod.xml and the map (ModSpec.packs)
+    extra_files: list = field(default_factory=list)         # c4.main: more (big path, bytes), the last of a name wins
+    checks: list = field(default_factory=list)              # c4.main: f(files) on the finished file list
+    cache_entries: list = field(default_factory=list)       # c4.main: the map cache's entries; [] = cache_entry(b)
+    templates: dict = field(default_factory=dict)           # make_campnew7: our GameObjects (ModSpec.templates)
+    extra_all: list = field(default_factory=list)           # ... XML nothing references, included type="all"
+    extra_own: list = field(default_factory=list)           # ... names linked though nothing references them
+    spawns: list = field(default_factory=list)              # ... templates made at run time by name
+    override: list = field(default_factory=list)            # ... retail instances recompiled under their id
+    own_atlas: bool = False         # make_campnew7: compile the terrain atlas (a map's terrain sets m.cnv_own_atlas)
 
     @property
     def dir(self):
@@ -490,6 +504,16 @@ def _restore(held):
                 v.update(contents)
 
 
+def _build(b, spec, c3, c7):
+    """`b` with the strings and linked names the pipeline's globals hold now (the probes' install() put some in: c18's
+    strings), and the map's includes of `spec`'s packs."""
+    b.strings = dict(c3.STRINGS)
+    b.templates, b.extra_all, b.extra_own = dict(c7.EXTRA_TEMPLATES), list(c7.EXTRA_ALL), list(c7.EXTRA_OWN)
+    b.spawns, b.override, b.own_atlas = list(c7.SPAWNS), list(c7.OVERRIDE), c7.OWN_ATLAS
+    b.extra_static = [p.include for _, p in spec.packs]
+    return b
+
+
 def build_mod(spec, out):
     """The one outlet of packaging (ADR 0016): the mod `spec` describes, built into the folder `out` (mod_folder); returns
     `out`. Holds the SDK for the build, pours the spec into the CampNew7 pipeline's globals (make_campnew2 ... 18, which
@@ -509,8 +533,7 @@ def build_mod(spec, out):
         for slot, lv in spec.levels:
             _restore(held)
             c18.install()
-            b = Build(name, out, level_stem(slot), f'{name}Map{slot}')
-            c2.EXTRA_STATIC = [p.include for _, p in spec.packs]       # the map's reference includes (mapxml refs)
+            b = _build(Build(name, out, level_stem(slot), f'{name}Map{slot}'), spec, c3, c7)
             borders, drawn = _map_part(lv, b, c6, c7, c2.SDK)
             files = c2.map_files(b)
             maps.append((files, drawn, c4.cache_entry(b)))
@@ -519,28 +542,20 @@ def build_mod(spec, out):
         if spec.levels:
             _restore(held)
         c18.install()                           # the pipeline (c7 ... c2) and the generated island's start
-        b = Build(name, out, c2.NEW_STEM, name + 'Map', spec.slot, spec.strings_base)
-        c3.STRINGS.update(spec.strings)
+        b = _build(Build(name, out, c2.NEW_STEM, name + 'Map', spec.slot, spec.strings_base), spec, c3, c7)
+        b.strings.update(spec.strings)
         for _, p in spec.packs:
-            c3.STRINGS.update(getattr(p, 'strings', {}))
-        c3.OVERRIDES, c3.PREFIX_OVERRIDES = dict(spec.overrides), dict(spec.prefix_overrides)
-        c2.EXTRA_STATIC = [p.include for _, p in spec.packs]
-        c4.EXTRA_FILES = [f for _, p in spec.packs for f in p.files] + list(spec.big_files)
-        c4.CHECKS = [p.check for _, p in spec.packs] + list(spec.checks)
+            b.strings.update(getattr(p, 'strings', {}))
+        b.overrides, b.prefix_overrides = dict(spec.overrides), dict(spec.prefix_overrides)
+        b.extra_files += [f for _, p in spec.packs for f in p.files] + list(spec.big_files)
+        b.checks += [p.check for _, p in spec.packs] + list(spec.checks)
         if spec.levels:                         # the maps are built: the mod gets their folders and cache entries
             c2.map_files = lambda b=None: [f for files, _, _ in maps for f in files]
-            c4.CACHE_ENTRIES = [e for _, _, e in maps]
-            c4.EXTRA_FILES += [f for _, drawn, _ in maps for f in drawn]     # after big_files (a name twice: the last)
+            b.cache_entries = [e for _, _, e in maps]
+            b.extra_files += [f for _, drawn, _ in maps for f in drawn]     # after big_files (a name twice: the last)
             borders = []
-        else:
-            borders, drawn = _map_part(spec, b, c6, c7, c2.SDK)
-            write = c6.edit
-
-            def edit(m):
-                write(m)
-                # c4.main reads EXTRA_FILES after c2.map_files() (which calls this) has returned
-                c4.EXTRA_FILES = c4.EXTRA_FILES + drawn
-            c6.edit = edit
+        else:                                   # the map's edit adds what it draws to b.extra_files: c4.main reads
+            borders, _ = _map_part(spec, b, c6, c7, c2.SDK)     # them after c2.map_files (which runs it) has returned
         c4.main(b)
     finally:
         release()
@@ -597,24 +612,26 @@ def ra3ext_plan_ok(lines):
 
 def _map_part(spec, b, c6, c7, sdk):
     """Set the pipeline up for the map of `spec` (a mod's or a level's): its units into the SDK's CNVUnits/Data, its
-    templates and linked names, the edit that writes it (c6.edit). Returns (borders, drawn): both fill when the map
-    is made (c2.map_files runs the edit) -- the map's borders in world units, and the files drawn from it."""
+    templates and linked names into `b`, the edit that writes it (c6.edit). Returns (borders, drawn): both fill when
+    the map is made (c2.map_files runs the edit) -- the map's borders in world units, and the files drawn from it
+    (added to b.extra_files then)."""
     data = os.path.join(sdk, 'Mods', 'CNVUnits', 'Data')
     os.makedirs(data, exist_ok=True)
     for fname, text in spec.unit_files:
         with open(os.path.join(data, fname), 'w', encoding='utf-8', newline='\r\n') as f:
             f.write(text.replace('\r\n', '\n'))
-    c7.EXTRA_TEMPLATES.update(spec.templates)
-    c7.EXTRA_ALL += list(spec.extra_all)
-    c7.SPAWNS += list(spec.spawns)
-    c7.EXTRA_OWN += list(spec.extra_own)
-    c7.OVERRIDE += list(spec.replaces)
+    b.templates.update(spec.templates)
+    b.extra_all += list(spec.extra_all)
+    b.spawns += list(spec.spawns)
+    b.extra_own += list(spec.extra_own)
+    b.override += list(spec.replaces)
     borders, drawn = [], []
 
     def edit(m):
         pictures = {}
         for e in spec.map_edits:
             pictures.update(e(m) or {})
+        b.own_atlas = b.own_atlas or getattr(m, 'cnv_own_atlas', False)
         import mapterrain
         names = spec.border_names
         borders[:] = [(names[k] if k < len(names) else str(k), [v * mapterrain.CELL for v in r])
@@ -622,6 +639,7 @@ def _map_part(spec, b, c6, c7, sdk):
         # the map's radar pictures over the container's (same path: c4.main keeps a file named twice once, the last)
         drawn[:] = [(b.dir + b.stem + leaf, pictures[k]) for k, leaf in (('art', '_art.tga'), ('small', '.tga'))
                     if k in pictures] + [f for make in spec.map_files for f in make(m)]
+        b.extra_files += drawn
 
     c6.edit = edit
     return borders, drawn

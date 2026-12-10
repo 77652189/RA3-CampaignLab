@@ -61,15 +61,18 @@ def cache_entry(b=None):
 def main(b=None):
     """Build the mod `b` describes (package.Build); without one, the one the globals describe (the probes)."""
     b = b or c2.globals_build()
+    more, checks, entries = ((b.extra_files, b.checks, b.cache_entries) if b.extra_files is not None
+                             else (EXTRA_FILES, CHECKS, CACHE_ENTRIES))      # a probe's build: these globals
     c2.sources(b)
     c2.compile_mod(b)
     files = splice_assets.spliced_files(b.built)
-    entries = list(CACHE_ENTRIES) or [cache_entry(b)]
+    entries = list(entries) or [cache_entry(b)]
     for entry in entries:
         print('map cache entry:', {k: v for k, v in entry.items() if k != 'starts'}, len(entry['starts']), 'starts')
-    files += mapcache.with_maps(entries) + c2.map_files(b) + c3.strings(b) + EXTRA_FILES
+    # `more` after map_files, whose map edit adds to it (package._map_part: what it draws from the map)
+    files += mapcache.with_maps(entries) + c2.map_files(b) + c3.strings(b) + more
     files = list({n.lower(): (n, v) for n, v in files}.values())      # a file named twice: the last one (EXTRA_FILES over the copied map folder)
-    for check in CHECKS:
+    for check in checks:
         check(files)
     os.makedirs(b.out, exist_ok=True)
     big.write(os.path.join(b.out, f'{b.name}.big'), files)

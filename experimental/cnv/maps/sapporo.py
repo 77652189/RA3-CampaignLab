@@ -367,10 +367,9 @@ SNOW = {'Grass_Heidelberg01': 'Snow_Solvang01', 'Grass_Heidelberg02': 'Snow_Solv
 
 def terrain(m):
     """The blank board (platmap.blank, the starts at START) with the snow platform terrain; returns its radar pictures."""
-    import make_campnew7
     import newmap
     platmap.blank(m, START)
-    make_campnew7.OWN_ATLAS = True                    # the snow is not in Heidelberg's atlas: ours, from the SDK's sources
+    m.cnv_own_atlas = True              # the snow is not in Heidelberg's atlas: ours, from the SDK's sources (package.Build)
     newmap.COLORS.update({'Snow_Solvang01': (225, 230, 235), 'Snow_Solvang02': (210, 215, 225),
                           'Snow_Solvang03': (200, 208, 220)})
     previews, _ = platmap.apply(m, LAYOUT, swap=SNOW)

@@ -354,9 +354,9 @@ def test_the_built_slots_screens_are_drawn_from_the_map_being_built(shipped, tmp
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
     seen = []
 
-    def main(b):                                # the pipeline edits the map, then reads EXTRA_FILES
+    def main(b):                                # the pipeline edits the map, then reads b.extra_files
         c6.edit(_container_map())
-        seen.append(list(c4.EXTRA_FILES))
+        seen.append(list(b.extra_files))
         os.makedirs(b.out)
     monkeypatch.setattr(c4, 'main', main)
     order = []
@@ -483,8 +483,8 @@ def test_two_builds_in_one_process_do_not_carry_over(tmp_path, monkeypatch):
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
 
     def main(b):                                # what the pipeline would build from, instead of building it
-        seen.append((b.name, b.out, list(c7.EXTRA_OWN), list(c7.EXTRA_ALL), dict(c3.STRINGS), b.shell,
-                     list(c4.EXTRA_FILES), list(c2.EXTRA_STATIC)))
+        seen.append((b.name, b.out, list(b.extra_own), list(b.extra_all), dict(b.strings), b.shell,
+                     list(b.extra_files), list(b.extra_static)))
         os.makedirs(b.out)
     monkeypatch.setattr(c4, 'main', main)
     before = {m: dict(vars(m)) for m in chain}
@@ -658,20 +658,20 @@ def test_build_mod_builds_each_levels_map_into_its_own_folder(tmp_path, monkeypa
                                                            'make_campnew7'))
     monkeypatch.setattr(package, 'sdk_build_lock', lambda name: (lambda: None))
     def part(spec, b, c6, c7, sdk):            # the level's units in, nothing written to the SDK
-        c7.EXTRA_TEMPLATES.update(spec.templates)
+        b.templates.update(spec.templates)
         return [('whole', [0, 0, 1, 1])], [(f'data{B}drawn{B}{spec.mission}', b'')]
     monkeypatch.setattr(package, '_map_part', part)
     built = {}
 
     def maps(b):
-        built[b.stem] = sorted(c7.EXTRA_TEMPLATES)
+        built[b.stem] = sorted(b.templates)
         return [(b.map, b'map')]
     monkeypatch.setattr(c7, 'map_files', maps)
     seen = {}
 
     def main(b):
-        seen.update(maps=[p for p, _ in c2.map_files(b)], cache=[e['file'] for e in c4.CACHE_ENTRIES],
-                    shell=dict(b.shell), extra=[p for p, _ in c4.EXTRA_FILES], templates=dict(c7.EXTRA_TEMPLATES))
+        seen.update(maps=[p for p, _ in c2.map_files(b)], cache=[e['file'] for e in b.cache_entries],
+                    shell=dict(b.shell), extra=[p for p, _ in b.extra_files], templates=dict(b.templates))
         os.makedirs(b.out)
     monkeypatch.setattr(c4, 'main', main)
     lv = {k: package.ModSpec(name='l', mission=f'CampA{k}', map_name='m', templates={f'U{k}': {}}) for k in (1, 3)}

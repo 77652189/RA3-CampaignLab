@@ -98,7 +98,7 @@ class CampaignMap:
         from mapscript import MapFile
 
         atmosphere = maplight.read_atmosphere(m) if self._render is not None else None
-        c18.c7.OWN_ATLAS = True
+        m.cnv_own_atlas = True          # our terrain atlas (package.Build.own_atlas)
         platmap.blank(m)
         if self._render is not None:
             maplight.apply_atmosphere(m, atmosphere)
