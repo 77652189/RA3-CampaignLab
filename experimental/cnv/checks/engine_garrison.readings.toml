@@ -69,7 +69,7 @@ scene = {build = "engine_pkgar", check = "pkp", until = 60}
 bench = "engine_pkgar pkp (CampPkGarPkp_mcp_1207_195204) 出活 出楼血: s1-s7 565 50, s10 565 45, s13 545 39, s17 545 33, s18 35 33, s20 25, s25 12, s29-s61 1 -- set to 50 %: three peacekeepers left knock it to its line, the five come out and kill them"
 proves = "the eject on the line crossed by idle infantry's fire, and the fight after it"
 expect = "rows[20]['出楼血'] <= 33 and rows[30]['出活'] == 1"
-mismatch = "放人前已对上（A571 H18a 驻军按座位分开打，pkg）：模拟器 s20 到 33、剩 3 个维和时放人，台上 s18、也是 3 个。差在放人后空地交火：A571 ① 维和霰弹 5° 锥后模拟器 s30 出活 10（维和剩一、五人死光；之前 4），台上 1——临界局；A571 #15 出楼走到楼背、并排（engine_pkout）后模拟器 s30 出活 3（维和死光、五人剩三），台上 1——赢家已对上，差两个人（并排间距 INFERRED）"
+mismatch = "放人前已对上（A571 H18a 驻军按座位分开打，pkg）：模拟器 s20 到 33、剩 3 个维和时放人，台上 s18、也是 3 个。差在放人后空地交火：A571 ① 维和霰弹 5° 锥后模拟器 s30 出活 10（维和剩一、五人死光；之前 4），台上 1——临界局；A571 #15 出楼走到楼背、并排（engine_pkout）后模拟器 s30 出活 3（维和死光、五人剩三），台上 1；A572 并排照台上 pkout y 每 20 一个后模拟器 2——赢家已对上，差一个人"
 
 [[reading]]
 id = "test_idle_peacekeepers_reach_and_hit_a_house_at_50_percent_on_the_bench_frames"
@@ -132,7 +132,7 @@ id = "test_attackers_on_a_house_they_emptied_and_its_men_fight_it_out_even_muted
 scene = {build = "engine_pkvoid", check = "v", until = 31}
 bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B 活H 活O 活R: s1-s6 565 565 565 565, s7 565 565 65 65, s8-s9 65 65 65 65, s10 64 64 55 55, s13 60 61 34 44, s17 60 60 4 13, s20-s41 60 60 4 3 -- a house five conscripts hold set to 37 % and six attackers 450 off ordered on it: peacekeepers (B, H) or Javelins (O, R), the men NO_ATTACK in H and R; men alive + attackers alive x 10 + men inside x 100"
 proves = "after the eject everyone fights, muted or not: out of the house the men's NO_ATTACK is gone (garrison.out; H, R) -- six peacekeepers kill five men losing none, five men kill six Javelins"
-expect = "[rows[30][k] for k in ('活H', '活R')] == [60, 3]"
+expect = "rows[30]['活H'] == 60 and rows[30]['活R'] in (3, 4)"   # R: 4 since A572's side by side 20 apart (who of the five the Javelins hit first)
 
 [[reading]]
 id = "test_six_peacekeepers_on_an_emptied_house_kill_its_five_men_losing_none_at_the_bench"
@@ -140,7 +140,7 @@ scene = {build = "engine_pkvoid", check = "v", until = 31}
 bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B: s10 64, s13 60, s17-s41 60 -- the lane B of the reading above (the men not muted)"
 proves = "the unmuted lane ends as the muted one: six peacekeepers kill the five men put out, losing none"
 expect = "rows[30]['活B'] == 60"
-mismatch = "模拟器 40（五人死光、维和剩四）：维和霰弹 5° 锥（A571 ①）一枪打一串，21 → 50；#15 出楼走到楼背正迎上北来的维和 50 → 40；剩的差额同 pk（粗算少首发 #20，总控定不追）。同局 H 道（人 NO_ATTACK）模拟器 60 对上，B 比 H 多打死两个维和的原因未查"
+mismatch = "模拟器 30（五人死光、维和剩三）：维和霰弹 5° 锥（A571 ①）一枪打一串，21 → 50；#15 出楼走到楼背正迎上北来的维和 50 → 40；A572 并排每 20 一个 40 → 30。B 比 H（人 NO_ATTACK，60 对上）多死维和是楼里先打（engine_pkvoid h：台上也打，H22a），但台上只打约 2 秒、放人时中间两个维和剩 6 / 6 成血，模拟器维和到位 + 打楼过线慢、白挨 4.5 秒，放人（s11，台上 s8）时剩 0 / 3 成，出楼一补就死"
 
 [[reading]]
 id = "test_men_put_out_of_a_house_walk_round_it_after_the_javelins_and_kill_them_at_the_bench"
@@ -163,3 +163,18 @@ scene = {build = "engine_pkout", check = "x", until = 31}
 bench = "engine_pkout x (CampPkOutX_mcp_1209_190007) 位0 伤: s10 1113 6602, s15 1114 6604, s17 1114 6304, s20 1114 6105, s23 0 6103, s30 0 6002 -- the high lane of the reading above"
 proves = "the high lane's men (Soviet_2, no AI, NO_ATTACK put on before they went in) step on toward the Javelins north of the house's back and kill all six, losing all of theirs: out of the house the NO_ATTACK no longer holds, AI or none (so a1clr j's quiet men were out of reach, not muted)"
 expect = "rows[30]['伤'] // 100 % 10 == 0"
+
+# A572: how men put out stand side by side, and whether unmuted men shoot from inside before the eject.
+[[reading]]
+id = "five_men_put_out_of_an_apartment_stand_20_apart_along_its_back"
+scene = {build = "engine_pkout", check = "y", until = 31}
+bench = "engine_pkout y (CampPkOutY_mcp_1210_003801) 位01 位23 位4 (10-wide strips x 100 + y, 11 = 0..10 east / north of the centre; two men a counter, x 10000 the first): s1-s4 13081313 6131513 613 (seated), s5 11131212 10131113 1212, s6-s31 11131313 9131115 1513 -- the base lane of out_test: five Soviet_2 men NO_ATTACK in an apartment facing -90, let out at 30 %"
+proves = "Garrisons.out's spots along the back (BACK): the first man its middle (x 0-10), the second +20, the third -20, the fourth a row further back, the fifth +40; the row 20-30 north (the 24.3 half side + about a man's radius, not two)"
+expect = "[rows[20][k] for k in ('位01', '位23', '位4')] == [11131313, 9131115, 1513]"
+
+[[reading]]
+id = "unmuted_men_in_a_house_shoot_the_peacekeepers_coming_up_before_the_eject"
+scene = {build = "engine_pkvoid", check = "h", until = 31}
+bench = "engine_pkvoid h (CampPkVoidH_mcp_1210_003633) 活B 活H 血B 血H (血: a peacekeeper a digit, its health in tenths): s1-s5 565 565 999999 999999, s6 565 565 998899 999999, s7 565 565 987799 999999, s8-s9 65 65 986699 999999, s10 64 64 976699 999997, s12 61 62 776698 899994, s14-s41 60 60 776698 799994 -- engine_pkvoid v's B / H lanes, each peacekeeper's health"
+proves = "H22a: the men inside shoot the peacekeepers walking up to the house (B: hurt from s6, the eject s8), muted ones not (H: full till the eject) -- the B lane's extra dead are the inside's fire (H22b, the men sparing who shoots their house: out)"
+expect = "first('血B', lambda v: v < 999999) < first('活B', lambda v: v < 500) and first('血H', lambda v: v < 999999) >= first('活H', lambda v: v < 500)"

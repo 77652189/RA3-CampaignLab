@@ -74,6 +74,8 @@ REALLY_DAMAGED = 33.333333      # ActiveBody.xsd MaxHealthReallyDamagedPercentag
 ENTER_REACH = 20.0              # INFERRED: in at the building's side (its round + this; as Sim.capture_due's)
 ARRIVE = 10.0                   # INFERRED: StartAbilityRange 0's "there" (a frame of the bomber's flight, 150 / 15)
 SETTLE = 12                     # frames; INFERRED from A472b bench engine_a1fire gar (settling)
+BACK = ((0, 0), (20, 0), (-20, 0), (0, 20), (40, 0), (-40, 0), (0, 40), (20, 20), (-20, 20))   # out(): the k-th man
+#                                 put out's spot, (along the back, further back); A572 bench engine_pkout y, the first 5
 INSIDE_STATUS = frozenset({'IMMOBILE', 'UNATTACKABLE'})     # INFERRED: a passenger neither walks nor is shot at
                                                             # by itself (the building takes the hits)
 CIV = 'PlyrCivilian'
@@ -145,6 +147,7 @@ class Garrisons:
         self.where = {}             # passenger serial -> building body
         self.seat = {}              # passenger serial -> its seat (x, y) off the house's centre at angle 0 (seats())
         self.since = {}             # passenger serial -> its frames left to settle (settling; due counts them down)
+        self.outs = {}              # house serial -> its men put out since it was last empty (out(): the k-th's spot)
         self.going = {}             # serial -> (the body, the building body it was sent into) (the AI's walk); both
                                     # by the thing picked, not its name (11-19 same-name sweep: a thing made under the
                                     # name since is neither inside nor on its way, INFERRED)
@@ -550,8 +553,12 @@ class Garrisons:
         just outside a BOX house (A571 #15 bench engine_pkout o / x, engine_pkoutw w: five out of an apartment land
         20-40 off it on one side, the same side whichever way the attackers came or the men had stood; engine_a1clr p:
         a warehouse's two at its centre, then 60-80 off that side -- each the box's half side along the house's
-        facing, behind it. INFERRED: the back's middle, the half side plus u's radius). Its NO_ATTACK stays inside
-        (engine_pkout x, engine_pkvoid H / R: muted men put out fight, AI or none)."""
+        facing, behind it). Side by side 20 apart (engine_pkout y: five out of an apartment at its back's middle,
+        then +20, -20 along it, the fourth one row further back, the fifth +40; the row 20-30 off its 24.3), the k-th
+        man put out at the k-th spot of BACK, the back's middle the half side plus u's radius off the centre, each
+        spot the centre of its 10-wide cell, one on an edge the cell past it (a1clr p's 55 + 5: 60-80; INFERRED: the program's free-spot search not read; the order of the
+        spots past the fifth). Its NO_ATTACK stays inside (engine_pkout x, engine_pkvoid H / R: muted men put out
+        fight, AI or none)."""
         world = self.world
         g = self.where.pop(u.serial, None) if u is not None else None
         if g is None:
@@ -566,11 +573,14 @@ class Garrisons:
             simmodifier.modify(world, u)
             major, minor = simtopple.shape(g.template)[:2] if 'STRUCTURE' in g.kinds else (0, 0)
             if major and minor:
-                r, k = major + 2 * u.radius, len(held)  # straight out: a way found from inside the box goes round it
-                s = (k + 1) // 2 * (1 if k % 2 else -1) * 2 * u.radius    # side by side along the back (INFERRED)
+                k = self.outs[g.serial] = self.outs.get(g.serial, -1) + 1
+                s, b = BACK[min(k, len(BACK) - 1)]
+                r = major + u.radius + b        # straight out: a way found from inside the box goes round it
                 c, n = math.cos(g.angle), math.sin(g.angle)
-                to = (g.x - r * c - s * n, g.y - r * n + s * c)
+                to = tuple(math.floor(round(v, 3) / 10) * 10 + 5 for v in (g.x - r * c - s * n, g.y - r * n + s * c))
                 locomotor.write(None, u, path=[to], dest=to)
+        if not held:
+            self.outs.pop(g.serial, None)
         if held:
             g.owner = held[0].owner
         elif box is not None and box.home():
