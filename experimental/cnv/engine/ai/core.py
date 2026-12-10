@@ -402,8 +402,9 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
         self.unit_due(frame)
         if self.player in self.settings.ai_paused:   # PLAYER_TOGGLE_SKIRMISH_AI(p, 0): the brain's update skips the
             return                              # whole frame (program, work/re a270_skirmish_start.md; aipause:a)
-        if self.seen_t != self.world.t:           # the world changes once a DT tick: look and facts then
-            self.look(frame)
+        seen = self.seen_t
+        self.look(frame)                          # the world changes once a DT tick: look (its own test) and facts then
+        if self.seen_t != seen:
             self.ai.ctx.update(self.facts())
         elif 'income' in self.ai.ctx:             # but the deposits come a frame at a time (review 134 P1)
             self.ai.ctx['income'] = (self.income(self.player), self.income(min(self.view.enemies)))

@@ -120,9 +120,9 @@ class Look:
         if owner and owner != self.player:
             return None
         if bare == f'defaultSkirmishTeam{self.player}':
-            # the world's team: a unit out is in it before the brain sees it (HOOKS 1: not living())
+            # the world's team: a unit out is in it before the brain sees it (HOOKS 1: unseen too)
             held = {id(u) for t in self.ai.teams.teams.values() for u in t.members}
-            return True, [b for b in self.world.living(unspawned=True) if b.owner == self.player
+            return True, [b for b in self.living(unseen=True) if b.owner == self.player
                           and 'STRUCTURE' not in b.kinds and b.speed > 0 and id(self.wrappers.get(b.serial)) not in held]
         key = self.engine_team_names().get(bare)
         if key is None:
@@ -137,15 +137,15 @@ class Look:
         first = min(teams, key=lambda t: (-1 if t.made is None else t.made, t.copy))
         return True, [u.body for u in first.members if u.body.alive]
 
-    def living(self):
+    def living(self, unseen=False):
         """What the AI perceives: the world's living bodies but SpawnBehavior's slaves (a war factory's repair drones,
         AIRCRAFT NOT_AUTOACQUIRABLE SUMMONED). INFERRED from the bench: aiskirm (a/c/i-p) and aiskvinf z were read
         with the player's map-placed war factory and its 3 drones up, and the AI built, ranked and attacked as if
         they were not there; since sim.py spawns them (Codex E 7b9bb57) counting them turned the Peacekeeper's
         expected efficiency against conscripts 0.033 -> 1e-5 (nothing it has hits them) and moved the Cleanup
         attack. Whether the engine's unit category and the target scan skip slaves (work/re/l4_efficiency.md) is NOT READ.
-        Nor what the world made after the frame the brain is at (HOOKS 1: came)."""
-        return [b for b in self.world.living(unspawned=True) if self.came(b)]
+        Nor what the world made after the frame the brain is at (HOOKS 1: came; unseen=True keeps it, the world's pool)."""
+        return [b for b in self.world.living(unspawned=True) if unseen or self.came(b)]
 
     def came(self, b):
         """Whether the body was in the world by the brain's frame: the world runs a DT tick before the brain catches
