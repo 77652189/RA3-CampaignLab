@@ -482,6 +482,55 @@ def voidj_test(m):
     return t
 
 
+# A572 H25b: how far off the back do men put out go after idle Javelins? lane -> the Javelins' row north of the centre
+BACK_ROW = {'base': 200.0, 'high': 230.0, 'order': 260.0, 'removed': 300.0}
+
+
+def back_mission():
+    m = Mission(name='CampPkBack', map=probe_range, units=[], facts={})
+    for lane, row in BACK_ROW.items():
+        m.put(HOUSE, f'{lane} gun', side='civ', role=f'{lane} house', name=_house(lane))
+        for side, n, tmpl, y in (('s1', 5, MAN, -150.0), ('p1', 6, 'AlliedAntiVehicleInfantry', row)):
+            for k in range(n):
+                m.put(tmpl, f'{lane} gun', -125.0 + 50.0 * k, y, side=side, role=f'{lane} {side} {k}',
+                      name=_man(lane, side, k))
+    return m
+
+
+def back_test(m):
+    """Five conscripts (s1) NO_ATTACK (no fire from inside; gone once out) in an apartment at 37 %, six Javelins
+    NO_ATTACK on a row north of it (BACK_ROW), no orders; at Go NAMED_DAMAGE 300 puts the men out (a set health alone
+    does not: A564 pko). 追B 追H 追O 追R: man k a digit (x 10**k), 0 under 40 north of the centre, +1 each
+    20 past it (9: past 200), + Javelins alive x 100000. Only the near rows chased: the sight's reach (b1); all: they
+    step toward them first (b3); the nearest first, the rest after: they follow (b2)."""
+    t = Test()
+    men = {lane: [_man(lane, 's1', k) for k in range(5)] for lane in BACK_ROW}
+    t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')),
+                                                 ('SET_MILLISECOND_TIMER', 'Test Go', PK_GO)]
+                            + [('UNIT_CHANGE_OBJECT_STATUS', u, 'NO_ATTACK', 1)
+                               for lane in BACK_ROW for u in men[lane] + [_man(lane, 'p1', k) for k in range(6)]]
+                            + [a for lane in BACK_ROW for a in
+                               [('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', u, _house(lane)) for u in men[lane]]
+                               + [('UNIT_SET_HEALTH', _house(lane), 37.0)]]))
+    t.scripts.append(Script('Test - go', [('TIMER_EXPIRED', 'Test Go')],
+                            [('NAMED_DAMAGE', _house(lane), 300) for lane in BACK_ROW]))
+    for lane in BACK_ROW:
+        cx, cy = m.site(f'{lane} gun')
+        c = f'CNV_PkBack_{lane[0].upper()}'
+        t.counters.append((c, f'追{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        for j in range(9):
+            area = f'PkBack {lane} {j}'
+            y0 = cy + 40.0 + 20.0 * j
+            t.areas[area] = [(cx - 300, y0), (cx + 300, y0), (cx + 300, cy + 500), (cx - 300, cy + 500)]
+            t.scripts += [Script(f'Test - {c} {k} {j}', [('NAMED_INSIDE_AREA', u, area)],
+                                 [('INCREMENT_COUNTER', 10 ** k, c)], once=False) for k, u in enumerate(men[lane])]
+        t.scripts += [Script(f'Test - {c} jav {k}', [('NAMED_NOT_DESTROYED', _man(lane, 'p1', k))],
+                             [('INCREMENT_COUNTER', 100000, c)], once=False) for k in range(6)]
+    t.bench = [('bench_watch', dict(seconds=30.0, every=1, sheet=False, lines=4))]
+    return t
+
+
 def pkf_test(m):
     """A571 ③ H17: pkp in logic frames. Each counter counts every frame by each step until its latch: the first of
     the order lane's peacekeepers to show it (走火 MOVING 1000 / FIRING_A 1; bench only, the simulator has neither),
@@ -730,7 +779,8 @@ def stop_test(m, lanes=STOP):
 MISSION = {'engine_garrison': mission, 'engine_pkstop': stop_mission, 'engine_pkplant': lambda: stop_mission(PLANT, 'CampPkPlant'),
            'engine_pktank': lambda: stop_mission(TANK, 'CampPkTank'),
 'engine_pkseat': seat_mission, 'engine_pkout': out_mission,
-           'engine_pkoutw': lambda: out_mission('w'),'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
+           'engine_pkoutw': lambda: out_mission('w'),'engine_pkvoid': void_mission, 'engine_pkback': back_mission,
+           'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
                               'hp': lambda m: garrison_test(m, hp=True),
@@ -751,4 +801,5 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkstop': {'s': stop_test},                  # A572 H24: CampPkStopS
           'engine_pkplant': {'p': lambda m: stop_test(m, PLANT)},   # A572 H24 narrowed: CampPkPlantP
           'engine_pktank': {'t': lambda m: stop_test(m, TANK)},     # A572 H24c, Hammers: CampPkTankT
+          'engine_pkback': {'b': back_test},                  # A572 H25b: CampPkBackB
           'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test, 'j': voidj_test}}              # A570 H7 / H8: CampPkVoidV

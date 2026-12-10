@@ -40,7 +40,7 @@
 10 experimental/cnv/checks/engine_dogbite.readings.toml
 4 experimental/cnv/checks/engine_dominate_e.readings.toml
 1 experimental/cnv/checks/engine_freetrade_x.readings.toml
-28 experimental/cnv/checks/engine_garrison.readings.toml
+30 experimental/cnv/checks/engine_garrison.readings.toml
 1 experimental/cnv/checks/engine_gathereject.readings.toml
 2 experimental/cnv/checks/engine_gunship_x.readings.toml
 4 experimental/cnv/checks/engine_heal.readings.toml
