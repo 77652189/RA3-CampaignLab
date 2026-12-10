@@ -806,7 +806,9 @@ bench = """\
 aiskcap (SpecificUnitCap CNVNewPK Cap 2 at all difficulties; bench 11-12): 新维和 2 from s33 to s149 while the \
 barracks went on with Javelins and Peacekeepers (simulator: 2 from s46)"""
 proves = "simai specific unit cap: the cap holds our unit at two, the others still built"
-expect = ["max(r['新维和'] for r in rows[:149]) == 2 and rows[60]['新维和'] == 2", "rows[148]['维和总数'] + rows[148]['标枪总数'] >= 3"]
+# B 12-09 (8 seeds, beats off and on): 2 from s33 every seed; the third (the first wave out of the count) s137-141
+# or s151 by seed, the bench's s150 within -- so the cap is read to s136
+expect = ["max(r['新维和'] for r in rows[:136]) == 2 and rows[60]['新维和'] == 2", "rows[148]['维和总数'] + rows[148]['标枪总数'] >= 3"]
 
 [[reading]]
 id = "after_s150_the_capped_unit_is_built_again"
