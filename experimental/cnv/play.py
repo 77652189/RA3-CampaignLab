@@ -267,8 +267,8 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=N
            'killed': killed, 'inject': got.get('inject', 'no'), 'reason': got.get('reason') or first.strip()[:200],
            'dll_loaded': got.get('dll_loaded'), 'caps': caps, 'seconds': round(time.monotonic() - t0, 1),
            'run_dir': run_dir, 'noinject': [w for _, w in checks]}
-    if got.get('bench_run'):
-        out['bench_run'] = got['bench_run']
+    if got.get('bench_run'):        # relative to the work folder's parent: no user folder in meta.json
+        out['bench_run'] = os.path.relpath(got['bench_run'], os.path.dirname(labpaths.WORK))
     if at is not None:      # D206: the save it came from and how long the jump took (None: never back to x1)
         out['at'] = {'frame': at, 'save': os.path.basename(from_save[1]) if from_save else None,
                      'seconds': round(got['x1_at'] - t0, 1) if got.get('x1_at') else None}
