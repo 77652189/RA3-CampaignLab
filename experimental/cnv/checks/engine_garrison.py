@@ -475,7 +475,95 @@ def seat_test(m):
     return t
 
 
-MISSION = {'engine_garrison': mission, 'engine_pkseat': seat_mission, 'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
+# A571 #15: which way do men put out of a house step? lane: (the Javelins' (dx, dy) off the house -- None: none, the
+# house UNIT_SET_HEALTH 30 % at Go --, the men's (dx, dy) before they go in); o: attackers south / north / east,
+# men north / south / north; w: attackers south, men west / east / south; attackers west, men north
+OUT = {'o': {'base': ((0.0, -350.0), (0.0, 250.0)), 'high': ((0.0, 400.0), (0.0, -250.0)),
+             'order': ((400.0, 0.0), (0.0, 250.0)), 'removed': (None, (0.0, 250.0))},
+       'w': {'base': ((0.0, -350.0), (-250.0, 0.0)), 'high': ((0.0, -350.0), (250.0, 0.0)),
+             'order': ((0.0, -350.0), (0.0, -250.0)), 'removed': ((-400.0, 0.0), (0.0, 250.0))}}
+OUT_AT = (0.0, 300.0)
+
+
+def out_mission(v='o'):
+    m = Mission(name='CampPkOut' + ('' if v == 'o' else v.upper()), map=probe_range, units=[], facts={})
+    for lane, (off, (mx, my)) in OUT[v].items():
+        m.put(HOUSE, f'{lane} gun', *OUT_AT, side='civ', role=f'{lane} house', name=_house(lane))
+        for k in range(5):
+            along = -100.0 + 50.0 * k
+            m.put(MAN, f'{lane} gun', OUT_AT[0] + mx + (0.0 if mx else along), OUT_AT[1] + my + (along if mx else 0.0),
+                  side='s2', role=f'{lane} s2 {k}', name=_man(lane, 's2', k))
+        for k in range(6 if off else 0):
+            along = -125.0 + 50.0 * k
+            dx, dy = (off[0] + along, off[1]) if off[0] == 0 else (off[0], along)
+            m.put('AlliedAntiVehicleInfantry', f'{lane} gun', OUT_AT[0] + dx, OUT_AT[1] + dy, side='p1',
+                  role=f'{lane} p1 {k}', name=_man(lane, 'p1', k))
+    return m
+
+
+def out_test(m, v='o'):
+    """At the start Soviet_2's (no AI) five go in NO_ATTACK; at Go the house UNIT_SET_HEALTH 37 % and the Javelins
+    NAMED_ATTACK_NAMED it (no attackers: 30 %). 散B 散H 散O 散R: the five men north of the centre by more than 30
+    (x 1000), south (x 100), east (x 10), west (x 1), + 10000 each within the square of half-side 100."""
+    t, lanes = Test(), {lane: off for lane, (off, _) in OUT[v].items()}
+    men = {lane: [_man(lane, 's2', k) for k in range(5)] for lane in lanes}
+    t.scripts.append(Script('Test - start', [], [('MAP_REVEAL_ALL_PERM', m.player('p1')),
+                                                 ('SET_MILLISECOND_TIMER', 'Test Go', PK_GO)]
+                            + [a for lane in lanes for u in men[lane] for a in
+                               (('UNIT_CHANGE_OBJECT_STATUS', u, 'NO_ATTACK', 1),
+                                ('NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY', u, _house(lane)))]))
+    t.scripts.append(Script('Test - go', [('TIMER_EXPIRED', 'Test Go')],
+                            [('UNIT_SET_HEALTH', _house(lane), 37.0 if off else 30.0) for lane, off in lanes.items()]
+                            + [('NAMED_ATTACK_NAMED', _man(lane, 'p1', k), _house(lane))
+                               for lane, off in lanes.items() if off for k in range(6)]))
+    for lane in lanes:
+        cx, cy = m.site(f'{lane} gun', *OUT_AT)
+        boxes = {1000: (cx - 400, cy + 30, cx + 400, cy + 400), 100: (cx - 400, cy - 400, cx + 400, cy - 30),
+                 10: (cx + 30, cy - 400, cx + 400, cy + 400), 1: (cx - 400, cy - 400, cx - 30, cy + 400),
+                 10000: (cx - 100, cy - 100, cx + 100, cy + 100)}
+        c = f'CNV_PkOut_{lane[0].upper()}'
+        t.counters.append((c, f'散{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        for step, (x0, y0, x1, y1) in boxes.items():
+            area = f'PkOut {lane} {step}'
+            t.areas[area] = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+            t.scripts += [Script(f'Test - {c} {step} {k}', [('NAMED_INSIDE_AREA', u, area)],
+                                 [('INCREMENT_COUNTER', step, c)], once=False) for k, u in enumerate(men[lane])]
+    t.bench = [('bench_watch', dict(seconds=30.0, every=1, sheet=False, lines=4))]
+    return t
+
+
+def outx_test(m):
+    """o's lanes, read finer: 位0 位2 (high's men 0 and 2) 位B (base's man 0): the 20-wide strip it stands in, x * 100
+    + y (11 = 0..20 off the centre, as a1clr p); 伤: men hurt, high (ones) + base (tens), + Javelins alive, high
+    (x 100) + base (x 1000) -- do the men step off only when shot at?"""
+    t = out_test(m)
+    t.counters, t.scripts = [], [s for s in t.scripts if not s.name.startswith('Test - CNV_')]
+    for c, (lane, k) in enumerate((('high', 0), ('high', 2), ('base', 0))):
+        name, (cx, cy) = f'CNV_PkOutX_{c}', m.site(f'{lane} gun', *OUT_AT)
+        t.counters.append((name, f'位{"02B"[c]}'))
+        t.scripts.append(Script(f'Test - {name} zero', [], [('SET_COUNTER', name, 0)], once=False))
+        for ax, step in (('X', 100), ('Y', 1)):
+            for b in range(20):
+                lo = -200.0 + 20.0 * b
+                x0, y0, x1, y1 = (cx + lo, cy - 200, cx + lo + 20, cy + 200) if ax == 'X' else \
+                    (cx - 200, cy + lo, cx + 200, cy + lo + 20)
+                area = f'PkOutX {lane} {ax}{b}'
+                t.areas[area] = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+                t.scripts.append(Script(f'Test - {name} {ax}{b}', [('NAMED_INSIDE_AREA', _man(lane, 's2', k), area)],
+                                        [('INCREMENT_COUNTER', step * (b + 1), name)], once=False))
+    rows = [(s, ('UNIT_HEALTH', _man(lane, 's2', k), 0, 100)) for lane, s in (('high', 1), ('base', 10)) for k in range(5)]
+    rows += [(s, ('NAMED_NOT_DESTROYED', _man(lane, 'p1', k))) for lane, s in (('high', 100), ('base', 1000))
+             for k in range(6)]
+    t.counters.append(('CNV_PkOutX_Hit', '伤'))
+    t.scripts.append(Script('Test - CNV_PkOutX_Hit zero', [], [('SET_COUNTER', 'CNV_PkOutX_Hit', 0)], once=False))
+    t.scripts += [Script(f'Test - CNV_PkOutX_Hit {i}', [cond], [('INCREMENT_COUNTER', s, 'CNV_PkOutX_Hit')], once=False)
+                  for i, (s, cond) in enumerate(rows)]
+    return t
+
+
+MISSION = {'engine_garrison': mission, 'engine_pkseat': seat_mission, 'engine_pkout': out_mission,
+           'engine_pkoutw': lambda: out_mission('w'),'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
                               'hp': lambda m: garrison_test(m, hp=True),
@@ -491,4 +579,6 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkduel': {'d': duel_test},                  # A569: CampPkDuelD
           'engine_pkidle': {'i': idle_test},                  # A569 H5: CampPkIdleI
           'engine_pkseat': {'s': seat_test},                  # A571 ③ H18a: CampPkSeatS
+          'engine_pkout': {'o': out_test, 'x': outx_test},    # A571 #15: CampPkOutO, CampPkOutX
+          'engine_pkoutw': {'w': lambda m: out_test(m, 'w')},  # A571 #15: CampPkOutWW
           'engine_pkvoid': {'v': void_test}}                # A570 H7 / H8: CampPkVoidV

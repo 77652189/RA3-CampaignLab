@@ -37,8 +37,8 @@ Transports (TransportContain: the Bullfrog, the Riptide, the bomber; bench 11-10
                in first -- INFERRED), each landing on the spot EJECT_FLIGHT later (out of ENCLOSED at once), AIRBORNE_TARGET till CHUTE
   the end      KillPassengersOnDeath (every retail transport): a killed transport kills them (NAMED_KILL too)
   not          the REALLYDAMAGED walk-out (a house's only), the passengers' fire, the parachute (untargeted) eject
-Not modelled: a turret's weapon set by its passenger, clearing weapons, the exit point (they come out where the
-building stands), EjectSpeed. A passenger aiming moves to the free bone nearest its target (track: j,
+Not modelled: a turret's weapon set by its passenger, clearing weapons, the exit bones (out
+at the centre, then to the house's back: out()), EjectSpeed. A passenger aiming moves to the free bone nearest its target (track: j,
 n). A passenger's seat is a free bone drawn from the game's logic random stream, a draw an entry in entry
 order (engine_a1gar l: the twelve put in back to front read k's seats back to front; m: three script draws first,
 other seats); the simulator cannot replay the stream: its n-th entry draws its own n-th draw (the same every run).
@@ -59,6 +59,7 @@ import engine.kernel.interfaces as interfaces
 import engine.modules.locomotor as locomotor
 import engine.objects.locomotion as simlocomotion
 import engine.objects.modifier as simmodifier
+import engine.objects.topple as simtopple
 from engine.objects.body import top
 from engine.kernel import interfaces, module
 
@@ -545,8 +546,11 @@ class Garrisons:
             u.aiupdate.command('goal')
 
     def out(self, u):
-        """u out of the building it is in, where the building stands, not at its seat (A571 bench engine_a1clr p: both
-        out at the centre, then a few steps off it -- that walk not modelled)."""
+        """u out of the building it is in, where the building stands, not at its seat, then a few steps to its back,
+        just outside a BOX house (A571 #15 bench engine_pkout o / x, engine_pkoutw w: five out of an apartment land
+        20-40 off it on one side, the same side whichever way the attackers came or the men had stood; engine_a1clr p:
+        a warehouse's two at its centre, then 60-80 off that side -- each the box's half side along the house's
+        facing, behind it. INFERRED: the back's middle, the half side plus u's radius)."""
         world = self.world
         g = self.where.pop(u.serial, None) if u is not None else None
         if g is None:
@@ -559,6 +563,13 @@ class Garrisons:
         u.x, u.y = g.x, g.y
         if u.alive:
             simmodifier.modify(world, u)
+            major, minor = simtopple.shape(g.template)[:2] if 'STRUCTURE' in g.kinds else (0, 0)
+            if major and minor:
+                r, k = major + 2 * u.radius, len(held)  # straight out: a way found from inside the box goes round it
+                s = (k + 1) // 2 * (1 if k % 2 else -1) * 2 * u.radius    # side by side along the back (INFERRED)
+                c, n = math.cos(g.angle), math.sin(g.angle)
+                to = (g.x - r * c - s * n, g.y - r * n + s * c)
+                locomotor.write(None, u, path=[to], dest=to)
         if held:
             g.owner = held[0].owner
         elif box is not None and box.home():

@@ -115,5 +115,5 @@ expect = "rows[72]['人'] % 10**6 == 222200 and rows[72]['标活'] == 3"
 id = "a1clr_a_warehouse_lets_its_men_out_at_its_centre_not_their_seats"
 scene = {build = "engine_a1clr", check = "p", until = 15}
 bench = "engine_a1clr p (CampA1ClrP_mcp_1208_202317) X0 Y0 X1 Y1 (20-wide strips, 11 = 0..20 off the jav house's centre): s1-s9 6 11 10 13 (seated), s10 11 11 11 11, s11 11 13 12 13, s12-s76 11 14 12 14"
-proves = "Garrisons.out puts a passenger where the house stands, not at its seat (both at the centre at the eject; then they step 60-80 north, away from the Javelins, which the simulator does not)"
-expect = "[rows[10][k] for k in ('X0', 'Y0', 'X1', 'Y1')] == [11, 11, 11, 11]"
+proves = "Garrisons.out puts a passenger where the house stands, not at its seat (both at the centre at the eject), then walks it 60-80 north: the warehouse's back, just past its 55 half side along its facing (A571 #15: not away from the Javelins -- engine_pkout's apartments, attacked from any side, let theirs out on one side)"
+expect = "[rows[14][k] for k in ('X0', 'Y0', 'Y1')] == [11, 14, 14]"
