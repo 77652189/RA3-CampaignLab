@@ -550,7 +550,8 @@ class Garrisons:
         just outside a BOX house (A571 #15 bench engine_pkout o / x, engine_pkoutw w: five out of an apartment land
         20-40 off it on one side, the same side whichever way the attackers came or the men had stood; engine_a1clr p:
         a warehouse's two at its centre, then 60-80 off that side -- each the box's half side along the house's
-        facing, behind it. INFERRED: the back's middle, the half side plus u's radius)."""
+        facing, behind it. INFERRED: the back's middle, the half side plus u's radius). Its NO_ATTACK stays inside
+        (engine_pkout x, engine_pkvoid H / R: muted men put out fight, AI or none)."""
         world = self.world
         g = self.where.pop(u.serial, None) if u is not None else None
         if g is None:
@@ -558,7 +559,7 @@ class Garrisons:
         self.seat.pop(u.serial, None)
         self.since.pop(u.serial, None)
         box = self.boxes.get(g.serial)
-        u.script_status -= box.let_out(u) if box is not None else frozenset()
+        u.script_status -= (box.let_out(u) if box is not None else frozenset()) | {'NO_ATTACK'}
         held = box.passengers() if box is not None else []
         u.x, u.y = g.x, g.y
         if u.alive:

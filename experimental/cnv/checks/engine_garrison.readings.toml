@@ -131,9 +131,16 @@ expect = "[rows[30][k] for k in ('维B', '维H', '维O', '维R')] == [1000, 1000
 id = "test_attackers_on_a_house_they_emptied_and_its_men_fight_it_out_even_muted_at_the_bench"
 scene = {build = "engine_pkvoid", check = "v", until = 31}
 bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B 活H 活O 活R: s1-s6 565 565 565 565, s7 565 565 65 65, s8-s9 65 65 65 65, s10 64 64 55 55, s13 60 61 34 44, s17 60 60 4 13, s20-s41 60 60 4 3 -- a house five conscripts hold set to 37 % and six attackers 450 off ordered on it: peacekeepers (B, H) or Javelins (O, R), the men NO_ATTACK in H and R; men alive + attackers alive x 10 + men inside x 100"
-proves = "after the eject everyone fights: six peacekeepers kill five men losing none, five men kill six Javelins -- muted or not (s1's men put in NO_ATTACK fire once out)"
-expect = "[rows[30][k] for k in ('活B', '活H', '活R')] == [60, 60, 3]"
-mismatch = "模拟器 50 65 65。B：维和霰弹 5° 锥（A571 ①）一枪打一串叠在楼心的人，21 → 50，剩一个维和的差额同 pk（#20）；O 道已对上，拆成下一条；H、R：模拟器出楼后 NO_ATTACK 还在。出楼清 NO_ATTACK（noattack_out.patch）R 到 2，但 a1clr j 台上 Soviet_2 的 NO_ATTACK 出楼后照样不开火——差别疑在 s1 有醒着的遭遇战 AI（A570 H10，未查）"
+proves = "after the eject everyone fights, muted or not: out of the house the men's NO_ATTACK is gone (garrison.out; H, R) -- six peacekeepers kill five men losing none, five men kill six Javelins"
+expect = "[rows[30][k] for k in ('活H', '活R')] == [60, 3]"
+
+[[reading]]
+id = "test_six_peacekeepers_on_an_emptied_house_kill_its_five_men_losing_none_at_the_bench"
+scene = {build = "engine_pkvoid", check = "v", until = 31}
+bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B: s10 64, s13 60, s17-s41 60 -- the lane B of the reading above (the men not muted)"
+proves = "the unmuted lane ends as the muted one: six peacekeepers kill the five men put out, losing none"
+expect = "rows[30]['活B'] == 60"
+mismatch = "模拟器 40（五人死光、维和剩四）：维和霰弹 5° 锥（A571 ①）一枪打一串，21 → 50；#15 出楼走到楼背正迎上北来的维和 50 → 40；剩的差额同 pk（粗算少首发 #20，总控定不追）。同局 H 道（人 NO_ATTACK）模拟器 60 对上，B 比 H 多打死两个维和的原因未查"
 
 [[reading]]
 id = "test_men_put_out_of_a_house_walk_round_it_after_the_javelins_and_kill_them_at_the_bench"
@@ -156,4 +163,3 @@ scene = {build = "engine_pkout", check = "x", until = 31}
 bench = "engine_pkout x (CampPkOutX_mcp_1209_190007) 位0 伤: s10 1113 6602, s15 1114 6604, s17 1114 6304, s20 1114 6105, s23 0 6103, s30 0 6002 -- the high lane of the reading above"
 proves = "the high lane's men (Soviet_2, no AI, NO_ATTACK put on before they went in) step on toward the Javelins north of the house's back and kill all six, losing all of theirs: out of the house the NO_ATTACK no longer holds, AI or none (so a1clr j's quiet men were out of reach, not muted)"
 expect = "rows[30]['伤'] // 100 % 10 == 0"
-mismatch = "模拟器 6：出楼后 NO_ATTACK 还在（同 pkvoid H、R；noattack_out.patch），人站在楼背挨打不还手"
