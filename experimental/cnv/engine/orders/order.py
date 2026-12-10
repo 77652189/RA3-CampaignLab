@@ -40,6 +40,11 @@ ARRIVE = 1.5 * GRID             # a plain move that ends farther than this from 
 # frame 1 and stand at the conscript's feet by frame 15). INFERRED: the program's first idle scan not read -- 2 is the
 # least the bench allows; with one acquisition pass a tick, any value up to the second tick's frame (8) acts the same
 IDLE_SCAN_FROM = 2
+# how far past its VisionRange (centre less the target's radius) an idle unit goes after one. INFERRED from the bench
+# bounds: a Guardian 220 yes / 240 no (196.7 / 216.7 for radius 23.3, engine_acquire); men put out of a house, off
+# their spots at its back, Javelins about 212 yes (205, engine_pkvoid j) / 216 no (209: pkback b's 260 row off the
+# second row's spot) -- 6 fits all (10 sent that man after the 260 row)
+IDLE_SLACK = 6.0
 
 WRITES = frozenset({'_field', '_fire_obstacles', 'chilling', 'firing', 'mid_aims', 'seen', 'volleys'})
 PEERS = frozenset({'act', 'engineer_entry', 'garrison', 'hunts', 'powers_off', 'reach', 'send', 'seq', 'short_of_power',
@@ -549,7 +554,10 @@ def idle_chase(world, peers, a, fired, near):
     Idle = not building, no goal, no way of its own (a way this rule gave it does not count); any order since
     (another way) drops the chase and the home. The reach is asked again only once the chase's way is walked: a
     way round a house leads off at first (A571 ① engine_pkvoid O: men out at its centre, dropped at the first step,
-    ran to and from it for good; INFERRED). `near`: [(centre distance, enemy)] nearest first.
+    ran to and from it for good; INFERRED). Once on a chase the next target is taken off home, not off where it
+    stands, within IDLE_SLACK past its sight (A572 engine_pkback b H: men put out went for the four middle Javelins
+    214 off their spots and back, leaving the outer two 220 off though they had walked within 200 of them).
+    `near`: [(centre distance, enemy)] nearest first.
     Stances (bench 2026-11-10 engine_acquire hold180 / hold220 / agg220 / agg240 / agg260): HOLD_POSITION fires
     in place at 180 as GUARD does but at 220 never moves nor fires -- it walks after nothing; AGGRESSIVE takes the
     same reach (220 yes, 240 / 260 nothing) but stays where the chase ended, never walking back (near 1 to s26
@@ -580,8 +588,10 @@ def idle_chase(world, peers, a, fired, near):
         near = []                           # AutoAcquireEnemiesWhenIdle NO / none (or a script's NO_AUTO_ACQUIRE:
                                             # A310 statusbits n), or the opening frame: nothing
     lines = simtarget.every_line(a) if near else ()
+    if m.home is not None and near:         # on a chase: the next one off home, not off where it stands
+        near = sorted(((math.hypot(t.x - m.home[0], t.y - m.home[1]), t) for _, t in near), key=lambda e: e[0])
     for dist, t in near:
-        if dist - t.radius > sight:
+        if dist - t.radius > sight + IDLE_SLACK:
             break                           # sorted by centre; a radius over 0 only cuts more
         if not simtarget.takes_by_itself(a, t, peers) or not sees(peers, a.owner, t) or 'NON_AUTOACQUIRABLE' in t.status:
             continue

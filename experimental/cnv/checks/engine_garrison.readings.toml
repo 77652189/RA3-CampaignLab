@@ -132,7 +132,7 @@ scene = {build = "engine_pkvoid", check = "v", until = 31}
 bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B 活H 活O 活R: s1-s6 565 565 565 565, s7 565 565 65 65, s8-s9 65 65 65 65, s10 64 64 55 55, s13 60 61 34 44, s17 60 60 4 13, s20-s41 60 60 4 3 -- a house five conscripts hold set to 37 % and six attackers 450 off ordered on it: peacekeepers (B, H) or Javelins (O, R), the men NO_ATTACK in H and R; men alive + attackers alive x 10 + men inside x 100"
 proves = "after the eject everyone fights, muted or not: out of the house the men's NO_ATTACK is gone (garrison.out; H, R) -- six peacekeepers kill five men losing none, five men kill six Javelins"
 expect = "rows[30]['活H'] == 60 and rows[30]['活R'] in (3, 4)"   # R: 4 since A572's side by side 20 apart (who of the five the Javelins hit first)
-mismatch = "模拟器 活H 60（对上）、活R 52（台上 3）。A572 H24c 后公寓按全部形状的外接圆量射程（engine_pkstop s、engine_pkplant p），标枪兵停在楼心北约 237（台上 230-240，对上），出楼的人站楼背 y 25、离最近的标枪兵约 212，出了视野 200，模拟器不追；台上人先往北挪到 40-60 再追过去打死标枪兵（engine_pkout x 位0 s10 起 1113）。之前对上是因为标枪兵按楼盒停在 201、正在视野里。H25a（挨打才追）已被 engine_pkvoid j 排除：放人后标枪兵 NO_ATTACK、人没挨打照样全员往北挪到 60-100 打死标枪兵；模拟器只让离标枪兵 ≤ 视野 200 + 半径的人追（楼背 y 25 的 0、2 号离最近的约 212，不动）。H25b 里是哪种（视野按更大值 / 同伴开打跟上 / 出楼先朝攻击者挪）未分"
+mismatch = "模拟器 活H 60（对上）、活R 10（台上 3；改前 52）。A572 idle_chase 改按楼背站位（家）量、视野 + 6 后（engine_pkback b），出楼的人都追上去了（之前 0、2 号离最近标枪兵约 212 不动）；剩下是交火输赢：模拟器人到得参差，台上五人一起打赢，原因未查"
 
 [[reading]]
 id = "test_six_peacekeepers_on_an_emptied_house_kill_its_five_men_losing_none_at_the_bench"
@@ -147,7 +147,7 @@ scene = {build = "engine_pkvoid", check = "v", until = 31}
 bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活O: s7 65, s10 55, s13 34, s17 4, s20-s41 4 -- the lane O of the reading above: six Javelins ordered on the house, its five men out at its centre"
 proves = "a chase's own way round the house (out from its centre) is walked to its end though its first steps lead off out of sight: the men go after the Javelins and kill all six (idle_chase; A571 ①: dropped at once, they ran to and from the centre for good)"
 expect = "rows[30]['活O'] in (4, 5)"
-mismatch = "模拟器 活O 52（台上 4）。A572 H24c 后公寓按全部形状的外接圆量射程（engine_pkstop s、engine_pkplant p），标枪兵停在楼心北约 237（台上 230-240，对上），出楼的人站楼背 y 25、离最近的标枪兵约 212，出了视野 200，模拟器不追；台上人先往北挪到 40-60 再追过去打死标枪兵（engine_pkout x 位0 s10 起 1113）。之前对上是因为标枪兵按楼盒停在 201、正在视野里。H25a（挨打才追）已被 engine_pkvoid j 排除：放人后标枪兵 NO_ATTACK、人没挨打照样全员往北挪到 60-100 打死标枪兵；模拟器只让离标枪兵 ≤ 视野 200 + 半径的人追（楼背 y 25 的 0、2 号离最近的约 212，不动）。H25b 里是哪种（视野按更大值 / 同伴开打跟上 / 出楼先朝攻击者挪）未分"
+mismatch = "模拟器 活O 22（台上 4；改前 52）。A572 idle_chase 改按楼背站位（家）量、视野 + 6 后（engine_pkback b），出楼的人都追上去了（之前 0、2 号离最近标枪兵约 212 不动）；剩下是交火输赢：模拟器人到得参差，台上五人一起打赢，原因未查"
 
 # A571 #15 (which way do men put out of a house step?): to the house's back, whichever way the attackers came.
 [[reading]]
@@ -163,7 +163,7 @@ scene = {build = "engine_pkout", check = "x", until = 31}
 bench = "engine_pkout x (CampPkOutX_mcp_1209_190007) 位0 伤: s10 1113 6602, s15 1114 6604, s17 1114 6304, s20 1114 6105, s23 0 6103, s30 0 6002 -- the high lane of the reading above"
 proves = "the high lane's men (Soviet_2, no AI, NO_ATTACK put on before they went in) step on toward the Javelins north of the house's back and kill all six, losing all of theirs: out of the house the NO_ATTACK no longer holds, AI or none (so a1clr j's quiet men were out of reach, not muted)"
 expect = "rows[30]['伤'] // 100 % 10 == 0"
-mismatch = "模拟器 伤 s30 6500（标枪兵剩 5，台上 6002 全死）。A572 H24c 后公寓按全部形状的外接圆量射程（engine_pkstop s、engine_pkplant p），标枪兵停在楼心北约 237（台上 230-240，对上），出楼的人站楼背 y 25、离最近的标枪兵约 212，出了视野 200，模拟器不追；台上人先往北挪到 40-60 再追过去打死标枪兵（engine_pkout x 位0 s10 起 1113）。之前对上是因为标枪兵按楼盒停在 201、正在视野里。H25a（挨打才追）已被 engine_pkvoid j 排除：放人后标枪兵 NO_ATTACK、人没挨打照样全员往北挪到 60-100 打死标枪兵；模拟器只让离标枪兵 ≤ 视野 200 + 半径的人追（楼背 y 25 的 0、2 号离最近的约 212，不动）。H25b 里是哪种（视野按更大值 / 同伴开打跟上 / 出楼先朝攻击者挪）未分"
+mismatch = "模拟器 伤 s30 6101（标枪兵剩 1，台上 6002 全死；改前剩 5）。A572 idle_chase 改按楼背站位（家）量、视野 + 6 后（engine_pkback b），出楼的人都追上去了（之前 0、2 号离最近标枪兵约 212 不动）；剩下是交火输赢：模拟器人到得参差，台上五人一起打赢，原因未查"
 
 # A572 H25: do the men put out go after Javelins out of their sight only once shot at?
 [[reading]]
@@ -179,7 +179,7 @@ scene = {build = "engine_pkvoid", check = "j", until = 31}
 bench = "engine_pkvoid j (CampPkVoidJ_mcp_1210_063753) 位O 伤O: s8 11031203 650, s12 11041204 464, s17 11031203 35, s21-s41 11021202 4 -- the O lane of the reading above (the Javelins shooting)"
 proves = "man 0, about 212 from the nearest Javelin at the back's middle, steps up too (40-80 north by s8-s12) and the men kill all six Javelins by s21, four of five hurt"
 expect = "rows[12]['位O'] // 10000 % 100 >= 3 and rows[30]['伤O'] // 100 == 0"
-mismatch = "模拟器 位O s12 11021304、伤O s30 540：0、2 号站楼背 y 25（离最近的标枪兵约 212，出了视野 200 + 半径）不动，只 1、3、4 号追，打不过；台上全员往北挪。H25b 里是哪种（视野按更大值 / 同伴开打跟上 / 出楼先朝攻击者挪）未分"
+mismatch = "模拟器 位O s12 11051304（对上：全员往北挪）、伤O s30 221（标枪兵剩 2，台上全死；改前 540）。A572 idle_chase 改按楼背站位（家）量、视野 + 6 后（engine_pkback b），出楼的人都追上去了（之前 0、2 号离最近标枪兵约 212 不动）；剩下是交火输赢：模拟器人到得参差，台上五人一起打赢，原因未查"
 
 # A572 H25b split: idle Javelins parked on a row north of the house, how far do the men put out go after them?
 [[reading]]
@@ -195,7 +195,7 @@ scene = {build = "engine_pkback", check = "b", until = 31}
 bench = "engine_pkback b (CampPkBackB_mcp_1210_112252) 追H: s3 612222, s7 423121, s8 313010, s14 202000, s15-s31 201000 -- the 230 lane of the reading above"
 proves = "230 off, all five step up and kill the middle four Javelins, then go back to the back leaving the outer two (x +-125) though on the way they stood within 200 of them: a chase is taken by the distance off the man's own spot at the back (chased 214 off it, left 220; 260 lane's nearest 235 left), not off where he stands (b1, measured from home; b2 follow: not needed)"
 expect = "rows[30]['追H'] // 100000 == 2 and rows[30]['追H'] % 100000 <= 1000"
-mismatch = "模拟器 追H s17 1000（6 个全打死）：idle_chase 按当前位置量（中心距 − 目标半径 ≤ 视野 200），追到半路外侧两个进了视野接着打；台上只认离自己楼背站位约 214–220 以内的，打完中间四个就回楼背"
+mismatch = "模拟器 追H s24 1000（6 个全打死）：改按家量后中间四个对上，但楼背第二排那人（站位 y 45）追到 y 约 117（台上只到 80-100），从那儿外侧两个进了射程 150，顺手打掉；台上它打完回楼背。停步位置的差，未查"
 
 # A572: how men put out stand side by side, and whether unmuted men shoot from inside before the eject.
 [[reading]]
