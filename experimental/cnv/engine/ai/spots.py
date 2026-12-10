@@ -19,10 +19,13 @@ REFINERY_NEAR = 200.0               # an own refinery within this of a node: the
 # AssistedPlacementInfoBehavior SuggestedOffset ahead, facing the node); a spot c fails when (a) it is within the two
 # rounds of S and the refinery's shape at c (facing its node) meets the one at S (facing S's node), or (b) it is within
 # PASSAGE_CLEAR of the passage point P = S + (R + PASSAGE_GAP) toward the node (R the refinery's round). Every node's
-# S is in the table, its own too, so a node's default spot always fails (read). 300 instead of 150 under an unread
-# condition; bench rpx's ring 5 at k -3 (~183 from P) stands, so the AI's is 150.
+# S is in the table, its own too (read). 300 instead of 150 under an unread condition (read); bench rpx's ring 5 at
+# k -3 (~183 from P) stands, so the rings' is 150. A default spot (INFERRED, B 12-10): not failed by its own entry,
+# and kept 300 off the others' P -- bench feasel1 puts both refineries on one (~490 off every other P); aiskin0 /
+# aiskin0r / aiskirm's fail theirs (107 / 227 off the other east node's P).
 PASSAGE_GAP = 20.0
 PASSAGE_CLEAR = 150.0
+PASSAGE_CLEAR_DEFAULT = 300.0
 # when the AI wants a refinery (D138 2, read): some node not yet served has, R + its own radius ahead of it, a point
 # within an own build-radius structure's ProjectedBuildabilityInfo Radius + R. Served (INFERRED: the node wrapper's
 # state is unread): an own refinery within SERVED of the node, the node its nearest. aiskirm: both east nodes served
@@ -190,7 +193,9 @@ class Spots:
         no own refinery serves has its point R + its radius ahead within an own structure's build radius + R. The
         search (d125 1 + D136 5 + D138, read): the nodes in order -- within ResourceNodeSearchRadius of the nearest own
         yard first, a node's default spot before any ring, no own refinery within REFINERY_NEAR first, nearer first. A
-        node's default spot: SuggestedOffset ahead (read; always fails the pre-check); its rings: ring i < Ticks
+        node's default spot: SuggestedOffset ahead (read), pre-checked against every node's entry but its own, the
+        passage at 300 (INFERRED, see PASSAGE_CLEAR_DEFAULT; D138 1 read its own in the table; bench B 12-10 feasel1, work/playtest/20261210-120349: both refineries stand on a
+        default spot, 1111,1604 / 1535,1583 = 180 ahead of nodes at 45 / 135 degrees); its rings: ring i < Ticks
         (Ticks <= 0: none) at StartDistanceDelta + i x IncreaseTickAmount + the node's + the refinery's radius R
         (R INFERRED: the first shape's round, 75), in the node's facing + k x pi/16, k 0, -1, +1, -2, +2, -3, +3
         (read). A spot: open ground, clear of every structure (spot()'s rounds) and passing the pre-check (PASSAGE_*,
@@ -398,17 +403,17 @@ class Spots:
                     return False
             return True
 
-        def fits(x, y, n):                          # the footprint inside the active border (INFERRED)
+        def fits(x, y, n, own=None):                # the footprint inside the active border (INFERRED)
             if not (x0 + reach <= x <= x1 - reach and y0 + reach <= y <= y1 - reach
                     and self.open_at(x, y)
                     and self.clear(x, y, r, taken)
                     and self.allied_ok(x, y)):
                 return False
             face = math.atan2(n.y - y, n.x - x)     # the candidate faces its node (FACING_TOWARDS; INFERRED)
-            for sx, sy, sa, px, py in table:        # the pre-check (D138 1, read; the shape test INFERRED)
-                if math.hypot(x - sx, y - sy) < 2 * reach and meet(x, y, face, sx, sy, sa):
+            for sx, sy, sa, px, py in (e for i, e in enumerate(table) if i != own):   # the pre-check (D138 1, read;
+                if math.hypot(x - sx, y - sy) < 2 * reach and meet(x, y, face, sx, sy, sa):   # the shape test INFERRED)
                     return False
-                if math.hypot(x - px, y - py) < PASSAGE_CLEAR:
+                if math.hypot(x - px, y - py) < (PASSAGE_CLEAR if own is None else PASSAGE_CLEAR_DEFAULT):
                     return False
             return True
 
@@ -421,10 +426,10 @@ class Spots:
         order = sorted(tried, key=key)
         for outside in (False, True):
             group = [n for n in order if key(n)[0] == outside]
-            for n in group:                         # the default spots (tried first; the pre-check always fails them)
+            for n in group:                         # the default spots (tried first, not against their own entry)
                 off = self._node_offset(n)
                 x, y = n.x + off * math.cos(n.angle), n.y + off * math.sin(n.angle)
-                if fits(x, y, n):
+                if fits(x, y, n, own=nodes.index(n)):
                     return x, y
             for n in group:                         # the rings (after every default spot)
                 for i in range(max(0, ticks)):

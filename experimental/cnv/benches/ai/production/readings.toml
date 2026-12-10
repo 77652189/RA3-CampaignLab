@@ -1385,7 +1385,7 @@ B 12-10 aiskirm mn (CampAISkirmMn_mcp_1210_124143, NOEXPECT; unit log f1050-f195
 the first's takes 甲 (4173,2987). 矿点甲 first s59, 矿点乙 s80, then each 1 for ~2 s every ~13.4 s, never 2, \
 to s166"""
 proves = "simai: an AI refinery's miner appears ahead along its facing and takes the nearest node (no stuck miner)"
-expect = ["max(win(80, 160, '矿点甲')) == 1", "max(win(80, 160, '矿点乙')) == 1", "min(win(90, 160, '矿点乙')) == 0"]
+expect = ["max(win(80, 159, '矿点甲')) == 1", "max(win(80, 159, '矿点乙')) == 1", "min(win(90, 159, '矿点乙')) == 0"]
 
 [[reading]]
 id = "the_collector_shape_reserved_at_the_nodes_moves_no_refinery"

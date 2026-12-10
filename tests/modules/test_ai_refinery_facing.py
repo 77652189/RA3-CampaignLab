@@ -16,3 +16,22 @@ def test_a_refinery_faces_its_nearest_node_to_the_step():
            ((4362, 2829), (4426, 3253), (3875, 2786), (3938, 3126))]
     assert got == [135, -135, 45, -45]
     assert simai.node_facing([YARD], 4362, 2829) is None
+
+
+def test_a_default_spot_is_not_failed_by_its_own_entry_only_by_others():
+    """Spots._refinery_search's default spot, 180 ahead of the node (bench B 12-10 feasel1: a node at 45 degrees gets
+    its refinery at 1111,1604); the others' passage points hold it 300 off: aiskirm's node A (106 off node B's) and,
+    the nodes facing pi, aiskin0r's (227 off) still fail (bench: ring 5 / the yard's fallback)."""
+    from engine.ai.spots import Spots
+    me = NS(settings=NS(borders=[], border=0), open_at=lambda x, y: True, clear=Spots.clear,
+            allied_ok=lambda x, y: True, _node_offset=lambda n: 180.0)
+
+    def search(nodes, tried, yard):
+        return Spots._refinery_search(me, None, 40.0, 75.0, 500.0, 0.0, 60.0, 3, [yard], nodes, [], [], box, tried)
+    box = {'MajorRadius': '60', 'MinorRadius': '45'}       # AlliedRefinery's first shape
+    node = NS(x=984.0, y=1477.0, angle=math.pi / 4, radius=52.6)
+    assert [round(v) for v in search([node], [node], NS(x=1315.0, y=1278.0))] == [1111, 1604]
+    for facing in (0.0, math.pi):
+        a, b = (NS(x=e.x, y=e.y, angle=facing, radius=52.6) for e in EAST)
+        got = search([a, b], [a], YARD)
+        assert got is None or [round(v) for v in got] != [round(a.x + 180.0 * math.cos(facing)), a.y]
