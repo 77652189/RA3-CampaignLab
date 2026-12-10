@@ -193,6 +193,10 @@ def test_costly_ext_logs_are_on_only_when_the_mod_names_them(tmp_path):
     assert harness.ext_logs(args) == {'RA3EXT_UNITS': '10-90'}
     package.mark_ext(str(tmp_path), True, ('save60', 'save'))   # D205: timed CNV_ saves; a bare 'save' is no word
     assert harness.ext_logs(args) == {'RA3EXT_SAVE': 'every60'}
+    package.mark_ext(str(tmp_path), True, ('speed4',))
+    assert harness.ext_logs(args) == {'RA3EXT_SPEED': '4'}
+    package.mark_ext(str(tmp_path), True, ('speedffwd',))
+    assert harness.ext_logs(args) == {'RA3EXT_SPEED': 'ffwd'}
     import teamlog
     (tmp_path / 'ra3ext.log').write_text(
         'unit: frame=12 id=7 own=2 tp=1a x=1.5 y=2.0 z=0.0 hd=0.100 st=1 goal=0 gp=3.0:4.0:0.0 cmd=ffffffff in=0 s=0.0.0.0\n'
