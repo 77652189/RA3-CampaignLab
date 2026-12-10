@@ -27,15 +27,33 @@ def shape(template, own=None):
             geometry = next(tport.blocks(xml or '', 'Geometry'), None)
             if geometry is None:
                 return None
-            h, inner = next(tport.blocks(geometry[1], 'Shape'), ('', ''))
-            def num(text, name):
-                m = re.search(rf'\b{name}\s*=\s*"([\d.eE+-]+)"', text)
-                return float(m[1]) if m else 0.0
-            major = num(h, 'MajorRadius')
-            minor = num(h, 'MinorRadius') if re.search(r'Type\s*=\s*"BOX"', h) else major
-            offset = next(tport.blocks(inner, 'Offset'), ('', ''))[0]
-            return major, minor, num(offset, 'x'), num(offset, 'y')
+            return _one(*next(tport.blocks(geometry[1], 'Shape'), ('', '')))
         _shapes[key] = simunits._chain(template, own, read) or (0.0, 0.0, 0.0, 0.0)
+    return _shapes[key]
+
+
+def _one(h, inner):
+    def num(text, name):
+        m = re.search(rf'\b{name}\s*=\s*"([\d.eE+-]+)"', text)
+        return float(m[1]) if m else 0.0
+    major = num(h, 'MajorRadius')
+    minor = num(h, 'MinorRadius') if re.search(r'Type\s*=\s*"BOX"', h) else major
+    offset = next(tport.blocks(inner, 'Offset'), ('', ''))[0]
+    return major, minor, num(offset, 'x'), num(offset, 'y')
+
+
+def shapes(template, own=None):
+    """How many Shapes its Geometry has and the 2D circle round them all off its centre (each box's far corner, its
+    offset added; a circle as its box); inherited as shape(). (0, 0.0): none."""
+    key = ('n',) + _key(template, own)
+    if key not in _shapes:
+        def read(xml):
+            geometry = next(tport.blocks(xml or '', 'Geometry'), None)
+            if geometry is None:
+                return None
+            all_ = [_one(*s) for s in tport.blocks(geometry[1], 'Shape')]
+            return len(all_), max((math.hypot(abs(x) + a, abs(y) + b) for a, b, x, y in all_), default=0.0)
+        _shapes[key] = simunits._chain(template, own, read) or (0, 0.0)
     return _shapes[key]
 
 

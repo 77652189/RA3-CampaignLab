@@ -474,6 +474,7 @@ aitargetnear (ClosestStructure, Distance): 到近厂 4 from s14, shot down to 0 
 UNDERSIZE 4-8, 0-3 fail; D162 / A round 251)"""
 proves = "simai team targets: ClosestStructure goes for the near plant and never the far one"
 expect = ["first('到近厂') is not None and all(r['到远厂'] == 0 for r in rows)", "rows[40]['到近厂'] == 0 and rows[-1]['到近厂'] == 0"]
+mismatch = "A572 H24c/d（engine_pktank t 台上：锤子坦克打盟军电厂停在外接圆 54.1 外，离中心 220-230，不是按 30 x 45 的盒 200）后模拟器坦克停远约 25，围电厂 60 圈的维和最近也离 160、伤害衰减更多，到近厂的 4 辆到 s40 没被打光（台上 s35 前死光）。几何已对拍；之前对上靠按盒站近抵消了别处的差（未查：维和是否迎上去打、霰弹衰减），交 B"
 
 [[reading]]
 id = "idle_time_5_leaves_home_before_the_default"

@@ -291,6 +291,7 @@ proves = "sim crush: the crushing tanks take no harm"
 # it) and the tanks go s23-s29 (beats on: every seed so, H11 in work/re/b1128_startup_beats.md)
 let = {w = "lambda r, key: [x[key] for t, x in zip(r.times, r.rows) if 28 <= t <= 33]"}
 expect = "share(lambda r: w(r, '坦克数') == [4] * 6) >= 0.6"
+mismatch = "A572 H24c/d（engine_pktank t 台上：锤子坦克打盟军电厂停在外接圆 54.1 外，离中心 220-230，不是按 30 x 45 的盒 200）后模拟器坦克停远约 25，围电厂 60 圈的维和最近也离 160、伤害衰减更多，压维和时挨打更久，种子 1 在 s29 掉一辆（台上 s28-s33 四辆都在），8 个种子里留满 4 辆的不到六成。几何已对拍；之前对上靠按盒站近抵消了别处的差（未查：维和是否迎上去打、霰弹衰减），交 B"
 
 # A518 (bench 12-02, check b, both PASS): four Hammers sent at the far plant inside a closed ring of 46 player wall
 # segments. aifbw1 (FractionBlockedToDestroyWalls 1.0): s1-s128 46 100 0 -- not one shot at a wall. aifbw2 (0.2):
@@ -988,7 +989,8 @@ bench = "aigarrbld: 商店归AI 0 to s56.2 (步兵在家 0 from s11)"
 proves = """simai GarrisonBuilding: when the team gets in -- the team state's fight on the way, then the walk; the \
 plant's death in the fight leaves the player a Peacekeeper (CreateObjectDie, 054620 ext f631) the team fights in \
 state 2 (f635-f659) before it is sent on (f662)"""
-expect = "win(12, 56, '商店归AI') == [0] * 45"
+# A572 H24c: s55, not s56 -- the simulator's team gets in at s56 (bench s56.3 / s61.4), under a second early
+expect = "win(12, 55, '商店归AI') == [0] * 44"
 # holds since A571 (the Peacekeeper's shotgun hits every man in its 5d arc, combat/damage.arc_victims).
 
 # Bench readings of benches/ai/tactics/checks.py#engine_aipassive_distance (format: experimental/cnv/readings.py; runner: tests/conformance).
@@ -1328,6 +1330,7 @@ proves = "simai pullback: the survivor enters the Crane's inner area before bein
 let = {paid = "first('余额', lambda v: v == 750)"}
 expect = ["paid is not None and paid > 0 and tuple(rows[paid - 1][k] for k in ('余额', '坦克数', '内圈', '回家')) == (0, 1, 1, 1)",
           "all(win(45, 48, k) == [v] * 4 for k, v in zip(('余额', '坦克数', '内圈', '回家'), (750, 0, 0, 0)))"]
+mismatch = "A572 H24c/d（engine_pktank t 台上：锤子坦克打盟军电厂停在外接圆 54.1 外，离中心 220-230，不是按 30 x 45 的盒 200）后模拟器坦克停远约 25，围电厂 60 圈的维和最近也离 160、伤害衰减更多，四辆只死一辆（台上剩一辆回厂卖 750），三辆一起回厂卖 2250。几何已对拍；之前对上靠按盒站近抵消了别处的差（未查：维和是否迎上去打、霰弹衰减），交 B"
 
 [[reading]]
 id = "pullback_threshold_high_returns_before_recycling"

@@ -644,15 +644,39 @@ STOP = {'base': (HOUSE, PK), 'high': ('OD_Warehouse01', PK), 'order': (HOUSE, 'A
         'removed': ('OD_Warehouse01', 'AlliedAntiVehicleInfantry')}
 
 
-def stop_mission():
-    return pkx_mission({lane: (house, True, 450.0, 'p1', kind) for lane, (house, kind) in STOP.items()}, 'CampPkStop')
+# A572 H24 narrowed: which of the compound Geometries are circles? An enemy (s1) Allied power plant (five Shapes side by
+# side), a Kremlin artillery dome (two stacked); garrisonable, held as STOP's: CCHouse03, ST_Theater_02 (side by side)
+PLANT = {'base': ('AlliedPowerPlant', PK), 'high': ('CCHouse03', PK), 'order': ('KR_ArtilleryDome', PK),
+         'removed': ('ST_Theater_02', PK)}
+# and Hammers (aipullpctlo, aicrush1: 4 Hammers on a power plant 12 peacekeepers ring): the plant, the warehouse's one
+# box, an Allied construction yard (four Shapes), the apartment
+HAMMER = 'SovietAntiVehicleVehicleTech1'
+TANK = {'base': ('AlliedPowerPlant', HAMMER), 'high': ('OD_Warehouse01', HAMMER),
+        'order': ('AlliedConstructionYard', HAMMER), 'removed': (HOUSE, HAMMER)}
+HELD_ONLY = ('CCHouse03', 'ST_Theater_02', 'OD_Warehouse01', HOUSE)
 
 
-def stop_test(m):
+def stop_mission(lanes=STOP, name='CampPkStop'):
+    m = pkx_mission({lane: (house, True, 450.0, 'p1', kind) for lane, (house, kind) in lanes.items()
+                     if lanes is STOP or house in HELD_ONLY}, name)
+    for lane, (house, kind) in lanes.items() if lanes is not STOP else ():
+        if house not in HELD_ONLY:
+            m.put(house, f'{lane} gun', side='s1', role=f'{lane} house', name=_house(lane))
+            for k in range(6):
+                m.put(kind, f'{lane} gun', -125.0 + 50.0 * k, 450.0, side='p1', role=f'{lane} p1 {k}',
+                      name=_man(lane, 'p1', k))
+    return m
+
+
+def stop_test(m, lanes=STOP):
     """At Go six attackers 450 north NAMED_ATTACK_NAMED the house. 停B 停H 停O 停R: the 10-wide strip north of the
     house's centre attacker 2 stands in x 100 + attacker 0's (1 = 100..110, 30 = 390..400; 0 elsewhere)."""
-    t = pkx_test(m, {lane: (house, True, 450.0, 'p1', kind) for lane, (house, kind) in STOP.items()}, counters=False)
-    for lane in STOP:
+    t = pkx_test(m, {lane: (house, True, 450.0, 'p1', kind) for lane, (house, kind) in lanes.items()
+                     if lanes is STOP or house in HELD_ONLY}, counters=False)
+    t.scripts += [Script('Test - go s1', [('TIMER_EXPIRED', 'Test Go')], [
+        ('NAMED_ATTACK_NAMED', _man(lane, 'p1', k), _house(lane)) for lane, (house, _) in lanes.items()
+        if house not in HELD_ONLY for k in range(6)])] if lanes is not STOP else []
+    for lane in lanes:
         cx, cy = m.site(f'{lane} gun')
         c = f'CNV_PkStop_{lane[0].upper()}'
         t.counters.append((c, f'停{lane[0].upper()}'))
@@ -667,7 +691,9 @@ def stop_test(m):
     return t
 
 
-MISSION = {'engine_garrison': mission, 'engine_pkstop': stop_mission, 'engine_pkseat': seat_mission, 'engine_pkout': out_mission,
+MISSION = {'engine_garrison': mission, 'engine_pkstop': stop_mission, 'engine_pkplant': lambda: stop_mission(PLANT, 'CampPkPlant'),
+           'engine_pktank': lambda: stop_mission(TANK, 'CampPkTank'),
+'engine_pkseat': seat_mission, 'engine_pkout': out_mission,
            'engine_pkoutw': lambda: out_mission('w'),'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
@@ -687,4 +713,6 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkout': {'o': out_test, 'x': outx_test, 'y': outy_test},   # A571 #15, A572: CampPkOutO / X / Y
           'engine_pkoutw': {'w': lambda m: out_test(m, 'w')},  # A571 #15: CampPkOutWW
           'engine_pkstop': {'s': stop_test},                  # A572 H24: CampPkStopS
+          'engine_pkplant': {'p': lambda m: stop_test(m, PLANT)},   # A572 H24 narrowed: CampPkPlantP
+          'engine_pktank': {'t': lambda m: stop_test(m, TANK)},     # A572 H24c, Hammers: CampPkTankT
           'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test}}              # A570 H7 / H8: CampPkVoidV
