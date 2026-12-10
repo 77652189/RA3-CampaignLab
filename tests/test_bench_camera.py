@@ -130,6 +130,21 @@ def test_the_walk_resumes_from_the_screen(monkeypatch):
     assert harness.seen_step(STEPS, 'f', 1, back=True) is None       # the bright step alone moves nothing
 
 
+def test_a_button_is_found_where_it_is_the_topmost_of_its_likes(tmp_path, monkeypatch):
+    # D207: the skirmish lobby's rows all say 关闭; the walk opens the first one, and finds nothing where none is
+    monkeypatch.setattr(harness.nav, 'OUT', str(tmp_path))
+    img = Image.new('L', (300, 200), 40)
+    d = ImageDraw.Draw(img)
+    for y in (50, 120):
+        d.rectangle((100, y, 139, y + 15), fill=220)
+        d.line((105, y + 3, 130, y + 12), fill=0, width=2)
+    img.save(tmp_path / 'f.png')
+    img.crop((100, 120, 140, 136)).save(tmp_path / 'find_row.png')
+    assert harness.nav.locate(str(tmp_path / 'f.png'), 'row', (0, 0, 300, 200)) == (119, 57)
+    assert harness.nav.locate(str(tmp_path / 'f.png'), 'row', (0, 80, 300, 200)) == (119, 127)
+    assert harness.nav.locate(str(tmp_path / 'f.png'), 'row', (150, 0, 300, 200)) is None
+
+
 def _a4_back_lane():
     """A calib.Ground shaped like A4's back lane at x 1200 (maps/sapporo.py, our units): the lane at 340 from y 2380,
     a terrace at 455 south of y 2340 (the edge between), flat everywhere else."""

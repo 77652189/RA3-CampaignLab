@@ -3,7 +3,7 @@ through the injector, bring the run's log home.
 
   python -I -X utf8 experimental/cnv/play.py status [--lang zh|intl] [--json]
   python -I -X utf8 experimental/cnv/play.py run [<mod>] --game bench|steam [--seconds N] [--no-inject] [--menus]
-                                                     [--save S] [--at M:SS] [--json]
+                                                     [--save S] [--at M:SS] [--skirmish] [--json]
   python -I -X utf8 experimental/cnv/play.py update [campaign|<build>] [--lang zh|intl] [--json]
   pythonw experimental/cnv/play.py gui [--game bench|steam]          the player's window (tkinter)
   python -I -X utf8 experimental/cnv/play.py digest <run folder>      events.jsonl + summary.md again (a bench run's too)
@@ -70,12 +70,13 @@ def at_frame(text):
     return round((int(m or 0) * 60 + float(s)) * FPS)
 
 
-def nearest_save(mod, frame):
-    """(frame, path) of the latest CNV_ save at or before `frame` in the newest run of `mod` holding one, or None."""
+def nearest_save(mod, frame, ext='.RA3Campaign'):
+    """(frame, path) of the latest CNV_ save at or before `frame` in the newest run of `mod` holding one, or None.
+    `ext`: the kind of save (a skirmish's are .RA3Skirmish, D207)."""
     for d in sorted((d for d in os.listdir(RUNS) if d.endswith('-' + mod)), reverse=True) if os.path.isdir(RUNS) else []:
         saves = os.path.join(RUNS, d, 'saves')
         got = sorted((int(n[5:n.index('.')]), os.path.join(saves, n)) for n in
-                     (os.listdir(saves) if os.path.isdir(saves) else []) if n.startswith('CNV_f') and '.' in n
+                     (os.listdir(saves) if os.path.isdir(saves) else []) if n.startswith('CNV_f') and n.endswith(ext)
                      and n[5:n.index('.')].isdigit() and int(n[5:n.index('.')]) <= frame)
         if got:
             return got[-1]
@@ -170,7 +171,7 @@ def _launched(cmd, env, slot, seconds):
     return first, killed, got
 
 
-def _walked(mod, seconds, inject, ext_env, log, go=None):
+def _walked(mod, seconds, inject, ext_env, log, go=None, skirmish=False):
     """A bench run into the mission itself: the harness walks the menus (a game left on the main menu shows only the
     "connection lost" box, D201), the mission runs `seconds` (None: till the game exits), ra3ext's log comes to `log`.
     `go` (--at with a save): the walk stops on the main menu and writes that file, ra3ext's cue to load (RA3EXT_LOAD).
@@ -185,7 +186,7 @@ def _walked(mod, seconds, inject, ext_env, log, go=None):
                 r = S.start(mod, hold=False, steps=[dict(json.load(f)[0], actions=[])])
             open(go, 'w').close()
         else:
-            r = S.start(mod, hold=False)
+            r = S.start(mod, hold=False, steps=harness.skirmish_steps() if skirmish else None)
     except harness.BenchError as e:
         return {'inject': 'no', 'reason': f'menus: {e}', 'bench_run': S.run_dir}
     t0, x1_at, seen = time.monotonic(), None, 0
@@ -209,11 +210,12 @@ def _walked(mod, seconds, inject, ext_env, log, go=None):
     return got
 
 
-def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=None, at=None):
+def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=None, at=None, skirmish=False):
     """Start `mod` on `game` and wait for it to exit (killed after `seconds`); the run's JSON (launcher.md R1).
     `win` (w, h) a window; None = the player's Options.ini (fullscreen: the gui's 开始 on Steam). `walk` (default: on
     the bench) walks the menus into the mission (_walked; the bench's window size); off, the game stays on its menus.
-    `save` mission seconds between CNV_ saves; `at` a logic frame to jump to (bench walks only; module doc)."""
+    `save` mission seconds between CNV_ saves; `at` a logic frame to jump to (bench walks only; module doc).
+    `skirmish`: the walk goes into a skirmish game instead (harness.skirmish_steps; its saves are .RA3Skirmish)."""
     walk = game == 'bench' if walk is None else walk
     if at is not None and not (walk and game == 'bench'):
         return {'exit': None, 'inject': 'no', 'reason': '--at: bench only, through the walk', 'caps': {}, 'seconds': 0,
@@ -249,7 +251,7 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=N
     go = from_save = None
     if at is not None and inject and walk:
         env['RA3EXT_SPEED'] = f'ffwd~{at}'
-        from_save = nearest_save(mod, at)
+        from_save = nearest_save(mod, at, '.RA3Skirmish' if skirmish else '.RA3Campaign')
         if from_save:
             go = os.path.join(run_dir, 'load.req')
             env['RA3EXT_LOAD'] = f'?{go}@{from_save[1]}'
@@ -257,7 +259,7 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=N
     if not inject:
         cmd.insert(1, '--no-inject')
     if walk:                                            # the harness takes the slot and walks the menus
-        got = _walked(mod, seconds, inject, {k: v for k, v in env.items() if k.startswith('RA3EXT_')}, log, go)
+        got = _walked(mod, seconds, inject, {k: v for k, v in env.items() if k.startswith('RA3EXT_')}, log, go, skirmish)
         first, killed = '', 'exit' not in got and 'pid' in got
     else:
         first, killed, got = _launched(cmd, env, slot, seconds)
@@ -513,6 +515,7 @@ def main(argv=None):
     ap.add_argument('--menus', action='store_true', help='bench: stay on the menus, no walk into the mission')
     ap.add_argument('--save', type=int, help='run: a CNV_ save every SAVE mission seconds, in the run folder')
     ap.add_argument('--at', help='run (bench): jump to M:SS (the nearest earlier --save save, then fast-forward)')
+    ap.add_argument('--skirmish', action='store_true', help='run (bench): a skirmish game (Cabana Republic, easy AI)')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args(argv)
     lang = a.lang or load_settings()['lang']
@@ -529,7 +532,7 @@ def main(argv=None):
         out = update(a.target or build.CAMPAIGN, lang)
     else:
         out = run(a.target or shell_mod(lang), a.game, a.seconds, not a.no_inject, walk=False if a.menus else None,
-                  save=a.save, at=at_frame(a.at) if a.at else None)
+                  save=a.save, at=at_frame(a.at) if a.at else None, skirmish=a.skirmish)
     print(json.dumps(out, ensure_ascii=False) if a.json else '\n'.join(f'{k}: {v}' for k, v in out.items()))
     return 0 if out.get('ok', out.get('inject') == 'yes' or a.no_inject) else 1
 

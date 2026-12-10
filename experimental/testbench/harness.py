@@ -309,6 +309,15 @@ def shell_steps(slot):
     return [steps[0], dict(steps[1], actions=[['click', 375, 426]]), chapter_step(slot)] + steps[3:]
 
 
+def skirmish_steps():
+    """Main menu -> 对决 -> 遭遇战 -> the lobby (Cabana Republic, an easy AI, 开始) -> in game: nav.py skirmish's
+    skirmish.json (buttons located on the screen, D207) and nav.json's in-game step."""
+    with open(os.path.join(nav.OUT, 'skirmish.json'), encoding='utf-8') as f:
+        steps = json.load(f)
+    with open(os.path.join(nav.OUT, 'nav.json'), encoding='utf-8') as f:
+        return steps + json.load(f)[-1:]
+
+
 # The faction select screen's three cards (1280 x 720 frame, 2026-11-08): Soviet left, Allied middle, Empire right.
 FACTION_X = {'s': 360, 'a': 637, 'j': 907}
 
@@ -636,7 +645,18 @@ class Session:
 
     def _do(self, h, actions):
         for a in actions:
-            if a[0] == 'click':
+            if a[0] in ('find', 'unless'):              # D207: a button located on a fresh frame (nav.FINDS)
+                frame = self._capture('nav', bmp=True)
+                xy = frame and nav.locate(frame, a[1], a[2])
+                if a[0] == 'unless':
+                    if not xy:
+                        self._do(h, a[3])
+                    continue
+                if not xy:                              # the step's retry does it all again
+                    self._say(f'find {a[1]}: not on screen')
+                    return
+                click(h, *xy)
+            elif a[0] == 'click':
                 click(h, a[1], a[2])
             elif a[0] == 'key':
                 key(h, a[1])

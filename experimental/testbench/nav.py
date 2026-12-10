@@ -46,7 +46,27 @@ STEPS = [
 # (dsound.dll.tacitus110.off: the bench plays offline and needs no C&C:Online). Without it the game's own "connection
 # lost" box (连接中断通知, no backend server) comes up over the menus instead: OK.
 POPUPS = [('tacitus update', 'popup_tacitus.png', (390, 132, 890, 152), 18, (553, 561)),
-          ('connection lost', 'popup_offline.png', (540, 155, 740, 190), 18, (633, 430))]
+          ('connection lost', 'popup_offline.png', (540, 155, 740, 190), 18, 'popup_ok')]   # D207: found, not fixed
+
+# The skirmish lobby's way (D207, play.py run --skirmish): reference frames in OUT/skirm_ref/ (bench 12-10, 1280 x 720,
+# the profile's Skirmish.ini remembering an Allied player); `build_skirmish` cuts the screens' templates and the buttons
+# the walk looks for. FINDS: name -> (reference, box of the button's face). ('find', name, area) clicks the centre of
+# the topmost place in `area` that looks like it; ('unless', name, area, actions) does `actions` only when nothing in
+# `area` looks like it (the lobby remembers its last AI slot: no second AI).
+FINDS = {'btn_versus': ('menu', (285, 305, 375, 345)), 'btn_skirmish': ('versus', (330, 366, 415, 391)),
+         'map_cabana': ('lobby', (190, 241, 312, 261)), 'slot_closed': ('lobby', (188, 475, 222, 493)),
+         'ai_easy': ('dropdown', (188, 527, 222, 545)), 'btn_start': ('lobby', (800, 662, 890, 692)),
+         'popup_ok': ('popup', (590, 416, 680, 446))}
+FIND_THR = 20
+SKIRMISH = [
+    ('main menu', 'menu', (290, 245, 430, 272), 18, [('find', 'btn_versus', (250, 150, 540, 560))]),
+    ('versus submenu', 'versus', (300, 366, 470, 470), 18, [('find', 'btn_skirmish', (280, 350, 540, 480))]),
+    ('skirmish lobby', 'lobby', (185, 22, 330, 72), 18, [
+        ('find', 'map_cabana', (185, 140, 495, 368)), ('wait', 1),
+        ('unless', 'ai_easy', (185, 468, 500, 604), [('find', 'slot_closed', (185, 468, 500, 604)), ('wait', 1),
+                                                     ('find', 'ai_easy', (185, 496, 500, 612))]),
+        ('wait', 1), ('find', 'btn_start', (300, 640, 980, 712))]),
+]
 
 
 def cut_popups(frame, only=None):
@@ -58,12 +78,47 @@ def cut_popups(frame, only=None):
 
 
 def popup(frame):
-    """The click that dismisses a popup on this frame, or None."""
+    """(name, (x, y)) of the click that dismisses a popup on this frame, or None (none up, or its button not found)."""
     for name, tpl, box, thr, click in POPUPS:
         path = os.path.join(OUT, tpl)
         if os.path.exists(path) and metric(frame, dict(how='tpl', box=box, template=tpl)) < thr:
-            return name, click
+            xy = locate(frame, click) if isinstance(click, str) else click
+            return (name, xy) if xy else None
     return None
+
+
+def locate(frame, name, area=(0, 0, 1280, 720), thr=FIND_THR):
+    """Centre (x, y) of the topmost place in `area` where FINDS `name` (OUT/find_<name>.png) matches (mean absolute grey
+    difference below `thr`, every second pixel; the best within 4 rows of the first that does), or None."""
+    import numpy as np
+    tpl = np.asarray(Image.open(os.path.join(OUT, f'find_{name}.png')), dtype=np.int16)[::2, ::2]
+    img = np.asarray(Image.open(frame).convert('L').crop(tuple(area)), dtype=np.int16)
+    th, tw = tpl.shape[0] * 2 - 1, tpl.shape[1] * 2 - 1
+    if img.shape[0] < th or img.shape[1] < tw:
+        return None
+    win, best = np.lib.stride_tricks.sliding_window_view(img, (th, tw))[:, :, ::2, ::2], None
+    for y in range(win.shape[0]):
+        d = np.abs(win[y] - tpl).mean(axis=(1, 2))
+        x = int(d.argmin())
+        if d[x] < thr and (best is None or d[x] < best[0]):
+            best = (float(d[x]), x, y)
+        if best is not None and y - best[2] > 4:
+            break
+    return None if best is None else (area[0] + best[1] + tw // 2, area[1] + best[2] + th // 2)
+
+
+def build_skirmish():
+    """SKIRMISH's screen templates and FINDS' buttons cut from OUT/skirm_ref/<reference>.png; OUT/skirmish.json."""
+    ref = os.path.join(OUT, 'skirm_ref')
+    for name, (r, box) in FINDS.items():
+        Image.open(os.path.join(ref, r + '.png')).convert('L').crop(box).save(os.path.join(OUT, f'find_{name}.png'))
+    steps = []
+    for k, (name, r, box, thr, actions) in enumerate(SKIRMISH):
+        Image.open(os.path.join(ref, r + '.png')).convert('L').crop(box).save(os.path.join(OUT, f'skirm{k}.png'))
+        steps.append(dict(name=name, how='tpl', box=box, threshold=thr, template=f'skirm{k}.png', actions=actions))
+    with open(os.path.join(OUT, 'skirmish.json'), 'w', encoding='utf-8') as f:
+        json.dump(steps, f, ensure_ascii=False, indent=1)
+    print(len(steps), 'skirmish steps,', len(FINDS), 'buttons ->', OUT)
 
 
 def build(ref):
@@ -96,6 +151,11 @@ def matches(step, m):
 if __name__ == '__main__':
     if sys.argv[1] == 'build':
         build(sys.argv[2])
+    elif sys.argv[1] == 'skirmish':           # nav.py skirmish -> the skirmish lobby's templates (D207)
+        build_skirmish()
+    elif sys.argv[1] == 'find':               # nav.py find <frame> <FINDS name> -> "x y" | "none"
+        xy = locate(sys.argv[2], sys.argv[3])
+        print(*xy if xy else ['none'])
     elif sys.argv[1] == 'cutpopups':          # nav.py cutpopups <frame with the popups up> [popup name]
         cut_popups(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     elif sys.argv[1] == 'popup':              # nav.py popup <frame> -> "popup <name> <x> <y>" | "none"

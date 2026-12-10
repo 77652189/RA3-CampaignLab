@@ -14,7 +14,7 @@ def test_a_walked_run_passes_the_log_words_and_brings_the_log_home(tmp_path, mon
     seen = {}
 
     class Session:
-        def start(self, mod, hold):
+        def start(self, mod, hold, steps=None):
             seen.update(mod=mod, hold=hold, ext=self.ext, env=self.ext_env)
             self.ext_log, self.run_dir, self.log = str(tmp_path / 'bench.log'), 'bench', ['in game at 9 s']
             Path(self.ext_log).write_text('scr: frame=1 tf=T n=1 name=x\n', encoding='utf-8')
@@ -41,6 +41,9 @@ def test_at_loads_the_nearest_earlier_save_of_the_newest_run_on_the_main_menu(tm
     monkeypatch.setattr(play, 'RUNS', str(tmp_path))
     assert play.at_frame('1:00') == 900 and play.at_frame('45') == 675
     assert play.nearest_save('M', 900)[0] == 600 and play.nearest_save('M', 299) is None
+    (tmp_path / '20261204-000000-M' / 'saves').mkdir(parents=True)     # D207: a skirmish's saves, kept apart
+    (tmp_path / '20261204-000000-M' / 'saves' / 'CNV_f450.RA3Skirmish').write_bytes(b'')
+    assert play.nearest_save('M', 900)[0] == 600 and play.nearest_save('M', 900, '.RA3Skirmish')[0] == 450
     seen = {}
 
     class Session:
