@@ -638,7 +638,36 @@ def outy_test(m):
     return t
 
 
-MISSION = {'engine_garrison': mission, 'engine_pkseat': seat_mission, 'engine_pkout': out_mission,
+# A572 H24: off what do attackers on a house stop -- its box or its circle, for the peacekeeper's shotgun (dealt at
+# its own position) or for the house? lane: (house, attackers); five muted conscripts hold it, at 100 % throughout
+STOP = {'base': (HOUSE, PK), 'high': ('OD_Warehouse01', PK), 'order': (HOUSE, 'AlliedAntiVehicleInfantry'),
+        'removed': ('OD_Warehouse01', 'AlliedAntiVehicleInfantry')}
+
+
+def stop_mission():
+    return pkx_mission({lane: (house, True, 450.0, 'p1', kind) for lane, (house, kind) in STOP.items()}, 'CampPkStop')
+
+
+def stop_test(m):
+    """At Go six attackers 450 north NAMED_ATTACK_NAMED the house. 停B 停H 停O 停R: the 10-wide strip north of the
+    house's centre attacker 2 stands in x 100 + attacker 0's (1 = 100..110, 30 = 390..400; 0 elsewhere)."""
+    t = pkx_test(m, {lane: (house, True, 450.0, 'p1', kind) for lane, (house, kind) in STOP.items()}, counters=False)
+    for lane in STOP:
+        cx, cy = m.site(f'{lane} gun')
+        c = f'CNV_PkStop_{lane[0].upper()}'
+        t.counters.append((c, f'停{lane[0].upper()}'))
+        t.scripts.append(Script(f'Test - {c} zero', [], [('SET_COUNTER', c, 0)], once=False))
+        for b in range(30):
+            area = f'PkStop {lane} {b}'
+            y0 = cy + 100.0 + 10.0 * b
+            t.areas[area] = [(cx - 200, y0), (cx + 200, y0), (cx + 200, y0 + 10), (cx - 200, y0 + 10)]
+            t.scripts += [Script(f'Test - {c} {k} {b}', [('NAMED_INSIDE_AREA', _man(lane, 'p1', k), area)],
+                                 [('INCREMENT_COUNTER', step * (b + 1), c)], once=False) for k, step in ((2, 100), (0, 1))]
+    t.bench = [('bench_watch', dict(seconds=25.0, every=1, sheet=False, lines=4))]
+    return t
+
+
+MISSION = {'engine_garrison': mission, 'engine_pkstop': stop_mission, 'engine_pkseat': seat_mission, 'engine_pkout': out_mission,
            'engine_pkoutw': lambda: out_mission('w'),'engine_pkvoid': void_mission, 'engine_pkgar': pk_mission, 'engine_pkgx': pkx_mission,
            'engine_pkgy': lambda: pkx_mission(PKY), 'engine_pkduel': duel_mission, 'engine_pkidle': idle_mission}
 CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGarrisonIn: 15 characters at most
@@ -657,4 +686,5 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkseat': {'s': seat_test},                  # A571 ③ H18a: CampPkSeatS
           'engine_pkout': {'o': out_test, 'x': outx_test, 'y': outy_test},   # A571 #15, A572: CampPkOutO / X / Y
           'engine_pkoutw': {'w': lambda m: out_test(m, 'w')},  # A571 #15: CampPkOutWW
-          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test}}                # A570 H7 / H8: CampPkVoidV
+          'engine_pkstop': {'s': stop_test},                  # A572 H24: CampPkStopS
+          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test}}              # A570 H7 / H8: CampPkVoidV

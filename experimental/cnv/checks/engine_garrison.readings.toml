@@ -186,3 +186,12 @@ bench = "engine_pkvoid c (CampPkVoidC_mcp_1210_033846) 帧 血B 位05 位23 (帧
 proves = "A572 H23: the peacekeepers stop 200-220 north of the centre (a 150 gun's reach off the 60.4 circle, not off the 24.3 half side: 176 in the simulator), close up x -60..60 (H23a, the outer ones off at the house's corners: out), the eject at f146; the men out show FIRING_A the frame they are out (H23b, a spell of not firing: not seen) and a peacekeeper moves 4 frames after it, about 20 nearer (H23c: they do move)"
 expect = "all(rows[20][k] // 10000 % 100 >= 10 and rows[20][k] % 100 >= 10 for k in ('位05', '位23'))"
 mismatch = "模拟器停在中心北 176（按楼盒 24.3 半边算 150 射程），四个都在 160–180（y 9）；台上 200–220（像按外接圆 60.4 算）。试验把公寓当圆（range._box 返回 None）：停 196–211、六个维和全活（活B 60，对上），但放人 f157（台上 f146）、放人前楼里仍把 P2 / P3 打到 5 / 0 成（台上 6 / 6）。是霰弹（DamageDealtAtSelfPosition）按圆还是公寓按圆未分（A486 标枪、燃烧瓶对仓库是按盒）"
+
+# A572 H24: off what do attackers on a house stop?
+[[reading]]
+id = "attackers_stop_off_a_compound_houses_circle_and_off_a_one_box_houses_box"
+scene = {build = "engine_pkstop", check = "s", until = 12}
+bench = "engine_pkstop s (CampPkStopS_mcp_1210_040135) 停B 停H 停O 停R (10-wide strips north of the house's centre, 1 = 100..110: attacker 2 x 100 + attacker 0): s3 2626 x4, s4 2021 x4, s5 1516 x4, s6-s12 1111 1111 1413 1313 -- six attackers 450 north ordered on a house five muted conscripts hold: peacekeepers on AM_Apartments_01 (B) / OD_Warehouse01 (H), Javelins on the same (O, R)"
+proves = "H24b: AM_Apartments_01 (two Shapes: body 24.3 x 55.3, roof 8.7 x 55.3) is reached off its 60.4 circle -- peacekeepers stop 200-210 (box: 176), Javelins 230-240 (box: 201); OD_Warehouse01's one box holds for both (peacekeepers 200-210: circle 261) -- H24a, the shotgun dealt at its own position measuring to circles: out"
+expect = "all(abs(rows[10][k] // 100 - v) <= 1 for k, v in zip(('停B', '停H', '停O', '停R'), (11, 11, 14, 13)))"
+mismatch = "模拟器 808 1111 1410 1414（公寓按盒：B、O 近一截）。补丁 work/re/scripts/a572/h24_circle.patch（Geometry 多于一个 Shape 的建筑对外面的攻击者按外接圆，楼里乘员往外仍按盒）四条全对上，pkvoid B 30→60 等三条变对，但红了 aipullpctlo b、aicrush1 a、aigarrbld b（盟军电厂 5 个 Shape、建造厂 4 个：规则太宽），标枪道三条（pkvoid O / R、pkout x 高道）因出楼人在视野外不追而不符，未提交"
