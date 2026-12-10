@@ -36,7 +36,7 @@
 **"每 N 秒评估一次"**（`SE` 里的 `checkConditionsForTeamNames`、`executeScript`）
 - 脚本头里有 `m_delayEvaluationSeconds`。开图时，凡是 N>0 的脚本，首次评估帧取 `GameLogicRandomValue(0, 2*LOGICFRAMES_PER_SECOND)`，也就是开局后 0～2 秒内的随机一帧。
 - 之后每次"真正评估"（激活、难度对、帧到了），先把下次评估帧设为 `now + N*30`，再评估条件。条件真也好、假也好都会重排；脚本不激活时不重排。
-- 我们的编译器写的是 `interval=0`（`experimental/campaign/mapscript.py` 里的 `new_script`），所以每帧都评估，上面这套用不上。
+- 我们的编译器写的是 `interval=0`（`experimental/mapio/mapscript.py` 里的 `new_script`），所以每帧都评估，上面这套用不上。
 - OpenSAGE `Script.Execute` 自己的注释写着 "TODO: Is there an off-by-one error here?"，不可信。
 
 **一次性脚本（deactivate upon success）**（`SE` 里的 `executeScript`）
@@ -84,7 +84,7 @@
 
 ## 4. 我们用到的条件和动作：源码要点
 
-我们用到的名字从 `experimental/cnv/**/*.py` 里 grep 出来，再和 `experimental/campaign/script_catalog.json` 取交集：条件 19 个，动作 72 个。其中《将军》源码里有的如下，查不到的见第 6 节。
+我们用到的名字从 `experimental/cnv/**/*.py` 里 grep 出来，再和 `experimental/mapio/script_catalog.json` 取交集：条件 19 个，动作 72 个。其中《将军》源码里有的如下，查不到的见第 6 节。
 
 ### 4.1 区域、敌人清空
 

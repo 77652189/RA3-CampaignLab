@@ -2,7 +2,7 @@
 of brush strokes; this file says what a stroke does to the ground (the height part is platmap.brush, which a new map's
 Layout.brushes run through at build time too), and terrain.js (the page's live preview) is its mirror, held to it by tests/test_mappage_terrain.py. The rules after the heights move -- which cells
 get the impassable bit, what is flat enough to build on, the unit conversions -- are the engine line's
-experimental/campaign/terrain_rules.py, read here and handed to the page as numbers (params()), never retyped.
+experimental/mapio/terrain_rules.py, read here and handed to the page as numbers (params()), never retyped.
 
 A stroke: {op, r, s, dabs, height?}
   op      'raise' | 'lower' | 'flatten' (heights) or 'block' | 'unblock' (the impassable bit, field 0, painted)

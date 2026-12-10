@@ -47,7 +47,7 @@ sys.path[:0] = [p for p in (HERE, os.path.join(os.path.dirname(HERE), 'campaign'
 import labpaths  # noqa: E402
 import registry  # noqa: E402
 
-CATALOG = os.path.join(ROOT, 'experimental', 'campaign', 'script_catalog.json')
+CATALOG = os.path.join(ROOT, 'experimental', 'mapio', 'script_catalog.json')
 RETAIL_SCRIPTS = os.path.join(labpaths.WORK, 'retailref')
 OUT = os.path.join(ROOT, 'docs', 'engine', 'inventory.md')
 # the generated pages (this one, inventory_levels.OUT, inventory_ai.LEVELS_OUT): gitignored, generated on demand

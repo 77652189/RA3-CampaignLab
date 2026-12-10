@@ -260,7 +260,7 @@ def scoped(side, name, players):
 def scope_names(scripts, lists, players):
     import json
     import os
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'campaign', 'script_catalog.json'),
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mapio', 'script_catalog.json'),
               encoding='utf-8') as f:
         types = {k: v['args'] for k, v in json.load(f).items()}
 

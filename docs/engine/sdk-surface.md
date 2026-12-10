@@ -48,7 +48,7 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 
 调用方是地图施工脚本（Codex）和以后的检查台。三个动作放在同一个上层模块里（不进 `engine/`），每个都能用 Python 调，也能用命令行调、打印 JSON。
 
-- **读图**：输入是任意一张 `.map` 的路径（包括还没提交的）或关名。读图只走地图读写层的两个入口：`mapscript.load(src)`（`.map` 路径、mod 名或 `.big`、原版关名、`archive.big::内部路径`、字节 → MapFile；写回用 `mapscript.save(m, path)`，任意 `.map` 块级逐字节往返，WorldBuilder 存的也是，`tests/tools/test_mapfile.py`）和 `mapterrain.terrain(m)`（地面事实）。不另写读图代码；`maprender.load` 只是转手。
+- **读图**：输入是任意一张 `.map` 的路径（包括还没提交的）或关名。读图只走地图读写层（`experimental/mapio/`：mapfile、mapscript、mapterrain、mapxml、mapcache、maplight、terrain_rules、refpack_lz、sagehash；12-09 从 `experimental/campaign/` 搬来，旧位置留两行转手，照旧 `import mapscript`）的两个入口：`mapscript.load(src)`（`.map` 路径、mod 名或 `.big`、原版关名、`archive.big::内部路径`、字节 → MapFile；写回用 `mapscript.save(m, path)`，任意 `.map` 块级逐字节往返，WorldBuilder 存的也是，`tests/tools/test_mapfile.py`）和 `mapterrain.terrain(m)`（地面事实）。不另写读图代码；`maprender.load` 只是转手。
 - **结果指回地图**：每个结论都带坐标、最近的命名点（路点或角色）和格子号，可以直接叠画到预览图上。
 - **查路**：输入地图、单位模板或编队（模板加人数）、起点、终点。"路能走""终点能站""整队能过"三项分开报。走不通时报第一个卡点：位置和原因（没有路、站不下、队形宽度过不去、桥面没接上）。走得通时报路线和按移动速度算的时间。
 - **量抵达和接战**：输入出兵点、编成、命令（走 / 攻击移动 / 攻击）和目标。报第一个单位抵达、过半数抵达、第一次开火的时间，各带位置。

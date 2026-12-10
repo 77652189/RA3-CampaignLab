@@ -58,7 +58,7 @@ A4 配乐已接进 A4 关卡并提交；等用户在关卡线装的试玩版里�
 
 - 格式：`experimental/music/pfdx.py` 和 `mus.py` 开头（以代码为准）；`ownmap.py`、`a4.py` 开头。
 - 关卡接口：`experimental/cnv/parts.py` 的 `Mission.music`、`contract`；`plan.py` 的 `load_music` / `cue`；`docs/story/plans/README.md` 的"一关的各部分"和"动作"表。
-- 原版状态机：SDK `SageXML/PathMusic/` 下的 `StandardPathMusicGameDynamicState.xml`、`ScriptedPathMusicGameDynamicState.xml`、`PathMusicEvents.xml`。脚本动作见 `experimental/campaign/script_catalog.json` 的 `PATH_MUSIC_*`。
+- 原版状态机：SDK `SageXML/PathMusic/` 下的 `StandardPathMusicGameDynamicState.xml`、`ScriptedPathMusicGameDynamicState.xml`、`PathMusicEvents.xml`。脚本动作见 `experimental/mapio/script_catalog.json` 的 `PATH_MUSIC_*`。
 - 注入：`experimental/campaign/splice_assets.py` 开头（为什么要拼进 static 流）。
 - 剧情：[outline.md](../story/outline.md) 第四节、[plans/a4.md](../story/plans/a4.md)「节拍」。
 - 采样库来源：`experimental/music/fetch_samples.py`（VSCO-2 CC0，`work/music/vsco2`；MuseScore_General.sf2 MIT，`work/music/musescore`；下载要用户同意）。

@@ -18,7 +18,7 @@
 | `MAP_SWITCH_BORDER` | 63 / 22 | 边界号 | 开场过场用大边界（常是 0 = 整图），过场结束那个脚本里换成玩家的边界，和 `CAMERA_LETTERBOX_END` 同写 |
 | 淡入淡出 | 106 / 105 | 秒 | `FADE_IN_FROM_BLACK` 多为 1–2 秒 |
 
-`MOVE_CAMERA_ALONG_WAYPOINT_PATH` 原版没用过，脚本目录（`experimental/campaign/script_catalog.json`）里也没有。
+`MOVE_CAMERA_ALONG_WAYPOINT_PATH` 原版没用过，脚本目录（`experimental/mapio/script_catalog.json`）里也没有。
 
 ## 台上实测（A453–A454，1 倍速；a–d 都已读）
 

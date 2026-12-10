@@ -135,7 +135,7 @@ def commands(data):
 # Argument groups (seen in our replays, 2026-11-08): byte x = (count - 1) << 4 | type, then count items.
 # type 0 int, 1 float, 2 bool (1 byte), 4 object id, 7 position (3 floats); others taken as 4 bytes until seen.
 # Object ids are the engine's ObjectIDs (a skirmish start's MCV was 973 / 1876: map objects come first);
-# template ints are FastHash(lower-case template name) (experimental/campaign/sagehash.py): 0x89b86e3d =
+# template ints are FastHash(lower-case template name) (experimental/mapio/sagehash.py): 0x89b86e3d =
 # alliedpowerplant, 0x509bd329 = alliedbarracks. The heartbeat (0x21) does not follow this layout.
 TYPES = {0: 'int', 1: 'float', 2: 'bool', 4: 'obj', 7: 'pos'}
 HEADER = {cid: s[1] - 2 for cid, s in SIZES.items() if isinstance(s, tuple)}

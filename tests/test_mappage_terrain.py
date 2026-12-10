@@ -15,7 +15,7 @@ from test_mappage import ROOT, _a4, mappage
 te = mappage.terrain_edit
 JS = ROOT / 'experimental' / 'mappage' / 'terrain.js'
 NODE = shutil.which('node')
-_spec = importlib.util.spec_from_file_location('terrain_rules', ROOT / 'experimental' / 'campaign' / 'terrain_rules.py')
+_spec = importlib.util.spec_from_file_location('terrain_rules', ROOT / 'experimental' / 'mapio' / 'terrain_rules.py')
 tr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tr)
 
