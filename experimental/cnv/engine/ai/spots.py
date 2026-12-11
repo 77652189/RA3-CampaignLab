@@ -106,7 +106,7 @@ class Spots:
             for k in range(n):
                 a = away + 2 * math.pi * k / n
                 x, y = yard.x + ring * math.cos(a), yard.y + ring * math.sin(a)
-                if self.clear(x, y, r, taken) and self.allied_ok(x, y):
+                if self.open_at(x, y, template) and self.clear(x, y, r, taken) and self.allied_ok(x, y):
                     return x, y
         return yard.x + RING[-1], yard.y
 
@@ -124,7 +124,12 @@ class Spots:
         CENTER A + 0..9 x 36 deg -- round the own structure nearest the yard (try i = 0: the yard) by the model's
         tower_spots (angles +0, +36, -36, +72, -72; r = (BaseCompactness + rand(-0.05, 0.05)) x R, x 0.5 for CENTER);
         tries i = 1..4 move the probe out along the angle (as tower_centre). A (INFERRED, the unread point taken as the
-        map's middle): the yard towards the centre of the whole map. R INFERRED: the towers' TOWER_LIST_R (600).
+        map's middle): the base towards the centre of the whole map. The base (B 12-11, INFERRED adapter of the model's
+        pick_base, l4_defense.md 3): the yard MAIN_BASE, the outposts EXPANSION, ids by age, ordered by the template's
+        ConstructionBaseSelectionCriteria; a base whose tries all fail (open_at, clear) gives way to the next (unread).
+        R INFERRED: the base's build radius (the yards' 600 = the towers' TOWER_LIST_R). bench n1 (rao1, 12-11): the
+        Soviet naval yard (no preference: the newest base) 250 at 37 deg off its outpost (here 225 at 33), the Allied
+        one (MAIN_BASE preferred, no water there) 142 at 63 deg off its outpost (here ~290 at -151 +- k x 36: unread).
         bench 2026-11-14 engine_aiskirm rpb (aiskin0 / aiskin0r, B190): the barracks (FRONT) at strips x11 y17 in both
         = A ~213.7 deg, r ~285; the war factory (FRONT) A + 36 (aiskin0) / A - 36 (aiskin0r, where A + 36 had a
         plant); every plant (SPREAD) at A + k x 36. None = no such location (refinery, tower, a modded template) or
@@ -143,30 +148,37 @@ class Spots:
         else:
             xs, ys = [b.x for b in world.living()] or [yard.x], [b.y for b in world.living()] or [yard.y]
             x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
-        facing = math.atan2((y0 + y1) / 2 - yard.y, (x0 + x1) / 2 - yard.x)
         r = terrain_rules.footprint(template)
         mine = [b for b in world.living() if b.owner == self.player and 'STRUCTURE' in b.kinds]
         taken = self.taken()
         block = self.placer(df)
         rng = self.place_rng
         comp = float(df.personality_attr(self.ai, 'BaseCompactness', df.COMPACTNESS))
-        for i in range(df.TOWER_TRIES):
-            if where == 'FRONT':
-                angle = facing
-            elif where == 'SIDE':
-                angle = facing + math.pi / 2 + math.pi * rng.randint(0, 1)
-            elif where == 'BACK':
-                angle = facing + math.pi
-            else:
-                angle = facing + df.SPREAD_STEP * rng.randint(0, 9)
-            cx, cy = yard.x, yard.y
-            if i > 0:
-                far = df.PROBE_FAR if i >= df.TOWER_TRIES - 1 else comp * df.PROBE_STEP * i
-                cx, cy = cx + far * math.cos(angle), cy + far * math.sin(angle)
-            c = min(mine, key=lambda b: math.hypot(b.x - cx, b.y - cy), default=yard)
-            for x, y in block.tower_spots(self.ai, (c.x, c.y), angle, centre_location=where == 'CENTER', rng=rng):
-                if self.clear(x, y, r, taken) and self.allied_ok(x, y):
-                    return x, y
+        crit = df.Criteria.of(next((c.attrs for c in info.children if c.tag == 'ConstructionBaseSelectionCriteria'), None))
+        bases = {b.serial: (b, df.Base(b.serial, (b.x, b.y), (), frozenset({'EXPANSION' if 'OUTPOST' in b.kinds
+                 else 'MAIN_BASE'}))) for b in [yard] + mine if b is yard or 'OUTPOST' in b.kinds}
+        while (pick := df.pick_base([q for _, q in bases.values()], crit)) is not None:
+            base = bases.pop(pick.id)[0]
+            R = self._build_radius(base.template) or df.TOWER_LIST_R
+            facing = math.atan2((y0 + y1) / 2 - base.y, (x0 + x1) / 2 - base.x)
+            for i in range(df.TOWER_TRIES):
+                if where == 'FRONT':
+                    angle = facing
+                elif where == 'SIDE':
+                    angle = facing + math.pi / 2 + math.pi * rng.randint(0, 1)
+                elif where == 'BACK':
+                    angle = facing + math.pi
+                else:
+                    angle = facing + df.SPREAD_STEP * rng.randint(0, 9)
+                cx, cy = base.x, base.y
+                if i > 0:
+                    far = df.PROBE_FAR if i >= df.TOWER_TRIES - 1 else comp * df.PROBE_STEP * i
+                    cx, cy = cx + far * math.cos(angle), cy + far * math.sin(angle)
+                c = min(mine, key=lambda b: math.hypot(b.x - cx, b.y - cy), default=base)
+                for x, y in block.tower_spots(self.ai, (c.x, c.y), angle, R=R, centre_location=where == 'CENTER',
+                                              rng=rng):
+                    if self.open_at(x, y, template) and self.clear(x, y, r, taken) and self.allied_ok(x, y):
+                        return x, y
         return None
 
     def tower_spot(self, yard, template):
