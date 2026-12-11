@@ -2004,6 +2004,18 @@ proves = "simai build states: the nearby weight goes to the enemy units within U
 expect = "first(chosen) is not None and (first(other) is None or first(chosen) < first(other))"
 
 [[reading]]
+id = "a_first_factory_of_a_kind_waits_for_build_extra_factory_min_time"
+scene = {build = "aiskxf", check = "xf", until = 240}
+each = [{build = "aiskxf", lo = 140, hi = 175}, {build = "aiskxf9", lo = 195, hi = 235}]
+item = "AI 人格/AIPersonalityDefinition.BuildExtraFactoryMinTime"
+bench = """\
+B 12-11 (aiskvveh, BuildExtraFactoryMinTime 30 s / 99999 s; runs CampAISkXFXf_mcp_1210_222012, CampAISkXF9Xf_mcp_1210_222308): \
+the airfield stands s153 with 30 s (FACTORY's first-of-a-kind entry), s218 with 99999 s (TECH only); both AIs' own \
+war factory s98-99. Sim s146 / s206 (the 7-12 s lag on both and the war factory the sim never builds: not looked at)"""
+proves = "simai build states: FACTORY scores a factory the AI has none of only past BuildExtraFactoryMinTime"
+expect = "lo <= times[first('空军基地')] <= hi"
+
+[[reading]]
 id = "at_1000_percent_the_javelins_wait_to_s66"
 scene = {build = "aiskvd9", check = "z", until = 170}
 # re-shot 12-03 after A465

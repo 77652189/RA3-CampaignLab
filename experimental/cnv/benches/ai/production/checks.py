@@ -2967,6 +2967,16 @@ def engine_aiskirm():
         t.bench = [('bench_watch', dict(seconds=m.facts['wake at'] + 150.0, every=1, sheet=False, lines=4))]
         return t
 
+    def xf(m):
+        """B 12-11 FACTORY (BuildExtraFactoryMinTime): s1's factories by kind, to 300 s after the wake."""
+        t = Test()
+        for c, lab, tpl in (('CNV_AK_XfAir', '空军基地', 'AlliedAirfield'), ('CNV_AK_XfYard', '船厂', 'AlliedNavalYard'),
+                            ('CNV_AK_XfBar', '兵营', 'AlliedBarracks'), ('CNV_AK_XfWf', '战车厂', 'AlliedWarFactory')):
+            m.spawns.add(tpl)
+            counted(c, lab, t, template=tpl, player=m.player('s1'))
+        t.bench = [('bench_watch', dict(seconds=m.facts['wake at'] + 300.0, every=1, sheet=False, lines=4))]
+        return t
+
 
     def _strips(t, m, templates, counters):
         """矿场X / 矿场Y-style strip sums of s1's `templates` (rpx's 50-wide strips; up to 3 of a template a strip)."""
@@ -3080,6 +3090,7 @@ def engine_aiskirm():
               'aisknr4': {'z': z},
               'aisknr0': {'z': z},
               'aisknrd': {'z': z},
+              'aiskxf': {'xf': xf}, 'aiskxf9': {'xf': xf},
               'aiskhv1': {'hv': hv},
               'aiskhv0': {'hv': hv},
               'aiskhv0f': {'hv': hv},

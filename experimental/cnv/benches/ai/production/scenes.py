@@ -2073,6 +2073,9 @@ def aiskirm_bench():
         # aisknr4 with UnitBuilderEnemyNearbyDistance 300 (stock 800): the ten Peacekeepers stand 424-572 off the yard
         'aisknrd': lambda: mission('CampAISkNrD', army='AlliedAntiVehicleVehicleTech1', near='AlliedAntiInfantryInfantry',
                                    defpref=('UnitBuilderEnemyNearbyDistance', '300.0')),
+        # aiskvveh with BuildExtraFactoryMinTime 30 s / 99999 s (retail 240 s): FACTORY's first-of-a-kind gate (check xf)
+        'aiskxf': lambda: mission('CampAISkXF', army=ARMY_VEH, defpref=('BuildExtraFactoryMinTime', '30s')),
+        'aiskxf9': lambda: mission('CampAISkXF9', army=ARMY_VEH, defpref=('BuildExtraFactoryMinTime', '99999s')),
         # CanBuildInAlliedBuildRadii false / true under a friendly yard (check rpb): l4_allied_radii H1 / H2
         'acbr0': lambda: mission('CampAIAcbr0', allied=False),
         'acbr1': lambda: mission('CampAIAcbr1', allied=True),
