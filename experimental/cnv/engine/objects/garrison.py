@@ -128,6 +128,15 @@ def ejects(command, own=None):
     return str(simunits.command_power(command, own) or '').startswith('SpecialPower_EjectPassengers')
 
 
+def _gap(u, g, box):
+    """u's gap to a transport g's Geometry box (half sides along / across its facing): a rider gets in on touching it
+    (Generals AIEnterState: the collision puts it in; bench D241 aiskirm pr: the Riptides' six got in 23-37 off its
+    centre, inside its 28.2 x 12.8 box with a man's 7 -- one 26 off its side still out), not 60 off its centre."""
+    c, s = math.cos(g.angle), math.sin(g.angle)
+    lx, ly = (u.x - g.x) * c + (u.y - g.y) * s, (u.y - g.y) * c - (u.x - g.x) * s
+    return math.hypot(max(abs(lx) - box[0], 0.0), max(abs(ly) - box[1], 0.0)) - u.radius
+
+
 def _at(g, seat):
     """The seat (x, y) off g's centre at angle 0, turned with g: where it is in the world."""
     c, s = math.cos(g.angle), math.sin(g.angle)
@@ -736,7 +745,10 @@ class Garrisons:
             sh = world.blocks(g)
             r = (sh[2] if sh and len(sh) == 3 else 40.0) + ENTER_REACH
             d = math.hypot(g.x - u.x, g.y - u.y)
-            if d > r and (u.path or d > 2 * r):
+            box = sh is None and contain(g, TRANSPORT) and simtopple.shape(g.template, self.templates)
+            end = u.path[-1] if u.path else (u.x, u.y)      # at its path's end (INFERRED: the grid path stops a
+            arrived = math.hypot(end[0] - u.x, end[1] - u.y) < 1.0     # Bullfrog's riders 40 off it, never touching)
+            if (_gap(u, g, box) > 0 and (d > r or not arrived) if box and box[0] else d > r and (u.path or d > 2 * r)):
                 if not recycle and not u.path and u.goal is None:
                     self.move(u, (g.x, g.y), False)          # stopped short (a fight): on its way again
                 elif u.path and math.hypot(u.path[-1][0] - g.x, u.path[-1][1] - g.y) > r and contain(g, TRANSPORT):
