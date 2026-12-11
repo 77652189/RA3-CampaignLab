@@ -524,7 +524,8 @@ def build_mod(spec, out):
         for _, p in spec.packs:
             b.strings.update(getattr(p, 'strings', {}))
         b.overrides, b.prefix_overrides = dict(spec.overrides), dict(spec.prefix_overrides)
-        b.extra_files += [f for _, p in spec.packs for f in p.files] + list(spec.big_files)
+        b.extra_files += [f for _, p in spec.packs for f in p.files] + ext_big_files(spec.ext, spec.ext_logs) + \
+            list(spec.big_files)
         b.checks += [p.check for _, p in spec.packs] + list(spec.checks)
         if spec.levels:                         # the maps are built: the mod gets their folders and cache entries
             b.map_files = lambda b: [f for files, _, _ in maps for f in files]
@@ -565,6 +566,24 @@ def mark_ext(out, on, logs=()):
             f.write(''.join(f'{x}\n' for x in logs))
     elif os.path.isfile(path):
         os.remove(path)
+
+
+# D226/D227: the unit panel's buttons 同速 / 密集 (ext/ra3ext uicell.inc asks the panel for them by name): two copies of its
+# stop button (depth 37) in the selection panel's movie, sprite 236 frame 0, a row above the command grid; icons borrowed
+UICELL_APT = ('data\\aptui\\tacticalhudselectiondetails.5.', 236,
+              ((37, 69, 'cnvSyncButton', (57.3, -23.35), {'Stop': 'PlanningMode'}),
+               (37, 77, 'cnvDenseButton', (92.5, -23.35), {'Stop': 'StanceGuard'})))
+
+
+def ext_big_files(on, logs):
+    """[(big path, bytes)] a build's ra3ext words bring into its big: the panel movie with the two buttons when the dll
+    is on and a word uicell<N> asks for the cell; else none (the mod's Apt stays retail's)."""
+    if not (on and any(w.startswith('uicell') for w in logs)):
+        return []
+    import apt_movie
+    import apt_textures
+    prefix, char, adds = UICELL_APT
+    return apt_textures.patch('Core5.big', prefix, {}, movie=lambda a, c: apt_movie.add_places(a, c, char, adds))
 
 
 PLAN = 'ra3ext_plan.txt'

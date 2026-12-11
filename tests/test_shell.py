@@ -412,21 +412,27 @@ def test_the_co_op_panel_no_longer_asks_the_engine_to_draw_the_commanders_pictur
 
 @needs_game
 def test_a_button_added_to_the_selection_panel_leaves_every_retail_byte_but_the_frame_head():
-    """D226: apt_movie.add_places copies the stop button (sprite 236, depth 37) to depth 69 with its own name, place and icon."""
+    """D226: a uicell build's big (package.ext_big_files) has the panel movie with the stop button (sprite 236, depth 37)
+    copied to depth 69 / 77 with its own name, place and icon; no uicell word, or the dll off: nothing (retail's)."""
     import apt_movie
     import struct
-    (h, E, chunks, bufs), _ = apt_textures.mapxml.read_stream('data' + B + 'aptui' + B + 'tacticalhudselectiondetails.5.',
-                                                              apt_textures.mapxml._archive_get('Core5.big'))
-    kinds = {apt_textures.mapxml.sa.cstr(bufs[2], e[6]).split(b':')[0]: c[0] for e, c in zip(E, chunks)}
-    a, c = kinds[b'AptAptData'], kinds[b'AptConstData']
-    (ao, al), (co, cl) = apt_movie.apt_of(a), apt_movie.apt_of(c)
-    apt, const = a[ao:ao + al], c[co:co + cl]
-    new = apt_movie.add_places(apt, const, 236, [(37, 69, 'cnvSyncButton', (57.3, -23.35), {'Stop': 'PlanningMode'})])
+    assert package.ext_big_files(True, ('aiplan5',)) == [] == package.ext_big_files(False, ('uicell',))
+    ours = dict(package.ext_big_files(True, ('uicell15',)))
+
+    def movie(get):
+        (h, E, chunks, bufs), _ = apt_textures.mapxml.read_stream(package.UICELL_APT[0], get)
+        kinds = {apt_textures.mapxml.sa.cstr(bufs[2], e[6]).split(b':')[0]: c[0] for e, c in zip(E, chunks)}
+        a, c = kinds[b'AptAptData'], kinds[b'AptConstData']
+        (ao, al), (co, cl) = apt_movie.apt_of(a), apt_movie.apt_of(c)
+        return a[ao:ao + al], c[co:co + cl]
+    apt, const = movie(apt_textures.mapxml._archive_get('Core5.big'))
+    new, _ = movie(lambda n: ours[n])
     fp = apt_movie._u(apt, apt_movie._u(apt, apt_movie._u(apt, apt_movie._u(const, 20) + 24) + 4 * 236) + 12)
     changed = [i for i in range(len(apt)) if apt[i] != new[i]]
     assert changed and all(fp <= i < fp + 8 for i in changed)
     n, items = apt_movie._u(new, fp, 2)
-    p = apt_movie._u(new, items + 4 * (n - 1))
+    assert apt_movie._cstr(new, apt_movie._u(new, apt_movie._u(new, items + 4 * (n - 1)) + 52)) == 'cnvDenseButton'
+    p = apt_movie._u(new, items + 4 * (n - 2))
     code = apt_movie._u(new, apt_movie._u(new, apt_movie._u(new, p + 60) + 4) + 8)
     assert struct.unpack_from('<Iii', new, p + 4) == (0xa6, 69, 235) and apt_movie._cstr(new, apt_movie._u(new, p + 52)) == 'cnvSyncButton'
     assert struct.unpack_from('<2f', new, p + 32) == pytest.approx((57.3, -23.35))
