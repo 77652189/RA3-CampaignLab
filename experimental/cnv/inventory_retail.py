@@ -52,6 +52,8 @@ def scope():
     import inventory_levels as L
     import simcoverage
     objs, weapons = L.retail_tables()
+    items = I.collect(PARTS)
+    split = {i['name'].rsplit(':', 1)[0] for i in items if i['part'] == I.MODULE and i['name'].endswith(':' + I.PLACED)}
     out = collections.defaultdict(dict)
     lines = collections.defaultdict(collections.Counter)
     for short, stem in missions().items():
@@ -71,15 +73,18 @@ def scope():
             named |= L.brought_in(m.group(2), args)
         placed = {o['t'] for o in json.load(open(os.path.join(I.RETAIL_SCRIPTS, stem + '.json'),
                                                  encoding='utf-8'))['objects']}
-        seeds = {t for t in placed | named if t.lower() in objs}
-        got_o, got_w = L.reach(seeds, objs, weapons)
-        for k in got_o:
+        (by_map, w_map), (by_script, w_script) = (L.reach({t for t in ts if t.lower() in objs}, objs, weapons)
+                                                  for ts in (placed, named))
+        for k in by_map | by_script:
             for g, t, *_ in L.effective(k, objs):
-                out[(I.MODULE, f'{g}/{t}')].setdefault(short, set()).add(objs[k][0])
-        for k in got_w:
+                name = f'{g}/{t}'      # a module split by placement: a placed template's share, a script's the rest
+                for n in [name] if name not in split else \
+                        [n for n, on in ((f'{name}:{I.PLACED}', k in by_map), (name, k in by_script)) if on]:
+                    out[(I.MODULE, n)].setdefault(short, set()).add(objs[k][0])
+        for k in w_map | w_script:
             for t in set(L.nuggets(k, weapons)):
                 out[(I.NUGGET, t)].setdefault(short, set()).add(weapons[k][0])
-    expanded, _ = L.expand_forms(I.collect(PARTS), out)
+    expanded, _ = L.expand_forms(items, out)
     return expanded, lines
 
 

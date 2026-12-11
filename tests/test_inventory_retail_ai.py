@@ -113,7 +113,12 @@ def test_items_only_the_compiled_maps_write_are_in_the_inventory(monkeypatch):
     rows = items()
     # used_items() asks for ALL, then scope() uses only the MODULE/NUGGET form membership.
     monkeypatch.setattr(R.I, 'collect', lambda parts: [row for row in rows if row['part'] in parts])
-    assert not [u for u in R.used_items()[1] if u[0] == I.AI]
+    used, unknown = R.used_items()
+    assert not [u for u in unknown if u[0] == I.AI]
+    # A580 (总控 12-11): walls a map places count for the :预摆 item, a wall a script lets the player build for the base
+    wall = {u['name'].partition(':')[2]: set(u['missions']) for u in used if 'WallBuilderBehavior' in u['name']}
+    assert {'s02', 'a04'} <= wall['预摆'] and 'j02' not in wall['预摆']
+    assert {'j02', 'a04'} <= wall[''] and 's02' not in wall['']
 
 
 def test_every_retail_computer_player_personality_is_compiled():

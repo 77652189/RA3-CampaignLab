@@ -28,6 +28,7 @@ expect = "[tuple(rows[times.index(s)][k] for k in ('Alive', 'Status', 'Default',
 
 [[reading]]
 id = "the_preplaced_secondary_wall_is_counted_by_player_status"
+item = ["物体模块 Behaviors/WallBuilderBehavior:预摆"]
 scene = {build = "engine_wallinit", check = "a", until = 16}
 bench = "E338 CampWallInitA_mcp_1128_182150: hub / segment / no module / WallStatus 10 / 11 / 10 / 1 from s1 to s16."
 proves = "The named preplaced secondary wall carries WALL_SEGMENT and the player-wide status count sees one matching object. The hub and no-module control lack the status."
@@ -175,6 +176,7 @@ expect = "[tuple(rows[times.index(s)][k] for k in ('hub', 'far hub', 'WallStatus
 
 [[reading]]
 id = "destroying_the_soviet_wall_plug_opens_the_middle_without_harming_the_flanks"
+item = ["物体模块 Behaviors/WallBuilderBehavior:预摆"]
 scene = {build = "wallinitplug", check = "a", until = 18, shot_clock = true}
 bench = "CampWallPlugA_mcp_1130_034222: Middle / South / North / Walker = 100 / 1100 / 1100 / 0 at f44; Middle drops to 60 at f98, 20 at f126, 0 at f160. The flanks stay 1100. Walker reads 1 at f180 and 3 at f208. In the first run (CampWallPlugA_mcp_1130_033825), image 0033 shows the engineer past the middle with the collapse debris still visible."
 proves = "Two Guardians fire at the middle of three preplaced SovietWallSegmentPieces at A1 spacing. The flanks keep full health and WALL_SEGMENT (100 percent + 1000 for the bit). The engineer visits the centre (bit 1) and the far side (bit 2) with both flanks standing. The collapse does not block that path."
