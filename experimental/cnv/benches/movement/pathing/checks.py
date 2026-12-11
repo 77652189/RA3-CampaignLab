@@ -1889,9 +1889,11 @@ def engine_formation_player():
             for j, c in enumerate(tank_in):          # either tank in, both Peacekeepers out (a tank in twice counts twice)
                 t.scripts.append(Script(f'Test - {counter} {j}', [c] + men_out, [('INCREMENT_COUNTER', 1, counter)],
                                         once=False))
-        # all four in on both lanes; the switched tanks lead by the layout's head start only (D 94: 18 vs 86)
-        t.expect = [('plain', 100, '==', 22), ('formation', 100, '==', 22),
-                    ('formation 坦克先到帧', 100, '<=', 30), ('plain 坦克先到帧', 100, '>=', 60)]
+        # all four in on both lanes; the switched tanks lead by the layout's head start only (D 94: 18 vs 86).
+        # Logic seconds since the counters carry frames (12-10, A: both lanes in by s44, the run reads to s82; D 94's
+        # s100 was the wall clock's). The plain count only grows: 'ever' rides out a row read one column short (s73: 17).
+        t.expect = [('plain', 60, '==', 22), ('formation', 60, '==', 22),
+                    ('formation 坦克先到帧', 60, '<=', 30), ('plain 坦克先到帧', 60, 'ever>=', 60)]
         return t
 
 
