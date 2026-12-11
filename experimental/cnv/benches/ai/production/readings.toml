@@ -1649,14 +1649,16 @@ expect = "made(at(168)) > made(at(127))"
 # after; bench s134-149.5. The slower-production class (B round 217, engine_aicap aicapmed) is still open.
 [[reading]]
 id = "skirmish_ai_builds_again_as_soon_as_the_opening_is_done"
-scene = {build = "aiskirm", check = "u", until = 300}
+scene = {build = "aiskirm", check = "u", until = 300, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 # re-shot 12-03 after A465: c records the fourth Peacekeeper at s134.
 bench = """\
 engine_aiskirm c: the 4th Peacekeeper out 125 s after the wake (s133), i.e. the barracks restarts the moment the \
 opening's budget ends (~120 s); seeds 1-6 gave 126-141.5 s (bound 145 s = s153)"""
 proves = "simai budget: the barracks spends its share of the bank as soon as the opening ends"
-let = {made = "lambda r: r['警犬总数'] + r['维和总数'] + r['标枪总数']", base = "made(next(r for t, r in zip(times, rows) if t >= 127))", again = "next((t for t, r in zip(times, rows) if t > 127 and made(r) > base), None)"}
-expect = "again is not None and again <= 153"
+# B 12-10 (beats on): seeds 2-8 again s133-136; seed 1 s158 (its draw's early attack loses men at the player's base,
+# see the dog reading, so the living count passes its s127 base late)
+let = {made = "lambda r: r['警犬总数'] + r['维和总数'] + r['标枪总数']", again = "lambda run: next((t for t, r in zip(run.times, run.rows) if t > 127 and made(r) > made(next(r for t, r in zip(run.times, run.rows) if t >= 127))), None)"}
+expect = "share(lambda run: again(run) is not None and again(run) <= 153) >= 0.75"
 
 # Not a variant: the first reading of the AI's base defence against a wave of ours (llm_exp B, 12-10). Simulator:
 # tanks s190, gone s240 (bench 43 s, simulator ~50 s), 敌方兵力 23 at the wave. By s347 the bench has 17 buildings
@@ -1845,7 +1847,7 @@ expect = ["gone is not None", "all(r['清扫'] in (0, 99) for r in rows[gone + 3
 
 [[reading]]
 id = "skirmish_ai_cleanup_rides_its_riptides_and_gets_out_at_the_base"
-scene = {build = "aiskirm", check = "pr", until = 240}
+scene = {build = "aiskirm", check = "pr", until = 240, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 # re-shot 12-03 after A465: at least 4 aboard s136.73, 0 aboard s193.27, first building lost s204.87.
 bench = """\
 B 2026-11-22 aiskirm pr (CampAISkirmPr_mcp_1122_102300, again with ra3ext CampAISkirmPr_mcp_1122_102714, logic \
@@ -1853,28 +1855,35 @@ seconds): Cleanup 8 s131; aboard 2 s134, 3 s136, 6 s138-158.2, 0 from s158.8 (f2
 base on the minimap; the first hit anywhere f2399 on the player's yard); the player's buildings 2 s207, 1 s224, 0 s227"""
 proves = "Tactic UseTransports (the XSD default true): a skirmish SimpleAttack team rides its Riptides and the riders get out at the target before the fight (the unload rule INFERRED, put together from two benches: here a ground carrier lets them out by the target or once the team fights, aitranst1 an aircraft keeps them in while it shoots; no program read)"
 item = "AI 战术/Tactic.UseTransports"
-let = {on = "first('车内步兵', lambda v: v >= 4)", drop = "first('我方建筑', lambda v: v < 3)", off = "next((i for i in range(on, len(rows)) if rows[i]['车内步兵'] == 0), None) if on is not None else None"}
-expect = ["on is not None and off is not None and drop is not None", "47 <= times[off] - times[on] <= 67", "off < drop"]
-mismatch = "The bench carries the riders for about 57 s and the model for 23 s (s134 to s157); both unload before the first building is lost."
+let = {on = "lambda run: next((t for t, r in zip(run.times, run.rows) if r['车内步兵'] >= 4), None)", drop = "lambda run: next((t for t, r in zip(run.times, run.rows) if r['我方建筑'] < 3), None)", off = "lambda run: next((t for t, r in zip(run.times, run.rows) if on(run) is not None and t > on(run) and r['车内步兵'] == 0), None)"}
+expect = "share(lambda run: None not in (on(run), off(run), drop(run)) and 47 <= off(run) - on(run) <= 67 and off(run) < drop(run)) >= 0.75"
+# B 12-10 (beats on, 8 seeds): seeds 2-8 ride 19-25 s (on s132-136, off s154-158) and unload before the first loss
+# (s171-178); seed 1's Cleanup is 2 men (its draw's early BalancedAttackGround, see the dog reading) and boards s186
+mismatch = "The bench carries the riders for about 57 s and the model for 19-25 s (seeds 2-8, on s132-136, off s154-158); both unload before the first building is lost."
 
 [[reading]]
 id = "skirmish_ai_cleanup_boards_six_not_seven"
-scene = {build = "aiskirm", check = "pr", until = 240}
+scene = {build = "aiskirm", check = "pr", until = 240, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 bench = "B 2026-11-22 aiskirm pr (CampAISkirmPr_mcp_1122_102300 and 102714): at most 6 aboard (s138-158.2), never 7"
 proves = "Tactic UseTransports: how many of the Cleanup team ride its two Riptides (ContainMax 5 each)"
-expect = "max(r['车内步兵'] for r in rows) == 6"
-mismatch = "sim 7 aboard from s135 (every member the two Riptides hold); the bench 6 -- which one stays out is not read"
+expect = "share(lambda run: max(r['车内步兵'] for r in run.rows) == 6) >= 0.75"
+# B 12-10: was seed 1 alone, whose 6 from HOOKS 1 on is its draw's (a 2-man Cleanup filled one by one, see the dog
+# reading), not the rule: beats on 8 seeds give 7 in seeds 2, 4, 6, 7, 8 and 6 in 1, 3, 5
+mismatch = "sim 7 aboard in 5 of 8 seeds (every member the two Riptides hold), 6 in the other 3; the bench 6 -- which one stays out is not read"
 
 [[reading]]
 id = "skirmish_ai_scout_dog_stays_out"
-scene = {build = "aiskirm", check = "b", until = 180}
+scene = {build = "aiskirm", check = "b", until = 180, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 bench = """\
 engine_aiskirm b: the dogs leave ~44 s after the wake (s52) and stay away 120-170 s. How many dogs is the unit \
 builder's uniform draw (B handoff 103), so only 'one is out and some dog stays out to s178' is read"""
 proves = "simai team recruitment: the AlliedScout team (NEVER_RELEASE) keeps its dog out; no other team takes it home"
-let = {out = "next((i for i, r in enumerate(rows) if r['警犬总数'] - r['警犬在家'] >= 1), None)"}
-expect = ["out is not None and times[out] < 60",
-          "all(r['警犬总数'] - r['警犬在家'] >= 1 for t, r in zip(times, rows) if times[out] <= t <= 178)"]
+# B 12-10 (beats on): 7 of 8 seeds hold (out s30-31, some dog out to s178). Seed 1 drew no Javelin before s64, so
+# BalancedAttackGround_MEDIUM (8+ of at most 2 kinds) took the defense team's 3 dogs + 5 Peacekeepers then (the other 7
+# seeds and the bench: Cleanup takes it whole ~s130); they kill the player's war factory s135 and its Peacekeeper
+# kills the dogs parked beside it -- the draw's, not the scout team taking its dog home
+let = {out = "lambda run: next((t for t, r in zip(run.times, run.rows) if r['警犬总数'] - r['警犬在家'] >= 1), None)"}
+expect = "share(lambda run: out(run) is not None and out(run) < 60 and all(r['警犬总数'] - r['警犬在家'] >= 1 for t, r in zip(run.times, run.rows) if out(run) <= t <= 178)) >= 0.75"
 
 [[reading]]
 id = "skirmish_ai_engineer_tactic_captures_the_derrick"
