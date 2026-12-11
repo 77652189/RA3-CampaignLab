@@ -49,3 +49,20 @@ def test_the_state_goes_on_a_moving_thing_only_and_the_forwards_read_it():
     assert m.path is not p.path and m.path is not loco.LocomotorState.path
     simlocomotion.go_to(s, u, (400.0, 300.0))                       # M3 1: go_to writes its fields on the module
     assert u.set_off == m.set_off == s.frame_now() and m.dest == (400.0, 300.0)
+
+
+def test_an_amphibian_goes_at_its_water_sets_speed_over_water():
+    """stats.swim_speeds / locomotion._pace: the first NORMAL set is the land one for the assault destroyer (50,
+    water 75) and the water one for the Stingray (land 50); one set only: none. Bench 12-10 (llm_exp naval a3, Goat
+    Island skirmish, ra3ext unit logs): the assault destroyer 75.0 on water / 50.0 on land (median of 4), the dolphin
+    150 on water only -- as the data's sets."""
+    import types
+    import numpy as np
+    swim = {t: units.stats(t)['swim'] for t in ('AlliedAntiNavyShipTech1', 'SovietAntiNavyShipTech1', 'AlliedAntiNavalScout')}
+    assert swim == {'AlliedAntiNavyShipTech1': [50.0, 75.0], 'SovietAntiNavyShipTech1': [50.0, 100.0],
+                    'AlliedAntiNavalScout': None}                       # the table's JSON keeps a list
+    ground = types.SimpleNamespace(grids={'water': np.array([[True, False]])}, cell=lambda x, y: (0, int(x)))
+    ship = types.SimpleNamespace(surface='both', template='SovietAntiNavyShipTech1', speed=200.0, x=0.0, y=0.0)
+    assert simlocomotion._pace(ship, None, ground) == 200.0             # water: its stats speed (100), doubled
+    ship.x = 1.0
+    assert simlocomotion._pace(ship, None, ground) == 100.0             # land: 50 of 100

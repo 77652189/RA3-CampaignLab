@@ -25,7 +25,7 @@ from engine.data.ocl import (  # noqa: F401  (object creation lists)
 from engine.data.stats import (  # noqa: F401  (movement and vision: the units table)
     _block_of, _build, CACHE, _cached, CLEAR_HEIGHT, DEFAULTS, fly_height, _head, kind_of, locomotor_of, LOCOMOTORS,
     MissingData, _own_fields, _radii, radius, read_xml, require_data, resolve, _resolved, _retail_radius, stats,
-    _surfaces, table, turning, _turning_memo, units)
+    _surfaces, swim_speeds, table, turning, _turning_memo, units)
 from engine.data.powers import (  # noqa: F401  (special powers)
     assemble, command_power, movement_power, nugget_disguise_power, nugget_self_power, PACK_EXTRA_FRAMES, power_rules,
     power_target_type, press_records, replace_self, replace_unpack_frames, _retail_power_heads, self_module_power,

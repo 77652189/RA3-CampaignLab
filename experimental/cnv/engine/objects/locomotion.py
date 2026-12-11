@@ -102,7 +102,18 @@ DRIVE_WITHIN = 9.0      # ordered from standing, a unit drives on the frame that
 BUILD_STEP = 5.0        # a builder on his way (R5) moves in steps this long, to see where he gets within range
 
 
-def drive(world, b, dt, precise, targets, entry, at_site):
+def _pace(b, own, ground):
+    """b's speed where it is: an amphibian with a land and a water-only NORMAL set (stats 'swim') goes at that set's
+    Speed over the water grid's cells, b.speed scaled by it over the first set's (bench 12-10: stats.swim_speeds)."""
+    st = simunits.stats(b.template, own) if b.surface == 'both' and ground is not None else {}
+    if not st.get('swim') or not st['speed']:
+        return b.speed
+    c, wet = ground.cell(b.x, b.y), ground.grids['water']
+    on = st['swim'][1] if 0 <= c[0] < wet.shape[0] and 0 <= c[1] < wet.shape[1] and wet[c] else st['swim'][0]
+    return b.speed * on / st['speed']
+
+
+def drive(world, b, dt, precise, targets, entry, at_site, ground=None):
     """Sim.move past its gates: b's tick (precise: a frame mover's frame) along its way. A builder stops where
     at_site(b, walked) says, an attack-mover (targets: Sim.range_targets) where entry (Sim.range_entry) finds a foe.
     None: it did not drive; else (x0, y0, at, stopped): where it set out, the seconds into the tick it stopped
@@ -123,14 +134,15 @@ def drive(world, b, dt, precise, targets, entry, at_site):
             spent = turn(world, b, math.atan2(way[1] - b.y, way[0] - b.x), dt, DRIVE_WITHIN)
         if spent >= dt:
             return None
-    left = b.speed * (dt - spent + extra)
+    own = world.own
+    pace = _pace(b, own, ground)
+    left = pace * (dt - spent + extra)
     if precise and b.jet_motion is not None:
         left = simjet.distance(world, b)
     elif precise:
-        own = world.own
         speed, acceleration = simtopple.motion(b.template, own)
         base = simunits.stats(b.template, own)['speed']
-        speed = speed * b.speed / base if speed is not None and base else b.speed
+        speed = speed * pace / base if speed is not None and base else pace
         locomotor.write(world, b, drive_speed=min(speed, b.drive_speed + speed * dt / acceleration)
                         if acceleration else speed)
         left = b.drive_speed * (dt - spent)
@@ -162,7 +174,7 @@ def drive(world, b, dt, precise, targets, entry, at_site):
             b.x += (tx - b.x) * left / d
             b.y += (ty - b.y) * left / d
             left = 0
-    at = max(spent + (walked - left) / b.speed - extra, 0.0) if (stopped or not b.path) and b.speed > 0 else None
+    at = max(spent + (walked - left) / pace - extra, 0.0) if (stopped or not b.path) and pace > 0 else None
     if not b.path and not precise and at is not None:   # where in the tick its way ended (Sim.on_the_move)
         locomotor.write(world, b, stops_at=math.floor(world.t / simworld.DT + 1e-6) * simworld.DT + at)
     locomotor.write(world, b, rolling=True)    # it drove this tick: a next leg given at once (follow_due) is driven on, no stop
@@ -173,9 +185,9 @@ def drive(world, b, dt, precise, targets, entry, at_site):
         # (INFERRED; bench engine_hull, round 187: no reversing)
         b.angle = math.atan2(b.y - y0, b.x - x0)
     if not b.path and b.follow is not None and not precise and b.speed > 0:
-        locomotor.write(world, b, carry=min(left / b.speed, dt))
+        locomotor.write(world, b, carry=min(left / pace, dt))
     if not b.path and b.face is not None:      # arrived this tick: from the next frame on it turns
-        rate = b.drive_speed if precise and b.jet_motion is None else b.speed
+        rate = b.drive_speed if precise and b.jet_motion is None else pace
         turn(world, b, b.face, (left / rate if rate > 0 else 0.0) - 1.0 / simunits.LIFE_FPS)
     if b.building:
         at_site(b, walked - left)

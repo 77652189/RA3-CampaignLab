@@ -12,10 +12,10 @@ from engine.data.source import (DEFINE, INDEX, SAGEXML, _chain, _xml, edit_kinds
 from engine.ports.templates import attr as _attr
 
 
-CACHE = os.path.join(labpaths.WORK, 'sim_units_v7.json')     # v2: defines resolved (2026-10-29); v3: + ShroudClearingHeight;
+CACHE = os.path.join(labpaths.WORK, 'sim_units_v8.json')     # v2: defines resolved (2026-10-29); v3: + ShroudClearingHeight;
                                                             # v4: + radius (R8); v5: radius read through 'Type= "BOX"'
                                                             # v6: inherited fields resolved up inheritFrom (eggs, 11-10)
-                                                            # v7: DEEP_WATER is water (round 252)
+                                                            # v7: DEEP_WATER is water (round 252); v8: + swim
 CLEAR_HEIGHT = 50.0             # ShroudClearingHeight when a unit does not write one (docs/engine/vision.md: retail units
                                 # nearly all leave it out)
 LOCOMOTORS = os.path.join(SAGEXML, 'GlobalData', 'Locomotor.xml')
@@ -111,6 +111,7 @@ def read_xml(template, own=None, surfaces=None):
     r = resolve(template, own, surfaces)
     kinds = set(r['kinds']) | ({'STRUCTURE'} if r['sorting'] == 'STRUCTURE' else set())
     return dict(speed=r['speed'], surface=locomotor.surface_of(r['surf'] or [], kinds), vision=r['vision'],
+                swim=swim_speeds(template, own),
                 shroud=r['shroud'], kinds=sorted(kinds), clear_height=r['clear_height'], radius=r['radius'])
 
 
@@ -240,6 +241,27 @@ def locomotor_of(template, own, condition):
         found = None
     loco = _surfaces().get(found.locomotor) if found else None
     return (found.speed if found else None), (loco.surfaces if loco else [])
+
+
+def swim_speeds(template, own=None):
+    """(land, water) Speeds of an amphibian's NORMAL LocomotorSets when one is water-only and another is not, else
+    None: the assault destroyer's SHIPLAND 50 / SHIPWATER 75 (stats reads the first set; the units table keeps this
+    as 'swim'). The game moves it by the set whose Surfaces hold the cell under it (bench 12-10 skirmish, Goat
+    Island: the assault destroyer 75 on water, 50 on land)."""
+    from engine.modules import locomotor
+    surf = _surfaces()
+
+    def read(xml):
+        found = [s for s in locomotor.sets(xml) if s.condition == 'NORMAL' and s.speed is not None]
+        wet = [s for s in found if s.locomotor in surf and set(surf[s.locomotor].surfaces) <= {'WATER', 'DEEP_WATER'}]
+        dry = [s for s in found if s not in wet]
+        return ([dry[0].speed, wet[0].speed] if wet and dry else []) if found else None     # []: sets, not both kinds
+        # (a list: the units table's JSON cache gives one back)
+    try:
+        got = _chain(template, own, read) or None
+    except (OSError, ValueError):
+        got = None
+    return got
 
 
 _turning_memo = {}

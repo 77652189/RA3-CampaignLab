@@ -1025,7 +1025,7 @@ class Sim(ShowPart, ObservePart, TeamsPart, VisionPart, PlayersPart, FightPart):
                 locomotor.write(self, b, rolling=False, carry=0.0)
                 continue
             moved = simlocomotion.drive(self, b, dt, precise, self.range_targets, self.range_entry,
-                                        self.production.at_site)
+                                        self.production.at_site, self.ground)
             if moved is None:
                 continue
             x0, y0, at, stopped = moved
