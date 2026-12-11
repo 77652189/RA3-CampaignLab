@@ -74,3 +74,18 @@ def test_the_ai_plan_summary_has_each_team_change_the_orders_sent_and_the_asks(t
     assert got[-4:] == ['| 1.0 | 15 | 3 | Attack Team 2 | 4 | 待命 | - |',
                         '| 2.0 | 30 | 3 | Attack Team 2 | 4 | 交战 | 500,600 |',
                         'AI 发出的造兵订单：玩家 3：Tank×1', 'AI 队伍点名要的兵：玩家 3：Dog×2、Tank×1']
+
+
+def test_beats_cut_where_a_script_first_fires_and_count_what_happened_in_each(tmp_path):
+    spec = importlib.util.spec_from_file_location('play', Path(teamlog.__file__).parent / 'play.py')
+    play = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(play)
+    log = tmp_path / 'ra3ext.log'
+    log.write_text('\n'.join([unit(1, 1, 2), 'scr: frame=1 tf=T n=1 name=Setup', 'scr: frame=30 tf=T n=1 name=Wave 1',
+                              'scr: frame=30 tf=F n=1 name=Gate', unit(45, 7, 3), 'scr: frame=60 tf=T n=2 name=Wave 1',
+                              'unitgone: frame=75 id=1', 'scr: frame=90 tf=S n=1 name=Wave 2', unit(150, 7, 3)]) + '\n',
+                   encoding='utf-8')
+    got = play.beats(teamlog.events(str(log), 2))
+    assert got[-3:] == ['| 0.1 | 1 | Setup | 1.9 | 0 | 0 | 0 |',
+                        '| 2.0 | 30 | Wave 1、Gate（F） | 4.0 | 1 | 0 | 1 |',
+                        '| 6.0 | 90 | Wave 2（S） | 4.1 | 0 | 0 | 0 |']

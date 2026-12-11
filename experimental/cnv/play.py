@@ -384,16 +384,33 @@ def digest(run_dir, player=PLAYER):
             lines += ['', '| 秒 | 帧 | id | 模板 |', '|---|---|---|---|']
             names = template_names()
             lines += [f"| {e['t']} | {e['f']} | {e['id']} | {names.get(e['tp'], e['tp'])} |" for e in lost]
-        scr = [e for e in seg if e['kind'] == 'script']
-        if scr:   # D200: each run of a script once (a script firing every frame logs its first frame only)
-            lines += ['', f'脚本触发（{len(scr)} 次开头；T 条件真、F 走假动作、S 顺序脚本一步）：', '',
-                      '| 秒 | 帧 | 脚本 | 真假 |', '|---|---|---|---|']
-            lines += [f"| {e['t']} | {e['f']} | {e['name']} | {e['tf']} |" for e in scr]
-        lines += ai_plan(seg)
+        lines += beats(seg) + ai_plan(seg)
     text ='\n'.join(lines) + '\n'
     with open(os.path.join(run_dir, 'summary.md'), 'w', encoding='utf-8') as f:
         f.write(text)
     return text
+
+
+def beats(seg):
+    """6b (D230): the segment cut into beats where a script fires for the first time (scripts starting on one frame
+    make one beat; a script firing again starts none). Each beat: its start, scripts (F = took its false actions,
+    S = a sequential step), seconds until the next and what happened in it. Every firing stays in events.jsonl."""
+    seen, cuts = set(), {}
+    for e in seg:
+        if e['kind'] == 'script' and e['name'] not in seen:
+            seen.add(e['name'])
+            cuts.setdefault(e['f'], []).append(e['name'] + ('' if e['tf'] == 'T' else f"（{e['tf']}）"))
+    if not cuts:
+        return []
+    fs = sorted(cuts) + [seg[-1]['f'] + 1]
+    out = ['', f'节拍（脚本第一次触发处切开，同帧算一拍；{len(cuts)} 拍、{len(seen)} 个脚本）：', '',
+           '| 秒 | 帧 | 脚本 | 持续秒 | 出现 | 别家没了 | 玩家损失 |', '|---|---|---|---|---|---|---|']
+    for a, b in zip(fs, fs[1:]):
+        n = collections.Counter(e['kind'] for e in seg if a <= e['f'] < b and not e.get('start'))
+        names = cuts[a] if len(cuts[a]) <= 3 else cuts[a][:2] + [f'等 {len(cuts[a])} 个']
+        out.append(f"| {round(a / 15, 1)} | {a} | {'、'.join(names)} | {(b - a) / 15:.1f} | {n['spawn']} | "
+                   f"{n['gone']} | {n['unit_lost']} |")
+    return out
 
 
 MICRO = {8: '待命', 6: '交战', 1: '撤退', 2: '集结', 3: '集结', 4: '集结', 5: '集结'}   # Micro_state (aiteamstate.md)
