@@ -267,6 +267,5 @@ mismatch = "模拟器死 2（改前 3）。另：H26a 台上标枪兵出楼后�
 id = "javelins_shoot_an_emptied_house_one_more_round_after_the_eject"
 scene = {build = "engine_pkvoid", check = "f", until = 41}
 bench = "engine_pkvoid f (CampPkVoidF_mcp_1210_155041) 帧 (logic frames + the eject's frame x 10000) 屋: s5 1030103 37, s6 1180118 37, s7 1260133 28, s8 1260147 24, s9-s41 24 -- the reading above's run: the eject (the house under its REALLYDAMAGED 33.3 %) at frame 126, the house still falling 28 -> 24 over frames 133-147"
-proves = "after the eject the house loses ~9 points more (33 -> 24): one volley of six is ~5 (k's s16 32), so the missiles in the air at the eject and about one shot more a Javelin launched at the empty house"
+proves = "after the eject the house loses ~9 points more (33 -> 24): one volley of six is ~5 (k's s16 32), so the missiles in the air at the eject and about one shot more a Javelin launched at the empty house; the sim keeps a goal turned neutral for the shot in hand (FiringDuration) plus its flight (engine.orders.target `hitting`), the peacekeepers' house of engine_pkgar pk staying at 32-33"
 expect = "rows[40]['屋'] <= 26"
-mismatch = "模拟器出楼在第 119 帧、楼停在 31（粗算 0.5 s 一拍，出楼那拍起不再打楼，也没有空中的导弹）"

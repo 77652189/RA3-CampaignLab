@@ -6,6 +6,7 @@ import math
 import numpy as np
 
 import engine.combat.range as simrange
+import engine.data.units as simunits
 from engine.kernel import interfaces
 from engine.modules import weaponset
 
@@ -67,7 +68,10 @@ def picks(a, targets, aimable, tx, ty, q):
     array's length (a4 r121); the scan stops at the biggest foe's radius past the reach (R8). A structure's passenger
     orders by the gap from its seat (A571 H18a; at the centre before it has one) and reaches by the house's box
     (simrange.from_house, A487)."""
-    ks = [k for k, t in enumerate(targets) if t is not a and q.hostile(a, t)]
+    g = a.goal
+    done = getattr(a.aiupdate, 'hitting', None)
+    finishing = isinstance(g, type(a)) and done is not None and done[0] == g.serial and q.frame_now() <= done[1]
+    ks = [k for k, t in enumerate(targets) if t is not a and (q.hostile(a, t) or finishing and t is g)]
     if not ks:
         return None
     h = q.garrison.where.get(a.serial)
@@ -82,9 +86,11 @@ def picks(a, targets, aimable, tx, ty, q):
     # -- bench engine_pkseat s: two peacekeepers 250 off both hit at once, whichever nearer the house's centre;
     # the reach stays the house's. INFERRED: the gap, not the centre (pri's men never took the man outside)
     by = np.array([simrange.gap(a, targets[k], a.x, a.y) for k in ks]) if seated else d
-    order, pad, g = np.argsort(by, kind='stable'), max(targets[k].radius for k in ks), a.goal
-    if isinstance(g, type(a)) and not q.hostile(a, g) and not getattr(a.aiupdate, 'forced', False):
+    order, pad = np.argsort(by, kind='stable'), max(targets[k].radius for k in ks)
+    if isinstance(g, type(a)) and not q.hostile(a, g) and not getattr(a.aiupdate, 'forced', False) and not finishing:
         g = None    # an unforced order's goal turned neutral: left (A461 bench a1old fall: P5 held 33 %, P1 98 %)
+    # -- after the shot in hand and the ones in the air (A576, `hitting`: bench engine_pkvoid f, the Javelins' house
+    # 33 -> 24 after its men are out at frame 126, one volley of six ~5; INFERRED: a weapon cycle plus the flight)
     m = a.find(interfaces.WeaponSet) if getattr(a, 'modules', None) else None
     keeps = h is not None and bool(getattr(a, 'modules', None))     # A571 ②: a passenger keeps its own pick (INFERRED)
     last, took = getattr(a.aiupdate, 'victim', None) if keeps else None, None
@@ -99,6 +105,10 @@ def picks(a, targets, aimable, tx, ty, q):
         if v is not None:
             out.append(g)
             fired[-1] = v
+            if not finishing:       # the shot in hand (FiringDuration, not the reload) and its flight; 15 frames a second
+                a.aiupdate.hitting = (g.serial, q.frame_now() + math.ceil(15 * (simunits.weapon_table(q.own).get(
+                    v.get('weapon_key'), {}).get('fire', 0) + math.hypot(g.x - a.x, g.y - a.y) / (
+                    v.get('weapon_speed') or math.inf))))
             continue
         out.append(None)
         if a.mode != 'attack' and ('YES' not in a.acquire or 'NO_AUTO_ACQUIRE' in a.status) \
