@@ -636,7 +636,7 @@ class Sim(ShowPart, ObservePart, TeamsPart, VisionPart, PlayersPart, FightPart):
                 b.status.update(wall_start['status'])
                 b.model_conditions.update(dict.fromkeys(wall_start['conditions']))
             self.gap('WallBuilderBehavior', template,
-                     '预摆、脚本具名和无名生成的默认WALL_SEGMENT对象状态、NO_ATTACK及并用对照已量；预摆默认与显式模型位已量；其他组合、生成入口和继承覆盖INFERRED；玩家建墙/连接/段数上限、脚本改位交互仍gap')
+                     '预摆、脚本具名和无名生成的默认WALL_SEGMENT对象状态、NO_ATTACK及并用对照已量；预摆默认与显式模型位已量；其他组合、生成入口和继承覆盖INFERRED；玩家建墙连接段数、付费、上限已量（A589），段的落点和身份INFERRED；脚本改位交互仍gap')
         b.armor, weapons = f['armor'], f['weapons']     # held by its WeaponSet module (step W2), armed below
         if template not in self.__dict__.setdefault('_wsets', {}):
             self._wsets[template] = simunits.weapon_sets(template, self.own)

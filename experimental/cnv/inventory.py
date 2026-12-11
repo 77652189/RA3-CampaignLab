@@ -376,7 +376,6 @@ NOTES = {
         '（有效配置 0 个，test_retailmodules 守着），没东西可存。台上原版 / 只删本模块两臂两次收起展开一样'
         '（checks/engine_substorage.readings.toml）'),
     (MODULE, 'Behaviors/SubStructureBehavior'): (NA, '没人触发：原版 11 个带它的模板（雷达碟、维修台、起重机）在 Allied / Soviet / Japan.xml 的 SubStructure 段整段注释、不进游戏数据（1.12 static.manifest 有建造厂的 GameObject、没有它们的，只剩按钮和命令），造子结构的 SubStructureBuild 也注释掉；a02 / a04 地图摆的雷达碟加载即丢。台上独立摆放原版 / 只删本模块两臂血量和删除一样（checks/engine_substructure_e.readings.toml）'),
-    (MODULE, 'Behaviors/WallBuilderBehavior'): (GUESSED, '玩家建墙（墙柱配置；27 关里脚本允许建造的墙归本项）：点击放柱、连接、段数上限、付费仍gap，模拟器不回放建墙点击（engine_wallinit 的 wallbuildon / wallmax / wallbuildoff 读数 mismatch）；归 E59（总控 12-11）。预摆与死亡联动单列 :预摆；见 work/re/e_wallbuilder_e58.md'),
     (MODULE, 'Behaviors/GateOpenAndCloseBehavior'): (TODO, 'E190原版门/删模块初始化台被SDK Behaviors拒绝该模块且缺模型资源；原生地图摆放同样强制编译失败。改用engine_gate_e:a运行时同动作创建两门与电厂哨兵，一局PASS，f180=180/0/0/1（完成/Romania门/Sanitarium门/哨兵存活）。读数在benches/map/fixtures/readings.toml#engine_gate_e：帧数与哨兵相符，模拟器两门均1对台0记mismatch（两门模板不在SageXML物体索引里）；不登记模块效果覆盖。缺templateResolved/createAccepted/rejectReason，倾向模板在当前运行环境不可用（INFERRED）；开闭/通行/复位均gap，同输入暂停，重开需可创建宿主及合法开关入口，见work/re/e190_gate.md'),
     (MODULE, 'Behaviors/DistributeEnergyToAlliesBehavior'): (
         GUESSED, 'X66：双向友好的两名玩家均缺电；占领原版中立电厂后双方供电，炮塔各击毁靶车，'

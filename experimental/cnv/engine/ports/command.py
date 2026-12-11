@@ -844,13 +844,17 @@ class Commands:
         `放置 T 在 P`, A444): the full T waiting in the player's yard queue set down, snapped (Production.place); not modelled:
         the legal ground, the unpacking, a refinery's free miner."""
         w, (x, y), angle, player, name = self._w, self._spot(cmd), cmd.arg('angle'), self._player(cmd), cmd.arg('name')
+        pieces = []
         if not cmd.by.startswith('ai'):
             spot = w.production.place(player, cmd.template, x, y)
             if spot is None:
                 return False, f'没有造好等着放的 {cmd.template}'
             name, x, y, angle = spot[:3] + (angle if spot[3] is None else spot[3],)
-        b = w.add(name, cmd.template, player, x, y,
-                  by='skirmish AI' if cmd.by.startswith('ai') else cmd.by, at=w.t, team=cmd.arg('team', ''))
+            pieces = spot[4]            # A589: a wall's joining pieces, not counted by type (wallbuildon d), INFERRED
+        for piece in pieces + [(name, cmd.template, x, y)]:
+            b = w.add(*piece[:2], player, *piece[2:],
+                      by='skirmish AI' if cmd.by.startswith('ai') else cmd.by, at=w.t, team=cmd.arg('team', ''))
+            b.kinds = b.kinds - ({'SELECTABLE'} if piece[0] != name else set())
         b.angle = float(b.angle if angle is None else angle)      # ('angle', radians): the facing it is set down with
         if w.blocks(b):
             w.reblock()

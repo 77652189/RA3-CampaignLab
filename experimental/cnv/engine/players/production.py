@@ -130,7 +130,7 @@ class Production:
     def _step(self, serial, fr):
         """Frame `fr` of one factory's queue (due's rules)."""
         peers = self.peers
-        f, q = self._factory(serial), self.queues[serial]
+        wallet, f, q = peers.wallet, self._factory(serial), self.queues[serial]
         if f is None or not f.alive or not q:
             del self.queues[serial]
             return
@@ -139,7 +139,7 @@ class Production:
         create, rally, door = simunits.exit_of(f.template, self.own)
         for job in [j for j in q if j['full'] is not None and fr >= j['full'] + (0 if 'upgrade' in j else door)
                     and not self.waits(f, j)]:
-            if not peers.wallet.instal(job['owner'], job, 100.0):
+            if not wallet.instal(job['owner'], job, 100.0):
                 continue                # a file's full job not paid up (simbattlefield) waits for its rest
             q.remove(job)
             if 'upgrade' in job:
@@ -151,7 +151,7 @@ class Production:
             return                      # banned: the first job stands, paid so far kept, the queue behind it too
         step = f32(100.0 / peers.build_frames(job['secs'], job['owner']))
         nxt = f32(job['progress'] + step)
-        if not peers.wallet.instal(job['owner'], job, nxt):
+        if not wallet.instal(job['owner'], job, nxt):
             return
         if job['progress'] == 0.0 and 'upgrade' not in job:
             job['academy_friendships'] = self._academy_friendships(job['owner'])
@@ -166,15 +166,36 @@ class Production:
 
     def place(self, owner, template, x, y):
         """The player's place click (A444): the full `template` waiting at the head of one of owner's yards' queues
-        taken off; (its name, x, y, angle or None) where it goes (snap), None: none waits."""
+        taken off; (its name, x, y, angle or None) where it goes (snap), the wall pieces it joins (wall); None: none waits."""
         for serial, q in self.queues.items():
             f = self._factory(serial)
             if f is not None and q and q[0]['owner'] == owner and q[0]['template'] == template and \
                     q[0]['full'] is not None and self.waits(f, q[0]):
                 q.pop(0)
-                return (simworld.free_name(self.world, '#placed', template),) + snap(
-                    self.own, self.world.bodies.values(), template, x, y)
+                bodies = list(self.world.bodies.values())
+                spot = snap(self.own, bodies, template, x, y)
+                return (simworld.free_name(self.world, '#placed', template),) + spot + (
+                    self.wall(bodies, owner, template, *spot[:2]),)
         return None
+
+    def wall(self, bodies, owner, template, x, y):
+        """A589: a player's wall hub set down round(d / its width) - 1 cells (1 .. MaxNumSegments) from the owner's
+        nearest hub of its template is joined by that many of the filter's other template, evenly between, each paid
+        its cost: [(name, template, x, y)] (engine_wallinit wallbuildon d / wallmax10: 2 for 20, 9960; wallmax1 and no
+        module: none, 9980). INFERRED: the nearest hub (the drag's start in the game), the spots (wallmax10's far
+        middle area saw none), none when the money is short."""
+        wall = simunits.wall_builder_start(template, self.own)
+        hubs = [b for b in bodies if b.alive and b.owner == owner and b.template == template]
+        if not (wall and wall['connect'] and hubs):
+            return []
+        hub = min(hubs, key=lambda b: math.hypot(b.x - x, b.y - y))
+        n, piece = round(math.hypot(hub.x - x, hub.y - y) / (2 * hub.radius or 1)) - 1, wall['connect'][0]
+        cost, wallet = n * simunits.production(piece, self.own)[0], self.peers.wallet
+        if not 0 < n <= wall['max'] or wallet.held(owner) < cost:
+            return []
+        wallet.charge(owner, cost)
+        return [(simworld.free_name(self.world, '#placed', f'{piece} {i}'), piece,
+                 hub.x + (x - hub.x) * i / (n + 1), hub.y + (y - hub.y) * i / (n + 1)) for i in range(1, n + 1)]
 
     def jobs(self, serial):
         """The factory's jobs in order, read only ({'template', 'owner', 'cost', 'secs', 'progress' (per cent,

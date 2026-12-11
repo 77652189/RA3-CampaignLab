@@ -340,17 +340,25 @@ scene = {build = "wallbuildon", check = "d", until = 80, script = "32 生产 All
 bench = "E336 CampWallOnD_mcp_1128_175425: before confirming, f920 has a two-cell connection preview and counters 1 / 0 / 9990 (frame image 0026); f1032–1219 show 2 / 0 / 9960, with a solid wall between the hubs in image 0050."
 proves = "The grid-aligned preview persists after releasing the drag. Clicking its endpoint builds the second hub and a visible connection for 30 total. The middle counter counts the AlliedWallSegmentPiece template and stays zero even when the connection is visible. Replay order frames and the endpoint world coordinates are INFERRED."
 expect = "tuple(rows[times.index(60)][k] for k in ('Hubs', 'Segments', 'Funds')) == (1, 0, 9990) and tuple(rows[-1][k] for k in ('Hubs', 'Segments', 'Funds')) == (2, 0, 9960)"
-mismatch = "The replay places two paid hubs but does not build or charge for the connection: 2 / 0 / 9980 instead of 2 / 0 / 9960. See work/re/e378_wallclick.md."
+item = ["物体模块 Behaviors/WallBuilderBehavior"]
 
 [[reading]]
 id = "max_num_segments_one_prevents_the_two_cell_connection"
-scenes = {ten = {build = "wallmax10", check = "a", until = 83}, one = {build = "wallmax1", check = "a", until = 80}}
+scenes = {ten = {build = "wallmax10", check = "a", until = 83, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 64 生产 AlliedWallPiece 在 yard; 66.5 放置 AlliedWallPiece 在 @574,1553"}, one = {build = "wallmax1", check = "a", until = 80, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 64 生产 AlliedWallPiece 在 yard; 66.5 放置 AlliedWallPiece 在 @574,1553"}}
 bench = "E340 CampWallMax10A_mcp_1128_190009 / CampWallMax1A_mcp_1128_190445: hubs / WallStatus / funds / cell mask 1 / 0 / 9990 / 0 after the first placement in both runs, then 2 / 2 / 9960 / 1 at s71–83 with 10 and 2 / 0 / 9980 / 0 at s68.13–80.53 with 1."
-proves = "Changing only MaxNumSegments from 10 to 1 leaves both hub placements accepted at the same clicks. At 1, the second order pays only for the hub and registers no WALL_SEGMENT or middle occupancy for this two-cell alignment."
+proves = "Changing only MaxNumSegments from 10 to 1 leaves both hub placements accepted at the same clicks. At 1, the second order pays only for the hub and registers no WALL_SEGMENT or middle occupancy for this two-cell alignment. Replay order frames as wallbuildon d (INFERRED)."
 expect = ["all(any((r['Hubs'], r['WallStatus'], r['Funds'], r['Cells']) == (1, 0, 9990, 0) for r in rows) for rows in (ten, one))",
-          "(ten[-1]['Hubs'], ten[-1]['WallStatus'], ten[-1]['Funds'], ten[-1]['Cells']) == (2, 2, 9960, 1)",
+          "(ten[-1]['Hubs'], ten[-1]['WallStatus'], ten[-1]['Funds'], ten[-1]['Cells'] & 1) == (2, 2, 9960, 1)",
           "(one[-1]['Hubs'], one[-1]['WallStatus'], one[-1]['Funds'], one[-1]['Cells']) == (2, 0, 9980, 0)"]
-mismatch = "The simulator does not replay wall placement clicks. Both replays stay at 0 / 0 / 10000 / 0, so the MaxNumSegments comparison cannot be reproduced. See work/re/e340_wallmax.md."
+item = ["物体模块 Behaviors/WallBuilderBehavior"]
+
+[[reading]]
+id = "the_far_middle_cell_of_a_two_piece_connection_holds_no_wall_piece"
+scene = {build = "wallmax10", check = "a", until = 83, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 64 生产 AlliedWallPiece 在 yard; 66.5 放置 AlliedWallPiece 在 @574,1553"}
+bench = "E340 CampWallMax10A_mcp_1128_190009: cell mask 1 at s71–83 (the near middle area only), with two WALL_SEGMENT objects."
+proves = "Two connection objects but only the near preview cell's area holds a wall piece."
+expect = "rows[-1]['Cells'] == 1"
+mismatch = "A589 sets the two pieces evenly between the hubs (INFERRED), the second in the far area: mask 3. Where the game puts them is not read (work/re/e340_wallmax.md)."
 
 [[reading]]
 id = "both_wall_budgets_pay_for_the_first_hub_and_place_the_second"
@@ -362,8 +370,8 @@ expect = ["all(any((r['Hubs'], r['WallStatus'], r['Funds']) == (1, 0, funds) for
 
 [[reading]]
 id = "removing_the_wall_hub_module_preserves_placement_but_prevents_the_connection"
-scene = {build = "wallbuildoff", check = "e", until = 81}
+scene = {build = "wallbuildoff", check = "e", until = 81, script = "32 生产 AlliedWallPiece 在 yard; 32.2 放置 AlliedWallPiece 在 Wall view; 64 生产 AlliedWallPiece 在 yard; 66.5 放置 AlliedWallPiece 在 @574,1553"}
 bench = "E337 CampWallOffE_mcp_1128_181124: hubs / segment templates / funds / cell mask 1 / 0 / 9990 / 0 at s35.47–61.0, then 2 / 0 / 9980 / 0 at s69.6–81.8 (logical seconds). Final image 0048 shows two separate hubs."
 proves = "Removing WallBuilderBehavior from AlliedWallPiece keeps both placements at the same endpoints. The second costs 10, and neither middle area registers a wall piece. The matching retail placement costs 30 and builds a visible connection."
 expect = "(rows[-1]['Hubs'], rows[-1]['Segments'], rows[-1]['Funds'], rows[-1]['Cells']) == (2, 0, 9980, 0)"
-mismatch = "The simulator does not replay the player's wall placements, leaving all occupancy counts zero and funds at 10000. See work/re/e337_wallcompare.md."
+item = ["物体模块 Behaviors/WallBuilderBehavior"]

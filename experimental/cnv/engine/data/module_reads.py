@@ -168,10 +168,12 @@ def wall_builder_start(template, own=None):
     walls. wallinitoffmod:a measured named spawn with a same-id override that
     disables both inherited model conditions. Other flags,
     combinations and creation paths are INFERRED. Construction, connections and
-    limits are gaps.
+    limits: 'max' / 'connect', MaxNumSegments and the ConnectingObjectFilter's other templates (A589).
     """
-    for head, _ in module_blocks(template, 'WallBuilderBehavior', own):
-        return {'secondary': _attr(head, 'StartInSecondaryModel', 'false').lower() in ('true', '1'),
+    for head, inner in module_blocks(template, 'WallBuilderBehavior', own):
+        return {'max': int(_num(_attr(head, 'MaxNumSegments'), 0)),
+                'connect': [t for t in re.findall(r'<IncludeThing>\s*(\w+)', inner) if t != template],
+                'secondary': _attr(head, 'StartInSecondaryModel', 'false').lower() in ('true', '1'),
                 'status': frozenset(_attr(head, 'SecondaryObjectStatus', 'WALL_SEGMENT').split()),
                 'conditions': frozenset(_attr(head, 'SecondaryModelConditions', 'WALL_SEGMENT').split())}
     return None
