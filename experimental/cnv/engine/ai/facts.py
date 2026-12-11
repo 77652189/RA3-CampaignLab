@@ -78,9 +78,12 @@ class Facts:
         others' made neutral, the share stays 200 %). players: the map's declared players + 1 (benches aitechsl /
         aitechsh / aitechsn, Island's 7 declared: 1 of 4 owned reads 180-375 %, 2 of 4 375-1000 % = x 8; read: the
         count walks the player list's slots by a type flag -- whether the one extra is the neutral side or the human
-        is left out is not read, the same with one human)."""
+        is left out is not read, the same with one human). Declared = distinct players, a retail skirmish map's
+        Skirmish* template sides left out (Generals' prepareForMP_or_Skirmish moves them off the sides list; bench
+        n1, map_mp_2_rao1 with an observer: the two AIs are players 3 and 4 of 0-6)."""
         tech = [b for b in self.living() if {'CAPTUREFLAG', 'NEUTRAL_TECH'} & set(b.kinds)]
-        return sum(b.owner == self.player for b in tech), len(tech), len(self.world.players) + 1
+        players = {p for p in self.world.players.values() if not p.startswith('Skirmish')}
+        return sum(b.owner == self.player for b in tech), len(tech), len(players) + 1
 
     def node_share(self, players):
         """ctx 'nodes' (ResourceNodeShareHeuristic, work/re/l4_states.md): (own, known, players), players the tech
