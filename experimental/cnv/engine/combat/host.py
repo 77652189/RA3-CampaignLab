@@ -446,10 +446,7 @@ class Damage:
         flight.queue(self.projectile_hits, when, target, damage, attacker, weapon, centre)
 
     def projectile_detonate(self, world, weapon, target, centre, attacker, peers):
-        """Dispatch the non-damage payload of a projectile arrival (engine/combat/meta_impact.detonate; its suppression
-        fields, `shots` of them, A583)."""
-        suppression.lay(peers.suppression_fields, weapon.get('suppression') or (), target, world.frame_now(),
-                        simunits._frames, weapon.get('shots', 1))
+        """Dispatch the non-damage payload of a projectile arrival (engine/combat/meta_impact.detonate)."""
         meta_impact.detonate(EffectHost(self, world, peers), weapon, target, centre, attacker)
 
     def meta_impact_detonate(self, world, weapon, centre, attacker, peers):
@@ -511,9 +508,14 @@ class Damage:
 
         def gap(tag, why):
             world.gap(GAP_WEAPON, tag, why)
+        fields = peers.suppression_fields
+
+        def detonate(w, t, centre=None, attacker=None):   # a shell's suppression fields, `shots` of them, at its landing (A583)
+            suppression.lay(fields, w.get('suppression') or (), t, now, simunits._frames, w.get('shots', 1))
+            peers.projectile_detonate(w, t, centre, attacker)
         meta_impact.tick(host)
-        for hit in flight.due(self.projectile_hits, world.frame_now()):     # shells fired before land first
-            flight.arrive(hit, hurt, peers.projectile_detonate, self.incoming_hit)
+        for hit in flight.due(self.projectile_hits, now):     # shells fired before land first
+            flight.arrive(hit, hurt, detonate, self.incoming_hit)
         # A cached aim is not permission to fire after a script/modifier stops
         # the shooter. Keep its order; expiry lets fight select it again.
         # Existing-order evidence: work/re/d50_scramble_expiry3.md.
@@ -536,10 +538,10 @@ class Damage:
                     ctx = registry.Context(world, by, t, w, n, hurt, scalar=hit_scalar, armor=armor_scalar,
                                            speed=lambda p: self.projectile_speed(world, p), frames=simunits._frames,
                                            gap=gap, queue_hit=peers.queue_projectile_hit,
-                                           detonate=peers.projectile_detonate, clear_notice=self.incoming_hit,
+                                           detonate=detonate, clear_notice=self.incoming_hit,
                                            can_hit=can_hit, held=peers.garrison.held, cold_of=peers.cold_of,
                                            dots=self.dots, mark_cold=self.mark_cold,
-                                           suppression_fields=peers.suppression_fields,
+                                           suppression_fields=fields,
                                            emp_until=lambda: peers.emp_until, claims=leech_events, host=host,
                                            boost=weaponset.boost(by, w), death_hits=death_hits)
                     if registry.run('launch', ctx):
