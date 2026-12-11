@@ -766,16 +766,15 @@ expect = "vals(rows)[-1] == [0, 1, 0]"
 
 [[reading]]
 id = "scripts7_attack_move_leaves_a_beaten_enemy_as_the_bench"
-scene = {build = "engine_scripts7", check = "amove", until = 60}
+scene = {build = "engine_scripts7", check = "amove", until = 60, shot_clock = true}
 bench = "amove: the attack-mover leaves its enemy at 12 % and arrives at s38 (bench 2026-11-09)"
-proves = "sim attack-move: the mover leaves a beaten enemy (12 % left) and goes on, arriving at s38"
+proves = "sim attack-move: the mover leaves a beaten enemy (12 % left) and goes on. A583: on the frame clock the sim leaves it at 12 % by s25 (the coarse tick's DPS killed it); both lanes arrive ~5 s late (甲 s43, 乙 s28: the move, not checked)"
 let = {by = "dict(zip(times, vals(rows)))"}
 expect = "by[59][0] == 1 and by[59][2] > 0"
-mismatch = "sim kills the enemy (甲敌 0 at 28 s), 甲到 1 only from s42; bench: enemy left at 12 %, arrives s38"
 
 [[reading]]
 id = "scripts7_a_moving_tank_fires_as_it_drives_by_as_the_bench"
-scene = {build = "engine_scripts7", check = "amove", until = 60}
+scene = {build = "engine_scripts7", check = "amove", until = 60, shot_clock = true}
 bench = """\
 amove: MOVE_NAMED_UNIT_TO's tank hurt the enemy beside its lane as it drove by (乙敌 100 -> 60) and arrived (乙到 1 from \
 s23). (The hit sizes are engine line C's: not compared.) (bench 2026-11-09)"""

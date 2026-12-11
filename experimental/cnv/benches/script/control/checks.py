@@ -2740,8 +2740,8 @@ def engine_scripts7():
               not parse -- the labels now start with 甲 / 乙). 乙到 1 from s23, 甲到 from s38; 乙敌 100 -> 87 -> 74 -> 60
               (s10-s15) then 60: MOVE_NAMED_UNIT_TO's tank fires as it drives by (3 hits); 甲敌 100 -> 12 by s22 (8 hits,
               ~12.5 % each) then 12 to the end: ATTACK_MOVE_NAMED_UNIT_TO's tank stopped to fight, left the enemy at 12 %
-              and went on (arrived 15 s after the mover). The simulator: the attack-mover kills it (0 at 28 s) and has not
-              arrived by 60 s; its hits ~6 % each (the weapon's damage: engine line C). strict xfail in test_simbench.
+              and went on (arrived 15 s after the mover). The simulator on the frame clock (A583): 12 % by s25 and on, both lanes
+              ~5 s late (甲 s43, 乙 s28).
     """
     from maps import probe_border
     from parts import Mission, Script, Test, counted, square, status
