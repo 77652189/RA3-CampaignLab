@@ -78,7 +78,7 @@ def test_engineer_generic_split_preserves_weight_and_other_configuration_gaps():
         pytest.skip('needs SDK and retail placement cache')
     assert contain_audit.engineer_capture_share() == {'campaign': 63, 'templates': 87}
     rows = _rows('EngineerContain')
-    assert len(rows) == 3
+    assert len(rows) == 4
     assert sum(r['uses'] for r in rows) == 70
     assert sum(r['all'] for r in rows) == 105
     generic = next(r for r in rows if r['name'].endswith(':通用三国'))
@@ -86,7 +86,10 @@ def test_engineer_generic_split_preserves_weight_and_other_configuration_gaps():
     assert (generic['uses'], generic['all'], generic['state']) == (63, 87, inventory.BENCHED)
     allies = next(r for r in rows if r['name'].endswith(':三国ALLIES'))
     assert (allies['uses'], allies['all'], allies['state']) == (6, 7, inventory.BENCHED)
-    assert (gap['uses'], gap['all'], gap['state']) == (1, 11, inventory.GUESSED)
+    assert (gap['uses'], gap['all'], gap['state']) == (1, 1, inventory.GUESSED)
+    bridge = next(r for r in rows if r['name'].endswith(':桥头堡'))     # A579: one form, benched by engine_bridgefix a
+    assert (bridge['uses'], bridge['all'], bridge['state']) == (0, 10, inventory.BENCHED)
+    assert 'engine_bridgefix' in bridge['why']
     for measured, checks in ((generic, 'a/b/c/d'), (allies, 'a/e/f')):
         key = inventory.MODULE, measured['name']
         assert measured['why'].startswith(inventory.BENCHED_TESTS[key] + '；')
@@ -95,8 +98,6 @@ def test_engineer_generic_split_preserves_weight_and_other_configuration_gaps():
         assert 'gap：精确进入帧仍INFERRED' in measured['why']
     assert 'gap：日本单人ALLIES型TH_TombBuilding02' in gap['why']
     assert '1用量/1模板' in gap['why']
-    assert '0用量/10模板' in gap['why']
-    assert '桥修复未对拍' in gap['why']
     # Keep the scope beside the replay link in the published artifact too.
     rendered = inventory.render(rows)
     for row in rows:

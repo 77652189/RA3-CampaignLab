@@ -336,7 +336,7 @@ NOTES = {
     (MODULE, 'Behaviors/RepairUpdate'): (BENCHED, 'repairai a/repairq a/repairt a/repairzero a按名重放：开局足额资金、默认1000HP/800造价电厂初始50%/25%/75%血约10HP/s修满、实扣100/225/25，费用按缺血比例平方；零资金无经济不修；tests/test_simrepair_ai.py。只支持已测配置，完整配置门禁保留；gap：玩家入口、废墟维修、受伤停修、其他初始血量/造价/速率及资金耗尽未测；AI启动相位INFERRED；按总控11-11三切片收尾决定登记模块已对拍，不表示这些gap已验证，不拆分分母'),
     (MODULE, 'Behaviors/EngineerContain:通用三国'): (BENCHED, '已测范围：engine_engineer a/b/c/d普通进入，三国工程师中立/敌方半血电厂占领并消耗、友军半血修满并消耗、满血拒入且存活；按完整配置匹配登记63用量/87模板；gap：精确进入帧仍INFERRED；日本单人ALLIES和桥配置保留在未对拍残余行，不借本组登记'),
     (MODULE, 'Behaviors/EngineerContain:三国ALLIES'): (BENCHED, '已测范围：engine_engineer a/e/f普通进入，三国工程师友军半血防御修满并消耗、满血及敌方拒入且存活，目标归属不变；按完整配置匹配登记6用量/7模板；gap：精确进入帧仍INFERRED；日本单人ALLIES和桥配置保留在未对拍残余行，不借本组登记'),
-    (MODULE, 'Behaviors/EngineerContain'): (GUESSED, '总控11-11授权工程师组收尾、不再上台；已测通用三国63用量及三国ALLIES6用量分别登记；gap：日本单人ALLIES型TH_TombBuilding02为1用量/1模板，筛选与维修未对拍；间接可达桥头堡为0用量/10模板，桥修复未对拍；本行共1用量/11模板。ReplaceWith和ObjectStatusToSet无原版显式声明；精确进入帧仍INFERRED，不登记整模块已对拍（tests/test_simengineer.py、tests/test_inventory_contain.py、tests/test_inventory_engineer.py）'),
+    (MODULE, 'Behaviors/EngineerContain'): (GUESSED, '总控11-11授权工程师组收尾、不再上台；已测通用三国63用量及三国ALLIES6用量分别登记；gap：日本单人ALLIES型TH_TombBuilding02为1用量/1模板，筛选与维修未对拍；桥头堡10模板单列（A579，engine_bridgefix）；本行共1用量/1模板。ReplaceWith和ObjectStatusToSet无原版显式声明；精确进入帧仍INFERRED，不登记整模块已对拍（tests/test_simengineer.py、tests/test_inventory_contain.py、tests/test_inventory_engineer.py）'),
     (MODULE, 'Behaviors/LevelUpUpgrade'): (BENCHED, '已测范围：engine_levelup a创建升级触发升阶、重复持有不升级；b移除创建升级保留等级，老兵创建升级移除重给可再次升阶，英雄位0/0/0/1→0/0/1/1→0/1/1/1；c独立精英/英雄创建升级各自移除重给两次，首次仍0/0/0/1、第二次0/1/1/1；engine_leveldamage a等级DAMAGE_MULT125保持到精英/英雄，单发血量47/34/34/17；engine_levelhealth a满血升级HEALTH_MULT125保持到英雄，100脚本伤害同帧冻结80/80/84/84；b残血升精英保留血量比例50/80/50/20，再扣100血为30/64/34/4，当前和最大血量均乘1.25，simlevel及test_simbench_c重放；engine_levelrange a原版幻影普通炮125、英雄炮150叠加RANGE125%为187.5，220距离仅英雄命中、260距离均未命中，四路100/10100/100/10100→100/10017/100/10100，离位异常均0；engine_levelrate a幻影普通/直接英雄武器/创建英雄/创建精英三段周期25/25/20/25帧，最终血量84/80/68/80，ROF不增加单发伤害；仅此离散单发炮配置已量，射速分段取整/其他武器仍未对拍；engine_levelshroud a原版幻影基础揭雾500、创建英雄SHROUD_CLEARING125%预测625，580/750距离普通/英雄四路1/1/1/1→1/111/1/101，近点始终可见且无离位；仅此模板配置已量，精确边界未对拍；engine_levelvision a原版幻影普通/创建英雄对小包围体工程师240/310距离ENEMY_SIGHTED四路11/11/11/11→0/0/0/0→0/101/0/100，近点在正式窗口前删除且无离位，支持VISION125按1.25倍率为250的预测；仅脚本范围查询已量，精确边界/自动索敌未对拍；gap：英雄自动索敌、精确射程/揭雾/视野边界、射速分段取整/其他武器、其余模板/等级属性、经验成长、额外上限及Permanent=true未对拍；按总控11-11收尾决定登记模块已对拍，不表示这些gap已验证；这些分支与已测效果共用模板，不能按SPLIT_STILL互斥拆分用量'),
     (NUGGET, 'FireOnObjectsNugget'): (TODO, '未实现：子武器派发条件与空间锚点尚未解释；失败诊断不作为已对拍依据'),
     (NUGGET, 'GrapplingHookNugget'): (BENCHED, '仅原版天启鱼叉钩车辆：开关后 NO_ATTACK 挡着不钩、放开即自己索敌钩住拉死（engine_grapple a / b）；钩建筑 / TIME_BOMB、弹跳、放钩再钩未测，命中那 1 点伤害模拟器不显示（INFERRED）'),
@@ -719,6 +719,12 @@ def module_items():
                                   uses=share['campaign'], all=share['templates'], state=GUESSED,
                                   template_ids=share['template_ids'],
                                   why=f'完整配置：engine_engineer {checks}；精确进入帧仍INFERRED', eg=example))
+            share = contain_audit.form_share('EngineerContain', 'HB_Bridge_02_GateHouse', with_templates=True)
+            v = dict(v, campaign=v['campaign'] - share['campaign'], templates=v['templates'] - share['templates'])
+            items.append(dict(part=MODULE, name='Behaviors/EngineerContain:桥头堡', uses=share['campaign'],
+                              all=share['templates'], state=GUESSED, template_ids=share['template_ids'],
+                              why='完整配置：HB_Bridge_02_GateHouse 的 ModuleTag_EngineerContainBridge（engine_bridgefix a）',
+                              eg='AS_Bridge_GateHouse'))
             v = dict(v, examples=['TH_TombBuilding02'])
         if (group, mtype) == ('Behaviors', 'AttachUpdate'):   # the retail blocks engine/modules/attach.py models whole
             import contain_audit

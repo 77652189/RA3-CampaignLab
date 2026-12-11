@@ -96,3 +96,10 @@ def test_our_copy_of_a_retail_weapon_counts_under_a_retail_weapon():
     sigs = L.by_type(L.nugget_mods('alliedantivehiclevehicletech1cannon', L.retail_tables()[1]))
     assert L.retail_twin('CNV_ChronoLag_Shell', *key, sigs[key]).lower() in L.retail_tables()[1]
     assert L.retail_twin('CNV_ChronoLag_Shell', *key, (sigs[key][0][:1] + ((('Radius', '1'),),) + sigs[key][0][2:],)) is None
+
+
+def test_a_banned_building_is_not_reached_by_its_ban():
+    # A1 bans 围墙 (禁造): the ALLOW_DISALLOW_ONE_BUILDING that keeps AlliedWallPiece out names it, nothing else does --
+    # WallBuilderBehavior is not A1's
+    uses, _ = inventory_levels.level_uses('a1')
+    assert (inventory_levels.MODULE, 'Behaviors/WallBuilderBehavior') not in uses

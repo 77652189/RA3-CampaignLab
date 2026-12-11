@@ -232,6 +232,8 @@ def level_uses(level):
             named |= {a for a in c[1:] if isinstance(a, str)}
         for a in s.do:
             out[(ACTION, simcoverage.refined(a[0], list(a[1:])))]
+            if a[0] == 'ALLOW_DISALLOW_ONE_BUILDING' and not a[-1]:
+                continue        # a ban (禁造) keeps the building out, it does not bring it in (a1's 围墙: A579)
             named |= {x for x in a[1:] if isinstance(x, str)}
     objs, weapons = own_tables(mm.units)
     placed = {o.template for o in list(getattr(m.map, 'OBJECTS', [])) + list(mm.objects)} | {u.id for u in mm.units}

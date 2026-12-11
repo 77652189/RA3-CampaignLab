@@ -45,6 +45,19 @@ def engineer_capture_share(allies=False, with_templates=False):
     return share
 
 
+def form_share(kind, template, with_templates=False):
+    """The templates whose `kind` modules match `template`'s field for field (the one measured on the bench), as
+    engineer_capture_share: a1's AS_Bridge_GateHouse shares HB_Bridge_02_GateHouse's ModuleTag_EngineerContainBridge."""
+    rows = engineer_audit.audit(kind)['rows']
+    key = lambda r: tuple(sorted(signature(rm.ET.fromstring(m['xml'])) for m in r['modules']))
+    wanted = next(key(r) for r in rows if r['template'] == template)
+    rows = [r for r in rows if key(r) == wanted]
+    share = dict(campaign=sum(bool(r['maps']) for r in rows), templates=len(rows))
+    if with_templates:
+        share['template_ids'] = [r['template'] for r in rows]
+    return share
+
+
 def infiltrator_energy_share(with_templates=False):
     """ENERGY form closed by coordinator after retail a/b/c/d comparisons.
 
