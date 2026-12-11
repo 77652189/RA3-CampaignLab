@@ -62,16 +62,18 @@ def test_the_ai_plan_summary_has_each_team_change_the_orders_sent_and_the_asks(t
     spec = importlib.util.spec_from_file_location('play', Path(teamlog.__file__).parent / 'play.py')
     play = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(play)
-    monkeypatch.setattr(play, 'template_names', lambda: {'xab': 'Tank', 'xcd': 'Dog'})
+    monkeypatch.setattr(play, 'template_names', lambda: {'xab': 'Tank', 'xcd': 'Dog', 'xef': 'ScoutAircraft'})
     (tmp_path / 'ra3ext.log').write_text(
         'aip: frame=15 pl=3 team=0A1 n=4 st=8 c=10:20 tgt=-1 dest=- name=Attack Team 2\n'
         'aiw: frame=15 pl=3 n=2 nk=xcd,xab\n'
         'aib: frame=15 pl=3 id=7 tmpl=x1 nk=xab st=sent fl=4\n'
+        'ait: frame=15 pl=3 sid=xef tk=3 tgt=978 pt=1320:1282\n'
         'aip: frame=30 pl=3 team=0A1 n=4 st=6 c=300:20 tgt=88 dest=500:600 name=Attack Team 2\n'
         'aiw: frame=30 pl=3 n=2 nk=xcd,xcd\n'
         'aip: frame=45 pl=3 team=0A1 n=3 st=6 c=600:20 tgt=88 dest=500:600 name=Attack Team 2\n', encoding='utf-8')
     got = play.ai_plan(teamlog.events(str(tmp_path / 'ra3ext.log'), 2))
-    assert got[-4:] == ['| 1.0 | 15 | 3 | Attack Team 2 | 4 | 待命 | - |',
+    assert got[-5:] == ['| 1.0 | 15 | 3 | Attack Team 2 | 4 | 待命 | - |',
+                        '| 1.0 | 15 | 3 | 策略 ScoutAircraft | - | 目标 978 | 1320,1282 |',
                         '| 2.0 | 30 | 3 | Attack Team 2 | 4 | 交战 | 500,600 |',
                         'AI 发出的造兵订单：玩家 3：Tank×1', 'AI 队伍点名要的兵：玩家 3：Dog×2、Tank×1']
 

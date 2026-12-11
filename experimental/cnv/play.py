@@ -293,9 +293,9 @@ def run(mod, game='bench', seconds=None, inject=True, win=WIN, walk=None, save=N
 
 def template_names():
     """{nk: name} for the unit log's template hashes (nk = 'x' + FastHash(lower-case id), D199): every retail
-    GameObject id in the SDK's SageXML, hashed once (sagehash) into work/playtest/names.json. Our own units are not
-    in it yet: they stay as hashes."""
-    path = os.path.join(RUNS, 'names.json')
+    GameObject id and (D233, the `ait:` sid) AIStrategicStateDefinition id in the SDK's SageXML, hashed once
+    (sagehash) into work/playtest/names2.json. Our own units are not in it yet: they stay as hashes."""
+    path = os.path.join(RUNS, 'names2.json')
     try:
         with open(path, encoding='utf-8') as f:
             return json.load(f)
@@ -307,7 +307,7 @@ def template_names():
     ids = set()
     for p in glob.glob(os.path.join(labpaths.SDK3, 'SageXML', '**', '*.xml'), recursive=True):
         with open(p, encoding='utf-8-sig', errors='replace') as f:
-            ids.update(re.findall(r'<GameObject\b[^>]*?\bid="([^"]+)"', f.read()))
+            ids.update(re.findall(r'<(?:GameObject|AIStrategicStateDefinition)\b[^>]*?\bid="([^"]+)"', f.read()))
     low = {i.lower(): i for i in ids}
     out = {'x%x' % h: low[n] for n, h in sagehash.fast_hash_many(sorted(low)).items()}
     os.makedirs(RUNS, exist_ok=True)
@@ -418,7 +418,7 @@ MICRO = {8: '待命', 6: '交战', 1: '撤退', 2: '集结', 3: '集结', 4: '�
 
 def ai_plan(seg, rows=60):
     """D211: a segment's AI plan for the summary: each AI team's state / destination when it changes (a team's first
-    row too), the build orders sent and (D212) the units the teams asked for, per player by template."""
+    row too) and (D233) each strategic state's new target, the build orders sent and (D212) the units the teams asked for, per player by template."""
     out, last, sent, asked, had = [], {}, {}, {}, {}
     names = template_names()
     for e in seg:
@@ -431,6 +431,9 @@ def ai_plan(seg, rows=60):
                 k = asked.setdefault(e['pl'], {})
                 k[names.get(nk, nk)] = k.get(names.get(nk, nk), 0) + c
             had[e['pl']] = now
+        if e['kind'] == 'ai_target':   # D233: a strategic state picked another target (sid = its name's hash)
+            out.append(f"| {e['t']} | {e['f']} | {e['pl']} | 策略 {names.get(e['sid'], e['sid'])} | - | "
+                       f"目标 {e['tgt'] if e['tgt'] >= 0 else '（点）'} | {'%.0f,%.0f' % e['pt']} |")
         if e['kind'] != 'ai_team' or e.get('gone') or last.get(e['team']) == (e['st'], e['dest']):
             continue
         last[e['team']] = (e['st'], e['dest'])

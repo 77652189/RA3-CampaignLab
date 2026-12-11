@@ -766,7 +766,8 @@ def units(run, ids=None, frames=None):
     kinds = {'unit: ': 'unit', 'unitgone: ': 'gone', 'ucmd: ': 'order', 'money: ': 'money', 'unitn: ': 'count',
              'scr: ': 'script',   # D200: scr: frame tf n name (a script's actions starting; name last, kept whole)
              'aip: ': 'ai_team', 'aib: ': 'ai_order',   # D211: an AI team new / changed / gone, a build order
-             'aiw: ': 'ai_want'}   # D212: the units the player's teams ask for (nk = 'x..,x..' or '-'), on change
+             'aiw: ': 'ai_want',   # D212: the units the player's teams ask for (nk = 'x..,x..' or '-'), on change
+             'ait: ': 'ai_target'}   # D233: a strategic state's new pick (sid tk tgt pt)
     out = []
     with open(_log(run), encoding='utf-8', errors='replace') as f:
         for line in f:
@@ -780,7 +781,7 @@ def units(run, ids=None, frames=None):
                 continue
             row = dict(kind=kind, frame=int(d.pop('frame')))
             for k, v in d.items():
-                row[k] = tuple(float(x) for x in v.split(':')) if k in ('gp', 'p', 'c') or (k == 'dest' and v != '-') else (
+                row[k] = tuple(float(x) for x in v.split(':')) if k in ('gp', 'p', 'c', 'pt') or (k == 'dest' and v != '-') else (
                     float(v) if k in ('x', 'y', 'z', 'hd') else int(v) if k != 'name' and re.fullmatch(r'-?\d+', v)
                     else v)
             if (ids is None or row.get('id') in ids) and (frames is None or frames[0] <= row['frame'] <= frames[1]):
@@ -793,7 +794,7 @@ def events(run, player):
     its segment: own tp x y; start=True when seen on the segment's first sample), unit_lost (an id of `player` gone) /
     gone (anyone else's), load (the frame went back: a load or a new mission; ids start over), end (a segment's last
     sampled frame), script (`scr:` a script's actions starting: name, tf T / F / S, n = its firings so far), ai_team
-    (`aip:` an AI team new / changed: pl team n st c tgt dest name, or gone=...) ai_order (`aib:` pl id nk st) and ai_want (`aiw:` pl n nk: what its teams ask for now). tp = the template's name hash nk (FastHash of the lower-case name) when logged, else its pointer.
+    (`aip:` an AI team new / changed: pl team n st c tgt dest name, or gone=...) ai_order (`aib:` pl id nk st) ai_want (`aiw:` pl n nk: what its teams ask for now) and ai_target (`ait:` pl sid tk tgt pt). tp = the template's name hash nk (FastHash of the lower-case name) when logged, else its pointer.
     Only objects with an AI are in the unit log; t = f / 15."""
     out, last, first, top = [], {}, None, -1
     for r in units(run):
@@ -805,7 +806,7 @@ def events(run, player):
         top = f
         if r['kind'] == 'script':
             out.append(dict(t=round(f / 15, 1), f=f, kind='script', name=r['name'], tf=r['tf'], n=r['n']))
-        if r['kind'] in ('ai_team', 'ai_order', 'ai_want'):   # D211: passed through (aip: / aib: / aiw: fields)
+        if r['kind'] in ('ai_team', 'ai_order', 'ai_want', 'ai_target'):   # D211: passed through (aip: / aib: / aiw: fields)
             out.append(dict(t=round(f / 15, 1), f=f, **{k: v for k, v in r.items() if k != 'frame'}))
         if r['kind'] == 'unit' and r['id'] not in last:
             first = f if first is None else first
