@@ -95,6 +95,50 @@ def place(buf, it, matrix, translate):
     struct.pack_into('<6f', buf, it.at + 16, *matrix, *translate)
 
 
+def add_places(apt, const, char, adds, frame=0):
+    """The .apt with more placements in character `char`'s (a sprite's) frame `frame`: adds = [(donor depth, depth, name,
+    translate, {old string: new string})], each a copy of the donor's place object at a new depth, name and translation,
+    its clip actions copied with the strings they push renamed (retail buttons' are pushes and sets only: 'imageClip' =
+    icon name). New items, strings, actions and the longer item list go after the end; only the frame's (count, list)
+    is rewritten, so every retail byte else stays where it was."""
+    buf = bytearray(apt)
+
+    def put(b):
+        buf.extend(bytes(-len(buf) % 4))
+        buf.extend(b)
+        return len(buf) - len(b)
+
+    cp = _u(apt, _u(const, 20) + 24)
+    fp = _u(apt, _u(apt, cp + 4 * char) + 12)
+    n, items = _u(apt, fp + 8 * frame, 2)
+    old = [_u(apt, items + 4 * i) for i in range(n)]
+    donor = {struct.unpack_from('<i', apt, p + 8)[0]: p for p in old if _u(apt, p) == 3}
+    new = []
+    for depth_from, depth, name, translate, strings in adds:
+        p = donor[depth_from]
+        item = bytearray(apt[p:p + 64])
+        struct.pack_into('<i', item, 8, depth)
+        struct.pack_into('<2f', item, 32, *translate)
+        struct.pack_into('<I', item, 52, put(name.encode('latin1') + b'\0'))
+        acts = _u(apt, p + 60)
+        if acts:
+            cn, arr = _u(apt, acts, 2)
+            events = b''
+            for k in range(cn):
+                flags, key, code = _u(apt, arr + 12 * k, 3)
+                out, o = b'', code
+                while apt[o]:
+                    assert apt[o] in (0xa1, 0xa6), f'clip action op {apt[o]:#x}: only pushes and sets are copied'
+                    s = _cstr(apt, _u(apt, o + 4))
+                    out += bytes([apt[o], 0, 0, 0]) + struct.pack('<I', put(strings.get(s, s).encode('latin1') + b'\0'))
+                    o += 8
+                events += struct.pack('<3I', flags, key, put(out + b'\0'))
+            struct.pack_into('<I', item, 60, put(struct.pack('<2I', cn, put(events))))
+        new.append(put(bytes(item)))
+    struct.pack_into('<2I', buf, fp + 8 * frame, n + len(new), put(struct.pack(f'<{n + len(new)}I', *old, *new)))
+    return bytes(buf)
+
+
 def hold(apt, const, holds):
     """The .apt with `holds` {frame: n}: n empty frames (retail's (0, 0)) before each frame, where the timeline waits (sprites
     keep playing their own frames). The longer frame table is appended and the movie points at it."""
