@@ -135,10 +135,24 @@ def build(ref):
     print(len(steps), 'steps ->', OUT)
 
 
+def _scaled_metric(frame, box, tpl, shift=3):
+    """metric for a frame scaled down from a bigger window (harness CNV_BENCH_WIN): its text sits 1-2 px off and draws
+    thinner than at 1280x720 (connection-lost title 39.7 plain), so both blurred, the best of +-`shift` px (5.4-7.2)."""
+    import numpy as np
+    from PIL import ImageFilter
+    img, x0, y0, x1, y1 = Image.open(frame).convert('L'), *box
+    a = np.asarray(tpl.convert('L').filter(ImageFilter.GaussianBlur(1.5)), dtype=np.int16)
+    return min(float(np.abs(np.asarray(img.crop((x0 + dx, y0 + dy, x1 + dx, y1 + dy)).filter(
+        ImageFilter.GaussianBlur(1.5)), dtype=np.int16) - a).mean())
+        for dx in range(-shift, shift + 1) for dy in range(-shift, shift + 1))
+
+
 def metric(frame, step):
     patch = Image.open(frame).convert('L').crop(tuple(step['box']))
     if step['how'] == 'tpl':
         tpl = Image.open(os.path.join(OUT, step['template']))
+        if os.environ.get('CNV_BENCH_WIN', '1280x720') != '1280x720':
+            return _scaled_metric(frame, step['box'], tpl)
         a, b = patch.tobytes(), tpl.tobytes()
         return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
     return ImageStat.Stat(patch).mean[0]

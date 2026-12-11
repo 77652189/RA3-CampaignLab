@@ -58,7 +58,9 @@ if not hasattr(gamecmd, 'caps'):
     _gs.loader.exec_module(gamecmd)
 EXT_LAUNCH = gamecmd.EXT_LAUNCH
 ext_wanted, ext_logs, parse_launch, EXT_LOGS = gamecmd.ext_wanted, gamecmd.ext_logs, gamecmd.parse_launch, gamecmd.EXT_LOGS
-W, H = 1280, 720
+W, H = 1280, 720            # every template, box and click is in this frame
+# the game's own window (CNV_BENCH_WIN=1920x1080 for video footage): its frames are scaled to W x H, clicks back up
+WIN = tuple(int(v) for v in os.environ.get('CNV_BENCH_WIN', f'{W}x{H}').split('x'))
 AIR_LIFT = 170              # a hovering aircraft is drawn ~170 px above its ground point (select it there)
 CAPTION_BOX = (340, 125, 840, 185)     # the military caption (SHOW_MILITARY_CAPTION): where scripts report signals
 COUNTER_BOX = (0, 560, 150, 615)       # DISPLAY_COUNTER lines, bottom left (two counters; more grow upwards?)
@@ -168,7 +170,7 @@ def box_error(found):
 
 
 def lp(x, y):
-    return (int(y) << 16) | (int(x) & 0xFFFF)
+    return (int(y * WIN[1] / H) << 16) | (int(x * WIN[0] / W) & 0xFFFF)
 
 
 def post(h, msg, w, l):
@@ -516,7 +518,7 @@ class Session:
         self.borders = map_borders(sku, chapter) if mod else retail_borders(self.map_name)
         self.last_border = self.borders[0] if self.borders else None
         self.hold, self.paused, self.game_s, self.run_from, self.rate = hold, False, 0.0, None, 1.0
-        args = gamecmd.game_args(BENCH, sku if mod else None, (W, H))
+        args = gamecmd.game_args(BENCH, sku if mod else None, WIN)
         try:
             self._launch(args)
             self._walk_menus(visible, timeout, steps, menu_frames)
@@ -794,11 +796,19 @@ class Session:
             if time.monotonic() > end:
                 return None
             time.sleep(0.05)
-        time.sleep(0.15)            # let the shim finish writing
+        for _ in range(20):         # let the shim finish writing (a 1080p frame can take over 0.15 s)
+            time.sleep(0.15)
+            try:
+                img = Image.open(path).convert('RGB')
+                break
+            except OSError:
+                continue
+        if WIN != (W, H):
+            img = img.resize((W, H), Image.BILINEAR)
+            if bmp:
+                img.save(path)
         if bmp:
             return path
-        img = Image.open(path).convert('RGB')
-        img.load()
         os.remove(path)
         return img
 
