@@ -418,7 +418,7 @@ MICRO = {8: '待命', 6: '交战', 1: '撤退', 2: '集结', 3: '集结', 4: '�
 
 def ai_plan(seg, rows=60):
     """D211: a segment's AI plan for the summary: each AI team's state / destination when it changes (a team's first
-    row too) and (D233) each strategic state's new target, the build orders sent and (D212) the units the teams asked for, per player by template."""
+    row too), (D233) each strategic state's new target and the `aistate` asks / overridden picks, the build orders sent and (D212) the units the teams asked for, per player by template."""
     out, last, sent, asked, had = [], {}, {}, {}, {}
     names = template_names()
     for e in seg:
@@ -434,6 +434,10 @@ def ai_plan(seg, rows=60):
         if e['kind'] == 'ai_target':   # D233: a strategic state picked another target (sid = its name's hash)
             out.append(f"| {e['t']} | {e['f']} | {e['pl']} | 策略 {names.get(e['sid'], e['sid'])} | - | "
                        f"目标 {e['tgt'] if e['tgt'] >= 0 else '（点）'} | {'%.0f,%.0f' % e['pt']} |")
+        if e['kind'] == 'ai_ask' or e['kind'] == 'ai_pin' and e['tgt'] != e['was']:   # `aistate`: the ask, a pick it overrode
+            out.append(f"| {e['t']} | {e['f']} | {e['pl']} | {'要求' if e['kind'] == 'ai_ask' else '改写'} "
+                       f"{names.get(e['sid'], e['sid'])} | - | " + (f"权重×{float(e['mul']):g}" + (f" 钉目标 {e['tgt']}" if e['tgt'] else '')
+                       if e['kind'] == 'ai_ask' else f"目标 {e['was']}→{e['tgt']}") + ' | - |')
         if e['kind'] != 'ai_team' or e.get('gone') or last.get(e['team']) == (e['st'], e['dest']):
             continue
         last[e['team']] = (e['st'], e['dest'])
