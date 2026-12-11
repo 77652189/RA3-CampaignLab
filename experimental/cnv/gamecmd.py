@@ -97,6 +97,9 @@ def ext_logs(args):
     aip = [w[len('aiplan'):] for w in words if re.fullmatch(r'aiplan\d*', w)]
     if aip:     # D211: aip:/aib: lines, every AI player's teams and build orders every N frames (default 15)
         out['RA3EXT_AIPLAN'] = aip[0] or '15'
+    uic = [w[len('uicell'):] for w in words if re.fullmatch(r'uicell\d*', w)]
+    if uic:     # D222: a cell in the unit panel showing the dll's text (S1: CNV f<frame>), refreshed every N frames (default 15)
+        out['RA3EXT_UICELL'] = uic[0] or '15'
     if units:   # A496: the per-frame unit log (unit: / ucmd: / money: lines, teamlog.units); units<F>to<T> = frames
         out['RA3EXT_UNITS'] = '-'.join(units[0].groups()) if units[0].group(1) else '1'
     specs = [entry_spec(w[len('entry'):]) for w in words if w.startswith('entry') and len(w) > len('entry')]

@@ -197,6 +197,8 @@ def test_costly_ext_logs_are_on_only_when_the_mod_names_them(tmp_path):
     assert harness.ext_logs(args) == {'RA3EXT_SPEED': '4'}
     package.mark_ext(str(tmp_path), True, ('speedffwd',))
     assert harness.ext_logs(args) == {'RA3EXT_SPEED': 'ffwd'}
+    package.mark_ext(str(tmp_path), True, ('uicell', 'aiplan5'))     # D222: unit-panel cell, default every 15 frames
+    assert harness.ext_logs(args) == {'RA3EXT_UICELL': '15', 'RA3EXT_AIPLAN': '5'}
     import teamlog
     (tmp_path / 'ra3ext.log').write_text(
         'unit: frame=12 id=7 own=2 tp=1a x=1.5 y=2.0 z=0.0 hd=0.100 st=1 goal=0 gp=3.0:4.0:0.0 cmd=ffffffff in=0 s=0.0.0.0\n'
