@@ -2007,7 +2007,6 @@ expect = "first(chosen) is not None and (first(other) is None or first(chosen) <
 id = "a_first_factory_of_a_kind_waits_for_build_extra_factory_min_time"
 scene = {build = "aiskxf", check = "xf", until = 240}
 each = [{build = "aiskxf", lo = 140, hi = 175}, {build = "aiskxf9", lo = 195, hi = 235}]
-item = "AI 人格/AIPersonalityDefinition.BuildExtraFactoryMinTime"
 bench = """\
 B 12-11 (aiskvveh, BuildExtraFactoryMinTime 30 s / 99999 s; runs CampAISkXFXf_mcp_1210_222012, CampAISkXF9Xf_mcp_1210_222308): \
 the airfield stands s153 with 30 s (FACTORY's first-of-a-kind entry), s218 with 99999 s (TECH only); both AIs' own \
