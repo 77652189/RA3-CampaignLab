@@ -23,7 +23,7 @@ def test_a_default_spot_is_not_failed_by_its_own_entry_only_by_others():
     its refinery at 1111,1604); the others' passage points hold it 300 off: aiskirm's node A (106 off node B's) and,
     the nodes facing pi, aiskin0r's (227 off) still fail (bench: ring 5 / the yard's fallback)."""
     from engine.ai.spots import Spots
-    me = NS(settings=NS(borders=[], border=0), open_at=lambda x, y: True, clear=Spots.clear,
+    me = NS(settings=NS(borders=[], border=0), open_at=lambda x, y, t=None: True, clear=Spots.clear,
             allied_ok=lambda x, y: True, _node_offset=lambda n: 180.0)
 
     def search(nodes, tried, yard):

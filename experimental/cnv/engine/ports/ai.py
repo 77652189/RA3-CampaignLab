@@ -139,6 +139,10 @@ class PlayerSystems:
         """The templates of the factory's queued production jobs."""
         return [j['template'] for j in self._production.jobs(factory.serial)]
 
+    def owed(self, player):
+        """What the player's queued production jobs will still take (Production.owed)."""
+        return self._production.owed(player)
+
     def cancel(self, factory):
         """The factory's queued jobs taken off, what they had paid given back to their owners."""
         for j in self._production.jobs(factory.serial):

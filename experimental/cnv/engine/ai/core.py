@@ -119,7 +119,7 @@ MODEL_HOOKS = {
            ('refinery_spot', lambda b: lambda ai, frame, template: b.refinery_spot(template)),
            ('factory_menu', lambda b: lambda t: [u for u in b.host.menu(t) if b.host.standard(u)]),
            ('no_conyard', 'no_conyard'), ('mcv', lambda b: b.host.pullback.army(b).get('MCVTemplate')),
-           ('economy', 'economy'), ('cancel_all', 'cancel_all'), ('sell_for', 'sell_for'), ('danger', 'danger'),
+           ('economy', 'economy'), ('owing', 'owing'), ('cancel_all', 'cancel_all'), ('sell_for', 'sell_for'), ('danger', 'danger'),
            ('pack', lambda b: lambda ai, frame, yard: b.give('pack', yard)[0]),
            ('thing', lambda b: b.host.pullback.army(b).get('PrimaryResourceThingToBuild')),
            # BEST_UNIT_* scores with host.efficiency (SimAI.efficiency): the build states then take the idle

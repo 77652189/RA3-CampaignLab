@@ -253,6 +253,11 @@ class Build:
         return [[(b.template, rel(b.owner)) for b in live
                  if math.hypot(b.x - f.x, b.y - f.y) <= distance + (b.radius or 0.0)] for f in ready]
 
+    def owing(self, ai):
+        """AIPlayer.owing: what its factories' jobs and its yards' structures (not the defences') still take."""
+        return self.systems.owed(self.player) + sum(j['cost'] - j['paid'] for k, q in self.yard_q.items()
+                                                    if not isinstance(k, tuple) for j in q)
+
     def yard_due(self, frame):
         world, systems = self.world, self.systems
         for name in list(self.yard_q):
