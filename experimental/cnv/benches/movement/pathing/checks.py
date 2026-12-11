@@ -1928,8 +1928,9 @@ def engine_formation_player():
                     t.scripts.append(Script(f'Test - {counter} {cx:.0f} {dy:+.0f}',
                                             [('NAMED_INSIDE_AREA', n, a) for n in members for a in (box, goal)],
                                             [('INCREMENT_COUNTER', 1, counter)], once=False))
-        t.expect = [('plain', 100, '==', 22), ('formation', 100, '==', 22),
-                    ('formation 紧凑帧', 100, '>', 0), ('plain 紧凑帧', 100, '==', 0)]
+        # Logic seconds (12-11, D: both lanes in by s51, formation 紧凑帧 from s51, the run reads to s90; as s above).
+        t.expect = [('plain', 60, '==', 22), ('formation', 60, '==', 22),
+                    ('formation 紧凑帧', 60, '>', 0), ('plain 紧凑帧', 60, '==', 0)]
         return t
 
 
