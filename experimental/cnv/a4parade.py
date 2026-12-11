@@ -7,16 +7,16 @@ The normal editor map, the old A4 mission and the engine are left untouched.
 """
 import json
 import struct
-from math import atan2, dist, pi, sqrt
+from math import atan2, dist, pi
 from pathlib import Path
 from types import SimpleNamespace
 
+import a4festival as fete
 import maplight
 import mapsprite
 import mapstudy
 import mapxml
 import newmap
-import w3x
 from ctx import CAPTION
 from mapscript import MapFile
 from model import Script, square
@@ -35,39 +35,24 @@ def vehicles():
     yield convoy.truck(speed=52)
     rm = mapsprite._load('retail_mesh')
     by = rm.library()
-    tray = rm.load(by, 'ap_snowycargocontainer01')
-    lamp = rm.load(by, 'th_lantern02.newskin')
 
-    def part(label, mesh, size, xyz, turn=False, swatch=None):
-        def rotate(x, y, z):
-            return (-y, x, z) if turn else (x, y, z)
+    def mesh(name):
+        return rm.load(by, name)
 
-        vertices, normals, uv = [], [], []
-        for pt, normal, (u, v) in zip(mesh['vertices'], mesh['normals'], mesh['uvs'], strict=True):
-            vertices.append(tuple(k*s+a for k, s, a in zip(rotate(*pt), size, xyz)))
-            nv = [k/s for k, s in zip(rotate(*normal), size)]
-            length = sqrt(sum(k*k for k in nv)) or 1
-            normals.append(tuple(k/length for k in nv))
-            uv.append((u, 1-v) if not swatch else (swatch[0]/256, 1-swatch[1]/256))
-        return label, 0, (vertices, normals, uv, mesh['triangles'])
-
-    for i, (figure, scale) in enumerate(zip(FIGURES, (1.22, 1.41, 1.52)), 1):
+    for i, figure in enumerate(FIGURES, 1):
         model = f'CNParadeCar{i}'
-        parts = [part('FloatDeck', tray, (1.51, 1.94, .31), (2, 0, 16.4)),
-                 part('Snow', rm.load(by, figure), (scale,)*3, (1, 0, 21.8), True, (49, 186))]
-        for j, x in enumerate((-22, 25)):
-            for k, y in enumerate((-14, 14)):
-                parts.append(part(f'Lantern{j}{k}', lamp, (.62, .62, .67), (x, y, 21.9), False, (96, 115)))
-        unit = convoy.truck(id=f'CNV_Festival{i}', cargo=model, speed=30, look_as=None)
+        unit = convoy.truck(id=f'CNV_Festival{i}', cargo=model, speed=21.6, look_as=None)
         unit.xml = unit.xml.replace(f'ART:{model}.w3x', f'DATA:CNVUnits/Data/{model}.xml')
-        unit.files[model+'.xml'] = w3x.rig_model(model, [], parts, ('CNCargo', 'CNCargo_NRM', 'CNCargo_SPM'))
+        fete.dress_float(unit, model, i, mesh, mesh(figure))
         yield unit
+    yield from fete.performers(mesh)
+    yield from fete.illuminations()
 
 
 def scene(sites, units):
     x, y = sites['plaza_2']
     ax, ay = sites['procession_8']   # where the back lane rejoins the convoy
-    marks = {'Tower View': (x+12, y+125), 'Alley': (ax-4, ay-4), 'Queue': (ax+64, ay-22),
+    marks = {'Dance View': (x-28, y+71), 'Tower View': (x+12, y+125), 'Alley': (ax-4, ay-4), 'Queue': (ax+64, ay-22),
              'Wait here': (ax, ay+180), 'Crossing': (x+79, y-8), 'Turn': (x+236, y+41), 'Harbour road': (x+360, y+114)}
     actors = {}
     for i, van in enumerate(VANS[:3]):
@@ -75,7 +60,7 @@ def scene(sites, units):
     extra = VANS[-1]
     actors[extra] = (units[0].id, (ax, ay+242), -pi/2)
     for i, car in enumerate(FLOATS):
-        d = 142+100*i
+        d = 291+99*i
         actors[car] = (units[i+1].id, (x-.40*d, y+.9165*d), atan2(-.9165, .40))
         marks['End '+car] = (x+.40*(451-i*91), y-.9165*(451-i*91))
     for i, van in enumerate(VANS):
@@ -117,12 +102,50 @@ def scene(sites, units):
     def inside(actor, zone):
         return 'NAMED_INSIDE_AREA', actor, zone
 
-    add('open', [], ('MAP_REVEAL_ALL_PERM', 'Player_1'), arm('view', .55), arm('roll', 4.4))
-    add('view', [alarm('view')], ('MOVE_CAMERA_TO', 'Tower View', .35, 0., 1., 1.), ('ZOOM_CAMERA', 1.35, .4, 0., 0.),
-        say('COUNT', '沃斯：三辆运输车，全部到齐。等花车先过。', 4.8))
+    # The dragon and its seven carriers walk down the diagonal ahead of the three floats.
+    troupe = []
+    for i in range(fete.DANCERS):
+        d = 84+21.8*i
+        tag = f'Dancer{i}'
+        offset = 0 if i == 0 else (-13 if i % 2 else 13)
+        u, v = x+.9165*offset-.4*d, y+.4*offset+.9165*d
+        actors[tag] = ('CNFestivalLead' if not i else 'CNFestivalBearer', (u, v), atan2(-.9165, .40))
+        marks[tag+' south'] = (u+.4*670, v-.9165*670)
+        troupe.extend(move(tag, tag+' south'))
+
+    def kerb(at, side):
+        return x-.4*at+.9165*side, y+.9165*at+.4*side
+
+    walkers = []
+    for i, (d, side) in enumerate([(105, 69), (148, -62), (302, -64), (331, 69)]):
+        tag = f'Visitor{i}'
+        actors[tag] = (fete.GUESTS[i%2], kerb(d, side), atan2(-.9165, .40))
+        marks[tag+' rail'] = kerb(d-54, side)
+        walkers.extend(move(tag, tag+' rail'))
+
+    def sky(index, dx, dy):
+        key = 'Sky'+str(index)
+        marks[key] = (x+dx, y+dy)
+        return ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', 'Light'+str(index), fete.FIRE[index%2],
+                'Player_2/teamSnowSky', key)
+
+    # The camera settles and the fireworks stop before the extra van joins.
+    add('open', [], ('MAP_REVEAL_ALL_PERM', 'Player_1'), arm('view', .55), arm('roll', 6.5), arm('pull back', 9.2),
+        arm('dance', 1.15), arm('spark', 2.55), arm('echo', 3.22), arm('bloom', 5.55))
+    add('dance', [alarm('dance')], *troupe)
+    add('gold', [alarm('spark')], sky(0, 110, 55), *walkers)
+    add('sky blue', [alarm('echo')], sky(1, 192, 8))
+    add('second gold', [alarm('bloom')], sky(2, -160, 99))
+    add('finale', [flag('go')], sky(3, 304, 129), arm('salute', .82), arm('last', 2.33))
+    add('twin lights', [alarm('salute')], sky(4, 93, 59), sky(5, -86, 124))
+    add('last peony', [alarm('last')], sky(6, 221, 33))
+    add('view', [alarm('view')], ('MOVE_CAMERA_TO', 'Dance View', .35, 0., 1., 1.), ('ZOOM_CAMERA', 1.04, .4, 0., 0.),
+        say('COUNT', '沃斯：三辆，都到了。让舞龙队先过吧。', 4.8))
+    add('open the view', [alarm('pull back')], ('MOVE_CAMERA_TO', 'Tower View', 2.9, 0., 1., 1.),
+        ('ZOOM_CAMERA', 1.35, 2.9, .45, .45))
     add('street', [alarm('roll')], *(action for car in FLOATS for action in move(car, 'End '+car)))
     add('procession reaches tower', [inside(FLOATS[0], 'Banner')], set_flag('crowd'), *move(extra, 'Alley'),
-        say('CHECK', '沃斯：留意队尾。有可疑车辆，点选它核验通行证。', 5.0))
+        say('CHECK', '沃斯：这条街今天只发了三张通行证。', 5.0))
     add('turn out', [flag('crowd'), inside(extra, 'Emerging')], set_flag('turning'), *move(extra, 'Queue'))
     add('fourth queued', [flag('turning'), inside(extra, 'Joined')], set_flag('joined'), arm('inspect', 6.6))
     for car in FLOATS:
@@ -182,6 +205,11 @@ def prototype(units):
             mapxml.add_team(m, 'team'+actor, 'Player_2')
             objs.kids.append(mapxml.object_node(m, {}, 0, model, *pt, 0, angle, objectName=actor,
                                                originalOwner='Player_2/team'+actor, uniqueID='Tower '+actor))
+        mapxml.add_team(m, 'teamSnowSky', 'Player_2')
+        extras = fete.streets(*sites['plaza_2'], mapxml.objects(m))
+        for i, (typ, px, py, z, angle) in enumerate(extras):
+            objs.kids.append(mapxml.object_node(m, {}, 0, typ, px, py, z, angle,
+                                               originalOwner='PlyrCivilian/teamPlyrCivilian', uniqueID=f'Snow spectator {i}'))
         newmap.clear_scripts(m)[2].kids += _script_nodes(m, scripts)
         m.set_trigger_areas(areas)
         light = maplight.lighting(m)
@@ -199,7 +227,7 @@ def prototype(units):
         container.__dict__.update(m.__dict__)
         return {k: (ART/('A4Hokkaido'+suffix+'.tga')).read_bytes() for k, suffix in [('small', ''), ('art', '_art')]}
 
-    placed = [SimpleNamespace(template=u.id) for u in units]
+    placed = [SimpleNamespace(template=u.id) for u in units if u.id not in fete.FIRE]
     files, templates, extra, own, strings = _unit_parts(units, placed, set())
     return ModSpec(name=NAME, mission=NAME, map_name=NAME, map_edits=(edit,), border_names=('Hokkaido',),
                    unit_files=tuple(files), templates=templates, extra_all=tuple(extra), extra_own=tuple(own),
