@@ -62,13 +62,13 @@ def _rocket(s, fire, behaviors, parent=''):
 
 
 @pytest.mark.parametrize('own, parent', [(BEZIER, ''), ('', BEZIER)], ids=['own', 'inherited'])
-def test_a_bezier_rocket_lands_a_fixed_time_after_launch(weapon_world, own, parent):
-    """BezierProjectile, its own or its parent's: the hit is queued BEZIER_FRAMES after launch whatever the distance
-    (bench E168)."""
+def test_a_bezier_rocket_lands_its_curves_frames_after_launch(weapon_world, own, parent):
+    """BezierProjectile, its own or its parent's (bench E168): no WeaponSpeed (999999), no Acceleration -- the fewest
+    points, 2, a point a frame from the start, the burst 2 updates after the last (projectile.curve_frames)."""
     s, fire = weapon_world
     start, before, target = _rocket(s, fire, own, parent)
     assert target.hp == before
-    assert [(hit[0], hit[2] > 0) for hit in s._harm().projectile_hits] == [(start + 70, True)]
+    assert [(hit[0], hit[2] > 0) for hit in s._harm().projectile_hits] == [(start + 4, True)]
 
 
 @pytest.mark.parametrize('behaviors', ['', f'<!-- {BEZIER} -->'], ids=['none', 'commented'])

@@ -214,16 +214,19 @@ def mend(world, dt, fires, live):
 
 def straight_speed(projectile, own):
     """The projectile template's flight (registry.Context.speed, cached in Damage.projectile_speeds): ProjectileUpdate
-    StateMachine="StraightLineProjectile"'s MoveInStraightLine MuzzleVelocity (map units a frame); flight.BEZIER for a
-    BezierProjectile; flight.NO_FLIGHT for a template of its own (no inheritFrom) with no flight module at all (bench
+    StateMachine="StraightLineProjectile"'s MoveInStraightLine MuzzleVelocity (map units a frame); a flight.Curve for a
+    BezierProjectile (a height its Min..Max mean); flight.NO_FLIGHT for a template of its own (no inheritFrom) with no flight module at all (bench
     E168 engine_bezier_e: the rocket without its BezierProjectile never reaches its victim); 0 for any other flight or
     no file. The first flight module up the inheritFrom chain answers, comments not counted (review 1121mm #4)."""
     try:
         xml = ''
         for _, text in simunits.xml_chain(projectile, own):
             xml = re.sub(r'<!--.*?-->', '', text or '', flags=re.S)
-            if '<BezierProjectile' in xml:
-                return flight.BEZIER
+            if bezier := re.search(r'<BezierProjectile\b[^>]*', xml):
+                a = lambda k: tport.num((tport.attr(bezier.group(0), k) or '').rstrip('%'))      # noqa: E731
+                h = [(a(k + 'Min') + a(k + 'Max')) / 2 if a(k + 'Max') else a(k + 'Min') for k in ('FirstHeight', 'SecondHeight')]
+                return flight.Curve(*h, a('FirstPercentIndent') / 100, a('SecondPercentIndent') / 100,
+                                    a('CurveFlattenMinDist'), a('Acceleration'))
             update = next(tport.blocks(xml, 'ProjectileUpdate'), None)
             if update:
                 movement = next(tport.blocks(update[1], 'MoveInStraightLine'), ('', ''))

@@ -1,4 +1,5 @@
 """ProjectileNugget (step N1): a straight-line shell flies, its damage fixed at launch, and lands frames later."""
+import collections
 import math
 
 from engine.combat.registry import accumulate, nugget
@@ -9,11 +10,10 @@ from engine.kernel import interfaces
 # hit 67 frames after the order)
 COMPOUND = ('hit_modifiers', 'line', 'emp_seconds', 'strip_max_health', 'sd', 'dot', 'contained',
             'special_powers', 'attach', 'lift')
-# Context.speed's two non-speed answers (host.straight_speed). A Bezier rocket lands a fixed time after launch whatever
-# the distance (docs/engine/missile.md 1: retail V4 at 250 and 450 alike, launch 35-40 frames after the order and
-# first hit at 108; INFERRED: the flight's 70 of them); a shell with no flight module never lands (bench E168).
-BEZIER, NO_FLIGHT = -1.0, -2.0
-BEZIER_FRAMES = 70
+# Context.speed's non-speed answers (host.straight_speed): a BezierProjectile's curve (curve_frames), a shell with no
+# flight module, which never lands (bench E168).
+Curve = collections.namedtuple('Curve', 'h1 h2 i1 i2 flatten accel')
+NO_FLIGHT, BEZIER_FRAMES = -2.0, 70
 # A straight shell hits when it is this far outside the target's bounding circle: every retail straight shell's
 # MinTargetDistance (INFERRED as that; bench E250 engine_projupd with engine_shot's shells -- 2 + 5 / 7 / 9 / 11 frames
 # at 250-550 for MuzzleVelocity 50, 2 + 17 at 450 for 25, on a Hammer of radius 24.4 -- puts it between 0.6 and 25.6)
@@ -54,6 +54,37 @@ def arrive(hit, hurt, detonate, clear):
         accumulate(hurt, target, damage, attacker)
 
 
+def curve_frames(c, d, speed):
+    """Frames from launch to burst of a BezierProjectile fired d away at `speed` a frame (WeaponSpeed / 15), INFERRED
+    from the module's fields: the flat profile's control points at the indents and heights (both shrunk under
+    CurveFlattenMinDist), its length cut in n = ceil(length / speed) points, 2..42 (a longer path is not slower);
+    Acceleration starts the shell at 0 until its speed reaches a point's spacing, then a point a frame; it bursts 2
+    updates after the last. Bench: aitranstp's Twinblade clip released f120 lands f142 (21 here). INFERRED: a slow
+    starter (0 < Acceleration < 1: the V4s, MIRV, Mecha King) flies the V4's measured 70 (missile.md 1, 250 and 450
+    alike); this walk has the V4 at 74-77, the 4-6 frames unexplained (A586b: snap rules, z, update order tried)."""
+    if 0 < c.accel < 1:
+        return BEZIER_FRAMES
+    k = min(1.0, d / c.flatten) if c.flatten else 1.0
+    p = ((0.0, 0.0), (c.i1 * d, c.h1 * k), (c.i2 * d, c.h2 * k), (d, 0.0))
+
+    def segs(m):            # the m - 1 segment lengths of m points at even steps of the curve's parameter
+        pts = [tuple(sum(w * q[j] for w, q in zip(((1 - s) ** 3, 3 * s * (1 - s) ** 2, 3 * s * s * (1 - s), s ** 3), p))
+                     for j in (0, 1)) for s in (i / (m - 1) for i in range(m))]
+        return [math.dist(a, b) for a, b in zip(pts, pts[1:])]
+    n = max(2, min(42, math.ceil(sum(segs(65)) / speed))) if speed > 0 else 42
+    lengths, v, flown, f, step, snap = segs(n), 0.0, 0.0, 0, 0, not c.accel
+    while not snap and step < n:        # speeding up: flown grows by v, v by accel, until a passed segment is no
+        f, flown, v, done = f + 1, flown + v, v + c.accel, 0.0      # longer than v
+        for step, seg in enumerate(lengths, 1):
+            snap = snap or seg <= v
+            if flown < done + seg:
+                break
+            done += seg
+        else:
+            step = n
+    return f + n + 2 - step
+
+
 @nugget('Projectile', 'launch')
 class Projectile:
     """A straight shell (the host's `speed` > 0) and no compound effect takes the volley over: damage through armor
@@ -77,11 +108,13 @@ class Projectile:
         w = context.weapon
         if speed == NO_FLIGHT:
             return True
-        if (speed == BEZIER or speed > 0) and not any(w.get(k) for k in COMPOUND):
+        curve = speed if isinstance(speed, Curve) else None
+        if (curve or speed > 0) and not any(w.get(k) for k in COMPOUND):
             t, by = context.target, context.by
             w = dict(w, shots=context.n) if w.get('suppression') else w     # the fields it lays (host.projectile_detonate)
             gap = math.hypot(t.x - by.x, t.y - by.y) - (t.radius or 0.0) - REACH
-            frames = BEZIER_FRAMES if speed == BEZIER else max(0, math.ceil(gap / speed))
+            frames = (curve_frames(curve, math.hypot(t.x - by.x, t.y - by.y), w.get('weapon_speed', 0) / 15) if curve
+                      else max(0, math.ceil(gap / speed)))
             # GUESSED until dynamic-armor bench: snapshot scalars at launch (the flank too: bench engine_inform_ai,
             # the side-facing miners' 68 %, from the launch)
             damage = context.n * w['dmg'] * by.dealt * context.hit(t, w['type'])

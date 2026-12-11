@@ -1748,7 +1748,7 @@ mismatch = "sim (coarse clock) 98 at s23, 62 at s34, 18 at s47 (3.3 %/s, rockets
 
 [[reading]]
 id = "twinblade_plant_damage_player"
-scene = {build = "aitranstp", check = "a", until = 40}
+scene = {build = "aitranstp", check = "a", until = 40, shot_clock = true}
 bench = "E 2026-11-21 aitranstp (the Twinblade the player's own, a start script force-attacks the plant; CampAITransTPA_mcp_1121_170850, ~6 logic frames a wall second, read by index.json's frames as logic seconds): 72 at f156 (s10.4), 42 at f300 (s20), 11 at f432 (s28.8), 2 at f549 (s36.6). ra3ext uahit (every hit on the plant, object 3132, 1000 hp): the cannon 2.5 a hit from f55; the four clips f142-155 / f278-291 / f413-429 / f550, every one of 8 rockets 25 off the plant (200 a clip); the plant dies to clip 4's first rocket; 3174 (150 hp) is what stands in its place after"
 proves = "the Twinblade's two weapons at a structure: AUTO_CANNON 2.5 a round and a clip of 8 x 25 every ~135 frames (ClipSize 8, ClipReloadTime 8 s), every clip landing"
 expect = [
@@ -1760,11 +1760,12 @@ expect = [
 
 [[reading]]
 id = "twinblade_plant_lasts_to_the_fourth_clip"
-scene = {build = "aitranstp", check = "a", until = 40}
+scene = {build = "aitranstp", check = "a", until = 40, shot_clock = true}
 bench = "the same run: the plant 6 to 3 % at f495-540 (s33-36), dead at f550 (s36.7)"
-proves = "the cannon between clips: ~3.75 hp a second at the end, the 4th clip the kill"
+proves = """the cannon between clips: ~3.75 hp a second at the end, the 4th clip the kill. Frame clock (A586): clips \
+released f120 / 256 / 392 / 528 land 21 frames on (the rocket's BezierProjectile, projectile.curve_frames), the plant \
+4 to 1 at s33-36, dead s37; the coarse tick's steady cannon had it 0 from s32"""
 expect = ["min(win(33, 36, '电厂血')) >= 1"]
-mismatch = "sim (coarse clock) 0 from s32: its cannon is steady 10.6/s; the bench's comes in bursts (2.5 every 2 frames, then every 10), the first clip 87 frames after the first round"
 
 
 [[reading]]
