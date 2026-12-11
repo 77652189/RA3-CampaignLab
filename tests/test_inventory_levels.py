@@ -103,3 +103,7 @@ def test_a_banned_building_is_not_reached_by_its_ban():
     # WallBuilderBehavior is not A1's
     uses, _ = inventory_levels.level_uses('a1')
     assert (inventory_levels.MODULE, 'Behaviors/WallBuilderBehavior') not in uses
+    # the retail scripts' form (inventory_retail, A580): a lower-case name, an int flag; an allow does bring it in
+    assert inventory_levels.brought_in('ALLOW_DISALLOW_ONE_BUILDING', ['<This Player>', 'alliedwallpiece', 0]) == set()
+    assert 'alliedwallpiece' in inventory_levels.brought_in('ALLOW_DISALLOW_ONE_BUILDING',
+                                                            ['<This Player>', 'alliedwallpiece', 1])

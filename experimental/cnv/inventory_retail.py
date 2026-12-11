@@ -68,7 +68,7 @@ def scope():
                 (I.ACTION, simcoverage.refined(m.group(2), args))
             out[key].setdefault(short, set())
             lines[short][key] += 1
-            named |= {a for a in args if isinstance(a, str)}
+            named |= L.brought_in(m.group(2), args)
         placed = {o['t'] for o in json.load(open(os.path.join(I.RETAIL_SCRIPTS, stem + '.json'),
                                                  encoding='utf-8'))['objects']}
         seeds = {t for t in placed | named if t.lower() in objs}

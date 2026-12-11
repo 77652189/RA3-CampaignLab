@@ -218,6 +218,14 @@ def reach(seeds, objs, weapons):
 
 
 # ---- what each level uses
+def brought_in(action, args):
+    """The template names a script action brings into a level: its string arguments, none for a ban (禁造: allow 0 keeps
+    the building out -- a1's 围墙 A579, six retail missions' A580)."""
+    if action == 'ALLOW_DISALLOW_ONE_BUILDING' and args and not args[-1]:
+        return set()
+    return {x for x in args if isinstance(x, str)}
+
+
 def level_uses(level):
     """{(part, name): set of example templates (modules, nuggets) or ()}, and the template names not found."""
     import parts
@@ -232,9 +240,7 @@ def level_uses(level):
             named |= {a for a in c[1:] if isinstance(a, str)}
         for a in s.do:
             out[(ACTION, simcoverage.refined(a[0], list(a[1:])))]
-            if a[0] == 'ALLOW_DISALLOW_ONE_BUILDING' and not a[-1]:
-                continue        # a ban (禁造) keeps the building out, it does not bring it in (a1's 围墙: A579)
-            named |= {x for x in a[1:] if isinstance(x, str)}
+            named |= brought_in(a[0], a[1:])
     objs, weapons = own_tables(mm.units)
     placed = {o.template for o in list(getattr(m.map, 'OBJECTS', [])) + list(mm.objects)} | {u.id for u in mm.units}
     seeds = placed | {n for n in named if n.lower() in objs}
