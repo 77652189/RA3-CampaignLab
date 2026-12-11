@@ -483,18 +483,23 @@ def voidj_test(m):
 
 
 def voidk_test(m):
-    """A573 H26: who shoots whom in v's O lane after the eject? 血M 血J: a digit a man / Javelin (k-th from the right),
-    its health in tenths (as voidh); 屋: the house's health in percent; 动: men FIRING_A + Javelins FIRING_A x 10 +
-    Javelins MOVING x 100 (bench only)."""
+    """A573 H26 / A575 H26a: who shoots whom in v's O lane after the eject, in logic frames? 帧: frames since the start
+    + the eject's frame (a man not ENCLOSED) x 10000; 血M 血J: a digit a man / Javelin (k-th from the right), its
+    health in tenths (as voidh); 屋: the house's health in percent."""
     t = void_test(m)
-    t.counters, t.scripts = [], [s for s in t.scripts if not s.name.startswith('Test - CNV_')]
+    t.counters, t.scripts = [('CNV_PkVoidK_T', '帧')], [s for s in t.scripts if not s.name.startswith('Test - CNV_')]
     men, jav = [_man('order', 's1', k) for k in range(5)], [_man('order', 'p1', k) for k in range(6)]
+    t.scripts[0].do.append(('SET_FLAG', 'PkK out', 0))
+    t.scripts += [Script('Test - pkk tick', [], [('INCREMENT_COUNTER', 1, 'CNV_PkVoidK_T')], once=False),
+                  Script('Test - pkk eject', [('FLAG', 'PkK out', 0)], [('INCREMENT_COUNTER', 10000, 'CNV_PkVoidK_T')],
+                         once=False)]
+    t.scripts += [Script(f'Test - pkk out {k}', [('TIMER_EXPIRED', 'Test Go'),
+                                                 ('UNIT_HAS_OBJECT_STATUS', u, status('ENCLOSED'), NOT)],
+                         [('SET_FLAG', 'PkK out', 1)]) for k, u in enumerate(men)]
     rows = {'M': [(10 ** k, ('UNIT_HEALTH', u, 3, 10 * j)) for k, u in enumerate(men) for j in range(1, 10)],
             'J': [(10 ** k, ('UNIT_HEALTH', u, 3, 10 * j)) for k, u in enumerate(jav) for j in range(1, 10)],
-            'H': [(1, ('UNIT_HEALTH', _house('order'), 3, j)) for j in range(1, 101)],
-            'F': [(1, ('UNIT_HAS_MODELCONDITION', u, 'FIRING_A')) for u in men] +
-                 [(s, ('UNIT_HAS_MODELCONDITION', u, c)) for s, c in ((10, 'FIRING_A'), (100, 'MOVING')) for u in jav]}
-    for key, label in (('M', '血M'), ('J', '血J'), ('H', '屋'), ('F', '动')):
+            'H': [(1, ('UNIT_HEALTH', _house('order'), 3, j)) for j in range(1, 101)]}
+    for key, label in (('M', '血M'), ('J', '血J'), ('H', '屋')):
         name = f'CNV_PkVoidK_{key}'
         t.counters.append((name, label))
         t.scripts.append(Script(f'Test - {name} zero', [], [('SET_COUNTER', name, 0)], once=False))
@@ -866,4 +871,4 @@ CHECKS = {'engine_garrison': {'in': garrison_test,      # the mod's name CampGar
           'engine_pkback': {'b': back_test},                  # A572 H25b: CampPkBackB
           'engine_pkjav': {'j': jav_test, 'f': lambda m: jav_test(m, True)},   # A573 H26b: CampPkJavJ / F
           'engine_pkjavx': {'x': lambda m: jav_test(m, True, JAVX)},             # A573 H26b: CampPkJavxX
-          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test, 'j': voidj_test, 'k': voidk_test}}              # A570 H7 / H8: CampPkVoidV
+          'engine_pkvoid': {'v': void_test, 'h': voidh_test, 'c': voidc_test, 'j': voidj_test, 'f': voidk_test}}              # A570 H7 / H8: CampPkVoidV

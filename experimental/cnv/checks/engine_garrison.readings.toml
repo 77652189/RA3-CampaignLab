@@ -257,8 +257,16 @@ mismatch = "模拟器 48（改前 40：粗算不留压制场）。剩下差在�
 
 [[reading]]
 id = "men_put_out_and_shot_at_by_javelins_lose_one_of_five_at_the_bench"
-scene = {build = "engine_pkvoid", check = "k", until = 41}
-bench = "engine_pkvoid k (CampPkVoidK_mcp_1210_130326) 血M 血J 屋 (血: man / Javelin k a digit x 10**k, its health in tenths): s12 99999 999999 37, s16 99999 777978 32, s18 99999 777978 24, s22 98799 477977 24, s29 95199 7773 24, s41 93085 50 24 -- engine_pkvoid v's O lane: six Javelins on a house at 37 %, its five men out"
+scene = {build = "engine_pkvoid", check = "f", until = 41}
+bench = "engine_pkvoid f (CampPkVoidF_mcp_1210_155041) 血M 血J 屋 (血: man / Javelin k a digit x 10**k, its health in tenths): s6 99999 987979 37, s7 99999 777978 28, s9 98799 477977 24, s12 95099 7772 24, s16 93085 50 24, s17-s41 93084 then 93093 0 24 -- engine_pkvoid v's O lane: six Javelins on a house at 37 %, its five men out (k's run CampPkVoidK_mcp_1210_130326 the same: 93085 50 24 at s41)"
 proves = "with suppression the five men out beat six Javelins losing one (A573: the Javelins' 5 a hit killed three)"
 expect = "sum(rows[40]['血M'] // 10 ** k % 10 == 0 for k in range(5)) == 1"
-mismatch = "模拟器死 2（改前 3）。另：H26a 台上标枪兵把楼从 37 打到 24 才转火（模拟器 31 就停），待带帧号重测"
+mismatch = "模拟器死 2（改前 3）。另：H26a 台上标枪兵出楼后还打空楼，见下一条"
+
+[[reading]]
+id = "javelins_shoot_an_emptied_house_one_more_round_after_the_eject"
+scene = {build = "engine_pkvoid", check = "f", until = 41}
+bench = "engine_pkvoid f (CampPkVoidF_mcp_1210_155041) 帧 (logic frames + the eject's frame x 10000) 屋: s5 1030103 37, s6 1180118 37, s7 1260133 28, s8 1260147 24, s9-s41 24 -- the reading above's run: the eject (the house under its REALLYDAMAGED 33.3 %) at frame 126, the house still falling 28 -> 24 over frames 133-147"
+proves = "after the eject the house loses ~9 points more (33 -> 24): one volley of six is ~5 (k's s16 32), so the missiles in the air at the eject and about one shot more a Javelin launched at the empty house"
+expect = "rows[40]['屋'] <= 26"
+mismatch = "模拟器出楼在第 119 帧、楼停在 31（粗算 0.5 s 一拍，出楼那拍起不再打楼，也没有空中的导弹）"
