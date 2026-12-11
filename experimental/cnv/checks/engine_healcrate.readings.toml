@@ -12,15 +12,14 @@ expect = "all(r['箱子位'] == 15 and r['满血位'] == 0 and r['On 兵血'] ==
 
 [[reading]]
 id = "the_movers_do_cross_the_crates"
-scene = {build = "engine_healcrate", check = "b", until = 18}
+scene = {build = "engine_healcrate", check = "b", until = 18, shot_clock = true}
 bench = """engine_healcrate:b, run_queue CampHealCrateB_mcp_1122_202838: 箱子位 / 路过位 / On 兵血 / Off 兵血 15 0 50 50 to s3, 15 8 50 50 s3-s4, \
 15 15 50 50 s4-s17"""
 proves = """the movers of a stand within 12 of their crate's centre (the Veh tank's bit from s3, all four from s4) and still no \
-crate goes: going round it is not why none is taken"""
+crate goes: going round it is not why none is taken. Frame clock (A584): 8 at s5, 15 from s6, ~2 s late (the coarse \
+tick's steps jumped the tank's 24-wide square: 7)"""
 expect = ["all(r['箱子位'] == 15 and r['On 兵血'] == 50 and r['Off 兵血'] == 50 for r in rows)",
           "rows[-1]['路过位'] == 15"]
-mismatch = """sim 路过位 7 from s6 (the three men, ~2 s late; the Veh tank's coarse-tick steps jump the 24-wide square), \
-bench 8 from s3, 15 from s4"""
 
 [[reading]]
 id = "a_player_ordered_mover_takes_no_crate_either"

@@ -235,7 +235,7 @@ expect = "all(at[k][3] == 46 for k in range(4, 25))"
 id = "acts_drop_own_every_store_drops"
 item = ["脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_CAMPAlliedBomberDrop2",
         "脚本动作 NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT:specialpowercampalliedbomberdrop2"]
-scene = {build = "engine_acts_drop", check = "own", until = 31}
+scene = {build = "engine_acts_drop", check = "own", until = 31, shot_clock = true}
 bench = """own, bench 11-17 `run_queue engine_acts_drop:own` (CampActsDropOwn_mcp_1117_034720, round 272): 机 兵 敌 援 s1 0 0 0 0 | \
 s2-s12 0 46 0 0 | s13-s31 0 46 46 46 -- DP's button at 3 s, DS by name and DA's AI-handed button at 12 s, each a full load"""
 proves = """sim act_ability._drop: the button, the cast by name (script_cast) and an AI's store alike bring 6 GIs + 4 \
@@ -247,14 +247,13 @@ expect = ["all(at[k][1] == 46 for k in range(4, 31))", "all(at[k][2:] == [46, 46
 
 [[reading]]
 id = "acts_drop_own_far_spot_late"
-scene = {build = "engine_acts_drop", check = "own", until = 31}
+scene = {build = "engine_acts_drop", check = "own", until = 31, shot_clock = true}
 bench = """own as above: s12 (mission 14, 2 s after the 12 s presses) 敌 援 0 0 -- DS's / DA's square starts 300 north of the \
 store, the load not there yet"""
-proves = "sim the bombers' start from rest: 300 off takes more than 2 s"
+proves = """300 off takes more than 2 s: on the frame clock 46 46 from 15 (bench s13), the coarse tick's 46 at 14 was its \
+step (A584); the bombers' wait and AccelerationSeconds 1 s are still not modelled (L2 locomotion's)"""
 let = {at = "dict(zip(times, vals(rows)))"}
 expect = "at[14][2:] == [0, 0]"
-mismatch = """sim 46 46 at 14: the bombers fly at full speed from their making (no wait, no acceleration: L2 locomotion's); \
-bench 0 0 (air: ~6 frames' wait, then AccelerationSeconds 1 s to Speed 150 fits 店 / 近)"""
 
 [[reading]]
 id = "acts_drop_at_frames"
@@ -392,7 +391,7 @@ mission k + 2): 兵 援 s1-s2 46 0 | s3 92 0 | s4 92 46 | s5-s13 92 92 -- the pr
 store's line (the two bombers made 35 north of it), then 12 GIs + 8 Javelins round each spot, the player's and s5's"""
 proves = """sim act_ability._drop: the store's other OCL (OCL_CAMPAlliedBomberDrop1: four bombers at x / y +-35) brings \
 12 GIs + 8 Javelins to the spot, the player's press and an AI-handed store's alike. The sim is a reading early after the \
-press (46 -> 92 at 4, 援 at 5 / 6): the bombers' start from rest, acts_drop_own_far_spot_late's mismatch (R2)"""
+press (46 -> 92 at 4, 援 at 5 / 6): the bombers' start from rest is not modelled (R2)"""
 let = {at = "dict(zip(times, vals(rows)))"}
 expect = ["at[3] == [46, 0]", "all(at[k] == [92, 92] for k in range(7, 15))"]
 
