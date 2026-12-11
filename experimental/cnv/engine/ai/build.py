@@ -164,13 +164,12 @@ class Build:
         where they stand (no yard time: a Soviet one's unpacking is its building -- "queued or being built"; without
         it the AI ordered 13 plants in 10 s, Infinity Isle seed 1, while the bench's Soviet built 4 in 12 minutes),
         and the structure templates it owns."""
-        world, systems = self.world, self.systems
-        sup, dem = systems.power(self.player)
-        queued = sum(simunits.energy(j['template'], world.own) for q in self.yard_q.values() for j in q) + \
-            sum(simunits.energy(b.template, world.own) for b in world.living()
-                if b.owner == self.player and b.unpack_end is not None and frame < b.unpack_end
-                and not simunits.production(b.template, world.own)[1])
-        owned = {b.template for b in world.living() if b.owner == self.player and 'STRUCTURE' in b.kinds}
+        own, mine = self.world.own, [b for b in self.world.living() if b.owner == self.player]
+        sup, dem = self.systems.power(self.player)
+        queued = sum(simunits.energy(j['template'], own) for q in self.yard_q.values() for j in q) + \
+            sum(simunits.energy(b.template, own) for b in mine
+                if b.unpack_end is not None and frame < b.unpack_end and not simunits.production(b.template, own)[1])
+        owned = {b.template for b in mine if 'STRUCTURE' in b.kinds}
         return sup, dem, queued, owned
 
     def build(self, template):
