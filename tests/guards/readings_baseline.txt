@@ -23,7 +23,7 @@
 19 experimental/cnv/checks/engine_a1toll.readings.toml
 1 experimental/cnv/checks/engine_activate.readings.toml
 11 experimental/cnv/checks/engine_alliedpower.readings.toml
-5 experimental/cnv/checks/engine_animal_e.readings.toml
+6 experimental/cnv/checks/engine_animal_e.readings.toml
 1 experimental/cnv/checks/engine_areaally.readings.toml
 2 experimental/cnv/checks/engine_areaoverlap.readings.toml
 2 experimental/cnv/checks/engine_areaself.readings.toml

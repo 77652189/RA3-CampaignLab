@@ -92,6 +92,30 @@ def check(m, firing=False):
     return t
 
 
+def check_wander(m):
+    """A587: the module's wander (WanderUpdateTimer 1 s, WanderPercentage 25, 15-50 away) left no trace in a's 100
+    square. A half-side 8 square instead: bits Near 1 / Off 2 / Far 4 once one is out of it, frames Near / Far stand
+    in it. Predicted: Near and Far out within 240 (no wander in 16 tries of 25 % is 1 %), Off never: wleft 5."""
+    t = Test()
+    t.counters = [('A587Frame', 'frame'), ('A587Left', 'wleft'), ('A587NearIn', 'nearin'), ('A587FarIn', 'farin')]
+    t.scripts = [Script('Test - clock', [('COUNTER', 'A587Frame', 0, 240)],
+        [('INCREMENT_COUNTER', 1, 'A587Frame')], once=False)]
+    for tag, bit in [('Near', 1), ('Off', 2), ('Far', 4)]:
+        name, enemy, area = m.role(tag).name, m.role(tag + ' enemy').name, 'A587 home ' + tag
+        t.areas[area] = square(*m.point(tag), 8)
+        t.scripts += [
+            Script('Test - quiet ' + tag, [], [('UNIT_CHANGE_OBJECT_STATUS', enemy, 'NO_ATTACK', 1),
+                                               ('UNIT_CHANGE_OBJECT_STATUS', enemy, 'IMMOBILE', 1)]),
+            Script('Test - out ' + tag, [('COUNTER', 'A587Frame', 0, 241), ('NAMED_INSIDE_AREA', name, area, 'NOT')],
+                   [('INCREMENT_COUNTER', bit, 'A587Left')])]
+        if tag != 'Off':
+            t.scripts.append(Script('Test - in ' + tag, [('COUNTER', 'A587Frame', 0, 240),
+                ('NAMED_INSIDE_AREA', name, area)], [('INCREMENT_COUNTER', 1, f'A587{tag}In')], once=False))
+    t.expect = [('frame', 0, 'ever==', 240), ('wleft', 0, 'ever==', 5)]
+    t.bench = [('bench_watch', dict(seconds=100, every=1, sheet=False, lines=4, until='c1>=240'))]
+    return t
+
+
 # A546 (2026-12-04): what E192 left -- the civilian was p1's (retail civilians are
 # PlyrCivilian's) and nothing touched it. Lanes (tag, pad, owner, how), bit 1, 2, 4 ..
 # by order; the enemy is a conscript 100 east (300 east for walk). quiet: NO_ATTACK and
@@ -163,7 +187,7 @@ def check_civ(m, build):
 
 MISSION = {'engine_animal_e': mission, 'engine_animalfire_e': lambda: mission(firing=True),
            **{b: (lambda b=b: mission_civ(b)) for b in LANES}}
-CHECKS = {'engine_animal_e': {'a': check},
+CHECKS = {'engine_animal_e': {'a': check, 'w': check_wander},
           'engine_animalfire_e': {'a': lambda m: check(m, firing=True)},
           **{b: {'a': lambda m, b=b: check_civ(m, b)} for b in LANES}}
 CONTROL_ARMS = {'engine_animal_e': ('Near', 'Off'), 'engine_animalfire_e': ('Near', 'Off'),

@@ -36,3 +36,11 @@ scene = {build = "engine_animaldmg_e", check = "a", until = 20}
 bench = "A546 frame 240, left 0, hurt 19, live 31: NAMED_DAMAGE 50 and an enemy walking onto it scare no civilian (work/re/a546_animal.md)"
 proves = "AnimalAIUpdate: script damage (p1's or PlyrCivilian's) and a moving enemy beside it start no flee"
 expect = "list(rows[-1].values()) == [240, 0, 19, 31]"
+
+[[reading]]
+id = "a_civilian_with_the_animal_module_wanders_off_and_one_without_stays"
+scene = {build = "engine_animal_e", check = "w", until = 17}
+item = "物体模块 AI/AnimalAIUpdate"
+bench = "A587 2026-12-11 CampAnimalEW_mcp_1211_081012: wleft 1 from s4 (Near out of its half-side 8 square at f84), 5 from s9 (Far at f162); Off (no module) never; neither back in (nearin 84, farin 162 to f240)"
+proves = "AnimalAIUpdate's idle wander: WanderPercentage 25 every 1 s, 15-50 away; the draws are random, so only who leaves is read, not when"
+expect = ["rows[-1]['wleft'] == 5", "rows[-1]['nearin'] < 240 and rows[-1]['farin'] < 240"]
