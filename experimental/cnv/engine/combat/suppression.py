@@ -13,7 +13,10 @@ class Suppression:
         return weapon.get('suppression') or None
 
     def apply(self, context, fields):
-        t, now = context.target, context.world.frame_now()
-        for radius, value, seconds in fields:
-            context.suppression_fields.extend((now + context.frames(seconds), value, t.x, t.y, radius)
-                                              for _ in range(context.n))
+        lay(context.suppression_fields, fields, context.target, context.world.frame_now(), context.frames, context.n)
+
+
+def lay(out, fields, t, now, frames, n):
+    """The fields of n shots at t's place now: an instant hit's (above), a flying shell's at its landing (A583)."""
+    for radius, value, seconds in fields:
+        out.extend((now + frames(seconds), value, t.x, t.y, radius) for _ in range(n))

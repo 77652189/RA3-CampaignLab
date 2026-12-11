@@ -100,7 +100,7 @@ def picks(a, targets, aimable, tx, ty, q):
         lines = m.lines(i) if m is not None else (w,)   # a slot fires the first of its lines that takes the target
         fired.append(w)
         v = next((v for v in lines if isinstance(g, type(a)) and g.alive and g.serial in aimable and reaches(g, v)
-                  and q.can_hit(v, g) and q.side_sees(a.owner, g) and not q.shot_blocked(a, g, v)
+                  and q.can_hit(v, g) and (getattr(a.aiupdate, 'blind', False) or q.side_sees(a.owner, g)) and not q.shot_blocked(a, g, v)
                   and faces(i, g)), None)
         if v is not None:
             out.append(g)

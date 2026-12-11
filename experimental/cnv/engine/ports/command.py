@@ -541,8 +541,9 @@ class Commands:
             sent = []                       # a unit not there is ordered all the same and refuses nothing (as before)
             for b in units:
                 ok = r.order.order_attack(w, r.peers, b, t, cmd.force)
-                if b is not None:
+                if b is not None:   # a map script's named target is fired at unseen (know-how 36; A583 attackarea a)
                     sent.append(ok)
+                    b.aiupdate.blind = ok and cmd.by == 'script'
                 if ok and b is not None and cmd.arg('team') is not None:    # TEAM_ATTACK_TEAM ('' the default
                     # team's, f #2): the fight takes the team's next one when this dies; a refused one none (o #2)
                     w.team_targets[b.serial] = cmd.arg('team')

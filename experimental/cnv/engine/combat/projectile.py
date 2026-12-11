@@ -4,8 +4,10 @@ import math
 from engine.combat.registry import accumulate, nugget
 from engine.kernel import interfaces
 
-# a weapon with any of these flies no shell yet: its effects are dealt as a direct hit (the old fallback)
-COMPOUND = ('suppression', 'hit_modifiers', 'line', 'emp_seconds', 'strip_max_health', 'sd', 'dot', 'contained',
+# a weapon with any of these flies no shell yet: its effects are dealt as a direct hit (the old fallback). Suppression
+# flies, its fields laid at the landing (host.projectile_detonate; A583 engine_attackarea b: the dreadnought's V4 first
+# hit 67 frames after the order)
+COMPOUND = ('hit_modifiers', 'line', 'emp_seconds', 'strip_max_health', 'sd', 'dot', 'contained',
             'special_powers', 'attach', 'lift')
 # Context.speed's two non-speed answers (host.straight_speed). A Bezier rocket lands a fixed time after launch whatever
 # the distance (docs/engine/missile.md 1: retail V4 at 250 and 450 alike, launch 35-40 frames after the order and
@@ -77,6 +79,7 @@ class Projectile:
             return True
         if (speed == BEZIER or speed > 0) and not any(w.get(k) for k in COMPOUND):
             t, by = context.target, context.by
+            w = dict(w, shots=context.n) if w.get('suppression') else w     # the fields it lays (host.projectile_detonate)
             gap = math.hypot(t.x - by.x, t.y - by.y) - (t.radius or 0.0) - REACH
             frames = BEZIER_FRAMES if speed == BEZIER else max(0, math.ceil(gap / speed))
             # GUESSED until dynamic-armor bench: snapshot scalars at launch (the flank too: bench engine_inform_ai,

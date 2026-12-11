@@ -22,7 +22,7 @@ import re
 import engine.data.units as simunits
 import engine.ports.templates as tport
 import engine.objects.knock as simknock
-from engine.combat import attach, dot, leech, meta_impact
+from engine.combat import attach, dot, leech, meta_impact, suppression
 from engine.combat import projectile as flight
 from engine.combat import registry
 from engine.combat.range import in_range
@@ -446,7 +446,10 @@ class Damage:
         flight.queue(self.projectile_hits, when, target, damage, attacker, weapon, centre)
 
     def projectile_detonate(self, world, weapon, target, centre, attacker, peers):
-        """Dispatch the non-damage payload of a projectile arrival (engine/combat/meta_impact.detonate)."""
+        """Dispatch the non-damage payload of a projectile arrival (engine/combat/meta_impact.detonate; its suppression
+        fields, `shots` of them, A583)."""
+        suppression.lay(peers.suppression_fields, weapon.get('suppression') or (), target, world.frame_now(),
+                        simunits._frames, weapon.get('shots', 1))
         meta_impact.detonate(EffectHost(self, world, peers), weapon, target, centre, attacker)
 
     def meta_impact_detonate(self, world, weapon, centre, attacker, peers):
