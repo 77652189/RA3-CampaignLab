@@ -198,7 +198,7 @@ class Spots:
         default spot, 1111,1604 / 1535,1583 = 180 ahead of nodes at 45 / 135 degrees); its rings: ring i < Ticks
         (Ticks <= 0: none) at StartDistanceDelta + i x IncreaseTickAmount + the node's + the refinery's radius R
         (R INFERRED: the first shape's round, 75), in the node's facing + k x pi/16, k 0, -1, +1, -2, +2, -3, +3
-        (read). A spot: open ground, clear of every structure (spot()'s rounds) and passing the pre-check (PASSAGE_*,
+        (read). A spot: open_at, clear of every structure (spot()'s rounds) and passing the pre-check (PASSAGE_*,
         read). Every node fails: the general placement by the yard (D138 4 read that it falls through to it; the
         simulator's yard rings are INFERRED, F1: aiskin0 / aiskin1's stand 430-630 from the yard).
         bench 2026-11-14 CampaignLab engine_aiskirm rpx (B188, work/bench_results/<build>__rpx.json): aiskirm's two at
@@ -230,7 +230,11 @@ class Spots:
         if mk not in memo:
             memo.clear()
             yard = min(yards, key=lambda y: min((math.hypot(n.x - y.x, n.y - y.y) for n in nodes), default=0.0))
-            memo[mk] = (self._refinery_search(world, r, reach, near, start, inc, int(ticks), yards, nodes, mine, taken,
+            # the nearest-base distance also from its outposts (INFERRED, bench n1 B 12-11: the Allied third refinery
+            # stands on the default spot of the sea node 105 from its outpost, 1002 from the yard, while two served
+            # nodes 581 / 613 from the yard are within its 700 and would be tried first, rings and all)
+            bases = yards + [b for b in bodies if b.owner == self.player and 'OUTPOST' in b.kinds]
+            memo[mk] = (self._refinery_search(template, r, reach, near, start, inc, int(ticks), bases, nodes, mine, taken,
                                               shape, [n for n in nodes if self._near_builder(n, reach, bodies)])
                         or self.node_side_spot(yard, template, nodes)
                         or self.spot(yard, template))
@@ -259,7 +263,7 @@ class Spots:
         rr = df.TOWER_LIST_R
         for k in (0, 1, -1, 2, -2):
             x, y = yard.x + rr * math.cos(a + k * step), yard.y + rr * math.sin(a + k * step)
-            if self.open_at(x, y) and self.clear(x, y, r, taken):
+            if self.open_at(x, y, template) and self.clear(x, y, r, taken):
                 return x, y
         return None
 
@@ -339,9 +343,14 @@ class Spots:
         """The world's ground: the one access point of the cell tests (open_at, placeable_cells)."""
         return self.world.ground
 
-    def open_at(self, x, y):
-        """A footprint's centre on open ground (the placement searches' cell test)."""
-        return self.ground.open('ground', x, y, place=True)
+    def open_at(self, x, y, template):
+        """A footprint's centre on a cell the template may stand on (the placement searches' cell test): open ground
+        unless its KindOf has CAN_NOT_BUILD_ON_LAND, open water with CAN_BUILD_ON_WATER / CAN_BUILD_ON_DEEP_WATER
+        (retail: the bases' default, the barracks takes both off; bench n1, B 12-11: both AIs' refineries stand on
+        their sea nodes' default spots, 868,871 / 4390,2908)."""
+        g, kinds = self.ground, self.host.kinds(template)
+        return ('CAN_NOT_BUILD_ON_LAND' not in kinds and g.open('ground', x, y, place=True)
+                or bool(kinds & {'CAN_BUILD_ON_WATER', 'CAN_BUILD_ON_DEEP_WATER'}) and g.open('water', x, y, place=True))
 
     def _radii(self):
         """(structure, its build radius) for every living structure that has one (any owner)."""
@@ -385,7 +394,7 @@ class Spots:
             memo[n.template] = float(off.get('x', 180.0))
         return memo[n.template]
 
-    def _refinery_search(self, world, r, reach, near, start, inc, ticks, yards, nodes, mine, taken, shape, tried):
+    def _refinery_search(self, template, r, reach, near, start, inc, ticks, yards, nodes, mine, taken, shape, tried):
         rects = self.settings.borders
         x0, y0, x1, y1 = rects[self.settings.border] if self.settings.border < len(rects) else (-1e9, -1e9, 1e9, 1e9)
         hx, hy = ((float(shape.get('MajorRadius', reach)), float(shape.get('MinorRadius', reach)))
@@ -407,7 +416,7 @@ class Spots:
 
         def fits(x, y, n, own=None):                # the footprint inside the active border (INFERRED)
             if not (x0 + reach <= x <= x1 - reach and y0 + reach <= y <= y1 - reach
-                    and self.open_at(x, y)
+                    and self.open_at(x, y, template)
                     and self.clear(x, y, r, taken)
                     and self.allied_ok(x, y)):
                 return False
