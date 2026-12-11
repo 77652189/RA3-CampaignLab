@@ -1,0 +1,17 @@
+<AssetDeclaration xmlns="uri:ea.com:eala:asset">
+  <Includes>
+   <Include type="instance" source="DATA:BaseObjects/BaseRockBig.xml"/>
+   <Include type="all" source="ART:CNGWOBS01.w3x"/>
+  </Includes>
+  <GameObject id="CNV_Meridian" inheritFrom="BaseRockBig" EditorName="CNV_Meridian" EditorSorting="STRUCTURE"
+    KindOf="STRUCTURE IMMOBILE UNATTACKABLE NOT_AUTOACQUIRABLE INERT INERT_SHROUD_REVEALER">
+   <Draws>
+    <ScriptedModelDraw id="ModuleTag_Draw" OkToChangeModelColor="false">
+     <ModelConditionState ParseCondStateType="PARSE_DEFAULT"><Model Name="CNGWOBS01"/></ModelConditionState>
+    </ScriptedModelDraw>
+   </Draws>
+   <Geometry IsSmall="false">
+    <Shape Type="BOX" MajorRadius="128" MinorRadius="77" Height="218"><Offset x="0" y="0" z="0"/></Shape>
+   </Geometry>
+  </GameObject>
+</AssetDeclaration>
