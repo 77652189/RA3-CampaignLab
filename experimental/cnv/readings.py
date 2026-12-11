@@ -33,7 +33,8 @@ be on sys.path). A legacy checks/<bench>.readings.toml takes it from its filenam
 - scenes = {name = {build, check, until}, ...} for a reading comparing runs: each name is bound to that run's rows
   (script / shot_clock / blocks as in scene, each scene its own).
 - each = [{build = "aiowt", plants = 0}, ...]: one reading per entry, id[build]; build (and check / until / script /
-  shot_clock / blocks) replace the scene's, the other keys are names the expressions can use; an entry that sets a
+  shot_clock / blocks) replace the scene's, mismatch replaces the reading's for that entry, the other keys are names
+  the expressions can use; an entry that sets a
   run option adds it to its id: id[build~script=...~shot_clock], blocks in BLOCKS order (~blocks=targets+micro,
   ~blocks=none for []). With scenes, an entry key naming a scene takes a
   table that overrides that scene's keys (each = [{got = {build = "aiidle30"}}, ...]), id[the overridden scenes'
@@ -197,7 +198,8 @@ def load(path):
                 sc = dict(r['scene'])
                 if entry is not None:
                     sc.update({k: v for k, v in entry.items() if k in SCENE_KEYS})
-                    one['vars'] = {k: v for k, v in entry.items() if k not in SCENE_KEYS}
+                    one['vars'] = {k: v for k, v in entry.items() if k not in SCENE_KEYS | {'mismatch'}}
+                    one['mismatch'] = entry.get('mismatch', mismatch)
                     one['id'] = f'{r["id"]}[{_tag(sc, entry)}]'
                 one['scenes'], one['single'] = {'rows': _scene(sc, where)}, True
             else:

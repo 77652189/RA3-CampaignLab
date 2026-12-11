@@ -121,7 +121,7 @@ scene = {build = "aiallbuildon", check = "a", until = 41}
 # re-shot 12-03 after A465: both composition windows reproduced.
 bench = "维和 标枪 次敌坦克 at logic frames: on (CampAllBOnCA_mcp_1116_124308) 0 0 20 to f423, 0 1 20 from f429, 0 4 20 f547..598; off (CampAllBOffCA_mcp_1116_124631) 0 0 20 to f427, 0 1 20 f431..459"
 proves = "simai production against an infantry and a tank enemy: Javelins, no Peacekeepers, in the bench's window (neither run reaches the friendship at 70 s). Moved from the strict-xfail production replay (A338)"
-mismatch = "sim on 2 3 20 at f586 / 2 2 20 at f556, off 2 0 20 at f436..451 (bench 0 4 20 / 0 1 20): the simulator puts out Peacekeepers first (f406) -- the bench's first orders are dogs scored from a NEEDED_UNIT list the model keeps empty, as engine_aiflip's second reading (B)"
+mismatch = "sim on 1 2 20 / 1 3 20 in f547..598, off 1 0 20 from f436 (bench 0 4 20 / 0 1 20): the first two orders are dogs now (f301 / f333, as the bench), but the third (f341) is a Peacekeeper where the bench goes on with Javelins -- not looked at, as engine_aiflip's second reading (B)"
 let = {w = "[v[:3] for v in vals(rows) if lo <= v[3] <= hi]"}
 expect = "w[0] == out and all(x == w[0] for x in w)"
 
@@ -805,8 +805,9 @@ bench = """\
 aisknew2 (CNVNewPK listed FEWEST_UNIT in a ConstantHeuristic state): the first at s27, 9 of 19 barracks units by \
 s167 (simulator 10 of 14: a higher share, so only the rule is asserted)"""
 proves = "simai build states: a unit listed FEWEST_UNIT takes about half the barracks"
+# the first 8 s after the barracks (兵营码 11: bench s19, simulator s21) behind the two NEEDED dogs (aiskucn's bench)
 let = {r = "rows[166]"}
-expect = "rows[27]['新维和'] >= 1 and r['新维和'] >= 0.4 * (r['新维和'] + r['维和总数'] + r['标枪总数'])"
+expect = "first('新维和') - first('兵营码', lambda v: v >= 11) <= 9 and r['新维和'] >= 0.4 * (r['新维和'] + r['维和总数'] + r['标枪总数'])"
 
 [[reading]]
 id = "a_specific_unit_cap_holds_our_unit_at_two"
@@ -1229,10 +1230,13 @@ expect = "cols(got) == cols(ctl)"     # a field the simulator does not read: the
 id = "a_new_barracks_first_unit_is_the_unit_builders"
 scene = {build = "aiskvveh", check = "t", until = 100}
 bench = """\
-aiskvveh t (ten Hammers; bench 11-12): 警犬 1 at s23, 标枪 1 at s29 .. 6 at s57, 维和 0 and 工程师 0 to s143; the first \
-idle frame goes to the unit builder (seed 1 = the dog)"""
-proves = "simai unit builder: a new barracks first unit is the unit builder draw, then the build states"
-expect = ["rows[27]['警犬总数'] == 1 and rows[27]['标枪总数'] == 0", "max(r['维和总数'] for r in rows) == 0", "rows[98]['标枪总数'] == 6 and rows[98]['警犬总数'] == 1"]
+aiskvveh t (ten Hammers; bench 12-11 run_queue, D237): 警犬 1 at s23, 2 at s26, 标枪 1 at s32 .. 5 at s55, 6 at \
+s133, 维和 0, 工程师 1 at s144. The two copies of the scout team each put one dog on the NEEDED list (f165 / f240), \
+each dog order takes one off (f332 / f373; simai f333 / f373, its counters ~2 s behind the bench's). The 11-12 run \
+read 1 dog and 6 Javelins"""
+proves = "simai NEEDED list: each gathering team copy asks once for its shortfall, each order of a listed unit takes one off"
+let = {dog2 = "first('警犬总数', lambda v: v >= 2) or 999"}
+expect = ["dog2 <= 30 and dog2 < first('标枪总数')", "max(r['维和总数'] for r in rows) == 0", "rows[98]['标枪总数'] == 5 and rows[98]['警犬总数'] == 2"]
 
 [[reading]]
 id = "a_medium_unit_cap_of_3_holds_the_army_at_4"
@@ -1688,6 +1692,7 @@ scene = {build = "aiskirm", check = "wv", until = 181, seeds = [1, 2, 3, 4, 5, 6
 bench = """\
 aiskirm wv (bench 12-10): 敌方兵力 21, 敌方其他兵 7 at s180, before our wave (s187); 20731f78's run: 23 at s187"""
 proves = "simai unit builder: with no delay entry the draw is made afresh every update, so the factories seldom idle"
+mismatch = "sim 敌方兵力 13-19 at s180 (19+ in 1 of 8 seeds): the AI fights the player's base from s171-178 and loses 0-6 by s180 (bench: none lost to s197); s180 plus the lost 18-21, 19+ in 7 of 8. Before the BEST_UNIT ties (B 12-11) the same fight, hidden by 5-12 extra dogs the bench never built (bench: 2 dogs, then Peacekeepers / Javelins)"
 let = {at = "lambda run: next(r for t, r in zip(run.times, run.rows) if t >= 180)"}
 expect = "share(lambda run: at(run)['敌方兵力'] >= 19 and at(run)['敌方其他兵'] >= 6) >= 0.75"
 
@@ -1886,6 +1891,7 @@ proves = "simai team recruitment: the AlliedScout team (NEVER_RELEASE) keeps its
 # BalancedAttackGround_MEDIUM (8+ of at most 2 kinds) took the defense team's 3 dogs + 5 Peacekeepers then (the other 7
 # seeds and the bench: Cleanup takes it whole ~s130); they kill the player's war factory s135 and its Peacekeeper
 # kills the dogs parked beside it -- the draw's, not the scout team taking its dog home
+mismatch = "sim out s30-31 in every seed, but in 5 of 8 (1, 2, 3, 5, 7) no dog is out from s173-178 (the dogs out die): the AI's early fight at the player's base (see the_skirmish_ai_keeps_its_factories_busy_before_the_wave). With 2-4 dogs (bench 2) none is left to go out; before the BEST_UNIT ties 5-12"
 let = {out = "lambda run: next((t for t, r in zip(run.times, run.rows) if r['警犬总数'] - r['警犬在家'] >= 1), None)"}
 expect = "share(lambda run: out(run) is not None and out(run) < 60 and all(r['警犬总数'] - r['警犬在家'] >= 1 for t, r in zip(run.times, run.rows) if out(run) <= t <= 178)) >= 0.75"
 

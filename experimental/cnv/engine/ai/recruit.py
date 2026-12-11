@@ -123,6 +123,8 @@ class Recruit:
         home (the engine's "in my base area" test NOT READ, work/re/l4_efficiency.md -- INFERRED), else 1; defences = their armed
         structures (category 0x2e: INFERRED); the candidate = a Body of the template never placed. Every enemy, seen
         or not (no vision test read). UnitModifier from the unit builder's rules (work/re/l4_unitbuilder.md)."""
+        if not self.view.enemies:                   # no enemy player: 0 (read, l4_efficiency.md 1)
+            return dict.fromkeys(templates, 0.0)
         tc, pl = self.host.mod['tactics'], self.host.mod['player']
         p = pl.efficiency_params(ai.personality)
         near, mult = p['UnitBuilderEnemyNearbyDistance'], p['UnitBuilderEnemyNearbyMultiplier']

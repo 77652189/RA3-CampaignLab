@@ -146,11 +146,6 @@ def test_build_exclude_original_readings(name):
 
 
 @pytest.mark.skipif(not simai.available(), reason='private AI model unavailable')
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    'Both engine variants first own CNVNewPK then CNVDearPK; whole-game early '
-    'production timing still differs. Filter/basket precedence is independently '
-    'covered by named_factory_replay, not by these counters. '
-    'See work/re/c_buildexclude_follow_report.md and handoff-c.md.'))
 @pytest.mark.parametrize('name', ['aibex', 'aibin'])
 def test_build_exclude_named_first_wave_replay(name):
     # Only the first production wave is compared. Later team losses and
