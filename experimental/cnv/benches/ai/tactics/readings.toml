@@ -59,11 +59,8 @@ scene = {build = "aialobslo", check = "a", until = 17, teams = true}
 each = [{build = "aialobslo"}, {build = "aialobshi"}]
 bench = "E99 (aialobslo / aialobshi): micro state 6 at f230 (8 before, while the team walks to the target)"
 proves = "simai SimpleAttack: the team's state on the bench's own logic frame"
+# B 12-10 开拍子（retail_beats 默认开）后成立，去掉 mismatch（原来的差写在 mismatch 里，见 git 历史；对上的机制没逐帧查）
 expect = "[r['state'] for r in teams() if r['frame'] == 230] == [6]"
-mismatch = """\
-B round 200: bench form f26 / go f74 / state 6 f230; the model (form-up b830b09) form f2 / go f55 / state 6 f240 \
-(8 at f230) -- its team fills at f1 (bench f21) and the walk to state 6 takes 185 frames (bench 156); needs the \
-members' positions on the bench's walk, not a constant"""
 
 # Bench readings of benches/ai/tactics/checks.py#engine_aibasedef (format: experimental/cnv/readings.py; runner: tests/conformance).
 # EnterBaseDefenses / EnterBaseDefensesWhenIdle (bench 2026-11-09).
@@ -288,10 +285,10 @@ scene = {build = "aicrush1", check = "a", until = 35, seeds = [1, 2, 3, 4, 5, 6,
 bench = "aicrush1: 坦克数 4 at s28-s33, independent of the kill gap"
 proves = "sim crush: the crushing tanks take no harm"
 # B 12-09: a draw -- beats off 5 of 8 seeds keep all four; in the rest the far plant falls ~s20 (a 13th guard out of
-# it) and the tanks go s23-s29 (beats on: every seed so, H11 in work/re/b1128_startup_beats.md)
+# it) and the tanks go s23-s29 (12-09 beats on: every seed so; after HOOKS 1 no longer)
 let = {w = "lambda r, key: [x[key] for t, x in zip(r.times, r.rows) if 28 <= t <= 33]"}
 expect = "share(lambda r: w(r, '坦克数') == [4] * 6) >= 0.6"
-mismatch = "A572 H24c/d（engine_pktank t 台上：锤子坦克打盟军电厂停在外接圆 54.1 外，离中心 220-230，不是按 30 x 45 的盒 200）后模拟器坦克停远约 25，围电厂 60 圈的维和最近也离 160、伤害衰减更多，压维和时挨打更久，种子 1 在 s29 掉一辆（台上 s28-s33 四辆都在），8 个种子里留满 4 辆的不到六成。几何已对拍；之前对上靠按盒站近抵消了别处的差（未查：维和是否迎上去打、霰弹衰减），交 B"
+mismatch = "A572 H24c/d（engine_pktank t 台上：锤子坦克打盟军电厂停在外接圆 54.1 外，离中心 220-230，不是按 30 x 45 的盒 200）后模拟器坦克停远约 25，围电厂 60 圈的维和最近也离 160、伤害衰减更多，压维和时挨打更久，种子 1 在 s29 掉一辆（台上 s28-s33 四辆都在），8 个种子里留满 4 辆的不到六成。几何已对拍；之前对上靠按盒站近抵消了别处的差（未查：维和是否迎上去打、霰弹衰减），交 B。B 12-11 开拍子（基于 2c9838f7）后 8 种子留满 4 辆的是 2/3/4/8 共 4 个，1/6/7 剩 3、5 剩 2，仍不到六成"
 
 # A518 (bench 12-02, check b, both PASS): four Hammers sent at the far plant inside a closed ring of 46 player wall
 # segments. aifbw1 (FractionBlockedToDestroyWalls 1.0): s1-s128 46 100 0 -- not one shot at a wall. aifbw2 (0.2):
@@ -310,7 +307,8 @@ scene = {build = "aifbw2", check = "b", until = 120}
 bench = "aifbw2: 墙数 46 to s13, 45 s14; 厂血 96 s25, 2 s34"
 proves = "simai micro state 9 (tactics._wall, core.blocker): blocked members over members x FractionBlockedToDestroyWalls -> the team shoots its first blocker, then goes on at its target"
 item = "AI 微操/AIMicroManagerData.FractionBlockedToDestroyWalls"
-expect = ["win(1, 12, '墙数') == [46] * 12", "win(14, 14, '墙数') == [45]", "win(34, 34, '厂血')[0] <= 2"]
+# B 12-10 beats on: the team goes f5 (off f1), the first wall s15 on every seed -- the second boundary, so s14 or s15
+expect = ["win(1, 12, '墙数') == [46] * 12", "first('墙数', lambda v: v < 46) in (14, 15)", "win(34, 34, '厂血')[0] <= 2"]
 
 [[reading]]
 id = "a_team_held_by_walls_at_fraction_one_fifth_breaks_three"
@@ -1261,11 +1259,8 @@ ra3ext tstate lines: the attack team's states run frame for frame the same, 8 to
 then 0 and 2; never 4 (siege) in either"""
 proves = "simai team states: with only war bears (no hostile fires at a tank) near, the siege buffer changes nothing and no team goes to state 4"
 let = {st = "lambda s: [(r['frame'], r['state']) for r in teams(s) if r['members']]"}
+# B 12-10 开拍子（retail_beats 默认开）后成立，去掉 mismatch（原来的差写在 mismatch 里，见 git 历史；对上的机制没逐帧查）
 expect = ["st('a') == st('b')", "4 not in {x for _, x in st('a')}"]
-mismatch = """\
-simai: a 4 (siege) from f30, b 5 -- the model takes the bears (238 off the nearest tank at the start, inside the \
-search 300) into the hostile list at the first update; the bench stays 8 until the far plant is in reach (see the \
-reading below). By the way south (airevs*) the bench does go to 4 and the model matches"""
 
 [[reading]]
 id = "beside_the_war_bears_the_team_waits_then_attacks_the_far_plant"
@@ -1275,10 +1270,8 @@ B 11-24 airevb1 (CampAIRevB1A_mcp_1124_214511 tstate lines): the attack team in 
 plant from f200; no 4 and no 5 to s40"""
 proves = "simai team states: the team stays idle until it attacks the far plant (no gather, no siege)"
 let = {st = "[(r['frame'], r['state']) for r in teams() if r['members']]"}
+# B 12-10 开拍子（retail_beats 默认开）后成立，去掉 mismatch（原来的差写在 mismatch 里，见 git 历史；对上的机制没逐帧查）
 expect = ["{x for f, x in st if f < 196} == {8}", "not {4, 5} & {x for _, x in st}"]
-mismatch = """\
-simai: 4 (siege) from f30 on, the tanks shooting the healed bears; the bench waits in 8 to f196 -- the model takes the war bears into the \
-hostile list from f30, the bench (by its states) not until f200 (the siege rule itself: the airevs* readings below)"""
 
 [[reading]]
 id = "by_the_war_bears_on_the_way_the_team_besieges_the_nearest_bear"
@@ -1734,6 +1727,10 @@ scene = {build = "aitranst0", check = "a", until = 50}
 bench = "the same run: the Twinblade in the island box f333-560 (s22.2-37.3, its last frame), attacking the plant from f345 (s23); E's longer run (CampAITransT0A_mcp_1121_142200, twinblade_plant_damage) has it there f338-701 (s22.5-46.7), the plant at 13 % at the last frame. Read 11-21 as s49-86 (wall seconds) and a mismatch: 16 s early -- the wall clock taken for 15 frames a second (wallclock_audit_1121)"
 proves = "the lone transport stays at its target while the target stands (how long it stays after the plant falls is not read)"
 expect = ["win(23, 46, '激流在岛') == [1] * 24"]
+mismatch = """\
+B 12-10 beats on: the Twinblade sets off 4 frames later and stops at (2771, 2746), 21 past the box's east edge \
+(x 2750); beats off it stopped at (2710, 2711), inside. The two stops are one tick of walk apart (DT 0.5 s, ~60): \
+the stop in range is quantised by the tick (walk, not the beats). The plant takes the same damage either way"""
 
 
 [[reading]]

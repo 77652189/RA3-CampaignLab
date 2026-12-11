@@ -425,7 +425,7 @@ class SimAI:
     # builder alone, as before round 129.
     efficiency = True
 
-    def __init__(self, s, level='normal', seed=1, lib=None, data=None, blocks=BLOCKS, record=False, retail_beats=False):
+    def __init__(self, s, level='normal', seed=1, lib=None, data=None, blocks=BLOCKS, record=False, retail_beats=True):
         mod = model()                   # None: no brain is ever made (NoModel where one would be)
         self.sim, self.mod, self.level, self.seed = s, mod, level, seed   # sim: for the callers (main, tests)
         self.world = s                  # the world API: all the AI reads of its host beyond the ports

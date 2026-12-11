@@ -396,10 +396,8 @@ id = "slash_flags_switch_the_states_infantry"
 scene = {build = "aistateslash", check = "a", until = 75.0}
 bench = "aistateslash a (bench 2026-11-06): '/CNVAIInfantry' at 20 s, 步兵在家 4 -> 0 @ s23, 步兵等帧 stops at 74"
 proves = "simai team states: a SET_FLAG '/name' (the empty scope) turns the AI's state on -- its team leaves ~74 frames after"
+# B 12-10 开拍子（retail_beats 默认开）后成立，去掉 mismatch（原来的差写在 mismatch 里，见 git 历史；对上的机制没逐帧查）
 expect = ["abs(rows[-1]['步兵等帧'] - 74) <= 7", "rows[-1]['步兵在家'] == 0"]
-mismatch = """\
-simai aistateslash: 步兵等帧 stops at 61 (out at s25), bench 74 (s23 on its clock); the old test read the first \
-Peacekeeper out of a 450 circle at 68 frames (inside its 7-frame slack), the bench's own counter reads 13 early"""
 
 [[reading]]
 id = "bare_flags_are_the_script_players_not_the_ais"
