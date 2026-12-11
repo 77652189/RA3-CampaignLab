@@ -1195,6 +1195,35 @@ def test_the_ais_recruiting_wraps_the_new_unit_not_the_dead_one_of_its_name():
 
 
 
+def _yard_brain(simai, s):
+    """A bare Brain of Player_1 on small world s with 10000: its ports and yard queues only."""
+    s.money['Player_1'] = 10000
+    host = simai.SimAI(s)
+    br = object.__new__(simai.Brain)
+    br.host, br.world, br.player, br.ids, br.hp = host, s, 'Player_1', {}, {}
+    br.settings = host.settings     # the AI port's settings (R3 13f-2a)
+    br.observe = host.observe       # the observation port (R3 13f-2b)
+    br.commands, br.systems = host.commands, host.systems   # the command port, the players' systems (13f-2c)
+    br.yard_q, br.yard_rest, br.unit_q = {}, {}, []
+    return br
+
+
+def test_a_soviet_structure_building_where_it_stands_is_power_on_the_way():
+    """A Soviet structure has no yard time: placed at once, its unpacking is its building. The AI counts it on the
+    way (queued) till it is up -- counted nowhere, the AI thought itself short again 3 frames on and ordered 13 plants
+    in 10 s (Infinity Isle seed 1, B 12-10; the bench's Soviet built 4 in 12 minutes)."""
+    import engine.ai.core as simai
+    if not simai.available():
+        pytest.skip('ra3model.ai unavailable')
+    s = simsmall.small_world(model=False)
+    br = _yard_brain(simai, s)
+    for name, template, x in (('soviet', 'SovietPowerPlant', 0.0), ('allied', 'AlliedPowerPlant', 600.0)):
+        s.add(name, template, 'Player_1', x, 0.0, by='script', at=s.t)    # the allied one unpacks after its yard time
+    end, now = s.bodies['soviet'].unpack_end, s.frame_now()
+    assert end > now and s.bodies['allied'].unpack_end > now and br.power_now(None, now)[2] == 100
+    assert br.power_now(None, end)[2] == 0
+
+
 def test_the_ais_yard_orders_end_with_their_yard_not_go_on_at_a_new_one_of_its_name():
     """A yard's build queues are its object's, by serial (review 11-19 q P2 #2: keyed by the yard's name, a yard
     deleted and made again elsewhere under it took the old one's structure order and its defence order and placed
@@ -1205,14 +1234,7 @@ def test_the_ais_yard_orders_end_with_their_yard_not_go_on_at_a_new_one_of_its_n
     s = simsmall.small_world([('yard', 'SovietConstructionYard', 'Player_1', 2000.0, 2000.0),
                               ('pp', 'SovietPowerPlant', 'Player_1', 3000.0, 3000.0),      # the tower's
                               ('bar', 'SovietBarracks', 'Player_1', 3400.0, 3000.0)], model=False)  # prerequisites
-    s.money['Player_1'] = 10000
-    host = simai.SimAI(s)
-    br = object.__new__(simai.Brain)
-    br.host, br.world, br.player, br.ids, br.hp = host, s, 'Player_1', {}, {}
-    br.settings = host.settings     # the AI port's settings (R3 13f-2a)
-    br.observe = host.observe       # the observation port (R3 13f-2b)
-    br.commands, br.systems = host.commands, host.systems   # the command port, the players' systems (13f-2c)
-    br.yard_q, br.yard_rest, br.unit_q = {}, {}, []
+    br = _yard_brain(simai, s)
     old, had = s.bodies['yard'], {s.bodies['pp'].serial, s.bodies['bar'].serial}
     assert br.build('SovietPowerPlant') and br.build('SovietBaseDefenseGround')
     assert sorted(map(str, br.yard_q)) == sorted(map(str, [old.serial, (old.serial, 'defense')]))
