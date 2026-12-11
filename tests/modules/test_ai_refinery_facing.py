@@ -35,3 +35,16 @@ def test_a_default_spot_is_not_failed_by_its_own_entry_only_by_others():
         a, b = (NS(x=e.x, y=e.y, angle=facing, radius=52.6) for e in EAST)
         got = search([a, b], [a], YARD)
         assert got is None or [round(v) for v in got] != [round(a.x + 180.0 * math.cos(facing)), a.y]
+
+
+def test_a_built_refinery_takes_its_node_a_placed_one_at_three_collectors():
+    """open_nodes(miners=True) (AllNearbyNodesFull, B 12-11, INFERRED): bench rao1's two AI-built refineries with a
+    collector each read full (the AI expands); ainf2 / ainf4 / ainf3's placed ones only at 3 collectors a refinery."""
+    from engine.ai.spots import Spots
+    node = NS(name='n', template='OreNode', owner='', kinds=set(), x=0.0, y=0.0)
+
+    def open_(made_by, collectors):
+        ref = NS(template='AlliedRefinery', owner='p', kinds={'REFINERY'}, x=100.0, y=0.0, made_by=made_by)
+        cars = [NS(template='AlliedMiner', owner='p', kinds={'HARVESTER'}, x=0.0, y=0.0)] * collectors
+        return Spots.open_nodes(NS(player='p'), bodies=[node, ref, *cars], miners=True, near=False)
+    assert open_('yard', 1) == [] and open_('', 2) == [node] and open_('', 3) == []

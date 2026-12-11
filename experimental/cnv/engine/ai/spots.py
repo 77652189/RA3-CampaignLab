@@ -277,8 +277,9 @@ class Spots:
         structures (_near_builder; reach: the scan's constant NODE_REACH, read). Served (INFERRED: the engine skips
         a node whose wrapper's taken count reached its capacity, the wrapper unread): an own refinery within SERVED
         of it, the node that refinery's nearest. Empty = AllNearbyNodesFull true (the same scan answers 'wants a
-        refinery' and the heuristic). miners (the heuristic, B210): a served node is taken only while the AI's own
-        collectors cover NODE_MINERS for it, pooled over the served nodes (INFERRED: ainf3's placed collectors stand
+        refinery' and the heuristic). miners (the heuristic, B210): a node a built refinery serves is taken (rao1: two
+        built, a collector each, the bench expands), a placed one's only while the AI's own collectors cover
+        NODE_MINERS for it, pooled over the served nodes (INFERRED: ainf3's placed collectors stand
         nearer the other refinery; which node a collector counts at is unread). The refinery search keeps miners
         off: its 'no third' runs (aiskirm) are benched with one collector a refinery. B214 (bench aiskuc7 / aiskuc
         uc: the AI's collectors stay 2 from s73 to s218 with aiskirm's build times; aiskirm rp no third refinery to
@@ -289,15 +290,16 @@ class Spots:
         reach = NODE_REACH if reach is None else reach
         bodies = self.world.living() if bodies is None else bodies
         nodes = [b for b in bodies if 'orenode' in b.template.lower()]
-        served = set()
+        served, built = set(), set()
         for b in bodies:
             if b.owner == self.player and 'REFINERY' in b.kinds:
                 n = min(nodes, key=lambda n: math.hypot(n.x - b.x, n.y - b.y), default=None)
                 if n is not None and math.hypot(n.x - b.x, n.y - b.y) <= SERVED:
                     served.add(n.name)
-        if miners:
+                    built |= {n.name} if b.made_by else set()
+        if miners:      # B 12-11 (INFERRED): a built refinery's node is taken outright, a placed one's at NODE_MINERS
             have = sum(b.owner == self.player and 'HARVESTER' in b.kinds for b in bodies)
-            served = set(sorted(served)[:have // NODE_MINERS])
+            served = built | set(sorted(served - built)[:have // NODE_MINERS])
         foes = [b for b in bodies if clear > 0 and b.owner in self.view.enemies and not NODE_WALLS & set(b.kinds)]
         return [n for n in nodes if n.name not in served and (not near or self._near_builder(n, reach, bodies))
                 and all(math.hypot(f.x - n.x, f.y - n.y) >= clear for f in foes)]

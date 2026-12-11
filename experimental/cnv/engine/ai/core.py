@@ -206,9 +206,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
                             # Team: the script's team lookup, members in a garrison or transport left out (INFERRED)
                             team_members=lambda name: [self.tid(b) for b in self.observe.team(name)
                                                        if self.observe.inside(b) is None],
-                            expansion_candidates=(self.expansion_candidates
-                                                  if (self.settings.facts.get('dual bases')
-                                                      or self.settings.facts.get('expansion')) else None))
+                            expansion_candidates=self.expansion_candidates)
         self.base = self.powers = None
         self.attach(host.blocks)
         self._set_initial_yards(self.yards())

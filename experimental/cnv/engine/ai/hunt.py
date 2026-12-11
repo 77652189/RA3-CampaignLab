@@ -39,8 +39,9 @@ class Hunt:
         """D104: select a base before choosing its nearest eligible ore.
 
         INFERRED adapter: initial yards supply base centres, map OreNodes are
-        state-2 entries (observed only for the aiexp fixtures). Dynamic table
-        registration, occupancy/flags and death/capture remain gaps.
+        state-2 entries (observed only for the aiexp fixtures), state 1 when
+        AllNearbyNodesFull's open_nodes counts them taken (rao1: the bench
+        expands to a far node, not a home one). Death/capture remain gaps.
         """
         selection = heuristic.base_selection
         if (selection is None or selection.preferred - {'MAIN_BASE', 'OLDEST_OF_TYPE',
@@ -76,7 +77,8 @@ class Hunt:
         base = next((c for c in candidates if c.base_id == selected), None)
         if base is None:
             return []
-        ores = [tg.ExpansionOre(('ore', n.name), n.x, n.y, state=2,
+        free = {n.name for n in self.open_nodes(miners=True, near=False)}   # the nodes-full table (B 12-11, INFERRED)
+        ores = [tg.ExpansionOre(('ore', n.name), n.x, n.y, state=2 if n.name in free else 1,
                                occupied=False, blocked=False,
                                water=self.view.water_at(n.x, n.y)) for n in nodes]
         node = tg.select_expansion_ore(heuristic, self.view, (base.x, base.y), ores)
