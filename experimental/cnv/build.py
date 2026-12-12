@@ -282,7 +282,7 @@ def parse(argv=None):
     ap.add_argument('--shell', action='store_true',
                     help='the campaign shell (shell.py, ADR 0014): the mission in its slot of the Allied campaign, the other '
                          'eight slots placeholders, with our own campaign front end, as the mod CampShell (CampShellEn with '
-                         '--lang intl; experimental/cnv/launcher.py starts either); with --check the check rides on it as '
+                         '--lang intl; play.py gui starts either); with --check the check rides on it as '
                          'a layer (package.check_layer) and the mod is CampShellT / CampShellEnT, the bench walking the '
                          'chapter list into the slot')
     ap.add_argument('--unit', action='store_true',

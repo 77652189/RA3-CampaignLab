@@ -38,3 +38,9 @@ def test_an_old_or_missing_stamp_is_unknown_not_fresh():
     assert bs.changes(None, new) is None
     assert bs.changes(dict(new, tool=bs.TOOL - 1), new) is None
     assert bs.changes(dict(new, dll='0'), new) == {'dll': ['inject']}
+
+
+def test_a_written_stamp_compares_with_a_fresh_one(tmp_path):
+    """The campaign's slots are ints and JSON keys strings (D251: play.py status crashed sorting the two together)."""
+    bs.write(tmp_path, bs.stamp('CampShell', {1: M(), 2: M()}))
+    assert bs.changes(bs.read(tmp_path), bs.stamp('CampShell', {1: M(), 2: M(scripts=['go'])})) == {'2': ['scripts']}

@@ -1,15 +1,13 @@
-"""The CampShell launcher, its icon and the desktop shortcut (ADR 0014: the shell is started by its own way, the retail game and
-its shortcuts are never touched).
+"""The CampShell desktop shortcut and its icon (ADR 0014: the shell is started by its own way, the retail game and its
+shortcuts are never touched).
 
-  python -I -X utf8 experimental/cnv/launcher.py            -> Mods\\CampShell\\Play_CampShell.hta + CampShell.ico
+  python -I -X utf8 experimental/cnv/launcher.py            -> Mods\\CampShell\\CampShell.ico
   python -I -X utf8 experimental/cnv/launcher.py --desktop  ... and the shortcut on the desktop (its own file, created or replaced)
   python -I -X utf8 experimental/cnv/launcher.py --icon-only <png>   the icon's master picture, to look at
 
-The launcher is an HTA (play.hta, run by mshta: a small window, no console) with two buttons, "中文版" and "国际版"; the one chosen
-last time has the focus (last_edition.txt beside it), `zh` / `intl` as an argument answers for the player. It starts RA3.exe
--runver 1.13 -modConfig <the edition's skudef> (Mods\\CampShell\\CampShell_1.0.skudef or Mods\\CampShellEn\\CampShellEn_1.0.skudef:
-`build.py a4 --shell [--lang intl]`), extra arguments passed on (-win for a windowed test). To the user it is one mod, one icon,
-one desktop shortcut.
+The shortcut opens the launcher's window, `pythonw play.py gui --game steam` of this checkout (launcher.md R5 E1: the
+freshness check, the injector, the edition in its 设置 page); the old HTA (two buttons, no injection) is retired (D251).
+It needs this machine's Python and this checkout, so it is for the developer's own machine only (launcher.md item 20).
 
 The icon follows retail's and Uprising's: a red star with the cream points between, a disc in the middle; ours has the
 ice-blue disc and a snowflake (the A4 festival), and no lettering.
@@ -28,8 +26,6 @@ MOD = 'CampShell'
 SHORTCUT = '红警3 · 战役实验室'
 OUT = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods', MOD)
 ICON_SIZES = [256, 128, 64, 48, 32, 24, 16]
-
-HTA = os.path.join(HERE, 'play.hta')       # the launcher's window (two buttons), a template: @GAME@ @MOD@ @SHORTCUT@ @ICON@
 
 
 # ---- the icon ------------------------------------------------------------------------------------------------------
@@ -106,38 +102,29 @@ def write_icon(path):
     return path
 
 
-# ---- the launcher and the shortcut -------------------------------------------------------------------------------
+# ---- the shortcut --------------------------------------------------------------------------------------------------
 
-def write_launcher(out=OUT):
-    """Mods\\CampShell\\Play_CampShell.hta from play.hta: UTF-8 with a BOM (mshta reads the Chinese in it), the game's folder and
-    the icon's path filled in. An old .vbs launcher of this mod is removed."""
-    os.makedirs(out, exist_ok=True)
-    hta = os.path.join(out, f'Play_{MOD}.hta')
-    with open(HTA, encoding='utf-8') as f:
-        text = f.read()
-    for token, value in (('@GAME@', labpaths.GAME.replace('\\', '\\\\')), ('@MOD@', MOD), ('@SHORTCUT@', SHORTCUT),
-                         ('@ICON@', os.path.join(out, f'{MOD}.ico'))):
-        text = text.replace(token, value)
-    with open(hta, 'w', encoding='utf-8-sig', newline='') as f:
-        f.write(text.replace('\r\n', '\n').replace('\n', '\r\n'))
-    old = os.path.join(out, f'Play_{MOD}.vbs')
-    if os.path.exists(old):
-        os.remove(old)
-    return hta
+def shortcut_target(python=sys.executable):
+    """(program, arguments, working folder) of the shortcut: the windowless Python beside `python` runs play.py gui."""
+    pyw = os.path.join(os.path.dirname(python), 'pythonw.exe')
+    return pyw, f'"{os.path.join(HERE, "play.py")}" gui --game steam', HERE
 
 
-def desktop_shortcut(vbs, ico):
-    """Create (or replace) the shortcut file on the desktop, named SHORTCUT: mshta shows the launcher, the icon is ours.
+def desktop_shortcut(ico):
+    """Create (or replace) the shortcut file on the desktop, named SHORTCUT: our icon, the launcher's window.
     Only this file is written: retail's shortcuts are not read or changed."""
+    pyw, args, wd = shortcut_target()
+    if not os.path.isfile(pyw):
+        raise SystemExit(f'launcher: no pythonw.exe beside {sys.executable}')
     script = os.path.join(os.environ.get('TEMP', '.'), 'campshell_lnk.ps1')
     with open(script, 'w', encoding='utf-8-sig') as f:
         f.write('$desk = [Environment]::GetFolderPath("Desktop")\n'
                 f'$lnk = Join-Path $desk "{SHORTCUT}.lnk"\n'
                 '$sh = New-Object -ComObject WScript.Shell\n'
                 '$s = $sh.CreateShortcut($lnk)\n'
-                '$s.TargetPath = Join-Path $env:SystemRoot "System32\\mshta.exe"\n'
-                f'$s.Arguments = \'"{vbs}"\'\n'
-                f'$s.WorkingDirectory = "{os.path.dirname(vbs)}"\n'
+                f'$s.TargetPath = "{pyw}"\n'
+                f"$s.Arguments = '{args}'\n"
+                f'$s.WorkingDirectory = "{wd}"\n'
                 f'$s.IconLocation = "{ico},0"\n'
                 '$s.Description = "红警3 战役实验室：CampShell mod 的专用启动方式，不影响原版"\n'
                 '$s.Save()\n'
@@ -145,6 +132,10 @@ def desktop_shortcut(vbs, ico):
     r = subprocess.run(['pwsh', '-NoProfile', '-File', script], capture_output=True)       # (console code page output: bytes)
     if r.returncode:
         raise SystemExit('launcher: shortcut not created: ' + (r.stderr or r.stdout).decode('gbk', 'replace').strip()[-300:])
+    old = os.path.join(OUT, f'Play_{MOD}.hta')          # the retired HTA (and its edition memory): the shortcut no longer opens it
+    for f in (old, os.path.join(OUT, 'last_edition.txt')):
+        if os.path.exists(f):
+            os.remove(f)
     return r.stdout.decode('gbk', 'replace').strip()
 
 
@@ -153,14 +144,11 @@ def main():
         draw_icon(512).save(sys.argv[2])
         print(sys.argv[2])
         return
-    ico = write_icon(os.path.join(OUT, f'{MOD}.ico')) if os.path.isdir(OUT) else None
-    if ico is None:
-        os.makedirs(OUT, exist_ok=True)
-        ico = write_icon(os.path.join(OUT, f'{MOD}.ico'))
-    vbs = write_launcher()
-    print('launcher', vbs, '\nicon    ', ico)
+    os.makedirs(OUT, exist_ok=True)
+    ico = write_icon(os.path.join(OUT, f'{MOD}.ico'))
+    print('icon    ', ico)
     if '--desktop' in sys.argv:
-        print('shortcut', desktop_shortcut(vbs, ico))
+        print('shortcut', desktop_shortcut(ico))
 
 
 if __name__ == '__main__':

@@ -80,7 +80,7 @@ def kinds(mission):
 
 def stamp(build, levels, dll=None):
     """The stamp of a build of `levels` ({slot: Mission}); `dll`: the ra3ext.dll that goes with it, if any."""
-    return {'tool': TOOL, 'build': build, 'levels': {slot: kinds(m) for slot, m in sorted(levels.items())},
+    return {'tool': TOOL, 'build': build, 'levels': {str(slot): kinds(m) for slot, m in sorted(levels.items())},   # str: as JSON reads it back
             'dll': _file_sha(dll)}
 
 
