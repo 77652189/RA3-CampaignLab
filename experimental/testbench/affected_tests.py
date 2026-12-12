@@ -787,6 +787,13 @@ READINGS = 'tests/conformance/test_readings.py'
 LEGACY_READINGS = re.compile(rf'{CNV}/checks/[^/]+\.readings\.toml$')     # checks/<bench>.readings.toml
 PIN = CNV + '/inventory_model.rev'      # the engine model commit the public side runs on (modelpin.py)
 READINGS_TEST = READINGS + '::test_the_bench_readings_hold_on_the_simulator[%s]'
+ARGS_FILE = os.path.join(WORK, 'logs', 'affected_args.txt')   # --cmd puts a long selection here (pytest @file)
+CMD_MAX = 8000                                                # Windows' command line ends at 8191 characters
+
+
+def readings_test(group_id):
+    """A group's test id as pytest collects it: a non-ASCII id is escaped (pytest's ascii_escaped)."""
+    return READINGS_TEST % group_id.encode('unicode_escape').decode('ascii')
 
 
 READINGS_INDEX = (
@@ -842,7 +849,7 @@ def narrow_readings(nodes, changes, sources, remaps, index, root=None, pin_range
             if table and hunks is not None and os.path.exists(os.path.join(root, key)):
                 lines = {n for _, _, c, d in hunks for n in range(c, c + max(d, 1))}
                 ids = touched_readings(open(os.path.join(root, key), encoding='utf-8').read(), lines)
-            picked |= {READINGS_TEST % t for t, rs in index.items() if any(
+            picked |= {readings_test(t) for t, rs in index.items() if any(
                 (f == key if table else os.path.dirname(f) == os.path.dirname(key)) and (ids is None or i in ids)
                 for f, i in rs)}
             continue
@@ -855,7 +862,7 @@ def narrow_readings(nodes, changes, sources, remaps, index, root=None, pin_range
         picked |= {t for t in select(nodes, key, remaps[key](old_side_lines(hunks)), sources[key])
                    if file_of(t) == READINGS}
     recorded = {t for t in nodes.ctx_file.values() if file_of(t) == READINGS}
-    now = {READINGS_TEST % i for i in index}
+    now = {readings_test(i) for i in index}
     return {t for t in picked if t in now or '[' not in t} | (now - recorded)
 
 
@@ -1207,8 +1214,13 @@ def main(argv=None):
     out = sorted(tests)
     n = workers()
     if args.cmd:
-        print('python -X utf8 -m pytest -n %d -p no:cacheprovider -q %s'
-              % (n, ' '.join("'%s'" % t if '[' in t else t for t in out)))
+        picked = ' '.join("'%s'" % t if '[' in t else t for t in out)
+        if len(picked) > CMD_MAX:                   # too long for one command line: pytest reads @file
+            os.makedirs(os.path.dirname(ARGS_FILE), exist_ok=True)
+            with open(ARGS_FILE, 'w', encoding='utf-8') as fh:
+                fh.write('\n'.join(out) + '\n')
+            picked = '@' + ARGS_FILE.replace('\\', '/')
+        print('python -X utf8 -m pytest -n %d -p no:cacheprovider -q %s' % (n, picked))
     else:
         for t in out:
             print(t)

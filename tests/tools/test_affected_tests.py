@@ -258,7 +258,7 @@ def test_the_conformance_runner_narrows_to_the_groups_a_change_reaches(tmp_path)
     leaf = 'experimental/cnv/benches/ai/t/readings.toml'
     (tmp_path / leaf).parent.mkdir(parents=True)
     (tmp_path / leaf).write_text('[[reading]]\nid = "r1"\nbench = "a"\n\n[[reading]]\nid = "r2[each]"\n', encoding='utf-8')
-    old = 'experimental/cnv/checks/b.readings.toml'
+    old = at.CNV + '/checks/b.readings.toml'                # split: test_no_stale_bench_paths scans for real paths
     (tmp_path / old).parent.mkdir(parents=True)
     (tmp_path / old).write_text('[[reading]]\nid = "r2"\n', encoding='utf-8')
     index = {'b:x': {(old, 'r1')}, 'b:y': {(leaf, 'r2')}, 'b:new': set()}
@@ -269,6 +269,7 @@ def test_the_conformance_runner_narrows_to_the_groups_a_change_reaches(tmp_path)
     assert run([(leaf, leaf, [(2, 1, 2, 1)], False)]) == {g % 'b:new'}     # r1's table: no group of it now
     assert run([(old, old, [(2, 1, 2, 1)], False)]) == {g % 'b:new'}       # r2 here is not leaf's r2: by file
     assert run([('tests/helpers.py', 'tests/helpers.py', [(1, 1, 1, 1)], False)]) is None
+    assert at.readings_test('b:中') == g % 'b:\\u4e2d'           # as pytest collects a non-ASCII id
     pin = [(at.PIN, at.PIN, [(1, 1, 1, 1)], False)]
     assert run(pin) is None                                     # the model's changes unknown: the whole file
     assert at.narrow_readings(nodes, pin, {}, {}, index, str(tmp_path), pin_range='a..b') == {g % 'b:new'}
