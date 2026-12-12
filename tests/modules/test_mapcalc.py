@@ -84,3 +84,14 @@ def test_tanks_empty_the_warehouse_and_it_can_be_garrisoned_again(tmp_path):
     hold = got['hold']
     assert hold['lost'] and hold['end']['inside'] == 0 and hold['end']['held_by'] != mapcalc.FOE, got
     assert hold['regarrison'] and hold['alive'] and got['ours_left'] == 4, got
+
+
+def test_names_lists_the_warehouse_as_enterable_and_the_barracks_not(tmp_path):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        mapcalc.main(['names', draft(tmp_path)])
+    got = json.loads(out.getvalue())
+    things = {t['name']: t for t in got['things']}
+    assert things['dock_w_house']['enterable'] and (things['dock_w_house']['x'], things['dock_w_house']['y']) == (2710, 2850)
+    assert not things['sov_dock_w']['enterable'] and 'names_probe0' not in things, things
+    assert {'name': 'start', 'x': 3030, 'y': 250} in got['points'], got['points'][:5]

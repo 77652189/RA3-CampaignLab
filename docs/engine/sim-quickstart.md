@@ -32,7 +32,7 @@ print(f'{s.t:.1f} 秒  楼 {house.hp:.0f}/{house.max_hp:.0f}  楼里 {len(obs.co
 
 ## 在 A1 的 P4 打一场（坐标取自任务描述，ADR 0046 第 2 条）
 
-位置写 `'关名:命名点'`（可再跟 `dx, dy` 偏移），坐标从那关计划指定的地图（`docs/story/plans/a1.md` 的 `地图` → `maps/a1old.py`）的 `SITES` 取，地形一起载入；不再手写坐标。A1 的图还在改，下面的数字会跟着变（测试只核对能跑、位置等于 `SITES`）：
+位置写 `'关名:命名点'`（可再跟 `dx, dy` 偏移），坐标从那关计划指定的地图（`docs/story/plans/a1.md` 的 `地图` 行，现在是 `a1art` → `maps/a1art.py`，和下节命令行读的是同一张）的 `SITES` 取，地形一起载入；不再手写坐标。命名点上也能摆楼（如 `('wh', 'OD_Warehouse01', 'PlyrCivilian', 'a1:dock_e_house')`）。A1 的图还在改，下面的数字会跟着变（测试只核对能跑、位置等于 `SITES`）：
 
 ```python
 import sys; sys.path.insert(0, 'experimental/cnv')
@@ -49,6 +49,20 @@ order(s, 'hunt', pks)
 run_until(s, lambda: not any(obs.thing(n).alive for n in cons) or not any(obs.thing(n).alive for n in pks), max_s=120)
 print(f'{s.t:.1f} 秒  动员兵活着 {sum(obs.thing(n).alive for n in cons)}  维和活着 {sum(obs.thing(n).alive for n in pks)}')
 ```
+
+## 在真图上截一场仗（命令行，不写 Python）
+
+`experimental/cnv/mapcalc.py battle` 读一张 `.map`（路径或关名，没提交的也行），引用图上现成的楼和命名点，临时加兵、下令，跑到一方死光或到时限，打印 JSON（约几秒）：
+
+```
+python -X utf8 experimental/cnv/mapcalc.py battle <图> --ours 单位:数@位置[/命令[/目标]] --theirs 单位:数@位置[/命令[/目标]] [--hold 楼名] [--max-s 180]
+```
+
+- `<图>`：`.map` 路径，或关名 / 地图模块名（A1 现在的图是 `a1art`，文件 `experimental/cnv/maps/a1art-game.map`）。
+- 单位写中文名（`glossary.names()` 里的）或模板名；位置写 `x,y`、图上的命名点或楼名——写楼名 = 这队先进楼驻守。楼名和命名点：`mapcalc.py names <图>` 列出图上每个具名物体（模板、归属、坐标、`enterable` = 步兵能不能进）和路点；各名字的用途看那关计划（`docs/story/plans/a1.md`，如东 / 西码头仓库 `dock_e_house` / `dock_w_house`）。坐标以 `names` 的为准，别从计划里的偏移自己推（偏移是摆楼时的，图改过就不准）。`--ours` 是 Player_1，`--theirs` 是和它敌对的一方；两项都能写多次。
+- 命令同下面"常用命令"的 `attack` / `move` / `attack_move`；不写就照没下令那样自己打。开盾清楼这类要先放技能的，命令行做不了，用上节的 Python（"清楼"一行）。
+- 结果：`first_shot`（第一枪，秒）、`fight`（第一枪到结束）、`ours` / `theirs`（按单位 `[阵亡, 总数]`）、`*_left`；给了 `--hold` 还报这栋楼开打时 / 结束时归谁、`lost`、能不能重新驻军。
+- 另两个动作：`route`（能不能走到、卡在哪）、`arrive`（多久到、第一枪在哪），`-h` 看参数；Python 里同名函数 `mapcalc.battle(...)`。
 
 ## 要知道的几件事
 

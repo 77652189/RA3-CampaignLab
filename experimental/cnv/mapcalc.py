@@ -7,6 +7,7 @@ force sent there get there, and first fire? battle: a fight cut out on the map -
       [--unit ...] [--foe 动员兵:5@<point> ...] [--max-s 180] [--owner Player_1]
   python -X utf8 experimental/cnv/mapcalc.py battle <map> --ours 维和步兵:6@<point>/attack/<building> [--ours ...]
       --theirs 动员兵:5@<building> [--theirs ...] [--hold <building>] [--max-s 180] [--owner Player_1]
+  python -X utf8 experimental/cnv/mapcalc.py names <map>       (the named things and waypoints the others take)
 
 <map>: a .map path, a retail map's name, or a level / maps module (a1 -> its plan's map). <unit>: a template, or a
 plan's unit name (维和步兵: glossary). <from> / <to>: a named point of the map (waypoint, named object) or x,y;
@@ -335,6 +336,19 @@ def battle(src, ours, theirs, hold='', owner='Player_1', max_s=180.0):
     return out
 
 
+def names(src, owner='Player_1'):
+    """What the other verbs take as places: the map's named things (template, owner, where; enterable: one of
+    `owner`'s infantry may be sent in now) and its waypoints, by name."""
+    s = open_world(src)
+    obs = Observe(s)
+    probe = obs.thing(_put(s, [('维和步兵', 1, (0.0, 0.0))], owner, 'names_probe')[0])
+    rooms = {b.name for b in obs.garrisons(probe, False)}
+    things = [obs.thing(o.name) for o in obs.mission().map.OBJECTS if o.name]
+    return {'things': [{'name': b.name, 'template': b.template, 'owner': b.owner, 'x': round(b.x), 'y': round(b.y),
+                        'enterable': b.name in rooms} for b in things if b is not None],
+            'points': [{'name': n, 'x': round(p[0]), 'y': round(p[1])} for n, p in obs.mission().waypoints.items()]}
+
+
 def _point(text):
     try:
         x, y = (float(v) for v in text.split(','))
@@ -382,8 +396,12 @@ def main(argv=None):
     b.add_argument('--hold', default='')
     b.add_argument('--max-s', type=float, default=180.0)
     b.add_argument('--owner', default='Player_1')
+    n = sub.add_parser('names', help="the map's named things (enterable buildings) and waypoints: the places to write")
+    n.add_argument('map')
+    n.add_argument('--owner', default='Player_1')
     a = ap.parse_args(argv)
-    got = route(a.map, a.unit, a.start, a.end, a.count, a.owner) if a.verb == 'route' else \
+    got = names(a.map, a.owner) if a.verb == 'names' else \
+        route(a.map, a.unit, a.start, a.end, a.count, a.owner) if a.verb == 'route' else \
         arrive(a.map, a.unit, a.start, a.kind, a.to, a.foe, a.owner, a.max_s) if a.verb == 'arrive' else \
         battle(a.map, a.ours, a.theirs, a.hold, a.owner, a.max_s)
     json.dump(got, sys.stdout, ensure_ascii=False, indent=1)
