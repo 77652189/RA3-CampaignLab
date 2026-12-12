@@ -64,7 +64,7 @@ python -X utf8 experimental/cnv/mapcalc.py battle <图> --ours 单位:数@位置
 - 命令同下面"常用命令"的 `attack` / `move` / `attack_move` / `enter`；不写就照没下令那样自己打。要先放切换技能就在命令前加 `/toggle:<按钮>`，开局先按再下令，例：维和开防暴盾清东码头仓库
   `--ours 维和步兵:6@dock_e_house,300,300/toggle:Command_ToggleRiotShieldSpecialPower/enter/dock_e_house --theirs 动员兵:5@dock_e_house --hold dock_e_house`
   （现在约 15 秒清完、剩 1 个维和在楼里、楼归 Player_1）。开盾在按的那一帧就生效，不用等，紧接着下 `enter` 就行（模拟器如此；游戏里切换按钮当帧生效台上读过，维和盾单独没读）。按钮名不对会报 `not a toggle of his`。
-- 结果：`first_shot`（第一枪，秒）、`fight`（第一枪到结束）、`ours` / `theirs`（按单位 `[阵亡, 总数]`）、`*_left`；给了 `--hold` 还报这栋楼开打时 / 结束时归谁、`lost`、能不能重新驻军。
+- 结果：`first_shot`（第一枪，秒）、`fight`（第一枪到结束）、`ours` / `theirs`（按单位 `[阵亡, 总数]`）、`*_left`；给了 `--hold` 还报这栋楼开打时 / 结束时归谁、`lost`、能不能重新驻军。归属里 `CalcFoe` 是 `--theirs` 那方；"楼拿下了"看 `hold.end.held_by` 是不是 `Player_1`——变成 `PlyrCivilian` 是清空了但没人占（`lost` 也是 true）。
 - 另两个动作：`route`（能不能走到、卡在哪）、`arrive`（多久到、第一枪在哪），`-h` 看参数；Python 里同名函数 `mapcalc.battle(...)`。
 
 ## 要知道的几件事
