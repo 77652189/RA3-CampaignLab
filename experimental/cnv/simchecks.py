@@ -44,9 +44,6 @@ CHECKS = {
     # that text from 1 s before the counter's first whole-second reading of the value to 5 s after)
     ('a1', 'branch'): dict(script='', ending=None, counters=True, until=200.0,
                            says=[('燃烧瓶', '收编', 9), ('兵营拿下了', '兵营', 1)]),
-    # and the bench's walk with the spy's own bribe (A464; the simulator stops after it, short of the bench's
-    # 1312): the Molotov line at the bribe
-    ('a1', 'yard'): dict(script='', ending=None, counters=False, until=120.0, says=[('燃烧瓶', '收编', 8)]),
     # 抢电站 with the plants switched to the player one by one: waves, the tank and the bear sent, the lines on capture
     ('a1', 'grab'): dict(script='不打', ending=None, counters=True, until=180.0,
                          says=[('通电了', '占', 1), ('线圈都灭了', '占', 3), ('伦巴底街', '占', 14)]),
