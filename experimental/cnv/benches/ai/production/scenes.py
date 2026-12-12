@@ -1363,7 +1363,7 @@ def aiplacement_bench():
     B (aiplb*): the preplaced core never joined the team (work/re/c/c_placement_report.md). Guess: only a core the AI
     builds itself is registered UNPACKS_INTO_BUILDING_UNITS. So aiplacej200 without the preplaced core, an opening that
     builds one JapanPowerPlantEgg at the Japan yard, money at the wake, one Distance (600 / 1500, N = 1). Reading
-    (work/re/d63_b_fields.md 3): the plant lands (BaseCompactness 0.5 +- 0.05) x Distance from the centre, ~300 / ~750.
+    (work/re/d/d63_b_fields.md 3): the plant lands (BaseCompactness 0.5 +- 0.05) x Distance from the centre, ~300 / ~750.
     """
     from benches.ai.targets.scenes import aitargetpick_bench
     target_mission = aitargetpick_bench()["shared"].mission

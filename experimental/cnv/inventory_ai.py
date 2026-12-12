@@ -291,7 +291,7 @@ NOTES = {
         '四局只差这个字段）：不写 / QuickDoesAttackPathExist / QuickDoesPathExist 三局 4 个维和从不出门，'
         'CNVTeams 每 90 帧建一支空队、约 75 帧后过期；None 一局 f21 招满 4 人、s6 出门。走不到的单位招人时就不招'
         '（模型 TeamMaker.reach，缺省按战术类 data.PATH_CHECK）；读数 benches/ai/tactics/readings.toml#engine_aipathcheck（B 由回放测试迁入）。'
-        'gap：AttackPath 与 Path 在"岸边射程内"时的区别没测；出门后路断的周期踢人读到没上台；见 work/re/d152_pathcheck.md')
+        'gap：AttackPath 与 Path 在"岸边射程内"时的区别没测；出门后路断的周期踢人读到没上台；见 work/re/d/d152_pathcheck.md')
        for v in ('', '=None', '=QuickDoesAttackPathExist')},
     '战略状态/AIStrategicStateDefinition.CannotAttackTargetReaction': (BENCHED,
         'engine_aicannot aicantig/di/su:r：Ignore保留两人和空靶；Disband f95清空/f97重招；'
@@ -467,21 +467,21 @@ NOTES = {
         '原版 ProductionOnlyBudget（DEFENSE 0%）：开局 2 万、到 s160 一座塔也不造，钱只随矿车涨——State 指哪个预算'
         '定义就用哪个的份额。experimental/cnv/benches/ai/production/readings.toml#engine_aitower::a_budget_state_line_uses_the_budget_its_state_names'
         '按名回放；自建预算那几局（aitowerinc10 / inc5）同一规则。见 work/re/handoff-b.md 第177节。'
-        '多行时选哪一个（work/re/d122_ai_rules.md 第1节）：engine_aitower aibsmax / aibstie / aibszero i'
+        '多行时选哪一个（work/re/d/d122_ai_rules.md 第1节）：engine_aitower aibsmax / aibstie / aibszero i'
         '（2026-11-13 三局 PASS）——权重最大的一个单独生效、不混合份额，并列取靠前，全 0 取第一条；'
         'tests/test_simai_bench_b.py 的 experimental/cnv/benches/ai/production/readings.toml#engine_aitower::the_heavier_budget_state_runs_alone_though_listed_second 等三条。'
         '敌人进出时切回（d122 R4）：engine_aitower aibsback r4（2026-11-14 PASS，原版四个预算、开局立刻完、5000）：'
         'Coop 5% 到 s48 无塔；4 辆守护者在 700 内 s29–s57 → s49 一座塔；撤走后 s73 再给 5000 不造第二座（又回 Coop）。'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aitower::the_retail_budgets_switch_to_defense_while_the_raid_is_near_and_back_after'),
     '人格/AIPersonalityDefinition.Side': (BENCHED,
-        'B184 engine_aiskirm sd（work/re/d123_side.md 第3节；s1 阵营 Japan，人格 CNVSideX 只写 Side Soviet）：'
+        'B184 engine_aiskirm sd（work/re/d/d123_side.md 第3节；s1 阵营 Japan，人格 CNVSideX 只写 Side Soviet）：'
         'aisksd1 SkirmishPersonality=false（27 关全是这样）人格位 9 = 照用 CNVSideX，Side 不符不管；'
         'aisksd2 =true → 136 = 换成随机的日本人格（2JapanMechaWarfare）。27 关 Side 不起作用；'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aiskirm::a_personality_whose_skirmish_gate_is_closed_is_used_whatever_its_side 读数核对；'
         '门开着换人格 B207 进模拟器（模型 AIData.assigned_personality，随机抽签对不齐，只断言"不是 CNVSideX、是日本人格"）'
         '：experimental/cnv/benches/ai/production/readings.toml#engine_aiskirm::a_skirmish_personality_of_another_side_is_replaced'),
     '人格/PersonalityMap.Side': (BENCHED,
-        'A506 engine_aiskirm sd aisksd3（2026-12-02 PASS，work/re/d123_side.md S3）：门开着、Side 不符时按 PersonalityMap '
+        'A506 engine_aiskirm sd aisksd3（2026-12-02 PASS，work/re/d/d123_side.md S3）：门开着、Side 不符时按 PersonalityMap '
         '逐条看被指人格自己的 Side，条目的 Side 不读——条目 Japan→CNVSideZ（Side Allies）被跳过，条目 Soviet→CNVSideY'
         '（Side Japan）选中，人格位 264；模型 AIData.assigned_personality；读数 experimental/cnv/benches/ai/production/'
         'readings.toml#engine_aiskirm::the_personality_map_takes_the_first_mapped_personality_of_the_faction'),
@@ -605,13 +605,13 @@ NOTES = {
         'f263四个成员瞄远厂（读数 benches/ai/tactics/readings.toml#engine_aipullback::the_observer_pairs_four_aim_the_far_plant_at_f263）；模型朝向/分支前置仍gap，暂停新台、不晋升；'
         '宿主台近厂读数不同于旧台，不假设等价；见work/re/e/e115_reverse_aim.md；'
         'D132 airevk1/0（玩家坦克目标）逐帧相同、无退后目的点，但前置未达：近的玩家坦克s13组队前被打死，'
-        '入队2辆到目标中心距166–233 > R−10=135，与模型一致不算反例；airevkg1守护者未入队，无效；见work/re/d132_whenidle.md；'
+        '入队2辆到目标中心距166–233 > R−10=135，与模型一致不算反例；airevkg1守护者未入队，无效；见work/re/d/d132_whenidle.md；'
         'D133 airevk2/airevk2o（s16.7删掉远处玩家坦克、在每辆锤子身上生成玩家守护者）：开的那局f302起成员停下、'
         '下移动令到离目标135（R−10）、车头对着目标倒着开（位移与车头点积<0），全局23条；关的那局0条；'
         'D134 模拟器接上成员自己的攻击目标（simai ordered_aim）和射程AttackRange−5：读数 '
         'benches/ai/tactics/readings.toml#engine_aipullback::the_model_backs_up_after_the_swap_only_with_the_switch_on 开的那局换敌后下倒车令、'
         '关的那局0条，晋升（B 由回放测试迁入）；近敌计数读数标 mismatch（台上只2辆入队、近敌s13先死，模拟器4辆全入队，是招兵不是倒车）；'
-        '见work/re/d133_airevk2.md'),
+        '见work/re/d/d133_airevk2.md'),
     # B round 108: a test names the probe but only the switch-off case matches; the effect itself is a strict xfail
     '微操/AIMicroManagerData.Crush': (BENCHED,
         'D145晋升：tests/test_crush_observation.py::test_crush_switch_runs_the_guards_over_only_when_on 按名跑 '
@@ -637,7 +637,7 @@ NOTES = {
         '（f50四条、f98三条），s2起进炮塔、s6起2人；只开一个时该程序不发令；'
         '读数 benches/ai/tactics/readings.toml#engine_aibasedef::both_switches_on_the_idle_team_goes_into_the_turrets 等四条：都开进炮塔、关一个时该程序不发进驻令；'
         '台上f50开局即发令、2人，模型s12.5、1人，strict xfail；两对照各有1人经另一段不受开关管的程序进炮塔'
-        '（f80），模型没有这条路，strict xfail；见work/re/d132_whenidle.md。旧读数：'
+        '（f80），模型没有这条路，strict xfail；见work/re/d/d132_whenidle.md。旧读数：'
         'engine_aibasedef aibd1 是战斗中总开关开、idle关的正例（s21起1人进炮塔）；'
         'aibd0/aibdidle 总开关均关且无人进驻，不是idle分支正例；'
         'tests/test_simai_basedef_idle.py 直接计数回放，aibd1仍strict xfail；'

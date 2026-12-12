@@ -135,7 +135,7 @@ def engine_aibasedef():
       aibdi1    PASS: s1 0 4 4 | s2-s5 1 4 4 | s6-s55 2 4 4 -- enter orders from the base-defense routine only (the host's
                 order log: 4 at frame 50, all to turret 1; 3 at frame 98, turret 2)
       aibdi0    FAIL: s1-s3 0 | s4-s55 1 -- no order from the base-defense routine; the one man inside from 4 enter
-      aibdi2    FAIL: the same       orders at frame 80 of another routine, which neither switch gates (work/re/d132_whenidle.md)
+      aibdi2    FAIL: the same       orders at frame 80 of another routine, which neither switch gates (work/re/d/d132_whenidle.md)
     """
     from benches.ai.targets.checks import engine_aitarget
     at = engine_aitarget()["shared"]

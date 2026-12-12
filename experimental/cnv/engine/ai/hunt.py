@@ -15,7 +15,7 @@ EXPANSION_ROW = 67.0
 class Hunt:
     """Brain's part (a mixin, methods as they were in core.py, its runs one after the other): targets, hunts."""
     def point_search(self, h):
-        """D166 (work/re/d166_point.md): a Point heuristic's own random search around its base -- up to 40 points
+        """D166 (work/re/d/d166_point.md): a Point heuristic's own random search around its base -- up to 40 points
         uniform in the SearchRange disc, stopping at 10 that qualify; one qualifies inside the playable map (aipointwater:
         the 2 of 40 left out were past x 5000) on the Location's surface. No threat sample is taken (None: the model
         falls back to the nearest). INFERRED: the base = the first yard (the bench's MAIN_BASE / PREFER_OLDEST);

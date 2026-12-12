@@ -36,7 +36,7 @@ def path_evaluations(run):
 
     Keep early-return sentinels (-1) distinct from failed path searches (0).
     Conditions and path codes are raw observations, not decoded movement rules.
-    Process tokens are deliberately omitted. Evidence: work/re/d108_pathtotarget.md.
+    Process tokens are deliberately omitted. Evidence: work/re/d/d108_pathtotarget.md.
     """
     out = []
     with open(_log(run), encoding='utf-8', errors='replace') as f:
@@ -638,7 +638,7 @@ def income_evals(run, brain=None):
     Lines are change-only per AI (same content again only after a 450-frame beat).
     D160 bench (aiskxo: a harvesting skirmish AI, money 50000): own_in moved in ore-deposit steps (+112 / +120 / +114
     / +16 / +18) and also fell (-120); own_q[2] never fell; own_q[0] stayed 0; neither is the balance. What the input
-    is (a windowed income, INFERRED) is still open: work/re/d160_income.md.
+    is (a windowed income, INFERRED) is still open: work/re/d/d160_income.md.
     """
     out = []
     with open(_log(run), encoding='utf-8', errors='replace') as f:
@@ -660,7 +660,7 @@ def income_evals(run, brain=None):
 def under_attack(run, obj=None):
     """D161 "under attack" per object (ra3ext `ua:` lines) -- AITargetingHeuristic UnderAttack's facts.
 
-    The game's rule (read, work/re/d161_underattack.md): an object is under attack while frame <= last hit frame +
+    The game's rule (read, work/re/d/d161_underattack.md): an object is under attack while frame <= last hit frame +
     5 s x 15 (x game speed) = `win`; the hit's source does NOT have to exist any more. Only friendly heuristics
     (FriendlyStructure / FriendlyUnit) apply UnderAttack.
     Returns {'episodes': [...], 'gates': [...]}.
@@ -710,7 +710,7 @@ def under_attack(run, obj=None):
     return dict(episodes=episodes, gates=gates)
 
 
-# D165 dock phase names per machine (state tables read from the machines' defineState lists; work/re/d165_dock.md).
+# D165 dock phase names per machine (state tables read from the machines' defineState lists; work/re/d/d165_dock.md).
 # top = the miner's AI machine; withnode / deliver = its dock sub-machines (ore node / refinery); node = the ore
 # node's own machine. 9998 = the sub-machine finished, 9999 = it failed.
 DOCK_STATES = {

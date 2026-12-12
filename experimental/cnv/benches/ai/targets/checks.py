@@ -1064,7 +1064,7 @@ def engine_aiunderattack():
     Hammer B shoots it after A's window ran out and is then stopped, staying alive (ceasefire, source alive).
 
     Readings come from ra3ext `ua:` lines (experimental/cnv/teamlog.py under_attack); the check itself only orders the
-    fight and stops it. Record: work/re/d161_underattack.md.
+    fight and stops it. Record: work/re/d/d161_underattack.md.
     """
     from parts import Script, Test
 

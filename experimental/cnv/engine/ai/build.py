@@ -231,7 +231,7 @@ class Build:
         return out
 
     def near_factory(self, ai, frame, template, distance):
-        """AIPlayer.near_factory (BuildEntry.BlockIfThingNearFactory, work/re/d59_b_fields.md 2): for each ready,
+        """AIPlayer.near_factory (BuildEntry.BlockIfThingNearFactory, work/re/d/d59_b_fields.md 2): for each ready,
         idle factory of the player that builds `template` (as offers' state 0), the living things (the factory
         itself too, scenery not) whose 2D distance to its centre <= distance + their radius, each with its
         relationship to the player: SAME_PLAYER, NEUTRAL (the civilian player or a Neutral relation), ENEMIES,

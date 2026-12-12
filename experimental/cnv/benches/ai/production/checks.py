@@ -2666,7 +2666,7 @@ def engine_aiskirm():
         PersonalityType CNVPtType; aiskpti: the same id, no PersonalityType written)? 人格位 = the sum, every frame, of
         1 (s1, CNVPtType), 2 (s1, CNVPtId), 4 (s1, 1AlliedBalanced = the parent's id and type), 8 (Player_1, Human);
         to 30 s after the wake.
-        Data's prediction (D59, work/re/d59_b_fields.md 1: the condition compares the AI's PersonalityType by name; what
+        Data's prediction (D59, work/re/d/d59_b_fields.md 1: the condition compares the AI's PersonalityType by name; what
         a child that writes none holds was not read): aiskpt 1 + 8 = 9 (the simulator, comparing the side's asset id,
         says 2 + 8 = 10); aiskpti 8 if an unwritten type is empty, 4 + 8 if it inherits, 2 + 8 if it falls back to the
         id. Before the wake the bits may differ (Lib_Skirmish_Setup hands s1 to its AI at frame 0).
@@ -2698,7 +2698,7 @@ def engine_aiskirm():
 
 
     def sd(m):
-        """Which personality s1's AI ends up with (work/re/d123_side.md 3; PLAYER_IS_HUMAN_OR_AI_PERSONALITY matches the
+        """Which personality s1's AI ends up with (work/re/d/d123_side.md 3; PLAYER_IS_HUMAN_OR_AI_PERSONALITY matches the
         asset id, check pt). 人格位 = the sum of 1 CNVSideX, 2 HuntPersonality, 4 1AlliedBalanced, 8 (Player_1, Human),
         16 / 32 / 64 / 128 the four Japanese skirmish personalities, 256 CNVSideY, 512 CNVSideZ; to 30 s after the wake.
         aisksd3 (aisksd2 + PersonalityMap Japan -> CNVSideZ (Side Allies), Soviet -> CNVSideY (Side Japan)): D123 reads
@@ -2737,7 +2737,7 @@ def engine_aiskirm():
         tower TECH MinTime 200 ForceTime 201, run CampAISkMTTMt_mcp_1112_125641): s149 / s169 / s265 -- the same, so the
         towers are the inherited stock state's, not this entry's: neither run tells (B handoff 155; the yard's gate is
         asked of D). A rerun needs a building no stock state builds.
-        Data's prediction (D59, work/re/d59_b_fields.md 3): aiskmt forced (200) from t > 151 s after the wake -> 科技帧
+        Data's prediction (D59, work/re/d/d59_b_fields.md 3): aiskmt forced (200) from t > 151 s after the wake -> 科技帧
         stops at ~151 x 15 (plus the yard's queue: the opening may still hold it); aiskmto: if t < MinTime is tested
         first, ~250 s; if ForceTime first, ~151 s as aiskmt. The stock tech state (MinTime 360 s) cannot come first. The
         simulator scores no TECH entry: none in either.

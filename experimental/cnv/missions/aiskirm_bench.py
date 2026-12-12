@@ -132,7 +132,7 @@ PT_PID, PT_TYPE = 'CNVPtId', 'CNVPtType'   # aiskpt / aiskpti (check pt): a pers
 def ptype_xml(write_type=True):
     """aiskpt: 1AlliedBalanced under the id PT_PID whose PersonalityType is PT_TYPE (not its id: in retail and our
     own data the two are always the same); aiskpti: the same id with no PersonalityType written (does it inherit
-    1AlliedBalanced's?). D59 (work/re/d59_b_fields.md 1): PLAYER_IS_HUMAN_OR_AI_PERSONALITY compares the AI's
+    1AlliedBalanced's?). D59 (work/re/d/d59_b_fields.md 1): PLAYER_IS_HUMAN_OR_AI_PERSONALITY compares the AI's
     PersonalityType, not the asset id."""
     ptype = f' PersonalityType="{PT_TYPE}"' if write_type else ''
     return '\n'.join([
@@ -161,7 +161,7 @@ def mintime_xml(min_time, force_time, build=MT_TECH, const=MT_CONST[0], score=MT
                 eff=None):
     """1AlliedBalanced plus one ConstantHeuristic build state of its own with one entry MT_TECH TECH MinTime /
     ForceTime (retail writes MinTime on TECH / UPGRADE_TECH entries only, SDK States/AlliedBaseStates.xml; ForceTime
-    is the XSD's, default 99999s). D59 (work/re/d59_b_fields.md 3): t = seconds since the AI woke; t < MinTime -> 0,
+    is the XSD's, default 99999s). D59 (work/re/d/d59_b_fields.md 3): t = seconds since the AI woke; t < MinTime -> 0,
     t > ForceTime -> 200 (forced), between -> 140 or 0 by efficiency. aiskmto writes ForceTime < MinTime: which gate
     comes first? The stock tech state (MinTime 360 s at MEDIUM) cannot build it earlier. min_time None (aiskmtc,
     H2 of B handoff 154): the entry is MT_CONST instead -- a building with no prerequisite at a constant 300: does

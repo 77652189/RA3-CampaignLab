@@ -6,7 +6,7 @@ FACE_Y = 4700.0
 
 def engine_acts2():
     """Retail-campaign actions, batch 2 (round 212; the gaps of `inventory_retail.py --part 脚本动作`, the program read in
-    work/re/d115_script_semantics.md 12, 13, 14, 27). Missions on maps/probe_border.py as benches/script/orders/checks.py#engine_acts (its SLOT
+    work/re/d/d115_script_semantics.md 12, 13, 14, 27). Missions on maps/probe_border.py as benches/script/orders/checks.py#engine_acts (its SLOT
     places, clear of probe_range's lanes and start); enemies on Soviet_4. What the simulator predicts is in brackets.
 
       seq     UNIT_EXECUTE_SEQUENTIAL_SCRIPT at 1 s, the scripts subroutines:
@@ -1268,7 +1268,7 @@ def engine_basegate():
 
 def engine_conds():
     """Retail-campaign conditions, batch 1 (round 207; the gaps of `inventory_retail.py --part 脚本条件`, the program read in
-    work/re/d115_script_semantics.md). Mission on maps/probe_border.py (level ground, every place absolute, as
+    work/re/d/d115_script_semantics.md). Mission on maps/probe_border.py (level ground, every place absolute, as
     benches/script/control/checks.py#engine_scripts9). The enemy crew is on Soviet_4: placed units on a Soviet_1 / 2 / 3 crew are on no team
     (engine_scripts9 rounds 130-136). What the simulator predicts is in brackets.
 

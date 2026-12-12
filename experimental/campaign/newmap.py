@@ -4,7 +4,7 @@ waypoints, scripts, objectives, time of day.
 
 Heights here are elevation / 16 (mapterrain). WATERLINE 285.7 (= 200 / 0.7) is where cells showed above Heidelberg's
 water on a picture (make_campnew14); the game's own scale puts its 200 world at 320 ours (mapterrain, terrain_rules):
-item I1 of work/re/d_mapbase_plan.md.
+item I1 of work/re/d/d_mapbase_plan.md.
 World units: a cell is 10, world (0, 0) is cell (border, border).
 """
 from functools import lru_cache

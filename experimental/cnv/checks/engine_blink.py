@@ -1,4 +1,4 @@
-"""Engine extension D, the beacon trooper's right-click blink (work/re/d_beacon1_rightclick.md: probe rounds 186-190,
+"""Engine extension D, the beacon trooper's right-click blink (work/re/d/d_beacon1_rightclick.md: probe rounds 186-190,
 then D249's finish). Two troopers (units/beacon.py as shipped: BLINK, no button, no host module) at the west field;
 through the launcher ra3ext adds a blink of each ready selected one after a right-click move (`blinkrw:` lines),
 without it they walk. No expectations: the simulator plays no bench clicks.

@@ -27,7 +27,7 @@ def queue_dock(template, own=None):
 
 
 def lift_module(template, own=None):
-    """D50 timing interface, see work/re/d50_lift_release.md.
+    """D50 timing interface, see work/re/d/d50_lift_release.md.
 
     Only explicit timer fields are supported; no guessed XSD defaults (an absent LiftVelocity /
     MaxElevationFromGround rises 0). soft: a SoftLandingWeapon is set (LiftTimers' landing). crash: the

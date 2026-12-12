@@ -8,7 +8,7 @@ apply(m, layout) writes heights, ground textures, passability (steep dry ground 
 pictures into the container map. The map's objects (ore, tech buildings, bridges) are the map module's to publish.
 
 Heights are elevation / 16 like newmap (world = that * 0.625, terrain_rules). TIER 1 / 2 / 3 were set against retail's
-three usual levels (220 / 300 / 380 above sea floor, water at 200) on a 0.7 scale (item I1 of work/re/d_mapbase_plan.md);
+three usual levels (220 / 300 / 380 above sea floor, water at 200) on a 0.7 scale (item I1 of work/re/d/d_mapbase_plan.md);
 TIER 0 is sea floor.
 A bridge (bridge()) is two objects, as retail: its start flagged 16, its end flagged 32, next to each other in the
 object list; the game builds the deck and its segments between them (BridgeBuilder: end caps 75, centre pieces 150).

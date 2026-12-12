@@ -1063,7 +1063,7 @@ def engine_lift():
     late bit, but short Lifetime still does not clear by7s. STOP: activation
     and landing prerequisite are observed, lifetime/renewal rule unresolved.
     Expectations below preserve OBSERVATIONS; neither run passed the original
-    hypothesis. D50 (work/re/d50_lift_release.md) now explains the timer:
+    hypothesis. D50 (work/re/d/d50_lift_release.md) now explains the timer:
     TimeIncrement .5s gives 7 frames per hit, renewal caps at 120 frames;
     Lifetime is not used and release does not clear LIFTED. Thus a replays
     without a landing model. Landing clear remains INFERRED and unimplemented;
@@ -1155,7 +1155,7 @@ def engine_lift_probe():
     each check sets TimeIncrement, MaxElevationFromGround and SoftLandingWeapon (JapanCommandoSoftLanding) a lane:
       fall    base: no nugget, no module (control) / soft 0.5 s / bare 0.5 s without SoftLandingWeapon / long 1 s
       height  lowlong 1 s capped at 28 / long 1 s (on soft's old site) / mid 0.7 s / soft 0.5 s (on long's old site)
-    Prediction from the data (D50 / D52, work/re/d50_lift_release.md): a hit lifts trunc(TimeIncrement x 15) frames --
+    Prediction from the data (D50 / D52, work/re/d/d50_lift_release.md): a hit lifts trunc(TimeIncrement x 15) frames --
     soft / bare 7, long 15 -- z + 4 a frame while under the cap (soft / bare 28 up, long 60), then the physics drops it;
     on touching down the SoftLandingWeapon puts a 0.1 s LIFTED_INTO_AIR modifier whose expiry clears the bit (landing
     + 1..2 frames). Without it (bare) the bit stays. The fall is not in the data (knock-back's 64 / 15^2 a frame^2 would

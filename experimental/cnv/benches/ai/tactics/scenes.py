@@ -144,7 +144,7 @@ def aibasedef_bench():
 
 
     def idle_mission(mod, **fields):
-        """D round 132 (work/re/d131_triggers.md 2): EnterBaseDefensesWhenIdle acts only in the team's micro state 8 (idle /
+        """D round 132 (work/re/d/d131_triggers.md 2): EnterBaseDefensesWhenIdle acts only in the team's micro state 8 (idle /
         default) and only with EnterBaseDefenses on too. aidefense_bench's StaticDefense team (4 Peacekeepers beside the
         AI's yard, no enemy near: the team stays in state 8) without its move order, with the micro manager's two fields
         set (airetreat_bench.micro_xml) and four of the AI's AlliedBaseDefense 80-90 west of the men; the teams host
@@ -2216,7 +2216,7 @@ def aipullback_bench():
         'airevt1': lambda: mission('CampAIRevT1', close='turret', CleanupPowerAdvantage='1000.0', UseGatherState='false'),
         'airevt0': lambda: mission('CampAIRevT0', close='turret', CleanupPowerAdvantage='1000.0', UseGatherState='false',
                                    ReverseMove='false'),
-        # D round 132 (work/re/d131_triggers.md 1): airevt's state 2 with a MOVING target of the player's, ~54 centre to
+        # D round 132 (work/re/d/d131_triggers.md 1): airevt's state 2 with a MOVING target of the player's, ~54 centre to
         # centre (a structure's radius kept the centre distance outside d < R - 10), the host observed (aim / dest / hd)
         'airevk1': lambda: mission('CampAIRevK1', close='unit', observe=True, CleanupPowerAdvantage='1000.0',
                                    UseGatherState='false'),

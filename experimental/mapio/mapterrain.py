@@ -6,7 +6,7 @@ world (0, 0) is cell (border, border). Our height unit is elevation / 16 (SCALE;
 height is elevation * 0.0390625 (code-read), so one of ours is 0.625 world (terrain_rules.world / ours). Water at 200
 world (GlobalWaterSettings, StandingWaterAreas) is 320 ours, and the bench's water edge for units lies there (315..330,
 engine_bits). On make_campnew14's CNV_BANDS picture cells showed above ~285 ours: newmap.WATERLINE still uses that
-(item I1 of work/re/d_mapbase_plan.md).
+(item I1 of work/re/d/d_mapbase_plan.md).
 """
 import math
 import os

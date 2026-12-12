@@ -521,7 +521,7 @@ class Damage:
             flight.arrive(hit, hurt, detonate, self.incoming_hit)
         # A cached aim is not permission to fire after a script/modifier stops
         # the shooter. Keep its order; expiry lets fight select it again.
-        # Existing-order evidence: work/re/d50_scramble_expiry3.md.
+        # Existing-order evidence: work/re/d/d50_scramble_expiry3.md.
         # INFERRED: exact within-tick stop phase; the bench has coarse snapshots.
         def fires(by):          # the repair gun's too (mend; review 109 #2)
             return by.alive and 'NO_ATTACK' not in by.status and not peers.emp_disabled(by) and \
