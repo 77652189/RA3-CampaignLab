@@ -2346,12 +2346,12 @@ B 11-28 (CampAISkHv0Hv_mcp_1128_160536; the harvester team's copy with IsHarvest
 RetreatMinDistanceFromBase 0): four of the player's Peacekeepers (HOLD_FIRE) stand by the east ore s68-s100, \
 the AI's miners never come inside 400 of the east base. aiskhv1 (true) reads the same; aiskhv0f (the raiders fire, \
 one miner killed s94) no miner home either"""
-proves = "simai tactics: the harvester team's retreat with IsHarvesterManager false (work/re/b1128_harvester.md)"
+proves = """\
+simai tactics._retreat_point: the retreat goes to the base RetreatBaseCriteria (PREFER_CLOSEST) picks, and the \
+refinery by the ore is a base of its own (look._group_bases) -- the bench's retreat (aiskhv0c team log, f1156) points \
+at it; with home(ai) one miner came home s79-s101 (work/re/b1128_harvester.md)"""
 expect = "max(r['矿车在家'] for r in rows) == 0"
-mismatch = """\
-simai: one miner home s79-s101 -- the retreat goes to home(ai). The bench's retreat (aiskhv0c team log, f1156) goes \
-to the refinery by the ore (the two members' dests centre on it), the nearest base structure (RetreatBaseCriteria \
-PREFER_CLOSEST, the pick not read); work/re/b1128_harvester.md"""
+item = "AI 人格/RetreatBaseCriteria.SortOrder"
 
 [[reading]]
 id = "the_harvester_flag_keeps_the_harvester_team_out_of_retreat"

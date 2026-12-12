@@ -1,6 +1,7 @@
 """The skirmish AI's look (B 12-07, work/re/sim_split/center_split_plan.md 二 step 10): what it sees -- the
 bases and base objects, PathToTargetHeuristic's route, its Thing ids, the engine's team names, the living
 bodies and enemies, and the view it rebuilds each DT tick (who got hurt, by whom)."""
+import math
 import types
 
 import engine.data.units as simunits
@@ -232,4 +233,37 @@ class Look:
             self.view.own_domains = frozenset({'ground'} | ({'water'} if wet else set())
                                               | ({'air'} if any('AIRCRAFT' in t.kindof for t in units) else set()))
         if self.base is not None:
-            self.base.buildings = tuple(t.id for t in things if t.owner == self.player and 'STRUCTURE' in t.kindof)
+            self._group_bases(things)
+
+    def _group_bases(self, things):
+        """The AI's base table (D99, work/re d99_newbase.md, read): a structure of mine joins a base holding one
+        within max(its build radius, 600 a yard / 350) + the newcomer's radius; else it starts a base of its own --
+        EXPANSION, at that building (benches skprU / allfnever, D98 table: a refinery 767 from the yard is base 1,
+        EXPANSION | NO_BUILD_RADIUS, pos = the refinery) -- unless it is a base defence (left out until a base is
+        near). INFERRED: the main base's seed is its centre as a yard; once placed in id order, a building stays; an
+        expansion goes with its last building; the OF_TYPE bits are not kept."""
+        df, at = self.host.mod['defense'], self.__dict__.setdefault('_base_at', {})
+        mine = [t for t in things if t.owner == self.player and 'STRUCTURE' in t.kindof
+                and not {'GARRISON', 'CIVILIAN_BUILDING'} <= t.kindof]      # 0x8b0df0: no civilian house
+        by_id = {b.id: b for b in self.bases}
+        members = {k: [t for t in mine if at.get(t.id) == k] for k in by_id}
+
+        def reach(t):
+            return max(self._build_radius(t.template), 600.0 if 'CONSTRUCTION_YARD' in t.kindof else 350.0)
+        for t in sorted(mine, key=lambda t: t.id):
+            if t.id in at:
+                continue
+            r = self.radius_of(t.id)
+            k = next((k for k, b in by_id.items() if 'MAIN_BASE' in b.types and math.dist(b.centre, (t.x, t.y)) <= 600 + r
+                      or any(math.dist((m.x, m.y), (t.x, t.y)) <= reach(m) + r for m in members[k])), None)
+            if k is None and 'FS_BASE_DEFENSE' in t.kindof:
+                continue
+            if k is None:
+                k = max([*by_id, *at.values()]) + 1     # ids only grow (M+0x38++)
+                by_id[k] = df.Base(k, (t.x, t.y), (), frozenset({'EXPANSION', 'NO_BUILD_RADIUS'}))
+                members[k] = []
+            at[t.id] = k
+            members[k].append(t)
+        for k, b in by_id.items():
+            b.buildings = tuple(t.id for t in members[k])
+        self.bases = [b for b in by_id.values() if 'MAIN_BASE' in b.types or b.buildings]
