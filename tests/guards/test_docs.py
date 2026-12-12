@@ -8,7 +8,7 @@ DOCS = ROOT / 'docs'
 ADR = DOCS / 'adr'
 
 ROOT_DOCS = {'README.md', 'AGENTS.md'}
-WORKFLOW_ROOT_DOCS = {'HANDOFF.md', 'CLAUDE.md'}
+WORKFLOW_ROOT_DOCS = {'CLAUDE.md'}
 ACTIVE_DOCS = {'architecture.md', 'issues.md', 'map.md', 'plan.md', 'requirements.md'}
 
 ENGINE_DOCS = {'script-semantics.md', 'know-how.md', 'terrain.md', 'pathing.md', 'upgrades.md', 'spawn.md', 'air.md', 'aircraft.md',

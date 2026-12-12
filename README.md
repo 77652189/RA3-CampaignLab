@@ -45,7 +45,7 @@ Then check everything in one command: `python -I -X utf8 experimental/testbench/
 
 ## Docs
 
-[HANDOFF.md](HANDOFF.md) · [docs/plan.md](docs/plan.md) · [docs/architecture.md](docs/architecture.md) ·
+[docs/map.md](docs/map.md) · [docs/plan.md](docs/plan.md) · [docs/architecture.md](docs/architecture.md) ·
 [docs/requirements.md](docs/requirements.md) · [docs/adr/](docs/adr/README.md) (mostly in Chinese)
 
 Not affiliated with or endorsed by Electronic Arts. No game files are included; you need your own copy of the
