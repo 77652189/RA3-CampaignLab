@@ -517,6 +517,62 @@ def engine_clip():
         ORDER=ORDER, SAGE=SAGE, clip_v4=clip_v4))
 
 
+def engine_akclip():
+    """A599 (H26c): each AK47 shot's frame. Retail AK47 (SovietAntiInfantryInfantryAK47): ClipSize 3, PreAttack 0.1,
+    FiringDuration 0.1-0.3, ClipReloadTime 0.3-0.5, PER_CLIP. A retail conscript per lane (base / high gun) shoots a
+    NO_ATTACK Hammer 100 north with MaxHealth 125: GUN 50 % of 5 = 2.5, so each shot is exactly 2 %. From ORDER on a
+    frame clock runs; the frame of hit i (health < 101 - 2i) is packed, three to a counter (= one clip): 1000000 x
+    hit 1 + 1000 x hit 2 + hit 3; check a reads the base lane, b the high one. Hypotheses, frames after the first hit (ceil(s x 15)):
+      every range at Min (main)  0 2 4 | 13 15 17     FiringDuration mean, reload Min (patch)  0 3 6 | 16 19 22
+      FiringDuration drawn per shot: gaps of 2-5 that differ shot to shot and lane to lane.
+    """
+    from maps import probe_range
+    from parts import Mission, Script, Test
+
+    ORDER, RUN, CLIPS = 6.0, 20, 4
+    LANES = ('base gun', 'high gun')
+    missile = engine_missile()['shared']
+
+
+    def mission():
+        m = Mission(name='CampAkClip', map=probe_range, units=[missile.target(health=125.0)], facts={})
+        for i, site in enumerate(LANES):
+            m.put('SovietAntiInfantryInfantry', site, side='p1', role=f'ak {i}', name=f'UNIT - CNV Ak {i}')
+            m.put(missile.TARGET_ID, site, 0, 100, side='s1', role=f'ak target {i}', name=f'UNIT - CNV Ak Target {i}')
+        return m
+
+
+    def frames(m, lane):
+        t = Test()
+        pairs = [(m.role(f'ak {i}').name, m.role(f'ak target {i}').name) for i in range(len(LANES))]
+        tg = pairs[lane][1]
+        start = [('MAP_REVEAL_ALL_PERM', m.player('p1')), ('SET_MILLISECOND_TIMER', 'Test Order', ORDER)]
+        start += [('UNIT_CHANGE_OBJECT_STATUS', x, 'NO_ATTACK', 1) for pair in pairs for x in pair]
+        t.scripts.append(Script('Test - start', [], start))
+        go = [('UNIT_CHANGE_OBJECT_STATUS', s, 'NO_ATTACK', 0) for s, _ in pairs]
+        go += [('NAMED_ATTACK_NAMED', s, tg) for s, tg in pairs]
+        t.scripts.append(Script('Test - order', [('TIMER_EXPIRED', 'Test Order')], go + [('SET_FLAG', 'Test Ordered', 1)]))
+        t.scripts.append(Script('Test - clock', [('FLAG', 'Test Ordered', 1)], [('INCREMENT_COUNTER', 1, 'CNV_Ak_Clock')],
+                                once=False))
+        for c in range(CLIPS):
+            counter = f'CNV_Ak_C{c}'
+            t.counters.append((counter, f'夹{c + 1}'))
+            for k in range(3):
+                i = 3 * c + k + 1
+                t.scripts.append(Script(f'Test - {counter} hit {i}', [('UNIT_HEALTH', tg, 0, 101 - 2 * i)], [
+                    ('SET_COUNTER_TO_COUNTER', 'CNV_Ak_Stamp', 'CNV_Ak_Clock'),
+                    ('COUNTER_MATH_VALUE', 'CNV_Ak_Stamp', 2, 1000 ** (2 - k)),
+                    ('COUNTER_MATH_COUNTER', counter, 0, 'CNV_Ak_Stamp')]))
+        t.expect = [('夹1', 0, 'ever>=', 1, RUN)]
+        t.bench = [('bench_watch', dict(seconds=RUN, every=1, sheet=False, lines=len(t.counters)))]
+        return t
+
+
+    MISSION = {'engine_akclip': mission}
+    CHECKS = {'engine_akclip': {'a': lambda m: frames(m, 0), 'b': lambda m: frames(m, 1)}}
+    return dict(MISSION=MISSION, CHECKS=CHECKS)
+
+
 def engine_cosmetic_e():
     """E211: two modules the data says only draw -- each host cloned twice, the retail XML and the module taken out.
 
@@ -2927,7 +2983,7 @@ def engine_wfire():
 
 BENCHES = (
     engine_acquire, engine_bezier_e, engine_charge_e, engine_circular,
-    engine_clip, engine_cosmetic_e, engine_discharge_e, engine_dot,
+    engine_akclip, engine_clip, engine_cosmetic_e, engine_discharge_e, engine_dot,
     engine_emp, engine_empfire, engine_fire, engine_fireobjects,
     engine_fwcollide, engine_fwupdate, engine_grapple, engine_laser,
     engine_leechhealth, engine_leechpct, engine_missile, engine_ocl,
