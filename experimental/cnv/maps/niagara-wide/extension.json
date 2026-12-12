@@ -1,0 +1,28 @@
+{
+  "size": [500, 450],
+  "prior": [400, 240],
+  "shift": [50, 116],
+  "added": 1319,
+  "newSites": [
+    ["hotel_line", "河谷旅馆街", 116, 57],
+    ["terrace", "河岸眺台", 251, 85],
+    ["pump", "引水站", 168, 389],
+    ["duty", "东岸南货场", 412, 58]
+  ],
+  "facilities": [
+    ["TourClinic", "HospitalTechStructure", "河谷旅馆急救站", 105, 39],
+    ["RelayDepot", "GarageTechStructure", "进水渠维修站", 146, 415],
+    ["InletOil", "OilDerrick", "上游油井", 395, 409],
+    ["PierFuel", "OilDerrick", "南货场油井", 440, 50],
+    ["RiverOre", "OreNode", "扩张矿点", 73.27, 421.27],
+    ["QuarryOre", "OreNode", "扩张矿点", 400.73, 26.73]
+  ],
+  "newPaths": [
+    ["rimDrive", "旅馆街与眺台", [[186, 145], [186, 100], [182, 74], [217, 71], [234, 100]], "road"],
+    ["upperDrive", "西岸引水站", [[70, 337], [66, 372], [63, 404], [95, 413], [129, 400], [154, 389], [195, 389]], "road"],
+    ["goodsRun", "东岸南货场", [[395, 164], [394, 96], [383, 70], [348, 47], [338, 22]], "road"],
+    ["headrace", "上游巡航", [[213, 353], [231, 384], [225, 408], [241, 433], [269, 440]], "sea"]
+  ],
+  "units": "All positions in cells from the new southwest corner. shift is the offset of the old map within the new one. newPaths contain traversal checkpoints.",
+  "source": "../niagara-base/"
+}

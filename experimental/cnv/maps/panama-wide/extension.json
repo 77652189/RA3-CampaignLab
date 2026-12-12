@@ -1,0 +1,29 @@
+{
+  "size": [600, 600],
+  "prior": [400, 240],
+  "shift": [100, 190],
+  "added": 1846,
+  "newSites": [
+    ["pilots", "引航所", 203, 87],
+    ["upper_port", "湖港货栈", 223, 486],
+    ["bell", "钟楼街", 58, 319],
+    ["delta", "船务新城", 490, 496],
+    ["tug", "拖轮码头", 522, 235]
+  ],
+  "facilities": [
+    ["BayGarage", "GarageTechStructure", "引航所修理厂", 165, 102],
+    ["QuayOil", "OilDerrick", "湖港油井", 98, 509],
+    ["EastClinic", "HospitalTechStructure", "港务医院", 516, 501],
+    ["TugBasin", "ShipyardTechStructure", "海湾船坞", 465, 188],
+    ["LakeOre", "OreNode", "扩张矿点", 261.27, 502.73],
+    ["CoastOre", "OreNode", "扩张矿点", 351.73, 90.27]
+  ],
+  "newPaths": [
+    ["harborRoad", "西岸老城至上湖港", [[80, 290], [84, 334], [80, 376], [91, 411], [131, 440], [154, 462], [189, 486], [220, 486]], "road"],
+    ["pilotRoad", "南岸引航路", [[208, 203], [192, 170], [164, 131], [195, 115], [210, 86]], "road"],
+    ["townArc", "东北调度环路", [[520, 330], [554, 356], [565, 392], [520, 422], [467, 456], [438, 475], [391, 475]], "road"],
+    ["bayPass", "灯塔外航道", [[280, 207], [265, 162], [251, 118], [250, 71], [282, 41], [350, 57], [412, 76]], "sea"]
+  ],
+  "units": "All positions in cells from the new southwest corner. shift is the offset of the old map within the new one. newPaths contain traversal checkpoints.",
+  "source": "../panama-base/"
+}

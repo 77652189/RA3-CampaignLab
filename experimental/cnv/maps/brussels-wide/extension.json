@@ -1,0 +1,30 @@
+{
+  "size": [575, 525],
+  "prior": [480, 240],
+  "shift": [48, 148],
+  "added": 1534,
+  "newSites": [
+    ["dome", "会堂广场", 234, 63],
+    ["rail", "南站", 79, 65],
+    ["north_quay", "北岸街市", 366, 453],
+    ["cranes", "装运港", 479, 390],
+    ["goods", "运河仓栈", 455, 75]
+  ],
+  "facilities": [
+    ["WestClinic", "HospitalTechStructure", "南站医院", 45, 92],
+    ["Customs", "GarageTechStructure", "货场修理站", 505, 61],
+    ["College", "VeterancyTechStructure", "北岸学院", 138, 458],
+    ["PortOil", "OilDerrick", "海关油井", 500, 435],
+    ["DocksOre", "OreNode", "扩张矿点", 407.27, 30.73],
+    ["RidgeOre", "OreNode", "扩张矿点", 489.27, 515.73],
+    ["AnchorageOre", "OreNode", "扩张矿点", 254.27, 412.73]
+  ],
+  "newPaths": [
+    ["southRing", "西郊至会堂", [[120, 161], [120, 128], [115, 93], [147, 97], [172, 110], [208, 114], [234, 96], [257, 86]], "road"],
+    ["freight", "东岸货场", [[464, 174], [464, 136], [454, 110], [455, 75], [475, 52], [502, 36]], "road"],
+    ["northBank", "北岸横街", [[90, 428], [159, 429], [197, 439], [230, 457], [284, 471], [345, 460], [392, 441], [436, 427]], "road"],
+    ["approach", "北港横渡", [[441, 346], [402, 377], [358, 389], [309, 398], [269, 369], [222, 369]], "sea"]
+  ],
+  "units": "All positions in cells from the new southwest corner. shift is the offset of the old map within the new one. newPaths contain traversal checkpoints.",
+  "source": "../brussels-base/"
+}

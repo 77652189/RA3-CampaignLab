@@ -1,0 +1,65 @@
+{
+  "name": "A7RiverWalkX",
+  "sha256": "9f3ce31da801f6ba81ef7774dd74b50bcc4cb69eef27f3db116adb371396a893",
+  "mission": "A7",
+  "unitsPerCell": 10,
+  "buildingsAndGroups": [
+    {"id": "AHQ", "slot": "A", "owner": "Player_1", "role": "HQ", "template": "AlliedConstructionYard", "x": 104, "y": 282, "angle": 0, "w": 12.0, "h": 12.0, "water": false},
+    {"id": "AMill", "slot": "A", "owner": "Player_1", "role": "Mill", "template": "AlliedWarFactory", "x": 119, "y": 312, "angle": -90, "w": 12.0, "h": 12.0, "water": false},
+    {"id": "ABoot", "slot": "A", "owner": "Player_1", "role": "Boot", "template": "AlliedBarracks", "x": 108, "y": 335, "angle": -90, "w": 9.0, "h": 9.0, "water": false},
+    {"id": "AGrid", "slot": "A", "owner": "Player_1", "role": "Grid", "template": "AlliedPowerPlant", "x": 125, "y": 336, "angle": -90, "w": 6.0, "h": 9.0, "water": false},
+    {"id": "AGrid2", "slot": "A", "owner": "Player_1", "role": "Grid", "template": "AlliedPowerPlant", "x": 71, "y": 287, "angle": 0, "w": 6.0, "h": 9.0, "water": false},
+    {"id": "AMine", "slot": "A", "owner": "Player_1", "role": "Mine", "template": "AlliedRefinery", "x": 83, "y": 248, "angle": 315, "w": 12.0, "h": 9.0, "water": false},
+    {"id": "AOre", "slot": "N", "owner": "PlyrNeutral", "role": "Ore", "template": "OreNode", "x": 95.73, "y": 235.27, "angle": 135.0, "w": 12.8, "h": 8.4, "water": false},
+    {"id": "AExtraOre", "slot": "N", "owner": "PlyrNeutral", "role": "Ore", "template": "OreNode", "x": 79.27, "y": 345.73, "angle": 315.0, "w": 12.8, "h": 8.4, "water": false},
+    {"id": "AGroup1", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiAirVehicleTech1", "x": 124.05281413384267, "y": 267.94809969521896, "angle": 1, "w": 4.5, "h": 3.1, "water": false},
+    {"id": "AGroup2", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiAirVehicleTech1", "x": 123.94809969521899, "y": 273.9471858661573, "angle": 1, "w": 4.5, "h": 3.1, "water": false},
+    {"id": "AGroup3", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiAirVehicleTech1", "x": 130.05190030478101, "y": 268.0528141338427, "angle": 1, "w": 4.5, "h": 3.1, "water": false},
+    {"id": "AGroup4", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiAirVehicleTech1", "x": 129.94718586615733, "y": 274.05190030478104, "angle": 1, "w": 4.5, "h": 3.1, "water": false},
+    {"id": "SHQ", "slot": "S", "owner": "Soviet_1", "role": "HQ", "template": "SovietConstructionYard", "x": 432, "y": 266, "angle": 180, "w": 9.9, "h": 6.0, "water": false},
+    {"id": "SMill", "slot": "S", "owner": "Soviet_1", "role": "Mill", "template": "SovietWarFactory", "x": 387, "y": 275, "angle": -90, "w": 9.5, "h": 6.800000000000001, "water": false},
+    {"id": "SBoot", "slot": "S", "owner": "Soviet_1", "role": "Boot", "template": "SovietBarracks", "x": 440, "y": 277, "angle": 180, "w": 9.0, "h": 9.0, "water": false},
+    {"id": "SGrid", "slot": "S", "owner": "Soviet_1", "role": "Grid", "template": "SovietPowerPlant", "x": 387, "y": 322, "angle": -90, "w": 6.0, "h": 6.0, "water": false},
+    {"id": "SGrid2", "slot": "S", "owner": "Soviet_1", "role": "Grid", "template": "SovietPowerPlant", "x": 399, "y": 322, "angle": -90, "w": 6.0, "h": 6.0, "water": false},
+    {"id": "SMine", "slot": "S", "owner": "Soviet_1", "role": "Mine", "template": "SovietRefinery", "x": 436, "y": 329, "angle": 135, "w": 12.0, "h": 9.0, "water": false},
+    {"id": "SOre", "slot": "N", "owner": "PlyrNeutral", "role": "Ore", "template": "OreNode", "x": 423.27, "y": 341.73, "angle": 315.0, "w": 12.8, "h": 8.4, "water": false},
+    {"id": "SExtraOre", "slot": "N", "owner": "PlyrNeutral", "role": "Ore", "template": "OreNode", "x": 380.27, "y": 195.27, "angle": 45.0, "w": 12.8, "h": 8.4, "water": false},
+    {"id": "SGroup1", "slot": "S", "owner": "Soviet_1", "role": "Group", "template": "SovietAntiInfantryVehicle", "x": 433.0, "y": 256.0, "angle": 180, "w": 4.5, "h": 3.1, "water": false},
+    {"id": "SGroup2", "slot": "S", "owner": "Soviet_1", "role": "Group", "template": "SovietAntiInfantryVehicle", "x": 433.0, "y": 250.0, "angle": 180, "w": 4.5, "h": 3.1, "water": false},
+    {"id": "SGroup3", "slot": "S", "owner": "Soviet_1", "role": "Group", "template": "SovietAntiInfantryVehicle", "x": 427.0, "y": 256.0, "angle": 180, "w": 4.5, "h": 3.1, "water": false},
+    {"id": "SGroup4", "slot": "S", "owner": "Soviet_1", "role": "Group", "template": "SovietAntiInfantryVehicle", "x": 427.0, "y": 250.0, "angle": 180, "w": 4.5, "h": 3.1, "water": false},
+    {"id": "TourClinic", "slot": "N", "owner": "PlyrNeutral", "role": "Tech", "template": "HospitalTechStructure", "x": 105, "y": 39, "angle": 0, "w": 18, "h": 15, "water": false},
+    {"id": "RelayDepot", "slot": "N", "owner": "PlyrNeutral", "role": "Tech", "template": "GarageTechStructure", "x": 146, "y": 415, "angle": -18, "w": 12, "h": 15, "water": false},
+    {"id": "InletOil", "slot": "N", "owner": "PlyrNeutral", "role": "Tech", "template": "OilDerrick", "x": 395, "y": 409, "angle": 20, "w": 11, "h": 10, "water": false},
+    {"id": "PierFuel", "slot": "N", "owner": "PlyrNeutral", "role": "Tech", "template": "OilDerrick", "x": 440, "y": 50, "angle": 0, "w": 11, "h": 10, "water": false},
+    {"id": "RiverOre", "slot": "N", "owner": "PlyrNeutral", "role": "Ore", "template": "OreNode", "x": 73.27, "y": 421.27, "angle": 45.0, "w": 12.8, "h": 8.4, "water": false},
+    {"id": "QuarryOre", "slot": "N", "owner": "PlyrNeutral", "role": "Ore", "template": "OreNode", "x": 400.73, "y": 26.72999999999999, "angle": 225.0, "w": 12.8, "h": 8.4, "water": false}
+  ],
+  "ore": [
+    {"side": "A", "ore": "AOre", "refinery": "AMine", "field": [83, 248], "angle": 315, "sea": false, "spare": false},
+    {"side": "A", "ore": "AExtraOre", "refinery": null, "field": [92, 333], "angle": 135, "sea": false, "spare": true},
+    {"side": "S", "ore": "SOre", "refinery": "SMine", "field": [436, 329], "angle": 135, "sea": false, "spare": false},
+    {"side": "S", "ore": "SExtraOre", "refinery": null, "field": [393, 208], "angle": 225, "sea": false, "spare": true},
+    {"side": "River", "ore": "RiverOre", "refinery": null, "field": [86, 434], "angle": 225, "sea": false, "spare": true},
+    {"side": "Quarry", "ore": "QuarryOre", "refinery": null, "field": [388, 14], "angle": 45, "sea": false, "spare": true}
+  ],
+  "areas": {
+    "ADepot": [118, 314, 28, 13, 0],
+    "ARally": [127, 271, 13.5, 12.1, 1],
+    "SRally": [430, 253, 13.5, 12.1, 180],
+    "APostWest": [239.2, 262.8, 21, 13, 0],
+    "APostEast": [280, 238.6, 19, 12, 0]
+  },
+  "dispatch": {
+    "ADispatch": [[119, 306], [119, 296], [134, 288], [167, 284]],
+    "SDispatch": [[387, 269], [387, 258], [364, 244], [341, 244]]
+  },
+  "reserved": {
+    "AReserveMine": [92, 333, 135, false],
+    "SReserveMine": [393, 208, 225, false],
+    "RiverReserveMine": [86, 434, 225, false],
+    "QuarryReserveMine": [388, 14, 45, false]
+  },
+  "sizeCells": [500, 450],
+  "legend": "Terrain cells from southwest, angles in degrees. A Allies, S Soviets, F FutureTech, N neutral. See places.json for world units. Dispatch points are not automated orders."
+}

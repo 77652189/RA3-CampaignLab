@@ -1,0 +1,30 @@
+{
+  "size": [500, 500],
+  "prior": [400, 240],
+  "shift": [50, 124],
+  "added": 1390,
+  "newSites": [
+    ["white_hill", "白马坡", 226, 374],
+    ["chalk_village", "教堂村口", 114, 384],
+    ["ancient_mounds", "古冢田埂", 317, 381],
+    ["south_lane", "牧场车道", 291, 114],
+    ["greenmarket", "南村市集", 96, 72],
+    ["windridge", "北岭风车群", 327, 461]
+  ],
+  "facilities": [
+    ["FieldHospital", "HospitalTechStructure", "村北医院", 129, 426],
+    ["FieldGarage", "GarageTechStructure", "车道修理站", 269, 101],
+    ["FlintOre", "OreNode", "扩张矿点", 448.73, 52.27],
+    ["College", "VeterancyTechStructure", "旧校舍", 125, 26],
+    ["NorthPump", "OilDerrick", "北坡油井", 360, 435],
+    ["WoldOre", "OreNode", "扩张矿点", 417.73, 456.73]
+  ],
+  "newPaths": [
+    ["hollowWay", "村口到白马坡", [[128, 354], [114, 384], [135, 392], [155, 392], [170, 381], [205, 373], [226, 374]], "foot"],
+    ["farmReturn", "南牧场迂回", [[77, 145], [74, 104], [98, 113], [153, 113], [201, 106], [268, 114], [315, 114], [371, 104]], "road"],
+    ["marketLink", "南营地到集市", [[165, 160], [126, 156], [82, 168], [74, 104], [67, 82], [73, 51], [103, 44], [137, 44]], "road"],
+    ["windPass", "北岭车道", [[115, 384], [125, 409], [147, 408], [183, 427], [216, 450], [257, 455], [288, 448], [346, 424]], "road"]
+  ],
+  "units": "All positions in cells from the new southwest corner. shift is the offset of the old map within the new one. newPaths contain traversal checkpoints.",
+  "source": "../stonehenge-base/"
+}

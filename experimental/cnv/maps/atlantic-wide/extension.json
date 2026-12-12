@@ -1,0 +1,37 @@
+{
+  "size": [600, 600],
+  "prior": [400, 240],
+  "shift": [100, 180],
+  "added": 1431,
+  "newSites": [
+    ["acro", "弧形展廊", 285, 462],
+    ["basin", "南维修坞", 336, 127],
+    ["fuel", "供油驳台", 172, 142],
+    ["radar", "东望台", 443, 465],
+    ["airTerminal", "北部试飞站", 172, 529],
+    ["press", "记者码头", 60, 444],
+    ["forum", "观礼厅", 139, 70],
+    ["supply", "深水货场", 501, 78],
+    ["headland", "风暴岬", 538, 535]
+  ],
+  "facilities": [
+    ["OuterDock", "ShipyardTechStructure", "外港船坞", 342, 163],
+    ["BeaconOil", "OilDerrick_OnWater", "西北油台", 135, 438],
+    ["SouthGarage", "GarageTechStructure", "设备维修站", 305, 126],
+    ["SoundingOre", "OreNode", "扩张矿点", 499.73, 472.73],
+    ["FoamOre", "OreNode", "扩张矿点", 480.73, 126.27],
+    ["ExpoAir", "AirportTechStructure", "试飞站机库", 175, 526],
+    ["PressClinic", "HospitalTechStructure", "记者码头救护站", 52, 453],
+    ["DeepOil", "OilDerrick_OnWater", "南部钻井", 360, 40],
+    ["ShoalOre", "OreNode", "扩张矿点", 43.73, 46.27]
+  ],
+  "newPaths": [
+    ["southBasin", "试航港至南坞", [[208, 274], [214, 229], [229, 196], [279, 184], [293, 168]], "sea"],
+    ["westRun", "外港西航线", [[235, 286], [195, 330], [161, 353], [120, 372], [99, 406], [115, 425]], "sea"],
+    ["northConvoy", "弧廊东航线", [[480, 435], [464, 423], [438, 421], [414, 425], [402, 462]], "sea"],
+    ["jettyPass", "机场东口与北航道", [[405, 443], [404, 489], [425, 509], [441, 544], [430, 567]], "sea"],
+    ["cargoRun", "东南接驳水道", [[499, 300], [494, 258], [497, 185], [532, 158], [533, 125]], "sea"]
+  ],
+  "units": "All positions in cells from the new southwest corner. shift is the offset of the old map within the new one. newPaths contain traversal checkpoints.",
+  "source": "../atlantic-base/"
+}
