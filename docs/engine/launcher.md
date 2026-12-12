@@ -1,4 +1,4 @@
-# 启动器：需求、设计和坑（引擎 D 线，12-06 第一版，只有设计、没有实现）
+# 启动器：需求、设计和坑（引擎 D 线，12-06 第一版；12-12 D251 起玩家入口已走启动器，现状见 R5）
 
 硬约束在 [ADR 0028](../adr/0028-inject-via-own-launcher.md)（只经启动器、只对我们的 mod 注入、不留常驻、不改 Steam 目录），
 注入本身的规矩在 [0020](../adr/0020-inject-into-retail-program.md)（找不到补丁点要明说、开局就报），
@@ -10,13 +10,13 @@
 |---|---|---|
 | 注入启动程序 `ra3ext_launch.exe` | 私有 `work/re/ext/ra3ext/launch.cpp` | 挂起建进程、在游戏入口之前把 dll 载进去、恢复；**只在 `-modConfig` 指向的 skudef 旁边有 `ra3ext.allow` 时注入**，否则原样启动；启动后查子进程模块列表，打一行 `pid= inject= reason= dll_loaded=`；自己退出不留进程 |
 | 注入的 dll `ra3ext.dll` | 私有同目录 | 每个补丁点先比对原字节，不符记 `skip: fingerprint differs` 并关掉那一项；按 `ra3ext.allow` 里的词开昂贵日志 |
-| 测试台走启动器 | `experimental/testbench/harness.py`（`EXT_LAUNCH`） | 台子起"带 ra3ext.allow 的 mod"时经它启动；**只在测试台副本 `work/testbench/RA3` 上跑过，从没在 Steam 目录的真游戏上跑过** |
+| 测试台走启动器 | `experimental/testbench/harness.py`（`EXT_LAUNCH`） | 台子起"带 ra3ext.allow 的 mod"时经它启动；玩家入口也走它（D251 起） |
 | 构建写 `ra3ext.allow` | `experimental/cnv/package.py`（`ModSpec.ext / ext_logs / inject`） | 关卡 `Mission(ext=True)` 才写 |
 | 日志读取 | `experimental/cnv/inject.py`（`look()`） | 把 `cmd:` `goal:` `sst:` `ent:` 等行统一成"帧、种类、单位、做了什么、来源" |
-| 玩家入口 | `experimental/cnv/launcher.py` + `play.hta`；每个 mod 旁的 `Play_<名>.bat` | 桌面快捷方式 → HTA 两个按钮（中文版 / 国际版）→ `RA3.exe -runver 1.13 -modConfig ...`。**不注入**，因为注入必须进 `.game` 进程，经 `RA3.exe` 转一手就丢了 |
+| 玩家入口 | `experimental/cnv/play.py`（`gui` / `run` / `status` / `update`）；`launcher.py --desktop` 建快捷方式；单关构建旁的 `Play_<名>.bat` 只是开发入口 | 桌面快捷方式 → `pythonw play.py gui --game steam`（tkinter 窗口，设置页存语言）→ 查新旧 → 经 `ra3ext_launch.exe` **注入**启动（D251，12-12 在 Steam 真游戏上验过 `inject=yes`）。`play.hta` 已删 |
 | 游戏在跑时不写 Mods | `package.mod_folder()` / `game_running()` | 游戏在跑时构建落到 `work/staging/<名>` |
 
-所以"启动器"不是从零做：缺的是**玩家入口改走注入程序**、**启动时的内容新旧检查**、**每局详细日志**，以及把测试台和玩家两条路的参数拼法合成一份。
+玩家入口改走注入程序、启动时查新旧、每局日志都已做（D251，见 R5"现状"）；还没做的在 R5 和 D 交接。
 
 ## 1. 需求
 
