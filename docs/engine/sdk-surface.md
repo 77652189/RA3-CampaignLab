@@ -40,7 +40,7 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 - **合成一张表 = `table(mission, unmodeled, launched)`。** 行 = 这关用到的注册能力 + 建模缺口（`(类, 名)`，来源记 `native`、`sim` 记否），每行 `name / game / sim / fallback`。缺口可以给一局的 `w.unmodeled`，也可以给 `simcoverage.census` 的条目，两边同一种行。
 - **查询 = `Observe.capabilities(launched=True)`**：这局任务 + 这局遇到的缺口。
 
-**同速（第一个样例）**：`game=inject`、`sim=False`（模拟器没有 CNVSync，`formation.py` 只是数据半边）、`fallback='按钮藏、功能缺席'`（不经启动器 `package.UICELL_APT` 的两个按钮默认藏）；`uses` = 任务开了 `ext` 且 `ext_logs` 有 `uicell*` 词（同 `package.ext_big_files` 的条件），或摆了带 `ModuleTag_CNVSync` 的宿主（台子）。
+**同速（第一个样例）**：`game=inject`、`sim=False`（模拟器没有 CNVSync，`formation.py` 只是数据半边）、`fallback='按钮藏、功能缺席'`（不经启动器 `package.UICELL_APT` 的两个按钮默认藏）；`uses` = 任务开了 `ext` 且 `ext_logs` 有 `uicell*` 词（`capability.panel_cell`，`package.ext_big_files` 打包按钮用的是同一个函数），或摆了带 `ModuleTag_CNVSync` 的宿主（台子）。
 
 **验收**（`tests/modules/test_capability.py`，能抓变异的最少几条）：① a1（`formation.panel` 之后）的表里有同速，经启动器答 `inject`、不经答 `fallback`；去掉 `uicell` 词的任务表里没有它；② 没退路的注入能力不经启动器答 `none`；③ 重复注册、`game` 写错报错；④ 缺口行来源 `native`、`sim` 否。改掉 `source` 的分支、`uses` 的条件或 `table` 漏缺口，都有一条红。
 

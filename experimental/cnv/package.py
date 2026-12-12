@@ -14,6 +14,7 @@ import sys
 from dataclasses import dataclass, field, replace
 
 from contract import contract
+from engine.ports import capability
 from model import MAX_NAME, merged, unnot
 sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'campaign')))
 import labpaths  # noqa: E402
@@ -581,7 +582,7 @@ UICELL_APT = ('data\\aptui\\tacticalhudselectiondetails.5.', 236,
 def ext_big_files(on, logs):
     """[(big path, bytes)] a build's ra3ext words bring into its big: the panel movie with the two buttons when the dll
     is on and a word uicell<N> asks for the cell; else none (the mod's Apt stays retail's)."""
-    if not (on and any(w.startswith('uicell') for w in logs)):
+    if not capability.panel_cell(on, logs):        # the same test says the level uses 同速 (ADR 0045)
         return []
     import apt_movie
     import apt_textures

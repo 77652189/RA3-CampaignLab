@@ -46,9 +46,14 @@ def table(mission, unmodeled=(), launched=True):
     return rows + [dict(name=f'{k} {n}', game=NATIVE, sim=False, fallback='') for k, n in unmodeled]
 
 
+def panel_cell(on, logs):
+    """ra3ext's unit-panel cell is asked for: the dll on and a word uicell<N> (package.ext_big_files builds it then)."""
+    return bool(on) and any(w.startswith('uicell') for w in logs)
+
+
 def _cnvsync(m):
-    """The unit panel's cell is on (ext and a word uicell<N>: package.ext_big_files' test), or a CNVSync host is placed."""
-    on = getattr(m, 'ext', False) and any(w.startswith('uicell') for w in getattr(m, 'ext_logs', ()))
+    """The unit panel's cell is on, or a CNVSync host is placed (the benches)."""
+    on = panel_cell(getattr(m, 'ext', False), getattr(m, 'ext_logs', ()))
     return on or any('ModuleTag_CNVSync' in u.xml for u in getattr(m, 'units', ()))
 
 
