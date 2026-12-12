@@ -335,7 +335,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
         return self.targets.slot_target(self.tactics.state_of(ai, key), n)
 
     def active(self, ai, frame):
-        """The states whose target slots are picked this think. INFERRED from the slot-pick rule, work/re/l4_states.md (a slot with a busy team does
+        """The states whose target slots are picked this think. INFERRED from the slot-pick rule, work/re/l/l4_states.md (a slot with a busy team does
         not re-pick; targets.TargetsBlock keeps what a team holds through tactics.held): a state whose team runs
         with a target picks no more. Without it the AlliedScout state (MaxTargets 2, unique targets) took two more
         of the player's three structures every think while its dog walked to the third, and BalancedAttackGround

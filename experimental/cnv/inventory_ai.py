@@ -706,14 +706,14 @@ NOTES = {
                                          '第 3、4 辆是造兵的缺口（strict xfail），不是这个开关'),
 }
 # AIData fields the game parses but never reads (three searches of the program, layout from a compiled pack; the
-# evidence is in the private notes work/re/l4_aidata_readers.md; coordinator 11-26: these are 不涉及)
-NOTES.update({f'全局常量/AIData.{f}': (NA, '程序不读：解析进 AIData、全程序找不到读处（work/re/l4_aidata_readers.md）；'
+# evidence is in the private notes work/re/l/l4_aidata_readers.md; coordinator 11-26: these are 不涉及)
+NOTES.update({f'全局常量/AIData.{f}': (NA, '程序不读：解析进 AIData、全程序找不到读处（work/re/l/l4_aidata_readers.md）；'
                                                '台上 aiskna 九项一起改成极端值，和对照 aiskfon 逐秒相同')
               for f in ('WallHeight', 'MinDistanceForGroup', 'FormationEnemyDistance', 'FormationColumnWidth',
                         'FormationSquadSpacing', 'MaxSquadWidth', 'ChaseFromBehindLimit', 'RotateSkirmishBases',
                         'AICrushesInfantry')})
 NOTES['全局常量/AIData.SupplyCenterSafeRadius'] = (NA, '只有一个脚本条件读（条件号 77，同《将军》SKIRMISH_SUPPLY_SOURCE_SAFE，'
-                                                 'work/re/l4_aidata_readers.md）；原版 27 关没用过它，脚本目录里也没有，'
+                                                 'work/re/l/l4_aidata_readers.md）；原版 27 关没用过它，脚本目录里也没有，'
                                                  '我们的关卡写不出来')
 NOTES['全局常量/AIData.Optimization_TimeToCacheCanReachImmobileTarget'] = (GUESSED, '只缓存"到得了吗"、不选路；'
     '台上 0 / 1 / 2 / 5 / 3600 s 不单调地把激流推进直走西或绕南两条路之一（aiskoci、aiskoci0 读数），'
@@ -1038,7 +1038,7 @@ def gated_off(personality, index):
 SCRIPT_GATED = {'SKIRMISH_AI_SET_ALL_ENEMY_PLAYERS_PRIORITIES': ['人格/AIPersonalityDefinition.' + k for k in (
     'EnemyResortingTime', *(f'EnemySorting{d}Difficulty' for d in ('Easy', 'Medium', 'Hard', 'Brutal')))]}
 # What a level without crates never reads: the idle team's crate pickup looks for a crate near a member and does
-# nothing without one (read, work/re/l4_state8.md 1.5)
+# nothing without one (read, work/re/l/l4_state8.md 1.5)
 CRATE_GATED = ['微操/AIMicroManagerData.CanCollectCratesWhenIdle']
 # What only a micro team with a DoesSecondaryDamage member reads (attack and cleanup target scoring: the target's
 # frozen fraction, work/re b1128_secdmg.md): retail's one such unit, the Cryocopter, on Upgrade_AlliedTech2

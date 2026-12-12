@@ -265,7 +265,7 @@ def script_cast(sim, name, a, unit=None):
         # in the reload a cast started brings no blast
         now = sim.frame_now()
         cooling = bool(b and b.alive and b.ready_at.get(a[1], 0) > now)
-        if rules and rules['reload']:       # every cast starts the reload anew (RA3 1.13, read, work/re/l2_ability.md;
+        if rules and rules['reload']:       # every cast starts the reload anew (RA3 1.13, read, work/re/l/l2_ability.md;
             start_reload(sim, b, a[1], now + rules['reload'] + RELOAD_LAG.get(a[1], 0))     # SDK GlobalData)
         hits = SUPERWEAPON_HITS.get(a[1]) if b and b.alive else None
         if hits and q is not None:

@@ -208,7 +208,7 @@ class Build:
 
     def offers(self, ai, frame):
         """AIPlayer.offers: the units the AI's live factories can build now (Sim.offers), as teams.Offer with the unit
-        builder's candidate state (work/re/l4_unitbuilder.md): 0 = an unpacked factory that makes it has an empty queue and nothing of
+        builder's candidate state (work/re/l/l4_unitbuilder.md): 0 = an unpacked factory that makes it has an empty queue and nothing of
         unit_q it would take, 1 = all such factories are busy; a unit only unpacking factories make is left out
         (state 2, cannot build now)."""
         tm = self.host.mod['teams']

@@ -661,7 +661,7 @@ class Sim(ShowPart, ObservePart, TeamsPart, VisionPart, PlayersPart, FightPart):
                   body.kind() == 'PropBody' and simunits.prop_death(template, self.own))
         unpack = b.find(kernel_interfaces.Unpack) if by and 'STRUCTURE' in b.kinds else None
         if unpack and unpack.frames():          # made in the run (a map's own skip it): unpacks first -- adds no power
-            v = np.float32(power_factor(*self.power(owner)))       # and does not fire meanwhile; RA3 1.13, work/re/l2_construction.md:
+            v = np.float32(power_factor(*self.power(owner)))       # and does not fire meanwhile; RA3 1.13, work/re/l/l2_construction.md:
             extra = np.float32(np.float32(1.0) - v) * np.float32(unpack.frames())   # trunc((1 - v) F + F), v the
             unpack.set_end(self.frame_now() + int(np.float32(extra + np.float32(unpack.frames()))))  # owner's factor
         for m in b.find(kernel_interfaces.Attach):    # AttachUpdate (engine/modules/attach.py): the statuses its

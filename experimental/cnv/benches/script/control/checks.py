@@ -1055,7 +1055,7 @@ def engine_aistart():
 
 
 def engine_aixfer():
-    """Engine line A round 150: TEAM_AI_TRANSFER / UNIT_AI_TRANSFER (the program read in work/re/l2_scripts1.md 7: a
+    """Engine line A round 150: TEAM_AI_TRANSFER / UNIT_AI_TRANSFER (the program read in work/re/l/l2_scripts1.md 7: a
     computer player's units into its AI's hands -- each set onto the player's AI team and logged in the AI's unit list,
     no order cleared; a human player's units: nothing). Retail (a01's wave 3) gives the order and the hand-over in one
     script: ATTACK_MOVE_NAMED_UNIT_TO then UNIT_AI_TRANSFER(unit, 1); this probe does the same with a plain move.
@@ -2084,7 +2084,7 @@ def engine_script():
 
 
 def engine_scripts1():
-    """Engine probe, inventory batch 1 (docs/engine/inventory.md; the program read in work/re/l2_scripts1.md): mission
+    """Engine probe, inventory batch 1 (docs/engine/inventory.md; the program read in work/re/l/l2_scripts1.md): mission
     benches/script/control/scenes.py#engine_scripts1. What the notes predict is in brackets; the readings go below.
 
       cond    条件位 = the sum, every frame, of 1 PLAYER_IS_HUMAN_OR_AI_PERSONALITY(Player_1, Human) [1], 2 (Soviet_1,

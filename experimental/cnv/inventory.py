@@ -130,7 +130,7 @@ BENCHED_TESTS = {
     (NUGGET, 'StripMaxHealthPercentNugget'): 'tests/test_simbench_c.py::test_strip_max_health_percent_uses_maximum_at_full_and_half_health',
     (MODULE, 'Behaviors/OreMinerBehavior'): 'tests/test_simbench.py::test_mining_pays_8_a_frame_and_a_trip_takes_269',
     (MODULE, 'Behaviors/OreNodeBehavior'): 'tests/test_simbench.py::test_mining_a_second_miner_on_one_node_adds_nothing',
-    # batch 1 (work/re/l2_scripts1.md, benches/script/control/checks.py#engine_scripts1, bench 11-08)
+    # batch 1 (work/re/l/l2_scripts1.md, benches/script/control/checks.py#engine_scripts1, bench 11-08)
     (CONDITION, 'HAS_FINISHED_AUDIO'):
         'tests/test_simbench.py::test_audio_a_dubbed_line_is_done_its_length_after_it_is_heard',
     (ACTION, 'ALLOW_DISALLOW_ONE_BUILDING'): 'tests/test_simbench.py::test_a_ban_holds_the_queue_and_does_not_cancel',
@@ -312,8 +312,8 @@ NOTES = {
     (ACTION, 'PLAYER_ENABLE_BASE_CONSTRUCTION'): (BENCHED, 'A269 aibgate:a：禁用的AI在70秒恢复后立即开始下建筑单，f1054付款、f1208第二栋，节奏同刚醒（模拟f1065/f1215）。读数 benches/script/control/readings.toml#engine_basegate（A335 由回放测试迁入）；范围同DISABLE（具名AI玩家；玩家建造厂队列、This Player/All Players未量）'),
     (ACTION, 'SKIRMISH_AI_START'): (BENCHED, 'A270 B的aiskirm图去脚本库四局（s1盟军AI，10秒给50000）：只START（建造厂留在teamSoviet_1）、只MAKE_BASE、只SKIRMISH_AI_TRANSFER_ALL（交队不唤醒）都整局50000/建筑1；UNIT_AI_TRANSFER(建造厂)+START（原版a07写法）f169前付款、f290-f312第二栋（模拟f158/f308）。程序：START=TRANSFER_ALL的唤醒半步。模拟器：MAKE_BASE只对脚本库玩家代唤醒，simai只用交给AI的建造厂。读数 benches/script/control/readings.toml#engine_aistart（A335 由回放测试迁入）'),
     (ACTION, 'PLAYER_TOGGLE_SKIRMISH_AI'): (BENCHED, 'A270 aipause:a（aiskirm带库，25秒关、85秒开）：关后在造的付清到48300（f457）就冻结到f1262，暂停中造好的第3栋恢复后f1280才放下，f1300起又花钱。程序：写AI脑暂停字节，每帧更新整帧跳过。模拟器Sim.ai_paused：Brain.tick跳过思考、yard_due暂停时不放建筑。读数 benches/script/control/readings.toml#engine_aistart（A335 由回放测试迁入）；具名玩家，玩家掩码范围gap'),
-    (MODULE, 'Behaviors/SpiderHoleUpdate'): (TODO, 'E178 spideron_e:a/spideroff_e:a原版反坦克步兵/仅删模块两局PASS，f45合法入洞、f120隔离者出洞；f90/f180具名状态及存活编码两侧均1515/1508，施放事件均3。checks/engine_spider_e.readings.toml状态相符，施放事件标mismatch（Sim为0）。手动切换由ToggleStatus提供，不据相同状态晋升扫描模块；同点载具实际距离/扫描接受与内部阶段未测，自动出洞假设未成立，_Ambush/精确扫描时钟/移动载具/攻击碾压仍gap，不拟合规则、不改分母；见work/re/e178_spider.md。A418读程序：模块有自己的每帧更新和按扫描频率的扫描（扫描到车后做什么还没读），另被特殊能力移动命令用来先出洞（坦克杀手无此能力）；A419读完扫描（入洞后5内有车就定住、不自动出洞，模拟器碾压不看NO_COLLISIONS），见work/re/l2_spiderhole.md；a4的坦克杀手AI不微操（INFERRED，B答b1127_a419.md），9关清单按inventory_levels.INERT不算'),
-    (MODULE, 'Behaviors/PowerUpgrade'): (NA, '永不触发（A416 读程序 + 数据，work/re/l2_powerupgrade.md）：原版只有两座苏联电厂带它，'
+    (MODULE, 'Behaviors/SpiderHoleUpdate'): (TODO, 'E178 spideron_e:a/spideroff_e:a原版反坦克步兵/仅删模块两局PASS，f45合法入洞、f120隔离者出洞；f90/f180具名状态及存活编码两侧均1515/1508，施放事件均3。checks/engine_spider_e.readings.toml状态相符，施放事件标mismatch（Sim为0）。手动切换由ToggleStatus提供，不据相同状态晋升扫描模块；同点载具实际距离/扫描接受与内部阶段未测，自动出洞假设未成立，_Ambush/精确扫描时钟/移动载具/攻击碾压仍gap，不拟合规则、不改分母；见work/re/e178_spider.md。A418读程序：模块有自己的每帧更新和按扫描频率的扫描（扫描到车后做什么还没读），另被特殊能力移动命令用来先出洞（坦克杀手无此能力）；A419读完扫描（入洞后5内有车就定住、不自动出洞，模拟器碾压不看NO_COLLISIONS），见work/re/l/l2_spiderhole.md；a4的坦克杀手AI不微操（INFERRED，B答b1127_a419.md），9关清单按inventory_levels.INERT不算'),
+    (MODULE, 'Behaviors/PowerUpgrade'): (NA, '永不触发（A416 读程序 + 数据，work/re/l/l2_powerupgrade.md）：原版只有两座苏联电厂带它，'
         'TriggeredBy 是弱引用，编译后只存名字哈希 Upgrade_PowerPlantTurbine；触发判断拿这个哈希去宿主已有升级集合里按值查。'
         '全局 / 静态流和 40 张战役图的数据流、脚本里除这两条 TriggeredBy 外没有任何东西带这个哈希（升级表里没有这个模板），'
         '没人能授予；E175 台上脚本授予也从没持有、供电不变（readings.toml#engine_powerupgrade_e）。模拟器不建模，等价'),
@@ -343,7 +343,7 @@ NOTES = {
     (NUGGET, 'SpecialPowerNugget:干扰消费者'): (GUESSED, '仅原版水翼艇干扰：命中触发自身无效果技能模块（FX_None、CANNOT_LEAVE_ENCLOSURE、无配套 update），脚本每次命中看到一次施放（engine_spnscr d 1099/99/1099/99）；停火只来自 AttributeModifier 的 1 秒 NO_ATTACK（engine_spnscr c 保留/删 SPN 血量相同）。被装进载具时 CANNOT_LEAVE_ENCLOSURE 的作用未测（INFERRED）；b 只 NAMED_STOP 仍续射，原预测 strict xfail 保留'),
     (NUGGET, 'SpecialPowerNugget:附着dummy消费者'): (GUESSED, '仅原版爆破无人机的占位技能（宿主 SpecialPower 只有 IdleWhenStartingPower）：命中后无人机放下攻击、停在落点（engine_burst a 删附着一路 11100，再删技能一路跟车 11010）；附着时有无它台上读不出差别'),
     (MODULE, 'Behaviors/OCLSpecialPower'): (BENCHED, '总控第四切片按已测边界收尾：tests/test_simocl.py具名回放engine_oclcurtain/engine_oclnone/engine_oclwrong a，铁幕宿主匹配模块才保护并记事件，删除/改绑模块无保护/事件；engine_oclempty a空声明无保护且事件1；engine_oclcopy a完整原版载荷改名仍保护100/100且事件1；engine_oclzero a仅外层Count=0无保护且事件1。只闭合铁幕派发和零数量不保护边界，未测生成数量/通用生成；其他非零数量/载荷/超武、位置/过滤、按钮/冷却仍gap，继承、等价空声明及格式等价INFERRED，不表示全模块全字段验证；见 work/re/e_ocl_e65.md'),
-    (MODULE, 'Behaviors/RadarBehavior'): (NA, '纯表现（只管小地图，A414 据读程序 work/re/l2_radar.md）：模块只在宿主换主 / 生效 / 离开时'
+    (MODULE, 'Behaviors/RadarBehavior'): (NA, '纯表现（只管小地图，A414 据读程序 work/re/l/l2_radar.md）：模块只在宿主换主 / 生效 / 离开时'
         '把宿主加进或移出所属玩家的雷达表；这张表唯一的逻辑读者是"玩家有没有雷达"判断，它的调用者全是小地图界面'
         '（画不画、干扰倒计时、图标和闪点），脚本、AI、视野都不读。E158–E162 台上小地图有无与此相符'
         '（benches/ui/presentation/readings.toml#engine_radar 只核前提）'),
@@ -506,7 +506,7 @@ NOTES = {
                                                    'ParalyzeNugget + AttributeModifierNugget 给出。同族 LaserState、'
                                                    'ConvergingLaserState 上台都无附加伤害或延迟（engine_laser、E211），未单独上台'),
     (MODULE, 'Behaviors/LUAEventList'): (NA, '纯表现：EventListName连接原版ScriptEvents.xml与Scripts.lua；RA3声明可达的事件处理函数只调用模型部件显隐（及tostring），含继承；未定义的AlliedInfantryFightingFunctions无可达处理函数；C&C3升级/状态函数不可达。tests/test_inventory_lua.py静态核对游戏包与SDK声明，非上台对拍'),
-    # batch 1 (work/re/l2_scripts1.md, benches/script/control/checks.py#engine_scripts1, bench 11-08)
+    # batch 1 (work/re/l/l2_scripts1.md, benches/script/control/checks.py#engine_scripts1, bench 11-08)
     (ACTION, 'TEAM_HUNT'): (GUESSED, '主人 aiTactical 255（人类除外）：攻击移动到最近敌对物体（单位也算），目标死后'
                                      '3 s 重选（engine_acts_y 台上量过）；240 不动。重选间隔是拟合值（INFERRED）'),
     (MODULE, 'Behaviors/ModelConditionUpgrade'): (NA, '纯表现：只加模型状态（民房/步兵按阵营换画法、支援技能画法），'
@@ -523,7 +523,7 @@ NOTES = {
                                                 '（UNIT_SET_MODELCONDITION_GENERIC 的秒数），只换画法'),
     (MODULE, 'Behaviors/AttributeModifierPoolUpdate'): (GUESSED, 'simmodifier.modify：属性修正挂在这个池里，到期规则'
                                                                  '（到期帧 >= 即失效、再挂覆盖不叠加）读自程序，'
-                                                                 'work/re/l2_ability.md 第 51 轮'),
+                                                                 'work/re/l/l2_ability.md 第 51 轮'),
     (ACTION, 'PLAYER_ALLOWED_TOBE_COOPAI'): (NA, 'A219 读程序：只写 AI 脑的"可当合作 AI"位；读它的只有合作 AI 的'
                                               '界面 / 语音、玩家挑合作伙伴、关掉时取消合作 AI 正执行的玩家指令；'
                                               '模拟器的玩家没有给盟友下令的命令，脚本读不到它（同下一条）'),

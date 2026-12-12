@@ -80,9 +80,9 @@ class Orders:
         return self.commands.do(Command(kind, f'ai:{self.player}', units=(b.serial,), args=args, **kw))
 
     def fight(self, ai, team):
-        """TacticsBlock's fight hook (the team state, work/re/l4_gather.md): the members and every living enemy body as
+        """TacticsBlock's fight hook (the team state, work/re/l/l4_gather.md): the members and every living enemy body as
         Fighters; rate = the sum of the dps of the weapons that can hit the other, times its armour (Sim.can_hit /
-        the firing rule); vision = its VisionRange alone (Body.sight, work/re/l2_vision.md; not the shroud clearing range)."""
+        the firing rule); vision = its VisionRange alone (Body.sight, work/re/l/l2_vision.md; not the shroud clearing range)."""
         foes = [b for b in self.living()
                 if not b.scenery and b.owner != self.player and b.owner in self.view.enemies]
         live = [u for u in team.members if u.body.alive]
@@ -165,7 +165,7 @@ class Orders:
 
     def garrisons(self, u, own_defenses):
         """TacticsBlock's houses / defenses hooks: [(id, (x, y))] u could be sent into, the list's order; [] when it
-        cannot garrison (INFANTRY, not SKIRMISH_AI_DONT_GARRISON: template flag bits, work/re/l4_gather.md). Full ones
+        cannot garrison (INFANTRY, not SKIRMISH_AI_DONT_GARRISON: template flag bits, work/re/l/l4_gather.md). Full ones
         are listed too (bench aibdpre)."""
         b = u.body
         if not b.alive or 'INFANTRY' not in b.kinds or 'SKIRMISH_AI_DONT_GARRISON' in b.kinds:
@@ -220,7 +220,7 @@ class Orders:
                      if self.observe.is_thing(t) and t.alive and t.owner in self.view.enemies), None)
 
     def aim_of(self, b, reach):
-        """The unit's current target for the micro (work/re/l4_micro_heur.md; RUSH_ATTACK reads it): its ordered or
+        """The unit's current target for the micro (work/re/l/l4_micro_heur.md; RUSH_ATTACK reads it): its ordered or
         chased enemy, else the nearest living enemy within its longest weapon range
         (INFERRED legacy proxy). Hunt members instead keep a persistent object goal."""
         state = self.__dict__.get('_hunt_goals', {}).get(b.serial)

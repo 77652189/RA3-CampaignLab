@@ -24,7 +24,7 @@ frame a bit is first seen on / off is not counted):
   第三行  frames until A is first seen on + 1000 x the same for B (a bit never on counts every frame)
   第四行  frames until A is first seen off after having been on + 1000 x the same for B
 
-Predictions from the data and work/re/l2_ability.md (the press: index + 1 modulo the states, the old state's bits off,
+Predictions from the data and work/re/l/l2_ability.md (the press: index + 1 modulo the states, the old state's bits off,
 the new one's on in one call; the transform bench: seen 1 frame after the press): a 第三行 1001, 第四行 61061;
 c / e: A on from the start (第三行 x000), off 1 frame after the press at 30, B on 31; d: the first press enters the
 empty second state (nothing seen), the second the tent's (A at 61, or later by UnpackTime 15 frames: INFERRED);

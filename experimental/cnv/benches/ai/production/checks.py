@@ -1636,7 +1636,7 @@ def engine_aiskirm():
       i / j / k / l  other instances and states (aiskirm; bench 2026-11-10, all PASS (weak); bench s). Labels are words:
          '进攻0_1'-style labels read back as '?' on the bench.
          i / j: BalancedAttackGround_MEDIUM_DefenseAvoidanceAttack and LandDefense_MEDIUM_StaticDefense _0_1 / _1_0 /
-           _0_2 / _1_1: 99 the whole run (no such team). the program (work/re/l4_states.md) names '<state>_<tactic type>_<the tactic's index in
+           _0_2 / _1_1: 99 the whole run (no such team). the program (work/re/l/l4_states.md) names '<state>_<tactic type>_<the tactic's index in
            the state>_<copy>' -- both states have one tactic, so the first index is 0.
          k: BalancedAttackOverwhelm_MEDIUM _0_0 flickers 0 / 99 every ~5 s (never a member), BalancedDefense and
            LandEmergencyDefense_MEDIUM 99; **BalancedCleanup_SimpleAttack_0_0 99 -> 8 at s131** (the defense team's
@@ -1717,7 +1717,7 @@ def engine_aiskirm():
          of ~34 instances to s174, most lived **76** frames, a few 75 / 74 / 73 (s34, s139, s159); the next state's team
          is there in the same second (often the same frame) the old one goes.
       Reading: life = 75 frames (5 s x 15) counted from the team's first frame, + 1 for counting both ends (the script
-        pass order against the AI update is not known); the 73-74 ones read as the slot assigned (work/re/l4_states.md) a frame or
+        pass order against the AI update is not known); the 73-74 ones read as the slot assigned (work/re/l/l4_states.md) a frame or
         two before its team appears. The model (Team.made = the team's frame, ends after 75) is within a frame.
 
       u  维和总数 / 标枪总数 / 警犬总数 / 工程师总数 to 80 s after the wake. aiskmod (CampAISkMod: 1AlliedBalanced +
@@ -1725,7 +1725,7 @@ def engine_aiskirm():
          aiskmod u PASS (bench s): dogs 1 s23, 2 s26; Javelins 1 s32, 2 s37, 3 s60; Peacekeepers 1 s43, 2 s49, 3 s54;
          no Engineer -- the same seconds as aiskirm c's stock run.
       Reading: UnitModifier at 0 changes nothing in what the barracks builds: the zeroed units are drawn as before. It
-        scales only the builder's score (work/re/l4_unitbuilder.md), which no SDK personality's draw uses (no UnitBuilderUnitChoiceStrategy;
+        scales only the builder's score (work/re/l/l4_unitbuilder.md), which no SDK personality's draw uses (no UnitBuilderUnitChoiceStrategy;
         l4_unitbuilder.md round 35). A level cannot steer or forbid a unit with it (caps / build states do that).
 
       v  步兵 / 塔数 / 建筑数 / AI钱 to ~110 s after the wake. aiskacp / aiskacd (1AlliedBalanced rebuilt on
@@ -2036,7 +2036,7 @@ def engine_aiskirm():
         Javelin soldiers, and 兵营码 = retail barracks + 10 x copied ones, to 150 s after the wake.
         Data's prediction (B handoff 126, l4_buildstate.md, l4_unitbuilder.md): the build states list units by template
         (none lists CNVNewPK), so aisknew builds none of it -- unless the UnitBuilder, whose candidates are 'the templates
-        the player can build' (work/re/l4_unitready.md), takes it from the copied barracks; aisknew2 lists it in a build state of its own
+        the player can build' (work/re/l/l4_unitready.md), takes it from the copied barracks; aisknew2 lists it in a build state of its own
         (FEWEST_UNIT), so >= 1 there.
 
         RESULTS y (bench 2026-11-11, both PASS; log work/logs/b125_bench.log, work/bench_results/aisknew*__y.json; wake
@@ -2368,8 +2368,8 @@ def engine_aiskirm():
 
     def _teams(m, which):
         """g / h: AI team sizes read by name. The engine names a strategic state's team instances '%s_%s_%u_%u'
-        (work/re/l4_states.md: state, a tactic string, two indices; retail maps query e.g. 'Player_2/AIState_J09_LandAttack_
-        SimpleAttack_0_0'); the pool is 'defaultSkirmishTeam' + player (work/re/l4_states.md). Which tactic string (the Tactic id
+        (work/re/l/l4_states.md: state, a tactic string, two indices; retail maps query e.g. 'Player_2/AIState_J09_LandAttack_
+        SimpleAttack_0_0'); the pool is 'defaultSkirmishTeam' + player (work/re/l/l4_states.md). Which tactic string (the Tactic id
         'Defense' / 'Attack' or its type 'StaticDefense' / 'DefenseAvoidanceAttack') is what g / h tell apart."""
         t = Test()
         for tpl in ARMY:
@@ -2639,7 +2639,7 @@ def engine_aiskirm():
 
     def q(m):
         """BalancedAttackGround _0_0 / its appearances / BalancedAttackOverwhelm _0_0 / its appearances to s170: is a
-        not-started instance re-picked every SecondsTillTargetsExpire (work/re/l4_states.md 1.2; Base writes 5 s; aiskexp writes 12)?"""
+        not-started instance re-picked every SecondsTillTargetsExpire (work/re/l/l4_states.md 1.2; Base writes 5 s; aiskexp writes 12)?"""
         return _teams(m, 'q')
 
 
@@ -3221,7 +3221,7 @@ def engine_aitower():
       TOWER_LIST_R, INFERRED: who fills the radius list is not read).
     aitower50 d (two runs), aitower100 d (one): FAIL -- 塔在厂南 and 塔在厂南带 0 throughout; 0.5's 塔距场 350 内 1 (s29 /
       s31), 1.0's 0 (its r ~600). Revealed for the AI too, the turret still stands round the yard, not by the plant:
-      not the fog (the fog routine reads none either, work/re/l4_tower_r.md Q3). The model's centre / angle is a strict xfail.
+      not the fog (the fog routine reads none either, work/re/l/l4_tower_r.md Q3). The model's centre / angle is a strict xfail.
     Round 71 (bench 2026-11-07):
     aitowerfoe e (own budget 50 / 50, only AlliedDefenseBuildState, 4 Guardians 600 south of the AI plant, revealed for
       both; 120 s): FAIL -- no turret anywhere (塔在基地 0 to s139, 落塔帧 never stops). An enemy army does not wake the
@@ -3369,7 +3369,7 @@ def engine_aitower():
           塔在厂南带      south of the AI plant by 100 or more, x within 400 (any of the 5 tries' angles round south)
           塔距场 350 内   round the yard as b (the no-enemy spot at 0.5)
           落塔帧          as a
-        Revealed and still round the yard -> the fog is not why (the opener's own placement path, or the fog routine's filter, work/re/l4_tower_r.md Q3)."""
+        Revealed and still round the yard -> the fog is not why (the opener's own placement path, or the fog routine's filter, work/re/l/l4_tower_r.md Q3)."""
         t = Test()
         s1 = m.player('s1')
         t.scripts += [Script('Test - reveal', [], [('MAP_REVEAL_ALL_PERM', m.player('p1'))]),
@@ -3452,7 +3452,7 @@ def engine_aitower():
 
     def g(m):
         """B round 172 (aicheat2 / aicheat1): ResourceMultiplierCheat. DEFENSE 0 %, so nothing is bought and AI钱 only
-        grows by the miner's trips. Read (work/re/l2_mining.md 4): a deposit is the load x the AI's cheat multiplier.
+        grows by the miner's trips. Read (work/re/l/l2_mining.md 4): a deposit is the load x the AI's cheat multiplier.
 
           AI钱    s1's money each second (a step = one trip: 250 x the multiplier)
 

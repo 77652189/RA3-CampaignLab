@@ -25,7 +25,7 @@ def f32(x):
 
 
 LOW_POWER = {'penalty': 1.0, 'min': 0.3, 'max': 0.5}   # GameData LowEnergyPenaltyModifier, Min / Max-
-                                                        # LowEnergyProductionSpeed (retail; work/re/l2_production.md)
+                                                        # LowEnergyProductionSpeed (retail; work/re/l/l2_production.md)
 
 
 class Relations(dict):
@@ -57,7 +57,7 @@ def owned(living, owner):
 
 
 def power_factor(supply, demand, rules=LOW_POWER):
-    """A player's low-power speed (RA3 1.13, work/re/l2_production.md; docs/engine/production.md): 1 - (1 - min(1, supply / demand))
+    """A player's low-power speed (RA3 1.13, work/re/l/l2_production.md; docs/engine/production.md): 1 - (1 - min(1, supply / demand))
     x penalty, at least min, and while short at most max (retail: short of power is 0.3 to 0.5 whatever the
     shortfall); <= 0 -> 0.01. 1.0 with enough power."""
     r = 1.0 if demand == 0 else min(1.0, f32(supply / demand))
@@ -291,7 +291,7 @@ class PlayersPart:
         return 'POWERED' in b.kinds and self.short_of_power(b.owner)
 
     def build_frames(self, secs, owner):
-        """A unit's build frames, worked out again every frame (RA3 1.13, work/re/l2_construction.md): BuildTime x 15 with enough power;
+        """A unit's build frames, worked out again every frame (RA3 1.13, work/re/l/l2_construction.md): BuildTime x 15 with enough power;
         short of it 15 x trunc(BuildTime / power_factor) -- the division and its truncation on the seconds (bench
         2026-11-05 engine_production c: supply 0, f 0.3, 10 s -> 495 frames; d: 50 / 75, f 0.5 -> 300)."""
         f = power_factor(*self.power(owner))

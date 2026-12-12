@@ -33,7 +33,7 @@ class Look:
         return st.base_object(ys, lambda b: 'CONSTRUCTION_YARD' in b.kinds, lambda b: self.host.cost(b.template))
 
     def path_to_target(self, surface, template, cond):
-        """ctx 'path to target' (read, work/re/l4_states.md 3): None when it cannot judge (no base of ours, no enemy
+        """ctx 'path to target' (read, work/re/l/l4_states.md 3): None when it cannot judge (no base of ours, no enemy
         with one); False when a spot is not found or the template has no locomotor for the condition (read, D175
         why=noloco; bench aiopath1 / aiopathr picked the PathExists="true" opening only because that draw is the
         early one below); else whether the simulator's grid of the template's surface joins the two spots.
@@ -143,7 +143,7 @@ class Look:
         with the player's map-placed war factory and its 3 drones up, and the AI built, ranked and attacked as if
         they were not there; since sim.py spawns them (Codex E 7b9bb57) counting them turned the Peacekeeper's
         expected efficiency against conscripts 0.033 -> 1e-5 (nothing it has hits them) and moved the Cleanup
-        attack. Whether the engine's unit category and the target scan skip slaves (work/re/l4_efficiency.md) is NOT READ.
+        attack. Whether the engine's unit category and the target scan skip slaves (work/re/l/l4_efficiency.md) is NOT READ.
         Nor what the world made after the frame the brain is at (HOOKS 1: came; unseen=True keeps it, the world's pool)."""
         return [b for b in self.world.living(unspawned=True) if unseen or self.came(b)]
 

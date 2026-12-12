@@ -128,7 +128,7 @@ def engine_aibasedef():
                 s18-19 1 1 3 0 | s20-25 1 2 3 0 | s26-29 0 1 3 0 (turret 1 lost, the sitter with it) | ... | s46-75 0 0 0 0
                 -- 进炮塔 never passes 1: with turret 1 full nobody goes into turret 2 or 3, though 3 stand by turret 2
                 (s18-25); one walks up to the full turret 1 (旁1 2, s20-25). Read: the full turret is NOT skipped -- the
-                pass still takes the list's first turret (the turret-order routine's 'can the order be done' check, work/re/l4_micro_engage.md 1.7, does not look at
+                pass still takes the list's first turret (the turret-order routine's 'can the order be done' check, work/re/l/l4_micro_engage.md 1.7, does not look at
                 room, INFERRED), the men leave the team for it and stay out. Not a 'one per pass' rule: then one would have
                 gone into turret 2.
       (11-13, D round 132; the idle StaticDefense team, missions idle_mission; counters 进炮塔 炮塔数 步兵数)
@@ -1416,7 +1416,7 @@ def engine_aimicro():
       aimicmade r (Sonnet): 冲1 冲2 再冲1 all 0 through 帧数 939 -- warriors created on s1's team after the wake did not
         charge either: not the hand-over. Same in engine_aitoggle (no shield). INFERRED: StaticDefense runs no micro.
       aimichunt r (Sonnet, round 18): 冲1 冲2 再冲1 all 0 through 帧数 943 -- a Targetless Hunt team did not charge either:
-        not the tactic. Left: the units never joined the team, or a gate of the power-use routine (work/re/l4_specials.md) / the power registration.
+        not the tactic. Left: the units never joined the team, or a gate of the power-use routine (work/re/l/l4_specials.md) / the power registration.
         (engine_aitoggle aitogglehunt: the Hunt team never took the script-made units -- they stood at their spots.)
       aimicxfer r / aimicnearx r (Sonnet, round 18): 冲1 冲2 再冲1 all 0 through 帧数 951 / 943 -- UNIT_AI_TRANSFER_ALL
         run again right after the make / hand-over did not help. Program (work/re l4_micro_gate.md): the recruiter
@@ -1433,18 +1433,18 @@ def engine_aimicro():
       aimicbuilth r PASS (Sonnet, round 19, mod CampAIMicBltHR; counters 帧数 造出 在家 曾冲): 造出 2 from s21, 在家 2 -> 1
         @ s31 -> 0 @ s41 -- the Targetless Hunt team took the AI-built warriors and walked them off: AI-built units ARE
         recruited (unlike the script-made ones). So the aimicbuilt silence is past recruitment: the power entry check
-        (the tactic's power-use routine / the heuristic's virtual method, work/re/l4_specials.md) or the power registration, not the team.
+        (the tactic's power-use routine / the heuristic's virtual method, work/re/l/l4_specials.md) or the power registration, not the team.
       aimicbuiltf r PASS (B, round 20, mod CampAIMicBltFR; counters 帧数 造出 冲 曾冲): 造出 2 from s21; 冲 2 @ s41,
         曾冲 145 @ 帧数 499 -> first charge at frame ~354 after the wake; the control read at s61. AI-built warriors that a
         Hunt team took, hurt by conscripts, DO charge. Read (work/re l4_micro_gate.md 7): a team change carries the
-        unit's power entries along (the team-building routines, work/re/l4_specials.md), so the aimicbuilt silence is the StaticDefense team
+        unit's power entries along (the team-building routines, work/re/l/l4_specials.md), so the aimicbuilt silence is the StaticDefense team
         (not taking them, or not running the round there) -- not followed (the layer 4 closing line).
       aimicspon / aimicspoff r PASS both (B, round 113, 2026-11-10; mods CampAIMicSpOnR / CampAIMicSpOffR): aimicbuiltf
         on this probe's own micro manager (StandardMicroManager flattened, benches/ai/tactics/scenes.py#aimicro_bench _spow_xml), only
         UseSpecialPowers differing. On: 造出 2 from s21, 冲 2 @ s41, 曾冲 127 @ 帧数 489 (first charge ~362 frames after
         the wake), the warriors alive to the end (造出 3 from s61). Off: 造出 2 s21-s41 -> 0 @ s51 (both died fighting),
         曾冲 0 until the control (冲 1 @ s61, 曾冲 108) -- a scripted press still fires. UseSpecialPowers false = the micro
-        manager never uses a unit power (the model: no round, work/re/l4_specials.md). The simulator (simai) fires in neither: its Hunt
+        manager never uses a unit power (the model: no round, work/re/l/l4_specials.md). The simulator (simai) fires in neither: its Hunt
         team walks the two warriors west from s21, before the conscripts set out, so they never fight (work/logs
         b113_sim3.log) -- and its micro block reads only the retail micro library (a probe's own AIMicroManagerData
         reaches only 'tactics micro', simai.own_personalities).
@@ -1889,7 +1889,7 @@ def engine_aipullback():
       aipullbig FAIL, the same as aipullp1 with PullbackInjuredHealthPct 100000: not the health ratio's scale
       So the garrison routine is reached (EnterGarrisons, in the same state functions, worked) and the member gates pass; left: the
       facility search -- the ArmyDef map lookup (key stored on the team / brain), the template's field against the ArmyDef's field, or the
-      path test (work/re/l4_micro_engage.md 1.4).
+      path test (work/re/l/l4_micro_engage.md 1.4).
       (11-09, round 70) The ArmyDefinition is found by the player's faction (its Side), so s1 Allied -> AlliedWarFactory
       as the probe has it. aipulli1 with the faction changed:
       aipullsov PASS (Soviet AI, a SovietCrane): 血量 30 from s9, 回家 1 @ s19 .. 4 @ s23, then 坦克数 4 -> 0 by s29 with
@@ -2315,7 +2315,7 @@ def engine_airetreat():
               s54-s58 | home 3 @ s64-s79 (步兵数 3 from s57) | out again s80-s84: the tactic goes on with its state off
       airetfd (999) out s18-s20 | 到远厂 2 @ s24-s25 | home 1 @ s29, 2 @ s30, 4 from s31 to s85: the retreat's end ended
               the tactic, the team was let go, and with the state off no new team -- DisbandAfterRetreatTeamSize as read
-              (retreat check, work/re/l4_states.md: was state 1, now 8, members <= the size -> end)
+              (retreat check, work/re/l/l4_states.md: was state 1, now 8, members <= the size -> end)
 
       a  步兵在家 / 到远厂    Peacekeepers of s1 within 450 of the AI's base / 300 of the far power plant
          步兵数 (airet*)      Peacekeepers s1 owns
@@ -2470,7 +2470,7 @@ def engine_aispecial():
       d CampAIHidD (5 defenses at west field, s1 not revealed, countdown 0): ready ~2, fired at 61 (951-890); 受损 5 =
         all five hit. The model "unseen -> not fired" is REFUTED here: the AI fires at structures it was never shown
         (not chased: whether s1 shares the map's initial vision / sees all structures).
-        Round 13: the program's test (work/re/l4_specials.md) is "stealthed and not detected", nothing about the shroud -- so this fits.
+        Round 13: the program's test (work/re/l/l4_specials.md) is "stealthed and not detected", nothing about the shroud -- so this fits.
     Round 13 (2026-11-06, one run each; countdown 60 at frame 1 holds the power, then the late setting):
       e  0 at frame 201: ready 202, fired 256      f  0 at 208: ready 209, fired 256      g  0 at 214: ready 215, fired 271
       h  5 at frame 201: READY never seen, fired 331                                       受损 500 in all four

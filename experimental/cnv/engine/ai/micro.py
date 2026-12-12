@@ -11,7 +11,7 @@ from engine.ai.consts import reaches
 
 
 class LockView:
-    """micro.Team.lock (TOGGLE_LOCKDOWN, work/re/l4_toggle.md hint 9): the micro view's units and enemies back to
+    """micro.Team.lock (TOGGLE_LOCKDOWN, work/re/l/l4_toggle.md hint 9): the micro view's units and enemies back to
     objects. Rates are fight's (Brain.dps; INFERRED for the program's damage rates); a StateWeapon is its template's
     weapon; an enemy can attack while it holds a weapon (INFERRED)."""
 

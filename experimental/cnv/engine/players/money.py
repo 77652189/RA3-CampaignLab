@@ -103,7 +103,7 @@ class Money:
 
     def mined_since(self, player, frame, until):
         """What `player`'s collectors paid in at frames `frame` .. `until`: IncomeAdvantageHeuristic's input (read,
-        work/re/l4_states.md 11-25: each mining-type deposit goes into the player's tracker as (frame, amount), entries
+        work/re/l/l4_states.md 11-25: each mining-type deposit goes into the player's tracker as (frame, amount), entries
         older than the window drop off, the input is the sum left). The world runs ahead of the AI's frame, so the
         deposits after `until` are not in yet (review 134 P1). Asking only reads (review 141 P3: it used to drop the
         entries before `frame`); the old drop off in _pay. Refunds and sales do not count; a deposit building's pay (deposit) is left out

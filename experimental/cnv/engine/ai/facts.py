@@ -45,7 +45,7 @@ class Facts:
                # A refinery counts: the retail one brings its own miner (SpawnBehavior SpawnOnUnpack), which the
                # simulator's skirmish runs (aiskirm) do not show -- B handoff 137
                'own income': int(any('REFINERY' in b.kinds for b in mine))}
-        if foes:                                     # INFERRED (work/re/l4_states.md): the engine's enemy = the first of the enemies here
+        if foes:                                     # INFERRED (work/re/l/l4_states.md): the engine's enemy = the first of the enemies here
             out['opponent funds'] = self.observe.money().get(foes[0], 0)
             out['income'] = (self.income(self.player), self.income(foes[0]))
         if 'targets' in self.host.blocks:
@@ -54,7 +54,7 @@ class Facts:
 
     def located(self):
         """ctx 'located': the 'has' / 'has enemy' / 'has ally' / 'has neutral' templates by where each stands (Land /
-        Water: the terrain under it, View.location), for ObjectOfTypeExists' Location (read, work/re/l4_states.md)."""
+        Water: the terrain under it, View.location), for ObjectOfTypeExists' Location (read, work/re/l/l4_states.md)."""
         out = {}
         for t in self.view.things:
             key = ('has' if t.owner == self.player else 'has neutral' if not t.owner
@@ -63,14 +63,14 @@ class Facts:
         return out
 
     def income(self, owner):
-        """ctx 'income' (IncomeAdvantageHeuristic, read, work/re/l4_states.md: each side's value x 1/90; both 0 -> 1, the
+        """ctx 'income' (IncomeAdvantageHeuristic, read, work/re/l/l4_states.md: each side's value x 1/90; both 0 -> 1, the
         enemy's <= 0 -> 9999): the owner's mining deposits of the last 90 s (read 11-25: the window is ceil(game speed x
         logic frames a second x 90) frames, an entry kept while its frame >= now - window; when the game drops the old
         ones -- each evaluation or less often -- is not read, INFERRED each)."""
         return self.systems.mined_since(owner, self.frame - math.ceil(FPS * INCOME_WINDOW), self.frame)
 
     def tech_buildings(self):
-        """ctx 'tech buildings' (TechBuildingShareHeuristic, work/re/l4_states.md): (own, all, players).
+        """ctx 'tech buildings' (TechBuildingShareHeuristic, work/re/l/l4_states.md): (own, all, players).
         own = the player's registered set 0xc, all = the global set 2; by the SetId enum order (SDK xsd
         RegisteredObjectSetId: 0xa STRUCTURES, 0xd UNITS, 0x14 HARVESTERS as read elsewhere) those are
         PLAYER_NEUTRAL_TECH and NEUTRAL_TECH, both KindOf CAPTUREFLAG or NEUTRAL_TECH (GlobalData
@@ -86,7 +86,7 @@ class Facts:
         return sum(b.owner == self.player for b in tech), len(tech), len(players) + 1
 
     def node_share(self, players):
-        """ctx 'nodes' (ResourceNodeShareHeuristic, work/re/l4_states.md): (own, known, players), players the tech
+        """ctx 'nodes' (ResourceNodeShareHeuristic, work/re/l/l4_states.md): (own, known, players), players the tech
         share's. own = the map's nodes an own refinery serves (open_nodes' test; the engine counts its node table's
         wrappers owned by the AI and taken, the wrapper unread -- INFERRED). known = 2 x (ore nodes - 1): benches
         ains* (B 11-25, work/re/b1125_nodeshare.md) put 2 served of Niagara's 9 in [100, 104) % (1 below 80) and 2 of
@@ -116,11 +116,11 @@ class Facts:
         return self.observe.money().get(self.player, 0)
 
     def power_advantage(self, own_kindof, enemy_kindof, own_defenses, enemy_defenses):
-        """ctx 'power advantage' (PowerAdvantageHeuristic, read, work/re/l4_states.md): (the enemy's time to kill all of ours,
+        """ctx 'power advantage' (PowerAdvantageHeuristic, read, work/re/l/l4_states.md): (the enemy's time to kill all of ours,
         ours to kill all of theirs), tactics.army_time -- template health, not what is left. A side = its units of
         the KindOf (category 0xd: INFERRED every unit, armed or not) and, if asked, its defences (category 0x2e,
         no KindOf: INFERRED structures with a weapon). The enemy is one player: INFERRED the first of the enemies,
-        as 'opponent funds' (the engine's list order not read, work/re/l4_states.md)."""
+        as 'opponent funds' (the engine's list order not read, work/re/l/l4_states.md)."""
         foes = sorted(self.view.enemies)
         if not foes:
             return None
@@ -135,7 +135,7 @@ class Facts:
         return tc.army_time(theirs, mine), tc.army_time(mine, theirs)
 
     def attacked(self, seconds):
-        """ctx 'attacked' (StructureOrHarvesterUnderAttackHeuristic, work/re/l4_states.md,
+        """ctx 'attacked' (StructureOrHarvesterUnderAttackHeuristic, work/re/l/l4_states.md,
         read): one of our structures (category 0xb) or harvesters (0x14) last hurt no longer than 15 x seconds
         frames ago, and the one who hurt it last still there (the scan answers the source; bench aistategone: deleted
         -> no hit). A hit with no source (a script's) counts as gone, INFERRED."""
@@ -145,7 +145,7 @@ class Facts:
                    for t in self.view.things)
 
     def energy(self, relationship):
-        """ctx 'energy' (EnergyHeuristic, read, work/re/l4_states.md): produced - used of us (Relationship SAME_PLAYER) or else
+        """ctx 'energy' (EnergyHeuristic, read, work/re/l/l4_states.md): produced - used of us (Relationship SAME_PLAYER) or else
         of the enemy (the first, as 'opponent funds'); None = no enemy. Sim.power (EnergyProduction)."""
         if relationship == 'SAME_PLAYER':
             who = self.player

@@ -638,7 +638,7 @@ def aidelay_bench():
     zero lets both warriors charge together; 999 still lets the first charge, then samples a cooldown in 0..999 s, so
     no second charge in the window (a sampled prediction, NOT a deterministic bound).
     aidelaytype: the 999 line on PowerType AOE_ATTACK -- the warriors' RUSH_ATTACK is not delayed: predicted as zero.
-    aidelaymin: MinimumDelay 999, MaximumDelay 0 -- the program's draw (work/re/l4_toggle.md) is its upper end when the
+    aidelaymin: MinimumDelay 999, MaximumDelay 0 -- the program's draw (work/re/l/l4_toggle.md) is its upper end when the
     range is empty or reversed, so 0: predicted as zero (a MinimumDelay taken as a floor would give 999).
     aidelaytog / aidelaytogdef (TogglePowerSubType): the warriors give way to TOG_PK, a Peacekeeper whose two ToggleStates
     both say TOGGLE_ALWAYS -- the program's TOGGLE heuristic then switches every micro round, target or not
@@ -729,7 +729,7 @@ def aidelay_bench():
 
 
     def lock(team):
-        """ailock2 / ailock1 / ailockm (TOGGLE_LOCKDOWN, work/re/l4_toggle.md hint 9): the aimicspon Hunt team takes
+        """ailock2 / ailock1 / ailockm (TOGGLE_LOCKDOWN, work/re/l/l4_toggle.md hint 9): the aimicspon Hunt team takes
         LOCK_RA; no delay line. 2: two angels, two Bullfrogs (armed, their flak hits the angels) -- predicted one locks,
         never two at once (the switch marks TOGGLE used for the round; a target another locks is skipped). 1: the team
         takes one -- predicted never (a team of one never locks). m: two angels, two unarmed Ore Collectors -- predicted
@@ -2021,7 +2021,7 @@ def aipullback_bench():
         """faction 'Soviet' / 'Japan': s1 that faction's player, its repair place that faction's VehicleRepairFacility
         (REPAIR) -- the pull-back looks the ArmyDefinition up by the player's faction (its Side; work/re handoff-b 71).
         close: no guards, and the team's target (the far plant) stands beside the tanks at the start (CLOSE_AT) -- the
-        ReverseMove read (work/re/l4_micro_engage.md 1.4): a member 0 < d < range - 10 from its target backs off to range - 10.
+        ReverseMove read (work/re/l/l4_micro_engage.md 1.4): a member 0 < d < range - 10 from its target backs off to range - 10.
         close='turret': a player's turret beside the tanks instead (TURRET_AT), the plant behind it.
         close='unit': two of the player's Guardian tanks beside the tanks (FOE_AT), the far plant where it was.
         close='bear': two of the player's war bears off the tanks' way (BEAR_AT), the far plant where it was.
@@ -2444,7 +2444,7 @@ def airelease_bench():
 
 @cache
 def airetreat_bench():
-    """Engine probe: the skirmish AI's team state (work/re/l4_states.md) -- retreat on a lost power advantage and the
+    """Engine probe: the skirmish AI's team state (work/re/l/l4_states.md) -- retreat on a lost power advantage and the
     EngagePassiveTargets switch (engine line B, layer 4; read back by benches/ai/tactics/checks.py#engine_airetreat; program: work/re
     l4_micro_retreat.md, l4_micro_engage.md; model: RA3-EngineModel ra3model/ai/tactics.py TacticsBlock._team_state,
     simai.Brain.fight).
@@ -2458,7 +2458,7 @@ def airetreat_bench():
                model: the team turns round to the AI's base (state 1, attack-move home), then stands where the retreat
                ends (RetreatMinDistanceToFallback 500 from where it began, or 300 from the base)
       airetd   airet with the tactic's DisbandAfterRetreatTeamSize 999 (retail 999 x71, 1 x10, 4 x3, 5, 0; xsd 0): the
-               team ends its tactic the update its retreat ends (work/re/l4_states.md: was state 1, now 8, members <= the size);
+               team ends its tactic the update its retreat ends (work/re/l/l4_states.md: was state 1, now 8, members <= the size);
                the always-on state makes a new team at once -- the simulator: out again 2 s later than airet, no reading
       airetf   airet with the state on a map flag: on at the wake, off FLAG_OFF later (one team, no second) -> the
                model: the team cycles as airet's (the tactic goes on with its state off: bench aistateoff1)
@@ -2731,7 +2731,7 @@ def aiswitch_bench():
       aisw0near  aitargetnear (ClosestStructureHeuristic) with priorities 0: read, the enemy table is emptied -> no
                  enemy player -> no target, no team leaves (the control aitargetnear went to the near plant at s13)
       aisw0far   ainmfar (NamedObject, the far plant) with priorities 0: does a named target look at the enemy table?
-                 (the program, work/re/l4_states.md, reads no relationship tier: the model says the team still goes)
+                 (the program, work/re/l/l4_states.md, reads no relationship tier: the model says the team still goes)
       aiswrep1 / aiswrep0  the AI's plant at 50 % health from the start, repairs 1 / 0: read, repairing needs the switch
                  and the personality's RepairBuildingsAtDifficulty (MEDIUM HARD BRUTAL); the model says 1 heals, 0 not
       aiswreb1 / aiswreb0  the AI's plant killed 5 s after the wake, 5000 money at the wake, rebuild 1 / 0: is it put

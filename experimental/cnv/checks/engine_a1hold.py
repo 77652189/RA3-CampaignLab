@@ -23,7 +23,7 @@ the civilians': engine_garrison in).
        a DamageContainedNugget 50 EXPLOSIVE BURNED on ONE infantry passenger (MaxUnitsToDamage 1), and 15 in a radius
        15 on the house: the passengers die inside one at a time (not thrown out alive: 屋内 == 存活), the house the
        civilians' when the last dies; the AK47 has no contained damage (high stays 3). The toggle's SkirmishAiInfo
-       ToggleHint TOGGLE_WEAPON is the AI micro manager's (work/re/l4_toggle.md): a unit in no AI team is not
+       ToggleHint TOGGLE_WEAPON is the AI micro manager's (work/re/l/l4_toggle.md): a unit in no AI team is not
        toggled (removed / switch stay 0) -- INFERRED, the run tells. Bench: as predicted, see AI below.
 """
 from maps import probe_range

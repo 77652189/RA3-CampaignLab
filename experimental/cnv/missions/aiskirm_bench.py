@@ -25,7 +25,7 @@ PERSONALITY = 'AIPersonalityDefinition:1AlliedBalanced'
 
 
 # the AI's own teams, by the engine's names (published so checks may count them; nothing is written into the map):
-# the pool 'defaultSkirmishTeam' + player (work/re/l4_states.md) and a strategic state's instances '%s_%s_%u_%u' (work/re/l4_states.md:
+# the pool 'defaultSkirmishTeam' + player (work/re/l/l4_states.md) and a strategic state's instances '%s_%s_%u_%u' (work/re/l/l4_states.md:
 # state, a tactic string, two indices -- the tactic's id or its type is what checks g / h tell apart)
 AI_TEAMS = {'pool': 'Soviet_1/defaultSkirmishTeamSoviet_1',
             'defense type': 'Soviet_1/LandDefense_MEDIUM_StaticDefense_0_0',
@@ -152,7 +152,7 @@ MT_TIMES = {'aiskmt': (150, 151), 'aiskmto': (250, 151)}   # build -> (MinTime, 
 MT_CONST = ('AlliedBaseDefense', 300)   # aiskmtc: the state's one entry is this tower, CONSTANT Score 300
 MT_OWNED = (('AlliedAirfield', 'east airfield'), ('AlliedRefinery', 'east refinery'))   # s1's from s0, by site
 # + three power plants (+300): without them the opening's buildings and these two draw 275 against 250 and the
-# tech building's 75 never passes the power gate (work/re/l4_buildstate.md "电力门"; first aiskmt run, B handoff 154)
+# tech building's 75 never passes the power gate (work/re/l/l4_buildstate.md "电力门"; first aiskmt run, B handoff 154)
 MT_POWER = ((-300.0, -150.0), (-300.0, -350.0), (-500.0, -250.0))   # from the east base (D's aiskcapp spots + one)
 MT_POWER_MORE = ((-500.0, -450.0), (-700.0, -150.0), (-700.0, -350.0))   # aiskmt0 (D82 G1): three more
 
@@ -198,7 +198,7 @@ UMOD_ZERO = ('AlliedAntiInfantryInfantry', 'AlliedAntiVehicleInfantry')   # Peac
 def umod_xml(zero):
     """A personality = 1AlliedBalanced with <UnitModifier Unit=x OffensiveModifier=0 DefensiveModifier=0/> for each x
     in `zero` (all difficulties). The model (private ai/teams.py UnitBuilder, l4_unitbuilder.md 6 / round 35): the
-    modifier scales only the builder's score (work/re/l4_unitbuilder.md), which shapes the draw only under a UnitBuilderUnitChoiceStrategy -- no
+    modifier scales only the builder's score (work/re/l/l4_unitbuilder.md), which shapes the draw only under a UnitBuilderUnitChoiceStrategy -- no
     SDK personality has one, so the barracks still draws the zeroed units uniformly."""
     return '\n'.join([
         '<?xml version="1.0" encoding="utf-8"?>',
@@ -587,7 +587,7 @@ def inert_xml(fields=INERT, pid=INERT_PID):
         '</AssetDeclaration>', ''])
 
 
-# acbr0 / acbr1 (B213, work/re/l4_allied_radii.md): the player's yard 700 south-west of the AI's, friends both ways;
+# acbr0 / acbr1 (B213, work/re/l/l4_allied_radii.md): the player's yard 700 south-west of the AI's, friends both ways;
 # its 600 radius covers the AI's first structures' spots (aiskin0 rpb: power s19 at ~(3625,3225), 419 from it)
 ACBR_AT = (-495.0, -495.0)
 FRIEND = (2, 0.0, 'Friend')
