@@ -787,7 +787,8 @@ READINGS = 'tests/conformance/test_readings.py'
 LEGACY_READINGS = re.compile(rf'{CNV}/checks/[^/]+\.readings\.toml$')     # checks/<bench>.readings.toml
 PIN = CNV + '/inventory_model.rev'      # the engine model commit the public side runs on (modelpin.py)
 READINGS_TEST = READINGS + '::test_the_bench_readings_hold_on_the_simulator[%s]'
-ARGS_FILE = os.path.join(WORK, 'logs', 'affected_args.txt')   # --cmd puts a long selection here (pytest @file)
+# --cmd puts a long selection here (pytest @file); one per workspace: worktrees share the main checkout's work/
+ARGS_FILE = os.path.join(WORK, 'logs', 'affected_args_%s.txt' % os.path.basename(ROOT))
 CMD_MAX = 8000                                                # Windows' command line ends at 8191 characters
 
 
