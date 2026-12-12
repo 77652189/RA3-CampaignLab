@@ -100,17 +100,23 @@ def turn(world, b, want, dt, within=0.0):
 DRIVE_WITHIN = 9.0      # ordered from standing, a unit drives on the frame that starts this near its way (deg;
                         # bench airev1t / airevgt / airevat, A round 227: 8 drove, 10 / 15 did not; INFERRED 9)
 BUILD_STEP = 5.0        # a builder on his way (R5) moves in steps this long, to see where he gets within range
+REALLY_DAMAGED = 0.33333333     # ActiveBody.xsd MaxHealthReallyDamagedPercentage's default
 
 
 def _pace(b, own, ground):
-    """b's speed where it is: an amphibian with a land and a water-only NORMAL set (stats 'swim') goes at that set's
+    """b's speed where it is: under ActiveBody's MaxHealthReallyDamagedPercentage (no retail object writes its own)
+    its locomotor's MaxSpeedDamaged of it (bench 12-11 CampPullPctLoX / CampPullPctHiX: Hammers set to 30 % slow
+    57 -> 43 a second at once and go home at 45; the Crane's drones heal them past a third, status REALLYDAMAGED ->
+    DAMAGED, and that frame they are back at 60); an amphibian with a land and a water-only NORMAL set (stats 'swim') goes at that set's
     Speed over the water grid's cells, b.speed scaled by it over the first set's (bench 12-10: stats.swim_speeds)."""
+    loco = simunits.turning(b.template, own) if b.hp < b.max_hp * REALLY_DAMAGED else None
+    speed = b.speed * (loco.damaged if loco else 1.0)
     st = simunits.stats(b.template, own) if b.surface == 'both' and ground is not None else {}
     if not st.get('swim') or not st['speed']:
-        return b.speed
+        return speed
     c, wet = ground.cell(b.x, b.y), ground.grids['water']
     on = st['swim'][1] if 0 <= c[0] < wet.shape[0] and 0 <= c[1] < wet.shape[1] and wet[c] else st['swim'][0]
-    return b.speed * on / st['speed']
+    return speed * on / st['speed']
 
 
 def drive(world, b, dt, precise, targets, entry, at_site, ground=None):

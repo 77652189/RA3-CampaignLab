@@ -62,7 +62,20 @@ def test_an_amphibian_goes_at_its_water_sets_speed_over_water():
     assert swim == {'AlliedAntiNavyShipTech1': [50.0, 75.0], 'SovietAntiNavyShipTech1': [50.0, 100.0],
                     'AlliedAntiNavalScout': None}                       # the table's JSON keeps a list
     ground = types.SimpleNamespace(grids={'water': np.array([[True, False]])}, cell=lambda x, y: (0, int(x)))
-    ship = types.SimpleNamespace(surface='both', template='SovietAntiNavyShipTech1', speed=200.0, x=0.0, y=0.0)
+    ship = types.SimpleNamespace(surface='both', template='SovietAntiNavyShipTech1', speed=200.0, x=0.0, y=0.0,
+                                 hp=1.0, max_hp=1.0)
     assert simlocomotion._pace(ship, None, ground) == 200.0             # water: its stats speed (100), doubled
     ship.x = 1.0
     assert simlocomotion._pace(ship, None, ground) == 100.0             # land: 50 of 100
+
+
+def test_a_damaged_unit_goes_at_its_locomotors_max_speed_damaged():
+    """locomotion._pace: under 1/3 health (REALLYDAMAGED) the Hammer (MaxSpeedDamaged 75%) goes at 3/4 (bench 12-11
+    CampPullPctLoX: set to 30 % it slows 57 -> 43 a second); DAMAGED, over 1/3, its full speed (CampPullPctHiX:
+    healed past 1/3 by the Crane's drones it is back at 60 that frame)."""
+    import types
+    tank = types.SimpleNamespace(surface='ground', template='SovietAntiVehicleVehicleTech1', speed=60.0, hp=190.0,
+                                 max_hp=550.0)
+    assert simlocomotion._pace(tank, None, None) == 60.0
+    tank.hp = 165.0
+    assert simlocomotion._pace(tank, None, None) == 45.0

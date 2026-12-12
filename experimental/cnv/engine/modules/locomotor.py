@@ -24,16 +24,17 @@ class LocomotorSet(module.ModuleData):
 
 class Locomotor(module.ModuleData):
     """One <LocomotorTemplate>: its Surfaces (GROUND, WATER, AIR ...), 360 / TurnTimeSeconds degrees a second (None:
-    none written) and its TurnThresholdHS in degrees (None: it drives off turning)."""
+    none written), its TurnThresholdHS in degrees (None: it drives off turning) and MaxSpeedDamaged as a fraction."""
 
-    def __init__(self, surfaces, turn_rate, limit):
-        self.surfaces, self.turn_rate, self.limit = surfaces, turn_rate, limit
+    def __init__(self, surfaces, turn_rate, limit, damaged=1.0):
+        self.surfaces, self.turn_rate, self.limit, self.damaged = surfaces, turn_rate, limit, damaged
 
     @classmethod
     def parse(cls, head, inner):
         secs, limit = templates.secs(templates.attr(head, 'TurnTimeSeconds')), templates.attr(head, 'TurnThresholdHS')
         return cls((templates.attr(head, 'Surfaces') or '').split(), 360.0 / secs if secs > 0 else None,
-                   templates.num(limit.rstrip('d')) if limit else None)
+                   templates.num(limit.rstrip('d')) if limit else None,
+                   templates.num(templates.attr(head, 'MaxSpeedDamaged', '100%').rstrip('%')) / 100)
 
 
 def sets(text):
