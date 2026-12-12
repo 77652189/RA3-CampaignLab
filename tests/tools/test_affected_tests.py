@@ -265,3 +265,6 @@ def test_the_conformance_runner_narrows_to_the_groups_a_change_reaches(tmp_path)
     assert run([(leaf, leaf, [(6, 1, 6, 1)], False), ('docs/x.md', 'docs/x.md', None, False)]) == {g % 'b:y', g % 'b:new'}
     assert run([(leaf, leaf, [(2, 1, 2, 1)], False)]) == {g % 'b:new'}     # r1's table: no group of it now
     assert run([('tests/helpers.py', 'tests/helpers.py', [(1, 1, 1, 1)], False)]) is None
+    pin = [(at.PIN, at.PIN, [(1, 1, 1, 1)], False)]
+    assert run(pin) is None                                     # the model's changes unknown: the whole file
+    assert at.narrow_readings(nodes, pin, {}, {}, index, str(tmp_path), pin_range='a..b') == {g % 'b:new'}

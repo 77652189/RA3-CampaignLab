@@ -784,6 +784,7 @@ def replay_files(path=REPLAYS, where=None):
 
 
 READINGS = 'tests/conformance/test_readings.py'
+PIN = CNV + '/inventory_model.rev'      # the engine model commit the public side runs on (modelpin.py)
 READINGS_TEST = READINGS + '::test_the_bench_readings_hold_on_the_simulator[%s]'
 
 
@@ -820,19 +821,20 @@ def touched_readings(text, lines):
     return {next((t[1] for t in reversed(tables) if t[0] <= n), None) for n in lines} - {None}
 
 
-def narrow_readings(nodes, changes, sources, remaps, index, root=None):
+def narrow_readings(nodes, changes, sources, remaps, index, root=None, pin_range=None):
     """The conformance runner's tests (one per group, ADR 0035 2) the changes can reach, by the groups' own coverage
     records; None when some change cannot be placed (the runner itself, a test helper, data, a file the map does not
     have): then the whole file runs. nodes: a CovMap keeping READINGS by its single tests; index: readings_index().
     A readings.toml edit reaches the groups of the tables it touches, a checks.py / scenes.py edit every group with a
-    reading in that folder. A group the map has no record of (new or renamed since) is always taken."""
+    reading in that folder. A moved pin counts by the model's own changes over its range (pin_range: gather put
+    them in `changes`). A group the map has no record of (new or renamed since) is always taken."""
     if index is None:
         return None
     root = root or ROOT
     picked = set()
     for key, shown, hunks, deleted in changes:
-        if is_test_file(key) and key != READINGS or key.endswith('.md'):
-            continue                                # another test, a document: the runner does not run it
+        if is_test_file(key) and key != READINGS or key.endswith('.md') or key == PIN and pin_range:
+            continue                                # another test, a document, the pin: the runner does not run it
         if BENCH_LEAF.fullmatch(key):
             folder = os.path.dirname(key)
             ids = None
@@ -1098,6 +1100,15 @@ def gather(spec):
         repos.append((ENGINE_KEY, ENGINE_MODEL, None, meta.get('engine_commit')))
     for prefix, repo, sp, covc in repos:
         text, base = repo_diff(repo, sp)
+        if not prefix and len(repos) > 1 and PIN in parse_diff(text):     # the model's change is the pin's range
+            end = sp.split('..', 1)[1].lstrip('.') or 'HEAD' if sp and '..' in sp else None
+            pins = [(git_show(ROOT, c, PIN) if c else open(os.path.join(ROOT, PIN), encoding='utf-8').read()) or ''
+                    for c in (base, end)]
+            pins = [p.strip() for p in pins]
+            if all(git(ENGINE_MODEL, 'rev-parse', '--verify', '-q', p + '^{commit}').strip() for p in pins if p) \
+                    and all(pins):
+                repos[1] = (ENGINE_KEY, ENGINE_MODEL, '%s..%s' % tuple(pins), repos[1][3])
+                meta['pin_range'] = repos[1][2]
         for path, hunks in parse_diff(text).items():
             key = path if not prefix else prefix + path
             changes.append((key, path if not prefix else 'RA3-EngineModel/' + path, hunks, False))
@@ -1174,7 +1185,8 @@ def main(argv=None):
         print('always selected (no coverage record): %d test files' % len(unrecorded(cov)), file=sys.stderr)
     tests = merge_nodes({t for t in tests if os.path.exists(os.path.join(ROOT, file_of(t)))})
     if READINGS in tests and cov:                   # the runner's groups the change reaches, not all of them
-        narrowed = narrow_readings(CovMap(COVDB, nodes={READINGS}), changes, sources, remaps, readings_index())
+        narrowed = narrow_readings(CovMap(COVDB, nodes={READINGS}), changes, sources, remaps, readings_index(),
+                                   pin_range=meta.get('pin_range'))
         if narrowed is not None:
             tests.discard(READINGS)
             tests |= narrowed
