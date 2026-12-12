@@ -118,8 +118,7 @@ from simparts.teams import TeamsPart, SPREAD, TACTICAL_SIDES  # noqa: E402,F401 
 from engine.world.handle import GRID  # noqa: E402,F401  (routing cells, world units; L0)
 from simparts.players import PlayersPart, Relations, RALLY_PUSH, LOW_POWER, f32, power_factor  # noqa: E402,F401  (the Sim's parts)
 from engine.objects.special import WFIRE_LAG, WFIRE_REAIM, NONE_TARGET_LAG  # noqa: E402,F401  (weapon-fire abilities, L2)
-import terrain_rules  # noqa: E402,F401  (offline reads sim.terrain_rules; ShroudClearingHeight is world units, our heights / 0.625: engine_visclear a)
-HIGH_STEP = 50.0                # ShroudClearingHeight's default, world (80 ours): a viewer does not discover a cell this much above its own (bench,
+HIGH_STEP = 50.0                # ShroudClearingHeight's default, world (80 ours, terrain_rules.ours; engine_visclear a):a viewer does not discover a cell this much above its own (bench,
                                 # docs/engine/vision.md; a unit's own: Body.clear_height). Cell by cell, no line of sight; ENEMY_SIGHTED is a range query
 from simparts.vision import VisionPart, FIRE_SEEN  # noqa: E402,F401  (the Sim's parts)
 LAG = simloop.LAG               # the readings' clock (simloop.LAG)
