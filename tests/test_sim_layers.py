@@ -81,7 +81,8 @@ OVER_THE_RUN = {'engine.state.snapshot', 'engine.state.ai_snapshot', 'engine.sta
 # does not hold them) and modelpin (the private model's pin and package loader). Each imports nothing above L0.
 # engine.ports.readonly: the read-only views those ports hand out (review 1119z P2 #2); read by them and simrecord
 # only, no part of the player's run (it was in LAYER_OF and the inventory guard counted its strings as uncounted).
-BOUNDARY = {'engine.ports.ai', 'engine.ports.observe', 'engine.ports.readonly', 'modelpin'}
+# engine.ports.capability: the capability table (ADR 0045) Observe.capabilities reads; imports nothing of the engine.
+BOUNDARY = {'engine.ports.ai', 'engine.ports.capability', 'engine.ports.observe', 'engine.ports.readonly', 'modelpin'}
 
 
 def ai_import_breaks(mods=None, source=None):

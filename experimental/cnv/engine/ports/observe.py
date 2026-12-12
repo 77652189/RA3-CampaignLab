@@ -349,7 +349,7 @@ class Observe:
     def capabilities(self, launched=True):
         """The capability table of this run (engine/ports/capability.table): what the mission uses that retail lacks,
         and how the game does it with / without the launcher, then the gaps the run met."""
-        return capability.table(self._w.m, self._w.unmodeled, launched)
+        return capability.table(self.mission(), self.gaps(), launched)
 
     def blocks(self, thing):
         """What of the way a thing takes up: None, (x, y, radius), or a wall's bar (x, y, angle, length, width)."""
