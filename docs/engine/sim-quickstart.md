@@ -32,7 +32,7 @@ print(f'{s.t:.1f} 秒  楼 {house.hp:.0f}/{house.max_hp:.0f}  楼里 {len(obs.co
 
 ## 在 A1 的 P4 打一场（坐标取自任务描述，ADR 0046 第 2 条）
 
-位置写 `'关名:命名点'`（可再跟 `dx, dy` 偏移），坐标从那关计划指定的地图（`docs/story/plans/a1.md` 的 `地图` 行，现在是 `a1art` → `maps/a1art.py`，和下节命令行读的是同一张）的 `SITES` 取，地形一起载入；不再手写坐标。命名点上也能摆楼（如 `('wh', 'OD_Warehouse01', 'PlyrCivilian', 'a1:dock_e_house')`）。A1 的图还在改，下面的数字会跟着变（测试只核对能跑、位置等于 `SITES`）：
+位置写 `'关名:命名点'`（可再跟 `dx, dy` 偏移），坐标从那关计划指定的地图（`docs/story/plans/a1.md` 的 `地图` 行，现在是 `a1art` → `maps/a1art.py`，和下节命令行读的是同一张）的 `SITES` 取，地形一起载入；不再手写坐标。命名点上也能摆楼（如 `('wh', 'OD_Warehouse01', 'PlyrCivilian', 'a1:dock_e_house')`）：命名点只给坐标，楼的模板别猜，查 `mapcalc.py names a1art` 里同名那项的 `template`；要用图上那栋真楼（连周围地形、别的楼）就走下节命令行。A1 的图还在改，下面的数字会跟着变（测试只核对能跑、位置等于 `SITES`）：
 
 ```python
 import sys; sys.path.insert(0, 'experimental/cnv')
@@ -60,7 +60,10 @@ python -X utf8 experimental/cnv/mapcalc.py battle <图> --ours 单位:数@位置
 
 - `<图>`：`.map` 路径，或关名 / 地图模块名（A1 现在的图是 `a1art`，文件 `experimental/cnv/maps/a1art-game.map`）。
 - 单位写中文名（`glossary.names()` 里的）或模板名；位置写 `x,y`、图上的命名点或楼名——写楼名 = 这队先进楼驻守。楼名和命名点：`mapcalc.py names <图>` 列出图上每个具名物体（模板、归属、坐标、`enterable` = 步兵能不能进）和路点；各名字的用途看那关计划（`docs/story/plans/a1.md`，如东 / 西码头仓库 `dock_e_house` / `dock_w_house`）。坐标以 `names` 的为准，别从计划里的偏移自己推（偏移是摆楼时的，图改过就不准）。`--ours` 是 Player_1，`--theirs` 是和它敌对的一方；两项都能写多次。
-- 命令同下面"常用命令"的 `attack` / `move` / `attack_move`；不写就照没下令那样自己打。开盾清楼这类要先放技能的，命令行做不了，用上节的 Python（"清楼"一行）。
+- 位置还能写 `名字,dx,dy`：从命名点或楼往外偏，如 `dock_e_house,300,300`（`route` / `arrive` 的起止点同样能写）。
+- 命令同下面"常用命令"的 `attack` / `move` / `attack_move` / `enter`；不写就照没下令那样自己打。要先放切换技能就在命令前加 `/toggle:<按钮>`，开局先按再下令，例：维和开防暴盾清东码头仓库
+  `--ours 维和步兵:6@dock_e_house,300,300/toggle:Command_ToggleRiotShieldSpecialPower/enter/dock_e_house --theirs 动员兵:5@dock_e_house --hold dock_e_house`
+  （现在约 15 秒清完、剩 1 个维和在楼里、楼归 Player_1）。开盾在按的那一帧就生效，不用等，紧接着下 `enter` 就行（模拟器如此；游戏里切换按钮当帧生效台上读过，维和盾单独没读）。按钮名不对会报 `not a toggle of his`。
 - 结果：`first_shot`（第一枪，秒）、`fight`（第一枪到结束）、`ours` / `theirs`（按单位 `[阵亡, 总数]`）、`*_left`；给了 `--hold` 还报这栋楼开打时 / 结束时归谁、`lost`、能不能重新驻军。
 - 另两个动作：`route`（能不能走到、卡在哪）、`arrive`（多久到、第一枪在哪），`-h` 看参数；Python 里同名函数 `mapcalc.battle(...)`。
 
@@ -77,7 +80,7 @@ python -X utf8 experimental/cnv/mapcalc.py battle <图> --ours 单位:数@位置
 | 楼打到 1/3 血 | 民房里的人一次全出来（满血、站在楼中心），楼变回平民，打楼的攻击令随即结束——"打下楼"的条件写 `not obs.contents(楼)`；还要拆楼得再下 `force=True` 的 `attack` |
 | 闲着的兵 | 出楼后会不会自己开火，游戏里还没读过：仗没打完就给活着的兵下 `hunt` 或 `attack` |
 | 地图脚本打驻军楼 | 游戏里脚本的 NAMED_ATTACK_NAMED 对楼里有活人的楼不起作用（已对拍，满血、37% 都一样），兵原地不动；`order(..., 'attack')` 是玩家下令那条路，游戏里接不接还没读过 |
-| 清楼 | 维和开防暴盾（`order` 不管，用 `s.commands.do(Command('toggle', 'test', units=..., args=(('button', 'Command_ToggleRiotShieldSpecialPower'),)))`）后 `enter` 敌占的楼：每进一个，和楼里一个人同归于尽（已对拍）。6 个盾维和清掉 5 人的民房，剩 1 个进楼 |
+| 清楼 | 维和开防暴盾（`order` 不管，用 `s.commands.do(Command('toggle', 'test', units=..., args=(('button', 'Command_ToggleRiotShieldSpecialPower'),)))`）后 `enter` 敌占的楼：每进一个，和楼里一个人同归于尽（已对拍）。6 个盾维和清掉 5 人的民房，剩 1 个进楼。开盾当帧生效，紧接着下 `enter`，不用等；命令行写法见上节 `/toggle:` |
 | 开局就在楼里 | 先 `order(..., 'enter', ...)` 再 `run_until` 等进满（例子那样），兵离门近一两秒就进去 |
 
 ## 常用命令

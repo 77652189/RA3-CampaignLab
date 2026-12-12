@@ -7,11 +7,12 @@ force sent there get there, and first fire? battle: a fight cut out on the map -
       [--unit ...] [--foe 动员兵:5@<point> ...] [--max-s 180] [--owner Player_1]
   python -X utf8 experimental/cnv/mapcalc.py battle <map> --ours 维和步兵:6@<point>/attack/<building> [--ours ...]
       --theirs 动员兵:5@<building> [--theirs ...] [--hold <building>] [--max-s 180] [--owner Player_1]
+      (a row's toggle first: 维和步兵:6@<point>/toggle:Command_ToggleRiotShieldSpecialPower/enter/<building>)
   python -X utf8 experimental/cnv/mapcalc.py names <map>       (the named things and waypoints the others take)
 
 <map>: a .map path, a retail map's name, or a level / maps module (a1 -> its plan's map). <unit>: a template, or a
-plan's unit name (维和步兵: glossary). <from> / <to>: a named point of the map (waypoint, named object) or x,y;
-attack's <to> an object's name (the foes are foe0, foe1, ... in --foe order). Prints JSON. Every place in it is {x, y, cell: [row, col] of the 20 routing grid, near: the nearest named point, off}.
+plan's unit name (维和步兵: glossary). <from> / <to>: a named point of the map (waypoint, named object), name,dx,dy (off it),
+or x,y; attack's <to> an object's name (the foes are foe0, foe1, ... in --foe order). Prints JSON. Every place in it is {x, y, cell: [row, col] of the 20 routing grid, near: the nearest named point, off}.
 """
 import argparse
 import contextlib
@@ -27,6 +28,7 @@ import sim  # noqa: I001  (first: it puts experimental/cnv and campaign on the p
 import retail
 import terrain_rules
 from engine.ports.observe import Observe
+from engine.ports.command import Command
 from simsmall import order
 
 BLOCK = 40.0            # engine/objects/path.BLOCK: an infantry block's files stand 40 apart
@@ -166,7 +168,7 @@ def route(src, unit, start, end, count=1, owner='Player_1'):
     `src` a map (open_world's) or a Sim of one; `start` / `end` a named point or (x, y). Ground units only."""
     s = src if isinstance(src, sim.Sim) else open_world(src)
     obs, places = Observe(s), Places(s)
-    start, end = (obs.point(p) if isinstance(p, str) else tuple(p) for p in (start, end))
+    start, end = _xy(obs, start), _xy(obs, end)
     names = _put(s, [(unit, count, start)], owner, 'calc')
     units = [obs.thing(n) for n in names]
     lead = units[0]
@@ -228,14 +230,13 @@ def arrive(src, force, start, kind, to, foes=(), owner='Player_1', max_s=180.0):
     s = src if isinstance(src, sim.Sim) else open_world(src)
     obs, places = Observe(s), Places(s)
     kind = KINDS.get(kind, kind)
-    start = obs.point(start) if isinstance(start, str) else tuple(start)
-    _put(s, [(u, c, obs.point(p) if isinstance(p, str) else tuple(p)) for u, c, p in foes], FOE, 'foe')
+    start, goal = _xy(obs, start), to if kind == 'attack' else _xy(obs, to)
+    _put(s, [(u, c, _xy(obs, p)) for u, c, p in foes], FOE, 'foe')
     names = _put(s, [(u, c, start) for u, c in force], owner, 'calc')
-    ok, why = order(s, kind, names, target=to) if kind == 'attack' else order(s, kind, names, pos=to)
+    ok, why = order(s, kind, names, target=to) if kind == 'attack' else order(s, kind, names, pos=goal)
     if not ok:
         raise ValueError(why)
     things = {n: obs.thing(n) for n in names}
-    goal = to if kind == 'attack' else obs.point(to) if isinstance(to, str) else tuple(to)
     spots = {} if kind == 'attack' else {n: tuple(obs.state(u)['dest'] or goal) for n, u in things.items()}
     t0, there, out = obs.t, {}, {'fire': None, 'fired_on': None}
 
@@ -272,16 +273,16 @@ def arrive(src, force, start, kind, to, foes=(), owner='Player_1', max_s=180.0):
 
 def battle(src, ours, theirs, hold='', owner='Player_1', max_s=180.0):
     """A fight cut out on the map as it stands: `ours` (for `owner`) and `theirs` (for FOE) are rows (unit, count,
-    at[, kind, to]); `at` a point, or a building's name: the row goes in it (an enter order, run up to 30 s before
-    the fight); kind / to: the order given at the start (move / attack_move / attack ... as arrive's), none: they do
-    what they do unordered. Runs until a side is all dead or `max_s`:
+    at[, 'toggle:<button>' ...][, kind, to]); `at` a point, or a building's name: the row goes in it (an enter order,
+    run up to 30 s before the fight); a toggle button is pressed at the start (the peacekeeper's riot shield,
+    Command_ToggleRiotShieldSpecialPower: on that frame), then kind / to: the order given (move / attack_move / attack
+    / enter ... as arrive's), none: they do what they do unordered. Runs until a side is all dead or `max_s`:
       first_shot   seconds from the start; seconds: how long it ran; fight: from the first shot to the end
       ours, theirs {unit: [lost, of]}, and left: how many are alive
       hold         `hold` (a building's name): held_by / inside at the start and the end, lost (whoever held it at the
                    start no longer does), alive, regarrison (one of `owner`'s infantry may be sent into it now)"""
     s = src if isinstance(src, sim.Sim) else open_world(src)
     obs, places = Observe(s), Places(s)
-    where = lambda p: obs.point(p) if isinstance(p, str) else tuple(p)    # noqa: E731
     sides, orders, setup = {}, [], []
     for side, rows, who in (('ours', ours, owner), ('theirs', theirs, FOE)):
         sides[side] = []
@@ -292,7 +293,7 @@ def battle(src, ours, theirs, hold='', owner='Player_1', max_s=180.0):
                 names = _put(s, [(unit, count, p)], who, f'{side}{k}_')
                 setup.append((names, b))
             else:
-                names = _put(s, [(unit, count, where(at))], who, f'{side}{k}_')
+                names = _put(s, [(unit, count, _xy(obs, at))], who, f'{side}{k}_')
             sides[side] += names
             if act:
                 orders.append((names, *act))
@@ -304,10 +305,17 @@ def battle(src, ours, theirs, hold='', owner='Player_1', max_s=180.0):
     while setup and obs.t < end and any(obs.boarding(things[n]) and things[n].name not in obs.contents(b)
                                         for names, b in setup for n in names):
         s.advance(1)
-    for names, kind, *to in orders:
+    for names, *act in orders:
+        for press in [a for a in act if str(a).startswith('toggle:')]:     # a toggle button first: a shield up
+            ok, why = s.commands.do(Command('toggle', 'test', units=tuple(names), args=(('button', press[7:]),)))
+            if not ok:
+                raise ValueError(f'{press}: {why}')
+        if not (act := [a for a in act if not str(a).startswith('toggle:')]):
+            continue
+        kind, *to = act
         kind = KINDS.get(kind, kind)
         ok, why = order(s, kind, names, target=to[0]) if kind in ('attack', 'enter') else \
-            order(s, kind, names, pos=to[0] if to else None)
+            order(s, kind, names, pos=_xy(obs, to[0]) if to else None)
         if not ok:
             raise ValueError(why)
     keep = (hall.owner, len(obs.contents(hall))) if hall else None
@@ -349,12 +357,22 @@ def names(src, owner='Player_1'):
             'points': [{'name': n, 'x': round(p[0]), 'y': round(p[1])} for n, p in obs.mission().waypoints.items()]}
 
 
+def _xy(obs, p):
+    """A place as the verbs take it -> (x, y): (x, y); a name (waypoint, named thing); (name, dx, dy): off it."""
+    if not isinstance(p, str) and not isinstance(p[0], str):
+        return tuple(p)
+    name, dx, dy = (p, 0.0, 0.0) if isinstance(p, str) else p
+    if (q := obs.point(name)) is None:
+        raise ValueError(f'{name}: no such waypoint or named thing (mapcalc.py names <map>)')
+    return q[0] + dx, q[1] + dy
+
+
 def _point(text):
-    try:
-        x, y = (float(v) for v in text.split(','))
-        return x, y
-    except ValueError:
-        return text
+    """x,y -> (x, y); name,dx,dy -> (name, dx, dy); a name as it is."""
+    head, *off = text.split(',')
+    with contextlib.suppress(ValueError):
+        return (float(head), float(*off)) if len(off) == 1 else (head, *map(float, off)) if len(off) == 2 else text
+    return text
 
 
 def _unit(text):
@@ -363,10 +381,13 @@ def _unit(text):
 
 
 def _row(text):
-    """unit:count@at[/kind[/to]] -> (unit, count, at, kind, to): battle's row."""
+    """unit:count@at[/toggle:button ...][/kind[/to]] -> (unit, count, at, 'toggle:button' ..., kind, to): battle's
+    row."""
     head, _, at = text.partition('@')
     at, *act = at.split('/')
-    return (*_unit(head), _point(at), *act[:1], *(_point(t) for t in act[1:2]))
+    press = [a for a in act if a.startswith('toggle:')]
+    act = [a for a in act if not a.startswith('toggle:')]
+    return (*_unit(head), _point(at), *press, *act[:1], *(_point(t) for t in act[1:2]))
 
 
 def main(argv=None):
@@ -392,7 +413,8 @@ def main(argv=None):
     b = sub.add_parser('battle', help='a fight cut out on the map: losses, how long, whether a building held')
     b.add_argument('map')
     for side in ('--ours', '--theirs'):
-        b.add_argument(side, action='append', required=True, type=_row, help='unit:count@at[/kind[/to]]')
+        b.add_argument(side, action='append', required=True, type=_row,
+                       help='unit:count@at[/toggle:button][/kind[/to]]; at: x,y / name / name,dx,dy')
     b.add_argument('--hold', default='')
     b.add_argument('--max-s', type=float, default=180.0)
     b.add_argument('--owner', default='Player_1')

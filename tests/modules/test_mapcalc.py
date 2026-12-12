@@ -23,9 +23,10 @@ def draft(tmp_path):
 def test_the_command_line_routes_a_tank_from_the_toll_over_the_bridge(tmp_path):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        mapcalc.main(['route', draft(tmp_path), TANK, 'toll', '824,3690'])
+        mapcalc.main(['route', draft(tmp_path), TANK, 'toll,0,-30', '824,3690'])      # 30 off the toll
     got = json.loads(out.getvalue())
     assert got['way']['ok'] and got['stand']['ok'] and got['way']['seconds'] > 0, got
+    assert (got['from']['x'], got['from']['y']) == (824, 3340 - 30), got           # toll: (824, 3340) on a1art
     end = got['way']['points'][-1]
     assert got['to']['near'] == 'convoy_escape' and math.dist((end['x'], end['y']), (824, 3690)) <= 20
 
@@ -95,3 +96,14 @@ def test_names_lists_the_warehouse_as_enterable_and_the_barracks_not(tmp_path):
     assert things['dock_w_house']['enterable'] and (things['dock_w_house']['x'], things['dock_w_house']['y']) == (2710, 2850)
     assert not things['sov_dock_w']['enterable'] and 'names_probe0' not in things, things
     assert {'name': 'start', 'x': 3030, 'y': 250} in got['points'], got['points'][:5]
+
+
+def test_the_command_line_shields_peacekeepers_up_off_a_named_point_and_clears_a_warehouse(tmp_path):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        mapcalc.main(['battle', draft(tmp_path), '--ours',
+                      '维和步兵:6@dock_e_house,300,300/toggle:Command_ToggleRiotShieldSpecialPower/enter/dock_e_house',
+                      '--theirs', '动员兵:5@dock_e_house', '--hold', 'dock_e_house'])
+    got = json.loads(out.getvalue())
+    assert got['hold']['start']['inside'] == 5 and got['theirs'] == {'SovietAntiInfantryInfantry': [5, 5]}, got
+    assert got['ours_left'] == 1 and got['hold']['end'] == {'held_by': 'Player_1', 'inside': 1}, got
