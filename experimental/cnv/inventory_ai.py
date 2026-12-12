@@ -717,14 +717,14 @@ NOTES['全局常量/AIData.SupplyCenterSafeRadius'] = (NA, '只有一个脚本�
                                                  '我们的关卡写不出来')
 NOTES['全局常量/AIData.Optimization_TimeToCacheCanReachImmobileTarget'] = (GUESSED, '只缓存"到得了吗"、不选路；'
     '台上 0 / 1 / 2 / 5 / 3600 s 不单调地把激流推进直走西或绕南两条路之一（aiskoci、aiskoci0 读数），'
-    '模拟器不读，当作扰动（A503 INFERRED，work/re/a503_reach_cache.md）')
+    '模拟器不读，当作扰动（A503 INFERRED，work/re/a/a503_reach_cache.md）')
 # the one retail ObjectFilterAsset in the AI's files is read only by InTroubleSkirmishFeedbackControl (presentation)
 NOTES.update({f'人格/Filter.{f}': (NA, '只在 CoopBasePersonality 的 ObjectFilterAsset 里，唯一引用它的是'
                                       'InTroubleSkirmishFeedbackControl（盟友求救语音，纯表现）') for f in ('Rule', 'Include', 'Exclude')})
 # coordinator 12-02 (A521, A522): read in the program, no bench can tell them apart
 NOTES.update({f'人格/AIPersonalityDefinition.{f}': (GUESSED, '战役模式门使它不生效（读程序得出），没有台上读数：'
     '战役里排序方式一律 Flat，周期重排只在 Strongest* 或空表时跑；能区分的命令脚本目录里没有'
-    '（work/re/a521_enemysorting.md）')
+    '（work/re/a/a521_enemysorting.md）')
     for f in ('EnemyResortingTime', *(f'EnemySorting{d}Difficulty' for d in ('Easy', 'Medium', 'Hard', 'Brutal')))})
 NOTES['目标/AITargetingHeuristic.HeuristicType=Help'] = (NA, '原版没有任何 AI 状态用到它：唯一一条 AllyHelpHeuristic '
     '只有定义；Help 是合作指挥"求援"指令的目标，脚本目录里没有能发这条指令的动作（A522）')

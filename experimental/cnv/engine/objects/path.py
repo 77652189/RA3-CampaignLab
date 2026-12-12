@@ -165,7 +165,7 @@ WALL_CIRCLE = 'wall circle'
 
 
 def box_cells(shape):
-    """Routing cells marked by a box's 2-unit samples (A399, work/re/a398_fence.md)."""
+    """Routing cells marked by a box's 2-unit samples (A399, work/re/a/a398_fence.md)."""
     x, y, angle, hx, hy, entire, _ = shape
     c, s = math.cos(angle), math.sin(angle)
     cells = set()
@@ -725,7 +725,7 @@ class Ground:
     KNOCK_SEARCH = 15               # lattice steps the nearest-standable search reaches (INFERRED: the search routine is unread, work/re/handoff.md)
 
     def landing(self, x, y, surface=None):
-        """Physics P3 (bench 11-11 engine_knock_water, work/re/a_physics_plan.md): where a body knocked to (x, y) comes
+        """Physics P3 (bench 11-11 engine_knock_water, work/re/a/a_physics_plan.md): where a body knocked to (x, y) comes
         down -- (x, y, moved), or None when no cell within KNOCK_SEARCH steps of 20 will do. A man (`surface`: his) on
         a landing he cannot stand on (water, a cliff) goes to the nearest one he can, not back along the line: man
         2220 -> 2080 on his bank, far 2420 -> 2500 the far bank's top. A vehicle (None; ra3ext.log `build ... land=`)

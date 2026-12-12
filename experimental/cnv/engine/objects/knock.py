@@ -212,7 +212,7 @@ def _knock_curve(position, end, a, b):
     return [point(i/(size-1)) for i in range(size)]
 
 
-# PhysicsBehavior.xsd defaults (every campaign template's Physics: work/re/a_physics_plan.md): after a knock-back
+# PhysicsBehavior.xsd defaults (every campaign template's Physics: work/re/a/a_physics_plan.md): after a knock-back
 # lands the body lies ShockStunnedTimeLow..High, then gets up for ShockStandingTime
 SHOCK_STUNNED, SHOCK_STANDING = 1.0, 1.5
 

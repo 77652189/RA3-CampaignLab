@@ -626,7 +626,7 @@ def engine_acts7():
     Why again. Round 215's bench (engine_acts_v) saw nothing change hands and guessed Soviet_5 / 6 had no team. They do:
     the container's Teams has teamSoviet_5 and teamSoviet_6 (read 11-14 off the container map, mapxml.teams), and a
     bare object placed for s5 is on teamSoviet_5 (island.like). Round 215 never asked whether its units were Soviet_5's
-    before the order. The program (work/re/a217_transfer.md): the handler calls the second player's method with the first
+    before the order. The program (work/re/a/a217_transfer.md): the handler calls the second player's method with the first
     (retail a05 ('Japan_04_Scripted', 'Japan_03') then wakes Japan_03: from, to); it returns at once when the receiver has
     no default team, else walks a list of the giver's (read as its teams, members of one kind skipped), moves
     them onto the receiver and adds one of the giver's counters to it. Predicted: units on teams move, ones on no team --
@@ -821,7 +821,7 @@ def engine_acts9():
     """Retail-campaign actions, batch 9 (round 219): SKIRMISH_AI_TRANSFER_ALL (a01 a05 ... 35 uses). Mission on
     maps/probe_border.py as benches/script/control/checks.py#engine_acts7 ('stop row' offsets, engine_acts.SLOT spots). What the simulator
     predicts is in brackets.
-    The program (work/re/a219_skirmish_transfer.md): the handler runs, for each player named, the same step as
+    The program (work/re/a/a219_skirmish_transfer.md): the handler runs, for each player named, the same step as
     UNIT_AI_TRANSFER_ALL's -- minus the AI wake UNIT_AI_TRANSFER_ALL does after it. That step, switch 1: the members of
     the player's map default team (teamSoviet_N) and of every other map team go to the AI's defaultSkirmishTeam; switch
     0: the members of defaultSkirmishTeam and the AI's other teams go to the map default team (not back to the crew they
@@ -4365,7 +4365,7 @@ def engine_team_distance():
 
 def engine_threatxp():
     """A553: kill experience under the threat level, and REDALERT_DISABLE_THREAT_LEVEL_BONUS (private
-    work/re/a436_threat_flag.md: the level hangs an EXPERIENCE modifier 100 / 150 / 200 % on its player's units, which
+    work/re/a/a436_threat_flag.md: the level hangs an EXPERIENCE modifier 100 / 150 / 200 % on its player's units, which
     multiplies kill experience only; the action takes the level's modifier off for good).
 
     p1's Peacekeeper (rank 2 at 600) is sent at s3 and s9 at one of two hold-fire Javelins (ExperienceAward 400 each).

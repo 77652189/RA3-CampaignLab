@@ -339,7 +339,7 @@ def team_hunt(sim, name, a, script):
     # object, a unit too; when it died the crew went on to the next nearest (another engineer, then the
     # barracks), and NAMED_HUNT moved a woken AI's (Soviet_3's) conscript neither. So: an attack-move of the
     # crew to the nearest hostile object, again after each target dies (Sim.hunt_due; the AI's own HuntTactic
-    # in the model is engine line B's: work/re/a216_hunt_interface.md)
+    # in the model is engine line B's: work/re/a/a216_hunt_interface.md)
     crew = _crew(sim, name, a[0])
     movers = [b for b in crew if b.speed > 0]
     if name == 'TEAM_HUNT' and movers and sim.tactical(movers[0].owner):

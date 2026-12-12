@@ -129,7 +129,7 @@ class Sweeps:
         MaxRadius; every object the ring reaches (its edge, FITTED as the line's nodes: the Hammers 50 / 100 / 150 off
         the centre first hit 6 / 10 / 14 frames after the order, the aimed one 2) that passes the module's ObjectFilter takes the
         SweepWeapon's DamageNuggets once. A new shot on the same module starts it again (one ring a module, the hit
-        list cleared). work/re/a395_circular.md; bench engine_circular e / f."""
+        list cleared). work/re/a/a395_circular.md; bench engine_circular e / f."""
         world = self.world
         d = (circular_damage if ring else linear_damage)(by.template, world.own)
         lack = (('ActivateCircularDamageNugget', '射手没有 CircularDamageUpdate') if ring and d is None else

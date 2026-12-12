@@ -138,7 +138,7 @@ def engine_aichange():
       aibbon     PLAYER_AI_CHANGEBASEBUILDER 1 (a05's use; A551)
       aisuon     PLAYER_AI_CHANGESCIENCEUPGRADER 1 (a06's use; A551)
 
-    Prediction (INFERRED, from the program; private work/re/a293_changebuilder.md): unit builder 0 turns off two of the
+    Prediction (INFERRED, from the program; private work/re/a/a293_changebuilder.md): unit builder 0 turns off two of the
     AI's builders (both on by default) -- what they do is not read yet, so whether units stop is the question; team
     builder and economy manager do nothing whatever the value (their index falls through), so aitboff builds as aiubon.
     """
@@ -187,7 +187,7 @@ def engine_aiflip():
       aiallfliplate   the action at 3 s (before the change)
       aiallflipnever  no action, s5 stays a friend (the control: s5 is not in the enemies whatever the action does)
 
-    Prediction (INFERRED, from the program; notes in the private work/re/a273_consider_all.md): the AI's building
+    Prediction (INFERRED, from the program; notes in the private work/re/a/a273_consider_all.md): the AI's building
     enemies are a snapshot taken at the start and retaken by the action only, so off / late / never build alike and
     on differs (the twenty tanks count: more anti-vehicle). Read by teamlog.build_picks / build_orders, same frames.
     """

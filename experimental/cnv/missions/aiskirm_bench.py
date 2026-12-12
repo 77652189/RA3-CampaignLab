@@ -592,7 +592,7 @@ def inert_xml(fields=INERT, pid=INERT_PID):
 ACBR_AT = (-495.0, -495.0)
 FRIEND = (2, 0.0, 'Friend')
 
-# aiskrs1 / aiskrs0 (check rpb, B 11-27, work/re/a415_for_b.md): an s1 refinery copy 140 to the side of the barracks'
+# aiskrs1 / aiskrs0 (check rpb, B 11-27, work/re/a/a415_for_b.md): an s1 refinery copy 140 to the side of the barracks'
 # FRONT spot (acbr0 rpb: s49 strips x10 y17, ~(3614,3243) = 284 at -146 deg from the yard), facing it, so its
 # reserved box (30 x 45, 90 ahead) covers the spot and its own 60 x 45 base stands ~35 clear of the barracks' 45 x 45;
 # rs0's copy has the StructurePlacementBehavior include removed (only that differs)
@@ -612,7 +612,7 @@ def reserve_refinery(keep):
     return u
 
 
-# aiskapo / aiskapa (check rpx, B 11-27, work/re/a415_for_b.md 2-3): the retail OreNode recompiled with its
+# aiskapo / aiskapa (check rpx, B 11-27, work/re/a/a415_for_b.md 2-3): the retail OreNode recompiled with its
 # AssistedPlacementInfoBehavior SuggestedOffset x ASSIST_OFFSET (moves every node's default spot S, so the pre-check's
 # blocks), aiskapa with AlliedRefinery's PlacementHint FACING_AWAY on top (turns S, so its passage point P goes out)
 # aiskaps: S put on the very spot stock aiskirm's first refinery takes (node A ring ~250 at -33.75 deg, B188 x26 y9),

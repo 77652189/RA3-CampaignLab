@@ -21,7 +21,7 @@ AI_NO_EFFECT = ('SKIRMISH_AI_CONSIDER_ALL_ENEMIES_WHEN_BUILDING', 'PLAYER_AI_CHA
 
 
 def player_transfer_ownership_player(sim, name, a, script):
-    # (from, to) the program (work/re/a217_transfer.md) calls the receiver's method with the giver. Bench 11-14
+    # (from, to) the program (work/re/a/a217_transfer.md) calls the receiver's method with the giver. Bench 11-14
     # engine_acts_x own (round 217, twice): only the giver's units on no team a script names change hands --
     # Soviet_2's (off their teams since the container's start-up hand-over, skirmish_setup) and a Soviet_5
     # conscript UNIT_AI_TRANSFER took off its crew; ones on a team stay (teamSoviet_5's tank, Soviet_6's

@@ -363,7 +363,7 @@ def team_exit_all_buildings(sim, name, a, script):
 
 def player_exit_all_buildings(sim, name, a, script):
     # engine_plexit a / b: nobody leaves -- not the human player's men, not a campaign computer player's. The program
-    # has the player's AI object walk a list of its own, not the player's units (work/re/a323_plexit.md); a
+    # has the player's AI object walk a list of its own, not the player's units (work/re/a/a323_plexit.md); a
     # skirmish AI player not benched (INFERRED: nothing either)
     return None
 

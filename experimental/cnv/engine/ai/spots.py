@@ -46,7 +46,7 @@ class Spots:
     def taken(self, bodies=None, nodes=True):
         """What a new structure's spot keeps off: every standing structure's placement round (Sim.blocks place; the
         ore nodes' too unless nodes=False) and, as (x, y, angle, half major, half minor), the reserved box of each
-        with a StructurePlacementBehavior (A415 read, work/re/a415_for_b.md: the RestrictedAreaShape is drawn into
+        with a StructurePlacementBehavior (A415 read, work/re/a/a415_for_b.md: the RestrictedAreaShape is drawn into
         the placement grid at the host's position and facing when it enters the world, and the AI's placement
         check reads that grid as the player's does; retail refineries: 30 x 45, 90 ahead). Placement only (walking
         through it INFERRED free); any Type taken as BOX (retail has only BOX)."""
