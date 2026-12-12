@@ -8,6 +8,7 @@ import engine.data.units as simunits
 import engine.world.handle as simworld
 from engine.ports.command import Command
 from engine.ai.consts import FPS
+from engine.ai.spots import WAIT
 
 PLACE_DELAY = 1                     # bench aiopen f1-f3 (opening.PLACE_DELAY): owned 1 frame after the head is full
 # where a refinery the AI set down gives its miner: this far ahead along its facing (bench aiskirm mn, B 12-10,
@@ -270,9 +271,9 @@ class Build:
                 # a paused AI (PLAYER_TOGGLE_SKIRMISH_AI 0) places nothing: aipause:a's third structure, done while
                 # paused, came down at f1280, just after the 85 s resume
                 if frame >= job['full'] + PLACE_DELAY and self.player not in self.settings.ai_paused and \
-                        systems.instal(self.player, job, 100.0):     # a file's full job not paid up waits for its rest
+                        systems.instal(self.player, job, 100.0) and \
+                        self.put(y, job['template'], frame, job):  # unpaid: waits for its rest; unplaced: next frame
                     q.pop(0)
-                    self.put(y, job['template'], frame)
                     self.yard_rest[name] = frame + 1
                 continue
             if frame <= self.yard_rest.get(name, -1):    # the yard takes up the next the frame after (bench: 153
@@ -285,18 +286,27 @@ class Build:
             if nxt >= 100.0:
                 job['full'] = frame
 
-    def put(self, yard, template, frame):
+    def put(self, yard, template, frame, job=None):
+        """Set the structure down; False = the general placement's tries failed this frame (job['tries'] counts)."""
         world = self.world
-        spot = None
+        spot, a = None, None
         if 'REFINERY' in self.host.kinds(template) and hasattr(self.ai, 'refinery_spot'):
             spot = self.refinery_spot(template)     # the search's spot, or the yard's (F1)
         elif 'FS_BASE_DEFENSE' in self.host.kinds(template):
             spot = self.tower_spot(yard, template)
         else:
-            spot = self.general_spot(yard, template)
+            spot = self.general_spot(yard, template, (job or {}).get('tries', 0))
+            if spot == WAIT:
+                if job is not None:
+                    job['tries'] = job.get('tries', 0) + 1
+                    return False
+                spot = None
+            elif spot:
+                spot, a = spot[:2], spot[2]
         x, y = spot or self.spot(yard, template)
         name = simworld.free_name(world, '#ai', template)
-        a = node_facing(world.living(), x, y) if 'REFINERY' in self.host.kinds(template) else None
+        if 'REFINERY' in self.host.kinds(template):
+            a = node_facing(world.living(), x, y)
         turn = (('angle', a),) if a is not None else ()
         self.commands.do(Command('place', f'ai:{self.player}', player=self.player, template=template,
                                        pos=(float(x), float(y)), args=(('name', name), ('team', yard.team)) + turn))
@@ -305,8 +315,10 @@ class Build:
             self.made[placed.serial] = frame
         self.trace.append((frame, 'own', template))
         world.note('AI', f'{world.who(self.player)} 放下 {template}')
-        gx, gy = (x + MINER_AHEAD * math.cos(a), y + MINER_AHEAD * math.sin(a)) if a is not None else (x, y + 60.0)
+        ref = 'REFINERY' in self.host.kinds(template) and a is not None
+        gx, gy = (x + MINER_AHEAD * math.cos(a), y + MINER_AHEAD * math.sin(a)) if ref else (x, y + 60.0)
         self.systems.bring(frame + self.host.unpack(template), template, self.player, gx, gy, yard.team)
+        return True
 
     def later_due(self, frame):
         for b in self.systems.brought(self.player, frame):     # a refinery's free miner (the production rules')

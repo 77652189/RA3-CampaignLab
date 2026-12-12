@@ -14,10 +14,10 @@
       {"template": "AlliedPowerPlant", "progress": 0.0, "paid": 0, "full": null}
     ], "clocks": [{"gone": null, "module": "StructureSellUpdate"}, {"module": "StructureUnpackUpdate", "unpacked": null}], "team": ""},
     {"id": "UNIT - CNV AI Player Yard", "template": "AlliedConstructionYard", "owner": "Player_1", "x": 1250, "y": 2500, "z": null, "angle": 1.5708, "hp": 4000, "max_hp": 4000, "status": [], "upgrades": [], "level": 1, "contains": [], "home": null, "queue": [], "clocks": [{"gone": null, "module": "StructureSellUpdate"}, {"module": "StructureUnpackUpdate", "unpacked": null}], "team": "Player_1/teamPlayer_1"},
-    {"id": "#ai 285 AlliedBarracks", "template": "AlliedBarracks", "owner": "Soviet_1", "x": 3614.0285799072153, "y": 3242.6857199381434, "z": null, "angle": 0.0, "hp": 1000, "max_hp": 1000, "status": [], "upgrades": [], "level": 1, "contains": [], "home": null, "queue": [
+    {"id": "#ai 285 AlliedBarracks", "template": "AlliedBarracks", "owner": "Soviet_1", "x": 3588.1893860161745, "y": 3221.248916810279, "z": null, "angle": -2.356194490192345, "hp": 1000, "max_hp": 1000, "status": [], "upgrades": [], "level": 1, "contains": [], "home": null, "queue": [
       {"template": "AlliedAntiVehicleInfantry", "progress": 1.0, "paid": 300, "full": 618}
     ], "clocks": [{"gone": null, "module": "StructureSellUpdate"}, {"module": "StructureUnpackUpdate", "unpacked": 338}], "team": ""},
-    {"id": "#ai 288 AlliedPowerPlant", "template": "AlliedPowerPlant", "owner": "Soviet_1", "x": 4100.05501029209, "y": 3202.4480205904106, "z": null, "angle": 0.0, "hp": 1000, "max_hp": 1000, "status": [], "upgrades": [], "level": 1, "contains": [], "home": null, "queue": [], "clocks": [{"gone": null, "module": "StructureSellUpdate"}, {"module": "StructureUnpackUpdate", "unpacked": 503}], "team": ""}
+    {"id": "#ai 288 AlliedPowerPlant", "template": "AlliedPowerPlant", "owner": "Soviet_1", "x": 3598.795987733973, "y": 3592.479976933216, "z": null, "angle": -0.7853981633974483, "hp": 1000, "max_hp": 1000, "status": [], "upgrades": [], "level": 1, "contains": [], "home": null, "queue": [], "clocks": [{"gone": null, "module": "StructureSellUpdate"}, {"module": "StructureUnpackUpdate", "unpacked": 503}], "team": ""}
   ],
   "script": {"flags": {}, "counters": {}, "timers": {"CNV AI Wake": 41.43333333333333}, "objectives": {}},
   "gaps": ["只列双方四座建筑，省略 283 个背景对象、Soviet_1 的三个已出厂步兵和其他槽位", "建造场的队列是 AI 建造队列（第 9 步）；未带 AI 等空闲工厂的预排队", "未带 AI 和脚本执行历史"]

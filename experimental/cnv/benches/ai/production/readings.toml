@@ -1433,8 +1433,25 @@ yard, inside its 600), the power plant next at +x21 +y17 (31 34)"""
 proves = """\
 simai allied build radius: false does not refuse a spot the AI own yard covers too (H2: a cell passes when any \
 buildable-area record does)"""
-let = {at = "first('其他X', rows=a)", second = "next(r for r in a if r['其他X'] > a[at]['其他X'])"}
-expect = ["a == b", "a[at]['建筑码'] == 100 and 10 <= a[at]['其他X'] <= 11 and a[at]['其他Y'] == 17", "(second['其他X'] - a[at]['其他X'], second['其他Y'] - a[at]['其他Y']) == (21, 17)"]
+let = {at = "first('其他X', rows=a)"}
+expect = ["a == b", "a[at]['建筑码'] == 100 and 10 <= a[at]['其他X'] <= 11 and a[at]['其他Y'] == 17"]
+
+[[reading]]
+id = "the_skirmish_ais_power_plant_stands_within_300_of_an_ore_passage_point"
+scene = {build = "acbr0", check = "rpb", until = 40.0}
+bench = """\
+acbr0 / acbr1 rpb (both PASS): the power plant after the barracks at +x21 +y17: strip x21 y17, 238-307 off the \
+nearest ore node's passage point P (P = node + 85 along its facing); its try's spot (A + 108, r 303-333) 253-281"""
+proves = """\
+simai general placement: the node table's ring this AI's tries pass is under 253 (150 read; 300 under an unread \
+condition, which feasel1's tries fail at up to 240)"""
+let = {at = "first('其他X')", second = "next(r for r in rows if r['其他X'] > rows[at]['其他X'])"}
+expect = "(second['其他X'] - rows[at]['其他X'], second['其他Y'] - rows[at]['其他Y']) == (21, 17)"
+mismatch = """\
+B 12-12 (work/re b/b1212_base_facing.md "12-12 夜"): spots.ORE_CLEAR 300, fit on feasel1 (bench aipg cells; every \
+general try fails, 15% of the simulator's there at 150-240 off P), leaves no spot of strip x21 y17; the plant's \
+direction is the SPREAD draw besides (seed 1 k = 8, +x10 +y24). The condition choosing 150 / 300 (a state of the \
+AI's opening executor) is unread"""
 
 [[reading]]
 id = "the_nodes_suggested_offset_moves_no_ai_refinery"
@@ -1499,14 +1516,18 @@ expect = "[(r['矿场X'], r['矿场Y']) for r in a] == [(r['矿场X'], r['矿场
 
 [[reading]]
 id = "front_structures_face_the_map_centre_from_the_yard"
-scene = {build = "aiskin0", check = "rpb", until = 110.0}
+scene = {build = "aiskin0", check = "rpb", until = 110.0, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 each = [{build = "aiskin0"}, {build = "aiskin0r"}]
 bench = """\
 rpb aiskin0 / aiskin0r (both PASS): the barracks (FRONT) s19 at strips x11 y17; the war factory (FRONT, s99) at \
 A + 36 (aiskin0 x13 y15) or A - 36 (aiskin0r x9 y21)"""
 proves = "simai general placement: FRONT structures face the map centre from the yard, tries A, +36, -36"
-let = {at = "first('其他X')", wf = "first('建筑码', lambda v: v >= 1000)", step = "(rows[wf]['其他X'] - rows[wf - 1]['其他X'], rows[wf]['其他Y'] - rows[wf - 1]['其他Y'])"}
-expect = ["rows[at]['建筑码'] == 100 and (rows[at]['其他X'], rows[at]['其他Y']) == (11, 17)", "wf is not None", "step in ((13, 15), (14, 15), (9, 21))"]
+# B 12-12 (work/re b/b1212_base_facing.md "12-12 夜"): snapped to the placement grid, the barracks on A lands x11 y17 for
+# r 272-303, x10 y17 above, x11 y18 below: which is the radius draw's (BaseCompactness +- 0.05) x 600, one on the bench
+# (seeds 1-8: x10 y17 5, x11 y17 2, x11 y18 1); the war factory A + 36 (x13-14 y14-16) or A - 36 (x9-10 y21) in 8 / 7
+# of 8 (aiskin0r seed 6 x11 y25), the bench's three steps in 4 of 8 each
+let = {at = "lambda r: r.rows[first('其他X', rows=r.rows)]", wf = "lambda r: first('建筑码', lambda v: v >= 1000, rows=r.rows)", step = "lambda r: (r.rows[wf(r)]['其他X'] - r.rows[wf(r) - 1]['其他X'], r.rows[wf(r)]['其他Y'] - r.rows[wf(r) - 1]['其他Y'])"}
+expect = ["share(lambda r: at(r)['建筑码'] == 100 and (at(r)['其他X'], at(r)['其他Y']) in ((10, 17), (11, 17), (11, 18))) == 1", "share(lambda r: (at(r)['其他X'], at(r)['其他Y']) == (11, 17)) > 0", "share(lambda r: wf(r) is not None) == 1", "share(lambda r: 13 <= step(r)[0] <= 14 and 14 <= step(r)[1] <= 16 or 9 <= step(r)[0] <= 10 and step(r)[1] == 21) >= 0.75", "share(lambda r: step(r) in ((13, 15), (14, 15), (9, 21))) >= 0.25"]
 
 [[reading]]
 id = "against_conscripts_dogs"
@@ -1652,13 +1673,19 @@ expect = "share(lambda run: again(run) is not None and again(run) <= 153) >= 0.7
 # 45 + 22, plants s264 / s274, money ~8000 at s340 (not asserted: the fight's losses are in it).
 [[reading]]
 id = "a_budget_change_lets_the_skirmish_ai_build_a_sixth_tower"
-scene = {build = "aiskirm", check = "wvx", until = 350}
+scene = {build = "aiskirm", check = "wvx", until = 350, seeds = [1, 2, 3, 4, 5, 6, 7, 8]}
 bench = """\
 aiskirm wvx (bench 12-10, CampAISkirmWvx_mcp_1210_064143): 敌方塔 1 s148, 2 s168, 3 s208, 4 s228, 5 s248, 6 s268 \
 and no 7th to s348 (wvb: 电厂 4 to s278, 5 s280, 6 s300)"""
 proves = "simai bank: a budget change (DefenseBudget in the wave, CoopBudget after) clears the committed DEFENSE spend"
-let = {six = "next((t for t, r in zip(times, rows) if r['敌方塔'] >= 6), 999)"}
-expect = ["260 <= six <= 280", "max(r['敌方塔'] for r in rows) == 6"]
+# B 12-12: a draw -- where the plants go moves the towers, a tower west of the yard falls to the wave (seed 1 s213).
+# The bench's s268 / 6 is in the spread (seeds 3, 5: s271); the rule (a 6th tower) in most is the mismatch.
+let = {six = "lambda r: next((t for t, x in zip(r.times, r.rows) if x['敌方塔'] >= 6), 999)", top = "lambda r: max(x['敌方塔'] for x in r.rows)"}
+expect = ["share(lambda r: 260 <= six(r) <= 280 and top(r) == 6) > 0", "share(lambda r: top(r) >= 6) >= 0.5"]
+mismatch = """\
+B 12-12 (work/re b/b1212_base_facing.md "12-12 夜"), seeds 1-8: a 6th tower in 3 (s271 x3, one a 7th; 2 lose one to \
+the wave s213 / s218, 3 never queue it with 20000+ in hand -- seed 2's airfield s239, before the 5th tower). Before \
+the general placement went frame by frame 6 of 8 (s271 seeds 1, 2, 5, 8; s282 seed 4; s291 seed 6). Not attributed"""
 [[reading]]
 id = "ten_guardians_attack_moving_into_the_skirmish_base_die_without_a_building"
 scene = {build = "aiskirm", check = "wv", until = 260}

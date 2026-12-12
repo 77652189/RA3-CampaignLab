@@ -48,3 +48,22 @@ def test_a_built_refinery_takes_its_node_a_placed_one_at_three_collectors():
         cars = [NS(template='AlliedMiner', owner='p', kinds={'HARVESTER'}, x=0.0, y=0.0)] * collectors
         return Spots.open_nodes(NS(player='p'), bodies=[node, ref, *cars], miners=True, near=False)
     assert open_('yard', 1) == [] and open_('', 2) == [node] and open_('', 3) == []
+
+
+def test_a_general_spot_snaps_to_the_turned_grid_and_keeps_off_the_passage_points():
+    """Spots.grid_snap / ore_clear (B 12-12, bench aipg feasel1): the fallback's cells 202:166 east / 105:72 west, facing the map's middle, come down where both AIs' barracks stood -- 135 / 45 deg, half a
+    cell down; a non-refinery spot fails within 300 of a node's passage point, node + 85 along its facing."""
+    from engine.ai.spots import Spots
+    node = NS(template='OreNode', x=5077.7, y=1413.6, angle=math.pi / 4)
+    me = NS(settings=NS(borders=[(0.0, 0.0, 6800.0, 4800.0)]), _half=lambda t: (45.0, 45.0), _node_offset=lambda n: 180.0,
+            world=NS(living=lambda: [node]))
+    me._map_rect = lambda: Spots._map_rect(me)
+    me._grid = lambda: Spots._grid(me)
+    u0, v0 = me._grid()
+    for (a, b), want in (((202, 166), (5406.5, 1615.1, 135)), ((105, 72), (1354.7, 1678.8, 45))):
+        u, v = u0 + 30 * b, v0 - 30 * a                     # the cell's corner (aipg cell=a:b)
+        x, y = (u - v) / math.sqrt(2), (u + v) / math.sqrt(2)
+        sx, sy, f = Spots.grid_snap(me, x, y, math.atan2(2400 - y, 3400 - x), 'AlliedBarracks')
+        assert (round(sx, 1), round(sy, 1), round(math.degrees(f))) == want
+    px, py = node.x + 85 * math.cos(node.angle), node.y + 85 * math.sin(node.angle)
+    assert not Spots.ore_clear(me, px + 299.0, py) and Spots.ore_clear(me, px + 301.0, py)

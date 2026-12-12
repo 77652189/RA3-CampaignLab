@@ -38,6 +38,18 @@ NODE_MINERS = 3                     # B210 (bench ainf2 / ainf4 / ainf3: 1 / 2 /
                                     # included -> full only at 3): INFERRED the node wrapper's capacity, unread
 ALLY_OVERLAP_OK = True              # B213 allied_ok: an own radius over a friend's lets the spot through (H2, INFERRED:
                                     # the cell passes if any of its records does, read); bench acbr0 = acbr1 refutes H1
+# every placement but a refinery's (B 12-12, work/re/b/b1212_base_facing.md, read): the same node table, a spot within
+# ORE_CLEAR of a passage point fails (the 150 / 300 condition unread: INFERRED the AI's is 300 -- bench aipg feasel1's
+# blocked cells are those < 300 off P = node + 85 along its facing, the search's 75 + PASSAGE_GAP back from S)
+ORE_CLEAR = 300.0
+ORE_BACK = 95.0
+GRID = 30.0                         # the placement grid's cell (read); turned 45 degrees (bench aipg, see grid_snap)
+LEVEL = 5.0                         # a cell's centre and the 8 round it within this height (read; the bound unread --
+                                    # bench aipg feasel1: the passing cells differ by <= 4.7, the height code's >= 5.1)
+PLACE_FRAMES = 4                    # a base's frames before the next (read: n = 0..3, N = 4)
+OTHER_FACING = -math.pi / 4         # a non-FRONT structure's own fixed angle (read from a table, value unread; INFERRED
+                                    # from bench feasel1: both AIs' plants at -45 deg)
+WAIT = 'wait'                       # general_spot: this frame's tries failed, the next frame tries again
 
 
 class Spots:
@@ -117,16 +129,126 @@ class Spots:
             return self.defense
         return df.DefenseBlock(types.SimpleNamespace(kinds={}), lambda ai, f: None)
 
-    def general_spot(self, yard, template):
+    def _map_rect(self):
+        """The map's rectangle (the largest border; none: the living's extent): its middle is where a base faces
+        (read: the terrain's map rectangle), its corners set the placement grid (snap)."""
+        rects = self.settings.borders
+        if rects:
+            return max(rects, key=lambda q: (q[2] - q[0]) * (q[3] - q[1]))
+        xs, ys = [b.x for b in self.world.living()] or [0.0], [b.y for b in self.world.living()] or [0.0]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    def _half(self, template):
+        """A template's first Geometry shape: (half major, half minor); a round one both its radius; none: footprint."""
+        from engine.data.source import terrain_rules
+        g = self.host.lib.template(template)
+        g = g.first('Geometry') if g is not None else None
+        s = next((c.attrs for c in (g.children if g else ()) if c.tag == 'Shape'), None)
+        if s is None:
+            r = terrain_rules.footprint(template)
+            return r, r
+        major = float(s.get('MajorRadius', 0))
+        return (major, float(s.get('MinorRadius', major))) if s.get('Type', '').upper() == 'BOX' else (major, major)
+
+    def _grid(self):
+        """The placement grid's origin (u0, v0) in u = (x + y)/sqrt2, v = (y - x)/sqrt2: cell (a, b)'s corner is
+        u0 + 30 b, v0 - 30 a. Bench aipg (feasel1, B 12-12): the cells' corners, both yards, both barracks and a plant
+        all sit on it; the origin INFERRED (the matrix is runtime data) from the map rectangle's corners -- b = 0
+        through (x0, y0), a = 0 through (x0, y1) -- which gives feasel1's (0, 3394.1)."""
+        x0, y0, x1, y1 = self._map_rect()
+        return (x0 + y0) / math.sqrt(2), (y1 - x0) / math.sqrt(2)
+
+    def grid_snap(self, x, y, face, template):
+        """The placement check's own nudge (request slot 0, read): the facing to the nearest diagonal 45 + k x 90 deg,
+        then the shape's (+half major, +half minor) corner to the nearest grid point (x 1/30 + 0.5 floored, read; in
+        the turned grid's own axes, which run along -u / -v: bench feasel1's 3 x 3 barracks land half a cell down in
+        both) and the centre moved with it. (x, y, face)."""
+        face = math.pi / 4 + round((face - math.pi / 4) / (math.pi / 2)) * math.pi / 2
+        hx, hy = self._half(template)
+        u0, v0 = self._grid()
+        c, s, k = math.cos(face), math.sin(face), math.sqrt(2)
+        cx, cy = x + hx * c - hy * s, y + hx * s + hy * c
+        p, q = (u0 - (cx + cy) / k) / GRID, (v0 - (cy - cx) / k) / GRID
+        du, dv = (p - math.floor(p + 0.5 + 1e-6)) * GRID, (q - math.floor(q + 0.5 + 1e-6)) * GRID
+        return x + (du - dv) / k, y + (du + dv) / k, face
+
+    def ore_clear(self, x, y):
+        """Off every ore node's passage point by ORE_CLEAR (the node table's check every non-refinery spot passes)."""
+        for n in (b for b in self.world.living() if 'orenode' in b.template.lower()):
+            back = self._node_offset(n) - ORE_BACK
+            if math.hypot(x - n.x - back * math.cos(n.angle), y - n.y - back * math.sin(n.angle)) < ORE_CLEAR:
+                return False
+        return True
+
+    def level(self, x, y):
+        """The grid cell (x, y) is in is level: its centre and the 8 cells round it within LEVEL (the fallback's cell
+        test, read; INFERRED the same for the other tries' terrain test)."""
+        u0, v0 = self._grid()
+        k = math.sqrt(2)
+        a = math.floor((v0 - (y - x) / k) / GRID + 1e-6)
+        b = math.floor(((x + y) / k - u0) / GRID + 1e-6)
+
+        def z(p, q):
+            u, v = u0 + GRID * (b + 0.5 + q), v0 - GRID * (a + 0.5 + p)
+            return self.ground.z((u - v) / k, (u + v) / k)
+        h = z(0, 0)
+        return all(abs(z(p, q) - h) <= LEVEL for p in (-1, 0, 1) for q in (-1, 0, 1))
+
+    def fit(self, x, y, face, template, taken):
+        """One general try (the general placement's / the fallback's, read): the node table and level at the point, then snap, then
+        the cell checks at the snapped point (open_at, clear, allied_ok). (x, y, face) or None."""
+        if not self.ore_clear(x, y) or not self.level(x, y):
+            return None
+        from engine.data.source import terrain_rules
+        x, y, face = self.grid_snap(x, y, face, template)
+        r = terrain_rules.footprint(template)
+        if self.open_at(x, y, template) and self.clear(x, y, r, taken) and self.allied_ok(x, y):
+            return x, y, face
+        return None
+
+    def grid_fallback(self, yard, template, where, taken):
+        """What places a structure once every base's frames failed (read, work/re b/b1212_base_facing.md; bench aipg feasel1 both AIs'
+        barracks): the grid's cells inside an own build radius (INFERRED for the cell's buildable-area record),
+        only (a + b) even unless the structure's round x 2 <= 33, nearest the yard's cell (x 1/30 + 0.51 floored) by
+        squared cell distance (ties unstable on the bench: here by index); a cell's corner faces the map's middle for
+        FRONT (OTHER_FACING else), +0 then +180, through fit. (x, y, face) or None."""
+        x0, y0, x1, y1 = self._map_rect()
+        u0, v0 = self._grid()
+        k = math.sqrt(2)
+        ya = math.floor((v0 - (yard.y - yard.x) / k) / GRID + 0.51)
+        yb = math.floor(((yard.x + yard.y) / k - u0) / GRID + 0.51)
+        radii = [(b, br) for b, br in self._radii() if b.owner == self.player]
+        reach = int(max((math.hypot(b.x - yard.x, b.y - yard.y) + br for b, br in radii), default=0.0) / GRID) + 2
+        r = math.hypot(*self._half(template))
+        cells = sorted(((a - ya) ** 2 + (b - yb) ** 2, a, b) for a in range(ya - reach, ya + reach + 1)
+                       for b in range(yb - reach, yb + reach + 1) if (a + b) % 2 == 0 or 2 * r <= 33)
+        for _, a, b in cells:
+            u, v = u0 + GRID * b, v0 - GRID * a
+            x, y = (u - v) / k, (u + v) / k
+            if not (x0 + r <= x <= x1 - r and y0 + r <= y <= y1 - r
+                    and any(math.hypot(o.x - x, o.y - y) < br for o, br in radii)):
+                continue
+            face = math.atan2((y0 + y1) / 2 - y, (x0 + x1) / 2 - x) if where == 'FRONT' else OTHER_FACING
+            for turn in (0.0, math.pi):
+                got = self.fit(x, y, face + turn, template, taken)
+                if got:
+                    return got
+        return None
+
+    def general_spot(self, yard, template, t=0):
         """Where a structure with a SkirmishAIInformation BaseBuildingLocation FRONT / SIDE / BACK / SPREAD / CENTER
         goes (the build slot's general placement, work/re l4_queue.md 2, l4_defense.md 3, l4_defense2.md 2.2, read):
         the angle by the location -- FRONT the base's facing A, SIDE A + 90 deg + {0, 180}, BACK A + 180, SPREAD /
         CENTER A + 0..9 x 36 deg -- round the own structure nearest the yard (try i = 0: the yard) by the model's
         tower_spots (angles +0, +36, -36, +72, -72; r = (BaseCompactness + rand(-0.05, 0.05)) x R, x 0.5 for CENTER);
-        tries i = 1..4 move the probe out along the angle (as tower_centre). A (INFERRED, the unread point taken as the
-        map's middle): the base towards the centre of the whole map. The base (B 12-11, INFERRED adapter of the model's
+        tries i = 1..4 move the probe out along the angle (as tower_centre). A (read, B 12-12): the base towards the
+        map rectangle's middle. The base (B 12-11, INFERRED adapter of the model's
         pick_base, l4_defense.md 3): the yard MAIN_BASE, the outposts EXPANSION, ids by age, ordered by the template's
-        ConstructionBaseSelectionCriteria; a base whose tries all fail (open_at, clear) gives way to the next (unread).
+        ConstructionBaseSelectionCriteria. Frame by frame (B 12-12, read; bench aipl feasel1: f301-304 n = 0..3, f305
+        the fallback): try t = the frames already tried, base t // 4 with n = t % 4 -- the angle + n x U(-1, 1) x 45 deg
+        (drawn every i), r x (4 - n) / 4 held >= lo = the centre's round + the structure's (bench 148.5); all fail:
+        WAIT. Every base done: grid_fallback. Each spot through fit (the node table, snap); the structure's facing
+        FRONT A, else OTHER_FACING (read), snapped. (x, y, face).
         R INFERRED: the base's build radius (the yards' 600 = the towers' TOWER_LIST_R). bench n1 (rao1, 12-11): the
         Soviet naval yard (no preference: the newest base) 250 at 37 deg off its outpost (here 225 at 33), the Allied
         one (MAIN_BASE preferred, no water there) 142 at 63 deg off its outpost (here ~290 at -151 +- k x 36: unread).
@@ -135,51 +257,52 @@ class Spots:
         plant); every plant (SPREAD) at A + k x 36. None = no such location (refinery, tower, a modded template) or
         nothing placeable: the yard's rings (spot)."""
         df = (model() or {}).get('defense')
-        t = self.host.lib.template(template)
-        info = t.first('SkirmishAIInformation') if t is not None else None
+        tp = self.host.lib.template(template)
+        info = tp.first('SkirmishAIInformation') if tp is not None else None
         where = (info.attrs.get('BaseBuildingLocation') or '').upper() if info is not None else ''
         if df is None or where not in ('FRONT', 'SIDE', 'BACK', 'SPREAD', 'CENTER'):
             return None
-        from engine.data.source import terrain_rules
         world = self.world
-        rects = self.settings.borders
-        if rects:
-            x0, y0, x1, y1 = max(rects, key=lambda q: (q[2] - q[0]) * (q[3] - q[1]))
-        else:
-            xs, ys = [b.x for b in world.living()] or [yard.x], [b.y for b in world.living()] or [yard.y]
-            x0, y0, x1, y1 = min(xs), min(ys), max(xs), max(ys)
-        r = terrain_rules.footprint(template)
+        x0, y0, x1, y1 = self._map_rect()
         mine = [b for b in world.living() if b.owner == self.player and 'STRUCTURE' in b.kinds]
         taken = self.taken()
-        block = self.placer(df)
-        rng = self.place_rng
-        comp = float(df.personality_attr(self.ai, 'BaseCompactness', df.COMPACTNESS))
         crit = df.Criteria.of(next((c.attrs for c in info.children if c.tag == 'ConstructionBaseSelectionCriteria'), None))
         bases = {b.serial: (b, df.Base(b.serial, (b.x, b.y), (), frozenset({'EXPANSION' if 'OUTPOST' in b.kinds
                  else 'MAIN_BASE'}))) for b in [yard] + mine if b is yard or 'OUTPOST' in b.kinds}
+        order = []
         while (pick := df.pick_base([q for _, q in bases.values()], crit)) is not None:
-            base = bases.pop(pick.id)[0]
-            R = self._build_radius(base.template) or df.TOWER_LIST_R
-            facing = math.atan2((y0 + y1) / 2 - base.y, (x0 + x1) / 2 - base.x)
-            for i in range(df.TOWER_TRIES):
-                if where == 'FRONT':
-                    angle = facing
-                elif where == 'SIDE':
-                    angle = facing + math.pi / 2 + math.pi * rng.randint(0, 1)
-                elif where == 'BACK':
-                    angle = facing + math.pi
-                else:
-                    angle = facing + df.SPREAD_STEP * rng.randint(0, 9)
-                cx, cy = base.x, base.y
-                if i > 0:
-                    far = df.PROBE_FAR if i >= df.TOWER_TRIES - 1 else comp * df.PROBE_STEP * i
-                    cx, cy = cx + far * math.cos(angle), cy + far * math.sin(angle)
-                c = min(mine, key=lambda b: math.hypot(b.x - cx, b.y - cy), default=base)
-                for x, y in block.tower_spots(self.ai, (c.x, c.y), angle, R=R, centre_location=where == 'CENTER',
-                                              rng=rng):
-                    if self.open_at(x, y, template) and self.clear(x, y, r, taken) and self.allied_ok(x, y):
-                        return x, y
-        return None
+            order.append(bases.pop(pick.id)[0])
+        if t >= PLACE_FRAMES * len(order):
+            return self.grid_fallback(yard, template, where, taken)
+        base, n = order[t // PLACE_FRAMES], t % PLACE_FRAMES
+        block = self.placer(df)
+        rng = self.place_rng
+        comp = float(df.personality_attr(self.ai, 'BaseCompactness', df.COMPACTNESS))
+        R = self._build_radius(base.template) or df.TOWER_LIST_R
+        facing = math.atan2((y0 + y1) / 2 - base.y, (x0 + x1) / 2 - base.x)
+        own = math.hypot(*self._half(template))
+        for i in range(df.TOWER_TRIES):
+            if where == 'FRONT':
+                angle = facing
+            elif where == 'SIDE':
+                angle = facing + math.pi / 2 + math.pi * rng.randint(0, 1)
+            elif where == 'BACK':
+                angle = facing + math.pi
+            else:
+                angle = facing + df.SPREAD_STEP * rng.randint(0, 9)
+            angle += n * (2 * rng.random() - 1) * math.pi / 4
+            cx, cy = base.x, base.y
+            if i > 0:
+                far = df.PROBE_FAR if i >= df.TOWER_TRIES - 1 else comp * df.PROBE_STEP * i
+                cx, cy = cx + far * math.cos(angle), cy + far * math.sin(angle)
+            c = min(mine, key=lambda b: math.hypot(b.x - cx, b.y - cy), default=base)
+            lo = math.hypot(*self._half(c.template)) + own
+            for x, y in block.tower_spots(self.ai, (c.x, c.y), angle, n=n, N=PLACE_FRAMES, R=R, lo=lo,
+                                          centre_location=where == 'CENTER', rng=rng):
+                got = self.fit(x, y, facing if where == 'FRONT' else OTHER_FACING, template, taken)
+                if got:
+                    return got
+        return WAIT
 
     def tower_spot(self, yard, template):
         """Where a base defence (KindOf FS_BASE_DEFENSE) goes: the model's tower_spots (BaseCompactness x ~600 with a
@@ -196,7 +319,7 @@ class Spots:
         angle = df.SPREAD_STEP * self.tower_rng.randint(0, 9)
         block = self.placer(df)
         for x, y in block.tower_spots(self.ai, (yard.x, yard.y), angle, rng=self.tower_rng):
-            if self.clear(x, y, r, taken) and self.allied_ok(x, y):
+            if self.clear(x, y, r, taken) and self.allied_ok(x, y) and self.ore_clear(x, y):
                 return x, y
         return None
 
