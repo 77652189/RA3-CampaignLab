@@ -14,7 +14,8 @@ from engine.modules import weaponset as kernel_weaponset
 from engine.orders import target as simtarget
 from engine.world.handle import DT, GAP_UPGRADE, GAP_WEAPON, inside
 
-ATTACK_SLACK = 10.0             # R3: an attacker stops this far inside its range of the target (a guess)
+ATTACK_SLACK = 10.0             # R3: an attacker stops this far inside its range of the target (a guess; the bench
+#                                 says 0-1.5 -- grid spots on the edge -- but the fight readings were matched on 10: kept)
 REACH = 300.0                  # 自动打掉: an enemy this close to something of the player's is being fought
 
 
