@@ -139,8 +139,8 @@ def mission(name='CampA1', map_name=None):
         data['机关'] = {**devices, '车队': {**devices['车队'], '速度': A1OLD_CONVOY_SPEED}}
     m = A1Compiler(data, name).compile()
     # user 12-11: ra3ext only when started through our launcher (ADR 0028); the unit panel's 同速 / 密集 buttons
-    m.ext, m.ext_logs = True, tuple(getattr(m, 'ext_logs', ())) + ('uicell15',)
-    return m
+    from units import formation
+    return formation.panel(m)
 
 
 def probe_scene():

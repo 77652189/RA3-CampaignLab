@@ -440,6 +440,20 @@ def test_a_button_added_to_the_selection_panel_leaves_every_retail_byte_but_the_
         'imageClip', 'PlanningMode', '_visible', '']    # D245: hidden till the dll shows it (no launcher: no dead buttons)
 
 
+def test_a_level_with_the_panel_brings_the_speed_tiers_and_no_host():
+    """D246 J2: formation.panel turns the cell on and adds CNVSync's 14 modifiers, one linked asset each (the dll's
+    per-frame look finds them by id); a level that has a host already (it declares them) gets none twice."""
+    from parts import Mission, Unit
+    from units import formation
+    m = formation.panel(Mission(name='CampX', map=None, units=[]))
+    assert (m.ext, m.ext_logs) == (True, ('uicell15',))
+    assert [link for _, _, link in m.assets] == [f'AttributeModifier:{i}' for i in formation.SPEED_IDS]
+    for (_, xml, link), p in zip(m.assets, formation.TIERS):
+        assert xml.count('<AttributeModifier ') == 1 and f'id="{link.split(":")[1]}"' in xml and f'"{p}%"' in xml
+    hosted = formation.panel(Mission(name='CampX', map=None, units=[Unit('H', '<DeletionUpdate id="ModuleTag_CNVSync"/>')]))
+    assert hosted.assets == [] and hosted.ext_logs == ('uicell15',)
+
+
 @needs_game
 def test_every_slots_world_map_points_at_its_own_place():
     """K9 / I10: the overview's marker is computed from the slot's `where`, for every slot (not a hand-placed point)."""

@@ -12,6 +12,8 @@ Retail has neither (the plain right-click and the both-buttons drag move every u
 host(): the CNVSync carrier, a power plant copy that also declares what the two switches share (the 14 modifiers, the
   two special powers, commands and buttons) -- one declaration however many unit kinds carry the switches.
 switches(unit): a Unit with both toggles added, its command set copied with our two commands after its own.
+panel(m): a real level's way (D246, no host, no unit changed): ra3ext's unit-panel buttons flip the two bits and its
+  per-frame hook does CNVSync's look for the local player; the level brings only the 14 modifiers.
 Published (host): names sync / dense = the two commands (NAMED_USE_COMMANDBUTTON_ABILITY presses them).
 """
 import os
@@ -42,14 +44,30 @@ def sub1(x, old, new):
     return x.replace(old, new, 1)
 
 
-def _mods():
-    """The speed tiers. They go in the UI file (EXTRA_ALL, included type="all"): from a type="instance" file such as
-    the placed host's BAB writes out only what something references, and nothing references these (ra3ext finds them
-    by hash at run time) -- d94: compiled, missing from the map stream, `sync: ... tiers found=0` on the bench."""
+def _mods(only=None):
+    """The speed tiers (`only`: that id's alone). They go in the UI file (EXTRA_ALL, included type="all"): from a
+    type="instance" file such as the placed host's BAB writes out only what something references, and nothing
+    references these (ra3ext finds them by hash at run time) -- d94: compiled, missing from the map stream,
+    `sync: ... tiers found=0` on the bench."""
     return ''.join(f'''	<AttributeModifier id="{i}" Category="NONE">
 		<Modifier Type="SPEED" Value="{p}%"/>
 	</AttributeModifier>
-''' for i, p in zip(SPEED_IDS, TIERS))
+''' for i, p in zip(SPEED_IDS, TIERS) if only in (None, i))
+
+
+def panel(m, every=15):
+    """`m` (a Mission) with ra3ext's unit-panel cell (word uicell<every>: the 同速 / 密集 buttons) and the speed tiers
+    CNVSync needs, one asset each (linked: nothing references them). Only through our launcher (ADR 0028); started
+    without it the level is retail's, the buttons hidden (package.UICELL_APT)."""
+    m.ext, m.ext_logs = True, tuple(getattr(m, 'ext_logs', ())) + (f'uicell{every}',)
+    if not any(u.xml.count('ModuleTag_CNVSync') for u in m.units):     # a host declares them itself
+        m.assets += [(f'{i}.xml', _decl(_mods(i)), f'AttributeModifier:{i}') for i in SPEED_IDS]
+    return m
+
+
+def _decl(body):
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<AssetDeclaration xmlns="uri:ea.com:eala:asset" '
+            'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n' + body + '</AssetDeclaration>\n')
 
 
 def _decls():
@@ -81,8 +99,7 @@ def _ui():
 		<State Image="{OFF_IMAGE}" Title="Name:CNVForm{k.title()}On" Description="Desc:CNVForm{k.title()}On" />
 	</ButtonSingleStateData>
 '''
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n<AssetDeclaration xmlns="uri:ea.com:eala:asset" '
-            'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n' + out + '</AssetDeclaration>\n')
+    return _decl(out)
 
 
 def host(id='CNVSyncHost', of='AlliedPowerPlant'):
