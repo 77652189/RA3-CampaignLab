@@ -44,6 +44,21 @@ RA3Modding/                         外层文件夹（不是 git 仓库）
 
 **测试分层**：`modules/`（规则写对没有）、`conformance/`（和真游戏对得上没有，`test_readings.py`）、`golden/`（重构改没改行为）、`guards/`（结构守卫：文档限长、架构分层、无程序地址）、`content/`（我们的关能不能玩）、`tools/`。根下约 200 个平铺的 `test_*.py` 是分层前的老测试。
 
+**同一样东西有新旧两处**（搬家没搬完，找不到时两处都看）：
+- 模拟器代码：`experimental/cnv/engine/` 是新分层；`experimental/cnv/simparts/` 和 `experimental/cnv/` 顶层的 `sim*.py` 是还没搬的旧位置。分层搬迁（ADR 0029）停在第 ⑩ 步（做成真正的 Python 包）之前。
+- 读数表：新的放在台子旁边 `experimental/cnv/benches/<域>/<组>/readings.toml`；旧的在 `experimental/cnv/checks/<台子>.readings.toml`。两处一致性跑器都读。
+
+**术语**：
+- **台子**：在真游戏里摆好场景、读计数器的小关（检查名 `engine_X`，`build.py <构建名> --check <检查名>` 上台），对照模拟器用。
+- **读数**：台子上量出的数，写进读数表，带"模拟器对不对得上"的结论。
+- **已对拍**：读数入库、一致性跑器（`tests/conformance/test_readings.py`）核对相符（ADR 0035）。
+- **mismatch**：读数表里标"已知对不上"的条目，写两边的数和原因。
+- **私模 / 钉版**：私有仓库 `RA3-EngineModel` 里的原版算法；公开仓库按 `experimental/cnv/inventory_model.rev` 记的那个提交（钉版）引用它，没有私模时相关测试跳过。
+- **golden**：固定任务逐帧录下来，重构前后比，查有没有改了行为（`tests/golden/`）。
+- **构建名**：台子或关卡打包成的 mod 名，≤ 15 字符、不带下划线（AGENTS.md 红线）。
+- **线名**：引擎各线 A 脚本、B AI、C 武器、D 注入、E 物体模块、R* 分层重构；交接在 `work/re/handoff*.md`，工作区 `RA3-CampaignLab-<线名>`。
+- **总控**：分派各线、跑全量测试的那个会话，交接 `work/re/handoff-coord.md`。
+
 **文档**：
 
 | 位置 | 内容 |
