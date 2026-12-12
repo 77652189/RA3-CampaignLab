@@ -1,0 +1,54 @@
+{
+  "name": "A6DownsBase",
+  "sha256": "9469ec179bf75ff7fed93f52d18fd201aa12876bdc712df3ad1a82f41eb988b4",
+  "mission": "A6",
+  "unitsPerCell": 10,
+  "buildingsAndGroups": [
+    {"id": "APost", "slot": "A", "owner": "Player_1", "role": "Post", "template": "AlliedOutpost", "x": 109, "y": 51, "angle": 0, "w": 6.0, "h": 6.0, "water": false},
+    {"id": "ABoot", "slot": "A", "owner": "Player_1", "role": "Boot", "template": "AlliedBarracks", "x": 93, "y": 55, "angle": -90, "w": 9.0, "h": 9.0, "water": false},
+    {"id": "AGrid", "slot": "A", "owner": "Player_1", "role": "Grid", "template": "AlliedPowerPlant", "x": 83, "y": 44, "angle": 0, "w": 6.0, "h": 9.0, "water": false},
+    {"id": "AMine", "slot": "A", "owner": "Player_1", "role": "Mine", "template": "AlliedRefinery", "x": 135, "y": 23, "angle": 315, "w": 12.0, "h": 9.0, "water": false},
+    {"id": "AOre", "slot": "N", "owner": "PlyrNeutral", "role": "Ore", "template": "OreNode", "x": 147.73, "y": 10.27, "angle": 135.0, "w": 12.8, "h": 8.4, "water": false},
+    {"id": "AGroup1", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 120.89617885195607, "y": 47.200102479116204, "angle": 25, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "AGroup2", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 119.45927676203769, "y": 50.28154895504081, "angle": 25, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "AGroup3", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 118.02237467211931, "y": 53.36299543096542, "angle": 25, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "AGroup4", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 123.97762532788069, "y": 48.63700456903458, "angle": 25, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "AGroup5", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 122.54072323796231, "y": 51.71845104495919, "angle": 25, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "AGroup6", "slot": "A", "owner": "Player_1", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 121.10382114804393, "y": 54.799897520883796, "angle": 25, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "FPost", "slot": "F", "owner": "Soviet_2", "role": "Post", "template": "AlliedOutpost", "x": 322, "y": 55, "angle": 90, "w": 6.0, "h": 6.0, "water": false},
+    {"id": "FBoot", "slot": "F", "owner": "Soviet_2", "role": "Boot", "template": "AlliedBarracks", "x": 347, "y": 48, "angle": 180, "w": 9.0, "h": 9.0, "water": false},
+    {"id": "FGrid", "slot": "F", "owner": "Soviet_2", "role": "Grid", "template": "AlliedPowerPlant", "x": 378, "y": 53, "angle": 90, "w": 6.0, "h": 9.0, "water": false},
+    {"id": "FMine", "slot": "F", "owner": "Soviet_2", "role": "Mine", "template": "AlliedRefinery", "x": 375, "y": 104, "angle": 45, "w": 12.0, "h": 9.0, "water": false},
+    {"id": "FOre", "slot": "N", "owner": "PlyrNeutral", "role": "Ore", "template": "OreNode", "x": 387.73, "y": 116.72999999999999, "angle": 225.0, "w": 12.8, "h": 8.4, "water": false},
+    {"id": "FGroup1", "slot": "F", "owner": "Soviet_2", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 335.34271835888484, "y": 53.81003700878579, "angle": 145, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "FGroup2", "slot": "F", "owner": "Soviet_2", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 333.3925584752913, "y": 51.02492005820322, "angle": 145, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "FGroup3", "slot": "F", "owner": "Soviet_2", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 331.4423985916978, "y": 48.23980310762065, "angle": 145, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "FGroup4", "slot": "F", "owner": "Soviet_2", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 332.5576014083022, "y": 55.76019689237935, "angle": 145, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "FGroup5", "slot": "F", "owner": "Soviet_2", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 330.6074415247087, "y": 52.97507994179678, "angle": 145, "w": 1.65, "h": 1.65, "water": false},
+    {"id": "FGroup6", "slot": "F", "owner": "Soviet_2", "role": "Group", "template": "AlliedAntiInfantryInfantry", "x": 328.65728164111516, "y": 50.18996299121421, "angle": 145, "w": 1.65, "h": 1.65, "water": false}
+  ],
+  "ore": [
+    {"side": "A", "ore": "AOre", "refinery": "AMine", "field": [135, 23], "angle": 315, "sea": false, "spare": false},
+    {"side": "F", "ore": "FOre", "refinery": "FMine", "field": [375, 104], "angle": 45, "sea": false, "spare": false}
+  ],
+  "areas": {
+    "AFutureYard": [96, 16, 19, 18, 0],
+    "ARally": [121, 51, 8.05, 11.45, 25],
+    "FRally": [332, 52, 8.05, 11.45, 145]
+  },
+  "dispatch": {
+    "ADispatch": [[93, 49], [99, 38], [118, 37], [127, 54]],
+    "FDispatch": [[341, 48], [324, 50], [310, 62], [303, 84]]
+  },
+  "reserved": {},
+  "sizeCells": [400, 240],
+  "sourceArt": "../stonehenge-art/",
+  "originShiftCells": [0, 0],
+  "sides": {
+    "A": "Player_1",
+    "S": "Soviet_1",
+    "F": "Soviet_2",
+    "N": "PlyrNeutral"
+  },
+  "legend": "A Allies / S Soviets / F FutureTech (Allied faction) / N neutral ore. Positions and pad sizes in terrain cells from southwest, angles in degrees. places.json uses world units. Dispatch chains are suggested routes, not automated orders."
+}
