@@ -55,7 +55,8 @@ be on sys.path). A legacy checks/<bench>.readings.toml takes it from its filenam
 
 Expressions see: rows (list of {counter label: value}, row i ~ mission second i + 1), times (each row's mission
 second), first(key, pred=None, rows=rows), vals(rows) (each row's values in counter order), win(t0, t1, key)
-(the key's values at mission seconds t0..t1, asserting every second is there), counter(name, scene=None) (a script
+(the key's values at the whole mission seconds in t0..t1, asserting every one is there; a bench frame f is
+f / 15), counter(name, scene=None) (a script
 counter's value at until, by its name in the scripts: shown on the counter display or not), verdicts(scene=None)
 (the check's own expectations judged on the rows to until, build.judge: [(ok, text)]), teams(scene=None) (with
 teams = true: every AI frame's team rows to until, the model's Brain.snap rows: frame, state_key, state, foe_id,
@@ -65,6 +66,7 @@ degrees at until), the scene names, the each-entry keys, and the builtins. With 
 the scene. A seeded scene gives no times / win and counter() etc.: read them off each Run; share(pred, runs=runs) the
 share of its Runs pred holds on, spread(f, runs=runs) (min, max) of f over them."""
 import collections
+import math
 import os
 import tomllib
 from pathlib import Path
@@ -352,7 +354,7 @@ def namespace(reading, runs):
 
         def win(t0, t1, key):
             got = [(t, r[key]) for t, r in zip(times, rows) if t0 <= t <= t1]
-            assert [t for t, _ in got] == list(range(t0, t1 + 1)), [t for t, _ in got]
+            assert [t for t, _ in got] == list(range(math.ceil(t0), math.floor(t1) + 1)), [t for t, _ in got]
             return [v for _, v in got]
         ns.update(first=first, win=win)
     else:

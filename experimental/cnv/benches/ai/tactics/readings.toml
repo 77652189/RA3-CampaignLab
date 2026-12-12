@@ -129,22 +129,10 @@ carried out as entering it, ContainMax 1)"""
 proves = """\
 simai base defenses: with either switch off the routine gives no enter order; the ungated state-6 attack on turret 1 \
 puts one man in"""
-expect = ["win(1, 3, '进炮塔') == [0] * 3", "win(5, 55, '进炮塔') == [1] * 51",
+# 窗口按帧写（台上 s = 帧 15 s + 25，docs/engine/testing.md）：0 到 f70（s3）、1 从 f85（s4）起
+expect = ["win(1, 70 / 15, '进炮塔') == [0] * 4", "set(win(85 / 15, 55, '进炮塔')) == {1}",
           "not any(o['kind'] == 'enter' for o in orders())",
           "{o['target'] for o in orders() if o['kind'] == 'attack'} == {'UNIT - CNV AI Turret 1'}"]
-mismatch = """B 12-12：模拟器 s6 起 1（台上 s4），下令 f80 与台上 f80 同帧——台上的秒比游戏帧晚约 25 帧（run 的 index 锚点 \
-帧 ≈ 15 s + 25，aipsd 同），模拟器的秒就是帧 / 15；首次选目标等到 S + 15 后 AI 帧对上台上，按台上秒写的窗口就晚一行"""
-
-[[reading]]
-id = "either_switch_off_one_man_in_from_s4"
-scene = {build = "aibdi0", check = "a", until = 56.0, teams = true}
-each = [{build = "aibdi0"}, {build = "aibdi2"}]
-bench = "aibdi0 / aibdi2: 1 inside from s4 (the order at logical frame 80 = mission s3.7)"
-proves = "simai base defenses: the ungated path's man is inside at s4"
-expect = "win(4, 4, '进炮塔') == [1]"
-mismatch = """\
-simai from s5 (its second round at mission frame 60, the order seen by the next half-second tick), bench s4: the \
-bench's AI runs ~25 frames before the mission clock (index.json), the model from its frame 0. work/re/d137_f80.md"""
 
 [[reading]]
 id = "an_idle_team_leaves_crates_alone_in_a_campaign_game"
@@ -1132,9 +1120,8 @@ bench = """\
 aipullaxp (aipullavp with the AlliedArmy AircraftRepairFacility the barracks; bench 11-26): 到远厂 3 @ s5, 4 s6-s9, \
 回家 0 s2-s12, 1 @ s1 (the start square) (home s13-15 only to reload, its pods RETURN_TO_BASE)"""
 proves = "simai pullback: with no air repair facility of its army a hurt flyer stays in the fight"
-expect = "max(r['到远厂'] for r in rows[:10]) >= 3 and all(r['回家'] == 0 for r in rows[2:12])"
-mismatch = """B 12-12：模拟器到远厂 4 s7 起、回家 1 到 s2（台上 3 @ s5、回家 1 只 s1）；建队 f21、出发 f22（原 f5 / f6，台上建队 \
-f17 入队 f21）——台上的秒比游戏帧晚约 25 帧（index 锚点帧 ≈ 15 s + 25），模拟器离开起点晚的就是这一行多"""
+# 窗口按帧写（台上 s = 帧 15 s + 25）：s1-s9 = f40-f160 到远厂到 3，s2-s12 = f55-f205 回家 0
+expect = "max(win(40 / 15, 160 / 15, '到远厂')) >= 3 and set(win(55 / 15, 205 / 15, '回家')) == {0}"
 item = "AI 阵营/ArmyDefinition.AircraftRepairFacility"
 
 [[reading]]

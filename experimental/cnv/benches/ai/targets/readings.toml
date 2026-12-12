@@ -231,9 +231,8 @@ id = "named_object_team_leaves_when_the_bench_did"
 scene = {build = "ainmfar", check = "a", until = 20.0}
 bench = "ainmfar: the team out of the base by s10 (bench aialobsw: a NamedObject team forms before the wake)"
 proves = "simai teams: a NamedObject team forms before the wake, so it leaves when the bench's did"
-expect = "rows[11]['步兵在家'] < 4"
-mismatch = """B 12-12：模拟器 s12 起出家（原 s11）；建队 f21、出发 f22（原 f5 / f6，台上 aipfnone 建队 f17 入队 f21）——台上的秒比 \
-游戏帧晚约 25 帧（index 锚点帧 ≈ 15 s + 25），s10 这个台上秒在模拟器约 s11.7"""
+# 窗口按帧写（台上 s = 帧 15 s + 25；check 读数 4 -> 2 @ s10）：f160（s9）前都在家，f175（s10）起有人走
+expect = "set(win(1, 160 / 15, '步兵在家')) == {4} and max(win(175 / 15, 19, '步兵在家')) < 4"
 
 # Bench readings of checks/engine_aiprio.py (format: experimental/cnv/readings.py; runner: tests/conformance).
 # SKIRMISH_AI_SET_ENEMY_PLAYER_PRIORITY (bench 2026-11-10): the near plant is Soviet_4's, the far one the player's.
