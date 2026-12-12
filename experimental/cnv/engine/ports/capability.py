@@ -60,3 +60,8 @@ def _cnvsync(m):
 # 同速 (units/formation.py; ra3ext CNVSync, private): without the launcher the panel's two buttons stay hidden
 # (package.UICELL_APT) and units move at their own speeds, as in retail.
 register(Capability('同速', INJECT, sim=False, fallback='按钮藏、功能缺席', uses=_cnvsync))
+
+# 右键闪现 (units/beacon.py BLINK; ra3ext blink.inc, private): without the launcher a right-click walks him; the blink
+# has no button, so nothing is left dead.
+register(Capability('右键闪现', INJECT, sim=False, fallback='右键走路',
+                    uses=lambda m: any('SpecialPower_CNV_Blink' in u.xml for u in getattr(m, 'units', ()))))

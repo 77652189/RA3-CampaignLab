@@ -20,6 +20,13 @@ def test_a1_uses_sync_injected_through_the_launcher_hidden_without_it():
     assert capability.table(dataclasses.replace(m, ext_logs=())) == []
 
 
+def test_a_beacon_trooper_blinks_on_a_right_click_through_the_launcher_walks_without_it():
+    m, _, _ = build.resolve('beacon', '')                   # units/beacon.py: every beacon trooper has BLINK
+    blink = dict(name='右键闪现', sim=False, fallback='右键走路')
+    assert capability.table(dataclasses.replace(m, ext=True)) == [dict(blink, game='inject')]
+    assert capability.table(m) == capability.table(m, launched=False) == [dict(blink, game='fallback')]
+
+
 def test_an_injected_capability_with_no_fallback_is_none_without_the_launcher():
     cap = capability.Capability('x', capability.INJECT, sim=True, fallback='', uses=lambda m: True)
     m = simsmall.small_world().m
