@@ -32,6 +32,7 @@ class Patch:
     licence: str
     members: dict               # file in Data -> its name inside the download
     runtime: tuple = ()         # what the plugin writes itself in Data (listed on uninstall, kept)
+    warn: str = ''              # one line in the install box (launcher.md section 9)
 
 
 PATCHES = {
@@ -39,12 +40,13 @@ PATCHES = {
                  'https://github.com/TheeHorse/SAGE-Unlocked/releases/download/v1.9.6/SAGE-Unlocked.zip',
                  '72e54ba9ab93f98d3ac60b0d9ab589eb29766d8c036092f362ed039ddb0af720', 'GPL-3.0',
                  {f: 'SAGE-Unlocked/Red Alert 3/' + f for f in ('d3d9.dll', 'CnCFpsUnlocker.dll', 'SAGEUnlocked.ini')},
-                 ('SAGEUnlocked.log',)),
+                 ('SAGEUnlocked.log',), '和联机补丁同时装可能偶发崩溃'),
     # Not its installer: it wants admin, finds the game by the registry (not the folder we name) and adds firewall rules
     'online': Patch('联机补丁 Tacitus（C&C:Online）', '1.1.1.0', 'https://cnc-online.net/en/download/',
                     'https://server.cnc-online.net/cnconline/Tacitus/TacitusSetup_v1.1.1.exe',
                     'aed13709427ee24626310441db18b2e481d96aee972751430a2e1273c76edb7e', '免费发布（C&C:Online）',
-                    {'dsound.dll': '$0\\Data\\dsound.dll'}, ('Tacitus.ini', 'Tacitus.log', 'Tacitus')),
+                    {'dsound.dll': '$0\\Data\\dsound.dll'}, ('Tacitus.ini', 'Tacitus.log', 'Tacitus'),
+                    '和帧率补丁同时装可能偶发崩溃'),
 }
 
 

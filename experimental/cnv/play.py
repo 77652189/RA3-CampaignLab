@@ -512,7 +512,8 @@ def patch_row(parent, name, game_dir, font, colours, ask):
 
     def click(act):
         if act == '安装' and not ask('安装' + p.label, f'从作者发布处下载：\n{p.page}\n{p.url.rsplit("/", 1)[-1]}（{p.licence}）'
-                                    f'\n\n写进游戏目录 Data：{"、".join(p.members)}\n\n继续？'):
+                                    f'\n\n写进游戏目录 Data：{"、".join(p.members)}'
+                                    + (f'\n{p.warn}' if p.warn else '') + '\n\n继续？'):
             return
         btn.config(state='disabled')
         note.set('正在' + act + '…')
