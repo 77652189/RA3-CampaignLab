@@ -239,7 +239,7 @@ def test_infiltrator_residual_closure_preserves_each_configuration_gap(
     state, why = inventory.NOTES[key]
     assert state == inventory.GUESSED and key not in inventory.BENCHED_TESTS
     assert boundary in why
-    assert 'work/re/e142_infiltrator_closure.md' in why
+    assert 'work/re/e/e142_infiltrator_closure.md' in why
 
 
 def test_infiltrator_reset_configuration_is_benched_by_its_reading():
@@ -333,7 +333,7 @@ def test_infiltrator_port_configuration_partition():
         'tests/test_siminfiltrator_port.py::test_port_entry_and_blocked_repeat_as_on_the_bench')
     assert sum(r['uses'] for r in rows) == 34
     assert sum(r['all'] for r in rows) == 38
-    assert 'work/re/e201_port.md' in port['why']
+    assert 'work/re/e/e201_port.md' in port['why']
     import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/InfiltratorContain'): {
@@ -356,7 +356,7 @@ def test_infiltrator_paralyze_configuration_partition(monkeypatch):
     assert inventory.BENCHED_TESTS[inventory.MODULE, form['name']] == (
         'tests/test_siminfiltrator_paralyze.py::test_paralyze_complete_configuration_as_on_the_bench')
     assert sum(r['uses'] for r in rows) == 34 and sum(r['all'] for r in rows) == 38
-    assert 'strict xfail' in form['why'] and 'work/re/e202_paralyze.md' in form['why']
+    assert 'strict xfail' in form['why'] and 'work/re/e/e202_paralyze.md' in form['why']
     import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/InfiltratorContain'): {

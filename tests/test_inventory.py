@@ -272,7 +272,7 @@ def test_production_info_ui_exclusion_preserves_weight_without_claiming_bench():
     assert row['levels'] == ['a1', 'a4', 'a5', 'a6', 'a7', 'a9']
     assert key not in inventory.BENCHED_TESTS
     assert '没有游戏逻辑读者' in row['why']
-    assert 'work/re/e_production_e56.md' in row['why']
+    assert 'work/re/e/e_production_e56.md' in row['why']
 
 
 def test_weapon_fired_stat_exclusion_keeps_both_empty_retail_forms_without_claiming_bench():
@@ -286,7 +286,7 @@ def test_weapon_fired_stat_exclusion_keeps_both_empty_retail_forms_without_claim
     assert (row['state'], row['uses']) == (inventory.NA, 2)
     assert rm.weapon_census()[key[1]]['weapons'] == 2
     assert key not in inventory.BENCHED_TESTS
-    assert '未上台' in row['why'] and 'work/re/c_reportstat_report.md' in row['why']
+    assert '未上台' in row['why'] and 'work/re/c/c_reportstat_report.md' in row['why']
     st = rm._load()
     found = {}
     for k, (name, _, _) in st['weapons'].items():
