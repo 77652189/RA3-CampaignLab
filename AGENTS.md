@@ -16,10 +16,10 @@
 - 做完、跑过相关测试就提交推送（作者身份用本机 git 设置，不再指定；用户 12-07 去掉了匿名身份的要求）。
 - 只 add 自己的文件。先提交再 `git pull --rebase`；不加 `--autostash`，不 stash、不碰别人没提交的改动。
 - 引擎各线（A–E）改公开仓库的代码一律在自己的独立工作区里做，不在主仓库留没提交的改动（11-13 三条线的改动混在主仓库，测试红了分不清是谁的）——`git worktree add ../RA3-CampaignLab-<线名> origin/main`（没有自己的 work 时自动用主仓库的，不建联接），在那里 cherry-pick、rebase、`git push origin HEAD:main`。在独立工作区里上台用本工作区的 `experimental/testbench/run_queue.py`（跑的是它所在工作区的代码）。`work/re`（私有仓库）各线共用一份：里面任何跟踪的文件（交接、草稿、清单）改完马上提交推送，不等测试结果再"一起提交"——没定的写"待定"先推，定了再推一次（11-13 一份没提交的交接挡住了所有线的 pull；11-18 一晚又挡了四次）。只改自己的交接：给别线的答复写进自己的文件（`work/re/<线><轮>_*.md`），在自己交接里指过去（11-13 两条线同时写一份交接，覆盖掉 21 行）。
-- 清单页（docs/engine 下 inventory 开头的三张）不提交，按需生成（ADR 0030）：`inventory.py`、`inventory_levels.py --write`、`inventory_ai.py levels --write`。
+- 清单页（docs/engine 下 inventory 开头的三张）不提交，按需生成（ADR 0030）：`experimental/cnv/` 下的 `inventory.py`、`inventory_levels.py --write`、`inventory_ai.py levels --write`。
 
 ## 干活
-- 目标（ADR 0026）：清单各部分按用量已对拍 ≥ 90%，再往 100% 推；11-13 用户定：原版 27 关用到的全部补到已对拍（`inventory_retail.py` 列缺口和归属）。"已对拍" = 读数写进台子旁边的读数数据、一致性跑器核对相符（ADR 0035，`docs/engine/testing.md`）；不再新写点名台子的整局测试，旧的和手写登记表只减（`tests/guards/test_bench_tests.py`）。
+- 目标（ADR 0026）：清单各部分按用量已对拍 ≥ 90%，再往 100% 推；11-13 用户定：原版 27 关用到的全部补到已对拍（`experimental/cnv/inventory_retail.py` 列缺口和归属）。"已对拍" = 读数写进台子旁边的读数数据、一致性跑器核对相符（ADR 0035，`docs/engine/testing.md`）；不再新写点名台子的整局测试，旧的和手写登记表只减（`tests/guards/test_bench_tests.py`）。
 - 每项：先从数据预测 → 上台 → 读数不符照数据修模拟器（猜的标 INFERRED）→ 登记 + 测试。每轮只做一件能提交的事。
 - 代码只许慢涨（用户 11-20：仓库无限膨胀，每次都要读大量文件，维护越来越难）：改动落在最小范围，先找能复用、能删的，再写新的；测试写能抓住变异的最少几条，不按场景堆；一次性的调查脚本不进仓库（放 `work/` 或临时目录）。提交说明写净增减行数（`git diff --shortstat`），净增大的写一句为什么。
 - 开新方向（新工具、新研究、新设计）前先查原厂资料清单 `docs/research/first-party.md`：EA 写过、做过的不重造（11-26：WorldBuilder 说明书在游戏目录里放了六周没人读）。

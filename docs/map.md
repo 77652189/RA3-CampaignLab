@@ -23,9 +23,9 @@ RA3Modding/                         外层文件夹（不是 git 仓库）
 |---|---|---|
 | `cnv.py` | 日常一条命令：build、map、bench、install、status | `python cnv.py -h` |
 | `experimental/cnv/` | **核心**：关卡编译、模拟器、台上检查、构建、清单 | `build.py list`、`build.py <关> --check <检>`、`sim.py`、`inventory.py` |
-| `experimental/cnv/engine/` | 模拟器内核（ADR 0029 分层：kernel、ai、combat、objects、orders、script、world、ports） | `engine/ports/observe.py`（只读查询）、`ports/capability.py`（能力表） |
-| `experimental/cnv/missions/`、`maps/` | 每关的任务描述和地图模块（a1–a9 + 台子关） | `missions/a1.py`、`maps/<名>.py` |
-| `experimental/cnv/checks/`、`benches/` | 台上检查和对拍读数（读数是数据，ADR 0035） | `benches/<域>/<组>/checks.py` + `readings.toml` |
+| `experimental/cnv/engine/` | 模拟器内核（ADR 0029 分层：kernel、ai、combat、objects、orders、script、world、ports） | `experimental/cnv/engine/ports/observe.py`（只读查询）、`experimental/cnv/engine/ports/capability.py`（能力表） |
+| `experimental/cnv/missions/`、`experimental/cnv/maps/` | 每关的任务描述和地图模块（a1–a9 + 台子关） | `experimental/cnv/missions/a1.py`、`experimental/cnv/maps/<名>.py` |
+| `experimental/cnv/checks/`、`experimental/cnv/benches/` | 台上检查和对拍读数（读数是数据，ADR 0035） | `experimental/cnv/benches/<域>/<组>/checks.py` + 同目录 `readings.toml` |
 | `experimental/cnv/units/`、`devices/` | 单位数值和关卡机关 | — |
 | `experimental/cnv/plays/`、`proxy/` | 自动玩法和代理玩家 | — |
 | `experimental/cnv/play.py`、`launcher.py` | 玩家启动器（注入、查新旧、补丁装卸） | `pythonw play.py gui` |
