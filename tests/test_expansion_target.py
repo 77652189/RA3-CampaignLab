@@ -270,7 +270,11 @@ def test_simple_expansion_built_miner_named_bench_replay(build):
 
 # Bench D round 156 (aiexpb*: aiexph + the opener's `Build AlliedMiner`), counters at s130 (前哨, 前哨近, 矿车近):
 # 400 -> outpost (3885, 2733) s95; 200 -> outpost (4012, 2903) s106; 50 -> no outpost, the miner idles 98 from the node.
-OPENER_MINER_BENCH = {'aiexpb400': (1, 0, 0), 'aiexpb200': (1, 0, 0), 'aiexpb50': (0, 0, 1)}
+OPENER_MINER_BENCH = {'aiexpb400': (1, 0, 0), 'aiexpb200': (1, None, 0), 'aiexpb50': (0, 0, 1)}
+# 200's outpost stands 11 west of the 前哨近 box's edge (x 4023), so the box flips on where in a half-second world step
+# the miner first is within 200 (~25 of its travel; 189fef63's 7-frame earlier miner moved the simulator's from
+# (4013, 2847) to (4030, 2867)). Its bench point is held instead, within that step plus D176's route ~35 east of the bench's.
+OUTPOST_AT = {'aiexpb200': ((4012, 2903), 60)}
 
 
 @pytest.mark.parametrize('build', ['aiexpb200', 'aiexpb400', 'aiexpb50'])
@@ -286,7 +290,12 @@ def test_simple_expansion_unpacks_within_distance_named_bench_replay(build):
     # (TacticsBlock.approach, Sim.order_unpack here=True): simulator 400 unpacks s64, 200 s68 (bench s66 / s71).
     w = simai_run.run(build, 'a', until=130)
     row = dict(zip([label for _, label in w.sim.test.counters], w.sim.series[-1][1]))
-    assert (row['前哨'], row['前哨近'], row['矿车近']) == OPENER_MINER_BENCH[build], row
+    got = (row['前哨'], row['前哨近'], row['矿车近'])
+    assert all(want in (None, n) for want, n in zip(OPENER_MINER_BENCH[build], got)), row
+    if build in OUTPOST_AT:
+        bench, near = OUTPOST_AT[build]
+        post, = [b for b in w.sim.living() if b.template == 'AlliedOutpost']
+        assert math.dist((post.x, post.y), bench) <= near, (post.x, post.y)
 
 
 def test_simple_expansion_miner_goal_moved_off_the_node_named_bench_replay():
