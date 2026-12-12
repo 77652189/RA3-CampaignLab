@@ -46,6 +46,8 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 
 **同速（第一个样例）**：`game=inject`、`sim=False`（模拟器没有 CNVSync，`formation.py` 只是数据半边）、`fallback='按钮藏、功能缺席'`（不经启动器 `package.UICELL_APT` 的两个按钮默认藏）；`uses` = 任务开了 `ext` 且 `ext_logs` 有 `uicell*` 词（`capability.panel_cell`，`package.ext_big_files` 打包按钮用的是同一个函数），或摆了带 `ModuleTag_CNVSync` 的宿主（台子）。
 
+**脚本扩展层（Lua，D256 只读调查，12-12）**：原版 1.13 自带 Lua 4 脚本引擎，**加载地图时会读地图同目录的 `Scripts.lua` 和 `ScriptEvents.xml`**（我们的关即 `data\maps\official\<图>\`；放进 mod 的 big 能不能被找到还没上台验）。Lua 由单位事件驱动（单位模板挂 `LUAEventListBehavior`，事件有出生、死亡、受伤、进出区域、到达路径终点、通用事件等），能用 `ExecuteAction` / `EvaluateCondition` 调任意 WorldBuilder 动作和条件，另有约 40 个对象函数；没有每帧事件，WB 脚本也不能直接调 Lua（刷一个挂事件表的物件代替）。所以**不经启动器就有一层原生 Lua**（`game=native`）；注入再往同一个 VM 注册新函数（界面按钮、头顶文字等，`game=inject`，退路 = Lua 里判断函数是否存在）、把按钮点击和全局出生 / 死亡回调进 Lua。注意模拟器不跑 Lua：用它写的逻辑对拍不了，建议只放界面 / 表现层，胜负和刷兵留在 WB 脚本；读档后 Lua 全局状态大概率不保留，关键状态放旗标 / 计数器。下一步是半天的上台验证（地图目录的 Lua 能否从 mod 的 big 加载）。
+
 **验收**（`tests/modules/test_capability.py`，能抓变异的最少几条）：① a1（`formation.panel` 之后）的表里有同速，经启动器答 `inject`、不经答 `fallback`；去掉 `uicell` 词的任务表里没有它；② 没退路的注入能力不经启动器答 `none`；③ 重复注册、`game` 写错报错；④ 缺口行来源 `native`、`sim` 否。改掉 `source` 的分支、`uses` 的条件或 `table` 漏缺口，都有一条红。
 
 ## 四、建议的先后
