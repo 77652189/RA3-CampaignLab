@@ -30,7 +30,8 @@ from engine.ports import templates
 FLAGS = frozenset({'STICK_TO_PARENT', 'TELEPORT'})
 MORE_FLAGS = frozenset({'ONE_ATTACH_PER_PARENT'})
 ATTRS = frozenset({'id', 'Flags', 'Range', 'CloseEnoughRange', 'ParentStatus', 'AttachedObjectStatus'})
-REPAIR = dict(CloseEnoughRange='20.0', InitialAttachDelay='0.25s', ParentStatusToPrefer='BOOBY_TRAPPED',
+KEEP = ('Range', 'InitialAttachDelay')     # free: the war factory's drone 200 / 0.25 s, the crane's 300 / 4 s
+REPAIR = dict(CloseEnoughRange='20.0', ParentStatusToPrefer='BOOBY_TRAPPED',
               ParentStatus='TARGETED_FOR_REPAIR', ParentStatusAttached='UNDERGOING_REPAIR',
               ForbiddenParentStatus='NOT_IN_WORLD', Flags=frozenset(
                   'STICK_TO_PARENT DETACH_WHEN_PARENT_OUT_OF_SLAVE_RANGE PARENT_MUST_BE_FULL_HEALTH_TO_DETACH '
@@ -96,19 +97,19 @@ def _native(head, inner, want, kids, keep=()):
 
 def retail_shape(head, inner):
     """Which modelled retail block this AttachUpdate is, matched as parse does: 'TERROR', 'C4' (its
-    ForbiddenParentStatus free), 'MINE', 'DRONE', 'REPAIR' (its Range free); None for any other."""
+    ForbiddenParentStatus free), 'MINE', 'DRONE', 'REPAIR' (KEEP free); None for any other."""
     shapes = dict(TERROR=(TERROR, TERROR_KIDS, ()), C4=(C4, C4_KIDS, ('ForbiddenParentStatus',)),
-                  MINE=(MINE, MINE_KIDS, ()), DRONE=(DRONE, DRONE_KIDS, ()), REPAIR=(REPAIR, REPAIR_KIDS, ('Range',)))
+                  MINE=(MINE, MINE_KIDS, ()), DRONE=(DRONE, DRONE_KIDS, ()), REPAIR=(REPAIR, REPAIR_KIDS, KEEP))
     return next((name for name, shape in shapes.items() if _native(head, inner, *shape) is not None), None)
 
 
 def _repair(head, inner):
     """The retail repair drone's block: {range, close, delay (frames)}; None for any other."""
-    attrs = _native(head, inner, REPAIR, REPAIR_KIDS, keep=('Range',))
+    attrs = _native(head, inner, REPAIR, REPAIR_KIDS, keep=KEEP)
     if attrs is None:
         return None
     return dict(range=templates.num(attrs['Range']), close=templates.num(attrs['CloseEnoughRange']),
-                delay=math.ceil(templates.secs(REPAIR['InitialAttachDelay']) * FPS - 1e-6))
+                delay=math.ceil(templates.secs(attrs['InitialAttachDelay']) * FPS - 1e-6))
 
 
 class AttachData(module.ModuleData):
@@ -158,18 +159,24 @@ class AttachData(module.ModuleData):
 
 
 @factory.module('AttachUpdate')
-class Attach(module.Module, interfaces.Attach, interfaces.Update):
+class Attach(module.Module, interfaces.Attach, interfaces.Update, interfaces.Create):
     """Its module id and rule (the shape simunits.attach_modules gave: {flags, range, child, parent} or False). The
     repair drone's block runs in the assignments cell (held: the parent it flies to or mends; due: the frame it
     attaches; on: attached); any other sleeps."""
     DATA = AttachData
     PHASE = 'assignments'
-    STATE = ('held', 'due', 'on')
+    STATE = ('held', 'due', 'on', 'born')
     RECORDED = ()
     ALIGN = {'drone repair': '部分对齐：自动贴上受损的同主及维修方视为友好的车辆（E66 / E181 / E987 / E989）；'
                              'E988 抵达车心前贴附，E990–E993 接近或贴附中转中立或敌对均继续维修；'
                              '平面距离估算、每帧扫描、最近即最佳为 INFERRED'}
-    held, due, on = None, 0, False
+    held, due, on, born = None, 0, False, 0
+
+    def on_create(self, frame):
+        self.born = frame
+
+    def on_build_complete(self):
+        pass
 
     def module_id(self):
         return self.data.id
@@ -239,7 +246,9 @@ class Attach(module.Module, interfaces.Attach, interfaces.Update):
         if self.due is None:
             # E988 / E987: the target enters repair before the drone reaches its centre. Planar radii are INFERRED.
             travel = max(0.0, math.hypot(p.x - d.x, p.y - d.y) - p.radius - d.radius - rule['close'])
-            self.due = frame + rule['delay'] + math.ceil(travel / SPEED * FPS)
+            # A590 engine_cranedrone c: InitialAttachDelay runs from the drone's making, not each pick -- the crane's
+            # 4 s drone, made at f0, flies at the f120 damage on f122 as the war factory's 0.25 s one (E988)
+            self.due = max(frame, self.born + rule['delay']) + math.ceil(travel / SPEED * FPS)
         if not self.on:
             if frame < self.due:
                 return 1

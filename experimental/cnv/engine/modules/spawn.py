@@ -5,7 +5,8 @@ ADR 0029, docs/engine/sim-modules.md 4): a thing that makes things of its own, a
 
 Two SpawnBehavior configurations are read, each exactly (the whole subtree compared, so a new flag or child stays an
 explicit gap):
-  * the war factory's drones (DRONE, a Die DeathTypes="ALL" and one SpawnTemplate AlliedWarFactoryRepairDrone): the
+  * the war factory's drones (DRONE, a Die DeathTypes="ALL" and one SpawnTemplate AlliedWarFactoryRepairDrone; the
+    Soviet crane's the same plus SpawnOnUnpack, SovietRepairDrone: A590 engine_cranedrone c, a placed crane): the
     host makes the initial burst of three when a map places it (Sim.add); a drone's death queues one of the same
     template SpawnReplaceDelayData (10 s) on, made in the spawn cell when it is due (the module sleeps otherwise); a
     deletion queues none (the drone's SlavedUpdate notes a gap); the factory's death or deletion takes its drones
@@ -31,7 +32,8 @@ FPS = 15                # the game's logic frames a second (bench 2026-10-28, pr
 
 DRONE = dict(SpawnNumberData='3', InitialBurst='3', SpawnReplaceDelayData='10s', SpawnedRequireSpawner='true',
              KillSpawnsOnCaptured='true', SpawnInsideBuilding='true', KillSpawnsOnDisabled='true')
-DRONE_KIDS = [('Die', {'DeathTypes': 'ALL'}, '', 0), ('SpawnTemplate', {}, 'AlliedWarFactoryRepairDrone', 0)]
+DRONE_KIDS = [('Die', {'DeathTypes': 'ALL'}, '', 0)]     # then one SpawnTemplate of DRONES
+DRONES = ('AlliedWarFactoryRepairDrone', 'SovietRepairDrone')   # the crane's block adds SpawnOnUnpack (A590)
 UNPACK = dict(SpawnNumberData='1', SpawnReplaceDelayData='9999s', IsOneShotData='true', FadeInTime='1.0s',
               SpawnOnUnpack='true', CanReclaimOrphans='false', SetPurchasePrice='true')
 
@@ -57,7 +59,9 @@ class SpawnData(module.ModuleData):
         attrs = dict(node.attrib)
         mid = attrs.pop('id', '')
         kids = [(c.tag, dict(c.attrib), (c.text or '').strip(), len(c)) for c in node]
-        child = 'AlliedWarFactoryRepairDrone' if attrs == DRONE and kids == DRONE_KIDS else None
+        drone = {k: v for k, v in attrs.items() if (k, v) != ('SpawnOnUnpack', 'true')}
+        child = next((t for t in DRONES if drone == DRONE and kids == DRONE_KIDS[:1] + [
+            ('SpawnTemplate', {}, t, 0)]), None)
         unpack = (kids[0][2] if attrs == UNPACK and len(kids) == 1 and kids[0][:2] == ('SpawnTemplate', {})
                   and kids[0][2] and not kids[0][3] else None)
         return cls(mid, child, unpack, _frames(templates.secs(attrs.get('SpawnReplaceDelayData'))))

@@ -73,7 +73,7 @@ def check(m):
     return t
 
 
-def frame_heal(m):
+def frame_heal(m, press=True):
     """E235: check a on script frames (E68: the capture seconds drift). Damage (and, on, the press) at f120.
 
     Prediction (simulator 11-25: a drone 170 away flies at 150 after 0.25 s, mends 20 HP/s of the 480): frames from
@@ -94,8 +94,9 @@ def frame_heal(m):
                  Script('Test - at 390', [('COUNTER', 'E235F', 2, 390)],
                         [('SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER', target, 'E235B')])]
     t.scripts.append(Script('Test - damage', [('COUNTER', 'E235F', 2, 120)], [   # both arms press (the control's
-        ('UNIT_SET_HEALTH', target, 20.0),                                     # button is still there, check a)
-        ('NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED', m.role('bay').name, m.ability('bay', 'repair'), target)]))
+        ('UNIT_SET_HEALTH', target, 20.0)] + ([                                # button is still there, check a)
+        ('NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED', m.role('bay').name, m.ability('bay', 'repair'), target)
+        ] if press else [])))
     t.expect = [('脚本帧', 0, 'ever==', 400)]
     t.bench = [('bench_watch', dict(seconds=32, every=1, sheet=False, lines=4))]
     return t
@@ -438,3 +439,18 @@ def repair_distance_check(m):
 
 MISSION['engine_repairdist'] = repair_distance_scene
 CHECKS['engine_repairdist'] = {'a': repair_distance_check}
+
+
+def crane_scene():
+    """A590: the Soviet crane's three SovietRepairDrones (SpawnBehavior as the war factory's plus SpawnOnUnpack; the
+    drone's AttachUpdate Range 300, InitialAttachDelay 4 s against 0.25 s; same 20 HP/s), a Hammer 170 off."""
+    m = Mission(name='CampCraneDrone', map=probe_range, units=[])
+    m.put('SovietCrane', 'order gun', role='bay', name='Crane Bay')
+    m.put('SovietAntiVehicleVehicleTech1', 'order gun', 0, 170, role='target', name='Crane Target')
+    m.spawns.add('SovietRepairDrone')
+    m.ext, m.ext_logs = True, ('units105to175',)   # the drones' take-off frame and track (as engine_repairdist)
+    return m
+
+
+MISSION['engine_cranedrone'] = crane_scene
+CHECKS['engine_cranedrone'] = {'c': lambda m: frame_heal(m, press=False)}   # the crane has no press

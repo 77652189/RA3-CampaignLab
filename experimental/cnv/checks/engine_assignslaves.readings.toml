@@ -70,7 +70,7 @@ each = [{build = "engine_assignon", wait = 16}, {build = "engine_assignoff", wai
 bench = "E235 (same runs): 等待帧 on 16 / off 18; E245 off pressing too (CampAssignOffC_mcp_1125_182008): 18, 47, 92 as before"
 proves = "AttachUpdate (BaseRepairDrone): frames from the damage (and press) until the target reads UNDERGOING_REPAIR"
 expect = "counter('E235Wait') == wait"
-mismatch = "sim on/off 19/19 after the E988 planar approach estimate (work/re/e988_repair_approach.md)"
+mismatch = "sim on/off 15/15 (E988 planar approach estimate, work/re/e988_repair_approach.md; A590 InitialAttachDelay from the drone's making)"
 
 [[reading]]
 id = "the_drone_mends_once_a_survey"
@@ -153,3 +153,10 @@ bench = "E988: UNDERGOING_REPAIR reads at f122 / f131. Both drones get a target 
 proves = "E988: the same damage event can lead to different attach frames despite the same approach command frame."
 expect = "(counter('RepairNear'), counter('RepairFar')) == (122, 131)"
 mismatch = {xfail = "E988: simulator f129/f138, both seven frames late; the approach starts at the bay. See work/re/e988_repair_approach.md."}
+
+[[reading]]
+id = "the_crane_drones_mend_without_a_four_second_wait"
+scene = {build = "engine_cranedrone", check = "c", until = 30}
+bench = "A590 (CampCraneDroneC_mcp_1211_205114, _205934 with ext): 等待帧 36, 血量240 39, 血量390 78 both runs; ext: drone 13 sent at the target f122 from 227 off (arcing), as the war factory's (E988)"
+proves = "SpawnBehavior (SovietCrane, SpawnOnUnpack: three drones for a placed crane) + AttachUpdate (SovietRepairDrone): InitialAttachDelay 4 s runs from the drone's making, not each pick (a per-pick wait would read 75); sim 15 / 44 / 83, the rest is the idle spot (E988, INFERRED: the crane's centre)"
+expect = ["counter('E235Wait') < 60", "20 < counter('E235A') < counter('E235B') < 100"]
