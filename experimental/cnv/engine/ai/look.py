@@ -266,3 +266,4 @@ class Look:
             members[k].append(t)
         self.bases = [df.Base(k, b.centre, tuple(t.id for t in members[k]), b.types) for k, b in by_id.items()
                       if 'MAIN_BASE' in b.types or members[k]]     # fresh each look: DefenseBlock keeps its own by id
+        self.base = next(b for b in self.bases if b.id == self.base.id)     # still one of the table (a snapshot's alias)
