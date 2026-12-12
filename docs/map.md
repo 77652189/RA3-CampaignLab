@@ -45,7 +45,7 @@ RA3Modding/                         外层文件夹（不是 git 仓库）
 **测试分层**：`modules/`（规则写对没有）、`conformance/`（和真游戏对得上没有，`test_readings.py`）、`golden/`（重构改没改行为）、`guards/`（结构守卫：文档限长、架构分层、无程序地址）、`content/`（我们的关能不能玩）、`tools/`。根下约 200 个平铺的 `test_*.py` 是分层前的老测试。
 
 **容易找错地方的**：
-- 模拟器代码：`experimental/cnv/engine/` 放实现；`experimental/cnv/` 顶层的 `sim*.py` 是命令入口（ADR 0036 第 2 条）；`experimental/cnv/simparts/` 是 Sim 门面的方法分组。找规则先去 `engine/`，Sim 自己的方法在 `simparts/`。
+- 模拟器代码：`experimental/cnv/engine/` 放实现；`experimental/cnv/` 顶层的 `sim*.py` 是命令入口（ADR 0036 第 2 条）；`experimental/cnv/simparts/` 是 Sim 门面的方法分组。找规则先去 `engine/`，Sim 自己的方法在 `simparts/`。哪块规则在哪个子包：看 `docs/adr/0036-simulator-package-layout.md` 的包表（如射程 `combat/range`、追击 `orders/order`、武器数据 `data/weapons`），再 `git grep` 规则名。
 - 读数表：新的放在台子旁边 `experimental/cnv/benches/<域>/<组>/readings.toml`；旧的在 `experimental/cnv/checks/<台子>.readings.toml`。两处一致性跑器都读。
 
 **术语**：
@@ -63,7 +63,7 @@ RA3Modding/                         外层文件夹（不是 git 仓库）
 
 | 位置 | 内容 |
 |---|---|
-| `docs/adr/` | 为什么这么定（0001–0048），先看 README 索引 |
+| `docs/adr/` | 为什么这么定（全部决策记录），先看 README 索引 |
 | `docs/engine/` | 引擎和模拟器：`know-how.md`（台子怎么跑、坑）、`testing.md`、`sdk-surface.md`、`launcher.md` |
 | `docs/research/first-party.md` | EA 已经给过的资料，开新方向前先查 |
 | `docs/design/`、`story/`、`level/` | 玩法设计、剧情和地图语言、关卡分镜 |
