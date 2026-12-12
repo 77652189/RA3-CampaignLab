@@ -14,7 +14,7 @@ __pycache__/
 /experimental/**/*.exp
 !/experimental/**/exports.def
 
-# per-machine Claude Code settings (the ra3bench MCP approval)
+# per-machine Claude Code settings
 .claude/settings.local.json
 
 # Codex queue workspace (local only)

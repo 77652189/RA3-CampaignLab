@@ -8,7 +8,6 @@ import os
 import subprocess
 import sys
 
-import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -64,8 +63,7 @@ def test_stop_of_an_exited_game_has_no_warning(monkeypatch):
 
 
 def test_cnv_check_keeps_its_verdict_when_the_stop_fails(monkeypatch, tmp_path):
-    pytest.importorskip('mcp')                  # needs the mcp package (envs/bench_mcp)
-    bench_mcp = _load('bench_mcp')
+    bench = _load('bench')
     plan = {'mod': 'CampX', 'steps': [['bench_start', {'mod': 'CampX'}], ['bench_counters', {}]]}
     order = []
 
@@ -74,22 +72,22 @@ def test_cnv_check_keeps_its_verdict_when_the_stop_fails(monkeypatch, tmp_path):
             return 0, 'PLAN ' + json.dumps(plan)
         order.append('judge')
         return 0, 'c1 = 3\nRESULT PASS'
-    monkeypatch.setattr(bench_mcp, 'lab', lab)
-    S = bench_mcp.S
+    monkeypatch.setattr(bench, 'lab', lab)
+    S = bench.S
 
     def start(**a):
         S.p, S.run_dir = StuckGame(7), str(tmp_path)
         return 'started'
-    monkeypatch.setattr(bench_mcp, 'bench_start', start)
-    monkeypatch.setattr(bench_mcp, 'bench_counters', lambda **a: 's1: 3')
+    monkeypatch.setattr(bench, 'bench_start', start)
+    monkeypatch.setattr(bench, 'bench_counters', lambda **a: 's1: 3')
 
     def stop():
         order.append('stop')
         raise subprocess.TimeoutExpired('game', 10)
-    monkeypatch.setattr(bench_mcp, 'bench_stop', stop)
-    monkeypatch.setattr(bench_mcp.harness, 'ext_summary', lambda log: '')
+    monkeypatch.setattr(bench, 'bench_stop', stop)
+    monkeypatch.setattr(bench.harness, 'ext_summary', lambda log: '')
     try:
-        out = bench_mcp.cnv_check('x', 'win')
+        out = bench._cnv_check('x', 'win', True, False)
     finally:
         S.p, S.run_dir = None, None
     assert order == ['judge', 'stop']

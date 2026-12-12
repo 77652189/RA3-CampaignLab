@@ -1,5 +1,5 @@
 """One command for the decoupled builds (parts.py): a mission, optionally with a check, assembled into a mod; with
---check also run on the bench through ra3bench and judged on the counters it reads -- PASS / FAIL as text.
+--check also run on the bench (experimental/testbench/bench.py) and judged on the counters it reads -- PASS / FAIL as text.
 
   python -I -X utf8 experimental/cnv/build.py list
   python -I -X utf8 experimental/cnv/build.py a8 --check assault --show   (interfaces + contract, nothing built)
@@ -22,13 +22,14 @@ sys.path.insert(0, HERE)
 import parts                                    # noqa: E402  (puts experimental/campaign on the path)
 import langs                                    # noqa: E402
 
+# the bench's own interpreter (pycaw mutes the game): bench.py runs the steps in it
 BENCH_PY = os.path.join(os.path.dirname(ROOT), 'envs', 'bench_mcp', 'Scripts', 'python.exe')
-CLIENT = os.path.join(ROOT, 'experimental', 'testbench', 'bench_client.py')
+BENCH = os.path.join(ROOT, 'experimental', 'testbench', 'bench.py')
 
 # The builds are not listed here: every mission and check module declares its own (registry.py). MISSIONS: build name ->
 # (mission(), {check name: check(mission) -> Test}); PAIRS: a build that is a (mission, test) pair outright.
 # An edition of a level (langs.py) is its own name: a4_intl (CampA4En) next to a4 (CampA4); `build.py a4 --lang intl`
-# is that name, and ra3bench's cnv_check takes it as it is
+# is that name, and run_queue / run_check take it as it is
 import registry                                # noqa: E402
 sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'campaign')))
 import labpaths  # noqa: E402
@@ -158,7 +159,7 @@ WATCH_MAX = 120.0                       # bench_watch's longest single run
 
 
 def steps(mod, t):
-    """The ra3bench calls that run the check: start, the check's own steps, the counters read as text."""
+    """The bench steps (bench.py) that run the check: start, the check's own steps, the counters read as text."""
     bench = list(t.bench)
     start = {'mod': mod, 'look': False}
     # A placement cursor is cancelled by the default Esc pause between calls.
@@ -190,8 +191,9 @@ def parse_counters(text):
 
 
 def bench(mod, t):
-    """Run the check on the bench (bench_client: start, the check's steps, the counters) -> (readings, log)."""
-    out = subprocess.run([BENCH_PY, '-I', '-X', 'utf8', CLIENT, json.dumps(steps(mod, t))], capture_output=True,
+    """Run the check on the bench (bench.py: start, the check's steps, the counters) -> (readings, log)."""
+    py = BENCH_PY if os.path.exists(BENCH_PY) else sys.executable
+    out = subprocess.run([py, '-I', '-X', 'utf8', BENCH, json.dumps(steps(mod, t))], capture_output=True,
                          text=True, encoding='utf-8', errors='replace', cwd=ROOT).stdout
     line = next((x for x in out.splitlines() if ' bench_counters ' in x), '')
     return parse_counters(line.split('=> ', 1)[-1]), out
@@ -292,9 +294,9 @@ def parse(argv=None):
                          'CampShellEnU, never the acceptance CampShellT')
     ap.add_argument('--no-build', action='store_true')
     ap.add_argument('--calibrate', action='store_true')
-    ap.add_argument('--plan', action='store_true', help='(ra3bench cnv_check) build, then print the bench steps as '
+    ap.add_argument('--plan', action='store_true', help='(run_check) build, then print the bench steps as '
                                                          'one JSON line instead of running them')
-    ap.add_argument('--judge', metavar='COUNTERS', help="(ra3bench cnv_check) judge bench_counters' text")
+    ap.add_argument('--judge', metavar='COUNTERS', help="(run_check) judge bench_counters' text")
     ap.add_argument('--show', action='store_true', help="the build's interfaces and the contract check, nothing built")
     ap.add_argument('--preview', action='store_true', help='only the map, written to work/maps/<mod>.map in seconds '
                                                            '(no compile, no game): for mapstudy / maprender')

@@ -523,7 +523,7 @@ class Mission(Part):
 @dataclasses.dataclass
 class Test(Part):
     counters: list = dataclasses.field(default_factory=list)    # [(counter, label text)] shown bottom left, in order
-    bench: list = dataclasses.field(default_factory=list)       # ra3bench calls after bench_start
+    bench: list = dataclasses.field(default_factory=list)       # bench.py steps after bench_start
     expect: list = dataclasses.field(default_factory=list)      # [(label text, from second, op, value)]
 
 def crew_key(names):

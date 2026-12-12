@@ -35,9 +35,9 @@ Let `<LAB>` be the folder that holds this repository (e.g. `Documents\RA3Modding
    - `ra3gen_env` (conda, Python 3.11): `conda create -p <LAB>\envs\ra3gen_env python=3.11`, then
      `pip install -r experimental/testbench/envs/ra3gen_env.txt --extra-index-url https://download.pytorch.org/whl/cu128`.
      The lock lists pip packages only; conda-only packages are not in it.
-5. `.mcp.json` points the `ra3bench` MCP server at `envs\bench_mcp`; fix the paths there if your `<LAB>` is elsewhere.
-6. The bench copy of the game (needs the game installed, closed, on the same drive): build the capture shim
-   (`experimental\testbench\build.bat`), then `pwsh experimental/testbench/make_bench.ps1`.
+5. The bench copy of the game (needs the game installed, closed, on the same drive): build the capture shim
+   (`experimental\testbench\build.bat`), then `pwsh experimental/testbench/make_bench.ps1`. The bench runs in
+   `envs\bench_mcp` (the name stayed from the retired MCP server; pycaw there mutes the game).
    It makes `work\testbench\RA3` from hard links, so it costs almost no disk.
 
 Then check everything in one command: `python -I -X utf8 experimental/testbench/doctor.py`

@@ -7,7 +7,6 @@ Read only: it writes nothing, starts no game, takes no lock (it only runs each e
 and tasklist to see Steam).
 Rebuilding each item: README.md, Requirements section."""
 import importlib.util
-import json
 import os
 import subprocess
 import sys
@@ -114,33 +113,6 @@ def check_steam():
     add(status, 'Steam ready', f'{log}: {detail}', '' if status == 'OK' else STEAM_HOWTO)
 
 
-def check_mcp():
-    name = 'MCP ra3bench'
-    hint = 'configure the client with the bench_mcp Python and experimental/testbench/bench_mcp.py'
-    try:
-        with open(os.path.join(ROOT, '.mcp.json'), encoding='utf-8') as f:
-            servers = json.load(f).get('mcpServers', {})
-        if not isinstance(servers, dict):
-            raise ValueError('mcpServers must be an object')
-        if 'ra3bench' not in servers:
-            add('WARN', name, 'no local ra3bench registration', hint)
-            return
-        srv = servers['ra3bench']
-        cmd = srv['command']
-        args = srv.get('args', [])
-        if not isinstance(cmd, str) or not cmd or not isinstance(args, list) or not all(isinstance(a, str) for a in args):
-            raise ValueError('ra3bench needs a command path and a list of string arguments')
-        bad = [p for p in [cmd, *(a for a in args if a.lower().endswith('.py'))] if not os.path.isfile(p)]
-        if bad:
-            add('BROKEN', name, ', '.join(bad), hint)
-        else:
-            add('OK', name, cmd)
-    except FileNotFoundError:
-        add('WARN', name, 'no local MCP configuration', hint)
-    except (OSError, AttributeError, KeyError, TypeError, ValueError) as e:
-        add('BROKEN', name, f'{type(e).__name__}: {e}', hint)
-
-
 def main():
     verbose = '--verbose' in sys.argv
 
@@ -183,8 +155,6 @@ def main():
     # voice repo
     check_path('voice repo', os.path.join(labpaths.LAB, 'RA3-ChineseVoice'),
                'git clone https://github.com/77652189/RA3-ChineseVoice next to this repository', must_be_dir=True)
-
-    check_mcp()
 
     # fingerprint baseline (regenerable)
     base = os.path.join(labpaths.WORK, 'fingerprint', 'baseline.json')

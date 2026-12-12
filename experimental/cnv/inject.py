@@ -6,7 +6,7 @@ team assignments, threat picks. This module turns those lines into one kind of r
 
   frame, kind, unit (object id, or 'team:<id>'), what (in words), source (which piece of the program did it)
 
-so a check / a test / the ra3bench tool `inject_look` asks "which orders did unit 3171 get after frame 290, and from
+so a check / a test asks "which orders did unit 3171 get after frame 290, and from
 where" instead of every reader writing its own log parser.
 
   from inject import look, text

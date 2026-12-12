@@ -27,7 +27,7 @@ Pieces:
 - the transport: every read the adapter makes goes through one `call(ask) -> answer` (asks and answers are JSON
   data). `Replay(transcript)` answers from a recorded transcript and refuses an ask that is not the next recorded one
   (order and arguments both); `Recorder(call)` wraps a live one and keeps the transcript. The game process and the
-  MCP stay behind the transport (bench side); `transcript_from_archive` makes a transcript from an archived run
+  bench stay behind the transport (bench side); `transcript_from_archive` makes a transcript from an archived run
   (index.json + its PNGs), the readings the bench took then.
 
 A sample is refused (SampleError) when it is a menu frame (the walk's or the pause menu's: no HUD to read), has no
@@ -479,13 +479,13 @@ class GameObserve:
         raise Unsupported(f'{name}: no bench channel (work/re/sim_split/adapter_pack/census.md)')
 
 
-# The inputs a transcript carries, and the start of what their pause records say (bench_mcp.after's note).
+# The inputs a transcript carries, and the start of what their pause records say (bench.after's note).
 NOTE = {'bench_view': 'camera set by the mission', 'bench_box': 'box select ',
         'bench_click': ('right click at screen', 'left click at screen')}
 
 
 def drawn(ask, view, lifts=()):
-    """The note the bench's pause record writes for `ask` (bench_mcp's bench_view / bench_box / bench_click), the
+    """The note the bench's pause record writes for `ask` (bench.py's bench_view / bench_box / bench_click), the
     camera where the mission put it (`view`, the last bench_view's point; None: the start camera): its world points
     on screen by the bench's own mapping (calib; after a bench_view the view's point stands at (640, 350):
     harness.Session.scripted_view), each lifted by the contract's `lifts` under a view (the bench's calib.Ground;

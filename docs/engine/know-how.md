@@ -95,7 +95,7 @@
 
 ### 测试工具用法（编号沿用 HANDOFF 里的）
 
-0. **测试台入口**：检查首选本工作区的 `run_queue.py`（见第 1 条）。如需 MCP，在客户端注册名为 `ra3bench` 的 stdio 服务。命令设为 `../envs/bench_mcp` 环境的 Python，参数为 `-I -X utf8` 和 `experimental/testbench/bench_mcp.py` 的绝对路径。依赖见 `experimental/testbench/envs/bench_mcp.txt`。交互用法：`bench_start(mod)` 自己走菜单进关（早期约 40 秒），之后用世界坐标 `bench_click / bench_box / bench_ability / bench_camera`，`bench_wait` 推进，`bench_look` 看，`bench_inspect` 放大任意存档帧，`bench_caption` 读任务脚本在字幕里报的信号，`bench_stop` 收尾放锁。默认 hold 模式：任务菜单（Esc）暂停游戏，只有工具在动作或等待时游戏才走（实测思考 5 秒游戏时间不变）。帧全尺寸存在 `work/testbench/runs/<mod>_mcp_<时间>/`（index.json 记每帧的任务秒数和镜头）。暂停菜单模板 `work/testbench/nav/pause_menu.png`（work 不进 git，丢了要从一帧任务菜单画面重切：`harness.MENU_BOX`）。MCP 使用注册路径所在工作区的代码。旧的 `cnv.py bench` 是 `run_bench.ps1` 的开环入口。思路来源：VISTA（arXiv 2610.02200）的机械控制器 + 无损帧存档 + 按需细看。
+0. **测试台入口**：检查首选本工作区的 `run_queue.py`（见第 1 条）。手动驾驶：`../envs/bench_mcp/Scripts/python.exe -I -X utf8 experimental/testbench/bench.py <步骤 JSON> [图目录]`，一步 `[工具, {参数}]`，末尾自动 `bench_stop`（ra3bench MCP 12-12 退役，步骤格式和工具名没变；默认 8 倍速，看动画设 `RA3_BENCH_SPEED=1`）。依赖见 `experimental/testbench/envs/bench_mcp.txt`。工具：`bench_start(mod)` 自己走菜单进关（早期约 40 秒），之后用世界坐标 `bench_click / bench_box / bench_ability / bench_camera`，`bench_wait` 推进，`bench_look` 看，`bench_inspect` 放大任意存档帧，`bench_caption` 读任务脚本在字幕里报的信号，`bench_stop` 收尾放锁。默认 hold 模式：任务菜单（Esc）暂停游戏，只有工具在动作或等待时游戏才走。帧全尺寸存在 `work/testbench/runs/<mod>_mcp_<时间>/`（index.json 记每帧的任务秒数和镜头）。暂停菜单模板 `work/testbench/nav/pause_menu.png`（work 不进 git，丢了要从一帧任务菜单画面重切：`harness.MENU_BOX`）。旧的 `cnv.py bench` 是 `run_bench.ps1` 的开环入口。思路来源：VISTA（arXiv 2610.02200）的机械控制器 + 无损帧存档 + 按需细看。
 0b. **少操作、少截图的测法**（2026-10-21 夜）：
    - **让任务脚本自己动手**：`make_campnew38.py` 的 `CNV_TEST=jump` 由脚本在第 `CNV_JUMP_AT`（默认 15）秒用 `NAMED_FIRE_SPECIAL_POWER_AT_WAYPOINT` 让航母跳到 `CNV_JUMP_TO`，测试时一次点击都不用。
    - **让任务脚本报数**：用 `DISPLAY_COUNTER` 把要检查的数显示在左下角（OCR 读取范围见 `counters.line_box`），每帧更新。例子：`SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER` 数存活单位；`PLAYER_HAS_NUMBER_OBJECTS_WITH_OBJECT_STATUS` 按状态数单位，比较符 2 是"等于"，状态参数写成 `(序号, 0.0, 名字)`，序号按 ObjectStatus.xsd 的顺序从 0 数（ATTACHED = 102）。
@@ -136,12 +136,8 @@
      - 可加第 5 项"到第几秒前（不含该秒）"：`(标签, 起, 比较符, 值, 止)`，比如"跃迁前落点里是 0"。早期按测试台墙钟判定时，任务计时器约早 1 秒（截图从进关后开始计时），当时写截止时间留 `checks/liberty.EARLY`（2 秒）余量。
 0d. **触发区域 + MCP 一次调用测完**（2026-10-21 深夜，用户："地图生成器写触发区域，完善 MCP 工具，尽可能让大模型直接和 MCP 交流，避免直接操作"）：
    - **触发区域**：`mapscript.MapFile.trigger_areas()` / `set_trigger_areas({名: [(x, y), ...]})`（格式见那里的注释，按原版地图核对过）。任务和检查写 `t.areas['名'] = parts.square(x, y, 半边长)`；`parts.counted(..., template=..., area='名')` 用 `PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA` 数区域里我方某种单位有几辆。底图（海德堡）原有的区域随它的脚本一起被替换掉；脚本里引用了没声明的区域，`assemble` 编图前就报错。`maprender` 会画出区域（青色框）。
-   - **MCP 新工具**（`bench_mcp.py`）：
-     - `cnv_list()`：列出所有任务、检查、计数器和期望值。
-     - `cnv_check(name, check)`：编图 → 进关 → 看 → 读计数器 → 判 PASS / FAIL，一次调用全做完，返回文字，不点击、不看图。编图在单独进程里跑（用 MCP 所在主工作区的代码）。`build=false` 用已编好的图，`keep=true` 留着游戏好接着查。
-     - `cnv_map(mod, x, y, r)`：不开游戏看编好的地图俯视图（摆放、路点、触发区域）。
-   - 客户端启用 ra3bench 后才有这些工具。`bench_client.py '[["cnv_check", {"name": "a8", "check": "jump"}]]'` 仍可直连该服务；工作区排队检查见第 1 条。
-   - `build.py` 给 MCP 用的两个模式：`--plan`（编图后打印测试台步骤）、`--judge "<计数器文字>"`（离线判定，改了期望值不用重跑游戏）。
+   - 一次跑完一个检查（编图 → 进关 → 读计数器 → 判 PASS / FAIL）：`run_queue.py <关>:<检查>`（`run_check.py` 一个进程一项，`bench._cnv_check`）；`build.py list` 列出所有构建；`maprender.py <mod>` 不开游戏看俯视图（ra3bench MCP 的 cnv_list / cnv_check / cnv_map 12-12 退役）。
+   - `build.py` 给 run_check 用的两个模式：`--plan`（编图后打印测试台步骤）、`--judge "<计数器文字>"`（离线判定，改了期望值不用重跑游戏）。
    - 计数器读数修了一个 bug：数字右边地面上 1 个像素的亮点被当成一组字，0 读成了 8（`counters.MIN_HEIGHT`）。
    - 2026-10-21 深夜三个检查全部走 MCP 的 `cnv_check` 跑，都 PASS：
      - A8 jump：守护者到平台，第 1 秒 0 辆，第 6 秒起 6 辆。**守护者确实跟着跳到了平台边**，之前证明不了的这一点现在证明了。
@@ -171,7 +167,7 @@
 0g. **A7 迁入、设计文档改成接口形式**（2026-10-22，用户："把 A7 搬进来，设计文档也改"）：
    - **A7**：`missions/a7.py` + `checks/a7.py`（`jumps` / `power` / `win` 在测试台全过，发现见 plan.md A7 行）。和 A8 同一张岛图，只给地图加了 `base edge`、`east field` 两个地点，旧构建快照仍一致。关卡另外公开路点 `marks` 和时间 `facts`，检查用 `m.point` / `m.facts` 取。
    - **设计文档**：[docs/story/levels.md](../story/levels.md) 每个关卡一张卡片，只用代码公开的名字写意图。`tests/test_level_cards.py` 保证卡片和代码一致，做过 8 种变异检验。
-0h. **地图工具和原版参考**（2026-10-23，用户："想想分析地图和操作地图的过程中哪些步骤是固定的，可以加入 MCP 当中"）。当时用 stdio 客户端逐个实测：
+0h. **地图工具和原版参考**（2026-10-23，用户："想想分析地图和操作地图的过程中哪些步骤是固定的，可以加入 MCP 当中"）。当时用 stdio 客户端逐个实测（这些 MCP 工具 12-12 退役，背后的脚本都还在，命令行写法见 map-language.md 第 158 行一段）：
    - `cnv_preview(name, check)`：约 10 秒出结果，不编译、不开游戏（`build.py <关> --preview` → `work/maps/<mod>.map`）。
      - 先跑地图模块的设计检查 `platmap.lint`：坡道坡度、标了 `Site.build` 的地点够不够平、矿和科技建筑是否在平地上、桥两头是否同层陆地且中间是水。
      - `mapstudy.compare` 用缓存的原版资料（过滤 commando 图）逐项对比，最后出俯视图。40 张是当时的原版基线记录。
@@ -195,7 +191,7 @@
 
 ## 注入工具：注入看 / 注入摆（D 线第 135 轮起，ADR 0027）
 
-- **注入看**（第 135 轮做成）：带 ra3ext 宿主的台图（`benches/ai/tactics/scenes.py#aiteams_bench` 的 host_unit，`Mission.ext = True`）跑完，ra3bench 的 `inject_look(run, kinds, unit, first, last)` 返回文字记录，一行一条：`f<帧> <单位> <类别> <做了什么> <- <哪段程序>`。类别：command（进命令队列的命令，单位取同帧之前的选中令）、dispatch（队伍给成员下令）、goal（成员目标变）、state（成员 AI 状态变）、team（队伍微操状态 / 目标 / 战术目标变）、assign（队伍给成员分目标）、threat（挑威胁）。不传 `run` 取最新有 `ra3ext.log` 的一局。代码里用 `experimental/cnv/inject.py` 的 `look()` / `text()`（`tests/test_inject.py`）。
+- **注入看**（第 135 轮做成）：带 ra3ext 宿主的台图（`benches/ai/tactics/scenes.py#aiteams_bench` 的 host_unit，`Mission.ext = True`）跑完，`experimental/cnv/inject.py` 的 `look(run_dir, kinds, unit, frames)` + `text()` 给文字记录，一行一条：`f<帧> <单位> <类别> <做了什么> <- <哪段程序>`。类别：command（进命令队列的命令，单位取同帧之前的选中令）、dispatch（队伍给成员下令）、goal（成员目标变）、state（成员 AI 状态变）、team（队伍微操状态 / 目标 / 战术目标变）、assign（队伍给成员分目标）、threat（挑威胁）。（`tests/test_inject.py`）。
 - "哪段程序"的名字表是私有的（`work/re/inject_names.json`，运行时读）；表里没有的显示原样，只在屏幕上，不许抄进公开文件（`tests/guards/test_no_program_addresses.py`）。新读懂一段程序就往表里加一行。
 - 例：airevk2 → `f302 3171 command 移动(倒车)到 (3622.3, 3361.5) <- ReverseMove（倒车）`；aibdi1 → `f50 3165 command 对目标（攻击 / 进驻） 对象 3169 <- EnterBaseDefensesWhenIdle（闲时进基地防御）`。
 - **注入摆**（第 135b 轮做成，目前只有 pos：按地图脚本名把物体摆到 x y，高度不变）：检查里写 `t.inject = [inject.pos(帧, '脚本名', x, y)]`（`Part.inject`，merged 时任务和检查的合并）；宿主要带 CNVCmd：`host_unit(cmd=True)`，aicrush / aipullback 一类任务传 `observe='cmd'`。构建在 ra3ext.allow 旁边写 `ra3ext_plan.txt`（`package.mark_plan`，只在 ext 时），台子开局前拷成本局 run 目录的 `ra3ext_cmd.txt`（`harness.hand_plan`），CNVCmd 第一次 update 读走、排进队列，到帧执行，每条记一行 `poke:`，用 `inject_look(kinds='poke')` 看：`f250 3177 poke 摆 <名字> x,y -> x,y`，找不到（死了、名字错）是 `-1 … 没找到`。例子：`benches/ai/tactics/checks.py#engine_aipullback` 的 airevkp1 / airevkp0。

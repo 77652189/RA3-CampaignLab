@@ -25,7 +25,7 @@ def _load(name, path):
 
 
 _task = _load('codex_task', os.path.join(HERE, 'codex_task.py'))
-codex, bench_mcp = _task.codex, _task.bench_mcp
+codex = _task.codex
 _paths = _load('labpaths', os.path.join(os.path.dirname(HERE), 'campaign', 'labpaths.py'))
 LAB, WORK = _paths.LAB, _paths.WORK
 
@@ -268,7 +268,7 @@ def main():
     before, h0, t0 = origin_main(wt), handoff_rev(a.lane), time.time()
     prompt = PROMPT.format(L=a.lane.upper(), lane=a.lane, wt=wt)
     cmd = [exe, 'exec', '--json', '--dangerously-bypass-approvals-and-sandbox', '-C', wt, '-m', MODEL,
-           '-c', f'model_reasoning_effort="{a.effort}"', *bench_mcp(wt), prompt]
+           '-c', f'model_reasoning_effort="{a.effort}"', prompt]
     with open(events, 'w', encoding='utf-8') as out:
         try:
             subprocess.run(cmd, cwd=wt, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,

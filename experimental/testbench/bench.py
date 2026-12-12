@@ -1,59 +1,36 @@
-"""ra3bench: an MCP server that holds the test-bench game (harness.Session) so an agent plays a test map step by step
-instead of writing a click timeline for run_bench.ps1 (registered by the MCP client; Python from
-envs/bench_mcp, which has mcp 2.x, Pillow, NumPy, pycaw).
+"""The test bench, step by step: one game (harness.Session, `S`) driven by plain calls -- bench_start, bench_click,
+bench_watch, bench_counters, bench_stop... -- each returning text, or [text, picture]. A run is a list of steps
+[tool, {args}] (build.py --check writes them; run_queue / run_check run a cnv check through _cnv_check). Was the
+ra3bench MCP server till 2026-12-12; the step format and the names stayed. Python: envs/bench_mcp (Pillow, NumPy,
+pycaw to mute the game; the venv kept its old name).
 
 Coordinates are world (map) units by default -- the same numbers the builders place units at -- converted with the
 bench calibration (maps built on CampNew18's island). Every frame is archived full size in the run folder; tools
 return a half-size view, and bench_inspect crops any archived frame at any zoom. Mission scripts report what a test
 needs to know in the military caption (bench_caption reads it).
 
-  ../envs/bench_mcp/Scripts/python.exe -I -X utf8 experimental/testbench/bench_mcp.py     (stdio; the client starts it)
+  ../envs/bench_mcp/Scripts/python.exe -I -X utf8 experimental/testbench/bench.py steps.json [out_dir]
+  ... bench.py '[["bench_start", {"mod": "CampNew38", "look": false}], ["bench_watch", {"seconds": 30}]]'
+Text replies are printed one line a step; pictures go to out_dir (default work/testbench/client/) as
+<step>_<tool>.png. bench_stop runs at the end whatever happens.
 """
 import functools
-import io
+import json
 import os
-import re
 import sys
 import time
-
-from mcp.server.mcpserver import Image, MCPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness  # noqa: E402
 sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'campaign')))
 import labpaths  # noqa: E402
 
-server = MCPServer('ra3bench', instructions=(
-    'Red Alert 3 test bench: one game at a time. Design through interfaces: cnv_show(name, check) tells, without '
-    'building, what the map publishes (named sites, players), what the units publish (abilities), the mission\'s cast '
-    'and endings, and whether everything the scripts use was published (contract) -- missions place by site and '
-    'checks ask the mission, never raw coordinates or another module\'s constants. '
-    'First choice for a test: cnv_check(name, check) -- builds the '
-    'mission with its check (experimental/cnv; cnv_list shows them), runs it and returns PASS / FAIL from the map\'s '
-    'own counters, no clicks or pictures; cnv_map(mod) shows a built map from above without the game (placement, '
-    'trigger areas). New checks are written in experimental/cnv/checks (counters, trigger areas, expectations). '
-    'Maps: after any map or placement change run cnv_preview(name) first (~10 s, no compile, no game): the map\'s '
-    'design lint, its measures against the retail campaign maps, a picture. The retail maps are the design '
-    'reference (docs/story/map-language.md): map_study(target) measures one, retail_scripts(pattern) shows how their '
-    'scripts use an action, retail_objects(pattern) where and how a template is placed, retail_goals() their '
-    'objectives. bench_menu() shows the mission menu (objectives list) in a running game. '
-    'By hand: bench_start(mod) walks the menus into the mod\'s test mission '
-    '(~40 s). Then act in world coordinates (map units, as the builders place objects): bench_click / bench_box / '
-    'bench_ability / bench_camera, advance with bench_wait, look with bench_look, zoom into any archived frame with '
-    'bench_inspect, read script signals with bench_caption. With hold=true (default) the mission is paused between '
-    'calls and runs only while a tool acts or waits; bench_status gives the mission seconds run so far. '
-    'Hovering aircraft: pass air=true to click where they are drawn. bench_stop when done (it frees the bench lock). '
-    'Fewest clicks and pictures: let the map\'s scripts act (experimental/cnv checks) and count (DISPLAY_COUNTER), '
-    'then bench_watch(sheet=false) and bench_counters -- numbers as text; bench_strip / bench_inspect only to look.'))
 S = harness.Session()
 
 
-def view(img, scale=0.5, fmt='JPEG'):
-    if scale != 1:
-        img = img.resize((round(img.width * scale), round(img.height * scale)))
-    buf = io.BytesIO()
-    img.save(buf, fmt, quality=85) if fmt == 'JPEG' else img.save(buf, fmt)
-    return Image(data=buf.getvalue(), format=fmt.lower())
+def view(img, scale=0.5):
+    """A picture a tool returns (PIL), scaled; run_steps saves it."""
+    return img if scale == 1 else img.resize((round(img.width * scale), round(img.height * scale)))
 
 
 def looked(note, scale=0.5, settle=0.5):
@@ -74,7 +51,7 @@ def go():
 
 def guard(fn):
     """Bench errors come back as text (the game state, what to do), not as a tool failure."""
-    @functools.wraps(fn)                # the server reads the signature through __wrapped__
+    @functools.wraps(fn)
     def wrapped(*a, **k):
         try:
             return fn(*a, **k)
@@ -83,7 +60,6 @@ def guard(fn):
     return wrapped
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_start(mod: str, visible: bool = False, hold: bool = True, look: bool = True, chapter: int = 0,
                 menu_frames: float = 0.0, retail_map: str = '') -> list:
@@ -109,7 +85,6 @@ def bench_start(mod: str, visible: bool = False, hold: bool = True, look: bool =
     return [msg] + looked('start', settle=1.0) if look else after(msg, False)
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_look(note: str = '', scale: float = 0.5) -> list:
     """The current frame (scale 0.5 = 640x360; full size stays in the archive). Paused (hold mode): the last frame,
@@ -130,7 +105,6 @@ def after(msg, look):
     return [msg]
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_inspect(frame: int, x0: float, y0: float, x1: float, y1: float, world: bool = False,
                   zoom: float = 2.0) -> list:
@@ -152,10 +126,9 @@ def bench_inspect(frame: int, x0: float, y0: float, x1: float, y1: float, world:
     box = tuple(int(max(0, min(lim, c))) for c, lim in zip((x0, y0, x1, y1), (img.width, img.height) * 2))
     if box[2] <= box[0] or box[3] <= box[1]:
         return f'BENCH: empty box {box}'
-    return [f'frame {frame} box {box} x{zoom}', view(img.crop(box), zoom / k, 'PNG')]
+    return [f'frame {frame} box {box} x{zoom}', view(img.crop(box), zoom / k)]
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_caption(frame: int = 0) -> list:
     """The military-caption strip (where mission scripts report test signals) of a frame, enlarged; frame 0 = a new
@@ -169,7 +142,6 @@ def bench_caption(frame: int = 0) -> list:
     return bench_inspect(frame, *harness.CAPTION_BOX, zoom=1.5)
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_click(x: float, y: float, world: bool = True, right: bool = False, air: bool = False,
                 look: bool = True, ctrl: bool = False) -> list:
@@ -182,7 +154,6 @@ def bench_click(x: float, y: float, world: bool = True, right: bool = False, air
     return after(f'{"right" if right else "left"} click at screen ({u:.0f}, {v:.0f}){with_ctrl}', look)
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_box(x0: float, y0: float, x1: float, y1: float, world: bool = True, air: bool = False,
               look: bool = True, right: bool = False, both: bool = False) -> list:
@@ -195,7 +166,6 @@ def bench_box(x0: float, y0: float, x1: float, y1: float, world: bool = True, ai
     return after(f'{what} screen ({u0:.0f}, {v0:.0f})-({u1:.0f}, {v1:.0f})', look)
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_ability(x: float, y: float, world: bool = True, look: bool = True, bx: float = 0, by: float = 0) -> list:
     """Use the selected unit's first ability button (or the HUD button at screen bx, by: the sell button), then click
@@ -208,7 +178,6 @@ def bench_ability(x: float, y: float, world: bool = True, look: bool = True, bx:
     return after(f'ability 1 at screen ({u:.0f}, {v:.0f})', look)
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_key(vk: int, look: bool = True) -> list:
     """Press a key (Windows virtual-key code, e.g. 32 space). Not Esc in hold mode: Esc is the pause itself."""
@@ -218,7 +187,6 @@ def bench_key(vk: int, look: bool = True) -> list:
     return after(f'key {vk}', look)
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_view(x: float, y: float, look: bool = True) -> list:
     """Tell the bench the camera now stands on a world point because the MISSION put it there (a MOVE_CAMERA_TO of a
@@ -228,7 +196,6 @@ def bench_view(x: float, y: float, look: bool = True) -> list:
     return after(f'camera set by the mission on ({x}, {y})', look)
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_camera(x: float, y: float, look: bool = True) -> list:
     """Centre the camera on a world point (a minimap click); later world clicks follow the new camera."""
@@ -237,7 +204,6 @@ def bench_camera(x: float, y: float, look: bool = True) -> list:
     return after(f'camera on ({x}, {y})', look)
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_wait(seconds: float, look: bool = True) -> list:
     """Let the game run for some seconds (max 120), then look."""
@@ -293,7 +259,6 @@ def until_met(until, vals):
     return None
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_watch(seconds: float, every: float = 3.0, x0: float = 0, y0: float = 0, x1: float = 1280, y1: float = 720,
                 world: bool = False, air: bool = False, scale: float = 0.5, sheet: bool = True, lines: int = 0,
@@ -359,11 +324,10 @@ def bench_watch(seconds: float, every: float = 3.0, x0: float = 0, y0: float = 0
             at = (k % cols * w, k // cols * h)
             page.paste(cut.resize((w, h)), at)
             d.text((at[0] + 4, at[1] + 4), f'#{fid} s{s}', fill=(255, 255, 0))
-        out.append(view(page, 1, 'JPEG'))
+        out.append(view(page, 1))
     return out
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_counters(lines: int, frames: str = 'all') -> str:
     """The mission's on-screen counters (DISPLAY_COUNTER, bottom left) read as numbers from archived frames -- text,
@@ -383,7 +347,6 @@ def bench_counters(lines: int, frames: str = 'all') -> str:
     return ' | '.join(rows) or 'BENCH: no frames'
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_strip(x0: float = harness.COUNTER_BOX[0], y0: float = harness.COUNTER_BOX[1],
                 x1: float = harness.COUNTER_BOX[2], y1: float = harness.COUNTER_BOX[3], frames: str = 'all',
@@ -408,10 +371,9 @@ def bench_strip(x0: float = harness.COUNTER_BOX[0], y0: float = harness.COUNTER_
         x, y = k % cols * (w + tag), k // cols * h
         page.paste(S.archived(fid).crop(box), (x + tag, y))
         d.text((x + 2, y + h // 2 - 6), f's{S.frames[fid - 1]["second"]:.0f}', fill=(255, 255, 0))
-    return [f'box {box}, frames {ids[0]}..{ids[-1]}', view(page, zoom, 'PNG')]
+    return [f'box {box}, frames {ids[0]}..{ids[-1]}', view(page, zoom)]
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_where(x: float, y: float, to_world: bool = False) -> str:
     """World point -> screen pixel under the current camera (or screen -> world with to_world=true)."""
@@ -420,7 +382,6 @@ def bench_where(x: float, y: float, to_world: bool = False) -> str:
     return f'world ({x}, {y}) -> screen {S.to_screen(x, y)}; minimap {harness.calib.world_to_minimap(x, y)}'
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_status() -> str:
     """Is a game running, which mod, mission second, frames so far, the last log lines."""
@@ -429,7 +390,6 @@ def bench_status() -> str:
             f'run_dir={S.run_dir} log={S.log[-5:]}')
 
 
-@server.tool(structured_output=False)
 @guard
 def bench_stop() -> str:
     """Close the bench game and free the bench lock (frames stay in the run folder)."""
@@ -441,13 +401,6 @@ def bench_stop() -> str:
 # ------------------------------------------------------------- the decoupled builds (experimental/cnv), one call each
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, 'experimental', 'cnv', 'build.py')
-PLANCHECK = os.path.join(ROOT, 'experimental', 'cnv', 'plancheck.py')
-SIM = os.path.join(ROOT, 'experimental', 'cnv', 'sim.py')
-SIMSTATIC = os.path.join(ROOT, 'experimental', 'cnv', 'simstatic.py')
-MAPRENDER = os.path.join(ROOT, 'experimental', 'campaign', 'maprender.py')
-MAPSTUDY = os.path.join(ROOT, 'experimental', 'campaign', 'mapstudy.py')
-TERRAINREF = os.path.join(ROOT, 'experimental', 'campaign', 'terrainref.py')
-RETAILREF = os.path.join(ROOT, 'experimental', 'campaign', 'retailref.py')
 # the builds run in the base interpreter, in their own process: fresh code on every call (a check just edited), and
 # the pipeline's module state (templates, strings) starts empty each time
 BASE_PY = getattr(sys, '_base_executable', sys.executable)
@@ -462,36 +415,6 @@ def lab(*args, timeout=900):
 
 def tail(text, n=12):
     return '\n'.join(text.strip().splitlines()[-n:])
-
-
-CAP = 3000  # chars a reading tool returns before the rest goes to its log (CLAUDE.md: output by its conclusion)
-
-
-def capped(text, name, cap=CAP):
-    """A long tool reply shortened to what decides the next step; the whole of it in work/logs/mcp_<name>.log, which
-    the reply names, to Read by line when the detail is needed. Every later call rereads what a call returned."""
-    text = text.strip()
-    if len(text) <= cap:
-        return text
-    log = os.path.join(labpaths.WORK, 'logs', f'mcp_{name}.log')
-    os.makedirs(os.path.dirname(log), exist_ok=True)
-    with open(log, 'w', encoding='utf-8') as f:
-        f.write(text + '\n')
-    lines = text.splitlines()
-    # the head (what was asked, the first finding), the tail (verdicts and contract checks come last), and between
-    # them every section title and every line that decides something; whatever is left over goes to the log
-    key = re.compile(r'PASS|FAIL|RESULT|contract|错误|Error|never|unknown|未对齐|^(---|==|#)')
-    head, tail_ = lines[:15], lines[-15:] if len(lines) > 30 else []
-    middle = [x for x in lines[len(head):len(lines) - len(tail_)] if key.search(x)]
-    keep, size = list(head), sum(len(x) + 1 for x in head + tail_)
-    for x in middle:
-        if size + len(x) > cap:
-            keep.append('...')
-            break
-        keep.append(x)
-        size += len(x) + 1
-    keep += ['...'] + tail_ if tail_ else []
-    return '\n'.join(keep) + f'\n... {len(lines)} lines, {len(text)} chars in all: {os.path.relpath(log, ROOT)}'
 
 
 def brief(tool, text):
@@ -514,91 +437,34 @@ def brief(tool, text):
     return span + ('; ' + '; '.join(events) if events else '')
 
 
-@server.tool(structured_output=False)
-def cnv_list() -> str:
-    """Every decoupled build (experimental/cnv/build.py): mission, its checks, the mod each builds to, the counters a
-    check shows and what it expects of them."""
-    code, out = lab(BUILD, 'list', timeout=120)
-    return out.strip() if code == 0 else 'BUILD: ' + tail(out)
-
-
-@server.tool(structured_output=False)
-def cnv_show(name: str, check: str = '') -> str:
-    """What each layer of a build publishes to the next, as text, without building or the game: the map's sites
-    (named places, what each is for) and players, each unit's abilities and options, the mission's cast (who plays
-    which part, on which site) and endings, the check's counters and expectations -- then the contract check: every
-    object placed by a site, every name a script uses published by someone. Read this before writing a mission or a
-    check, and after: 'contract: ok' or the list of what is used but not published."""
-    code, out = lab(BUILD, name, *(['--check', check] if check else []), '--show', timeout=120)
-    return capped(out, f'cnv_show_{name}') if code in (0, 1) and 'contract:' in out else 'BUILD: ' + tail(out)
-
-
-@server.tool(structured_output=False)
-def plan_show(level: str) -> str:
-    """A level's plan (docs/story/plans/<level>.md -- the level itself: edit it, build, the game plays the change)
-    read back without the game, in seconds: the beat sheet it makes (phases with their objectives, border, opening
-    actions and end; the attack waves, when they start at normal difficulty, their sources and caps), its design
-    check against what the retail missions do (docs/story/map-language.md 7: phase count, a mid-mission twist,
-    first threat and first real attack times, every repeating wave with a source or cap, objectives, autosaves,
-    difficulty direction, hints), and the compile with its contract. Run it after every edit to a plan, before
-    cnv_check."""
-    code, out = lab(PLANCHECK, level, timeout=120)
-    return out.strip() if code == 0 else 'PLAN: ' + tail(out)
-
-
-@server.tool(structured_output=False)
-def plan_sim(name: str, script: str = '', check: str = '', level: str = 'normal', until: float = 1800.0) -> str:
-    """A level (or any build: 'a4', 'a4' with check 'stop') played out without the game, in seconds: the timeline
-    (what happens when, what the player is told, what appears and whether the player sees it), the ending (won /
-    lost / stuck and what each ending still waits for), the tension curve, the ground known, how the first enemy
-    came; then every way it could go (simstatic: phases never reached, can it be won and lost, objectives never
-    done, flags waited on that nobody sets). script: the player's part, one event a line or ';' between --
-    '60 派 tank 去 north camp; 120 摧毁 north barracks; 90 血量 yuriko 1; 自动打掉 10' (empty: the player does
-    nothing). Combat is not simulated: losses come from the script. With a check, its counters are judged by the
-    simulator's own expectations where experimental/cnv/simchecks.py has them. Use it after every plan edit, before
-    the bench (docs/story/plans/README.md, 模拟器)."""
-    args = [name] + (['--check', check] if check else []) + (['--script', script] if script else []) + \
-        ['--level', level, '--until', str(until)]
-    code, out = lab(SIM, *args, timeout=300)
-    _, static = lab(SIMSTATIC, name, *(['--check', check] if check else []), timeout=300)
-    return capped(out.strip() + '\n--- 所有可能的走向\n' + static.strip(), f'plan_sim_{name}')
-
-
-@server.tool(structured_output=False)
-def plan_vocab(map: str = '') -> str:
-    """The words a level plan may write: its sections, the conditions and actions, the devices (each level
-    mechanic's parameters, events, actions), the unit names; with map (e.g. 'festival') that map's sites and
-    borders too."""
-    code, out = lab(PLANCHECK, '--vocab', *([map] if map else []), timeout=120)
-    return capped(out, f'plan_vocab_{map or "all"}') if code == 0 else 'PLAN: ' + tail(out)
-
-
-@server.tool(structured_output=False)
-@guard
-def cnv_check(name: str, check: str = '', build: bool = True, keep: bool = False, retry: bool = True,
-              shell: bool = False, unit: bool = False) -> str:
-    """Build a mission with one of its checks (cnv_list), run it on the bench and judge it -- one call, no clicks, no
-    pictures: the map's scripts act, its counters report, the counters are read as numbers and held against the
-    check's expectations. Returns the build summary, the watch rows, the readings and PASS / FAIL per expectation.
-    build=false: the mod already built. keep=true: the game stays up (inspect frames, bench_stop when done). Takes
-    ~2-3 min (build ~70 s, menus ~40 s, the check's own run). retry=true: a run the capture dropped out of
-    (BENCH DROPOUT) is run once more by itself, without building again. shell=true: the check rides on the campaign
-    shell (build.py --shell --check: the mod CampShellT, the release CampShell untouched) and the bench walks the chapter
-    list into the mission's slot -- the same check on what the player gets; only a check that only observes
-    (contract.observes) builds so. unit=true (with shell): one that acts, as a device unit test (机关单测, CampShellU) --
-    no acceptance."""
-    shell = ['--shell'] + (['--unit'] if unit else []) if shell else []
-    out = _cnv_check(name, check, build, keep, shell)
-    if retry and 'BENCH DROPOUT' in out:
-        # bench 2026-10-23: 3 of 14 runs dropped out, every rerun read through
-        out = out + '\n\n--- run again (dropout) ---\n' + _cnv_check(name, check, False, keep, shell)
-    return out
-
-
-# cnv_check plays the mission at x8 like build.py --check (ADR 0007), the server's own driving by hand staying at
-# harness.SPEED (x1): it runs the steps here, not through bench_client, and so ran every check at x1 till 2026-10-28
-# (an a4 win, 600 mission seconds, took 10 minutes)
+# scripted runs (_cnv_check, run_steps) play the mission at x8: the same verdicts as x1 on six checks, a quarter of
+# the time (bench 2026-10-27, ADR 0007); harness.SPEED stays x1 for anything else that imports the harness
 CHECK_SPEED = float(os.environ.get('RA3_BENCH_SPEED') or 8)
+
+
+def run_steps(steps, out):
+    """[[tool, {args}], ...] in this process at CHECK_SPEED, one printed line a step ('k tool args => text | ...');
+    pictures saved to out. A failed bench_start ends the list (later steps could only read what it archived), and
+    bench_stop runs at the end whatever happens."""
+    was, harness.SPEED = harness.SPEED, CHECK_SPEED
+    try:
+        for k, (name, args) in enumerate(steps, 1):
+            got = globals()[name](**args)
+            texts = []
+            for x in got if isinstance(got, list) else [got]:
+                if isinstance(x, str):
+                    texts.append(x)
+                else:                           # one picture a step at most
+                    p = os.path.join(out, f'{k:02d}_{name}.png')
+                    x.save(p)
+                    texts.append(f'[image -> {p}]')
+            print(f'{k} {name} {json.dumps(args)} => ' + ' | '.join(texts), flush=True)
+            if name == 'bench_start' and texts and texts[0].startswith('BENCH:'):
+                break
+    finally:
+        if S.p is not None:
+            print('bench_stop =>', safe_stop(), flush=True)
+        harness.SPEED = was
 
 
 def _cnv_check(name, check, build, keep, shell=()):
@@ -621,9 +487,8 @@ def _prune_if_low():
 
 
 def _cnv_run(name, check, build, keep, shell=()):
-    import json
     _prune_if_low()
-    args =[BUILD, name] + (['--check', check] if check else []) + list(shell)
+    args = [BUILD, name] + (['--check', check] if check else []) + list(shell)
     code, out = lab(*args, '--plan', *([] if build else ['--no-build']))
     plan = next((json.loads(x[5:]) for x in out.splitlines() if x.startswith('PLAN ')), None)
     if code or plan is None:
@@ -682,132 +547,6 @@ def save_result(run_dir, lines):
         f.write('\n'.join(lines) + '\n')
 
 
-@server.tool(structured_output=False)
-def cnv_map(mod: str, x: float = 0, y: float = 0, r: float = 0, px: int = 2) -> list:
-    """A built mod's map from above, without the game (maprender): terrain, objects coloured by owner, waypoints,
-    trigger areas, a world grid -- to check where a mission placed things. x, y, r (world units): only that square
-    around (x, y). px: pixels per map cell."""
-    out_png = os.path.join(labpaths.WORK, 'maps', f'{mod}_mcp.png')
-    code, out = lab(MAPRENDER, mod, '-o', out_png, '--px', str(px), *(['--around', str(x), str(y), str(r)] if r else []),
-                    timeout=300)
-    if code or not os.path.exists(out_png):
-        return ['MAP: ' + tail(out)]
-    from PIL import Image as PImage
-    img = PImage.open(out_png).convert('RGB')
-    scale = min(1.0, 1280 / max(img.size))
-    return [f'{mod}: {img.width}x{img.height} (full size: {out_png})', view(img, scale)]
-
-
-def picture(path, note):
-    from PIL import Image as PImage
-    img = PImage.open(path).convert('RGB')
-    return [note, view(img, min(1.0, 1000 / max(img.size)))]
-
-
-@server.tool(structured_output=False)
-def cnv_preview(name: str, check: str = '') -> list:
-    """A build's map in ~10 s, without compiling or the game: the map module's design lint (ramps, building sites,
-    structures on flat ground, bridges bank to bank, blocks' use, gaps' width), the map written as the build would
-    write it, measured against the retail campaign maps' ranges (flat ground, cliffs, height tiers, ore, tech,
-    bridges, objectives; TERRAIN lines: chokes on the main way, high ground beside it, ramps, strongpoints, walls,
-    how much of the walkable ground the mission uses -- docs/design/principles.md P24-P27), and a
-    picture from above: height bands, cliffs dark, flat land light, ore gold, tech cyan, bridges white, the player's
-    objects green, enemies red, objective markers yellow. Use it after every map or placement change, before
-    cnv_check (docs/story/map-language.md)."""
-    code, out = lab(BUILD, name, *(['--check', check] if check else []), '--preview', timeout=300)
-    lint = next((x for x in out.splitlines() if x.startswith('LINT ')), 'LINT (map has no platform layout)')
-    path = next((x[8:] for x in out.splitlines() if x.startswith('PREVIEW ')), None)
-    if code or not path:
-        return ['PREVIEW FAILED:\n' + tail(out, 20)]
-    code, study = lab(MAPSTUDY, '--ours', path, timeout=300)
-    pic = next((x[8:] for x in study.splitlines() if x.startswith('PICTURE ')), None)
-    # the terrain rules (P24-P27): chokes on the main way, high ground beside it, how much of the ground is used
-    tcode, terrain = lab(TERRAINREF, path, timeout=300)
-    terrain = [x for x in terrain.splitlines() if x.startswith('TERRAIN ')] or ['TERRAIN FAILED: ' + tail(terrain, 5)]
-    text = '\n'.join([lint] + [x for x in study.splitlines() if not x.startswith('PICTURE ')] + terrain)
-    return picture(pic, text) if pic and os.path.exists(pic) else [text]
-
-
-@server.tool(structured_output=False)
-def map_study(target: str) -> list:
-    """How a retail campaign map is built (target: part of its name, e.g. 's09_newyork', 'ep01_a02') or a built mod
-    of ours (its name, or a .map path): the same measures and picture as cnv_preview, ours set against the retail
-    ranges. The retail maps are RA3's 27 and Uprising's 13; their late missions are the design reference."""
-    ours = os.path.exists(target) or os.path.isdir(os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3',
-                                                                 'Mods', target))
-    code, out = lab(MAPSTUDY, *(['--ours', target] if ours else [target]), timeout=600)
-    if code:
-        return ['STUDY: ' + tail(out)]
-    rows = [x for x in out.splitlines() if x.startswith('|')]
-    if not ours and len(rows) == 1:
-        short = rows[0].split('|')[1].strip()
-        path = os.path.join(labpaths.WORK, 'mapstudy', short + '.png')
-        return picture(path, out.strip()) if os.path.exists(path) else [out.strip()]
-    pic = next((x[8:] for x in out.splitlines() if x.startswith('PICTURE ')), None)
-    text = '\n'.join(x for x in out.splitlines() if not x.startswith('PICTURE '))
-    return picture(pic, text) if pic else [text]
-
-
-@server.tool(structured_output=False)
-def retail_scripts(pattern: str, maps: str = '', limit: int = 3) -> str:
-    """Retail campaign scripts using a condition or action (pattern: a regex on the script lines, e.g.
-    'LINK_MISSION_OBJECTIVE', "OBJECTIVE_STATUS\\('Bonus"), each whole with its map -- how the original missions do
-    it. maps: comma-separated name parts (e.g. 's09,ep01') to search only those."""
-    code, out = lab(RETAILREF, 'scripts', pattern, '--maps', maps, '--limit', str(limit), timeout=600)
-    return capped(out, 'retail_scripts') if code == 0 else 'RETAIL: ' + tail(out)
-
-
-@server.tool(structured_output=False)
-def retail_objects(pattern: str, maps: str = '', limit: int = 20) -> str:
-    """Placements of retail map objects whose template matches pattern (regex, e.g. 'Bridge', 'OreNode',
-    'OilDerrick'): map, position in the object list, position, angle, flags (a bridge's start 16 / end 32), owner,
-    name, ground height under it (world units; water at 200)."""
-    code, out = lab(RETAILREF, 'objects', pattern, '--maps', maps, '--limit', str(limit), timeout=600)
-    return out.strip() if code == 0 else 'RETAIL: ' + tail(out)
-
-
-def _inject():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(
-        'inject', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'cnv', 'inject.py'))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-@server.tool(structured_output=False)
-def inject_look(run: str = '', kinds: str = '', unit: str = '', first: int = 0, last: int = 0, cap: int = 200) -> str:
-    """注入看: what the game's insides did in a bench run with ra3ext (a map carrying the CNVTeams host), as text --
-    one line per record: frame, unit (object id or team:<name>), kind, what, and the program piece that did it.
-    run: a run folder name under work/testbench/runs (default: the newest one with a ra3ext.log). kinds:
-    comma-separated, of command (orders entering the queue, with the unit), dispatch, goal, state, team, assign,
-    threat (default all). unit: one object id. first / last: a frame range (0 = open)."""
-    inj = _inject()
-    root = os.path.join(labpaths.WORK, 'testbench', 'runs')
-    if not run:
-        have = [d for d in os.listdir(root) if os.path.isfile(os.path.join(root, d, 'ra3ext.log'))]
-        if not have:
-            return 'no run with a ra3ext.log'
-        run = max(have, key=lambda d: os.path.getmtime(os.path.join(root, d)))
-    path = run if os.path.isabs(run) else os.path.join(root, run)
-    if not os.path.isfile(os.path.join(path, 'ra3ext.log')):
-        return f'{run}: no ra3ext.log'
-    ks = [k.strip() for k in kinds.split(',') if k.strip()] or None
-    try:
-        evs = inj.look(path, kinds=ks, unit=unit or None, frames=(first, last or 10 ** 9) if first or last else None)
-    except AssertionError as e:
-        return str(e)
-    return f'{os.path.basename(path)}: {len(evs)} records\n' + inj.text(evs, cap=cap)
-
-
-@server.tool(structured_output=False)
-def retail_goals(maps: str = '') -> str:
-    """The retail campaign maps' objectives (English titles, main / bonus); maps: name parts to show only those."""
-    code, out = lab(RETAILREF, 'goals', '--maps', maps, timeout=600)
-    return out.strip() if code == 0 else 'RETAIL: ' + tail(out)
-
-
-@server.tool(structured_output=False)
 @guard
 def bench_menu(scale: float = 0.5) -> list:
     """The mission menu (what Esc opens) as the player sees it: the objectives list (green main, yellow bonus, done
@@ -826,7 +565,10 @@ def bench_menu(scale: float = 0.5) -> list:
 
 
 if __name__ == '__main__':
-    try:
-        server.run()
-    finally:
-        S.stop()
+    a = sys.argv[1]
+    plan = json.load(open(a, encoding='utf-8')) if os.path.exists(a) else json.loads(a)
+    dest = sys.argv[2] if len(sys.argv) > 2 else os.path.join(labpaths.WORK, 'testbench', 'client')
+    os.makedirs(dest, exist_ok=True)
+    run_steps(plan, dest)
+
+

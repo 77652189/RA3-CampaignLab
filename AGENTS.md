@@ -7,7 +7,7 @@
 - 含目录联接的文件夹不许递归删除（`work/extsdk`、各工作区的 `work`、`.claude/worktrees/RA3-ChineseVoice`），删除会穿过联接清空目标（2026-11-10 因此清空过 work/ 和 SDK）。先 `python work/re/scripts/extsdk_setup.py --unlink`，或者问。
 - 删除或清理任何东西前，先把它推到私有仓库。
 - 逆向产物（地址、反编译说明）只放 `work/re/`（私有仓库）。本仓库是公开的，跟踪的文件里不许出现。
-- 不改 Steam 游戏目录；用户在玩时不碰游戏和 Mods；不往开着的那局正用的 mod 里写（构建会自动转 staging）。上台排队用锁（ra3bench MCP、`experimental/testbench/run_queue.py` 自动拿）。
+- 不改 Steam 游戏目录；用户在玩时不碰游戏和 Mods；不往开着的那局正用的 mod 里写（构建会自动转 staging）。上台排队用锁（`experimental/testbench/run_queue.py` 自动拿）。
 - mod 名和构建名不超过 15 个字符、不带下划线，否则游戏启动即崩（`test_every_build_name_fits` 守着）。
 - 不改远端仓库可见性；不输入密码、密钥；不改系统和安全设置；用户的个人信息不进文件、不进外部请求。
 - 不抄 Uprising / EA 的代码。
@@ -15,7 +15,7 @@
 ## 提交
 - 做完、跑过相关测试就提交推送（作者身份用本机 git 设置，不再指定；用户 12-07 去掉了匿名身份的要求）。
 - 只 add 自己的文件。先提交再 `git pull --rebase`；不加 `--autostash`，不 stash、不碰别人没提交的改动。
-- 引擎各线（A–E）改公开仓库的代码一律在自己的独立工作区里做，不在主仓库留没提交的改动（11-13 三条线的改动混在主仓库，测试红了分不清是谁的）——`git worktree add ../RA3-CampaignLab-<线名> origin/main`（没有自己的 work 时自动用主仓库的，不建联接），在那里 cherry-pick、rebase、`git push origin HEAD:main`。在独立工作区里上台用本工作区的 `experimental/testbench/run_queue.py`：ra3bench MCP 跑的是主仓库的代码，看不到你没推的改动。`work/re`（私有仓库）各线共用一份：里面任何跟踪的文件（交接、草稿、清单）改完马上提交推送，不等测试结果再"一起提交"——没定的写"待定"先推，定了再推一次（11-13 一份没提交的交接挡住了所有线的 pull；11-18 一晚又挡了四次）。只改自己的交接：给别线的答复写进自己的文件（`work/re/<线><轮>_*.md`），在自己交接里指过去（11-13 两条线同时写一份交接，覆盖掉 21 行）。
+- 引擎各线（A–E）改公开仓库的代码一律在自己的独立工作区里做，不在主仓库留没提交的改动（11-13 三条线的改动混在主仓库，测试红了分不清是谁的）——`git worktree add ../RA3-CampaignLab-<线名> origin/main`（没有自己的 work 时自动用主仓库的，不建联接），在那里 cherry-pick、rebase、`git push origin HEAD:main`。在独立工作区里上台用本工作区的 `experimental/testbench/run_queue.py`（跑的是它所在工作区的代码）。`work/re`（私有仓库）各线共用一份：里面任何跟踪的文件（交接、草稿、清单）改完马上提交推送，不等测试结果再"一起提交"——没定的写"待定"先推，定了再推一次（11-13 一份没提交的交接挡住了所有线的 pull；11-18 一晚又挡了四次）。只改自己的交接：给别线的答复写进自己的文件（`work/re/<线><轮>_*.md`），在自己交接里指过去（11-13 两条线同时写一份交接，覆盖掉 21 行）。
 - 清单页（docs/engine 下 inventory 开头的三张）不提交，按需生成（ADR 0030）：`inventory.py`、`inventory_levels.py --write`、`inventory_ai.py levels --write`。
 
 ## 干活

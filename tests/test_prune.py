@@ -67,7 +67,7 @@ def test_folders_holding_a_junction_are_never_deleted(tmp_path):
 def test_bench_tool_prune_hook_names_only_defined_globals():
     # 12-04: _prune_if_low used an undefined HERE; it only runs under 100 GB free, then every bench run crashed
     import ast
-    src = (ROOT / 'experimental' / 'testbench' / 'bench_mcp.py').read_text(encoding='utf-8')
+    src = (ROOT / 'experimental' / 'testbench' / 'bench.py').read_text(encoding='utf-8')
     fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef) and n.name == '_prune_if_low')
     import builtins
     known = set(dir(builtins)) | {'__file__', '__name__'}

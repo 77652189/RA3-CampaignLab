@@ -7,9 +7,9 @@
     ... --resume-any  the same, whatever HEAD the result was made at (the other lines commit all day)
     ... --verbose  print every check's whole output as it comes in (default: one line a check)
     ... --no-build the mods are already built;  --retry N  a dropped-out run is run again by itself N times (default 1,
-                   without building again, like ra3bench's cnv_check);  --timeout S  one run's limit, seconds
+                   without building again);  --timeout S  one run's limit, seconds
 
-Each check runs as `run_check.py <mission> <check>` in its own process (the same code ra3bench's cnv_check runs), so its
+Each check runs as `run_check.py <mission> <check>` in its own process (bench._cnv_check), so its
 lock state is its own. This script writes no lock: the bench has two slots (slots.py) and a run that finds them full
 waits its turn there, the SDK compiles are one at a time under build_lock -- --jobs N only says how many processes are
 started at once (default 2 = the slots).
@@ -36,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 RESULTS = os.path.join(labpaths.WORK, 'bench_results')
 RUN_CHECK = os.path.join(HERE, 'run_check.py')
-# the interpreter ra3bench itself runs in (it has the mcp package bench_mcp imports)
+# the bench's own interpreter (pycaw mutes the game)
 BENCH_PY = os.path.join(os.path.dirname(ROOT), 'envs', 'bench_mcp', 'Scripts', 'python.exe')
 SUMMARY_COLUMNS = ('start', 'head', 'mission', 'check', 'verdict', 'seconds', 'file')
 DONE = ('PASS', 'FAIL', 'NOEXPECT')       # --resume skips these; ERROR and DROPOUT say nothing about the check

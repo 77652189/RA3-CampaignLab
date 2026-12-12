@@ -1,4 +1,4 @@
-r"""One test-bench game session driven step by step (the core of bench_mcp.py, the ra3bench MCP server).
+r"""One test-bench game session driven step by step (the core of bench.py).
 
 run_bench.ps1 runs open loop: a fixed timeline of clicks, then a sheet of shots to read afterwards. Here one
 process holds the bench game (work/testbench/RA3, the capture shim's copy), and the agent acts, looks and acts again
@@ -14,7 +14,7 @@ inspects on demand, notes outside the context). The pieces are run_bench.ps1's, 
   - the window is parked off the desktop and the game's own audio sessions are muted; a bench slot is held while
     the game runs (slots.py: several games at once, each with its own lock in shared\locks and its own shot folder)
 
-  python -I -X utf8 experimental/testbench/harness.py smoke <mod>     start, one frame, stop (a check without MCP)
+  python -I -X utf8 experimental/testbench/harness.py smoke <mod>     start, one frame, stop
 """
 import ctypes
 import ctypes.wintypes as wt
