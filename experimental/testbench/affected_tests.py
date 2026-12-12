@@ -53,7 +53,8 @@ instead (ADR 0029 consequence 3; the map was recorded before the blocks moved ou
   * a range A..B is read against the tree as it is now; --coverage-only gives the pick before ADR 0029.
 
 The daily pick leaves out the replay tests (tests/replay_tests.txt: whole-game and bench-mission replays, marked
-`replay` by tests/conftest.py) unless the change edits that test file itself; --with-replays keeps them. The full run
+`replay` by tests/conftest.py) unless the change edits that test file itself; --with-replays keeps them. The
+conformance runner, when kept, is cut to the groups the change reaches (narrow_readings). The full run
 (pytest tests) still runs them all; `pytest -m "not replay"` is the daily full set.
 """
 import argparse
@@ -178,9 +179,10 @@ def path_key(path):
 
 
 class CovMap:
-    """Read-only view of coverage.db: which test file ran which line of which source file."""
+    """Read-only view of coverage.db: which test file ran which line of which source file. A test file in `nodes` is
+    kept by its single tests ('file::test[id]'), not as one file."""
 
-    def __init__(self, dbpath, where=None):
+    def __init__(self, dbpath, where=None, nodes=()):
         where = where or current_path          # a test recorded at an old path -> where it is now
         self.db = sqlite3.connect('file:%s?mode=ro' % dbpath.replace('\\', '/'), uri=True)
         self.files = {}
@@ -190,9 +192,12 @@ class CovMap:
                 self.files[key] = fid
         self.ctx_file = {}
         for cid, ctx in self.db.execute('select id, context from context'):
-            name = ctx.split('|')[0].split('::')[0].replace('\\', '/')
+            node = ctx.split('|')[0].replace('\\', '/')
+            name = node.split('::')[0]
             if name:                                # '' is import time: no test owns it
                 self.ctx_file[cid] = where(name)
+                if self.ctx_file[cid] in nodes:
+                    self.ctx_file[cid] += node[len(name):]
         self._cache = {}
 
     def has(self, key):
@@ -219,7 +224,7 @@ class CovMap:
 
     def test_files(self):
         """Every test file that has at least one coverage record."""
-        return set(self.ctx_file.values())
+        return {file_of(t) for t in self.ctx_file.values()}
 
     def all_tests(self, key):
         return {t for t, _ in self._rows(key)}
@@ -778,6 +783,78 @@ def replay_files(path=REPLAYS, where=None):
     return out
 
 
+READINGS = 'tests/conformance/test_readings.py'
+READINGS_TEST = READINGS + '::test_the_bench_readings_hold_on_the_simulator[%s]'
+
+
+READINGS_INDEX = (
+    'import os, readings\n'
+    'loc = list(readings.located())\n'
+    'where = {id(r): os.path.dirname(p) for p, r in loc}\n'
+    'for ks, g in readings.groups([r for _, r in loc]):\n'
+    '    print("\\t".join([readings.test_id(ks, g)] + [where[id(r)] + "|" + r["id"].split("[")[0] for r in g]))\n')
+
+
+def readings_index():
+    """{group id now (readings.test_id): {(bench folder, reading id without its 'each' tag)}}, None if the readings do
+    not load. readings.py loads its benches with experimental/cnv on the path, so this runs there in a child Python."""
+    r = subprocess.run([sys.executable, '-X', 'utf8', '-c', READINGS_INDEX], cwd=os.path.join(ROOT, CNV),
+                       capture_output=True, text=True, encoding='utf-8')
+    if r.returncode:
+        return None
+    out = {}
+    for line in r.stdout.splitlines():
+        tid, *rs = line.split('\t')
+        out[tid] = {(os.path.relpath(d, ROOT).replace(os.sep, '/'), i) for d, i in (x.rsplit('|', 1) for x in rs)}
+    return out
+
+
+def touched_readings(text, lines):
+    """Ids (without an 'each' tag) of the [[reading]] tables of a readings.toml `text` holding `lines` (1-based)."""
+    tables = []                                     # [first line, id]
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.strip() == '[[reading]]':
+            tables.append([n, None])
+        elif tables and tables[-1][1] is None and (m := re.match(r'\s*id\s*=\s*"([^"\[]*)', line)):
+            tables[-1][1] = m.group(1)
+    return {next((t[1] for t in reversed(tables) if t[0] <= n), None) for n in lines} - {None}
+
+
+def narrow_readings(nodes, changes, sources, remaps, index, root=None):
+    """The conformance runner's tests (one per group, ADR 0035 2) the changes can reach, by the groups' own coverage
+    records; None when some change cannot be placed (the runner itself, a test helper, data, a file the map does not
+    have): then the whole file runs. nodes: a CovMap keeping READINGS by its single tests; index: readings_index().
+    A readings.toml edit reaches the groups of the tables it touches, a checks.py / scenes.py edit every group with a
+    reading in that folder. A group the map has no record of (new or renamed since) is always taken."""
+    if index is None:
+        return None
+    root = root or ROOT
+    picked = set()
+    for key, shown, hunks, deleted in changes:
+        if is_test_file(key) and key != READINGS or key.endswith('.md'):
+            continue                                # another test, a document: the runner does not run it
+        if BENCH_LEAF.fullmatch(key):
+            folder = os.path.dirname(key)
+            ids = None
+            if key.endswith('readings.toml') and hunks is not None and os.path.exists(os.path.join(root, key)):
+                lines = {n for _, _, c, d in hunks for n in range(c, c + max(d, 1))}
+                ids = touched_readings(open(os.path.join(root, key), encoding='utf-8').read(), lines)
+            picked |= {READINGS_TEST % t for t, rs in index.items()
+                       if any(d == folder and (ids is None or i in ids) for d, i in rs)}
+            continue
+        if not (key.startswith('experimental/') or key.startswith(ENGINE_KEY)):
+            if key.startswith('tests/') and key.endswith('.py'):
+                return None                         # a helper or conftest: anything may use it
+            continue                                # content, tools outside the simulator
+        if hunks is None or deleted or not nodes.has(key) or key not in sources or not key.endswith('.py'):
+            return None
+        picked |= {t for t in select(nodes, key, remaps[key](old_side_lines(hunks)), sources[key])
+                   if file_of(t) == READINGS}
+    recorded = {t for t in nodes.ctx_file.values() if file_of(t) == READINGS}
+    now = {READINGS_TEST % i for i in index}
+    return {t for t in picked if t in now or '[' not in t} | (now - recorded)
+
+
 def drop_replays(tests, replays, changed):
     """The daily pick: the picked tests minus those in a replay file, unless the change edits that test file itself.
     Returns (kept, left out)."""
@@ -941,14 +1018,23 @@ def guards(root=None):
     return set(layer) | {f for f in files if GUARD_NAMES.match(f.rsplit('/', 1)[1])}
 
 
-def estimate(files, durations, n=MAX_WORKERS, tests_in=None):
+def estimate(files, durations, n=MAX_WORKERS, tests_in=None, per_test=None):
     """(serial seconds, parallel seconds over n workers) from per-file durations; unknown files get the median.
-    A single test ('file::test') counts its file's time over tests_in(file), the file's number of tests (a guess:
-    the map keeps files only)."""
+    A single test ('file::test') takes its own recorded time (per_test), else the median of its file's recorded tests,
+    else its file's time over tests_in(file), the file's number of tests (a guess)."""
     known = sorted(durations.values())
     med = known[len(known) // 2] if known else 30.0
-    ds = [durations.get(file_of(f), med) / (max(1, tests_in(file_of(f))) if tests_in and '::' in f else 1)
-          for f in files]
+    per_test = per_test or {}
+    by_file = {}
+    for t, v in per_test.items():
+        by_file.setdefault(file_of(t), []).append(v)
+    by_file = {k: sorted(v)[len(v) // 2] for k, v in by_file.items()}
+
+    def one(f):
+        if '::' in f and (f in per_test or file_of(f) in by_file):
+            return per_test.get(f, by_file.get(file_of(f)))
+        return durations.get(file_of(f), med) / (max(1, tests_in(file_of(f))) if tests_in and '::' in f else 1)
+    ds = [one(f) for f in files]
     serial = sum(ds)
     return serial, max(serial / n, max(ds) if ds else 0.0), sum(1 for f in files if file_of(f) not in durations)
 
@@ -1087,6 +1173,14 @@ def main(argv=None):
             why.setdefault(t, []).append('no coverage record: always')
         print('always selected (no coverage record): %d test files' % len(unrecorded(cov)), file=sys.stderr)
     tests = merge_nodes({t for t in tests if os.path.exists(os.path.join(ROOT, file_of(t)))})
+    if READINGS in tests and cov:                   # the runner's groups the change reaches, not all of them
+        narrowed = narrow_readings(CovMap(COVDB, nodes={READINGS}), changes, sources, remaps, readings_index())
+        if narrowed is not None:
+            tests.discard(READINGS)
+            tests |= narrowed
+            for t in narrowed:
+                why.setdefault(t, []).append('a reading group the change reaches')
+            print('conformance runner: %d of its tests reached' % len(narrowed), file=sys.stderr)
     if not args.with_replays:
         replays = replay_files()
         tests, dropped = drop_replays(tests, replays, {c[0] for c in changes})
@@ -1099,7 +1193,8 @@ def main(argv=None):
     out = sorted(tests)
     n = workers()
     if args.cmd:
-        print('python -X utf8 -m pytest -n %d -p no:cacheprovider -q %s' % (n, ' '.join(out)))
+        print('python -X utf8 -m pytest -n %d -p no:cacheprovider -q %s'
+              % (n, ' '.join("'%s'" % t if '[' in t else t for t in out)))
     else:
         for t in out:
             print(t)
@@ -1110,7 +1205,8 @@ def main(argv=None):
             print('  %s <- %s' % (t, '; '.join(why.get(t, []))), file=sys.stderr)
     if args.stats:
         durations = {current_path(k): v for k, v in load_json(DURATIONS).items()}
-        serial, par, unknown = estimate(out, durations, n, tests_in)
+        per_test = load_json(os.path.join(MAPDIR, 'durations_tests.json'))
+        serial, par, unknown = estimate(out, durations, n, tests_in, per_test)
         total = len(durations) or None
         nodes = sum(1 for t in out if '::' in t)
         print('%d test files picked%s%s; %d changed files (%d by name); ~%.0f min serial, ~%.0f min with %d workers%s'

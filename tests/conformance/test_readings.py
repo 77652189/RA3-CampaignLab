@@ -80,7 +80,7 @@ def _case(keys, group):
     reason = '\n'.join(r['mismatch']['xfail'] for r in group if isinstance(r['mismatch'], dict))
     marks = pytest.mark.xfail(strict=True, raises=KnownMismatch, reason=reason) if reason else ()
     return pytest.param(keys, group, reason, marks=marks,
-                        id=f'{group[0]["bench_file"]}:' + '+'.join(readings.label(k) for k in keys))
+                        id=readings.test_id(keys, group))
 
 
 @pytest.mark.parametrize('keys, group, reason', [_case(ks, g) for ks, g in GROUPS])

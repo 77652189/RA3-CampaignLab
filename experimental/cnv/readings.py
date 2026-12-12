@@ -271,6 +271,11 @@ def groups(readings):
     return sorted(res, key=lambda g: g[0])
 
 
+def test_id(keys, group):
+    """A group's conformance test id: its first reading's bench and its runs' labels (affected_tests.py picks by it)."""
+    return f'{group[0]["bench_file"]}:' + '+'.join(label(k) for k in keys)
+
+
 def untils(readings):
     """{run key (build, check, opts): sorted untils the readings ask of it}."""
     out = {}

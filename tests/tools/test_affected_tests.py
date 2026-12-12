@@ -246,3 +246,22 @@ def test_save_durations_keeps_files_and_single_tests(tmp_path):
     per_test = at.load_json(str(tmp_path / 'map' / 'durations_tests.json'))
     assert per_test == {'tests/conformance/test_readings.py::test_r[a.py:engine_x]': 3.5,
                         'tests/conformance/test_readings.py::test_r[b]': 1.5, 'tests/test_x.py::TestC::test_y': 2.0}
+
+
+def test_the_conformance_runner_narrows_to_the_groups_a_change_reaches(tmp_path):
+    """Coverage picks the groups that ran the changed line, a readings.toml edit the groups of the tables it touches,
+    a group born since the map is always taken, one gone since is not; a test helper's change runs the whole file."""
+    p, g = 'C:\\repo\\experimental\\cnv\\fake.py', at.READINGS_TEST
+    make_db(tmp_path / 'r.db', {(g % 'b:x') + '|run': {p: [5]}, (g % 'b:y') + '|run': {p: [6]},
+                                (g % 'b:gone') + '|run': {p: [5, 6]}, 'tests/test_a.py::t|run': {p: [5]}})
+    nodes = at.CovMap(str(tmp_path / 'r.db'), nodes={at.READINGS})
+    leaf = 'experimental/cnv/benches/ai/t/readings.toml'
+    (tmp_path / leaf).parent.mkdir(parents=True)
+    (tmp_path / leaf).write_text('[[reading]]\nid = "r1"\nbench = "a"\n\n[[reading]]\nid = "r2[each]"\n', encoding='utf-8')
+    index = {'b:x': set(), 'b:y': {('experimental/cnv/benches/ai/t', 'r2')}, 'b:new': set()}
+    run = lambda changes: at.narrow_readings(nodes, changes, {KEY: at.Source(SRC)}, {KEY: lambda ls: ls}, index,
+                                             str(tmp_path))
+    assert run([(KEY, KEY, [(5, 1, 5, 1)], False)]) == {g % 'b:x', g % 'b:new'}
+    assert run([(leaf, leaf, [(6, 1, 6, 1)], False), ('docs/x.md', 'docs/x.md', None, False)]) == {g % 'b:y', g % 'b:new'}
+    assert run([(leaf, leaf, [(2, 1, 2, 1)], False)]) == {g % 'b:new'}     # r1's table: no group of it now
+    assert run([('tests/helpers.py', 'tests/helpers.py', [(1, 1, 1, 1)], False)]) is None
