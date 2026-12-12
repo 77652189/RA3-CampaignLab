@@ -7,6 +7,8 @@ through the injector, bring the run's log home.
   python -I -X utf8 experimental/cnv/play.py update [campaign|<build>] [--lang zh|intl] [--json]
   pythonw experimental/cnv/play.py gui [--game bench|steam]          the player's window (tkinter)
   python -I -X utf8 experimental/cnv/play.py digest <run folder>      events.jsonl + summary.md again (a bench run's too)
+  python -I -X utf8 experimental/cnv/play.py patch status|install|uninstall [fps|online] --game bench|steam [--json]
+                                                     third-party patches in the game's Data (patches.py, section 9)
 
 status recomputes the campaign's fingerprints from the missions (buildstamp.py: no SDK, a few seconds) against the
 cnv_build.json the build wrote; exit 0 fresh, 1 stale, 2 unknown. run starts <game>\\Data\\RA3_1.13.game directly
@@ -52,6 +54,7 @@ import teamlog                                  # noqa: E402
 import labpaths                                 # noqa: E402
 import langs                                    # noqa: E402
 import package                                  # noqa: E402
+import patches                                  # noqa: E402
 
 MODS = os.path.join(os.path.expanduser('~'), 'Documents', 'Red Alert 3', 'Mods')
 GAMES = {'bench': slots.BENCH, 'steam': labpaths.GAME}
@@ -485,6 +488,46 @@ def save_settings(st):
         pass
 
 
+def patch_row(parent, name, game_dir, font, colours, ask):
+    """One patch on the 设置 page: its name, its state as the files are now, one 安装 / 卸载 button (none for a
+    player's own install); install only after the player has seen where it comes from."""
+    import threading
+    import tkinter as tk
+    panel, fg, dim = colours
+    p, row = patches.PATCHES[name], tk.Frame(parent, bg=panel)
+    row.pack(fill='x', pady=(6, 0))
+    tk.Label(row, text=p.label, fg=fg, bg=panel, font=font).pack(side='left')
+    note = tk.StringVar()
+    btn = tk.Button(row, font=('Microsoft YaHei UI', 9), bd=0, relief='flat', cursor='hand2', width=6, bg='#2c3038',
+                    fg=fg, activebackground='#3a3f48', activeforeground=fg, disabledforeground=dim)
+    btn.pack(side='right')
+    tk.Label(parent, textvariable=note, fg=dim, bg=panel, font=('Microsoft YaHei UI', 9), wraplength=330,
+             justify='left').pack(anchor='w', padx=8)
+
+    def show(extra=''):
+        st = patches.status(game_dir, name)
+        note.set(st['note'] + (f'\n{extra}' if extra else ''))
+        act = {'none': '安装', 'ours': '卸载', 'changed': '卸载', 'partial': '卸载'}.get(st['state'])
+        btn.config(text=act or '—', state='normal' if act else 'disabled', command=lambda: click(act))
+
+    def click(act):
+        if act == '安装' and not ask('安装' + p.label, f'从作者发布处下载：\n{p.page}\n{p.url.rsplit("/", 1)[-1]}（{p.licence}）'
+                                    f'\n\n写进游戏目录 Data：{"、".join(p.members)}\n\n继续？'):
+            return
+        btn.config(state='disabled')
+        note.set('正在' + act + '…')
+        do = (lambda: patches.install(game_dir, name)) if act == '安装' else (lambda: patches.uninstall(game_dir, name))
+        threading.Thread(target=lambda: row.after(0, done, do()), daemon=True).start()
+
+    def done(out):
+        msg = out['why'] if not out['ok'] else ''
+        msg += ''.join(f'\n{f}：{w}' for f, w in out.get('kept', {}).items())
+        if out.get('left'):
+            msg += '\n插件自己生成的没删：' + '、'.join(out['left'])
+        show(msg.strip())
+    show()
+
+
 def gui(game='steam'):
     """A dark window: our icon and name, one big 开始 button, a 设置 page with the edition (the voice and subtitles
     follow it). On 开始: the freshness check once, the preflight, the run; the window waits and says where the log is."""
@@ -513,6 +556,9 @@ def gui(game='steam'):
     except Exception:                                   # no PIL: the window goes without the star
         star = None
     font = ('Microsoft YaHei UI', 11)
+
+    def ask(title, body):
+        return messagebox.askyesno(title, body, parent=root)
     home, page = tk.Frame(root, bg=BG), tk.Frame(root, bg=BG)
     if star:
         tk.Label(home, image=star, bg=BG).pack(pady=(26, 6))
@@ -543,6 +589,11 @@ def gui(game='steam'):
                        activebackground=PANEL, activeforeground=FG).pack(anchor='w', padx=8)
     tk.Label(box, text='音量：在游戏里的"选项"调（启动器不改原版设置）', fg=DIM, bg=PANEL,
              font=('Microsoft YaHei UI', 9)).pack(anchor='w', pady=(12, 0))
+    pbox = tk.Frame(page, bg=PANEL, padx=22, pady=12)
+    pbox.pack(padx=30, pady=(10, 0), fill='x')
+    tk.Label(pbox, text='第三方补丁（装进游戏目录，Steam 开也生效）', fg=FG, bg=PANEL, font=font).pack(anchor='w')
+    for name in patches.PATCHES:
+        patch_row(pbox, name, GAMES[game], font, (PANEL, FG, DIM), ask)
 
     def back():
         st['lang'] = lang.get()
@@ -554,9 +605,6 @@ def gui(game='steam'):
 
     def show():
         edition.set(('中文版' if st['lang'] == 'zh' else '国际版') + ('  ·  测试台' if game == 'bench' else ''))
-
-    def ask(title, body):
-        return messagebox.askyesno(title, body, parent=root)
 
     def start():
         go.config(state='disabled')
@@ -598,9 +646,10 @@ def gui(game='steam'):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['status', 'run', 'update', 'gui', 'digest', 'cmd'])
+    ap.add_argument('what', choices=['status', 'run', 'update', 'gui', 'digest', 'cmd', 'patch'])
     ap.add_argument('target', nargs='?', help='run: the mod (default: the campaign shell of --lang); update: '
                                                'campaign (default) or a build name')
+    ap.add_argument('name', nargs='?', choices=sorted(patches.PATCHES), help='patch: which one (default: all)')
     ap.add_argument('--lang', default=None, choices=sorted(langs.EDITIONS))
     ap.add_argument('--game', default='bench', choices=sorted(GAMES))
     ap.add_argument('--seconds', type=float)
@@ -618,6 +667,11 @@ def main(argv=None):
         st = status(lang)
         print(json.dumps(st, ensure_ascii=False) if a.json else text(st))
         return {'fresh': 0, 'stale': 1, 'unknown': 2}[st['state']]
+    if a.what == 'patch':                           # launcher.md section 9; --game steam: ask the coordinator first
+        do = {'install': patches.install, 'uninstall': patches.uninstall}.get(a.target or 'status', patches.status)
+        out = {n: do(GAMES[a.game], n) for n in ([a.name] if a.name else patches.PATCHES)}
+        print(json.dumps(out, ensure_ascii=False) if a.json else '\n'.join(f'{n}: {v}' for n, v in out.items()))
+        return 0 if all(v.get('ok', True) for v in out.values()) else 1
     if a.what == 'digest':
         print(digest(a.target))
         return 0
