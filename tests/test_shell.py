@@ -436,7 +436,8 @@ def test_a_button_added_to_the_selection_panel_leaves_every_retail_byte_but_the_
     code = apt_movie._u(new, apt_movie._u(new, apt_movie._u(new, p + 60) + 4) + 8)
     assert struct.unpack_from('<Iii', new, p + 4) == (0xa6, 69, 235) and apt_movie._cstr(new, apt_movie._u(new, p + 52)) == 'cnvSyncButton'
     assert struct.unpack_from('<2f', new, p + 32) == pytest.approx((57.3, -23.35))
-    assert [apt_movie._cstr(new, apt_movie._u(new, code + o)) for o in (4, 12, 20)] == ['imageClip', 'PlanningMode', 'backgroundClip']
+    assert [apt_movie._cstr(new, apt_movie._u(new, code + o)) for o in (4, 12, 20, 28)] == [
+        'imageClip', 'PlanningMode', '_visible', '']    # D245: hidden till the dll shows it (no launcher: no dead buttons)
 
 
 @needs_game
@@ -632,8 +633,8 @@ def test_a_campaign_of_levels_carries_each_on_its_own_map_and_keeps_the_editions
     one mod; a label a stand-in level (another edition) shares keeps the edition's text, and a clash between two levels
     of the edition stops the build."""
     replaced = ('MissionName:CNV01', 'MissionName:CNV01_Short', 'BriefingSummary:CNV01', 'MISSIONOBJ:CNV01_1')
-    a = package.ModSpec(name='a', mission='CampA2', map_name='hoover', goals=((2000.0, 2000.0),),
-                        strings={**dict.fromkeys(replaced, 'two'), 'AUTOSAVE:X': 'New campaign', 'A2:only': 'two'})
+    a = package.ModSpec(name='a', mission='CampA2', map_name='hoover', goals=((2000.0, 2000.0),), ext=True,
+                        ext_logs=('uicell15',), strings={**dict.fromkeys(replaced, 'two'), 'AUTOSAVE:X': 'New campaign', 'A2:only': 'two'})
     b = package.ModSpec(name='b', mission='CampA8', map_name='island', goals=((3400.0, 2200.0), (1300.0, 2300.0)),
                         strings={**dict.fromkeys(replaced, 'eight'), 'AUTOSAVE:X': '新战役', 'A8:only': 'eight'})
     with reuse_shell_assets():
@@ -642,6 +643,7 @@ def test_a_campaign_of_levels_carries_each_on_its_own_map_and_keeps_the_editions
         same_edition = shell.campaign({2: a, 8: b}, 'CampX', 'intl')
         b.strings['AUTOSAVE:X'] = '新战役'
     assert [k for k, _ in sp.levels] == [2, 8] and sp.slot['slot'] == 2
+    assert (sp.ext, sp.ext_logs) == (True, ('uicell15',))   # user 12-11: a level's ra3ext words reach the mod's allow
     assert sp.slot['maps'] == {k: f'data{B}maps{B}official{B}{package.level_stem(k)}{B}{package.level_stem(k)}.map'
                                for k in (2, 8)}
     assert sp.strings['AUTOSAVE:X'] == 'New campaign' and sp.strings['A8:only'] == 'eight'

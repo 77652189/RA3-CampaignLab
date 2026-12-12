@@ -569,10 +569,13 @@ def mark_ext(out, on, logs=()):
 
 
 # D226/D227: the unit panel's buttons 同速 / 密集 (ext/ra3ext uicell.inc asks the panel for them by name): two copies of its
-# stop button (depth 37) in the selection panel's movie, sprite 236 frame 0, a row above the command grid; icons borrowed
+# stop button (depth 37) in the selection panel's movie, sprite 236 frame 0, a row above the command grid; icons borrowed.
+# Hidden till the dll shows them (D245: started without our launcher there is no dll, so no dead buttons): the copied
+# clip action's `backgroundClip = ""` becomes `_visible = ""`
+HIDE = {'backgroundClip': '_visible'}
 UICELL_APT = ('data\\aptui\\tacticalhudselectiondetails.5.', 236,
-              ((37, 69, 'cnvSyncButton', (57.3, -23.35), {'Stop': 'PlanningMode'}),
-               (37, 77, 'cnvDenseButton', (92.5, -23.35), {'Stop': 'StanceGuard'})))
+              ((37, 69, 'cnvSyncButton', (57.3, -23.35), {'Stop': 'PlanningMode', **HIDE}),
+               (37, 77, 'cnvDenseButton', (92.5, -23.35), {'Stop': 'StanceGuard', **HIDE})))
 
 
 def ext_big_files(on, logs):

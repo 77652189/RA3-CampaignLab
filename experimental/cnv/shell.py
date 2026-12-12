@@ -1047,6 +1047,8 @@ def campaign(levels, name=None, lang='zh', fallback=()):
                    packs=with_narration(mod_packs, sp.narration, lang) + (('video', video),),
                    levels=tuple((k, replace(lv, map_files=lv.map_files + (sp.drawn[k],))) for k, lv in sorted(levels.items())),
                    slot={'slot': sp.slot, 'attrs': sp.attrs, 'others': sp.others, 'maps': maps, **sp.template},
-                   launcher=False, strings_base=langs.edition(lang)['strings_base'])
+                   launcher=False, strings_base=langs.edition(lang)['strings_base'],
+                   ext=any(lv.ext for lv in levels.values()),     # the levels' ra3ext words: the mod's one allow
+                   ext_logs=tuple(dict.fromkeys(w for _, lv in sorted(levels.items()) for w in lv.ext_logs)))
     return with_more(spec, strings={**strings, **sp.strings}, overrides=sp.overrides,
                      prefix_overrides=sp.prefix_overrides, big_files=sp.files)
