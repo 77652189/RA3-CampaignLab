@@ -530,15 +530,16 @@ def engine_akclip():
     from parts import Mission, Script, Test
 
     ORDER, RUN, CLIPS = 6.0, 20, 4
-    LANES = ('base gun', 'high gun')
+    LANES = ('base gun', 'high gun', 'order gun')       # c (order gun): sides swapped, an s1 conscript on a p1 Hammer
     missile = engine_missile()['shared']
 
 
     def mission():
         m = Mission(name='CampAkClip', map=probe_range, units=[missile.target(health=125.0)], facts={})
         for i, site in enumerate(LANES):
-            m.put('SovietAntiInfantryInfantry', site, side='p1', role=f'ak {i}', name=f'UNIT - CNV Ak {i}')
-            m.put(missile.TARGET_ID, site, 0, 100, side='s1', role=f'ak target {i}', name=f'UNIT - CNV Ak Target {i}')
+            us, them = ('s1', 'p1') if i == 2 else ('p1', 's1')
+            m.put('SovietAntiInfantryInfantry', site, side=us, role=f'ak {i}', name=f'UNIT - CNV Ak {i}')
+            m.put(missile.TARGET_ID, site, 0, 100, side=them, role=f'ak target {i}', name=f'UNIT - CNV Ak Target {i}')
         return m
 
 
@@ -569,7 +570,7 @@ def engine_akclip():
 
 
     MISSION = {'engine_akclip': mission}
-    CHECKS = {'engine_akclip': {'a': lambda m: frames(m, 0), 'b': lambda m: frames(m, 1)}}
+    CHECKS = {'engine_akclip': {k: (lambda m, i=i: frames(m, i)) for i, k in enumerate('abc')}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

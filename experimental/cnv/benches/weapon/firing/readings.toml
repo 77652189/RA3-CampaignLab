@@ -586,5 +586,7 @@ expect = [
   "all(4 <= y - x <= 7 for h in (ha, hb) for i, (x, y) in enumerate(zip(h, h[1:])) if i % 3 != 2)",
   "all(19 <= h[k + 3] - h[k] <= 27 for h in (ha, hb) for k in (0, 3, 6))",
 ]
-mismatch = """sim (FiringDuration Min) 4 9 21 | 26 30 38 | 47 55 60 | 64 77 81: 7.0 frames a shot, gaps 5 12 / 4 8 ... not the
-clip's 3 + reload; bench 7.4-7.5 a shot (FiringDuration's mean in the sim: 4 10 24 ... 95, 8.3 a shot)"""
+mismatch = """sim (FiringDuration Min) 4 9 21 | 26 30 38 | 47 55 60 | 64 77 81: the sim's AK47 does CampaignOverrides' Damage 4
+(1.6 % a shot here, 1.25 shots a threshold) where the bench's does 5 (2 %; c, an s1 conscript on a p1 Hammer: 8 15 21 |
+32 39 45 | 45 58 65 | 72 86 93 = 2.2 %, 5 x 1.1); its clip is 17 frames (Min) against the bench's 23. Fixing the timing
+alone (work/re/a/a599_drawn_timing.patch) breaks 16 groups: Min x Damage 4 cancels the two (A599, handoff.md)"""
