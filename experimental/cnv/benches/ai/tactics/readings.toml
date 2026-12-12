@@ -1339,6 +1339,7 @@ let = {home = "next(t for t, r in zip(times, rows) if t >= 14 and r['回家'] >=
 expect = ["30 in win(9, 13, '血量')", "all(r['到远厂'] == 0 for r in rows)",
           "any(r['回家'] == 4 for t, r in zip(times, rows) if t >= home)",
           "win(14, home, '坦克数') == [4] * (home - 13)"]
+mismatch = "B 12-12：前车 f188 掉头（台上 f170 / 172），晚的 18 帧 = 开局延迟（台上大脑起后 15 帧才第一次选目标、f17 建队，模拟器第 1 拍就建，work/re b1128_startup_beats.md 规则 3）；先回的被回收时第四辆没到。补了延迟（私有模型分支 b-first-target）前车 f173，但仍凑不齐 4：台上起重机维修无人机把坦克修过 1/3、速度 45→60，模拟器没无人机（E 线缺口）；那次延迟另翻 10 条开局敏感读数，没进钉版"
 
 [[reading]]
 id = "pullback_threshold_high_is_recycled_after_return"
