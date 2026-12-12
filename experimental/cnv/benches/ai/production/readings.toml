@@ -1648,9 +1648,17 @@ expect = "share(lambda run: again(run) is not None and again(run) <= 153) >= 0.7
 
 # Not a variant: the first reading of the AI's base defence against a wave of ours (llm_exp B, 12-10). Simulator:
 # tanks s190, gone s240 (bench 43 s, simulator ~50 s), 敌方兵力 23 at the wave. By s347 the bench has 17 buildings
-# (2 more power plants at s280-290, 6 towers to the simulator's 4-5), 敌方兵力 42 + 其他兵 25 where the simulator
-# (draw every update, 2 seeds) has 13 / 35-51 + 20-23, and money 7346 to its 1300-2100 (not asserted: the fight's
-# losses and the income, two refineries' miners stuck in the simulator, are in it too).
+# (6 towers, plants 5 / 6 at s280 / s294), 敌方兵力 42 + 其他兵 25, money 7346; the simulator (B 12-12, seed 1)
+# 45 + 22, plants s264 / s274, money ~8000 at s340 (not asserted: the fight's losses are in it).
+[[reading]]
+id = "a_budget_change_lets_the_skirmish_ai_build_a_sixth_tower"
+scene = {build = "aiskirm", check = "wvx", until = 350}
+bench = """\
+aiskirm wvx (bench 12-10, CampAISkirmWvx_mcp_1210_064143): 敌方塔 1 s148, 2 s168, 3 s208, 4 s228, 5 s248, 6 s268 \
+and no 7th to s348 (wvb: 电厂 4 to s278, 5 s280, 6 s300)"""
+proves = "simai bank: a budget change (DefenseBudget in the wave, CoopBudget after) clears the committed DEFENSE spend"
+let = {six = "next((t for t, r in zip(times, rows) if r['敌方塔'] >= 6), 999)"}
+expect = ["260 <= six <= 280", "max(r['敌方塔'] for r in rows) == 6"]
 [[reading]]
 id = "ten_guardians_attack_moving_into_the_skirmish_base_die_without_a_building"
 scene = {build = "aiskirm", check = "wv", until = 260}
