@@ -1325,7 +1325,9 @@ proves = "simai pullback: the survivor enters the Crane's inner area before bein
 let = {paid = "first('余额', lambda v: v == 750)"}
 expect = ["paid is not None and paid > 0 and tuple(rows[paid - 1][k] for k in ('余额', '坦克数', '内圈', '回家')) == (0, 1, 1, 1)",
           "all(win(45, 48, k) == [v] * 4 for k, v in zip(('余额', '坦克数', '内圈', '回家'), (750, 0, 0, 0)))"]
-mismatch = "B 12-11 台上逐帧（CampPullPctLoX_mcp_1211_175631，work/re/b1211_pk）：不是霰弹衰减（一发 13.1 对 13.4）；受损减速已改（30 % 血走 75 %，撤退 43-45 = 台上）。剩：台上四辆一路纵队到、维和集火领头一辆，它撤走后维和追出 150-190、近身打死另三辆，只一辆回厂卖 750；模拟器整队排 2x2 方阵（程序按随机散开挑队形模板，模型只有方阵）、开火点叠在一处，维和分散打，只死一辆、三辆回厂卖 2250"
+# B 12-11 (work/re/b1211_pk): the three that die die because the team comes as the bench's two formation moves, a
+# north-south row 69 apart (f26 the form-up, f65 the go about the plant: tactics._formation) and the 30 % tanks
+# drive at MaxSpeedDamaged; with the model's old 2 x 2 and one shared fire spot one died and three sold for 2250
 
 [[reading]]
 id = "pullback_threshold_high_returns_before_recycling"
@@ -1344,6 +1346,7 @@ scene = {build = "aipullpcthi", check = "a", until = 40.0}
 bench = "high 0.5: alive 3 s24-25, 2 s26, 1 s27, 0 from s28 (Crane recycling); 12-11 CampPullPctHiX (ra3ext): home 4 s24.93, alive 3 s26-27, 2 s28, 1 s28.93-29.93, 0 from s31 -- the 45 a second way home (under a third: MaxSpeedDamaged) ends at 60 once the Crane's drones heal them past a third; the simulator has no Crane drones (0 from s32)"
 proves = "simai pullback: the returned tanks are recycled at the Crane"
 expect = "win(32, 39, '坦克数') == [0] * 8"
+mismatch = "B 12-11 队形改成台上的一条南北线后，模拟器回家 4 在 s29（台上 s24.93）、0 从 s34（回收 5 s，台上 6 s，回收本身对）：前车在台上 f172 就掉头（y 2820），模拟器 f190 才掉头（y 2736），多走 85 来回——撤退检查的拍子 / 转向时机（原来就差，2x2 时前车靠后掩住了）；另 1 s 是模拟器起重机没有维修无人机"
 
 # Bench readings of benches/ai/tactics/checks.py#engine_aireactive (format: experimental/cnv/readings.py; runner: tests/conformance).
 # ReactiveDefenseRadius gates the chase (bench 2026-11-14).

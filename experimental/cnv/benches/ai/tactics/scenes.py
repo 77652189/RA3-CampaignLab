@@ -2133,6 +2133,12 @@ def aipullback_bench():
         return m
 
 
+    def drawn(m, scatter):
+        """The form-up draw the bench's AI made (Mission.scatter, tactics._form; FormationAssistant: 30 = 2Wide)."""
+        m.scatter = scatter
+        return m
+
+
     MISSION = {
         'aipull1':lambda: mission('CampAIPull1', factory=True),
         'aipull0': lambda: mission('CampAIPull0', factory=True, PullbackInjured='false'),
@@ -2186,7 +2192,7 @@ def aipullback_bench():
         'airev0': lambda: mission('CampAIRev0', ReverseMove='false'),
         # Identical passive carriers on both sides; body heading and goal object are
         # observations, while region counts alone cannot identify reverse travel.
-        'airev1t': lambda: mission('CampAIRev1T', observe=True),
+        'airev1t': lambda: drawn(mission('CampAIRev1T', observe=True), 30.0),     # bench: the four 2 x 2
         'airev0t': lambda: mission('CampAIRev0T', observe=True, ReverseMove='false'),
         # B round 196: airev1t with a second AI side (s6, its own index) laid out the same -- the recruit delay by index
         'airevidx': lambda: second_ai(mission('CampAIRevIdx', observe=True)),
@@ -2225,10 +2231,11 @@ def aipullback_bench():
         # D round 133: airevk1's start (the team forms f213, state 2 f242 with aim = a far foe 166+ off), then at LATE_AT
         # the check deletes the two foes and spawns one of the player's Guardians on each Hammer (checks/engine_aipullback
         # LATE_*): every member's nearest -- and only -- foe a few tens off, far inside d < R - 10 = 135
-        'airevk2': lambda: mission('CampAIRevK2', close='unit', observe=True, CleanupPowerAdvantage='1000.0',
-                                   UseGatherState='false'),
-        'airevk2o': lambda: mission('CampAIRevK2Off', close='unit', observe=True, CleanupPowerAdvantage='1000.0',
-                                    UseGatherState='false', ReverseMove='false'),
+        # their form-up draw not read: 2Wide as airev1t (INFERRED; the 2 x 2 is what their readings held on)
+        'airevk2': lambda: drawn(mission('CampAIRevK2', close='unit', observe=True, CleanupPowerAdvantage='1000.0',
+                                         UseGatherState='false'), 30.0),
+        'airevk2o': lambda: drawn(mission('CampAIRevK2Off', close='unit', observe=True, CleanupPowerAdvantage='1000.0',
+                                          UseGatherState='false', ReverseMove='false'), 30.0),
         # D round 135b ("注入摆"): airevk1 / 0 as they are (nothing deleted or spawned), plus the host's CNVCmd; the check's
         # plan moves the two foes beside the two team members at f250 (checks/engine_aipullback POKE_*)
         'airevkp1': lambda: mission('CampAIRevKP1', close='unit', observe='cmd', CleanupPowerAdvantage='1000.0',
@@ -2250,7 +2257,7 @@ def aipullback_bench():
         'airevsb': lambda: mission('CampAIRevSB', close='bearway', observe=True, CleanupPowerAdvantage='1000.0',
                                    SiegeWeaponBuffer='1000.0'),
     }
-    return dict(MISSION=MISSION, shared=SimpleNamespace(mission=mission))
+    return dict(MISSION=MISSION, shared=SimpleNamespace(mission=mission, drawn=drawn))
 
 
 def aipullpct_bench():
@@ -2263,11 +2270,14 @@ def aipullpct_bench():
     mission = aipullback_bench()["shared"].mission
 
 
+    drawn = aipullback_bench()["shared"].drawn
+    # both benches drew a row both times (12-11 CampPullPctHiXX / CampPullPctLoY: f26 and f65 the four one line 69
+    # apart); which NWide past 4Wide is not read
     MISSION = {
-        'aipullpctlo': lambda: mission('CampPullPctLo', factory=True, faction='Soviet',
-                                     PullbackInjuredHealthPct='0.2'),
-        'aipullpcthi': lambda: mission('CampPullPctHi', factory=True, faction='Soviet',
-                                     PullbackInjuredHealthPct='0.5'),
+        'aipullpctlo': lambda: drawn(mission('CampPullPctLo', factory=True, faction='Soviet',
+                                           PullbackInjuredHealthPct='0.2'), 400.0),
+        'aipullpcthi': lambda: drawn(mission('CampPullPctHi', factory=True, faction='Soviet',
+                                           PullbackInjuredHealthPct='0.5'), 400.0),
     }
     return dict(MISSION=MISSION)
 

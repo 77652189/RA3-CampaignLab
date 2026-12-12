@@ -71,6 +71,11 @@ class Settings:
         return self._mission('sides', {})
 
     @property
+    def scatter(self):
+        """A bench's pinned form-up scatter (Mission.scatter: the AI's draw that picks the formation); None: drawn."""
+        return self._mission('scatter', None)
+
+    @property
     def facts(self):
         """The mission's facts ('dual bases', 'expansion', ...)."""
         return view(self._w.m.facts)

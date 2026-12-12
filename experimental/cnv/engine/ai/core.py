@@ -259,6 +259,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
                                        gather_point=lambda ai, tac: self.world.waypoints.get(getattr(tac, 'gather', '')
                                                                                            or None))
         self.tactics.rng = random.Random(h.seed)    # state 2's RandomTargetScoreModifier / TimeToKeepTarget
+        self.tactics.scatter = h.settings.scatter   # a bench's pinned form-up draw (None: tactics.rng's)
         self.hook('tactics', self.tactics)
         self.targets = tg.TargetsBlock(h.data_of('targets'), self.active, lambda ai, f: self.view,
                                        lambda ai, st: self.home, home=self.home, base_of=self.base_of,
