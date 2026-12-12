@@ -717,6 +717,7 @@ KNOWN = {
     ('命令', '技能 SpecialPowerReturnToProducer'): first('a7', '技能 SpecialPowerReturnToProducer', 'AlliedFighterAircraft 的原版特殊能力：玩家能点，模拟器只记日志、没有效果'),
     ('命令', '技能 SpecialPower_Bark'): first('a2', '技能 SpecialPower_Bark', 'AlliedScoutInfantry 的原版特殊能力：玩家能点，模拟器只记日志、没有效果'),
     ('命令', '技能 SpecialPower_CNV_Beacon_Pull'): first('a5', '技能 SpecialPower_CNV_Beacon_Pull', 'CNV_Beacon 的"pull"：玩家能点，但模拟器只记日志、没有效果（order_power 只对造结构 / 超武'),
+    ('命令', '技能 SpecialPower_CNV_Blink'): first('a5', '技能 SpecialPower_CNV_Blink', 'CNV_Beacon 的"blink"：右键闪现靠注入（D249，能力表 sim=False），模拟器里右键只走路'),
     ('命令', '技能 SpecialPower_CNV_ChronoDeck'): first('a8', '技能 SpecialPower_CNV_ChronoDeck', 'CNV_Liberty 的"jump"：玩家能点，但模拟器只记日志、没有效果（order_power 只对造结构 / 超'),
     ('命令', '技能 SpecialPower_JapanAntiInfantryInfantryBonzai'): first('j4', '技能 SpecialPower_JapanAntiInfantryInfantryBonzai', 'JapanAntiInfantryInfantry 的原版特殊能力：玩家能点，模拟器只记日志、没有效果'),
     # B round 229: the campaign overrides' abilities, hidden while inherited_text stopped at the override

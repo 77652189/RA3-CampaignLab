@@ -5,8 +5,8 @@ without it they walk. No expectations: the simulator plays no bench clicks.
 Probe readings (rounds 186-190, a CNVBlink host, one trooper): the right-click move 0x214 carries only the point; a
 hand-clicked blink is one 1ff message (power, point, object under the cursor, caster); alone or boxed with others he
 blinks, others walk; in his reload or past MaxDistance he walks (CampBlinkBlink_mcp_1122_221252 / _221709).
-  blink  box both, right-click near (both blink), again in their reload (both walk), wait 60 s, ~300 away (past 200:
-         both walk); work/re/d249_blink.py drives the same with and without the launcher
+  blink  box both with the Guardians, right-click near (both blink, the tanks walk), boxed again in their reload
+         (all walk), wait 60 s, boxed, ~300 away (past 200: walk); work/re/d249_blink.py plain: without the launcher
 """
 from maps import island
 from parts import Mission, Test
@@ -36,9 +36,11 @@ def blink(m):
     rc = lambda x, y: ('bench_click', dict(x=x, y=y, world=False, right=True, look=True))
     box = lambda x0, y0, x1, y1: ('bench_box', dict(x0=x0, y0=y0, x1=x1, y1=y1, world=False, look=True))
     t = Test()
-    t.bench = [box(440, 440, 600, 580), rc(640, 470), w(3),            # both, short: two blinks
-               rc(600, 420), w(4),                                      # not boxed again, in their reload: they walk
-               w(60), rc(1050, 620), w(6)]                              # reloaded, ~300 away (past 200): they walk
+    # a hop drops them from the selection (D249), so each right-click boxes again; the box takes the Guardians too
+    every = (200, 250, 1000, 650)
+    t.bench = [box(*every), rc(640, 470), w(3),                         # mixed, short: both blink, the tanks walk
+               box(*every), rc(560, 540), w(4),                         # in their reload: everyone walks
+               w(60), box(*every), rc(1050, 620), w(6)]                 # reloaded, ~300 away (past 200): walk
     t.expect = []
     return t
 

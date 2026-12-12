@@ -8,7 +8,9 @@ import plan
 
 
 def mission(name='CampA5'):
-    return plan.mission('a5', name)
+    m = plan.mission('a5', name)
+    m.ext = True    # the beacon trooper's right-click blink (D249); ra3ext only through our launcher (ADR 0028)
+    return m
 
 
 # the builds this module makes (cnv/registry.py): build name -> mission factory
