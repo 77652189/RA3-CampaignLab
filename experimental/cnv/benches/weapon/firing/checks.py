@@ -525,21 +525,31 @@ def engine_akclip():
     hit 1 + 1000 x hit 2 + hit 3; check a reads the base lane, b the high one. Hypotheses, frames after the first hit (ceil(s x 15)):
       every range at Min (main)  0 2 4 | 13 15 17     FiringDuration mean, reload Min (patch)  0 3 6 | 16 19 22
       FiringDuration drawn per shot: gaps of 2-5 that differ shot to shot and lane to lane.
+    d / e (D1, does the game take CampaignOverrides' weapons?): a Tesla trooper on a 2 500 Hammer (TESLA 100 %, 100 a
+    shot = 4 %, two thresholds a shot), d p1 on s1, e s1 on p1. The overrides leave its damage alone but set its
+    PreAttackDelay 1.5 (retail 0.5): one shot each clip (FiringDuration 1.3-1.7, reload 0.3-0.7), so a cycle is 33-45
+    frames retail, 48-60 overridden. Its damage is not overridden either: e's thresholds show s1's x 1.1 on it too
+    (4.4 % -> the third shot crosses three thresholds) or not (4 %: two a shot).
     """
     from maps import probe_range
     from parts import Mission, Script, Test
 
-    ORDER, RUN, CLIPS = 6.0, 20, 4
-    LANES = ('base gun', 'high gun', 'order gun')       # c (order gun): sides swapped, an s1 conscript on a p1 Hammer
+    ORDER, CLIPS = 6.0, 4
     missile = engine_missile()['shared']
+    AK, TESLA, TESLA_TARGET = 'SovietAntiInfantryInfantry', 'SovietHeavyAntiVehicleInfantry', 'CNV_TeslaTarget'
+    # check: (site, shooter, its side, target, run s); c (order gun): sides swapped, an s1 conscript on a p1 Hammer
+    LANES = (('base gun', AK, 'p1', missile.TARGET_ID, 20), ('high gun', AK, 'p1', missile.TARGET_ID, 20),
+             ('order gun', AK, 's1', missile.TARGET_ID, 20), ('removed gun', TESLA, 'p1', TESLA_TARGET, 30),
+             ('switch gun', TESLA, 's1', TESLA_TARGET, 30))
 
 
     def mission():
-        m = Mission(name='CampAkClip', map=probe_range, units=[missile.target(health=125.0)], facts={})
-        for i, site in enumerate(LANES):
-            us, them = ('s1', 'p1') if i == 2 else ('p1', 's1')
-            m.put('SovietAntiInfantryInfantry', site, side=us, role=f'ak {i}', name=f'UNIT - CNV Ak {i}')
-            m.put(missile.TARGET_ID, site, 0, 100, side=them, role=f'ak target {i}', name=f'UNIT - CNV Ak Target {i}')
+        m = Mission(name='CampAkClip', map=probe_range, facts={},
+                    units=[missile.target(health=125.0), missile.target(TESLA_TARGET, health=2500.0)])
+        for i, (site, shooter, us, target, _) in enumerate(LANES):
+            them = 'p1' if us == 's1' else 's1'
+            m.put(shooter, site, side=us, role=f'ak {i}', name=f'UNIT - CNV Ak {i}')
+            m.put(target, site, 0, 100, side=them, role=f'ak target {i}', name=f'UNIT - CNV Ak Target {i}')
         return m
 
 
@@ -564,13 +574,14 @@ def engine_akclip():
                     ('SET_COUNTER_TO_COUNTER', 'CNV_Ak_Stamp', 'CNV_Ak_Clock'),
                     ('COUNTER_MATH_VALUE', 'CNV_Ak_Stamp', 2, 1000 ** (2 - k)),
                     ('COUNTER_MATH_COUNTER', counter, 0, 'CNV_Ak_Stamp')]))
-        t.expect = [('夹1', 0, 'ever>=', 1, RUN)]
-        t.bench = [('bench_watch', dict(seconds=RUN, every=1, sheet=False, lines=len(t.counters)))]
+        run = LANES[lane][4]
+        t.expect = [('夹1', 0, 'ever>=', 1, run)]
+        t.bench = [('bench_watch', dict(seconds=run, every=1, sheet=False, lines=len(t.counters)))]
         return t
 
 
     MISSION = {'engine_akclip': mission}
-    CHECKS = {'engine_akclip': {k: (lambda m, i=i: frames(m, i)) for i, k in enumerate('abc')}}
+    CHECKS = {'engine_akclip': {k: (lambda m, i=i: frames(m, i)) for i, k in enumerate('abcde')}}
     return dict(MISSION=MISSION, CHECKS=CHECKS)
 
 

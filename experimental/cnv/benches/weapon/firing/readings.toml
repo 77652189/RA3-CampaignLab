@@ -590,3 +590,26 @@ mismatch = """sim (FiringDuration Min) 4 9 21 | 26 30 38 | 47 55 60 | 64 77 81: 
 (1.6 % a shot here, 1.25 shots a threshold) where the bench's does 5 (2 %; c, an s1 conscript on a p1 Hammer: 8 15 21 |
 32 39 45 | 45 58 65 | 72 86 93 = 2.2 %, 5 x 1.1); its clip is 17 frames (Min) against the bench's 23. Fixing the timing
 alone (work/re/a/a599_drawn_timing.patch) breaks 16 groups: Min x Damage 4 cancels the two (A599, handoff.md)"""
+
+[[reading]]
+id = "the_tesla_trooper_waits_its_retail_pre_attack_not_the_campaign_override"
+scenes = {d = {build = "engine_akclip", check = "d", until = 26, shot_clock = true}, e = {build = "engine_akclip", check = "e", until = 26, shot_clock = true}}
+bench = """2026-12-12 (A599 D1, work/logs/a599_akclip_de.log), threshold frames from the order (two a shot): d 11 11 49 49 89 89
+131 131 166 166 208 208; e 14 14 49 49 91 91 91 131 131 170 170 208: first shot 11 / 14, then 35-42 apart (mean 39.4)"""
+proves = """the game fires CampaignOverrides' SovietHeavyAntiVehicleInfantryTeslaGun at retail's PreAttackDelay 0.5 (8 frames:
+a cycle of 8 + FiringDuration 1.3-1.7 + ClipReloadTime 0.3-0.7 = 33-45), not the override's 1.5 (48-60): the overrides'
+WeaponTemplates are not in effect (D1; with the AK47 still doing 5, not their 4)"""
+let = {hits = "lambda rs: sorted({h for k in (1, 2, 3, 4) for v in [rs[-1]['夹%d' % k]] for h in (v // 1000000, v // 1000 % 1000, v % 1000)})"}
+expect = ["all(s[0] <= 16 and all(33 <= y - x <= 45 for x, y in zip(s, s[1:])) for s in (hits(d), hits(e)))"]
+mismatch = """sim 25 73 121 169 217 265 (d and e): the override's PreAttackDelay 1.5 and FiringDuration / reload at Min, 48 a shot
+(engine/data/weapons.py merges CampaignOverrides into the weapons, 44b9bc56)"""
+
+[[reading]]
+id = "an_s1_tesla_trooper_also_does_a_tenth_more"
+scenes = {d = {build = "engine_akclip", check = "d", until = 26, shot_clock = true}, e = {build = "engine_akclip", check = "e", until = 26, shot_clock = true}}
+bench = """2026-12-12 (A599 D1, work/logs/a599_akclip_de.log): d (p1 on s1) two 2 % thresholds a shot all six shots; e (s1 on
+p1) three at its third shot (91 91 91)"""
+proves = """s1's x 1.1 is not the conscript's alone: a Tesla trooper, whose damage no override touches, does 100 x 1.1 = 4.4 % of a
+2 500 Hammer (three thresholds at 13.2 %) where p1's does 4 %"""
+let = {hits = "lambda rs: [h for k in (1, 2, 3, 4) for v in [rs[-1]['夹%d' % k]] for h in (v // 1000000, v // 1000 % 1000, v % 1000)]"}
+expect = ["all(hits(d).count(f) == 2 for f in set(hits(d)))", "sorted(hits(e)).count(sorted(set(hits(e)))[2]) == 3"]
