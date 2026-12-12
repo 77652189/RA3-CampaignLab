@@ -76,7 +76,7 @@
 
 **现状（12-12 查）**
 - 桌面"红警3 · 战役实验室"快捷方式仍指 `mshta Play_CampShell.hta` → `RA3.exe`：**不注入、不查新旧**。第 7 节那个深色窗（`play.py gui`）做好了，但没有入口指向它；所以玩家今天双击进的关走的是"不经启动器"那条退路（J1/J2 接进的同速 / 密集按钮不在）。
-- **D251（12-12）改了**：`launcher.py --desktop`（在主仓库跑）把快捷方式改指 `pythonw.exe "<主仓库>\experimental\cnv\play.py" gui --game steam`，名字、图标、说明不变；`play.hta` 模板和装好的 `Play_CampShell.hta`、`last_edition.txt` 删掉（语言改由设置页存）。`Play_<关>.bat` 是台子各单关构建的开发入口、不是玩家入口，留着。顺带修：`play.py status` 一直崩（新算的指纹关号是整数、读回的 JSON 键是字符串，排序时类型不同），gui 点"开始"第一步就是它——所以修之前点开始只会卡在"正在检查…"。
+- **D251（12-12）改了**：`launcher.py --desktop`（在主仓库跑）把快捷方式改指 `pythonw.exe "<主仓库>\experimental\cnv\play.py" gui --game steam`，名字、图标、说明不变；`play.hta` 模板和装好的 `Play_CampShell.hta`、`last_edition.txt` 删掉（语言改由设置页存）。`Play_<关>.bat` 是台子各单关构建的开发入口、不是玩家入口，留着。顺带修：`play.py status` 一直崩（新算的指纹关号是整数、读回的 JSON 键是字符串，排序时类型不同），gui 点"开始"第一步就是它——所以修之前点开始只会卡在"正在检查…"。第 8 步验收（12-12）：打开快捷方式 8 s 出窗口（`pythonw … play.py gui --game steam`，进程里没有 mshta），关后不留进程；"开始"那条链在真游戏上窗口化跑 60 s（`play.py run --game steam`，CampShell）：`inject=yes`、`dll_loaded=yes`、`cap: name=uicell state=ok`，关后进程表没有我们的进程。**没做**：用户双击 → 开始 → 进 a1 选兵看同速按钮（Steam 上没有走菜单的工具，要用户点；装好的 CampShell 现在报"旧了"，会先弹"照旧开始？"）；Steam 直接开原版复验（这次没碰原版入口）；E1 第 6 条截图给用户看。
 - 游戏里：主菜单 → 战役 → 阵营卡片（盟军卡 = 我们的，苏联、帝国两张是占位字）→ 章节列表 9 格 → 原版难度选择 → 播报 → 进关（`shell.py`，外壳线）。
 
 **E1 游戏外：启动器窗口**
