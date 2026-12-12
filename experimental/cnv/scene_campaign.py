@@ -418,6 +418,19 @@ def adapt(k, mission, maps, assets=None):
     return replace(lv, map_edits=(edit,), border_names=('whole',))
 
 
+def keep_radar(spec):
+    # The shell appends briefing thumbnails after the map's radar images. Keep
+    # the briefing screens and let the terrain's two TGA files win in-game.
+    def screens(draw):
+        def files(m):
+            return [(path, data) for path, data in draw(m) if not path.lower().endswith('.tga')]
+
+        return files
+
+    levels = tuple((k, replace(lv, map_files=tuple(map(screens, lv.map_files)))) for k, lv in spec.levels)
+    return replace(spec, levels=levels)
+
+
 def campaign(assets=None):
     import shell
     import buildstamp
@@ -442,7 +455,7 @@ def campaign(assets=None):
     spec = shell.campaign(specs, name=name, lang='zh', fallback=fallback)
     if package.game_running():
         raise RuntimeError('Close the game before installing the campaign')
-    out = package.build_mod(spec, package.mod_folder(name))
+    out = package.build_mod(keep_radar(spec), package.mod_folder(name))
     buildstamp.write(out, stamp)
     return out
 
