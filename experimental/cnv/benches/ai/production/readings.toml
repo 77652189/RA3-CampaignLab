@@ -1987,15 +1987,18 @@ proves = "simai build states: the first barracks pick turns on K's time in frame
 expect = "first(chosen) is not None and (first(other) is None or first(chosen) < first(other))"
 
 [[reading]]
-id = "the_nearby_multiplier_turns_the_first_pick_against_the_infantry_at_the_yard"
+id = "the_nearby_multiplier_brings_peacekeepers_early_against_the_infantry_at_the_yard"
 scene = {build = "aisknr4", check = "z", until = 170}
-each = [{build = "aisknr4", chosen = "维和总数", other = "标枪总数"}, {build = "aisknr0", chosen = "标枪总数", other = "维和总数"}]
+each = [{build = "aisknr4", lo = 0, hi = 60}, {build = "aisknr0", lo = 140, hi = 999}]
 item = "AI 人格/AIPersonalityDefinition.UnitBuilderEnemyNearbyMultiplier"
 bench = """\
-B 11-27 (ten Guardians at home, ten Peacekeepers inside 800 of the AI's yard): aisknr4 (stock 4) Peacekeeper first \
-(s32), Javelin s37; aisknr0 (multiplier 0) Javelin first (s32), Peacekeepers 0 to s143"""
+B 11-27 / 12-11 (ten Guardians at home, ten Peacekeepers inside 800 of the AI's yard): aisknr4 (stock 4) the first \
+Peacekeeper s32 (11-27) / s46 (12-11); aisknr0 (multiplier 0) Peacekeepers 0 to s143. Which comes first on aisknr4 \
+is luck: the third order (f414, after two dogs) was a Peacekeeper on 11-27, a Javelin in both 12-11 runs. Expected \
+efficiency there (D's aiex, CampSkNr4E_mcp_1211_160153): Javelin 62.72 / Peacekeeper 59.23 (simulator 66.07 / \
+56.54), both counting the dog still in the barracks"""
 proves = "simai build states: the expected-enemy weight of units near the AI's base is times UnitBuilderEnemyNearbyMultiplier"
-expect = "first(chosen) is not None and (first(other) is None or first(chosen) < first(other))"
+expect = "lo <= (999 if first('维和总数') is None else first('维和总数')) <= hi"
 
 [[reading]]
 id = "the_nearby_multiplier_counts_only_inside_the_nearby_distance"
