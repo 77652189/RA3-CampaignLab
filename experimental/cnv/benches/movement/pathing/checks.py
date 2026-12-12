@@ -1386,7 +1386,7 @@ def engine_facewp():
     f61..68 is retained privately; exact order phase is not claimed by this replay.
     Named objects (engine_facenamed:c): alpha faces the observer, beta faces
     alpha through a sequential <This Object> step, and control stays east.
-    Predicted stable hull headings: -120 / 180 / 0. See work/re/x16_face_named.md.
+    Predicted stable hull headings: -120 / 180 / 0. See work/re/x/x16_face_named.md.
     Team (engine_teamface:d): after explicit assignment, both members face the observer
     and the outside tank stays east. See work/re/handoff-x-archive.md (X42).
     """

@@ -6,7 +6,7 @@ and one in the lane with a preplaced conscript to verify the type counter.
 
 The preplaced hosts crash during map entry. Runtime creation separates the
 two hosts by six seconds; the bench recorded only through s13.07, with no
-members counted at either host. See work/re/x142_hordepayload.md.
+members counted at either host. See work/re/x/x142_hordepayload.md.
 """
 from maps import probe_range
 from parts import Mission, Script, Test, Unit, counted, square

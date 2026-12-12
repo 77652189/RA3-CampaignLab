@@ -247,52 +247,52 @@ _NOT_IN_SIM = '已核（11-08）：模拟器没有这个效果'
 NOTES = {
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanSentinelVehicle'): (
         TODO, 'X54：1.12 台上基础版工厂扣 500 出一辆运输车，资料片原工厂和哨兵具名存活位全程为 0。'
-        '1.12 SDK 无原按钮定义，原按钮未施测；见 work/re/x54_sentinel_prod.md。'),
+        '1.12 SDK 无原按钮定义，原按钮未施测；见 work/re/x/x54_sentinel_prod.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiVehicleVehicleTech1'): (
         GUESSED, 'X50：预摆基础版工厂在授予二级科技后重按，扣 1000 产一辆海啸；只升级、不重按的一局全窗未扣款出车。'
-        '两局稳定窗与模型相符。资料片原宿主及生产时序仍待核对；见 work/re/x50_tsunami_button.md。'),
+        '两局稳定窗与模型相符。资料片原宿主及生产时序仍待核对；见 work/re/x/x50_tsunami_button.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiStructureVehicle'): (
         GUESSED, 'X51：预摆基础版工厂两次按键，期间授予三级科技的一局扣 1800 产一辆波能炮，二级对照全窗未扣款出车。'
-        '两局稳定窗与模型相符。资料片原宿主及精确生产时序仍待核对；见 work/re/x51_wave_force.md。'),
+        '两局稳定窗与模型相符。资料片原宿主及精确生产时序仍待核对；见 work/re/x/x51_wave_force.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiVehicleVehicleTech3'): (
         GUESSED, 'X52：预摆基础版工厂两次按键，期间授予三级科技的一局扣 2000 产一辆鬼王，二级对照全窗未扣款出车。'
-        '两局稳定窗与模型相符。资料片原宿主及精确生产时序仍待核对；见 work/re/x52_king_oni.md。'),
+        '两局稳定窗与模型相符。资料片原宿主及精确生产时序仍待核对；见 work/re/x/x52_king_oni.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ConstructJapanAntiInfantryVehicle'): (
         GUESSED, 'X49：预摆基础版工厂实测扣 800 产一辆天狗，随后运输车对照扣 500 产一辆，稳定读数与模型相符。'
-        '脚本生成的基础版工厂存活但不扣款、不出车，模型会出车。两局资料片原工厂存活位均为 0；见 work/re/x49_tengu_button.md。'),
+        '脚本生成的基础版工厂存活但不扣款、不出车，模型会出车。两局资料片原工厂存活位均为 0；见 work/re/x/x49_tengu_button.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleAlliedGunshipAircraft'): (
         TODO, 'X48：1.12 台用 SDK SampleMod 炮艇，两局均两架存活、模式位为 0；第二局两架均离地。'
-        '模拟器按键后模式位为 1，缺台上按钮接受及当前武器读数；见 work/re/x48_gunship.md。'),
+        '模拟器按键后模式位为 1，缺台上按钮接受及当前武器读数；见 work/re/x/x48_gunship.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleTargetPainter'): (
         GUESSED, 'X38 两局：具名按键组模式位为 1，停用主炮；未按键组主炮使靶血降至 80% / 86%。'
-        '只对拍模式和停炮。两路第三方射手都未命中，缺独立标记／增伤读数，见 work/re/x38_guardianpainter.md。'),
+        '只对拍模式和停炮。两路第三方射手都未命中，缺独立标记／增伤读数，见 work/re/x/x38_guardianpainter.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ActivateYurikoShieldRank3'): (
         TODO, 'X53：1.12 台两名 Izumi 的具名存活位均为 0，雅典娜对照存活且按键组退出就绪。'
-        '打包器未发布原按钮和技能查询，护盾效果仍待实测，见 work/re/x53_izumi_shield.md。'),
+        '打包器未发布原按钮和技能查询，护盾效果仍待实测，见 work/re/x/x53_izumi_shield.md。'),
     (ACTION, 'SKIRMISH_AI_CONSIDER_ENEMY_WHEN_BUILDING'): (
         TODO, 'X35：1.12 台两局交换资料片动作指定的敌人，均先造一枚电厂核心，再只在南区展开一座厂；'
-        '缺动作接受和选址实际采用的敌方玩家读数，保留未做，见 work/re/x35_build_enemy.md。'),
+        '缺动作接受和选址实际采用的敌方玩家读数，保留未做，见 work/re/x/x35_build_enemy.md。'),
     (ACTION, 'SKIRMISH_AI_DONT_CONSIDER_ENEMY_WHEN_BUILDING'): (
         TODO, 'X55：1.12 台对照与排除南侧敌人两局均先造一枚电厂核心，再只在南区展开一座厂；'
-        '已核对打包地图中的指令差异，缺实机动作接受和选址采用的敌方玩家读数，见 work/re/x55_exclude_enemy.md。'),
+        '已核对打包地图中的指令差异，缺实机动作接受和选址采用的敌方玩家读数，见 work/re/x/x55_exclude_enemy.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_ActivateCryoLeapSpecialPower'): (
         TODO, 'X34：打包器未发布原按钮。生成对照一局存活位始终为12，两名冷冻军团兵均未出现；'
-        '按键镰刀到点、未按键镰刀未到点。待能生成原宿主并发布原按钮再对拍，见 work/re/x34_cryoleap.md。'),
+        '按键镰刀到点、未按键镰刀未到点。待能生成原宿主并发布原按钮再对拍，见 work/re/x/x34_cryoleap.md。'),
     (CONDITION, 'SKIRMISH_COMMAND_BUTTON_READY_PARTIAL'): (
         TODO, 'X26 两局：人类队伍正常装卸，备位全程 0；日本 Hunt 电脑队伍的具名单位存活，队伍计数位和载员位未成立。'
-        '缺电脑玩家的有效队伍装载对照和条件返回观测，保留未做；见 work/re/x26_partial_ready.md。'),
+        '缺电脑玩家的有效队伍装载对照和条件返回观测，保留未做；见 work/re/x/x26_partial_ready.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY:Command_ToggleJapanFortressShipTransformMode'): (
         TODO, 'X23 engine_fortress_button:go 一局：海豚存活并到点，按键组和未按键组的 JapanFortressShip 具名存活位全程为 0。'
-        '脚本发出按钮动作，台上缺原宿主和按钮接受读数。原宿主可生成后再对拍；见 work/re/x23_fortress_button.md。'),
+        '脚本发出按钮动作，台上缺原宿主和按钮接受读数。原宿主可生成后再对拍；见 work/re/x/x23_fortress_button.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_UnPackAlliedMiner'): (GUESSED,
         'X12 engine_unpack_min:go 两局：普通矿车下令后到目标区，展开为前哨站并保留原名；未下令对照存活。'
-        '资料片原关模板 ep1_s03_alliedminer 的具名存活位始终为 0。保留推断，待原宿主可生成再对拍；见 work/re/x12_miner.md。'),
+        '资料片原关模板 ep1_s03_alliedminer 的具名存活位始终为 0。保留推断，待原宿主可生成再对拍；见 work/re/x/x12_miner.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_ArcherArrowBarrageSpecialPower'): (
         TODO, 'X8：资料片具名宿主为 JapanArcherInfantry。现用台子未发布箭雨按钮；生成对照一局 s1–s19 存活码均为 14，'
-        '征召兵和两目标存活，弓箭少女未出现。待有原宿主和按钮的运行环境再对拍，见 work/re/x8_archer.md。'),
+        '征召兵和两目标存活，弓箭少女未出现。待有原宿主和按钮的运行环境再对拍，见 work/re/x/x8_archer.md。'),
     (ACTION, 'NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_ActivateLaserGlaiveBlastSpecialPower'): (
         TODO, 'X9：资料片宿主为 JapanSentinelVehicle。台子未发布按钮；生成对照 s1–s20 存活码 14、两目标血量均为 100，'
-        '征召兵出现，原宿主未出现。待有原宿主和按钮的运行环境再对拍，见 work/re/x9_sentinel.md。'),
+        '征召兵出现，原宿主未出现。待有原宿主和按钮的运行环境再对拍，见 work/re/x/x9_sentinel.md。'),
     (ACTION, 'TEAM_SET_HEALTH'): (BENCHED, 'C engine_teamhp:a/b显式目标队守护者/征召兵血量100→25→75及100→75→25，同玩家异队/另一玩家守护者均保持100；四计数器为两成员实际血量百分比、异队血量组合码100100和逻辑帧。读数 benches/script/orders/readings.toml#engine_teamhp（A331 由逐帧回放测试迁入，每秒一行）；仅当前存活显式队伍成员的百分比设置切片，未来/死亡/缺名成员、AI实例、边界数值和精确派发相位仍gap，其他模板推广INFERRED；见work/re/c_teamhp_report.md'),
     (ACTION, 'NAMED_FACE_WAYPOINT'): (BENCHED, 'C engine_facewp:a及engine_facewpai:b两局；a仅人类玩家存活位7，无team/tstate朝向，b换AI观察宿主，原生hd甲0→180、乙0→117、未操作0，分别朝西/西北路点。tests/test_facewp_bench_c.py按名回放24组原始稳定朝向（全圈1度容差对应hd整数舍入），并断言存活位7；没有用位置不变替代朝向。转身复用既有移动器速率，精确命令/起转相位、移动中打断、缺名/死亡目标和其他模板仍gap或INFERRED；仅存活静止守护者的具名路点朝向切片，见work/re/c_facewp_report.md'),
     (ACTION, 'EXIT_SPECIFIC_BUILDING'): (BENCHED, 'C engine_exitbld:a/b两座公寓各装同玩家两队征召兵，交换具名目标西/东；指定楼两队均退出、另一楼仍驻，重复调用无误伤。进驻位15→12/3、区域码始终22、五兵两楼存活位127；读数 benches/script/orders/readings.toml#engine_exitbld（A333 由逐帧回放测试迁入）。区域人数包含楼内人员，探针保留原仅室外预测2/20；仅存活公寓具名退出切片，出门位置沿现有INFERRED近似，精确时序、其他容器/模板、缺名/死亡目标、取消进门仍gap；见work/re/c_exitbld_report.md'),
@@ -384,24 +384,24 @@ NOTES = {
         '供电位持续为 3；占领方切换局 s52–57 回放为 1，strict xfail。'
         'X112 两名盟友各需 300 时均能同时供电，普通电厂未生成；仅给一方设 Friend 时只有该盟友与占领方有电。'
         'X115 双盟友各需 500 时均恰好零余额，占领方余 425；稳定窗与回放相符，见 engine_alliedpower.readings.toml。'
-        '推广到其他配置的精确分电仍为推断，实际生效关系与撤销时机见 work/re/x111_alliedpower_revoke.md。'),
+        '推广到其他配置的精确分电仍为推断，实际生效关系与撤销时机见 work/re/x/x111_alliedpower_revoke.md。'),
     (MODULE, 'Behaviors/HeightDieUpdate'): (
         TODO, 'X67：屋顶与平地两局均生成原版及仅删模块气球。原版先在屋顶消失并伤到电厂，'
         '平地稍晚消失并伤到靶车；删模块两局都留在落区且靶标满血。模拟器缺固定投放和高度死亡触发，'
-        '具名回放 strict xfail；精确阈值和原生死亡派发仍 gap，见 work/re/x67_heightdie.md。'),
+        '具名回放 strict xfail；精确阈值和原生死亡派发仍 gap，见 work/re/x/x67_heightdie.md。'),
     (MODULE, 'Behaviors/GatherEjectUpdate'): (
         TODO, 'X69：原版两具名靶进中心区，步兵短暂报离地，两靶随后死亡；只删模块则两靶留在起点并存活。'
-        '外圈无扣血位，存活目标的抛出和伤害来源仍 gap；模拟器两侧均原地受伤，具名回放 strict xfail，见 work/re/x69_gathereject.md。'),
+        '外圈无扣血位，存活目标的抛出和伤害来源仍 gap；模拟器两侧均原地受伤，具名回放 strict xfail，见 work/re/x/x69_gathereject.md。'),
     (MODULE, 'Behaviors/InvalidTargetsDeathUpdate'): (
         TODO, 'X56：原版轰炸信标本体设失效位后仍与删模块对照一同活到寿命结束；移植模块的坦克也在攻击目标设位后存活。'
-        '两局稳定窗已回放，缺原生监视器绑定或释放读数，见 work/re/x56_invalidtargets.md。'),
+        '两局稳定窗已回放，缺原生监视器绑定或释放读数，见 work/re/x/x56_invalidtargets.md。'),
     (MODULE, 'Behaviors/SqueezeFlingUpdate'): (
         GUESSED, 'X173：170 单位普通车进束心，等距铁幕车、240 单位普通车及删模块对照留原位，稳定窗回放吻合。'
-        '单次移位及调度为 INFERRED，精确边界、轨迹、步兵击杀及效果到期仍 gap，见 work/re/x173_squeezefling_replay.md。'),
+        '单次移位及调度为 INFERRED，精确边界、轨迹、步兵击杀及效果到期仍 gap，见 work/re/x/x173_squeezefling_replay.md。'),
     (MODULE, 'Behaviors/ParabolicCurveUpdate'): (
         TODO, 'X57 原版一级毁灭空袭伤车，飞机所有权及近区计数为 0。X82 原版首伤第 222 帧，'
         '移镜头后第 247–637 帧两块跨阵营航空区均为 0，血量 94%→4%；删模块局第 150 帧开始报异常，'
-        '无 HUD 样本。缺首伤前画面和可归属的飞机出生、轨迹，见 work/re/x82_parabolic_track.md。'),
+        '无 HUD 样本。缺首伤前画面和可归属的飞机出生、轨迹，见 work/re/x/x82_parabolic_track.md。'),
     (MODULE, 'Behaviors/SelectiveVisibilityBehavior'): (
         TODO, 'X58 左右换位均只有敌方原版信标隐去；X79 双向盟友／敌对的画面可见位为 15／11。'
         'X80 单向 Friend 仅在观察者指向主人时显示另一玩家的原版信标。X81 局内切换的可见位为观察者局 11/15/11、主人局恒 11，'
@@ -421,22 +421,22 @@ NOTES = {
         'X169 宿主方向恒 Friend，仅改观察者方向；动态原版信标 f306 首见、f384 首次采到隐藏，'
         '两次切换前后在区位均为 3，删模块对照可见。X184 两宿主转主后终点位仍为旧主的 3。'
         'X185 按名对拍三局的 OCL 生成、随车、删除和旧主归属；精确刷新帧、绘制回放和原生多人放置信标仍为 gap，'
-        '见 work/re/x185_selectivevisibility_replay.md。'),
+        '见 work/re/x/x185_selectivevisibility_replay.md。'),
     (MODULE, 'Behaviors/SetLocomotorSpeedUpdate'): (
         TODO, 'X59：三辆车和两名步兵存活，近距原版组未过线，删模块与空场组均第 53 帧过线；'
-        '模拟器三组均第 40 帧过线，具名回放 strict xfail，见 work/re/x59_autospeed.md。'),
+        '模拟器三组均第 40 帧过线，具名回放 strict xfail，见 work/re/x/x59_autospeed.md。'),
     (MODULE, 'Behaviors/ShipSlowDeath'): (
         TODO, 'X60：两组坠落体均在 f76 创建，保留/删模块最后更新为 f156/f155，两组均在 f156 使靶标掉血。'
-        '实际移除帧未观测，模拟器两组均未掉血，具名回放 strict xfail，见 work/re/x60_shipslowdeath.md。'),
+        '实际移除帧未观测，模拟器两组均未掉血，具名回放 strict xfail，见 work/re/x/x60_shipslowdeath.md。'),
     (MODULE, 'Behaviors/SuckUpObjectsUpdate'): (
         TODO, 'X61：两束均出现；保留模块的具名靶车 f83 升空、f107 报销毁，去模块组 f180 仍存活且无升空或销毁。'
-        '模拟器升空和销毁均未发生，具名回放 strict xfail，见 work/re/x61_suckup.md。'),
+        '模拟器升空和销毁均未发生，具名回放 strict xfail，见 work/re/x/x61_suckup.md。'),
     (MODULE, 'Behaviors/RenderStoredThingTemplate'): (
         TODO, 'X76 先吸走坦克的一局出现坦克形落物，未吸车局拍到卫星形落物。靶血分别降至 13% 和 21%。'
-        '两局碎片计数均为 0，缺碎片模板和存储项消费读数。具名回放 strict xfail，见 work/re/x76_storeddebris.md。'),
+        '两局碎片计数均为 0，缺碎片模板和存储项消费读数。具名回放 strict xfail，见 work/re/x/x76_storeddebris.md。'),
     (MODULE, 'Behaviors/UnitVisionBehavior'): (
         GUESSED, 'X77 两局间谍均入楼。原版间歇揭示车辆，只删观察者模块时发现位全窗为 0。'
-        '具名回放核对揭示有无，观察者更新时机仍 gap，见 work/re/x77_unitvision.md。'),
+        '具名回放核对揭示有无，观察者更新时机仍 gap，见 work/re/x/x77_unitvision.md。'),
     (MODULE, 'Behaviors/SlavedUpdate'): (GUESSED, '模拟器记录生成归属并通知生成模块子体死亡；E294 原版吸取无人机在 LeashRange 300/3000 两组都到达终点，回放均留在起点（checks/engine_leechdrone.readings.toml），跟随派发及牵引边界仍 gap，见 work/re/e294_slaved_follow.md'),
     (MODULE, 'Behaviors/RandomCrateCollide'): (
         GUESSED, 'X63 全零箱右键消耗、资金为 0，强制金钱箱给拾取方 1000，脚本过箱心均不领取。'
@@ -450,13 +450,13 @@ NOTES = {
         'X153 原版全零箱也增加一辆同主守护者坦克，原车存活并抵近，已对拍。'
         'X154–X156 仅改 SDK 箱名，守护者坦克、维和步兵和标枪兵均新增一个同模板、同主单位；推广到其他同配置模板为 INFERRED。'
         'X157/X162 只把治疗概率设为 100%，拾取者和距箱 70 的同主伤兵从 50% 回满，等距敌方及双向盟友仍 50%，回放相符；治疗半径和类型筛选为 INFERRED。'
-        'X163 两局距箱 70/105 的同主坦克分别 100%/50%；95 处东侧 50%，移到拾取者来向一侧后 100%。模型两局均给 95 处回满，东侧读数保留严格 xfail；治疗中心仍 gap，见 work/re/x163_randomcrate_heal_distance.md。'
+        'X163 两局距箱 70/105 的同主坦克分别 100%/50%；95 处东侧 50%，移到拾取者来向一侧后 100%。模型两局均给 95 处回满，东侧读数保留严格 xfail；治疗中心仍 gap，见 work/re/x/x163_randomcrate_heal_distance.md。'
         'X158 只把老练奖励概率设为 100%，拾取者和距箱 40 的同主老兵升精英，脚本过点者仍为老兵，回放相符；升阶半径和上限为 INFERRED。'
-        'X159 只把炸弹概率设为 100%，拾取者和距箱 40 的同主及敌方坦克死亡，120 处不受伤，回放相符；天启剩 1818.8/3000，模型剩 1848.75，伤害量仍有差异。武器关联为 INFERRED，见 work/re/x159_randomcrate_bomb.md。'
-        'X160 只把迷雾奖励概率设为 100%，右键消箱后远处三靶可见，脚本过点留箱；回放相符。全图及持续到任务结束为 INFERRED，见 work/re/x160_randomcrate_shroud.md。'
-        'X161 只把属性奖励概率设为 100%，右键消箱、脚本过点留箱；拾取者与邻兵首击均掉 5 血，回放核对消耗与满血位。实际奖励字段待证，见 work/re/x161_randomcrate_attribute.md。'
-        '随机箱的其他拾取者、其他奖励模板、混合概率和 AI 拾取仍 gap，见 work/re/x156_randomcrate_javelin.md。'),
-    (MODULE, 'Behaviors/SpawnCrateUpdate'): (TODO, 'X64 两局：三种预摆 MP 箱均计到；第二局四宿主和堵位兵存活，s1–36 为 255/0/0/0。中立和玩家空地宿主均未计到新箱，缺生成资格和派发事件，阻挡规则仍 gap；见 checks/engine_spawncrate.readings.toml、work/re/x64_spawncrate.md。'),
+        'X159 只把炸弹概率设为 100%，拾取者和距箱 40 的同主及敌方坦克死亡，120 处不受伤，回放相符；天启剩 1818.8/3000，模型剩 1848.75，伤害量仍有差异。武器关联为 INFERRED，见 work/re/x/x159_randomcrate_bomb.md。'
+        'X160 只把迷雾奖励概率设为 100%，右键消箱后远处三靶可见，脚本过点留箱；回放相符。全图及持续到任务结束为 INFERRED，见 work/re/x/x160_randomcrate_shroud.md。'
+        'X161 只把属性奖励概率设为 100%，右键消箱、脚本过点留箱；拾取者与邻兵首击均掉 5 血，回放核对消耗与满血位。实际奖励字段待证，见 work/re/x/x161_randomcrate_attribute.md。'
+        '随机箱的其他拾取者、其他奖励模板、混合概率和 AI 拾取仍 gap，见 work/re/x/x156_randomcrate_javelin.md。'),
+    (MODULE, 'Behaviors/SpawnCrateUpdate'): (TODO, 'X64 两局：三种预摆 MP 箱均计到；第二局四宿主和堵位兵存活，s1–36 为 255/0/0/0。中立和玩家空地宿主均未计到新箱，缺生成资格和派发事件，阻挡规则仍 gap；见 checks/engine_spawncrate.readings.toml、work/re/x/x64_spawncrate.md。'),
     (MODULE, 'Behaviors/CaptureAndGiveUpgradeBehavior'): (
         GUESSED, 'X65：占领一座军官学院后，所属玩家兵营产出的维和步兵拥有老兵军衔，删模块组同样占领并出兵但无老兵军衔。'
         'X78：只在一组摧毁学院，清走首兵后两组均从同一兵营出第二兵，仅保留学院组有老兵军衔。'
@@ -486,13 +486,13 @@ NOTES = {
         'X130：旧主 Enemy、接收方 Neutral 时首次转手同样授老兵衔；稳定窗回放吻合，接收方 Neutral 见证台上有、模拟器无，标 mismatch。'
          'X131：一座开局已有加一座从中立首次具名转入，台上新兵为精英，模拟器为老兵，标 mismatch。'
          '其他跨玩家共享和混合配置（含转入学院消失后）、五座及以上和精确发放时机仍 gap；'
-         '见 work/re/x131_veterancytech_mixed.md、work/re/x99_veterancytech_share_triple.md、work/re/x100_veterancytech_one_way.md、'
-        'work/re/x101_veterancytech_share_pair.md、work/re/x102_veterancytech_pair_one_way.md、'
-        'work/re/x103_veterancytech_share_quad.md、work/re/x104_veterancytech_quad_one_way.md、'
-        'work/re/x122_veterancytech_enemy_transfer.md、work/re/x123_veterancytech_friendly_transfer.md、'
-        'work/re/x124_veterancytech_receiver_transfer.md、work/re/x125_veterancytech_giver_transfer.md、'
-        'work/re/x126_veterancytech_neutral_transfer.md、work/re/x127_veterancytech_neutral_giver.md、'
-        'work/re/x128_veterancytech_neutral_receiver.md、work/re/x129_veterancytech_neutral_enemy.md、work/re/x130_veterancytech_enemy_neutral.md。'),
+         '见 work/re/x/x131_veterancytech_mixed.md、work/re/x/x99_veterancytech_share_triple.md、work/re/x/x100_veterancytech_one_way.md、'
+        'work/re/x/x101_veterancytech_share_pair.md、work/re/x/x102_veterancytech_pair_one_way.md、'
+        'work/re/x/x103_veterancytech_share_quad.md、work/re/x/x104_veterancytech_quad_one_way.md、'
+        'work/re/x/x122_veterancytech_enemy_transfer.md、work/re/x/x123_veterancytech_friendly_transfer.md、'
+        'work/re/x/x124_veterancytech_receiver_transfer.md、work/re/x/x125_veterancytech_giver_transfer.md、'
+        'work/re/x/x126_veterancytech_neutral_transfer.md、work/re/x/x127_veterancytech_neutral_giver.md、'
+        'work/re/x/x128_veterancytech_neutral_receiver.md、work/re/x/x129_veterancytech_neutral_enemy.md、work/re/x/x130_veterancytech_enemy_neutral.md。'),
     (MODULE, 'Behaviors/AttachUpdate'): (GUESSED, '部分：engine_attach a验证瞬移/跟随/父子状态；engine_attach_parent a验证简单模块脚本杀父后子活/清理链接，engine_attach_nocoll n验证AttachedObjectStatus不给NO_COLLISIONS；子死、单端删除已量（engine_attach_child/_delete、parent_delete）；原版模块死亡前无稳定链接，不推广死亡规则；恐怖机器人、谭雅C4（A422）、爆破无人机 JapanScoutInfantry（A548）按整块拆为单独项；吸血/解除/自主扫描仍gap'),
     (NUGGET, 'ActivateLaserNugget'): (NA, '纯表现：Lifetime/LaserId/HitGroundFX/OverShootDistance驱动LaserState/LaserDraw；engine_laser pair实测2/90/2/90，无附加伤害或首发延迟，test_simbench_c重放'),
     (MODULE, 'Behaviors/LaserState'): (NA, '纯表现：LaserId关联光束，起止粒子/骨骼/EndOffset与ObjectStatusValidation只控制光束表现；LaserStateModule.xsd无伤害字段；engine_laser pair匹配LaserDraw/State 201，伤害由独立DamageNugget给出，test_simbench_c重放2/90/2/90'),

@@ -3245,7 +3245,7 @@ def engine_teamgarr():
     templates are gaps; this probes ordinary infantry and two empty apartments.
     X6 c/d prediction: only the named conscript enters; west wins in c, east
     in d after west is replaced at the same position by a non-garrison building.
-    Read p1 conscript occupancy separately for each building. See work/re/x6_namedgarr.md.
+    Read p1 conscript occupancy separately for each building. See work/re/x/x6_namedgarr.md.
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
@@ -3902,7 +3902,7 @@ def engine_yurikodynamics():
     first goal. If it gates locomotion, only the control should reach it before
     clear. A fresh equal move after clear checks that both can walk again.
     Measured on 1.12: both base units reached both goals, the raw name read back
-    before clear, and neither expansion unit appeared. See work/re/x31_yurikodynamics.md.
+    before clear, and neither expansion unit appeared. See work/re/x/x31_yurikodynamics.md.
     """
     import benchscript as s8
     from maps import probe_border
@@ -3958,7 +3958,7 @@ def engine_evacbutton():
     The initial prediction was that only the named disabled vehicle would keep
     its crew inside. All three unloaded when the action ran before selection.
     When fired after selection, the grey HUD button persisted on the untreated
-    vehicle. Only the restored vehicle unloaded. See work/re/x32_evacbutton.md.
+    vehicle. Only the restored vehicle unloaded. See work/re/x/x32_evacbutton.md.
     """
     import benchscript as s8
     from parts import Mission, Script, Test, status
@@ -4033,7 +4033,7 @@ def engine_guardianpainter():
     The pressed tank should stop dealing cannon damage. A third-party shot
     at a painted target should do 1.5 times the control shot's damage.
     The bench read the mode and cannon difference. Neither striker hit in
-    either run, so the damage multiplier remains unmeasured (work/re/x38_guardianpainter.md).
+    either run, so the damage multiplier remains unmeasured (work/re/x/x38_guardianpainter.md).
     """
     from benches.weapon.firing.checks import engine_missile
     from benches.weapon.target_effects.checks import engine_weaponfx
@@ -4092,7 +4092,7 @@ def engine_izumishield():
 
     Spawn both pairs by the same action. Press one Athena's shield and compare
     its readiness with the idle Athena's. The Izumi button and readiness power
-    are unpublished in this packager; see work/re/x53_izumi_shield.md.
+    are unpublished in this packager; see work/re/x/x53_izumi_shield.md.
     """
     import benchscript as s8
     from maps import probe_range
