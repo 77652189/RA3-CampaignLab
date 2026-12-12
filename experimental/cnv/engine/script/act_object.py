@@ -179,7 +179,7 @@ def team_set_health(sim, name, a, script):
 
 
 def named_set_max_health(sim, name, a, script):
-    # (name, INT max, full too): retail Iga's trucks by difficulty. RA3 (work/re/ra3-script-reference.md): setMaxHealth(max,
+    # (name, INT max, full too): retail Iga's trucks by difficulty. RA3 (work/re/misc/ra3-script-reference.md): setMaxHealth(max,
     # SAME_CURRENTHEALTH) -- the hit points stay (clamped to a lower max), then 100 % if `full`. Bench 11-10
     # engine_maxhealth mh: 480 -> 240 hp, max 960 full 0: 25 %; full 1: 100 %; max 240 full 0, 120 off: 50 %
     b = sim.body(a[0])

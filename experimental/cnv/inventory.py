@@ -578,7 +578,7 @@ NOTES = {
 
 # Uprising only: actions / conditions only Uprising's campaign maps use, whose content type there is past the last
 # case of RA3 1.13's dispatch (actions >= 573, RA3's last 572; conditions >= 156, RA3's last 155; read 11-09 from the
-# Uprising maps' chunks against work/re/actions_map.json / conds_map.json). An RA3 mod cannot run them: 不涉及.
+# Uprising maps' chunks against work/re/misc/actions_map.json / conds_map.json). An RA3 mod cannot run them: 不涉及.
 _UPRISING = '起义时刻专有：动作 / 条件号在 RA3 1.13 的脚本分派里没有，RA3 的 mod 用不了'
 UPRISING_ONLY = {(ACTION, n) for n in (
     'NAMED_USE_LOGIC_COMMAND_ABILITY_ON_NAMED_POSITION', 'TELEPORT_STRUCTURE', 'TOGGLE_RADAR_UI',

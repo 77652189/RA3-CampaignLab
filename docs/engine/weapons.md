@@ -103,7 +103,7 @@
 
 探针 `engine_shot` 的 `armor`、`flank`、`vet` 三个检查，读数在文档串里。挨打的都是 10000 血的锤子，计数器记掉了几个百分点（刚开始掉的那一格也算，所以 6.25% 读作 7）。
 
-- **护甲表**：原版 156 个护甲模板 × 39 种伤害类型，`work/re/armor_table.csv`（不进公开仓库）。原版武器最常用的伤害类型是 EXPLOSIVE（54 个）、ROCKET（20）、AUTO_CANNON（18）、CANNON（14）。征召兵挨 TESLA 是 1000%。
+- **护甲表**：原版 156 个护甲模板 × 39 种伤害类型，`work/re/misc/armor_table.csv`（不进公开仓库）。原版武器最常用的伤害类型是 EXPLOSIVE（54 个）、ROCKET（20）、AUTO_CANNON（18）、CANNON（14）。征召兵挨 TESLA 是 1000%。
 - **一次伤害怎么算**（读程序）：射手那边，衰减后的伤害 × 第一个对得上的 `DamageScalarDetails` × 射手的 `DAMAGE_MULT`；挨打那边 × `DamageScalar` × 侧面/背面系数 × 该伤害类型的百分比 × 挨打单位的 `ARMOR` 修正。`HEALING` 什么都不乘；`UNRESISTABLE` 只乘 `DamageScalar` 和侧面/背面，不乘百分比和 `ARMOR`；`FORCE` 不乘 `ARMOR`。
 - **侧击**：正面 40%、偏 40° 还是 40%、侧面 42%、背面 44%。看的是开火那一刻攻击者站的位置。模拟器（第 186 轮，`combat.host.flank_of`）：持续火力、逐发命中、直线炮弹（发射那一刻算）都乘；`UNRESISTABLE` 也乘（`engine_inform_ai` 侧面矿车 68%）；`StripMaxHealthPercent` 跟着乘是推断；DOT、打驻军乘客不乘（没有来路，推断）。测试 `tests/test_simbench_c.py` 按 `engine_shot flank` 对拍。
 - **走动中的车体朝向**（第 187 轮，`engine_hull`）：朝南的锤子被派往北 / 东 / 身后 120，开火时分别吃背面 / 侧面 / 背面（40 / 44 / 42 / 44，第一个是原地不动的对照）；派往北、命令后 0.15 秒挨打就已经是背面。车体朝走的方向，短距离往后走也不倒车，转身快到台上量不出来。模拟器（`Sim.move`）：这一步动了的单位立刻朝这一步的方向（瞬间转身是推断）。测试 `tests/test_simbench_c.py::test_hull_...` 按 `turn` / `rate` 对拍。

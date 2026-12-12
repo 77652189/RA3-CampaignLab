@@ -13,7 +13,7 @@
 | 一座**真建筑**（KindOf STRUCTURE）挂到飞行载体上 | **不行**：`AttachUpdate` 放在建筑上不起作用，Range 200 和 1000 都不挂、不跟（第 1 节末） | 测 |
 | 不动的浮空建筑（浮岛、悬着的塔） | 逻辑上是地面建筑，模型画在高处：原版浮岛 `FI_FloatingFortressMainGun` 就是这样（`IMMOBILE` 建筑，"浮"只是美术）。地面单位照样打得到它、绕着它走 | 原版做法；我们没实测 |
 
-一句话：**会动的就是飞机，建筑感靠外观；建筑部件拆成跟着飞的单位。** 原版没有一个物体既是 STRUCTURE 又是 AIRCRAFT，也没有一座建筑带 Locomotor（`work/re/module_inventory.md` 的盘点）。
+一句话：**会动的就是飞机，建筑感靠外观；建筑部件拆成跟着飞的单位。** 原版没有一个物体既是 STRUCTURE 又是 AIRCRAFT，也没有一座建筑带 Locomotor（`work/re/misc/module_inventory.md` 的盘点）。
 
 ## 1. 本轮实测（`benches/movement/pathing/checks.py#engine_float`）
 

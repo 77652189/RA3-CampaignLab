@@ -1,6 +1,6 @@
 # 导弹：射程、飞行、追踪（愿望单第二项，第一批"追踪弹"）
 
-引擎线第 21 轮（2026-11-05），ADR 0019 第二层愿望单第二项。计划和分批在本机 `work/re/missile_plan.md`（不进 git）。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。
+引擎线第 21 轮（2026-11-05），ADR 0019 第二层愿望单第二项。计划和分批在本机 `work/re/misc/missile_plan.md`（不进 git）。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。
 
 探针：`experimental/cnv/benches/weapon/firing/checks.py#engine_missile`（`miss`、`flight` 两个检查，读数在文档串里）。
 

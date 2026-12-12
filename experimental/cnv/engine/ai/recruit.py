@@ -56,7 +56,7 @@ class Unit:
         a stale fire entry on a dead foe kept the Hammers out past the swap); firing, reloading or a pre-attack wait
         decide nothing (bench k2gate0 / k2gate1: a Guardian 60 s in pre-attack at a live foe in range is refused
         with the switch off, taken with it on). The range edge, weapon switching and the team fallback are not
-        benched (work/re/k2_recruit_gate_1119.md)."""
+        benched (work/re/misc/k2_recruit_gate_1119.md)."""
         b, observe = self.body, self.observe
         if observe is None or not b.alive:
             return False

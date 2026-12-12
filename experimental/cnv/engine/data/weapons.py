@@ -522,7 +522,7 @@ def _weapons(texts, base_table=None):
 def _pre_per_clip(w, shots):
     """The PreAttackDelay seconds one clip of `shots` waits: before every shot (PER_SHOT, the default), before the
     clip's first (PER_CLIP), none in a long fight (PER_TARGET / PER_ATTACK: once per target). The game's weapon goes
-    CoolDown -> PreFire -> Fire, the pre-attack after the shot delay, not under it (read 1.13, work/re/fire_state.md;
+    CoolDown -> PreFire -> Fire, the pre-attack after the shot delay, not under it (read 1.13, work/re/misc/fire_state.md;
     Generals Weapon::getPreAttackDelay); bench engine_ocl a 2026-11-08: the Athena's round comes every ~5.3 s =
     pre-attack 2 + firing 2 + reload 1.1."""
     kind = w.get('pretype', 'PER_SHOT')

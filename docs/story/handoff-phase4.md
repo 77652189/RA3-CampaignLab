@@ -51,7 +51,7 @@
 
 ## 仍有效的规矩与坑
 
-- 引擎行为先查 `docs/engine/` 下各篇（脚本参考原在本机 `work/re/ra3-script-reference.md`）；查不到写进汇报交引擎线，别在测试台试错。
+- 引擎行为先查 `docs/engine/` 下各篇（脚本参考原在本机 `work/re/misc/ra3-script-reference.md`）；查不到写进汇报交引擎线，别在测试台试错。
 - 字幕：游戏里军事字幕与配音字幕进同一累积框；功能句靠 `ctx.py` 的 `Talk`、`FUNC_HOLD`、`FUNC_LATE`、产物规则 `contract.said_once_and_on_time`；展示层 K1 / K5 检查在 `experimental/cnv/simshow.py`。没在游戏里验过的：对白面板里中文显示与保留时间、过场里只有面板字幕时小窗头像是否打架。
 - 策划案与代码同源（用户要求）：策划稿里手写坐标 / 数值要改成引用地图公开地点名或加检查（曾有停车点 x=2980 与地图 2830 对不上）；还没系统查过其它策划稿。
 - 过场画面是梯形（`model.LETTERBOX_BAND`、`in_letterbox`），不是矩形；`plans/a4.md` 里"约 820×345"是旧数，下次动该文件时改成"梯形，远边 1125 宽、近边 733、带高约 500"。

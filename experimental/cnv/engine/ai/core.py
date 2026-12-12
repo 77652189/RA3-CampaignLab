@@ -339,7 +339,7 @@ class Brain(Record, Spots, Reach, Micro, Build, Hunt, Orders, Recruit, Facts, Lo
         not re-pick; targets.TargetsBlock keeps what a team holds through tactics.held): a state whose team runs
         with a target picks no more. Without it the AlliedScout state (MaxTargets 2, unique targets) took two more
         of the player's three structures every think while its dog walked to the third, and BalancedAttackGround
-        had none to go for (work/re/simai.md round 43). A state holds one slot per copy (MaxTargets slots, round 44),
+        had none to go for (work/re/misc/simai.md round 43). A state holds one slot per copy (MaxTargets slots, round 44),
         so it picks while one of its slots has no busy team. Belongs in the targets block (A's); wired here meanwhile."""
         on = list(ai.states.on)
         busy = {}
