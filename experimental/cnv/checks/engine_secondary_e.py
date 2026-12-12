@@ -5,7 +5,7 @@ Only the listener include is removed in the control. Sample at frames 60,
 host alive=1, crew alive=2, crew ENCLOSED=4, player's Repair upgrade=8.
 Prediction on: 3/15/3; off: 3/7/3. These are module-consumption observations,
 not a claim about all passengers, weapon updates, visuals or exact timing.
-See work/re/e174_secondary.md for measurements and remaining gaps.
+See work/re/e/e174_secondary.md for measurements and remaining gaps.
 """
 from model import Script, Test
 import benchscript as s8

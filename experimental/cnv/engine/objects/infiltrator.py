@@ -344,7 +344,7 @@ class Infiltrators:
                 # phase/observer identity were not measured. Keep ordinary yards' delay.
                 self.observers.append((spy.owner, target, now))
                 world.gap('InfiltratorContain', target.template,
-                      '港口精确入楼/观察者/死亡清理/阻断到期未对拍，见 work/re/e201_port.md')
+                      '港口精确入楼/观察者/死亡清理/阻断到期未对拍，见 work/re/e/e201_port.md')
                 world.world.remove(spy, '进港渗透')
                 world.change()
                 continue

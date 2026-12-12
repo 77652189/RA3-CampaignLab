@@ -675,7 +675,7 @@ def engine_radar():
     measure frame, dish survival, support survival and sufficient power, NOT radar.
     Saved full frames must be inspected for the independent minimap output.
     SpellBook is linked over retail under its own id; no other radar host is placed.
-    This diagnostic alone does not register module coverage. See work/re/e158_radar.md.
+    This diagnostic alone does not register module coverage. See work/re/e/e158_radar.md.
 
     MEASURED 2026-11-15: both prerequisites PASS. On: f151=1/1/1,
     minimap terrain; f303=0/1/1, Allied emblem. Off: f149=1/1/1,
@@ -745,7 +745,7 @@ def engine_radar():
 
         INFERRED prediction: the dish lacks POWERED KindOf, so radar may remain
         available even when PLAYER_HAS_POWER becomes false. HUD decides the rule.
-        SpellBook isolation is identical to E158. See work/re/e159_radar_power.md.
+        SpellBook isolation is identical to E158. See work/re/e/e159_radar_power.md.
         """
         m = mission()
         m.name = 'CampRadarLowE'
@@ -774,7 +774,7 @@ def engine_radar():
 
         INFERRED prediction before bench: terrain -> terrain -> emblem.
         Independent named survival/power counters establish prerequisites; the
-        saved HUD frames decide radar output. See work/re/e160_radar_multi.md.
+        saved HUD frames decide radar output. See work/re/e/e160_radar_multi.md.
         MEASURED: f114=1/1/1 terrain, f197=0/1/1 terrain, f386=0/0/1 emblem.
         Slow-run wall-time expectations failed; retained without widening them.
         Named logic-frame replays assert the measured lifetime and HUD instead.
@@ -814,7 +814,7 @@ def engine_radar():
         INFERRED prediction: 100 -> 50 percent while alive, then destroyed;
         terrain before the lethal hit, emblem afterwards. Retail SlowDeath has
         an 8s destruction delay: this does not predict its exact unregister frame.
-        No delete, forced health, reveal, or radar toggle. See work/re/e161_radar_death.md.
+        No delete, forced health, reveal, or radar toggle. See work/re/e/e161_radar_death.md.
         MEASURED: f87=0/100, f95/f173=0/50 (gone/HP), terrain;
         f182=1/0 HUD shutdown transition, f192/f374=1/0 emblem. Support=1.
         Queue expectations PASS; exact unregister frame remains unmeasured.
@@ -855,7 +855,7 @@ def engine_radar():
         INFERRED prediction: outgoing local HUD terrain -> emblem; incoming
         emblem -> terrain. Both owners retain live yards/plants and power.
         Two runs observe the local HUD as old and new owner respectively;
-        no claim about the unobserved Soviet_4 HUD. See work/re/e162_radar_owner.md.
+        no claim about the unobserved Soviet_4 HUD. See work/re/e/e162_radar_owner.md.
         MEASURED: out f91 owner1 terrain -> f312 owner2 emblem;
         in f87 owner2 emblem -> f282 owner1 terrain; alive/support=1 throughout.
         Exact transfer callback timing and engineer capture remain gaps.

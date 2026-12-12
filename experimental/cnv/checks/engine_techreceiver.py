@@ -9,7 +9,7 @@ Counts include the source explicitly; they do not identify individual holders.
 No production, radius boundary, rectangular corner or exact update-clock claim.
 MEASURED on/off: both complete f330, baseline/grant/removed=15/15/15.
 Thus f180 holders are near 2/1, far 1/1; f300 both zero with factories alive.
-Original evidence: work/re/e167_techreceiver.md and on/off JSON.
+Original evidence: work/re/e/e167_techreceiver.md and on/off JSON.
 """
 import re
 from pathlib import Path

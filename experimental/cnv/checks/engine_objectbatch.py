@@ -110,7 +110,7 @@ def diagnostic(m):
     Initial hypotheses: neutral crate ownership permits pickup; HealthTrigger
     is a floor rather than an upper activation threshold. Both failed to
     produce an effect: arrived/status gates=111111, heal=50050, drain=100100.
-    Trigger causes remain gaps; see work/re/e146_objectbatch.md. No third run.
+    Trigger causes remain gaps; see work/re/e/e146_objectbatch.md. No third run.
     gates: arrival on/off=1/10, toggle on/off=100/1000, curtain=10000/100000.
     """
     for unit in m.units:

@@ -6,7 +6,7 @@ lane objects are alive with their declared owner/template at their placed
 locations, and all three discovery controls are hidden. This bit ends at entry.
 PAUSED after E149: only air passed; infantry/ship identity gates failed and
 port match was already discovered before entry. No effect coverage is claimed.
-See work/re/e149_infiltrator.md and handoff-e.md before another run.
+See work/re/e/e149_infiltrator.md and handoff-e.md before another run.
 
 E150 variant b is an unrun prerequisite diagnostic, not effect coverage. Each
 row independently publishes the 25 original conditions as a binary pass mask:
@@ -15,7 +15,7 @@ friendly host, spy, friendly spy, match, wrong, third (in that order);
 bits 22..24 = match/wrong/third hidden. All pass = 33554431. A missing
 bit identifies the failed predicate without changing its radius or threshold.
 The original aggregate readings cannot reconstruct these bits retroactively.
-Port second is outside the original 25 predicates. See work/re/e150_infbatch.md.
+Port second is outside the original 25 predicates. See work/re/e/e150_infbatch.md.
 
 Prediction before bench: enemy spies consumed, friendly spies refused, owners
 unchanged. Existing matching same-owner units may be revealed (INFERRED);
@@ -24,7 +24,7 @@ VISION may also expose nearby third-owner units. No continuous window or exact
 observer clock is assumed. Port second entry at 25s should be blocked.
 Each row encodes enemy spy=1, friendly spy=10, unchanged owner=100,
 matching discovery=1000, wrong kind/far discovery=10000, third owner=100000;
-port second spy alive=1000000. Raw observations: work/re/e149_infiltrator.md.
+port second spy alive=1000000. Raw observations: work/re/e/e149_infiltrator.md.
 """
 from parts import NOT, Script, Test, square
 

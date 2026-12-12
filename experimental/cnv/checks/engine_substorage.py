@@ -6,7 +6,7 @@ storage: retail SubStructureBuild is commented out. COPY_UPGRADES remains
 untouched and upgrade preservation cannot identify this module's effect.
 Four HUD rows expose frame, completed stages, named survival, and child mask;
 none exposes stored child count, parent binding, or save/restore acceptance.
-See work/re/e182_substorage.md. No synthetic child/upgrade is introduced.
+See work/re/e/e182_substorage.md. No synthetic child/upgrade is introduced.
 
 E243 (bench 11-25, watched to f450): on and off both complete the two cycles
 (15 at f440 / f443), alive 1 and child 0 throughout -- the module stores

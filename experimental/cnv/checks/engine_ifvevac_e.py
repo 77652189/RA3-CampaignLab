@@ -5,7 +5,7 @@ historical IFV button name. LogicCommand declares EVACUATE; TransportContain
 accepts five infantry. Load one named conscript per transport at frame 15
 through the existing instant-garrison action, press only one at frame 60.
 Prediction: ENCLOSED snapshots at 45/120 are 11/10; alive mask stays 1111.
-No direct status inputs. See work/re/e179_ifvevac.md.
+No direct status inputs. See work/re/e/e179_ifvevac.md.
 """
 from maps import probe_border
 from parts import Mission, Script, Test

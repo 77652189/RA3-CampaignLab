@@ -10,7 +10,7 @@ s35+ 1100/11100/3000/3500. Predictions deliberately remain failing.
 E193 implements the observed single 2000 transfer; named amount replay uses
 the s13 reading. Original predictions, full counters and late-income replay
 remain failing/strict xfail: no-miner cleanup and exact entry clock are gaps.
-No new engine run; see work/re/e193_money.md and e_infmoney_e60.md.
+No new engine run; see work/re/e/e193_money.md and e_infmoney_e60.md.
 """
 from parts import Script, Test, counted, kindof, square
 

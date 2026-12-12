@@ -8,7 +8,7 @@ Producer identity, selected recall members and parking phases remain gaps.
 MEASURED: both predictions PASS, on 660/7/3/1 and off 660/7/5/0.
 E187 named object-model replays match both complete existing readings.
 Single produced Apollo return and cast only; selection, exact return timing,
-other aircraft/airports and parking remain gaps. See work/re/e187_recall.md.
+other aircraft/airports and parking remain gaps. See work/re/e/e187_recall.md.
 """
 import re
 from pathlib import Path

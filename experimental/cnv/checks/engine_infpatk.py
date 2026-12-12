@@ -8,7 +8,7 @@ These windows are fixed before the bench; exact entry/expiry INFERRED.
 Each trial issues a new named attack, so retained orders are not measured.
 Bench a: 20/20 PASS. Stable target HP: baseline 76/95/76,
 pause 100/92/68, recovery 68/92/68; all targets alive. Entry bits
-111111 before, 111011 after. Raw samples: work/re/e139_paralyze_attack.md.
+111111 before, 111011 after. Raw samples: work/re/e/e139_paralyze_attack.md.
 """
 from parts import Script, Test, counted
 

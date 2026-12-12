@@ -176,7 +176,7 @@ def aibuilding_bench():
     The Location bench's land target and four Twinblades, with no build funds.
     Only PassIfBuilding differs. Prediction at s40: false -> four at the plant;
     true -> four at home. KindOf=STRUCTURE. Active construction and KindOf
-    matching during construction remain unmeasured; see work/re/e_building_e83.md.
+    matching during construction remain unmeasured; see work/re/e/e_building_e83.md.
     """
     from benches.ai.targets.scenes import ailocation_bench
     location = ailocation_bench()["shared"]
@@ -264,7 +264,7 @@ def aicap_bench():
 
     All three builds run MEDIUM. The control has no extra cap; the other two
     cap Peacekeepers at two for MEDIUM or HARD respectively. Only the difficulty
-    mask changes between the capped personalities. Evidence: work/re/e_aicap_e80.md.
+    mask changes between the capped personalities. Evidence: work/re/e/e_aicap_e80.md.
     """
     from missions.aiskirm_bench import mission as skirmish
 
@@ -1181,7 +1181,7 @@ def aiopenside_bench():
     values occur in retail SDK openings. Default model prediction: three plants
     for both (it stores Side but does not filter the opening by it). That prediction
     failed for Soviet (engine two plants, one barracks). The fallback source is
-    unverified; evidence belongs in work/re/e_openside_e82.md.
+    unverified; evidence belongs in work/re/e/e_openside_e82.md.
     """
     from missions.aiskirm_bench import acct_xml, mission as skirmish
 

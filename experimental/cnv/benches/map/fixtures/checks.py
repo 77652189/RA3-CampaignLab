@@ -525,7 +525,7 @@ def engine_gate_e():
     building sentinel. Map placement also forced SDK compilation and failed.
     Predict f180 frame/Romania door/sanitarium door/sentinel = 180/0/0/1.
     This is a template prerequisite diagnostic, NOT a gate-module deletion
-    control or opening/pathing coverage. See work/re/e190_gate.md for the failed
+    control or opening/pathing coverage. See work/re/e/e190_gate.md for the failed
     four-door initialization probe and the exact compiler evidence.
     MEASURED a PASS: f180=180/0/0/1; only the known building exists at sampling.
     The simulator makes both doors (readings: a mismatch row). Missing versus

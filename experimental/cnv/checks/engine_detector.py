@@ -4,7 +4,7 @@ Before bench: retail DetectionRange=300; mirage aura at 100 hides a Guardian.
 Enemy dogs at 150 (on/off) or 450 (far); off differs only by module removal.
 Predict INVISIBLE_DETECTED on the on target only after the initial scan race;
 delete all dogs at 15s and expect that mark to clear. No reveal status is forced.
-Exact scan phase and edge are outside this probe. See work/re/e156_detector.md.
+Exact scan phase and edge are outside this probe. See work/re/e/e156_detector.md.
 MEASURED 2026-11-15: f45..105 seen=0, f112..226 seen=1, f234..415
 seen=0; alive=111 throughout; evidence=3 from f271. Existing object model
 replays f151 (1/111/1) and f310 (0/111/3); plan simulator remains strict xfail.

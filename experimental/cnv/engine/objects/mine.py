@@ -41,7 +41,7 @@ MINE_SPAWN_EXTRA = ((0.0, 7.0), (45.0, 0.0))
 # refinery's end MINE_PLACED_EXTRA of its -18; E207 dockqueue a (miners half-way to their nodes) reach them f19 / f48,
 # the simulator without it f10 / f41 (INFERRED: one end's share, the other end's not read)
 MINE_PLACED_EXTRA = 9.0
-# A refinery's pads (E207 dockqueue a, work/re/e207_dockqueue.md; D187 work/re/d187_cangodirect.md): a miner holds them
+# A refinery's pads (E207 dockqueue a, work/re/e/e207_dockqueue.md; D187 work/re/d187_cangodirect.md): a miner holds them
 # from its unload to MINE_PAD2 frames after (the bench's from pad 0, MINE_PAD1 before: not kept, the side node's leg is
 # ~10 frames short). Off its node (MINE_PAD2 after loading, inside the leg) a miner finding them held queues, and once
 # free drives in by pad 0 and pad 1 (MINE_PAD0 + MINE_PAD1). Pads free, one whose spot (MINE_LEAVE ahead of the node) is
@@ -220,7 +220,7 @@ class Mining:
                 return
             n = self.nodes[om.node.serial]
             # E180 / D165: reserve the batch here, but cargo becomes visible
-            # only when loading finishes. See work/re/e180_queuedock_load.md.
+            # only when loading finishes. See work/re/e/e180_queuedock_load.md.
             m['pending_load'] = MINE_LOAD if n['gathered'] < MINE_FULL else MINE_EMPTY
             if n['gathered'] < MINE_FULL:
                 n['gathered'] += MINE_LOAD
@@ -242,7 +242,7 @@ class Mining:
             # E164 / D165: selection still finds a refinery lacking QueueDock, but
             # native delivery faults immediately, before moving or paying. Reject
             # this configuration rather than simulating a successful delivery.
-            # See work/re/e164_queuedock.md; absolute path timing remains a gap.
+            # See work/re/e/e164_queuedock.md; absolute path timing remains a gap.
             if not simunits.queue_dock(r.template, world.own):
                 raise ValueError(f'QueueDock missing on refinery {r.name!r} selected by miner {b.name!r}')
             m['direct'] = self._direct(world, b, r)

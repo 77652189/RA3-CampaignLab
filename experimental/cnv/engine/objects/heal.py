@@ -34,17 +34,17 @@ class Heal:
         (frame % 20 == 11 after scripts) replays both activation times; this
         does not establish the clock source or dynamic creation/reset timing.
         Batch magnitude is inferred from the SDK rate, not an exact HP probe.
-        See work/re/e_passive_e74.md.
+        See work/re/e/e_passive_e74.md.
         E145 measures one versus unlimited wounded beneficiaries. Candidate
         order below is INFERRED: the plate counts recipients, not identities.
         E163 adds explicit bilateral cross-player Friend eligibility. Enemy
         exclusion is retained; the changed-relation snapshot was not reached.
         E165: the source stays exactly half-health while a nearby inactive
         engineer and infantry heal fully; exclude the source itself, not the
-        engineer template. See work/re/e165_areaself.md.
+        engineer template. See work/re/e/e165_areaself.md.
         E166 tests two identical unlimited full-health sources against a single
         source. Use one contribution for that shape; source identity is INFERRED
-        (identical rates, no cap). See work/re/e166_areaoverlap.md.
+        (identical rates, no cap). See work/re/e/e166_areaoverlap.md.
         Implicit alliances, neutral/asymmetric relations, other overlap shapes
         and self/beneficiary-cap interaction remain gaps.
         """
@@ -62,14 +62,14 @@ class Heal:
             return
         world.gap('物体模块', 'PassiveAreaEffectBehavior timing',
                  'INFERRED: E72/E73支持20帧分批；共用任务帧相位及SDK换算跳幅仅限已有回放，'
-                 '时钟来源、动态创建/重开状态/调查周期仍未测，见work/re/e_passive_e74.md')
+                 '时钟来源、动态创建/重开状态/调查周期仍未测，见work/re/e/e_passive_e74.md')
         period, phase = 20, 11
         if (world.frame_now() - phase) % period:
             return
         healed_by = {}
         if any(rule[2] for _, rule in sources):
             world.gap('物体模块', 'PassiveAreaEffectBehavior beneficiary order',
-                     'INFERRED: E145只量受益人数；按物体遍历次序选满一人，具体身份顺序未测，见work/re/e145_modulebatch.md')
+                     'INFERRED: E145只量受益人数；按物体遍历次序选满一人，具体身份顺序未测，见work/re/e/e145_modulebatch.md')
         for target in world.bodies.values():
             if not target.alive or target.hp >= target.max_hp or 'INFANTRY' not in target.kinds:
                 continue

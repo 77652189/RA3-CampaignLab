@@ -16,7 +16,7 @@ from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num
 
 
 def queue_dock(template, own=None):
-    """Whether the effective template supplies QueueDock (E164, work/re/e164_queuedock.md).
+    """Whether the effective template supplies QueueDock (E164, work/re/e/e164_queuedock.md).
 
     Only module presence is consumed here; bone positions and waiting places remain gaps.
     """

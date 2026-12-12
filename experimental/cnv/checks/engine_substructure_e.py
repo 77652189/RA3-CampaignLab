@@ -8,7 +8,7 @@ survive deletion of the unrelated yard at f150. Freeze four HUD rows at
 f240: frame / on HP / off HP / yard survival = 240 / 80 / 80 / 0.
 This tests the standalone control, not parent binding or child cleanup.
 Parent id, bind acceptance and forwarded damage remain gaps. See
-work/re/e189_substructure.md. No synthetic SubStructureBuild is enabled.
+work/re/e/e189_substructure.md. No synthetic SubStructureBuild is enabled.
 MEASURED a PASS: f59=100/100/1, f120=80/80/1, f240=80/80/0.
 The named public Sim replay matches the final four readings unchanged.
 """

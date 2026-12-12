@@ -312,7 +312,7 @@ NOTES = {
     (ACTION, 'PLAYER_ENABLE_BASE_CONSTRUCTION'): (BENCHED, 'A269 aibgate:a：禁用的AI在70秒恢复后立即开始下建筑单，f1054付款、f1208第二栋，节奏同刚醒（模拟f1065/f1215）。读数 benches/script/control/readings.toml#engine_basegate（A335 由回放测试迁入）；范围同DISABLE（具名AI玩家；玩家建造厂队列、This Player/All Players未量）'),
     (ACTION, 'SKIRMISH_AI_START'): (BENCHED, 'A270 B的aiskirm图去脚本库四局（s1盟军AI，10秒给50000）：只START（建造厂留在teamSoviet_1）、只MAKE_BASE、只SKIRMISH_AI_TRANSFER_ALL（交队不唤醒）都整局50000/建筑1；UNIT_AI_TRANSFER(建造厂)+START（原版a07写法）f169前付款、f290-f312第二栋（模拟f158/f308）。程序：START=TRANSFER_ALL的唤醒半步。模拟器：MAKE_BASE只对脚本库玩家代唤醒，simai只用交给AI的建造厂。读数 benches/script/control/readings.toml#engine_aistart（A335 由回放测试迁入）'),
     (ACTION, 'PLAYER_TOGGLE_SKIRMISH_AI'): (BENCHED, 'A270 aipause:a（aiskirm带库，25秒关、85秒开）：关后在造的付清到48300（f457）就冻结到f1262，暂停中造好的第3栋恢复后f1280才放下，f1300起又花钱。程序：写AI脑暂停字节，每帧更新整帧跳过。模拟器Sim.ai_paused：Brain.tick跳过思考、yard_due暂停时不放建筑。读数 benches/script/control/readings.toml#engine_aistart（A335 由回放测试迁入）；具名玩家，玩家掩码范围gap'),
-    (MODULE, 'Behaviors/SpiderHoleUpdate'): (TODO, 'E178 spideron_e:a/spideroff_e:a原版反坦克步兵/仅删模块两局PASS，f45合法入洞、f120隔离者出洞；f90/f180具名状态及存活编码两侧均1515/1508，施放事件均3。checks/engine_spider_e.readings.toml状态相符，施放事件标mismatch（Sim为0）。手动切换由ToggleStatus提供，不据相同状态晋升扫描模块；同点载具实际距离/扫描接受与内部阶段未测，自动出洞假设未成立，_Ambush/精确扫描时钟/移动载具/攻击碾压仍gap，不拟合规则、不改分母；见work/re/e178_spider.md。A418读程序：模块有自己的每帧更新和按扫描频率的扫描（扫描到车后做什么还没读），另被特殊能力移动命令用来先出洞（坦克杀手无此能力）；A419读完扫描（入洞后5内有车就定住、不自动出洞，模拟器碾压不看NO_COLLISIONS），见work/re/l/l2_spiderhole.md；a4的坦克杀手AI不微操（INFERRED，B答b1127_a419.md），9关清单按inventory_levels.INERT不算'),
+    (MODULE, 'Behaviors/SpiderHoleUpdate'): (TODO, 'E178 spideron_e:a/spideroff_e:a原版反坦克步兵/仅删模块两局PASS，f45合法入洞、f120隔离者出洞；f90/f180具名状态及存活编码两侧均1515/1508，施放事件均3。checks/engine_spider_e.readings.toml状态相符，施放事件标mismatch（Sim为0）。手动切换由ToggleStatus提供，不据相同状态晋升扫描模块；同点载具实际距离/扫描接受与内部阶段未测，自动出洞假设未成立，_Ambush/精确扫描时钟/移动载具/攻击碾压仍gap，不拟合规则、不改分母；见work/re/e/e178_spider.md。A418读程序：模块有自己的每帧更新和按扫描频率的扫描（扫描到车后做什么还没读），另被特殊能力移动命令用来先出洞（坦克杀手无此能力）；A419读完扫描（入洞后5内有车就定住、不自动出洞，模拟器碾压不看NO_COLLISIONS），见work/re/l/l2_spiderhole.md；a4的坦克杀手AI不微操（INFERRED，B答b1127_a419.md），9关清单按inventory_levels.INERT不算'),
     (MODULE, 'Behaviors/PowerUpgrade'): (NA, '永不触发（A416 读程序 + 数据，work/re/l/l2_powerupgrade.md）：原版只有两座苏联电厂带它，'
         'TriggeredBy 是弱引用，编译后只存名字哈希 Upgrade_PowerPlantTurbine；触发判断拿这个哈希去宿主已有升级集合里按值查。'
         '全局 / 静态流和 40 张战役图的数据流、脚本里除这两条 TriggeredBy 外没有任何东西带这个哈希（升级表里没有这个模板），'
@@ -327,11 +327,11 @@ NOTES = {
     (MODULE, 'Behaviors/AttributeCrateCollide'): (BENCHED, '例子密件箱1/2是起义时刻数据（RA3流和27关都没有），按RA3写法克隆（无ApplyToSelf/KillOnPickup）。engine_secretfile_e:a 脚本移动不捡；b 右键点箱：箱消失、捡箱人戴上修正器USER_1到底，同箱的HealCrateCollide不回血（一次拾取一个效果）。engine_secretfile_s:b 两模块换序后回血、不戴修正器：一次拾取跑XML里写在前的那个。只核对无Duration的ModelConditionsSet，其他修正项gap。'),
     (MODULE, 'Behaviors/HealCrateCollide'): (BENCHED, 'E283 原版医疗箱右键拾取与脚本移动对照，回放末读数14/1/100/50与15/0/50/50。只核对玩家拾取、箱消失和回血筛选。碰撞形状、精确帧和距离口径 INFERRED；其他拾取资格、AI、音效和自定义筛选仍 gap。'),
     (NUGGET, 'ReportWeaponFiredStatNugget'): (NA, '纯统计（C线工单允许排除）：只记录玩家武器开火次数；原版两份空配置附于SovietVacuumBomb / ParticleCannonWeapon，伤害与创建物体由独立WeaponOCLNugget负责。保留用量2，不登记已对拍；未上台，不模拟战后统计；证据见work/re/c/c_reportstat_report.md'),
-    (MODULE, 'Behaviors/InfiltratorContain'): (GUESSED, 'E198按总控配置收尾；ENERGY独立已对拍4用量/6模板，STEAL_MONEY独立登记3用量/4模板，车辆VISION_UNITS另行登记4用量/4模板已对拍（A412读数）；RESET另行登记5用量/6模板已对拍（A543读数）；普通VISION另行登记5用量/5模板已对拍（A430读数）；飞机VISION_UNITS另行登记2用量/2模板已对拍（A412读数）；步兵VISION_UNITS另行登记3用量/3模板已对拍（A412读数）；舰船VISION_UNITS单列3用量/3模板已对拍（A412读数）；PARALYZE单列3用量/3模板已对拍；KILL另行登记1用量/1模板已对拍（A544读数）；本行无剩余配置，不登记整组或整模块已对拍。逐配置边界：KILL单列1用量/1模板仅存活已测（engine_infkill a/c，另c已量到玩家击杀归属；敌消耗/友拒入、满血不换主；tests/test_siminfiltrator_kill.py）；PARALYZE单列3用量/3模板已对拍（三国engine_infpara a/b、engine_infpsov a、engine_infpjap a移动及engine_infpatk/engine_infasov/engine_infajap a攻击，tests/test_siminfiltrator_paralyze.py）；普通VISION 5用量/5模板部分已测且暂停扩宿主（engine_infvis a/b稳定窗通过，c已接敌消耗/友拒入、满血原主与s19起局部揭示，s18=0时序保留strict xfail，见work/re/e196_vision.md）；港口阻断VISION单列1用量/1模板，实测边界见该行；飞机VISION_UNITS单列已接E199前300帧周期；步兵VISION_UNITS单列已接E199前300帧周期；车辆VISION_UNITS已接同一周期（engine_inffoot c、engine_infclock a，tests/test_siminfiltrator_clock.py）；完整筛选/移动/生产/到期仍gap；舰船VISION_UNITS已独立分区，实测边界见该行；RESET单列仅入楼已接（engine_infreset a/b就绪与真实冷却未闭环、strict xfail）。VISION/STEAL_MONEY/VISION_UNITS/RESET具名回放见tests/test_siminfiltrator.py。INFERRED：进入距离/生效和精确到期、VISION约5秒延迟/半径映射/宿主死亡清理、KILL致死清理；gap：其他间谍/模板、PARALYZE生产/重复进入/旧攻击订单、KILL抛飞/死亡效果、VISION持久性/重复进入及未测配置。已测PARALYZE不代表其余配置已测；完整逐配置证据与原始读数指针见work/re/e142_infiltrator_closure.md'),
+    (MODULE, 'Behaviors/InfiltratorContain'): (GUESSED, 'E198按总控配置收尾；ENERGY独立已对拍4用量/6模板，STEAL_MONEY独立登记3用量/4模板，车辆VISION_UNITS另行登记4用量/4模板已对拍（A412读数）；RESET另行登记5用量/6模板已对拍（A543读数）；普通VISION另行登记5用量/5模板已对拍（A430读数）；飞机VISION_UNITS另行登记2用量/2模板已对拍（A412读数）；步兵VISION_UNITS另行登记3用量/3模板已对拍（A412读数）；舰船VISION_UNITS单列3用量/3模板已对拍（A412读数）；PARALYZE单列3用量/3模板已对拍；KILL另行登记1用量/1模板已对拍（A544读数）；本行无剩余配置，不登记整组或整模块已对拍。逐配置边界：KILL单列1用量/1模板仅存活已测（engine_infkill a/c，另c已量到玩家击杀归属；敌消耗/友拒入、满血不换主；tests/test_siminfiltrator_kill.py）；PARALYZE单列3用量/3模板已对拍（三国engine_infpara a/b、engine_infpsov a、engine_infpjap a移动及engine_infpatk/engine_infasov/engine_infajap a攻击，tests/test_siminfiltrator_paralyze.py）；普通VISION 5用量/5模板部分已测且暂停扩宿主（engine_infvis a/b稳定窗通过，c已接敌消耗/友拒入、满血原主与s19起局部揭示，s18=0时序保留strict xfail，见work/re/e/e196_vision.md）；港口阻断VISION单列1用量/1模板，实测边界见该行；飞机VISION_UNITS单列已接E199前300帧周期；步兵VISION_UNITS单列已接E199前300帧周期；车辆VISION_UNITS已接同一周期（engine_inffoot c、engine_infclock a，tests/test_siminfiltrator_clock.py）；完整筛选/移动/生产/到期仍gap；舰船VISION_UNITS已独立分区，实测边界见该行；RESET单列仅入楼已接（engine_infreset a/b就绪与真实冷却未闭环、strict xfail）。VISION/STEAL_MONEY/VISION_UNITS/RESET具名回放见tests/test_siminfiltrator.py。INFERRED：进入距离/生效和精确到期、VISION约5秒延迟/半径映射/宿主死亡清理、KILL致死清理；gap：其他间谍/模板、PARALYZE生产/重复进入/旧攻击订单、KILL抛飞/死亡效果、VISION持久性/重复进入及未测配置。已测PARALYZE不代表其余配置已测；完整逐配置证据与原始读数指针见work/re/e/e142_infiltrator_closure.md'),
     (MODULE, 'Behaviors/InfiltratorContain:ENERGY'): (BENCHED, '总控11-11授权按配置组收尾：engine_infiltrator a/b/c/d按名字重放，盟军间谍对盟/苏/帝普通电厂及帝国忍者对盟军电厂，敌方进入者消耗、建筑满血不换主、100电量停电约20秒并恢复，友军拒入且存活；gap：其他电量/苏联超级电厂、重复进入续期、精确时序和默认状态分支仍未对拍，不表示全字段全模板已验证'),
-    (MODULE, 'Behaviors/InfiltratorContain:STEAL_MONEY'): (BENCHED, '总控11-16按完整配置收尾：3用量/4模板；engine_infmon a的s13实测p1/s1资金3000/3000（初始1000/5000），转账2000，敌方间谍消耗、友军拒入，两矿厂满血且归属不变。仅盟军间谍/盟军矿厂单次足额转账效果已实现；gap：其他宿主/间谍、余额不足、重复进入、BlockedDuration收入阻断；通用进入距离/时钟INFERRED，s11稳定窗及匿名矿车清除/后续收入回放保留strict xfail，未放宽原断言；按总控与ENERGY同样的配置登记口径，不表示全字段全模板均已验证；见work/re/e193_money.md'),
-    (MODULE, 'Behaviors/InfiltratorContain:PARALYZE'): (BENCHED, 'E202按总控与ENERGY相同的完整配置口径单列3用量/3模板；engine_infpara b、engine_infpsov a、engine_infpjap a及engine_infpatk/engine_infasov/engine_infajap a按名回放敌消耗/友拒入、满血原主、同属既存幻影移动与新订单攻击暂停/恢复，异类及第三方对照不暂停。台上移动对照21/21/22秒到、同属45/46/45秒到；攻击HP原值76/95/76→100/92/68→68/92/68。精确到达/血量回放保留strict xfail（模型到达23/47秒、基线80/95/80），未调伤害或阈值；精确进入/到期INFERRED，生产/重复/旧订单/其他匹配模板仍gap，不表示全字段全模板已测、不晋升整模块；见work/re/e202_paralyze.md'),
-    (MODULE, 'Behaviors/InfiltratorContain:VISION_PORT'): (BENCHED, 'E201按总控完整配置口径独立登记1用量/1模板；engine_infport a/b按名回放敌消耗/友拒入、满血原主、近同属与近第三方可见、远端隐藏、身份位置511；a第二间谍存活，b取消首次敌入港后同一第二间谍被消耗，闭合重复阻断对照。gap：其他间谍/玩家、长时持久性/到期、死亡清理及观察者内部；精确进入/揭示相位、半径映射与XML阻断到期INFERRED，b的s25瞬态保留strict xfail，不调时钟；见work/re/e201_port.md'),
+    (MODULE, 'Behaviors/InfiltratorContain:STEAL_MONEY'): (BENCHED, '总控11-16按完整配置收尾：3用量/4模板；engine_infmon a的s13实测p1/s1资金3000/3000（初始1000/5000），转账2000，敌方间谍消耗、友军拒入，两矿厂满血且归属不变。仅盟军间谍/盟军矿厂单次足额转账效果已实现；gap：其他宿主/间谍、余额不足、重复进入、BlockedDuration收入阻断；通用进入距离/时钟INFERRED，s11稳定窗及匿名矿车清除/后续收入回放保留strict xfail，未放宽原断言；按总控与ENERGY同样的配置登记口径，不表示全字段全模板均已验证；见work/re/e/e193_money.md'),
+    (MODULE, 'Behaviors/InfiltratorContain:PARALYZE'): (BENCHED, 'E202按总控与ENERGY相同的完整配置口径单列3用量/3模板；engine_infpara b、engine_infpsov a、engine_infpjap a及engine_infpatk/engine_infasov/engine_infajap a按名回放敌消耗/友拒入、满血原主、同属既存幻影移动与新订单攻击暂停/恢复，异类及第三方对照不暂停。台上移动对照21/21/22秒到、同属45/46/45秒到；攻击HP原值76/95/76→100/92/68→68/92/68。精确到达/血量回放保留strict xfail（模型到达23/47秒、基线80/95/80），未调伤害或阈值；精确进入/到期INFERRED，生产/重复/旧订单/其他匹配模板仍gap，不表示全字段全模板已测、不晋升整模块；见work/re/e/e202_paralyze.md'),
+    (MODULE, 'Behaviors/InfiltratorContain:VISION_PORT'): (BENCHED, 'E201按总控完整配置口径独立登记1用量/1模板；engine_infport a/b按名回放敌消耗/友拒入、满血原主、近同属与近第三方可见、远端隐藏、身份位置511；a第二间谍存活，b取消首次敌入港后同一第二间谍被消耗，闭合重复阻断对照。gap：其他间谍/玩家、长时持久性/到期、死亡清理及观察者内部；精确进入/揭示相位、半径映射与XML阻断到期INFERRED，b的s25瞬态保留strict xfail，不调时钟；见work/re/e/e201_port.md'),
     (MODULE, 'Behaviors/RepairUpdate'): (BENCHED, 'repairai a/repairq a/repairt a/repairzero a按名重放：开局足额资金、默认1000HP/800造价电厂初始50%/25%/75%血约10HP/s修满、实扣100/225/25，费用按缺血比例平方；零资金无经济不修；tests/test_simrepair_ai.py。只支持已测配置，完整配置门禁保留；gap：玩家入口、废墟维修、受伤停修、其他初始血量/造价/速率及资金耗尽未测；AI启动相位INFERRED；按总控11-11三切片收尾决定登记模块已对拍，不表示这些gap已验证，不拆分分母'),
     (MODULE, 'Behaviors/EngineerContain:通用三国'): (BENCHED, '已测范围：engine_engineer a/b/c/d普通进入，三国工程师中立/敌方半血电厂占领并消耗、友军半血修满并消耗、满血拒入且存活；按完整配置匹配登记63用量/87模板；gap：精确进入帧仍INFERRED；日本单人ALLIES和桥配置保留在未对拍残余行，不借本组登记'),
     (MODULE, 'Behaviors/EngineerContain:三国ALLIES'): (BENCHED, '已测范围：engine_engineer a/e/f普通进入，三国工程师友军半血防御修满并消耗、满血及敌方拒入且存活，目标归属不变；按完整配置匹配登记6用量/7模板；gap：精确进入帧仍INFERRED；日本单人ALLIES和桥配置保留在未对拍残余行，不借本组登记'),
@@ -342,7 +342,7 @@ NOTES = {
     (NUGGET, 'ActivateLiftObjectNugget'): (BENCHED, '直接单发：开火者举升表 trunc(TimeIncrement×15) 逐发累加、续期封顶 MaxTimeLifted，释放不清 LIFTED，SoftLanding 举高 ≤ 28 落地清位（engine_lift a / landing / probe）；原版地面 3 个宿主的筛选（engine_liftground）；打飞机走坠机分支：开火者的 AirplaneCrashWeapon 由飞机打自己、不置 LIFTED（engine_liftair，死亡帧 INFERRED 取命中帧）。gap：弹体 / 多发、28–40 的清位边界、落地武器伤害；乘员炮塔一个槽里 SECONDARY 对空线不选（选武器归 weaponset，mismatch 读数）'),
     (NUGGET, 'SpecialPowerNugget:干扰消费者'): (GUESSED, '仅原版水翼艇干扰：命中触发自身无效果技能模块（FX_None、CANNOT_LEAVE_ENCLOSURE、无配套 update），脚本每次命中看到一次施放（engine_spnscr d 1099/99/1099/99）；停火只来自 AttributeModifier 的 1 秒 NO_ATTACK（engine_spnscr c 保留/删 SPN 血量相同）。被装进载具时 CANNOT_LEAVE_ENCLOSURE 的作用未测（INFERRED）；b 只 NAMED_STOP 仍续射，原预测 strict xfail 保留'),
     (NUGGET, 'SpecialPowerNugget:附着dummy消费者'): (GUESSED, '仅原版爆破无人机的占位技能（宿主 SpecialPower 只有 IdleWhenStartingPower）：命中后无人机放下攻击、停在落点（engine_burst a 删附着一路 11100，再删技能一路跟车 11010）；附着时有无它台上读不出差别'),
-    (MODULE, 'Behaviors/OCLSpecialPower'): (BENCHED, '总控第四切片按已测边界收尾：tests/test_simocl.py具名回放engine_oclcurtain/engine_oclnone/engine_oclwrong a，铁幕宿主匹配模块才保护并记事件，删除/改绑模块无保护/事件；engine_oclempty a空声明无保护且事件1；engine_oclcopy a完整原版载荷改名仍保护100/100且事件1；engine_oclzero a仅外层Count=0无保护且事件1。只闭合铁幕派发和零数量不保护边界，未测生成数量/通用生成；其他非零数量/载荷/超武、位置/过滤、按钮/冷却仍gap，继承、等价空声明及格式等价INFERRED，不表示全模块全字段验证；见 work/re/e_ocl_e65.md'),
+    (MODULE, 'Behaviors/OCLSpecialPower'): (BENCHED, '总控第四切片按已测边界收尾：tests/test_simocl.py具名回放engine_oclcurtain/engine_oclnone/engine_oclwrong a，铁幕宿主匹配模块才保护并记事件，删除/改绑模块无保护/事件；engine_oclempty a空声明无保护且事件1；engine_oclcopy a完整原版载荷改名仍保护100/100且事件1；engine_oclzero a仅外层Count=0无保护且事件1。只闭合铁幕派发和零数量不保护边界，未测生成数量/通用生成；其他非零数量/载荷/超武、位置/过滤、按钮/冷却仍gap，继承、等价空声明及格式等价INFERRED，不表示全模块全字段验证；见 work/re/e/e_ocl_e65.md'),
     (MODULE, 'Behaviors/RadarBehavior'): (NA, '纯表现（只管小地图，A414 据读程序 work/re/l/l2_radar.md）：模块只在宿主换主 / 生效 / 离开时'
         '把宿主加进或移出所属玩家的雷达表；这张表唯一的逻辑读者是"玩家有没有雷达"判断，它的调用者全是小地图界面'
         '（画不画、干扰倒计时、图标和闪点），脚本、AI、视野都不读。E158–E162 台上小地图有无与此相符'
@@ -370,13 +370,13 @@ NOTES = {
                                          '不归本模块。gap：被举起后落下（ActivateLiftObjectNugget / LiftObjectUpdate，C 已接通计时、落地仍 gap）'
                                          '可能用到下落速度，落地时刻会影响逻辑，未上台；同 id 覆盖是否生效未排除'),
     (MODULE, 'Behaviors/SpawnBehavior'): (BENCHED, '已测范围：engine_spawn:spawn开局3架及母体死亡/删除清随从；engine_spawn_refill:refill两架分别死亡10秒后补回（tests/test_simspawn.py显式预置贴车位置）；engine_spawn_power:power缺电及复电期间总数/厂旁均3；gap：自主维修飞行、子体直接删除、真正禁用/占领、缺电时死亡补充、展开时机及其他完整配置，生成位置和秒内相位INFERRED；按总控11-11三切片收尾决定登记模块已对拍，不表示这些gap已验证，不拆分分母'),
-    (MODULE, 'Behaviors/ProductionUpdateInfo'): (NA, '纯界面状态：保存七个生产类别的侧栏子页签编号；读写限于侧栏编号维护、变形时保留编号和存档传递，没有游戏逻辑读者，模拟器不建模；9用量/9模板保留；读者闭包证据见 work/re/e_production_e56.md，非上台对拍'),
+    (MODULE, 'Behaviors/ProductionUpdateInfo'): (NA, '纯界面状态：保存七个生产类别的侧栏子页签编号；读写限于侧栏编号维护、变形时保留编号和存档传递，没有游戏逻辑读者，模拟器不建模；9用量/9模板保留；读者闭包证据见 work/re/e/e_production_e56.md，非上台对拍'),
     (MODULE, 'Behaviors/SubStructureStorageBehavior'): (NA, '没人触发：原版只在三国 MCV（及海军继承型）挂一个空的，'
         'SDK 注释说它存收起的建造厂的子结构升级；能造子结构的 SubStructureBuild 在原版建造厂里整块注释掉'
         '（有效配置 0 个，test_retailmodules 守着），没东西可存。台上原版 / 只删本模块两臂两次收起展开一样'
         '（checks/engine_substorage.readings.toml）'),
     (MODULE, 'Behaviors/SubStructureBehavior'): (NA, '没人触发：原版 11 个带它的模板（雷达碟、维修台、起重机）在 Allied / Soviet / Japan.xml 的 SubStructure 段整段注释、不进游戏数据（1.12 static.manifest 有建造厂的 GameObject、没有它们的，只剩按钮和命令），造子结构的 SubStructureBuild 也注释掉；a02 / a04 地图摆的雷达碟加载即丢。台上独立摆放原版 / 只删本模块两臂血量和删除一样（checks/engine_substructure_e.readings.toml）'),
-    (MODULE, 'Behaviors/GateOpenAndCloseBehavior'): (TODO, 'E190原版门/删模块初始化台被SDK Behaviors拒绝该模块且缺模型资源；原生地图摆放同样强制编译失败。改用engine_gate_e:a运行时同动作创建两门与电厂哨兵，一局PASS，f180=180/0/0/1（完成/Romania门/Sanitarium门/哨兵存活）。读数在benches/map/fixtures/readings.toml#engine_gate_e：帧数与哨兵相符，模拟器两门均1对台0记mismatch（两门模板不在SageXML物体索引里）；不登记模块效果覆盖。缺templateResolved/createAccepted/rejectReason，倾向模板在当前运行环境不可用（INFERRED）；开闭/通行/复位均gap，同输入暂停，重开需可创建宿主及合法开关入口，见work/re/e190_gate.md'),
+    (MODULE, 'Behaviors/GateOpenAndCloseBehavior'): (TODO, 'E190原版门/删模块初始化台被SDK Behaviors拒绝该模块且缺模型资源；原生地图摆放同样强制编译失败。改用engine_gate_e:a运行时同动作创建两门与电厂哨兵，一局PASS，f180=180/0/0/1（完成/Romania门/Sanitarium门/哨兵存活）。读数在benches/map/fixtures/readings.toml#engine_gate_e：帧数与哨兵相符，模拟器两门均1对台0记mismatch（两门模板不在SageXML物体索引里）；不登记模块效果覆盖。缺templateResolved/createAccepted/rejectReason，倾向模板在当前运行环境不可用（INFERRED）；开闭/通行/复位均gap，同输入暂停，重开需可创建宿主及合法开关入口，见work/re/e/e190_gate.md'),
     (MODULE, 'Behaviors/DistributeEnergyToAlliesBehavior'): (
         GUESSED, 'X66：双向友好的两名玩家均缺电；占领原版中立电厂后双方供电，炮塔各击毁靶车，'
         '删模块只给占领者供电。X109 交换 Friend/Neutral：仅占领方指向对方为 Friend 时分电。'
@@ -437,7 +437,7 @@ NOTES = {
     (MODULE, 'Behaviors/UnitVisionBehavior'): (
         GUESSED, 'X77 两局间谍均入楼。原版间歇揭示车辆，只删观察者模块时发现位全窗为 0。'
         '具名回放核对揭示有无，观察者更新时机仍 gap，见 work/re/x/x77_unitvision.md。'),
-    (MODULE, 'Behaviors/SlavedUpdate'): (GUESSED, '模拟器记录生成归属并通知生成模块子体死亡；E294 原版吸取无人机在 LeashRange 300/3000 两组都到达终点，回放均留在起点（checks/engine_leechdrone.readings.toml），跟随派发及牵引边界仍 gap，见 work/re/e294_slaved_follow.md'),
+    (MODULE, 'Behaviors/SlavedUpdate'): (GUESSED, '模拟器记录生成归属并通知生成模块子体死亡；E294 原版吸取无人机在 LeashRange 300/3000 两组都到达终点，回放均留在起点（checks/engine_leechdrone.readings.toml），跟随派发及牵引边界仍 gap，见 work/re/e/e294_slaved_follow.md'),
     (MODULE, 'Behaviors/RandomCrateCollide'): (
         GUESSED, 'X63 全零箱右键消耗、资金为 0，强制金钱箱给拾取方 1000，脚本过箱心均不领取。'
         'X144 盟军维和步兵拾取全零箱后同主增加一名维和步兵，强制金钱箱无新增步兵。'
@@ -511,7 +511,7 @@ NOTES = {
                                      '3 s 重选（engine_acts_y 台上量过）；240 不动。重选间隔是拟合值（INFERRED）'),
     (MODULE, 'Behaviors/ModelConditionUpgrade'): (NA, '纯表现：只加模型状态（民房/步兵按阵营换画法、支援技能画法），'
                                                      '同模板的非画法模块和原版脚本 UNIT_HAS_MODELCONDITION 都不读'
-                                                     '（E 线 work/re/e_na_physics_mcu.md）'),
+                                                     '（E 线 work/re/e/e_na_physics_mcu.md）'),
     (ACTION, 'NAMED_HUNT'): (GUESSED, '60 s 不动：没交 AI 的（engine_acts_w）和容器已交 AI 的 Soviet_3（engine_acts_y）'
                                       '都量过；醒着的 AI 后来会不会用这一位（引擎 B）没量'),
     # engine A round 106: judged by what reads them
@@ -796,14 +796,14 @@ def module_items():
             items.append(dict(part=MODULE, name='Behaviors/InfiltratorContain:PARALYZE',
                               uses=share['campaign'], all=share['templates'], state=GUESSED,
                               template_ids=share['template_ids'],
-                              why='三国完整PARALYZE配置移动/新订单攻击回放；见 work/re/e202_paralyze.md', eg='AlliedTechStructure'))
+                              why='三国完整PARALYZE配置移动/新订单攻击回放；见 work/re/e/e202_paralyze.md', eg='AlliedTechStructure'))
             share = contain_audit.infiltrator_port_share(with_templates=True)
             v = dict(v, campaign=v['campaign'] - share['campaign'],
                      templates=v['templates'] - share['templates'])
             items.append(dict(part=MODULE, name='Behaviors/InfiltratorContain:VISION_PORT',
                               uses=share['campaign'], all=share['templates'], state=GUESSED,
                               template_ids=share['template_ids'],
-                              why='港口完整阻断配置：engine_infport a；见 work/re/e201_port.md', eg='CA_PortStructure'))
+                              why='港口完整阻断配置：engine_infport a；见 work/re/e/e201_port.md', eg='CA_PortStructure'))
             share = contain_audit.infiltrator_vision_share(with_templates=True)
             v = dict(v, campaign=v['campaign'] - share['campaign'],
                      templates=v['templates'] - share['templates'])
@@ -839,7 +839,7 @@ SPLIT_ORPHAN = ('起义时刻专有模板：继承链上的父模板 RA3 数据�
 
 # module type -> why its share on templates without an AI update module (retailmodules.without_ai) is 不涉及
 SPLIT_STILL = {'Physics': '模板上没有 AIUpdate 类模块（不能下命令、没有移动器）：默认物理不让它自己动，被甩飞、击飞'
-                          '另算（DynamicsUpdate、MetaImpactNugget）；原版字段全是默认（E 线 work/re/e_na_physics_mcu.md）'}
+                          '另算（DynamicsUpdate、MetaImpactNugget）；原版字段全是默认（E 线 work/re/e/e_na_physics_mcu.md）'}
 
 
 DECK_NUGGET_FORM = 'SpecialPowerNugget:存取消费者'

@@ -1488,7 +1488,7 @@ def aimicro_bench():
 
         Identical to the observed 0.5s micro-update probe except EngageHostileTargets.
         The passive carrier is retained in both sides; equivalence to a carrier-free
-        mission remains a gap. Evidence: work/re/e107_engage_clock.md.
+        mission remains a gap. Evidence: work/re/e/e107_engage_clock.md.
         """
         m = update_time(name, 0.5, observe=True)
         if not enabled:
@@ -1876,7 +1876,7 @@ def aipassive_distance_bench():
     EngageTacticalTarget is disabled; the named far plant only drives the tactic's
     movement. INFERRED predictions: 0 disables passive selection, 200 misses the
     side plant and 600 permits it. Zero semantics and distance origin are unproven.
-    See work/re/e104_passive_distance.md for predictions and same-run evidence.
+    See work/re/e/e104_passive_distance.md for predictions and same-run evidence.
 
     MEASURED: 0/1/200/600 all select the side plant at logic frame 140, with
     four members, state 6; state 0 begins at 320. This route does not expose a

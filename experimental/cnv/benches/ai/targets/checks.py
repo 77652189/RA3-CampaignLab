@@ -313,7 +313,7 @@ def engine_aifriendly():
 
     Prediction s40: aifriend friendly/enemy=4/0, aienemy=0/4; MCVs=2.
     StaticDefense and SAME_PLAYER follow SDK consumers; only HeuristicType changes.
-    No internal target score is an engine observation. See work/re/e_friendly_e85.md.
+    No internal target score is an engine observation. See work/re/e/e_friendly_e85.md.
     E85 engine: both builds FAIL their original prediction; s40 arrivals=0/0,
     MCVs alive=1/1 (friendly s1-s55, enemy s1-s71). Predictions remain unchanged.
     The pair cannot distinguish target selection from StaticDefense recruitment.
@@ -377,7 +377,7 @@ def engine_ailocation():
     Twinblades nearby and the other none. Engine E81, one run each, all PASS:
     Land and Water Land: land=4/water=0 from s13-s51; Water: 0/4 from s16-s51.
     E87 replays all three with terrain-backed Location filtering. Shorelines, bridges
-    and airborne targets remain INFERRED. Evidence: work/re/e_location_e87.md.
+    and airborne targets remain INFERRED. Evidence: work/re/e/e_location_e87.md.
     """
     from parts import Script, Test, counted, square
 

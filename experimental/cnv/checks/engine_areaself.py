@@ -11,7 +11,7 @@ MEASURED a: baseline=7, final=6, alive=7 at f210; self-full prediction failed.
 Peer diagnostic tests exact 50% source against an inactive nearby engineer:
 predict source/off/ally/peer=50/50/100/100, distinguishing self exclusion from
 engineer-template immunity. Original a prediction is preserved. See
-work/re/e165_areaself.md.
+work/re/e/e165_areaself.md.
 MEASURED peer: f61 baseline=15, f210 exact-health=15 and alive=15; completed
 f240=240. Source is excluded, while another engineer is eligible.
 """

@@ -12,7 +12,7 @@ MEASURED 2026-11-15: a returned owners=100, alive=1111, before=1 through
 observed f45..575. The positive capture prediction below failed and remains
 unchanged. This is an input/qualification gap, not capture-effect coverage;
 no accepted cast or per-stage observation was available. Paused pending that
-evidence; see work/re/e151_capture.md. Do not repeat the same input blindly.
+evidence; see work/re/e/e151_capture.md. Do not repeat the same input blindly.
 """
 from parts import NOT, Script, Test, counted
 

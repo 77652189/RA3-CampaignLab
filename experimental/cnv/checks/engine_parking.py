@@ -5,7 +5,7 @@ produce four aircraft at the retail 2x2 airport and none without Parking
 (INFERRED). Counts are living produced aircraft, not internal parking slots.
 No aircraft is placed or spawned. Both sides have power, money and a yard.
 Near-airport counts independently measure location; they do not prove docking.
-Return/slot reservation/release remain gaps. See work/re/e157_parking.md.
+Return/slot reservation/release remain gaps. See work/re/e/e157_parking.md.
 
 MEASURED 2026-11-15: a PASS, f194=1/0, f982=4/0 after five
 presses. Swapped players: f196=1/0; production control agrees. The

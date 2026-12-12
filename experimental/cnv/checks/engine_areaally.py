@@ -12,7 +12,7 @@ Observed a: own/foreign healed together to 100, inactive stayed 50. Original
 capture-second expectations failed on a slow game and remain unchanged.
 b measured f240 friend snapshot=15, then ended at f448; f450 enemy/position
 snapshots were not reached, so their zero readings are not negative evidence.
-See work/re/e163_areaally.md. No third run in E163.
+See work/re/e/e163_areaally.md. No third run in E163.
 """
 from maps import probe_range
 from parts import Mission, Script, Test, counted, square

@@ -5,7 +5,7 @@ existing matching ship discovered, separated wrong-kind/third-side hidden.
 Discovery is read with mutually exclusive SETs, not reset/increment sampling.
 Fourth row publishes nine independent alive/owner/inside-40 predicates for the
 three markers, all-pass=511. A held marker still needs its position predicate.
-Exact observer clock, lifetime and expiry are not predicted. See work/re/e200_ship.md.
+Exact observer clock, lifetime and expiry are not predicted. See work/re/e/e200_ship.md.
 """
 from parts import NOT, Script, Test, counted, square
 

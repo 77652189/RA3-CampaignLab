@@ -289,7 +289,7 @@ def script_cast(sim, name, a, unit=None):
                                   module['CanAffectObjectFilter'] ==
                                   'SovietIronCurtainSpecialPowerObjectFilter')
             if module and not curtain_host and not empty_dispatch:
-                sim.gap(GAP_ACTION, refined(name, a), 'OCLSpecialPower 配置未对拍，见 work/re/e_ocl_e62.md')
+                sim.gap(GAP_ACTION, refined(name, a), 'OCLSpecialPower 配置未对拍，见 work/re/e/e_ocl_e62.md')
         if a[1] in CURTAIN and q is not None and b and b.alive and curtain_host:
             sim.used.add('superweapon')
             reach, lasts, kinds = CURTAIN[a[1]]

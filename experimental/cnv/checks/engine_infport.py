@@ -5,7 +5,7 @@ alive after 25s entry order. Near same-owner and third-owner markers within
 600, far marker outside: predict 0 before entry and 101 in the late window.
 Nine alive/owner/inside-40 marker bits must remain 511. Read visibility with
 exclusive SETs. Exact entry/observer timing and blocking expiry remain gaps.
-See work/re/e201_port.md; no original four-lane run is repeated.
+See work/re/e/e201_port.md; no original four-lane run is repeated.
 """
 from parts import NOT, Script, Test, counted, square
 

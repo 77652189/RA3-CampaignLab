@@ -9,7 +9,7 @@ def engine_assistplace_e():
     (SnappingDistance=50); without it the click stays offset. Both must produce
     one refinery. Region counts test this prediction; they do not certify facing,
     shroud eligibility, the exact snap radius or rejected-placement reasons.
-    See work/re/e169_assistplace.md for observations and remaining gaps.
+    See work/re/e/e169_assistplace.md for observations and remaining gaps.
     MEASURED: both original and module-removal runs paid the queue (8000 left),
     but produced zero refineries and left the completion sentinel at zero.
     Both previews remained red. The original predictions below are retained;
@@ -131,7 +131,7 @@ def engine_bankcapture():
     f242=765/0, f257=770/0; evidence reaches 1023 and stays there. Those are
     HUD observation frames; the evidence bits verify the exact relative samples.
     Only ordinary neutral capture is covered; recapture, caps, garrison and repair
-    remain gaps. See work/re/e147_bankcapture.md.
+    remain gaps. See work/re/e/e147_bankcapture.md.
     """
     import re
     from pathlib import Path
@@ -1152,7 +1152,7 @@ def engine_powerupgrade_e():
     upgrade-holder stays zero through grant/removal. Campaign override explains
     500 vs the raw SDK clone's 350. Trigger Upgrade_PowerPlantTurbine has no
     definition in SDK GlobalData/Upgrade.xml; no positive module-effect claim.
-    See work/re/e175_powerupgrade.md. Both failed predictions remain unchanged.
+    See work/re/e/e175_powerupgrade.md. Both failed predictions remain unchanged.
     """
     from model import Script, Test
 
@@ -1900,7 +1900,7 @@ def engine_structureplace_e():
     node's no-build (box test). Any node 180 ahead (the ore contract, K4) covers the reserved box whole, so the probe is a
     clone CNVE183Ref (not a '...Refinery' the ore rules hold to their ore; only its id changes). a's readings were taken
     with the old geometry (the retail id on the pad, the plant 120 ahead).
-    See work/re/e183_structureplace.md.
+    See work/re/e/e183_structureplace.md.
     """
     import re
     from pathlib import Path

@@ -8,7 +8,7 @@ Entry means first observed spy disappearance, NOT an accepted-entry event.
 No observer identity, lifetime, update rate or periodicity is inferred here.
 Prediction: baseline hidden, at least one matching discovery after entry;
 whether the intervening zeros form a fixed period is the measured question.
-See work/re/e199_vision_clock.md. This check imports no mission content.
+See work/re/e/e199_vision_clock.md. This check imports no mission content.
 """
 from parts import NOT, Script, Test
 

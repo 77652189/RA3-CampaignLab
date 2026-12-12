@@ -194,7 +194,7 @@ def engine_bezier_e():
             Script('Test - snapshot', [('COUNTER', 'E168Frame', 2, 240)], snapshot)]
         # Run a ended at f216. Run b reached f240 (240/3/95/100), but late in
         # video time. Judge the frozen script-frame snapshot, not a video deadline.
-        # Original time-window FAIL results are retained in work/re/e168_bezier.md.
+        # Original time-window FAIL results are retained in work/re/e/e168_bezier.md.
         t.expect = [('帧', 0, 'ever==', 240), ('初始满血', 0, 'ever==', 3),
                     ('有模块血量', 0, 'ever==', 95), ('删模块血量', 0, 'ever==', 100)]
         t.bench = [('bench_watch', dict(seconds=50, every=1, sheet=False, lines=4))]
@@ -627,7 +627,7 @@ def engine_discharge_e():
     The weapon has a four-second preattack delay. Predict that the original
     hits before the removal control; both must eventually hit their targets.
     First-hit counters and cast-event bits freeze at 210. No damage/clock
-    rule is fitted from this prediction. See work/re/e177_discharge.md.
+    rule is fitted from this prediction. See work/re/e/e177_discharge.md.
     MEASURED: on freezes 210/76/0/1, off 210/0/109/0. The original
     off cast==1 prediction below failed and is retained. Sim hits at 47
     in both arms; two strict xfails preserve this dispatch/preattack gap.

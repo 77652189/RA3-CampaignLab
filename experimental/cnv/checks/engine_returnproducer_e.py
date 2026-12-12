@@ -16,7 +16,7 @@ Static diagnosis: a supplied a retail-named Unit without Mission.replaces;
 the linker retained the retail aircraft in BOTH builds. This is a production,
 reference and sortie baseline, NOT a module-removal experiment. b prepares
 the explicit asset replacement, retains the original predictions and has NOT
-been run. See work/re/e173_returnproducer.md. No third run in this item.
+been run. See work/re/e/e173_returnproducer.md. No third run in this item.
 """
 import re
 from pathlib import Path

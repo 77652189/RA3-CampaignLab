@@ -6,7 +6,7 @@ vehicle. XML predicts toggle status 7 on entry and 0 on exit, alive bit 8.
 SpiderHoleUpdate scans vehicles within radius 5 every half second; whether
 that forces exit is a hypothesis, not an implemented rule. Freeze status
 at 90/180 (quiet + 100 * contact), and count accepted cast observations.
-No forced infantry status or health input. See work/re/e178_spider.md.
+No forced infantry status or health input. See work/re/e/e178_spider.md.
 MEASURED: both arms freeze 180/1515/1508/3. Toggle snapshots replay;
 cast events remain strict xfail (Sim zero). Equal status readings do not
 identify the vehicle scan effect or prove the radius precondition.

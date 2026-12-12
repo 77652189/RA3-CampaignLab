@@ -18,7 +18,7 @@ This tests a firing-threat prerequisite, not damage to the civilians.
 MEASURED firing a: f240=240/0/7/7 too; the legal-hit prerequisite FAILED.
 Two runs do not establish flee behavior or absence of an effect. No model
 rule added. Firing acceptance/aim readiness and flee trigger remain gaps;
-same input paused, hypothesis table and observations: work/re/e192_animal.md.
+same input paused, hypothesis table and observations: work/re/e/e192_animal.md.
 """
 import re
 from pathlib import Path

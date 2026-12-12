@@ -42,7 +42,7 @@ def engine_aialphaclose():
         confrontation. Qualify both lanes before using their internal states;
         never shift the clock to fit the original bench. E99 reproduced both plateaus;
         the high lane required RA3_BENCH_SPEED=1 to sustain 15 logic frames per
-        sampled second. See work/re/e99_alpha_observer.md.
+        sampled second. See work/re/e/e99_alpha_observer.md.
         """
         t = probe(m)
         alpha = m.facts['alpha high'] and m.facts.get('alpha kill', 1000.0) > 1.0
@@ -234,7 +234,7 @@ def engine_aicannot():
     air target at 51, ground yard target at 92, enemy micro state 6 at 500.
     All three keep two living Guardians and zero air-target damage. Carrier
     frames are not map-counter frames. Exact dispatch timing, ReturnHomeAndDisband
-    and other tactics remain gaps; consumer boundaries are in work/re/e122_cannot.md.
+    and other tactics remain gaps; consumer boundaries are in work/re/e/e122_cannot.md.
     """
     from model import Script, Test, counted, square
 
@@ -755,7 +755,7 @@ def engine_aidistance():
     (300, 900) square occupancy changes at frames 166/256/451/541/871:
     11 -> 01 -> 00 -> 01 -> 00. The model only reproduces 11 -> 00.
     One extra member appears only at frame 391; its identity remains a gap.
-    Raw log, trajectory assertions and same-frame comparison: work/re/e_distance_e92.md.
+    Raw log, trajectory assertions and same-frame comparison: work/re/e/e_distance_e92.md.
     """
     from model import Script, Test, counted, square
 
@@ -799,7 +799,7 @@ def engine_aidodge():
     is FAIL, off PASS. Keep that diagnostic failure visible; replay by game frames
     in tests/test_ai_dodge.py. A clock-stable engine acceptance check remains a gap,
     the bounded single-beacon consumer is replayed there. Exact timing, safety-circle
-    boundaries, general filters and multi-threat choice remain gaps (work/re/e116_dodge.md).
+    boundaries, general filters and multi-threat choice remain gaps (work/re/e/e116_dodge.md).
     """
     from model import Script, Test, counted, square, status
 
@@ -839,7 +839,7 @@ def engine_aidodge():
 
 
     def timing(m):
-        """Fixed 0/2 second contrast, latched in game frames (work/re/e117_dodge_clock.md).
+        """Fixed 0/2 second contrast, latched in game frames (work/re/e/e117_dodge_clock.md).
 
         Prediction: both start with two living warriors in the same square; zero
         leaves sooner after the beacon. Leaving includes walking time, so neither
@@ -1275,7 +1275,7 @@ def engine_aiignore():
     member aims locate the two targets at (3800, 2900) and (3900, 2900), each
     502.49 from the selected base. Named input replay covers this single-base
     geometry; candidate eligibility, multiple bases and exact boundaries remain
-    gaps. See work/re/e120_ignore_base.md.
+    gaps. See work/re/e/e120_ignore_base.md.
 
     B 11-24: the observer pair's team states are the readings in
     benches/ai/tactics/readings.toml#engine_aiignore (0 keeps the team at 8, 2000 gives state 0 with
@@ -1334,7 +1334,7 @@ def engine_aiignore_rule():
     Prediction: ANY permits the engineers, ALL filters their micro target slots.
     Damage is latched separately because ordinary attacks can bypass that slot.
     Read CNVTeams state/target/members on the same run's game clock; a damage PASS
-    alone never establishes Rule coverage. See work/re/e118_ignore_rule.md.
+    alone never establishes Rule coverage. See work/re/e/e118_ignore_rule.md.
 
     MEASURED: ANY first hurt f396 and state 0/nonempty target at f406/421;
     ALL first hurt f397 and state 8/empty target at those frames. Both have two
@@ -1375,7 +1375,7 @@ def engine_aikeep():
 
     Read target_orders/keep_passes from CNVTeams; counters only establish the
     existing carrier's live micro path. Clock acceptance is in test_ai_keep_target.
-    See work/re/e123_keep_target.md for prediction and raw evidence.
+    See work/re/e/e123_keep_target.md for prediction and raw evidence.
     """
     probe_engage_clock = engine_aimicro()["shared"].probe_engage_clock
 
@@ -1677,7 +1677,7 @@ def engine_aimicro():
 
         First charge is a measurement, not an invented prediction threshold. Both
         sides must produce two warriors and charge before the 55-second deadline.
-        Initial movement replay is tested separately; work/re/e107_engage_clock.md.
+        Initial movement replay is tested separately; work/re/e/e107_engage_clock.md.
         """
         return probe_update_time(m)
 
@@ -1782,7 +1782,7 @@ def engine_aipassive_distance():
     The script frame counter and index anchors prevent wall-clock substitution.
     INFERRED prediction: radius 600 hurts the side plant, 0/200 leave it intact
     before logic frame 525. Preserve rejected predictions; never fit thresholds.
-    Evidence and open distance-origin hypotheses: work/re/e104_passive_distance.md.
+    Evidence and open distance-origin hypotheses: work/re/e/e104_passive_distance.md.
 
     MEASURED: aipsdz/aipsdt/aipsds/aipsdl all select the side plant at frame 140
     (state 6, four members, tactical target differs), state 0 at 320. The target
@@ -1931,7 +1931,7 @@ def engine_aipullback():
       observations across consecutive frames in states 2/4 with the same valid goal, all positive hull-forward
       displacement dot products (no reverse candidate in those samples). This does not cover every frame or prove
       branch eligibility. Near-plant s19-s22 is zero on both observer builds, unlike the old uninstrumented record.
-      The f263 far-plant aim holds on the simulator (readings: benches/ai/tactics/readings.toml#engine_aipullback); work/re/e115_reverse_aim.md.
+      The f263 far-plant aim holds on the simulator (readings: benches/ai/tactics/readings.toml#engine_aipullback); work/re/e/e115_reverse_aim.md.
       (11-13, D round 132; two of the player's Guardians ~54 off the column, host observed; 坦克数 近敌 敌坦)
       airevk1  PASS, airevk0 PASS -- the same second for second: s1-12 4 4 2 | s13 4 4 1 | s14-85 4 3 1, and the host's
                samples the same frame for frame: only 2 tanks join the team (f213), go state 2 at f242 with aim = the

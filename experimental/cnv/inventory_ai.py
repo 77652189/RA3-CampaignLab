@@ -206,7 +206,7 @@ NOTES = {
         'f527 go重写until557；aiegon:a零保持f375/383均go。'
         'tests/test_ai_keep_target.py按名回放原台候选资格、分配来源和保持/到期消费者；'
         '只验固定区间、已发布成员资格；随机区间、打分、死亡清理、其他来源与整局时钟仍gap；'
-        '见work/re/e123_keep_target.md'),
+        '见work/re/e/e123_keep_target.md'),
     **{f'人格/AIPersonalityDefinition.{k}': (BENCHED,
         'B181 一局证一批 engine_aiskirm aiskinb:ib vs aiskirm:ib（同一次排队，都 PASS）：七个字段一次改成极端值'
         '（ConyardInDanger 三项 1000s / 100% / 5000、HoldObjectBeaconRadius 5000、'
@@ -397,7 +397,7 @@ NOTES = {
         's40到陆厂/到水厂分别4/0、0/4、4/0；'
         'experimental/cnv/benches/ai/targets/readings.toml#engine_ailocation::target_location 读数核对三组通过。'
         'Location按位置地形过滤；只验证EnemyStructure/Distance，浅滩、桥面及空中目标仍INFERRED；'
-        '见 work/re/e_location_e87.md'),
+        '见 work/re/e/e_location_e87.md'),
     '目标/AITargetingHeuristic.HeuristicType=FriendlyUnit': (BENCHED,
         'C engine_aifrdistance a：aifrnear/aifrswap三友军MCV，仅交换近远角色；'
         's30逻辑帧478/486，tact对应原友车/second，同帧坐标均为距基地650的最近候选；'
@@ -426,14 +426,14 @@ NOTES = {
         'false反向两组各一次PASS：匹配0/4、不匹配4/0，均电厂4/基地1；'
         '模型匹配false组4/0，strict xfail，见 work/re/c/c_buildkind_false_report.md。'
         '仅连续电厂开局，队列挂起/取消/等待阶段仍gap；'
-        '见 work/re/c/c_buildkind_or_report.md、c_buildkind_report.md；空队列边界见 work/re/e_building_e83.md'),
+        '见 work/re/c/c_buildkind_or_report.md、c_buildkind_report.md；空队列边界见 work/re/e/e_building_e83.md'),
     '开局/SkirmishOpeningMove.Side': (BENCHED,
         'E82 engine_aiopenside a：固定盟军玩家显式挂载三电厂开局，仅切Side。'
         'Allies在[s55,s60)电厂3/兵营0，Soviet电厂2/兵营1。D66：Side和玩家阵营全等才进候选，'
         '候选全空=开局直接完成、不下单、不回退；模型照此（B第147节）。'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aiopenside::opening_side[aiosallies]、a_foreign_side_opening_orders_no_power_plant'
         '读数核对（Soviet s19-s28 无电厂）。gap：Soviet之后的2电厂1兵营是没开局时的结构建造，'
-        '模型没建（strict xfail，同第123节）；见 work/re/e_openside_e82.md'),
+        '模型没建（strict xfail，同第123节）；见 work/re/e/e_openside_e82.md'),
     **{f'人格/SpecificUnitCap.{k}': (BENCHED,
         'engine_aiskirm aiskcap:y（2026-11-12）：子人格给父人格没写的CNVNewPK四档Cap=2，'
         '新维和s33到2、停到s149（无上限aisknew2 s44已4），兵营改造标枪/维和；'
@@ -505,19 +505,19 @@ NOTES = {
         '锤子组标枪7→8→9、维和0；experimental/cnv/benches/ai/production/readings.toml#engine_aiskirm::best_unit_expected_picks_the_counter_infantry '
         '两组读数核对（另一种=0；它只会来自单位生成器的均匀抽签，台上 t 抽2次：狗 s23、工程师 s144）；B 第 149 轮模拟器侧排除"一帧多单""队列非空仍下单"；'
         'FEWEST_UNIT 见 aisknew2 y、RANDOM_UNIT 见 aiskrand s；抽签结果属运气不对拍，'
-        '"每次评估无条件掷一次随机数"没建模；见 work/re/e_aiheur_e78.md、work/re/handoff-b.md 第 149 节'),
+        '"每次评估无条件掷一次随机数"没建模；见 work/re/e/e_aiheur_e78.md、work/re/handoff-b.md 第 149 节'),
     '微操/AIMicroManagerData.DodgeThreats': (BENCHED,
         'engine_aidodge aidodgeon/aidodgeoff 原版精确打击信标开关对照；'
         'tests/test_ai_dodge.py 按名断言两人存活、信标存在时on离开/off保持2，以及到期清理；'
         'simai micro_team威胁视图/移动回调接私有micro消费者，仅单信标地面成员；'
         '固定0.5秒反应、径向逃离/目的地保持/首次可见寿命起点为INFERRED；'
-        '精确时钟、安全圆、通用过滤/所属、多威胁仍gap，见 work/re/e116_dodge.md'),
+        '精确时钟、安全圆、通用过滤/所属、多威胁仍gap，见 work/re/e/e116_dodge.md'),
     '微操/AIMicroManagerData.DodgeThreatsReactionTimeMin': (BENCHED,
         'engine_aidodge aidodgezero/aidodgetwo固定0/0与2/2秒联合端点对照；台内出生f451，首次离开f454/f486，前置失配0；'
-        'tests/test_ai_dodge.py按名断言快慢顺序；绝对离开帧模型475/505未对齐，单独端点作用/随机范围/精确反应帧仍gap；见 work/re/e117_dodge_clock.md'),
+        'tests/test_ai_dodge.py按名断言快慢顺序；绝对离开帧模型475/505未对齐，单独端点作用/随机范围/精确反应帧仍gap；见 work/re/e/e117_dodge_clock.md'),
     '微操/AIMicroManagerData.DodgeThreatsReactionTimeMax': (BENCHED,
         'engine_aidodge aidodgezero/aidodgetwo固定相等端点联合快慢对照；tests/test_ai_dodge.py按名回放出生/首次离开锁存和前置；'
-        '只验0秒先于2秒，未区分单独Min/Max、随机分布或精确反应帧；见 work/re/e117_dodge_clock.md'),
+        '只验0秒先于2秒，未区分单独Min/Max、随机分布或精确反应帧；见 work/re/e/e117_dodge_clock.md'),
     '微操/AIMicroManagerData.EnterGarrisonableStructureDistance': (BENCHED,
         'engine_aigarrison aigar1/aigar0/aigarfar：默认150、楼EAST=40（台上原位），近楼归AI、关闭或远楼不进；'
         'tests/test_simai_garrison_distance.py::test_garrison_distance_replays_recorded_near_far_and_disabled；'
@@ -544,12 +544,12 @@ NOTES = {
         'engine_aicreate aicr1c/aicr3c：最低1在(301,316]帧激活，最低3在(631,646]帧激活；'
         '后者f316一人/f481两人均未激活；读数 experimental/cnv/benches/ai/tactics/readings.toml#engine_aicreate::create_units_team_goes_between_the_samples_it_turns_active_with_its_members 核对激活区间和成员；'
         '仅孤立单槽位最低数1/3，多槽位/替补/MaxUnits仍gap；s70额外造兵另有strict xfail；'
-        '见 work/re/e_create_e88.md'),
+        '见 work/re/e/e_create_e88.md'),
     '组队招人/CreateUnits.UnitName': (BENCHED,
         'engine_aicreate aicr1c/aicr3c：最低1是一名新成员加两名已知预摆维和，最低3等三名新成员；'
         '读数 experimental/cnv/benches/ai/tactics/readings.toml#engine_aicreate::create_units_team_goes_between_the_samples_it_turns_active_with_its_members 核对首次组成；新成员兵种由固定生产归属仍INFERRED；'
         '仅指定最低数优先再普通补位，不是排他过滤；其他兵种/多槽位/替补仍gap；'
-        '见 work/re/e_create_e88.md'),
+        '见 work/re/e/e_create_e88.md'),
     '战术/Tactic.Distance': (BENCHED,
         'D169晋升：bench engine_aisimpleexp aiexpb400/aiexpb200/aiexpb50只差SimpleExpansion的Distance，'
         '台上400/200在离矿点397/194处原地展开前哨、50走到离矿点98停下不展开；'
@@ -567,7 +567,7 @@ NOTES = {
         '关闭组完整轨迹的读数 benches/ai/tactics/readings.toml#engine_aidistance::tactic_distance_replays_observed_excursion；探针战术附加属性现传入消费者；'
         'E108按D83实际调用回放：首次遇敌gate=0仍发，后续102次gate=0不发、两次gate=1发；'
         '完整模拟首发153对台191且漏461，选敌/成员目的地/ready仍gap，'
-        '读数aiaeson_stand_moves_at_f191_and_f461标mismatch；见 work/re/e108_aesthetics_gate.md'),
+        '读数aiaeson_stand_moves_at_f191_and_f461标mismatch；见 work/re/e/e108_aesthetics_gate.md'),
     '微操/AIMicroManagerData.PullbackInjured': (BENCHED,
         'engine_aipullback aipullsov 残血坦克离队回吊车；'
         'experimental/cnv/benches/ai/tactics/readings.toml#engine_aipullback::a_hurt_soviet_tank_team_is_pulled_back_to_the_crane 回放；普通盟军/日本工厂不可进入；'
@@ -603,7 +603,7 @@ NOTES = {
         '存活前置正常断言、近厂计数strict xfail；airevp近厂4不能证明没有倒车；'
         'E115 airev1t/0t各PASS：同帧目标/位置/车身朝向已取得，两侧各23个有效目标相邻帧移动样本无负点积；'
         'f263四个成员瞄远厂（读数 benches/ai/tactics/readings.toml#engine_aipullback::the_observer_pairs_four_aim_the_far_plant_at_f263）；模型朝向/分支前置仍gap，暂停新台、不晋升；'
-        '宿主台近厂读数不同于旧台，不假设等价；见work/re/e115_reverse_aim.md；'
+        '宿主台近厂读数不同于旧台，不假设等价；见work/re/e/e115_reverse_aim.md；'
         'D132 airevk1/0（玩家坦克目标）逐帧相同、无退后目的点，但前置未达：近的玩家坦克s13组队前被打死，'
         '入队2辆到目标中心距166–233 > R−10=135，与模型一致不算反例；airevkg1守护者未入队，无效；见work/re/d132_whenidle.md；'
         'D133 airevk2/airevk2o（s16.7删掉远处玩家坦克、在每辆锤子身上生成玩家守护者）：开的那局f302起成员停下、'
@@ -621,7 +621,7 @@ NOTES = {
         '模型守军11/9/9/9/8/8，首目标活着即被重选、未接触；首move终点不挪不代表后续均不挪；'
         'D86 aicrush1t碾压段aim全0，dest在f350/410/440变化；模型f230后首世界样本尚无远厂goal，前置已失配；'
         'tests/test_crush_observation.py按名回放，前置与首目的地strict xfail；'
-        '追踪/选敌及移动仍gap，见work/re/e113_crush.md、e109_crush.md；不晋升'),
+        '追踪/选敌及移动仍gap，见work/re/e/e113_crush.md、e109_crush.md；不晋升'),
     '微操/AIMicroManagerData.UpdateTime': (BENCHED,
         'D147晋升：tests/test_ai_micro_clock.py 按名跑 aimicupft/aimicupst（只差微操UpdateTime 0.5/4s，E102两局）：'
         '台上微操逐个选中成员的帧快的376/384/392/400…（间隔8的倍数、最小8），慢的405/466/527（间隔61=float32累加1/15到4.0，'
@@ -630,7 +630,7 @@ NOTES = {
         '台内首冲帧371/317、首活均2，末图逻辑帧872/876；'
         'experimental/cnv/benches/ai/tactics/readings.toml#engine_aimicro::micro_update_d81_charge_survival 首活相符，精确首冲及人口峰值标 mismatch；'
         '资格/更新前置状态、观测宿主人口等价仍gap；旧时钟读数不用于晋升，非固定延迟；'
-        '见work/re/e102_update_clock.md'),
+        '见work/re/e/e102_update_clock.md'),
     # D round 132: the idle StaticDefense bench (aibdi1/0/2) with the host's order log
     '微操/AIMicroManagerData.EnterBaseDefensesWhenIdle': (BENCHED,
         'D132 engine_aibasedef aibdi1/0/2（守点队状态8、无敌人、己方4座炮塔）：两开关都开时进基地防御那段程序发进驻令'
@@ -643,7 +643,7 @@ NOTES = {
         'tests/test_simai_basedef_idle.py 直接计数回放，aibd1仍strict xfail；'
         '独立回放其余三计数：s21台上炮塔3/远厂步兵4，模型1/0，三组strict xfail；'
         '模型有idle状态但三组均无双开关开启更新；实机idle/成员观测与到达/存活仍gap；'
-        '见work/re/e112_basedef_idle.md'),
+        '见work/re/e/e112_basedef_idle.md'),
     '人格/AIPersonalityDefinition.BaseCompactness': (BENCHED, '台上量过（engine_aitower b / c：0.5 / 0.75 / 1.0 的基地防御塔'
                                                      '离建造场 ~296 / 420–442 / 590–620）、测试对拍 tests/test_simai_bench_b.py'
                                                      '（B 第 198 轮：模拟器的基地防御塔改用模型的 tower_spots，半径 = '
@@ -678,7 +678,7 @@ NOTES = {
                                                   '但f431成员3171已有有效目标，不能解释成没有自主行军/目标；'
                                                   '开f353模型过早推得目标，关f443模型首批仍无目标；同宿主帧按名回放 '
                                                   'tests/test_ai_engage_clock.py strict xfail。单兵目标来源/保持契约仍gap，'
-                                                  '见 work/re/e114_engage_aim.md；保持推断，不晋升'),
+                                                  '见 work/re/e/e114_engage_aim.md；保持推断，不晋升'),
     # B round 112: airetf / airetfd (the state on a flag, off once the team has its slot) differ only in this field
     '战术/Tactic.DisbandAfterRetreatTeamSize': (BENCHED, '台上量过（engine_airetreat：airetf 0 撤回家后再出门，airetfd '
                                              '999 撤回家后一直在家——撤退结束那轮人数 ≤ 它就结束战术、放人）、测试对拍 '

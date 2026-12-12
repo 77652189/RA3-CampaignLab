@@ -17,7 +17,7 @@ D165/E164 supersedes the off interpretation: native faults on its first
 delivery to the refinery without QueueDock. It is not a zero-income control;
 judge that diagnostic with teamlog.dock_phases faults, not these wallet rules.
 On native Unload lasts 30 frames and delivers 250; the simulator rejects the
-missing dock at selection. See work/re/e164_queuedock.md. The on f786 snapshot
+missing dock at selection. See work/re/e/e164_queuedock.md. The on f786 snapshot
 remains strict xfail; no path or bone timing was fitted.
 """
 from parts import NOT, Script, Test, square, status

@@ -11,7 +11,7 @@ No cap, mixed-rule, source-as-beneficiary or activation-button claim.
 MEASURED a: f61=31, f100=29, f210=31, complete f240. Additive-full
 prediction is rejected, but double's exact intermediate HP is not established.
 b tests the alternative double 75..80 band alongside the same single control.
-Original a prediction stays unchanged. See work/re/e166_areaoverlap.md.
+Original a prediction stays unchanged. See work/re/e/e166_areaoverlap.md.
 MEASURED b: f61/f100/f210=31/31/31, complete f240. Single and double
 both lie in 75..80 at f100, off stays 50, sources full and all alive.
 This supports one contribution for the measured pair, not an exact HP claim.

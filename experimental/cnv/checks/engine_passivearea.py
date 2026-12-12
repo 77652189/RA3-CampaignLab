@@ -10,7 +10,7 @@ thereafter. No claim about survey phase, exact rate, stacking or attachment.
 
 Bench E70 2026-11-11 PASS: near/far/vehicle/inactive HP at s24-s26 =
 100/50/50/50, after status off and second damage at s35-s38 = 50/50/50/50.
-Capture s7-s10 near HP 63/63/76/90 is retained in work/re/e_passive_e70.md;
+Capture s7-s10 near HP 63/63/76/90 is retained in work/re/e/e_passive_e70.md;
 capture timestamps do not establish the game's heal phase or exact rate.
 """
 from maps import probe_range
@@ -62,8 +62,8 @@ def frames(m, start=8.0):
     The absolute first-crossing phase is unknown; never fit it from captures.
     E72 bench: 11/31/51/71, gaps 20/20/20. E74 replays f/g with one
     INFERRED mission-frame phase; the clock source remains unresolved.
-    See work/re/e_passive_e74.md.
-    E71's earlier 51/55/60/100 readings remain in work/re/e_passive_e71.md.
+    See work/re/e/e_passive_e74.md.
+    E71's earlier 51/55/60/100 readings remain in work/re/e/e_passive_e71.md.
     """
     t = Test()
     source, target = m.role('on').name, m.role('near').name
@@ -92,7 +92,7 @@ def shifted_frames(m):
 
     Pre-run hypotheses: fixed 20-frame phase predicts 16/36/56/76;
     fixed activation delay predicts 11/31/51/71. Bench: 16/36/56/76.
-    Scheduler source remains a gap; see work/re/e_passive_e73.md.
+    Scheduler source remains a gap; see work/re/e/e_passive_e73.md.
     """
     return frames(m, start=9.0)
 

@@ -409,7 +409,7 @@ def aifriendly_bench():
     Only HeuristicType differs between the pair. SAME_PLAYER is explicit in both;
     the SDK documents Relationship as hooked up only for FriendlyUnit. Both MCVs
     must survive. Prediction at s40: four Guardians at the corresponding MCV.
-    Evidence and scope: work/re/e_friendly_e85.md.
+    Evidence and scope: work/re/e/e_friendly_e85.md.
     """
     target_mission = aitargetpick_bench()["shared"].mission
 
@@ -483,7 +483,7 @@ def ailocation_bench():
     Identical EnemyStructure/Distance heuristics select between two power plants:
     the nearer one on the east bank, the farther one in the river. Twinblades can
     reach and attack either. Only Location differs between the three builds.
-    Prediction: Land and Water Land -> land; Water -> water. See work/re/e_location_e81.md.
+    Prediction: Land and Water Land -> land; Water -> water. See work/re/e/e_location_e81.md.
     """
     import resources
     from maps import niagara

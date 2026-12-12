@@ -139,7 +139,7 @@ class Hunt:
 
         INFERRED: inclusive grid boundary, stable world order within cells,
         health-based death exclusion and current weapon grid reach. These are
-        provisional until the named natural replay agrees; see work/re/e135_engage_host.md.
+        provisional until the named natural replay agrees; see work/re/e/e135_engage_host.md.
         """
         states = self.__dict__.get('_hunt_goals', {})
         cells = self.__dict__.setdefault('_hunt_cells', {})

@@ -15,7 +15,7 @@ Both runs violate the initial prediction of a full retail reload. In b the
 condition is true before the zero command. Readiness semantics and actual
 cooldown are unresolved; no RESET model or module coverage is claimed.
 Original predictions intentionally remain failing. Paused after two runs;
-see work/re/e_infreset_e61.md and strict xfail named replays.
+see work/re/e/e_infreset_e61.md and strict xfail named replays.
 """
 from model import Script, Test, counted, status
 

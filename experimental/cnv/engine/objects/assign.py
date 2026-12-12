@@ -1,7 +1,7 @@
 """E67 aggregate healing of one explicitly assigned ground vehicle.
 
 No drone parent is selected here. Autonomous acquisition, occupancy, retargeting
-and status cleanup remain gaps; see work/re/e_assign_e67.md.
+and status cleanup remain gaps; see work/re/e/e_assign_e67.md.
 L2 heal (ADR 0029): `Assignments` holds the world and reaches it only through simworld.WORLD_API.
 Step M13 / E235: the press sends the source's nearest idle repair drone (engine/modules/attach.py send: it flies);
 with none idle the AssignSlavesTargetObjectSpecialPower module heals it (engine/modules/specialpower.py AssignSlaves,

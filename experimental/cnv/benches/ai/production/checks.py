@@ -225,7 +225,7 @@ def engine_aibuilding():
     This checks only the idle boundary, not KindOf matching in an active queue.
     E83 engine readings: false s13-s51 = 4/0/1; true s1-s51 = 0/4/1
     (target/home/yard); both PASS, default simulator replay passes at s40.
-    Evidence: work/re/e_building_e83.md.
+    Evidence: work/re/e/e_building_e83.md.
     """
     from parts import Script, Test, counted, square
 
@@ -303,7 +303,7 @@ def engine_aicap():
     exceed it; HARD-only and control reach at least three. Javelins remain
     available in every build. Counts are living owned units, not queue entries.
     All builds run on the same MEDIUM setting, so the mask alone is varied.
-    Evidence and scope: work/re/e_aicap_e80.md.
+    Evidence and scope: work/re/e/e_aicap_e80.md.
     """
     from parts import Script, Test, counted
 
@@ -759,7 +759,7 @@ def engine_aiopathcond():
     power=0 at s22-s24. The failed water prediction below is retained. These
     equal readings do not establish that the condition selects a locomotor.
     benches/ai/production/readings.toml#engine_aiopathcond holds the observed counts, not that prediction.
-    Evidence and any mismatch: work/re/e_pathcond_e84.md.
+    Evidence and any mismatch: work/re/e/e_pathcond_e84.md.
     """
     from parts import Script, Test, counted
 
@@ -961,7 +961,7 @@ def engine_aiopenside():
     both builds. E82 bench: Allies PASS (3/0), Soviet FAIL (2/1), [s55,s60).
     The original failed prediction stays here; the replay uses engine readings,
     with strict xfail for Soviet. Side selection/fallback remains a model gap.
-    Evidence: work/re/e_openside_e82.md.
+    Evidence: work/re/e/e_openside_e82.md.
     """
     from parts import Script, Test, counted
 

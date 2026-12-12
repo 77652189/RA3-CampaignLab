@@ -5,7 +5,7 @@ IGNORING_STEALTH for 20s; off gains neither. Both hosts remain alive.
 No forced effect bits, weapon nugget, production or recruitment is involved.
 Evidence latches: pre-press both off=1; on active/off inactive=2; on later
 inactive=4, with the latter requiring the active observation first. Predict 7.
-Exact activation frame is observed, not assumed. See work/re/e153_activate.md.
+Exact activation frame is observed, not assumed. See work/re/e/e153_activate.md.
 MEASURED 2026-11-15 PASS: f76..371 on/off=111/100; f379=100/100;
 f424 evidence=7, f531 both alive and inactive. Named replay also asserts
 actual f152=111/100 and f379=100/100. Only linked status lifetime is modelled;
