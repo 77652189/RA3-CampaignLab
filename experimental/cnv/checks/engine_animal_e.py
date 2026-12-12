@@ -97,7 +97,7 @@ def check_wander(m):
     square. A half-side 8 square instead: bits Near 1 / Off 2 / Far 4 once one is out of it, frames Near / Far stand
     in it. Predicted: Near and Far out within 240 (no wander in 16 tries of 25 % is 1 %), Off never: wleft 5."""
     t = Test()
-    t.counters = [('A587Frame', 'frame'), ('A587Left', 'wleft'), ('A587NearIn', 'nearin'), ('A587FarIn', 'farin')]
+    t.counters = [('A587Frame', 'frame'), ('A587Left', 'wleft'), ('A587In1', 'nearin'), ('A587In4', 'farin')]
     t.scripts = [Script('Test - clock', [('COUNTER', 'A587Frame', 0, 240)],
         [('INCREMENT_COUNTER', 1, 'A587Frame')], once=False)]
     for tag, bit in [('Near', 1), ('Off', 2), ('Far', 4)]:
@@ -108,9 +108,9 @@ def check_wander(m):
                                                ('UNIT_CHANGE_OBJECT_STATUS', enemy, 'IMMOBILE', 1)]),
             Script('Test - out ' + tag, [('COUNTER', 'A587Frame', 0, 241), ('NAMED_INSIDE_AREA', name, area, 'NOT')],
                    [('INCREMENT_COUNTER', bit, 'A587Left')])]
-        if tag != 'Off':
+        if tag != 'Off':    # counters by bit: 'A587NearIn' would read as a step of arm Near alone (contract.arm_drift)
             t.scripts.append(Script('Test - in ' + tag, [('COUNTER', 'A587Frame', 0, 240),
-                ('NAMED_INSIDE_AREA', name, area)], [('INCREMENT_COUNTER', 1, f'A587{tag}In')], once=False))
+                ('NAMED_INSIDE_AREA', name, area)], [('INCREMENT_COUNTER', 1, f'A587In{bit}')], once=False))
     t.expect = [('frame', 0, 'ever==', 240), ('wleft', 0, 'ever==', 5)]
     t.bench = [('bench_watch', dict(seconds=100, every=1, sheet=False, lines=4, until='c1>=240'))]
     return t

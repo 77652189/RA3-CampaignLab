@@ -48,7 +48,8 @@ SIMRECORD_REL = os.path.join('experimental', 'cnv', 'simrecord.py')
 RECORDER_RELS = (SIMRECORD_REL, os.path.join('experimental', 'cnv', 'engine', 'ports', 'observe.py'))
 # what the recorder needs beside them and no world logic lives in: copied over too, whether the base has it or not
 # (review 1120bb P2 #3: observe.py came to import readonly.py, and a base before it could not be recorded)
-RECORDER_HELPERS = (os.path.join('experimental', 'cnv', 'engine', 'ports', 'readonly.py'),)
+RECORDER_HELPERS = (os.path.join('experimental', 'cnv', 'engine', 'ports', 'readonly.py'),
+                    os.path.join('experimental', 'cnv', 'engine', 'ports', 'capability.py'))   # observe.py's (A591)
 # the modules of experimental/cnv the recorder imports and reads off the base as it is: the base's own simulator
 # (tests/tools/test_golden.py: each one the recorder files import is here or goes over with them)
 RECORDER_READS = ('build', 'engine.kernel.interfaces', 'engine.kernel.module', 'retail', 'sim', 'engine.ai.core', 'engine.state.ai_snapshot', 'engine.state.snapshot', 'snapfile')
