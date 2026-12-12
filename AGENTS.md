@@ -8,6 +8,7 @@
 - 删除或清理任何东西前，先把它推到私有仓库。
 - 逆向产物（地址、反编译说明）只放 `work/re/`（私有仓库）。本仓库是公开的，跟踪的文件里不许出现。
 - 不改 Steam 游戏目录；用户在玩时不碰游戏和 Mods；不往开着的那局正用的 mod 里写（构建会自动转 staging）。上台排队用锁（`experimental/testbench/run_queue.py` 自动拿）。
+- 不往 `Mods\CampShell`、`CampShellEn` 装、更新或重装：里面是用户从 Codex 分支 `codex/a2-a3-campaign` 装的九关新图版，该分支合进主线前，验证一律用自己的构建名（12-12 被盖过一次，从 Codex 工作区重建装回）。
 - mod 名和构建名不超过 15 个字符、不带下划线，否则游戏启动即崩（`test_every_build_name_fits` 守着）。
 - 不改远端仓库可见性；不输入密码、密钥；不改系统和安全设置；用户的个人信息不进文件、不进外部请求。
 - 不抄 Uprising / EA 的代码。
