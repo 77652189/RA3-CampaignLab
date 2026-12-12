@@ -1439,7 +1439,7 @@ def aiplacement_bench():
                'aiplb600': lambda: mission(600, japan=True, built=True),
                'aiplb1500': lambda: mission(1500, japan=True, built=True),
                # B 11-28: rings ~300 / ~1000 off the egg; no spot within 700 of the yard's rally point from the AI's
-               # start + 0 s (m) / + 120 s (mt): m lands on the outer ring, mt on the inner (work/re/b1128_conyard.md)
+               # start + 0 s (m) / + 120 s (mt): m lands on the outer ring, mt on the inner (work/re/b/b1128_conyard.md)
                'aiplbm': lambda: mission(4000, japan=True, built=True, conyard=('700', '0s', 'M')),  # 4000: near 0
                'aiplbmt': lambda: mission(600, japan=True, built=True, conyard=('700', '120s', 'MT'))}
     return dict(MISSION=MISSION, shared=SimpleNamespace(mission=mission))
@@ -2255,7 +2255,7 @@ def aitechshare_bench():
         180 / 375 / 1000 %, a state on (units away, home 0) iff share < its percent -- C's two runs read share >= 125 % for
         both; the sweep tells 7 map players x 1/4, 2/4 (175 / 350 %) from a total of the one neutral derrick (200 / 400 %)
         and from a divide by zero (none on). others: the side of the placed derricks not ours (aitechsn: neutral --
-        a total of neutral ones only 1/3 x 2 = 67 %, 8 players x 1/4 still 200 %). work/re/b1125_techshare.md."""
+        a total of neutral ones only 1/3 x 2 = 67 %, 8 players x 1/4 still 200 %). work/re/b/b1125_techshare.md."""
         m = setup.mission(name or ('CampAITechH' if high else 'CampAITechL'), near=True)
         filename, xml, asset = m.assets[0]
         units = (setup.INF, setup.TANK, 'SovietAntiGroundAircraft')

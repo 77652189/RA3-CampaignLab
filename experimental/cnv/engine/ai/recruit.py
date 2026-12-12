@@ -168,7 +168,7 @@ class Recruit:
             # slot at f465, a placed miner (aiexpse, D154) and a refinery's free miner (aiexph*, D155) never are;
             # the general path takes it once it is on the player's default team (b.team '', handed over by
             # UNIT_AI_TRANSFER_ALL): retail HarvesterController (IncludeKindOf HARVESTER, AlwaysRecruit) holds the
-            # engine_inform_ai miners and its micro arms their toggle (work/re/b1125_miner_selfdef.md). A map
+            # engine_inform_ai miners and its micro arms their toggle (work/re/b/b1125_miner_selfdef.md). A map
             # team's never (that team refuses the general path). INFERRED what the slot path checks
             if 'HARVESTER' in b.kinds and not b.name.startswith('#made') and b.team:
                 continue

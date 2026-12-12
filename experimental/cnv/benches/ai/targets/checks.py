@@ -200,7 +200,7 @@ def engine_aienemyfilter():
 def engine_aienemygarr():
     """EnemyGarrison occupancy/ownership guard; native tgt records judge selection.
 
-    Prediction (B 12-06, work/re/b1206_enemygarrison.md): after the wake (f151) the
+    Prediction (B 12-06, work/re/b/b1206_enemygarrison.md): after the wake (f151) the
     occupied enemy house is picked; the same house enemy-owned and empty is not.
     Watched to s30: C's 11-15 runs stopped at f162, before any post-wake tgt line.
     """
@@ -412,7 +412,7 @@ def engine_aimindist():
     fallback remain gaps; see work/re/c_mindist_pair_report.md.
     TechBuilding type contrast: aitechkind oil / aitechnon ordinary neutral plant.
     Native f16 includes/selects the oil but never includes the ordinary plant;
-    the negative stays home (B 11-27, under its own heuristic id: work/re/b1127_techdup.md).
+    the negative stays home (B 11-27, under its own heuristic id: work/re/b/b1127_techdup.md).
     """
     a = engine_aitargetpick()["shared"].a
     from parts import Script, Test, counted, square

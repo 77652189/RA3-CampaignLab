@@ -328,7 +328,7 @@ class Spots:
         return bool(self.open_nodes(miners=True, near=False, clear=distance))
 
     def placeable_cells(self, surfaces):
-        """ctx 'placeable cells' (CanBuildBuildingsOnSurface, B 11-27 read, work/re/b1127_cbbos.md): the engine counts
+        """ctx 'placeable cells' (CanBuildBuildingsOnSurface, B 11-27 read, work/re/b/b1127_cbbos.md): the engine counts
         the pathfinding cells (CELL) whose buildable-area record passes the Surfaces mask, on the map and level with
         their neighbours, and nothing standing on them. Here: the CELL cells within an own build-radius structure's
         radius, of the surface's routing mask (LAND 'ground', WATER / DEEP_WATER 'water', INFERRED the same), and

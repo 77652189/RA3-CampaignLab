@@ -709,7 +709,7 @@ def engine_acts8():
 
     Why. Round 216's crew (Soviet_4, both switches 255) went for the tank ~870 east, not the barracks ~1650 west -- the
     two were already on opposite sides, but the tank shot back and killed the crew, so it never said whether the hunt
-    re-picks when its target dies, nor (engine line B, work/re/b186_hunt.md) whether the crew went for the nearest
+    re-picks when its target dies, nor (engine line B, work/re/b/b186_hunt.md) whether the crew went for the nearest
     *object* or for the nearest *structure* and met the tank by auto-acquire. Here the targets are engineers (no weapon)
     and every reading is a place: H1 'the nearest hostile object, units too' sends the crew east to e1; H2 'the nearest
     structure' west to pb (e1 out of sight behind it); after e1 dies, re-picking the nearest from there goes to e2.

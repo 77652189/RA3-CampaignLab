@@ -40,7 +40,7 @@ BENCHED, GUESSED, TODO, NA = '已对拍', '推断', '未做', '不涉及'
 # (levels, why); level_scope leaves those levels out, the page lists them. Retail use elsewhere keeps its state.
 INERT = {
     (MODULE, 'Behaviors/SpiderHoleUpdate'): (('a4',), '坦克杀手归 AI 的具名脚本队伍，脚本不按入洞，微操不管（INFERRED，'
-                                             'B 答 work/re/b1127_a419.md 第 1 节）'),
+                                             'B 答 work/re/b/b1127_a419.md 第 1 节）'),
     (MODULE, 'Behaviors/PrematureDischargeSpecialPower'): (('a4',), 'AI 盖的高级防御塔落在不跑微操的默认队伍，脚本不按、'
                                                            '玩家占不了（INFERRED，同上第 2 节）'),
     (MODULE, 'Behaviors/InfiltratorContain:RESET'): (('a1',), 'engine_infreset_a1 a/b 实测玩家间谍被平民原型拒入，'

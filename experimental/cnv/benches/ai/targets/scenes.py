@@ -279,7 +279,7 @@ def aienemyfilter_bench():
 def aienemygarr_bench():
     """EnemyGarrison: a neutral house the enemy's conscript garrisons (on) versus the same house placed
     enemy-owned and empty (off). Counters verify ENCLOSED and ownership. C's 11-15 NamedObject control slot
-    aimed at the house too, and the find skips any object a slot holds (work/re/b1206_enemygarrison.md):
+    aimed at the house too, and the find skips any object a slot holds (work/re/b/b1206_enemygarrison.md):
     gone (B 12-06).
     """
     mission = aitargetpick_bench()["shared"].mission
@@ -569,7 +569,7 @@ def aimindist_bench():
         closest oil to the AI base is predicted; at the retail oil threshold 350
         the farther oil is predicted. Engine instead stays home at 350; see
         work/re/c_mindist_pair_report.md. Exact boundary and qualification are gaps.
-        B 11-21 (work/re/b1121_mindist.md): not the scenery by the far oil (clear:
+        B 11-21 (work/re/b/b1121_mindist.md): not the scenery by the far oil (clear:
         still home); SearchRange 3000 takes the far oil -- at 1200 it is out of
         range from the engine's AI base point (not the yard, 1011 off) at f16.
         enemy: the p1 structure 200 from the near oil (a wall should not count).
@@ -605,7 +605,7 @@ def aimindist_bench():
         No VitalKindOf filter, enemy distance 0: only the registered tech-building
         set differs. Its own id (B 11-27): under the retail id ClosestTechBuildingHeuristic
         the map stream's copy does not take -- the game kept the retail SearchRange 9999
-        and the negative took the map's far oil (work/re/b1127_techdup.md).
+        and the negative took the map's far oil (work/re/b/b1127_techdup.md).
         """
         from benches.ai.tactics.scenes import aiteams_bench
         host_unit = aiteams_bench()["shared"].host_unit

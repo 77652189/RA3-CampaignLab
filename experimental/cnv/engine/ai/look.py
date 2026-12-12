@@ -221,12 +221,12 @@ class Look:
         if 'targets' in self.host.blocks:
             # the read target types measure from the AI base centre, which the engine re-averages every few frames over
             # the player's living units, structures not counted (none: a point the brain keeps, INFERRED the yard);
-            # work/re/b1121_mindist.md
+            # work/re/b/b1121_mindist.md
             units = [t for t in things if t.owner == self.player and 'STRUCTURE' not in t.kindof]
             us = [(t.x, t.y) for t in units]
             self.targets.home = (sum(p[0] for p in us) / len(us), sum(p[1] for p in us) / len(us)) if us else self.home
             # ThreatToWater's samples are the units of mine afloat now (or submerged, INFERRED); with none every
-            # water threat is 0 and the first candidate wins (work/re/b1121_water.md; bench aiwaterthreat: near)
+            # water threat is 0 and the first candidate wins (work/re/b/b1121_water.md; bench aiwaterthreat: near)
             # ThreatToAir's sample is a unit of mine of KindOf AIRCRAFT (l4_targets_binary 3.1; aiairnone near, aiairsamp far)
             wet = any(t.water or 'SUBMERGED' in t.status for t in units)
             self.view.own_domains = frozenset({'ground'} | ({'water'} if wet else set())

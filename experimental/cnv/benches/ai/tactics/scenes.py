@@ -2077,7 +2077,7 @@ def aipullback_bench():
         """The AI's Hammers swapped for Vindicators, the team templates' AllowedLocomotorTypes AIR (LAND AMPHIBIOUS
         let no flyer in: the first aipullav run, 11-26, never formed a team). The personality's no-income emergency
         off (aipullavt sold its airfield at f6, gone f82: that emergency sells a building when the AI has under 100
-        and no gatherer economy -- work/re/b1126_armydef.md); sell: left on. keep: CleanupRefineries false too (avc)."""
+        and no gatherer economy -- work/re/b/b1126_armydef.md); sell: left on. keep: CleanupRefineries false too (avc)."""
         m = guardians(m, tank=VINDICATOR)
         (fname, xml, asset), = m.assets
         assert 'AllowedLocomotorTypes="LAND AMPHIBIOUS"' in xml
