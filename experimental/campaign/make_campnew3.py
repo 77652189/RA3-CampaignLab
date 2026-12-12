@@ -18,6 +18,9 @@ PREFIX_OVERRIDES = {}   # label prefix -> text for every retail label that start
 STRINGS_BASE = 'CNVoice_text.big'   # the game's string table the csf starts from (Data\<this>): the installed CNVoice
                                     # table (Chinese); an English edition starts from retail English (langs.EDITIONS:
                                     # Lang-English11.big) -- on a plain English game a Chinese retail label shows dashes
+# Every build replaces the Allied campaign, and the game keeps a campaign's progress in "Saved Games\..\<this text>.RA3Autosave":
+# retail's text would have our wins overwrite the player's retail Allied progress (D254, docs/engine/launcher.md R5 E2)
+OWN_PROGRESS = {'SAVELOAD:ALLIESAUTOSAVENAME': 'CNV_CampaignLab Autosave'}
 OVERRIDES = {}      # retail labels the mod rewrites (the campaign shell: the faction card's text), label -> text
 STRINGS = {
     'MissionName:CNV01': 'CNV01 新关卡测试：海德堡',
@@ -35,6 +38,7 @@ def strings(b=None):
     have = {e[0] for e in entries}
     new, over, prefixed = ((b.strings, b.overrides, b.prefix_overrides) if b and b.strings is not None
                            else (STRINGS, OVERRIDES, PREFIX_OVERRIDES))      # a probe's build: these globals
+    over = {**OWN_PROGRESS, **over}
     entries = [(e[0], over[e[0]], None, 1) if e[0] in over else e for e in entries]
     for prefix, text in prefixed.items():            # every retail label starting so (the commanders' names)
         entries = [(e[0], text, None, 1) if e[0].startswith(prefix) else e for e in entries]

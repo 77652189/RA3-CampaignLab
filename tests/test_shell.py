@@ -787,3 +787,14 @@ def test_override_names_take_a_full_instance_name_or_a_gameobject_id(monkeypatch
     assert c7.override_names() == {b'GameObject:JapanAntiInfantryInfantry', b'AIData:AIData'}
 
 
+
+
+@needs_game
+def test_our_campaign_progress_goes_to_a_file_of_its_own():
+    """The game names a campaign's progress file (Saved Games, .RA3Autosave) after SAVELOAD:ALLIESAUTOSAVENAME: retail's
+    text would have our wins overwrite the player's retail Allied progress (D254: they did once)."""
+    import make_campnew3 as c3
+    from ra3voice import csf, refpack
+    (_, data), = c3.strings()
+    table = {e[0]: e[1] for e in csf.parse_full(refpack.decompress(data))[1]}
+    assert table['SAVELOAD:ALLIESAUTOSAVENAME'].startswith('CNV_')
