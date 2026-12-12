@@ -34,7 +34,12 @@ NEW_DIR = f'data\\maps\\official\\{NEW_STEM}\\'
 # variant B (2026-10-16): the copied precompiled map streams crashed on load (they were built for the old folder);
 # a user map is only a .map the game reads at run time, so ship the renamed .map and pictures, no map.* streams
 SHIP_STREAMS = False
-MAP_ARCHIVES = ['MapsCampaign.big', 'Maps10.big', 'Maps11.big', 'Maps12.big']   # later archives win
+# later archives win. Maps5 / 8 / 9 hold the layers map.5 / .8 / .9: the campaign's late WeaponTemplate overrides (the
+# AK47's Damage 4, the Tesla gun's PreAttackDelay 1.5) carry their data only in map.8, map.10 / .11 point back with
+# 0-size entries (A599: without them the bench fired retail weapons). Maps5's patched .map is left out: the map stays
+# MapsCampaign's
+MAP_ARCHIVES = ['MapsCampaign.big', 'Maps5.big', 'Maps8.big', 'Maps9.big', 'Maps10.big', 'Maps11.big', 'Maps12.big']
+PATCH_LAYERS_ONLY = {'Maps5.big', 'Maps8.big', 'Maps9.big'}
 # more XML compiled into the static stream, type="all" (a music pack's PathMusicMap: experimental/music/pack.py;
 # the game wants it from the start, before any map stream loads)
 EXTRA_STATIC = []
@@ -144,6 +149,8 @@ def map_files(b=None):
         for n, v in big.read_files(p, names).items():
             leaf = n[len(OLD_DIR):]
             if not (SHIP_STREAMS if b.ship_streams is None else b.ship_streams) and leaf.lower().startswith('map.'):
+                continue
+            if a in PATCH_LAYERS_ONLY and not leaf.lower().startswith('map.'):
                 continue
             found[b.dir + leaf.lower().replace(OLD_STEM, b.stem)] = v     # the .map is named after its folder
     return sorted(found.items())

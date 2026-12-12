@@ -520,8 +520,8 @@ def engine_clip():
 def engine_akclip():
     """A599 (H26c): each AK47 shot's frame. Retail AK47 (SovietAntiInfantryInfantryAK47): ClipSize 3, PreAttack 0.1,
     FiringDuration 0.1-0.3, ClipReloadTime 0.3-0.5, PER_CLIP. A retail conscript per lane (base / high gun) shoots a
-    NO_ATTACK Hammer 100 north with MaxHealth 125: GUN 50 % of 5 = 2.5, so each shot is exactly 2 %. From ORDER on a
-    frame clock runs; the frame of hit i (health < 101 - 2i) is packed, three to a counter (= one clip): 1000000 x
+    NO_ATTACK Hammer 100 north with MaxHealth 100: GUN 50 % of the campaign's Damage 4 = 2, each shot exactly 2 % (125
+    while the build left the campaign's weapon overrides out, A599 D1: 50 % of retail's 5). From ORDER on a frame clock runs; the frame of hit i (health < 101 - 2i) is packed, three to a counter (= one clip): 1000000 x
     hit 1 + 1000 x hit 2 + hit 3; check a reads the base lane, b the high one. Hypotheses, frames after the first hit (ceil(s x 15)):
       every range at Min (main)  0 2 4 | 13 15 17     FiringDuration mean, reload Min (patch)  0 3 6 | 16 19 22
       FiringDuration drawn per shot: gaps of 2-5 that differ shot to shot and lane to lane.
@@ -545,7 +545,7 @@ def engine_akclip():
 
     def mission():
         m = Mission(name='CampAkClip', map=probe_range, facts={},
-                    units=[missile.target(health=125.0), missile.target(TESLA_TARGET, health=2500.0)])
+                    units=[missile.target(health=100.0), missile.target(TESLA_TARGET, health=2500.0)])
         for i, (site, shooter, us, target, _) in enumerate(LANES):
             them = 'p1' if us == 's1' else 's1'
             m.put(shooter, site, side=us, role=f'ak {i}', name=f'UNIT - CNV Ak {i}')

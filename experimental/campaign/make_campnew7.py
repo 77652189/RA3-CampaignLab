@@ -108,9 +108,10 @@ def map_files(b=None):
     gm = next(k for k, e in enumerate(bE) if mapxml.sa.cstr(bB[2], e[6]).startswith(b'GameMap:'))
     own = [mapxml.Inst(list(bE[gm]), bC[gm], mapxml.sa.refs(bB, bE[gm]), mapxml.sa.cstr(bB[2], bE[gm][6]),
                        mapxml.sa.cstr(bB[3], bE[gm][7]), 'ours')]
-    # retail Heidelberg's own layers (as shipped in the mod: map, map.10, map.11) on top of the worldbuilder stream
+    # retail Heidelberg's own layers, every patch one (a 0-size entry in map.10 / .11 points back at map.8's data), on
+    # top of the worldbuilder stream
     get = files.__getitem__
-    base = mapxml.layered([(get, b.dir + s) for s in ('map.', 'map.10.', 'map.11.')])
+    base = mapxml.layered([(get, b.dir + s) for s in ('map.', 'map.5.', 'map.8.', 'map.9.', 'map.10.', 'map.11.')])
     library = mapxml.layered(mapxml.WB_LAYERS)
     library.update(base)
     # the base map's own instances besides GameMap / script lists come along: its atlas and its campaign
