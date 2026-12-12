@@ -1,6 +1,7 @@
 """buildstamp: one fingerprint per kind of content per level (docs/engine/launcher.md section 2)."""
 import dataclasses
 import importlib.util
+import sys
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
@@ -44,3 +45,22 @@ def test_a_written_stamp_compares_with_a_fresh_one(tmp_path):
     """The campaign's slots are ints and JSON keys strings (D251: play.py status crashed sorting the two together)."""
     bs.write(tmp_path, bs.stamp('CampShell', {1: M(), 2: M()}))
     assert bs.changes(bs.read(tmp_path), bs.stamp('CampShell', {1: M(), 2: M(scripts=['go'])})) == {'2': ['scripts']}
+
+
+def test_the_campaign_build_stamps_the_levels_as_status_sees_them(tmp_path, monkeypatch):
+    """Assembly resolves Later fields in place (voice_link.Later sets made / subtitled): a stamp taken after it never
+    matched play.py status's fresh one (D252: CampShellEn "stale" right after its build)."""
+    spec = importlib.util.spec_from_file_location('cnv_build', Path(_spec.origin).with_name('build.py'))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+
+    def assemble(lv, **_):
+        lv[4].scripts.append('resolved')
+        return str(tmp_path)
+    package = type(sys)('package')
+    package.assemble_campaign = assemble
+    monkeypatch.setattr(build, 'campaign_levels', lambda lang: ({4: M(scripts=['go'])}, set()))
+    monkeypatch.setitem(sys.modules, 'package', package)
+    monkeypatch.setitem(sys.modules, 'buildstamp', bs)
+    build.campaign()
+    assert bs.changes(bs.read(tmp_path), bs.stamp('x', {4: M(scripts=['go'])}, build.DLL)) == {}

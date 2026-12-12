@@ -67,8 +67,9 @@ def campaign(lang='zh'):
     import package
     import buildstamp
     levels, fallback = campaign_levels(lang)
+    st = buildstamp.stamp('', levels, DLL)      # before assembly: it resolves the Later fields (voice, music) in place
     out = package.assemble_campaign(levels, lang=lang, fallback=fallback)
-    buildstamp.write(out, buildstamp.stamp(os.path.basename(out), levels, DLL))     # the launcher's "is it fresh"
+    buildstamp.write(out, dict(st, build=os.path.basename(out)))                    # the launcher's "is it fresh"
     return out
 
 
