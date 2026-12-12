@@ -133,9 +133,11 @@ def test_aicrush1t_model_plant_attack_precedes_crush(replay):
     # was a strict xfail (the plant goal never came first); the move goals snapped to the grid (benches/movement/pathing/checks.py#engine_drop,
     # 2026-11-18) put the members where the game has them, and the plant is attacked before the crush
     brain, = replay.brains.values()
-    # The world advances in coarse ticks. Keep both clocks; do not relabel a tactical frame as a world sample.
-    row = next(r for r in brain.rec['frames'] if r['host_frame'] >= 230)
-    assert 230 <= row['host_frame'] <= 240
+    # The bench's team log counts the AI's own frames (aicrush1t_approach.txt: f226 state 8, f230 state 6), so compare
+    # on 'frame', not the world's host_frame; since the opening delay (3da524f4) the model meets both to the frame.
+    rows = {r['frame']: r for r in brain.rec['frames']}
+    assert rows[226]['state'] == 8, rows[226]
+    row = rows[230]
     assert len(row['members']) == 4
     assert (row['state'], row['foe']) == (6, 'UNIT - CNV AI Far Plant'), row
     assert [m['goal'] for m in row['members']] == ['UNIT - CNV AI Far Plant'] * 4, row
