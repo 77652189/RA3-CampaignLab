@@ -14,7 +14,7 @@ Three groups and an internal door:
   `ending()`, `money()`, `income()`, `sciences(player)`, `player_upgrades(player)`, `power(player)`, `markers()`,
   `countdowns()`, `waypoints()`, `banned()`;
 - a run's outcome (what a report reads once the run is over: simbench, simchecks, playcheck, mappage): `ending()`,
-  `log()`, `series()`, `unknown()`, `ending_line()`, `first('threat' / 'death')`, `known_at()`, `stalled(quiet)`;
+  `log()`, `series()`, `unknown()`, `capabilities()` (ADR 0045 capability table), `ending_line()`, `first('threat' / 'death')`, `known_at()`, `stalled(quiet)`;
   stepping it is the run's own (sim.Sim `run(until, each)`, `advance(frames)`), never a reader's;
 - players and sight: `human`, `foe`, `relations()`, `enemy(a, b)`, `sees(x, y)`, `side_sees(side, thing)`,
   `looks(viewer, x, y)`, `can_hit(weapon, thing)`, `ground_z(x, y)`, `ground_map()`, `open_cells(thing)`;
@@ -35,6 +35,7 @@ readers a Battlefield file is read through (contents, home, jobs, clocks, scienc
 experimental/cnv/engine/state/battlefield.py) give names and numbers only, so a game adapter can give the same."""
 from engine.kernel import interfaces
 from engine.kernel import module as kernel_module
+from engine.ports import capability
 from engine.ports.readonly import view
 
 
@@ -324,6 +325,11 @@ class Observe:
     def unmodeled(self):
         """(kind, name) -> {'n', 't' first met, 'what'}: what the run met and the simulator does not model."""
         return view(self._w.unmodeled)
+
+    def capabilities(self, launched=True):
+        """The capability table of this run (engine/ports/capability.table): what the mission uses that retail lacks,
+        and how the game does it with / without the launcher, then the gaps the run met."""
+        return capability.table(self._w.m, self._w.unmodeled, launched)
 
     def blocks(self, thing):
         """What of the way a thing takes up: None, (x, y, radius), or a wall's bar (x, y, angle, length, width)."""

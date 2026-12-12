@@ -28,21 +28,27 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 
 模块级引用合计约 96 处。按区域分：cnv 顶层 33、simui 17、proxy 12、inventory 8、demo 8、autoplay 8、mappage 5、checks 3、units 1、docs 1。
 
-## 三、能力来源（原生 / 注入 / 退路）：现在没有，要新建
+## 三、能力来源（原生 / 注入 / 退路）：能力表和注册口
 
-现有的只是零散的几块：
+12-11 起建（0045 第 3、4 条），第一个注册样例是 D 线接进 a1 的"同速"（CNVSync）。之前只有零散几块：`Mission.ext` 一位开关写 `ra3ext.allow`（`cnv/model.py`、`cnv/package.py`），`simcoverage` / `Observe.unmodeled()` 只答"模拟器建模了没有"。
 
-- **注入开关只有一位。** `Mission.ext` 在构建时写 `ra3ext.allow`（`cnv/model.py`、`cnv/package.py`），注入读取在 `cnv/inject.py`（ADR 0027、0028）。没有"这项能力靠哪种方式实现"。
-- **`simcoverage` 回答的是"模拟器建模了没有"。** 它不分原生、注入、退路。`Observe.gaps()`、`Observe.unmodeled()` 同理。
-- **没有"没注入时走退路"的运行时分支或测试。**
+**设计**（`engine/ports/capability.py`，内核端口旁，不另起 SDK 包）：
 
-0045 第 3、4 条要的"能力表 + 注册口"得新建。最自然的位置：和 `simcoverage` 的建模覆盖度合成一张能力表，每项写明两件事——模拟器建模没有、游戏里靠什么实现，并由 `Observe` 暴露查询。
+- **一项能力 = `Capability(name, game, sim, fallback, uses)`。** `game` 是游戏里怎么实现：`native`（原版引擎本来做得到）或 `inject`（要经启动器注入，0028）；`sim` 是模拟器建模没有；`fallback` 是没注入时游戏里的替代做法，空 = 不可用；`uses(mission)` 答这关用没用到它（只读任务描述，不跑局）。
+- **注册口 = `register(cap)`。** 原版没有的新功能各注册一项；名字重复或 `game` 不是两种之一当场报错。注册表在端口模块里，上层不在自己代码里写死"这里有注入"。
+- **问"现在靠哪种" = `source(cap, mission, launched)`。** 原生答 `native`；注入的，任务开了 `ext` 且经启动器（`launched`）答 `inject`，否则有退路答 `fallback`、没有答 `none`。
+- **合成一张表 = `table(mission, unmodeled, launched)`。** 行 = 这关用到的注册能力 + 建模缺口（`(类, 名)`，来源记 `native`、`sim` 记否），每行 `name / game / sim / fallback`。缺口可以给一局的 `w.unmodeled`，也可以给 `simcoverage.census` 的条目，两边同一种行。
+- **查询 = `Observe.capabilities(launched=True)`**：这局任务 + 这局遇到的缺口。
+
+**同速（第一个样例）**：`game=inject`、`sim=False`（模拟器没有 CNVSync，`formation.py` 只是数据半边）、`fallback='按钮藏、功能缺席'`（不经启动器 `package.UICELL_APT` 的两个按钮默认藏）；`uses` = 任务开了 `ext` 且 `ext_logs` 有 `uicell*` 词（同 `package.ext_big_files` 的条件），或摆了带 `ModuleTag_CNVSync` 的宿主（台子）。
+
+**验收**（`tests/modules/test_capability.py`，能抓变异的最少几条）：① a1（`formation.panel` 之后）的表里有同速，经启动器答 `inject`、不经答 `fallback`；去掉 `uicell` 词的任务表里没有它；② 没退路的注入能力不经启动器答 `none`；③ 重复注册、`game` 写错报错；④ 缺口行来源 `native`、`sim` 否。改掉 `source` 的分支、`uses` 的条件或 `table` 漏缺口，都有一条红。
 
 ## 四、建议的先后
 
 1. 新代码起就守 0045 第 2 条；改到上表里的文件时顺手收。
 2. 最先收的两处：`Observe` 补事件记录和单步推进（12-06 已收，simui、demo、autoplay 改过去）；`units` 分出公开的模板查询（B 在做）。
-3. 能力表等引擎缺口收完、第一个"原版没有"的功能要上的时候再建，用那个功能当第一个注册样例。
+3. 能力表 12-11 已建（第三节），同速是第一个注册样例；以后每个原版没有的功能注册一项。
 
 ## 五、"算"的三个动作（ADR 0047）：需求和验收
 

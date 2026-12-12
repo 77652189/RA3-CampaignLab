@@ -442,7 +442,8 @@ PROCESS_CACHES = {
     *(('engine.data.module_reads', n) for n in ('_acquire', '_flee_memo', '_hp_memo', '_prop_memo')),
 }
 REGISTRARS = {('engine.kernel.factory', '_TAGS'): 'register',      # filled only by the factory's decorator
-              ('engine.combat.registry', '_HANDLERS'): 'register'}     # and by @nugget's (step N1)
+              ('engine.combat.registry', '_HANDLERS'): 'register',     # and by @nugget's (step N1)
+              ('engine.ports.capability', 'REGISTRY'): 'register'}     # ADR 0045 capability table (A591)
 
 
 def _mutable(v):
