@@ -236,7 +236,7 @@ class Look:
             self._group_bases(things)
 
     def _group_bases(self, things):
-        """The AI's base table (D99, work/re d99_newbase.md, read): a structure of mine joins a base holding one
+        """The AI's base table (D99, work/re/d/d99_newbase.md, read): a structure of mine joins a base holding one
         within max(its build radius, 600 a yard / 350) + the newcomer's radius; else it starts a base of its own --
         EXPANSION, at that building (benches skprU / allfnever, D98 table: a refinery 767 from the yard is base 1,
         EXPANSION | NO_BUILD_RADIUS, pos = the refinery) -- unless it is a base defence (left out until a base is
@@ -244,7 +244,7 @@ class Look:
         expansion goes with its last building; the OF_TYPE bits are not kept."""
         df, at = self.host.mod['defense'], self.__dict__.setdefault('_base_at', {})
         mine = [t for t in things if t.owner == self.player and 'STRUCTURE' in t.kindof
-                and not {'GARRISON', 'CIVILIAN_BUILDING'} <= t.kindof]      # 0x8b0df0: no civilian house
+                and not {'GARRISON', 'CIVILIAN_BUILDING'} <= t.kindof]      # the program skips a civilian house
         by_id = {b.id: b for b in self.bases}
         members = {k: [t for t in mine if at.get(t.id) == k] for k in by_id}
 
@@ -259,11 +259,10 @@ class Look:
             if k is None and 'FS_BASE_DEFENSE' in t.kindof:
                 continue
             if k is None:
-                k = max([*by_id, *at.values()]) + 1     # ids only grow (M+0x38++)
+                k = max([*by_id, *at.values()]) + 1     # ids only grow (a counter on the AI)
                 by_id[k] = df.Base(k, (t.x, t.y), (), frozenset({'EXPANSION', 'NO_BUILD_RADIUS'}))
                 members[k] = []
             at[t.id] = k
             members[k].append(t)
-        for k, b in by_id.items():
-            b.buildings = tuple(t.id for t in members[k])
-        self.bases = [b for b in by_id.values() if 'MAIN_BASE' in b.types or b.buildings]
+        self.bases = [df.Base(k, b.centre, tuple(t.id for t in members[k]), b.types) for k, b in by_id.items()
+                      if 'MAIN_BASE' in b.types or members[k]]     # fresh each look: DefenseBlock keeps its own by id
