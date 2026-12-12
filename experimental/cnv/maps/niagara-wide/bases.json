@@ -1,6 +1,6 @@
 {
   "name": "A7RiverWalkX",
-  "sha256": "36fb69a3194da659946848ccbd93b24df973744303d398fc0bbaf7c83b453fde",
+  "sha256": "f4c414cfc02b37214e8d02441e9024bc99b647b393315c77084511e90104b1e9",
   "mission": "A7",
   "unitsPerCell": 10,
   "buildingsAndGroups": [
@@ -44,11 +44,14 @@
     {"side": "Quarry", "ore": "QuarryOre", "refinery": null, "field": [388, 14], "angle": 45, "sea": false, "spare": true}
   ],
   "areas": {
-    "ADepot": [118, 314, 28, 13, 0],
+    "ADepot": [131, 317, 8, 6, 0],
     "ARally": [127, 271, 13.5, 12.1, 1],
     "SRally": [430, 253, 13.5, 12.1, 180],
     "APostWest": [239.2, 262.8, 21, 13, 0],
-    "APostEast": [280, 238.6, 19, 12, 0]
+    "APostEast": [280, 238.6, 19, 12, 0],
+    "EastHandoff": [430, 274, 7, 6, 0],
+    "CrewReach": [440, 263, 4, 4, 0],
+    "TransferOut": [165, 284, 10, 8, 0]
   },
   "dispatch": {
     "ADispatch": [[119, 306], [119, 296], [134, 288], [167, 284]],

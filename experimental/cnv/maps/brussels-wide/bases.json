@@ -1,6 +1,6 @@
 {
   "name": "A9ExpoRingX",
-  "sha256": "5684116f3f7e5b67875938f70cae304d50d836e35ae6e2dcf003c7dc20efcaea",
+  "sha256": "bc3fbf6219e8fa7b674dd507283af3f5ec9e76297b199b75f89d50f460d26cde",
   "mission": "A9",
   "unitsPerCell": 10,
   "buildingsAndGroups": [
@@ -59,7 +59,11 @@
   "areas": {
     "ARally": [142, 259, 13.5, 12.1, 28],
     "SRally": [466, 229, 13.5, 12.1, 180],
-    "FRally": [381, 332, 8.05, 11.45, -90]
+    "FRally": [381, 332, 8.05, 11.45, -90],
+    "HallTransfer": [234, 96, 12, 8, 0],
+    "PortReception": [309, 434, 6, 8, 0],
+    "EastWarning": [444, 232, 10, 10, 0],
+    "ExpoNorthDrop": [264, 337, 9, 7, 0]
   },
   "dispatch": {
     "ADispatch": [[78, 229], [78, 237], [112, 232], [162, 244]],

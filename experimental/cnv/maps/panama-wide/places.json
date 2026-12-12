@@ -140,7 +140,25 @@
     "siteEastClinic": [5160.0, 5010.0],
     "siteTugBasin": [4650.0, 1880.0],
     "siteLakeOre": [2612.7, 5027.3],
-    "siteCoastOre": [3517.3, 902.7]
+    "siteCoastOre": [3517.3, 902.7],
+    "upper_cue": [2800.0, 3678.0],
+    "middle_cue": [2800.0, 3158.0],
+    "lower_cue": [2800.0, 2658.0],
+    "pilot_watch": [2100.0, 870.0],
+    "pilot_berth": [2360.0, 1180.0],
+    "pilotJoin_00": [2360.0, 1180.0],
+    "pilotJoin_01": [2620.0, 1560.0],
+    "pilotJoin_02": [2910.0, 1930.0],
+    "pilotJoin_03": [3160.0, 2220.0],
+    "pilotJoin_04": [3460.0, 2260.0],
+    "pilotJoin_05": [3700.0, 2320.0],
+    "lockTrial_00": [2800.0, 3840.0],
+    "lockTrial_01": [2800.0, 3620.0],
+    "lockTrial_02": [2760.0, 3420.0],
+    "lockTrial_03": [2800.0, 3100.0],
+    "lockTrial_04": [2830.0, 2860.0],
+    "lockTrial_05": [2800.0, 2600.0],
+    "lockTrial_06": [2800.0, 2420.0]
   },
   "paths": {
     "cross_water": ["cross_water_00", "cross_water_01", "cross_water_02", "cross_water_03", "cross_water_04"],
@@ -156,6 +174,8 @@
     "townArc": ["townArc_00", "townArc_01", "townArc_02", "townArc_03", "townArc_04", "townArc_05", "townArc_06"],
     "bayPass": ["bayPass_00", "bayPass_01", "bayPass_02", "bayPass_03", "bayPass_04", "bayPass_05", "bayPass_06"],
     "ADispatch": ["ADispatch_00", "ADispatch_01", "ADispatch_02", "ADispatch_03"],
-    "SDispatch": ["SDispatch_00", "SDispatch_01", "SDispatch_02", "SDispatch_03"]
+    "SDispatch": ["SDispatch_00", "SDispatch_01", "SDispatch_02", "SDispatch_03"],
+    "pilotJoin": ["pilotJoin_00", "pilotJoin_01", "pilotJoin_02", "pilotJoin_03", "pilotJoin_04", "pilotJoin_05"],
+    "lockTrial": ["lockTrial_00", "lockTrial_01", "lockTrial_02", "lockTrial_03", "lockTrial_04", "lockTrial_05", "lockTrial_06"]
   }
 }

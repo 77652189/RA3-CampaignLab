@@ -132,7 +132,18 @@
     "siteExpoAir": [1750.0, 5260.0],
     "sitePressClinic": [520.0, 4530.0],
     "siteDeepOil": [3600.0, 400.0],
-    "siteShoalOre": [437.3, 462.7]
+    "siteShoalOre": [437.3, 462.7],
+    "public_pier_00": [1340.0, 2620.0],
+    "public_pier_01": [1350.0, 2750.0],
+    "public_pier_02": [1350.0, 2830.0],
+    "public_pier_03": [1370.0, 2940.0],
+    "public_pier_04": [1530.0, 2940.0],
+    "public_pier_05": [1660.0, 2950.0],
+    "registry_now": [1427.0, 2795.0],
+    "registry_record": [1427.0, 2865.0],
+    "press_frame": [1690.0, 2830.0],
+    "gallery_view": [2850.0, 4600.0],
+    "hall_floor": [3520.0, 2870.0]
   },
   "paths": {
     "registration_walk": ["registration_walk_00", "registration_walk_01", "registration_walk_02"],
@@ -149,6 +160,7 @@
     "jettyPass": ["jettyPass_00", "jettyPass_01", "jettyPass_02", "jettyPass_03", "jettyPass_04"],
     "cargoRun": ["cargoRun_00", "cargoRun_01", "cargoRun_02", "cargoRun_03", "cargoRun_04"],
     "ADispatch": ["ADispatch_00", "ADispatch_01", "ADispatch_02", "ADispatch_03"],
-    "FDispatch": ["FDispatch_00", "FDispatch_01", "FDispatch_02", "FDispatch_03"]
+    "FDispatch": ["FDispatch_00", "FDispatch_01", "FDispatch_02", "FDispatch_03"],
+    "public_pier": ["public_pier_00", "public_pier_01", "public_pier_02", "public_pier_03", "public_pier_04", "public_pier_05"]
   }
 }

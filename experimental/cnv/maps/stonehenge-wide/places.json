@@ -143,7 +143,23 @@
     "siteFlintOre": [4487.3, 522.7],
     "siteCollege": [1250.0, 260.0],
     "siteNorthPump": [3600.0, 4350.0],
-    "siteWoldOre": [4177.3, 4567.3]
+    "siteWoldOre": [4177.3, 4567.3],
+    "horse_view": [2780.0, 3930.0],
+    "stone_signal": [2870.0, 2750.0],
+    "works_signal": [3670.0, 2150.0],
+    "relay_view": [3150.0, 2880.0],
+    "sightline_00": [2260.0, 3740.0],
+    "sightline_01": [2540.0, 3770.0],
+    "sightline_02": [2750.0, 3830.0],
+    "sightline_03": [2780.0, 3930.0],
+    "sightline_04": [2800.0, 4030.0],
+    "sightline_05": [2860.0, 4100.0],
+    "returnRidge_00": [2540.0, 3440.0],
+    "returnRidge_01": [2840.0, 3420.0],
+    "returnRidge_02": [3020.0, 3400.0],
+    "returnRidge_03": [2980.0, 3150.0],
+    "returnRidge_04": [2860.0, 3240.0],
+    "returnRidge_05": [2820.0, 2950.0]
   },
   "paths": {
     "west_gap": ["west_gap_00", "west_gap_01", "west_gap_02", "west_gap_03", "west_gap_04", "west_gap_05", "west_gap_06", "west_gap_07", "west_gap_08", "west_gap_09", "west_gap_10"],
@@ -158,6 +174,8 @@
     "marketLink": ["marketLink_00", "marketLink_01", "marketLink_02", "marketLink_03", "marketLink_04", "marketLink_05", "marketLink_06", "marketLink_07"],
     "windPass": ["windPass_00", "windPass_01", "windPass_02", "windPass_03", "windPass_04", "windPass_05", "windPass_06", "windPass_07"],
     "ADispatch": ["ADispatch_00", "ADispatch_01", "ADispatch_02", "ADispatch_03"],
-    "FDispatch": ["FDispatch_00", "FDispatch_01", "FDispatch_02", "FDispatch_03"]
+    "FDispatch": ["FDispatch_00", "FDispatch_01", "FDispatch_02", "FDispatch_03"],
+    "sightline": ["sightline_00", "sightline_01", "sightline_02", "sightline_03", "sightline_04", "sightline_05"],
+    "returnRidge": ["returnRidge_00", "returnRidge_01", "returnRidge_02", "returnRidge_03", "returnRidge_04", "returnRidge_05"]
   }
 }

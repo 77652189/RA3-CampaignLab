@@ -1,6 +1,6 @@
 {
   "name": "A5CanalRoadsX",
-  "sha256": "c54ed7068edef283e83f368086f31914d1f163e39d433660653af70fd64033ef",
+  "sha256": "9226afbeb837104d22c7653970c6c140bcbbfbe647c236ac6e0c349d13a63d43",
   "mission": "A5",
   "unitsPerCell": 10,
   "buildingsAndGroups": [
@@ -45,7 +45,12 @@
   ],
   "areas": {
     "ARally": [183, 206, 13.5, 12.1, 0],
-    "SRally": [462, 312, 13.5, 12.1, 180]
+    "SRally": [462, 312, 13.5, 12.1, 180],
+    "UpperLock": [280, 362, 14, 10, 0],
+    "MiddleLock": [280, 310, 14, 10, 0],
+    "LowerLock": [280, 260, 14, 10, 0],
+    "PilotWatch": [204, 87, 13, 7, 0],
+    "PilotBerth": [236, 118, 15, 13, 0]
   },
   "dispatch": {
     "ADispatch": [[165, 223], [165, 244], [195, 234], [228, 234]],
