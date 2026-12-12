@@ -135,8 +135,8 @@ def walk(level):
                 have.setdefault(stage, set()).add(b.template)
             if base is None and b.owner == obs.human and BASE.search(b.template):
                 base = stage
-            if b.owner != obs.human and obs.enemy(obs.human, b.owner) and b.close_since is not None and \
-                    (b.weapons or 'CAN_ATTACK' in b.kinds) and id(b) not in met:
+            if b.owner != obs.human and obs.enemy(obs.human, b.owner) and id(b) not in met and \
+                    (b.weapons or 'CAN_ATTACK' in b.kinds) and obs.state(b)['close_since'] is not None:
                 met[id(b)] = (b.template, stage)
         if not obs.pending() and s.t - s.last_change >= sim.QUIET:
             break

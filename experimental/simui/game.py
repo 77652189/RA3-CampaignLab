@@ -143,9 +143,9 @@ class Picture:
             own = next((x for x in obs.model().units if x.id == b.template), None)
             if own and own.abilities:
                 f = obs.frame()                 # a power's reload ends at a frame of the frame clock, either executor
-                u['ab'] = {k: max(0.0, (b.ready_at.get(v, 0) - f) / obs.fps) for k, v in own.abilities.items()}
-            if b.path:
-                u['to'] = [round(b.path[-1][0]), round(b.path[-1][1])]
+                u['ab'] = {k: max(0.0, (obs.ready_at(b, v) - f) / obs.fps) for k, v in own.abilities.items()}
+            if (to := obs.destination(b)):
+                u['to'] = [round(to[0]), round(to[1])]
         return u
 
     def now(self, since, stages):

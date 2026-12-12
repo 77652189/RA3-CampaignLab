@@ -8,8 +8,9 @@ Names are the ones the object and the world carry today, so a reader never renam
 Three groups and an internal door:
 - the clock: `t`, `fps`, `frame()`;
 - things (objects): `things()`, `living()`, `thing(name)`, `is_thing(v)`, `contents(thing)` (who is inside),
+  `destination(thing)`, `fighting(thing)`, `killed(thing)`, `ready_at(thing, power)`,
   `home(thing)` (the owner an emptied garrison goes back to), `queue(thing)` (what it builds), `jobs(thing)` (the same whole: paid, filled, held), `clocks(thing)` (its timed modules' frames); a thing's public fields are
-  read off it by their names (name template owner x y hp max_hp health ...: the readers' census, R3 12a);
+  read off it by their names, the ones in Observe.FIELDS (A592; the rest go through a method);
 - scripts and players: `flags()`, `counters()`, `timers()` (name -> the mission second it runs out at), `objectives()`,
   `ending()`, `money()`, `income()`, `sciences(player)`, `player_upgrades(player)`, `power(player)`, `markers()`,
   `countdowns()`, `waypoints()`, `banned()`;
@@ -50,6 +51,10 @@ def _fixed(a):
 
 class Observe:
     """Read-only view of one running world (today a sim.Sim)."""
+    # what a reader reads off a thing itself (docs/engine/sdk-surface.md 二): what a game adapter can give or the
+    # template's data tells; the rest is the simulator's bookkeeping, asked for through a method (tests/guards/test_ports)
+    FIELDS = frozenset('name template owner serial alive x y z angle hp max_hp health speed vision radius surface '
+                       'kinds scenery weapons upgrades team goal target status'.split())
 
     def __init__(self, world):
         self._w = world
@@ -95,6 +100,21 @@ class Observe:
     def fighting(self, thing):
         """Whether a unit is busy fighting: engaged, or its order's target is a thing."""
         return thing.engaged or isinstance(thing.goal, kernel_module.Thing)
+
+    @staticmethod
+    def destination(thing):
+        """The (x, y) its path ends at, None when it is not walking."""
+        return tuple(thing.path[-1][:2]) if thing.path else None
+
+    @staticmethod
+    def killed(thing):
+        """Whether it died (not deleted, not a lifetime of its own run out)."""
+        return not thing.alive and not thing.deleted and thing.life_end is None and thing.died_at is not None
+
+    @staticmethod
+    def ready_at(thing, power):
+        """The frame clock's frame its power is ready again (0: ready)."""
+        return thing.ready_at.get(power, 0)
 
     def garrisons(self, thing, own_defenses):
         """The buildings a unit could be sent into, in the world's order: its player's base defenses

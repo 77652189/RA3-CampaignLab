@@ -575,3 +575,48 @@ def test_planted_orders_in_the_proxy_are_found():
                       "            if self.peers.order_build(self.me, o.template):\n")):
         planted = src.replace(old, new)
         assert planted != src and giver_breaks(planted, harness(f)), new
+
+
+# A thing's public fields (Observe.FIELDS, docs/engine/sdk-surface.md 二 "物体的公开字段", A592): a reader of the port
+# reads those off a thing and asks the port for the rest. The net: in one function, a name bound from `.living()`,
+# `.things()`, `.thing(` or `.contents(` (a for / comprehension target, or assigned from one) and an attribute read
+# on it that is neither a field nor a port method.
+GOT = ('.living(', '.things(', '.thing(', '.contents(')
+FIELD_READERS = sorted(set(READERS) | {p for p, _, _ in READER_PARTS} | {CNV / 'mapcalc.py', EXP / 'testbench' / 'gameport.py'})
+
+
+def _observe_names():
+    cls = next(n for n in ast.parse((CNV / 'engine' / 'ports' / 'observe.py').read_text(encoding='utf-8')).body
+               if isinstance(n, ast.ClassDef) and n.name == 'Observe')
+    field = next(n for n in cls.body if isinstance(n, ast.Assign) and n.targets[0].id == 'FIELDS')
+    return set(field.value.args[0].func.value.value.split()), {n.name for n in cls.body if isinstance(n, ast.FunctionDef)}
+
+
+def field_breaks(src):
+    fields, methods = _observe_names()
+    out = []
+    for fn in ast.walk(ast.parse(src)):
+        if not isinstance(fn, ast.FunctionDef):
+            continue
+        names = set()
+        for n in ast.walk(fn):
+            tgt, it = ((n.target, n.iter) if isinstance(n, (ast.For, ast.comprehension)) else
+                       (n.targets[0], n.value) if isinstance(n, ast.Assign) and len(n.targets) == 1 else (None, None))
+            if isinstance(tgt, ast.Name) and isinstance(it, (ast.Call, ast.ListComp, ast.GeneratorExp)) \
+                    and any(g in ast.unparse(it) for g in GOT):
+                names.add(tgt.id)
+        out += [(n.lineno, n.attr) for n in ast.walk(fn) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
+                and n.value.id in names and n.attr not in fields | methods]
+    return sorted(set(out))
+
+
+def test_readers_read_only_a_things_public_fields():
+    for f in FIELD_READERS:
+        assert field_breaks(f.read_text(encoding='utf-8')) == [], f.name
+    game = next(n for n in ast.parse((EXP / 'testbench' / 'gameport.py').read_text(encoding='utf-8')).body
+                if isinstance(n, ast.ClassDef) and n.name == 'GameThing')
+    own = {n.target.id for n in game.body if isinstance(n, ast.AnnAssign)}
+    unread = next(ast.literal_eval(n.value) for n in game.body if isinstance(n, ast.Assign) and n.targets[0].id == 'UNREAD')
+    assert own | set(unread) <= _observe_names()[0]
+    assert field_breaks('def f(obs):\n    for b in obs.living():\n        b.path\n') == [(3, 'path')]
+    assert field_breaks('def f(obs):\n    b = obs.thing("a")\n    return b.hp, obs.fighting(b)\n') == []

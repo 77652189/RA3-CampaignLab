@@ -207,7 +207,8 @@ class Orders:
     def _fresh(self, b, verb, target):
         """False when b is already on this very order (a unit still under way is not told again: that resets its path)."""
         key = (verb, target)
-        if self.memo.get(b.name) == key and (b.path or b.goal is not None or b.engaged):
+        obs = self.view.obs
+        if self.memo.get(b.name) == key and (b.goal is not None or obs.destination(b) or obs.fighting(b)):
             return False
         self.memo[b.name] = key
         return True
@@ -258,8 +259,7 @@ class Run:
 def losses(obs):
     """The player's units that died in the run (sim.Sim's death notes: a body with a lifetime of its own, scenery and
     a deletion are not losses)."""
-    return sum(1 for b in obs.things() if b.owner == obs.human and not b.alive and not b.deleted and not b.scenery
-               and b.life_end is None and b.died_at is not None)
+    return sum(1 for b in obs.things() if b.owner == obs.human and not b.scenery and obs.killed(b))
 
 
 def finish(obs, level, name, seed, lines, skipped, brief=None):
