@@ -434,13 +434,22 @@ def aicrush_bench():
 
 
     MISSION = {
-        'aicrush1': lambda: mission('CampAICrush1', Crush='true', CrushPreference='1.0'),
+        'aicrush1': lambda: drawn(mission('CampAICrush1', Crush='true', CrushPreference='1.0')),
         'aicrush0': lambda: mission('CampAICrush0', Crush='false'),
         'aicrushlo': lambda: mission('CampAICrushLo', Crush='true', CrushPreference='0.01'),
         'aicrush1t': lambda: mission('CampAICrush1T', observe=True, Crush='true', CrushPreference='1.0'),
         'aicrush1g': lambda: ringed(40.0, lambda: mission('CampAICrush1G', observe=True, Crush='true', CrushPreference='1.0')),
         'aifbw2': lambda: walled('CampAIFbw2', 0.2), 'aifbw1': lambda: walled('CampAIFbw1', 1.0),
     }
+
+
+    def drawn(m):
+        """aicrush1: its AI never casts the precision strike (benches 11-09 / 12-11: the plant 1000 -> 965 at the first
+        Hammer shot, the guards down from s19; aicrush1t, the host added: the bomb 237 at f212, AlphaStrike holds the
+        tanks on the plant, the guards from s25). Which protocol it bought is not read (no cmd: lines without the
+        host): 0.1 = AirPower, as aipclandt (INFERRED)."""
+        m.draw = 0.1
+        return m
 
 
     def walled(mod, fraction):
