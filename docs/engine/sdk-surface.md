@@ -23,7 +23,7 @@ ADR 0045 第 2 条的盘点结果。2026-12-04 用 AST 和 grep 静态统计，�
 | ~~经 `Observe` 拿到物体后读字段（offline、graybox_cards、autoplay）~~ | `b.owner`、`hp`、`x`、`y`、`template`、`weapons`、`alive` 等 | 0 内部字段（12-11 收：见下"物体的公开字段"） | `Observe.FIELDS`；内部的走端口方法 |
 | `mappage/garrison_cover.py`、`cnv/plan.py` | `units._blocks`、`_attr`、`_chain`、`_xml`（私有） | 0（12-06 收完，原 4） | 已改走 `units.xml_chain` 和 `engine.ports.templates` |
 | `cnv/contain_audit.py` | `attach._native` 和 `TERROR`、`C4`、`DRONE` 等常量 | 0（12-06 收完，原 7） | 已改走 `attach.retail_shape(head, inner)`：答这块是哪种已建模的原版附着块 |
-| `cnv/inventory*`、`simui` | `simcoverage` 的 `refined`、`name_state`、`status_modelled` 等 | 10 | 这是"建模覆盖度"查询，归到第三节的能力查询里 |
+| `cnv/inventory*`、`simui` | `simcoverage` 的 `refined`、`name_state`、`status_modelled` 等 | 10（12-11 A592 定：不收） | 9 处在 `inventory*`：它们就是覆盖报告的生成器（按名字搜模拟器源码、拿探针局试脚本名），本来就得看内部，同 `simcoverage` 在 test_ports EXEMPT 里的理由，不是 SDK 调用方；1 处 simui 覆盖页要条目原文和"已登记"标记。SDK 调用方问"建模了没有、游戏里靠什么"走 `capability.table` / `Observe.capabilities`（已接受 census 条目），不再加转手 |
 | `cnv/offline.py` | `sim.terrain_rules.ours(sim.HIGH_STEP)`，穿过 `sim` 取子模块 | 1 | 地形规则给查询函数 |
 
 **物体的公开字段（12-11，A592）。** `Observe.FIELDS` 是一个物体能被上层直接读的字段：`name template owner serial alive x y z angle hp max_hp health speed vision radius surface kinds scenery weapons upgrades team goal target status`——游戏适配器能给的（名字、位置、血量、状态）或从模板数据能静态算出的（kinds、weapons、speed、radius）。其余（`path`、`engaged`、`close_since`、`died_at`、`life_end`、`deleted`、`ready_at`、`guessed` 等）是模拟器的簿记，算内部：上层要用改问端口方法——`destination(b)`（路的终点，站着为 None）、`fighting(b)`、`killed(b)`（打死的：不是删除、不是寿命到期）、`ready_at(b, power)`（能力冷却到哪一帧）；实在只有模拟器有的，走声明过的内部门 `state(b)`。游戏适配器的 `GameThing`（`testbench/gameport.py`）读的和标"没读"的字段都得在 `FIELDS` 里。
