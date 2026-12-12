@@ -16,7 +16,7 @@ def engine_aialphaclose():
     stable capture s39-55. High finishes neither target nor return: its original
     kill expectation remains FAIL. Thresholds distinguish outcomes, but the
     model retreats in both lanes (HP64/home3/live3); strict replay xfails and
-    GUESSED inventory remain. See work/re/c_alpha_close_report.md.
+    GUESSED inventory remain. See work/re/c/c_alpha_close_report.md.
     """
     ar = engine_airetreat()["shared"]
     from parts import counted
@@ -225,7 +225,7 @@ def engine_aicannot():
 
     SDK predicts Ignore continues, Disband releases, TreatLikeSuccess uses RAMPAGE.
     Counters only validate the scene and its game clock. Team lifecycle/aims must
-    be read from CNVTeams, not inferred from no damage. See work/re/c_cannot_report.md.
+    be read from CNVTeams, not inferred from no damage. See work/re/c/c_cannot_report.md.
 
     MEASURED 2026-11-13, one three-build round: all scene checks PASS.
     Ignore: two members from carrier frame 21, air tactical target from 51,
@@ -317,7 +317,7 @@ def engine_aicreate():
     TeamTemplate.MinUnits=1 and CreateUnits.MaxUnits=3 in both variants. Production
     itself is supplied by the opener: this does not claim CreateUnits creates units.
     No exact timing, replacement, multiple slots or MaxUnits rule is established.
-    Evidence and model gaps: work/re/c_create_report.md.
+    Evidence and model gaps: work/re/c/c_create_report.md.
 
     RESULTS (2026-11-11; owned / home Guardians, home Peacekeepers, named team):
     aicr1:a FAIL: s19 first Guardian, s29 1/0/2/99; s41-85 3/2/2/99.
@@ -336,7 +336,7 @@ def engine_aicreate():
     new IDs to the isolated Guardian production is INFERRED (no template log field).
     The model still dispatches three Peacekeepers at f152; no field is promoted.
     Model reading: readings.toml#engine_aicreate (the samples above in its bench text);
-    full evidence: work/re/c_create_teams_report.md.
+    full evidence: work/re/c/c_create_teams_report.md.
     """
     from parts import Test, Script, counted, square
 
@@ -364,7 +364,7 @@ def engine_aicreate():
 
 
     # c variants add the passive CNVTeams carrier, retaining the original prediction.
-    # Read frame/member/active observations with teamlog; see work/re/c_create_teams_report.md.
+    # Read frame/member/active observations with teamlog; see work/re/c/c_create_teams_report.md.
     CHECKS = {name: {'a': a} for name in ('aicr1', 'aicr3', 'aicr1c', 'aicr3c')}
     return dict(CHECKS=CHECKS, shared=SimpleNamespace(a=a))
 
@@ -743,7 +743,7 @@ def engine_aidistance():
     CNVTeams (15-frame samples); named square occupancy alone does not observe
     dynamic team membership or exact radial geometry. The per-frame displacement latch
     proves teleport success independently of screenshot timing. Predictions are
-    recorded before bench execution in work/re/c_distance_report.md.
+    recorded before bench execution in work/re/c/c_distance_report.md.
 
     RESULTS: both builds PASS (five endpoint checks each). Small returns to the
     900 square at s33, 300 at s41. Large leaves 300 at s15 before the teleport,
@@ -1028,7 +1028,7 @@ def engine_aiengineer():
     CreateUnits are intentionally absent in both lanes. A failure narrows this
     prediction, rather than establishing that Engineer cannot capture in retail.
     Four direct counters avoid uncallable dynamic team names. See
-    work/re/c_engineer_report.md for pre-run model prediction and measured scope.
+    work/re/c/c_engineer_report.md for pre-run model prediction and measured scope.
 
     MEASURED (2026-11-12): Engineer s1-63 and control s1-74 both read
     owner0/near0/live1/HP100. Both retain the original diagnostic FAIL.
@@ -1260,7 +1260,7 @@ def engine_aiignore():
     The hit latch uses game frames; capture seconds are only an observation window.
     Damage alone cannot distinguish a micro pick from a Hunt/weapon target pick.
     An equal outcome leaves that dispatch boundary unresolved; never tune the model
-    to this indirect measurement. See work/re/c_ignore_distance_report.md.
+    to this indirect measurement. See work/re/c/c_ignore_distance_report.md.
 
     MEASURED: delayed targets, radius 0 first hurt frame 397; radius 2000 frame
     396. Both own two warriors and pass the pre-target no-damage check. Radius 0
@@ -1312,7 +1312,7 @@ def engine_aiignore():
 
         The rejected damage prediction is kept; the team states these runs read
         are the coverage (benches/ai/tactics/readings.toml#engine_aiignore).
-        Evidence: work/re/c_ignore_state_report.md.
+        Evidence: work/re/c/c_ignore_state_report.md.
         """
         t = probe(m)
         t.expect = [('帧数', 1, 'ever>=', 600, 240),
@@ -1595,7 +1595,7 @@ def engine_aimicro():
         MEASURED aimicupfast:a / aimicupslow:a: first latch 363 / 317, alive 2
         in both (three checks PASS each). Model latch 271 / 309: precise replay
         remains strict xfail. Eligibility/update phase unresolved; see
-        work/re/c_update_time_report.md. Longer period is not a fixed delay.
+        work/re/c/c_update_time_report.md. Longer period is not a fixed delay.
         """
         t = probe_built(m, 'aimicspon')
         t.scripts = [s for s in t.scripts if not s.name.startswith('Test - control')]
@@ -1688,7 +1688,7 @@ def engine_aimicro():
 
 
 def engine_aineutralgarr():
-    """NeutralGarrison/native named-slot selection; evidence work/re/c_garrison_report.md.
+    """NeutralGarrison/native named-slot selection; evidence work/re/c/c_garrison_report.md.
 
     Counter verifies the placed control survives through the selection window.
     Only target_picks establishes the native heuristic's selection verdict.
@@ -2253,7 +2253,7 @@ def engine_airelease():
     priority transfers the same IDs to active attack at f541, NEVER retains them.
     Tests replay logged membership and model at f301/601/976. Legacy HUD FAILs
     remain diagnostics; transient additional attack IDs are an unmodelled gap.
-    See work/re/c_release_teams_report.md and c_never_release_report.md.
+    See work/re/c/c_release_teams_report.md and c_never_release_report.md.
     """
     from model import Script, Test, counted
 
@@ -2395,7 +2395,7 @@ def engine_aisort():
     Both candidates remain in place through s9. Off: far first at frame 177,
     near stays through s45. On: near first at frame 178, far stays through s45.
     INFERRED: the switch changes selection toward the tactical target; actual
-    dynamic-team membership remains a gap. See work/re/c_sort_report.md.
+    dynamic-team membership remains a gap. See work/re/c/c_sort_report.md.
     """
     from model import Script, Test, counted, square
 

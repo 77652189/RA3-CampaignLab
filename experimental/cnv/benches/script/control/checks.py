@@ -1694,7 +1694,7 @@ def drive():
 
 
 def engine_killcount():
-    """Native kill/type/player contrast; prediction and evidence: work/re/c_killcount_report.md.
+    """Native kill/type/player contrast; prediction and evidence: work/re/c/c_killcount_report.md.
 
     A orders p1's three Guardians to kill two Conscripts and one Guardian; B orders
     s5 instead. Untouched other-side crews remain NO_ATTACK. All victims start at
@@ -3558,7 +3558,7 @@ def engine_seqstop():
     Predict: both start at 1; stop removes +10 and the separately queued +100,
     but the current move still reaches the destination (mask 3). At 20 seconds
     a new +1000 script on the stopped unit distinguishes clearing from disabling.
-    Read counters plus logic frame; evidence: work/re/c_seqstop_report.md.
+    Read counters plus logic frame; evidence: work/re/c/c_seqstop_report.md.
     MEASURED A: f43 1/1/0/43; f242 both at destination (mask 3);
     f282 111/1/3/282; f308 111/1001/3/308; f360 111/1001/3/360.
     Only the script queue boundary is measured; exact movement/idle timing,

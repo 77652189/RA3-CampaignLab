@@ -149,7 +149,7 @@ def engine_aiaesthetics():
 
     Named square occupancy, a post-timer displacement latch and survival separate
     movement from loss or failed teleport. No dynamic membership or exact circle
-    geometry is claimed. Predictions/evidence: work/re/c_aesthetics_report.md.
+    geometry is claimed. Predictions/evidence: work/re/c/c_aesthetics_report.md.
 
     RESULTS: both builds PASS (5/5). Enabled leaves 300 before displacement,
     returns inside 900, then leaves again. Disabled returns inside both squares.
@@ -202,7 +202,7 @@ def engine_aiaesthetics():
 
 
 def engine_aiallbuild():
-    """Native all-enemies construction contrast; work/re/c_allbuild_report.md.
+    """Native all-enemies construction contrast; work/re/c/c_allbuild_report.md.
 
     INFERRED prediction: including the secondary twenty-tank enemy changes the
     native candidate scores or chosen anti-vehicle mix versus the primary ten
@@ -259,12 +259,12 @@ def engine_aibuildkind():
 
     At s40 matching FS_POWER sends four helicopters to the target; FS_BARRACKS
     keeps four home. Both must complete at least two power plants, and retain
-    one yard. See work/re/c_buildkind_report.md for observations and limits.
+    one yard. See work/re/c/c_buildkind_report.md for observations and limits.
     Measured: both PASS, s40 target/home/plants/yard=4/0/4/1 and 0/4/4/1.
     The multi-token OR controls reproduce these readings with FS_BARRACKS
-    FS_POWER and FS_BARRACKS FS_TECHNOLOGY; see work/re/c_buildkind_or_report.md.
+    FS_POWER and FS_BARRACKS FS_TECHNOLOGY; see work/re/c/c_buildkind_or_report.md.
     False variants measured 0/4/4/1 (match) and 4/0/4/1 (nonmatch), both PASS;
-    model match diverges, see work/re/c_buildkind_false_report.md.
+    model match diverges, see work/re/c/c_buildkind_false_report.md.
     """
     from parts import Script, Test, counted, square
 
@@ -351,7 +351,7 @@ def engine_aiconstweight():
     unregistered tank control home=4 in both. Relative positive odds are gap.
     Measured 2026-11-13: both PASS, one run each; zero s1-s46=4/4/4,
     one s1-s13=4/4/4 then s14-s46=0/4/4 (home/total/tank control).
-    See work/re/c_constweight_report.md. Consumes only published mission roles.
+    See work/re/c/c_constweight_report.md. Consumes only published mission roles.
     """
     from parts import Script, Test, counted, square
 
@@ -405,11 +405,11 @@ def engine_aiexpansion():
                                 for r in ('plant', 'barracks', 'tank')], once=False))
         if 'base preferred not' in m.facts:
             # Readings only: captured base type/eligibility is not observed.
-            # See work/re/c_basenot_report.md; ore fields do not establish bases.
+            # See work/re/c/c_basenot_report.md; ore fields do not establish bases.
             pass
         elif 'base sort order' in m.facts:
             # BaseSelection.SortOrder contrast: readings only. Two ore fields do
-            # not establish two eligible bases or their ages. See work/re/c_basesort_report.md.
+            # not establish two eligible bases or their ages. See work/re/c/c_basesort_report.md.
             pass
         elif m.facts['expansion']:
             t.expect += [('候选东', 30, '==', 4, 40), ('候选崖', 30, '==', 0, 40),
@@ -472,7 +472,7 @@ def engine_aiintervalfrom():
     repeated cycling and exact evaluation frames remain gap.
     Measured 2026-11-13, one PASS each: map home=4 s1-27 then 0 s28-46;
     ai home=4 s1-37, 2 s38, 0 s39-46; total=4 throughout both runs.
-    See work/re/c_intervalfrom_report.md. Uses only published mission data.
+    See work/re/c/c_intervalfrom_report.md. Uses only published mission data.
     """
     from parts import Script, Test, counted, square
 
@@ -503,7 +503,7 @@ def engine_ailastexp():
     Pre-run predictions are retained in the expectations. Only initial, no-expansion
     timing is observed; reset after expansion and exact-frame equality remain gaps.
     The check reads the mission's published units, roles and site, with no content
-    imports. See work/re/c_lastexp_report.md for source scope and raw readings.
+    imports. See work/re/c/c_lastexp_report.md for source scope and raw readings.
 
     Measured one run PASS: s19-s62 home=4/4/0, s64-s242=0/4/0,
     s244-s345=0/0/0. All twelve predeclared windows pass. Sampling does not
@@ -1023,12 +1023,12 @@ def engine_aipathbanks():
     Opening prediction at s22-24: NORMAL power=1/barracks=0, SUPERSONIC power=0/
     barracks=1. Physical controls are independent of the opening heuristic. Equal
     opening readings leave condition/endpoint/path-result semantics unresolved;
-    see work/re/c_pathbanks_report.md. No coverage promotion without a split.
+    see work/re/c/c_pathbanks_report.md. No coverage promotion without a split.
     Bench 2026-11-13: both builds give barracks/power=1/0 at s22-24;
     both physical counters are 1 (alive, not arrived) at s40-44. Both checks
     FAIL their pre-run hypotheses. The amphibious positive control is unproven.
     The early-registration follow-up aipclandy also yields 1/0 and 1/1: its
-    opening still returns before bases are available. See work/re/c_pathready_report.md.
+    opening still returns before bases are available. See work/re/c/c_pathready_report.md.
     """
     from parts import Script, Test, counted, square
 
@@ -1085,7 +1085,7 @@ def engine_aiplacement():
     """C unpack placement: raw core, total plant, local plant and host counts.
 
     Predictions remain hypotheses until the named bench runs have been read.
-    See work/re/c_placement_report.md for evidence and unresolved eligibility.
+    See work/re/c/c_placement_report.md for evidence and unresolved eligibility.
     """
     from parts import Test, counted, square
 
@@ -1212,7 +1212,7 @@ def engine_aipowerabove():
     Measured 2026-11-13, one PASS each: true s1-s46=4/4/8;
     false s1-s13=4/4/8, s14=3/4/8, s15-s46=0/4/8.
     Only published mission sites, roles, units, players and facts are consumed.
-    See work/re/c_powerabove_report.md for predictions and engine evidence.
+    See work/re/c/c_powerabove_report.md for predictions and engine evidence.
     """
     from parts import Script, Test, counted, square
 
@@ -1322,7 +1322,7 @@ def engine_aipoweradv():
 def engine_aipowerenemy():
     """C: enemy-defense inclusion, measured s40 0/8/4/1 vs 8/8/4/1.
 
-    Only IncludeEnemyDefenses changes; see work/re/c_powerenemy_report.md.
+    Only IncludeEnemyDefenses changes; see work/re/c/c_powerenemy_report.md.
 
     Consumes published mission sites, roles, players, units and facts only.
     """
@@ -1354,7 +1354,7 @@ def engine_aipowerenemy():
 def engine_aipowerown():
     """C: own-defense inclusion, measured s40 home/total/enemy/tower=4/4/8/1 vs 0/4/8/1.
 
-    Only IncludeOwnDefenses changes; see work/re/c_powerown_report.md.
+    Only IncludeOwnDefenses changes; see work/re/c/c_powerown_report.md.
     Measured 2026-11-13: off s1-s46=4/4/8/1; on s15-s46=0/4/8/1.
     Consumes published mission sites, roles, players, units and facts.
     """
@@ -1390,7 +1390,7 @@ def engine_aipowervalue():
     Measured 2026-11-13, one PASS each: 1.0 s1-s46=4/4/8;
     0.1 s1-s13=4/4/8, s14=2/4/8, s15-s46=0/4/8.
     Only published sites, roles, units, players and facts are consumed.
-    See work/re/c_powervalue_report.md for predictions and engine evidence.
+    See work/re/c/c_powervalue_report.md for predictions and engine evidence.
     """
     from parts import Script, Test, counted, square
 
@@ -3125,7 +3125,7 @@ def engine_aislush():
 
     Prediction before measurement: 100% slush -> 2 plants; 0% -> 0 (INFERRED).
     The PRODUCTION share is the complement; no deposit is made. The test measures
-    the opening's sensitivity, not account balances. See work/re/c_slush_report.md.
+    the opening's sensitivity, not account balances. See work/re/c/c_slush_report.md.
     """
     f = engine_aitower()["shared"].f
     from parts import Script, Test, counted
@@ -3584,7 +3584,7 @@ def engine_aiupgrade():
     (1500, 15s). On should acquire Tech2 within 90s after wake; off omits that dedicated
     state and should hold none.
     Retail tech entries have MinTime >=180s, outside the observation. Timing, seller choice,
-    budget account, Tech3 and Japanese upgrades remain gaps. Evidence: work/re/c_upgrade_report.md.
+    budget account, Tech3 and Japanese upgrades remain gaps. Evidence: work/re/c/c_upgrade_report.md.
 
     RESULTS 2026-11-12: aicupgon archived rows s39..s120 show 2 Tech2 holders;
     yard=1 throughout, refinery=1 then 2/3 as the opening continues. Saved frames rejudged

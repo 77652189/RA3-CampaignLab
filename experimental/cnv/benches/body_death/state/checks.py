@@ -1690,7 +1690,7 @@ def engine_maxhealth():
 
 
 def engine_playerkill():
-    """PLAYER_KILL ownership contrast; evidence: work/re/c_playerkill_report.md.
+    """PLAYER_KILL ownership contrast; evidence: work/re/c/c_playerkill_report.md.
 
     Prediction before bench: at 5s kill Soviet_4, leaving Player_1/Soviet_5
     units and buildings alive (masks 7 -> 5). Kill empty Soviet_6 at 3s;

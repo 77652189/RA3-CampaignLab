@@ -208,7 +208,7 @@ def aicannot_bench():
     Three otherwise identical states; predictions follow the SDK enum comments.
     Ignore should retain execution, Disband should release the team, and
     TreatLikeSuccess should apply RAMPAGE. These are predictions, not coverage.
-    CNVTeams records the actual team lifecycle; see work/re/c_cannot_report.md.
+    CNVTeams records the actual team lifecycle; see work/re/c/c_cannot_report.md.
     """
     import resources
     from maps import niagara
@@ -1451,7 +1451,7 @@ def aimicro_bench():
         No claim that the period is a fixed first-response delay: qualification and
         the phase of the team's micro update also affect the first observed charge.
         observe adds the CNVTeams carrier for diagnosis, separately registered from
-        the measured pair; host equivalence is unresolved (work/re/c_update_state_report.md).
+        the measured pair; host equivalence is unresolved (work/re/c/c_update_state_report.md).
         """
         m = built(name, tactic='Hunt', foes=True, spow=True)
         if observe:
@@ -1710,7 +1710,7 @@ def aineutralgarr_bench():
     Native selection in both builds is the existing map HV_Shop01 at (3180,2760).
     The added row house is eligible; the oil derrick is absent from the native
     candidate set. NamedObject identifies the placed control in both builds.
-    See work/re/c_garrison_report.md.
+    See work/re/c/c_garrison_report.md.
     """
     from benches.ai.targets.scenes import aitargetpick_bench
     mission = aitargetpick_bench()["shared"].mission

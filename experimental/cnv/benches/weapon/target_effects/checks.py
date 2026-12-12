@@ -227,7 +227,7 @@ def engine_inform_expiry():
     physical removals336/320. Shared periodic sweep prediction was falsified.
     Only launch tuples replay green; autonomous cleanup remains strict xfail.
     The first wall-clock HP window failed before logical fire; kept unchanged.
-    Two-run budget exhausted; see work/re/c_inform_expiry_report.md.
+    Two-run budget exhausted; see work/re/c/c_inform_expiry_report.md.
     """
     inform = engine_inform_ai()["shared"]
     probe = engine_inform_probe()["shared"]

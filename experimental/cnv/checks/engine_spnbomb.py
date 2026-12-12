@@ -14,7 +14,7 @@ MEASURED first diagnostic: CampSPNBombA_mcp_1111_201948, 141.7s FAIL.
 All four lanes remain 1199 through s17; the marker fires, but the death
 prediction is not met. Keep the original prediction as a diagnostic failure.
 The marker-only replay in tests is not evidence of working bombing dispatch.
-See work/re/c_spnbomb_report.md for the hypotheses and the native-host run.
+See work/re/c/c_spnbomb_report.md for the hypotheses and the native-host run.
 """
 import re
 from pathlib import Path
@@ -99,7 +99,7 @@ def native_mission():
     MEASURED CampSPNBombA_mcp_1111_202415, 132.0s: s11..25 reads
     1010/1110/1110/1110. Only the original host kills. Synthetic extended
     host still does not kill: its death prediction remains FAIL. No claim
-    about the precise native dispatch frame; see work/re/c_spnbomb_report.md.
+    about the precise native dispatch frame; see work/re/c/c_spnbomb_report.md.
     """
     m = mission()
     host, monitor, nugget = retail_parts()

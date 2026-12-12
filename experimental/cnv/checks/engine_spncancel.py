@@ -10,7 +10,7 @@ INFERRED prediction: before release 1101/1101/1100/1101; after cancellation
 1101/1110/1110/1111. EVACUATE cancelling an empty transport is a hypothesis,
 not an SDK guarantee. Script bit alone is not claimed to confer identity.
 No whole-item promotion; spy, render identity and exact clocks remain gaps.
-Evidence: work/re/c_spncancel_report.md.
+Evidence: work/re/c/c_spncancel_report.md.
 MEASURED empty a: s8-13 1101/1101/1100/1101; s14-33
 1101/1101/1110/1111. Empty EVACUATE did not clear the native disguise.
 The original cancellation prediction remains visible in a's expectations.

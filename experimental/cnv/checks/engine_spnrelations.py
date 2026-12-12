@@ -6,7 +6,7 @@ Spy Friend/Neutral and transport Friend/Neutral share one map and four counters.
 Relation overrides use the previously measured script interface. Copied native
 hosts retain their weapon and consumer; only the marker and unique IDs change.
 Identity, acquisition, cancellation and precise unpack timing remain gaps.
-Evidence and the six-weapon closure table: work/re/c_spnclosure_report.md.
+Evidence and the six-weapon closure table: work/re/c/c_spnclosure_report.md.
 MEASURED 2026-11-13: one game, retry=0, PASS in 125.8s; s1-4 all1100,
 s5 1111/1111/1110/1110, s6-15 all1111. The transport transition remains
 unmodeled; the settled relation boundary does not validate copied identity.

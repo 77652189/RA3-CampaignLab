@@ -219,7 +219,7 @@ def engine_attach():
         Simple NON_AUTOACQUIRABLE reads high; NO_COLLISIONS reads low at both
         samples: the module never gives it (engine_attach_nocoll n). Native
         lanes have no8s link, so their death boundary remains unmeasured. See
-        work/re/c_attach_parent_report.md; full replay is a strict xfail.
+        work/re/c/c_attach_parent_report.md; full replay is a strict xfail.
         """
         m=mission();m.name='CampAttachP'
         path=os.path.join(labpaths.SDK3,'SageXML','Japan','Units','JapanScoutInfantry.xml')
@@ -294,7 +294,7 @@ def engine_attach():
         damage, original-module or exact cleanup-frame claim.
         MEASURED2026-11-11: 120/120 before;127/124 late, one run PASS.
         The killed child's living parent clears VEHICLE_ATTACHED. Evidence:
-        work/re/c_attach_child_report.md; no whole-item bench promotion.
+        work/re/c/c_attach_child_report.md; no whole-item bench promotion.
         """
         t=Test();start=[('MAP_REVEAL_ALL_PERM',m.player('p1'))];fire=[];stop=[]
         for phase,at in (('Fire',6.),('Stop',6+4/15),('Before',8.),('Kill',10.),('Late',14.)):
@@ -342,7 +342,7 @@ def engine_attach():
         removal from loss of the parent. No status read from the deleted child;
         parent deletion, retail modules and exact cleanup timing remain gaps.
         MEASURED2026-11-11: before120/120, late127/124, one run PASS;
-        see work/re/c_attach_delete_report.md. No whole-item bench promotion.
+        see work/re/c/c_attach_delete_report.md. No whole-item bench promotion.
         """
         t=check_child_death(m,delete=True)
         t.counters=[(name,label.replace('death','delete')) for name,label in t.counters]
@@ -363,7 +363,7 @@ def engine_attach():
         + UNATTACKABLE8). Late: childAlive16,parentAlive8,ATTACHED4,ENCLOSED2,
         UNATTACKABLE1, each queried independently. No deleted-parent status read.
         MEASURED2026-11-11: before3840/3840, late3871/3856, one run PASS.
-        See work/re/c_attach_parent_delete_report.md; no retail-module, collision,
+        See work/re/c/c_attach_parent_delete_report.md; no retail-module, collision,
         exact cleanup-frame or whole-item bench claim.
         """
         t=Test();start=[('MAP_REVEAL_ALL_PERM',m.player('p1'))];fire=[];stop=[]
@@ -584,7 +584,7 @@ def engine_attachmine():
     PREDICT111/110/110/110: ever ATTACHED1 + ever child alive10 + parent alive100
     at10s. This isolates native mine dispatch and the target-status gate without
     claiming the Flak Trooper projectile/OCL path or explosion damage attribution.
-    Raw evidence and unresolved alternatives: work/re/c_attachmine_report.md.
+    Raw evidence and unresolved alternatives: work/re/c/c_attachmine_report.md.
     MEASURED a111/110/111/110: the single SPECIAL_ARMOR_ACTIVE lane attached.
     b sets all three listed forbidden statuses and latches each bit independently
     (AIRBORNE_TARGET1000, VEHICLE_ATTACHED2000, SPECIAL_ARMOR_ACTIVE4000).
@@ -789,7 +789,7 @@ def engine_attachterror():
     MEASURED2026-11-15: retained/deleted x live/killed reads127/127/3/3
     at14s; final127007/127000/3006/3002, PASS. First launch stopped in
     mode selection (no samples); unchanged --no-build restart reached the map.
-    See work/re/c_attachterror_report.md. These snapshots do not publish the
+    See work/re/c/c_attachterror_report.md. These snapshots do not publish the
     first dispatch position/frame, damage source or parent-death notification;
     complex filter and module handling remain gaps, not whole-item promotion.
     """
@@ -1284,7 +1284,7 @@ def engine_liftretail():
     nugget target survived. Preserve the original air hypothesis in t.expect;
     replay tests assert the actual air readings, not the rejected hypothesis.
     Air crash/death dispatch and landing cleanup remain gaps. Evidence:
-    work/re/c_liftretail_report.md. No whole-consumer promotion.
+    work/re/c/c_liftretail_report.md. No whole-consumer promotion.
     """
     import re
     from pathlib import Path
@@ -1822,7 +1822,7 @@ def engine_knock_kind():
     status exclusion and forbidden conditions. Predict only b dispatches to Hammer.
     Bench 11-16: both health99/100/99/100; a pushes infantry, rejects Hammer.
     b unexpectedly dispatches no shock at all (empty Rule=ANY is not an all-kind
-    positive control). Original prediction retained; see work/re/c_kind_report.md.
+    positive control). Original prediction retained; see work/re/c/c_kind_report.md.
     No synthetic KindOf, native status lifecycle or retail landing-entry claim.
     """
     import re

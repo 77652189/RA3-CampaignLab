@@ -39,7 +39,7 @@ def ban_bench():
 
 
 def engine_countmodifier():
-    """C CountModifier contrast; prediction/evidence: work/re/c_countmodifier_report.md."""
+    """C CountModifier contrast; prediction/evidence: work/re/c/c_countmodifier_report.md."""
     from missions import aiskirm_bench as base
 
 

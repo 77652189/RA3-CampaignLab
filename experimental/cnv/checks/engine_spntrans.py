@@ -11,7 +11,7 @@ acquisition, retargeting, cancellation and exact unpack timing remain gaps.
 The script lane validates the read interface independently of native dispatch.
 MEASURED 2026-11-13: s1-4 all1100; s5 1110/1110/1110/1111;
 s6-15 1111/1110/1110/1111, PASS (128.5s, one run, retry=0).
-See work/re/c_spntrans_report.md; exact unpack timing remains a gap.
+See work/re/c/c_spntrans_report.md; exact unpack timing remains a gap.
 """
 import re
 from pathlib import Path
@@ -87,7 +87,7 @@ def filter_mission():
     PREDICT settled 1111/1110/1110/1111, including independent hit markers
     in all four lanes. An unhit infantry lane cannot prove payload filtering.
     MEASURED 2026-11-13: s5 1110/1110/1110/1111, s6-15 as predicted.
-    One run PASS, 135.4s, retry=0; work/re/c_spntrans_filter_report.md.
+    One run PASS, 135.4s, retry=0; work/re/c/c_spntrans_filter_report.md.
     """
     return mission(target_filter=True)
 

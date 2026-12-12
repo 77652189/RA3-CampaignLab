@@ -191,7 +191,7 @@ class Look:
         # NeutralGarrison's native candidate scan includes retail map houses
         # (aigarron/off); scenery is a placement category, not ineligibility.
         # Other scenery stays outside the target view. Full occupancy and
-        # containment eligibility remain gaps; see work/re/c_garrison_report.md.
+        # containment eligibility remain gaps; see work/re/c/c_garrison_report.md.
         seen = [(b, self.tid(b)) for b in self.living() if not b.scenery or 'GARRISON' in b.kinds]
         for b, i in seen:
             if b.hp < self.hp.get(i, b.hp):
@@ -202,7 +202,7 @@ class Look:
             self.hp[i] = b.hp
         # UnderAttackBy's candidates: the last sources of my objects still under attack (D161's window, last hit + 5 s);
         # bench aiuabl: the tank hits the plant f18, the slot picks it f19. Allies' objects and the source's record
-        # once the window shuts INFERRED (work/re/c_underattackby_resume_report.md)
+        # once the window shuts INFERRED (work/re/c/c_underattackby_resume_report.md)
         # UnderAttack="true" (friendly heuristics) reads the same record and window (D161; bench aiuaunit, B 12-04)
         hurt = {i for i, at in self.hurt_at.items() if frame - at <= 5 * FPS}
         by = {s for i, s in self.hurt_by.items() if i in hurt}

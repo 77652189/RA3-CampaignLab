@@ -98,7 +98,7 @@ def sell_object(sim, name, a, script):
 
 def player_sell_everything(sim, name, a, script):
     # engine_sellall: owned plant sells/refunds once; Guardians and other owners stay.
-    # Other sellable structures use existing sell() rules (INFERRED); see work/re/c_sellall_report.md.
+    # Other sellable structures use existing sell() rules (INFERRED); see work/re/c/c_sellall_report.md.
     for b in list(sim.living()):
         if b.owner == a[0]:
             sim._life().sell(sim, b, sim.garrison, sim.world.modify, sim.wallet.credit)
@@ -149,7 +149,7 @@ def named_kill(sim, name, a, script):
 def player_kill(sim, name, a, script):
     # engine_playerkill:a: owned Guardian + plant die; other owners survive, empty/repeated calls harmless.
     # Only the object cleanup slice measured; player defeat state and protected bodies remain gaps.
-    # Ordinary lethal dispatch for other templates is INFERRED (work/re/c_playerkill_report.md). engine_pkallied:a
+    # Ordinary lethal dispatch for other templates is INFERRED (work/re/c/c_playerkill_report.md). engine_pkallied:a
     # (review xx #2): an Allied plant so cleared leaves no Peacekeeper (its list REQUIRES_LIVE_PLAYER); NAMED_KILL's does
     # What the clearing's deaths leave the player (a list's nugget without the option) is cleared too (review yy #9;
     # INFERRED: retail's walk of the player's objects not read)
@@ -173,7 +173,7 @@ def unit_set_health(sim, name, a, script):
 def team_set_health(sim, name, a, script):
     # Current living explicit-team members; engine_teamhp a/b.
     # Other templates/AI instances and boundary values remain INFERRED;
-    # see work/re/c_teamhp_report.md for measured scope.
+    # see work/re/c/c_teamhp_report.md for measured scope.
     for b in sim.members(a[0]):
         b.health = float(a[1])
 
@@ -204,7 +204,7 @@ def unit_set_modelcondition(sim, name, a, script):
 def unit_set_modelcondition_for_duration(sim, name, a, script):
     condition = a[1][2] if isinstance(a[1], tuple) else a[1]
     if float(a[2]) <= 0 or float(a[3]) != 1.:
-        sim.gap(GAP_ACTION, name, '仅已量正持续时间和第四参数1.0；见work/re/c_modeldur_report.md')
+        sim.gap(GAP_ACTION, name, '仅已量正持续时间和第四参数1.0；见work/re/c/c_modeldur_report.md')
         return
     # engine_modeldur:a: 3/7 seconds query true for 46/106 frames (the boundary included); :t the team action
     # on every member alike. Other producers untouched.
@@ -293,7 +293,7 @@ def team_garrison_nearest_building(sim, name, a, script):
     # engine_teamgarr:a/b: only this crew, nearest of two empty apartments.
     # Per-member distance, candidate eligibility beyond this contrast,
     # capacity and exact walk/entry timing are INFERRED, not benched.
-    # See work/re/c_teamgarr_report.md; use the existing walk-in consumer.
+    # See work/re/c/c_teamgarr_report.md; use the existing walk-in consumer.
     for b in sim.members(a[0]):
         _garrison_nearest_building(sim, b)
 
@@ -356,7 +356,7 @@ def team_exit_all_buildings(sim, name, a, script):
     # engine_teamexit:a: only this crew exits, including Bullfrog passengers;
     # other crew sharing the same hosts stays in. Empty/repeated calls harmless.
     # Other templates/AI instances are INFERRED; exit positions remain the
-    # existing garrison approximation (work/re/c_teamexit_report.md).
+    # existing garrison approximation (work/re/c/c_teamexit_report.md).
     for b in sim.members(a[0]):
         sim.garrison.out(b)
 

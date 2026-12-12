@@ -1374,7 +1374,7 @@ def engine_dynamics():
 
 
 def engine_facewp():
-    """Named facing contrast; predictions/evidence: work/re/c_facewp_report.md.
+    """Named facing contrast; predictions/evidence: work/re/c/c_facewp_report.md.
 
     Two Guardians start east, ordered north/west at 4s (swapped in b); a third
     stays untouched east. Read actual hull heading from teamlog.states().hd,

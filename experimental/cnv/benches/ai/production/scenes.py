@@ -108,7 +108,7 @@ def aiaesthetics_bench():
 
     Only UseAestheticsManager differs. Prediction: enabled wanders to a stand
     point, disabled returns to the defended structure after the 30s displacement.
-    Stand-point selection is INFERRED; see work/re/c_aesthetics_report.md.
+    Stand-point selection is INFERRED; see work/re/c/c_aesthetics_report.md.
     """
     from benches.ai.tactics.scenes import aidistance_bench
     from model import Script
@@ -159,7 +159,7 @@ def aiaesthetics_bench():
 def aiallbuild_bench():
     """C: native production with a primary infantry enemy and secondary tank enemy.
 
-    Evidence and limits: work/re/c_allbuild_report.md. Only the explicit action
+    Evidence and limits: work/re/c/c_allbuild_report.md. Only the explicit action
     differs between builds. The secondary player becomes friendly at 70 seconds.
     The action has one player argument; absence is the control, not a reset.
     """
@@ -1360,7 +1360,7 @@ def aiplacement_bench():
     Prediction (INFERRED): distance 1 cannot fit the expanded footprint; 200 can.
     Only the search distance differs. No automatic production or scripted unpack.
 
-    B (aiplb*): the preplaced core never joined the team (work/re/c_placement_report.md). Guess: only a core the AI
+    B (aiplb*): the preplaced core never joined the team (work/re/c/c_placement_report.md). Guess: only a core the AI
     builds itself is registered UNPACKS_INTO_BUILDING_UNITS. So aiplacej200 without the preplaced core, an opening that
     builds one JapanPowerPlantEgg at the Japan yard, money at the wake, one Distance (600 / 1500, N = 1). Reading
     (work/re/d63_b_fields.md 3): the plant lands (BaseCompactness 0.5 +- 0.05) x Distance from the centre, ~300 / ~750.
@@ -2127,7 +2127,7 @@ def aislush_bench():
     Only the budget allocation changes: slush 100 / production 0 versus the reverse.
     INFERRED prediction: the opening spends SLUSH_FUND, hence two plants versus none
     at s40. No deposits, income, combat teams or defense production are introduced.
-    Original readings and ownership: work/re/c_slush_report.md.
+    Original readings and ownership: work/re/c/c_slush_report.md.
     """
     ALL = aiomove_bench()["shared"].ALL
     opening_mission = aiomove_bench()["shared"].mission

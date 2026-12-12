@@ -213,7 +213,7 @@ def engine_baseban():
     Prediction: p1's disabled native click spends nothing and makes no core; the normal click
     spends 800 and makes one core. Whether the scripted press bypasses this gate is unmeasured.
     Counters: human money, s5 money, human cores + 10*s5 cores, script logic frame.
-    Evidence and scope: work/re/c_baseban_report.md. Other factions/AI queues remain unmeasured.
+    Evidence and scope: work/re/c/c_baseban_report.md. Other factions/AI queues remain unmeasured.
     BENCH 11-16: A at f74 2000/1426/0, final f488 1200/1200/11;
     B at f75 2000/1413/0, final f364 1200/1200/11. Disabling either player
     does not block these UNIT_BUILD core orders. The base-construction consumer remains a gap;
@@ -1731,7 +1731,7 @@ def engine_sell():
 
 
 def engine_sellall():
-    """PLAYER_SELL_EVERYTHING ownership/refund probe; work/re/c_sellall_report.md.
+    """PLAYER_SELL_EVERYTHING ownership/refund probe; work/re/c/c_sellall_report.md.
 
     Before bench prediction: 3s empty Soviet_6, 5s sell target, 9s repeat.
     Allied power plants cost 800: target receives 400 once; its plant carries
@@ -2101,7 +2101,7 @@ def engine_threatbonus():
     BENCH 11-16 B: both players reach rank 2 at frame 2893, even disabled s5; final counters
     2893/2893/0/5708. The simulator's 5400/5400 is retained as a strict xfail. The script's
     unit-experience bonus scope and actual player threat/multiplier remain gaps; no promotion.
-    No combat or AI world input is assumed. Evidence and unresolved inputs: work/re/c_threatbonus_report.md.
+    No combat or AI world input is assumed. Evidence and unresolved inputs: work/re/c/c_threatbonus_report.md.
     """
     from maps import probe_border
     from parts import Mission, Script, Test

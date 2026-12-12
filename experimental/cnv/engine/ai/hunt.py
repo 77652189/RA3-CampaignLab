@@ -65,7 +65,7 @@ class Hunt:
             base_types = {'MAIN_BASE'}
             # Intact initial-dual table: first/last MAIN_BASE carries its age
             # flag. Registration and reassignment after death remain INFERRED.
-            # See work/re/c_bn2_report.md for the same-frame preference contrast.
+            # See work/re/c/c_bn2_report.md for the same-frame preference contrast.
             if bid == min(i for i, _ in yards):
                 base_types.add('OLDEST_OF_TYPE')
             if bid == max(i for i, _ in yards):

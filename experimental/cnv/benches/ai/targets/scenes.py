@@ -13,7 +13,7 @@ def aibridge_bench():
     the endpoint names test identity rather than assuming builder names survive.
     BENCH disproves the positive prediction: Bridge finds neither; only the real
     start builder remains named. Registration/qualification remain unresolved.
-    See work/re/c_bridge_report.md.
+    See work/re/c/c_bridge_report.md.
     """
     from types import SimpleNamespace
 
@@ -129,7 +129,7 @@ def aiclosestenemy_bench():
     per lane by s55. Fixed enemy structures are closest to the turret, then the plant;
     the yard and logging plant are further away. Native forbidden filters retained.
     Measured s16-80: 4/4/0/0, model 4/4/4/4; last two lanes remain gaps.
-    Water host is not covered here. Evidence: work/re/c_closest_report.md.
+    Water host is not covered here. Evidence: work/re/c/c_closest_report.md.
     """
     setup = aistate_bench()["shared"]
     from benches.ai.tactics.scenes import aiteams_bench
@@ -215,7 +215,7 @@ def aicrate_bench():
     CRATE). Constant activation isolates selection from the retail interval gate;
     this does not measure pickup, healing, ownership changes or crate lifetime.
     Predict Crate selects only HealCrate; the independent NamedObject slot selects
-    the placed object in both builds. See work/re/c_crate_report.md.
+    the placed object in both builds. See work/re/c/c_crate_report.md.
     """
     mission = aitargetpick_bench()["shared"].mission
     state_xml = aitargetpick_bench()["shared"].state_xml
@@ -249,7 +249,7 @@ def aicrate_bench():
 
 
 def aienemyfilter_bench():
-    """EnemyNearby EnemyFilter.Include contrast; see work/re/c_enemyfilter_report.md.
+    """EnemyNearby EnemyFilter.Include contrast; see work/re/c/c_enemyfilter_report.md.
 
     Reuse the measured near-miner host; only Include changes in the primary pair.
     SAME_PLAYER is a relationship control without an own harvester.
@@ -312,7 +312,7 @@ def aienemygarr_bench():
 
 
 def aiforbid_bench():
-    """ForbiddenObjectStatus contrasts; work/re/c_forbidmask_report.md.
+    """ForbiddenObjectStatus contrasts; work/re/c/c_forbidmask_report.md.
 
     Script-set status bits, not real ability modifiers. The original two-bit mask
     is tested with each bit separately and both together. Real invulnerability,
@@ -536,7 +536,7 @@ def aimindist_bench():
 
     The neutral oil replaces the target-pick host's power plant. Tech variants
     only differ in MinDistanceFromEnemy. Candidate qualification and live distance
-    remain gaps unless independently observed; see work/re/c_mindist_report.md.
+    remain gaps unless independently observed; see work/re/c/c_mindist_report.md.
     """
     import dataclasses
     import math
@@ -568,7 +568,7 @@ def aimindist_bench():
         The farther oil is over 1000 from that stationary enemy. At zero the
         closest oil to the AI base is predicted; at the retail oil threshold 350
         the farther oil is predicted. Engine instead stays home at 350; see
-        work/re/c_mindist_pair_report.md. Exact boundary and qualification are gaps.
+        work/re/c/c_mindist_pair_report.md. Exact boundary and qualification are gaps.
         B 11-21 (work/re/b/b1121_mindist.md): not the scenery by the far oil (clear:
         still home); SearchRange 3000 takes the far oil -- at 1200 it is out of
         range from the engine's AI base point (not the yard, 1011 off) at f16.
@@ -647,7 +647,7 @@ def aiminvalue_bench():
     Four independent team counters: 1000/one, 2500/one, 2500/two,
     2500/summed inverted. Corrected data prediction: low 0/4/4/0,
     high 0/4/0/4. Initial wrong cost prediction retained in the private report.
-    Retail dependency evidence: work/re/c_minvalue_retail.json.
+    Retail dependency evidence: work/re/c/c_minvalue_retail.json.
     """
     setup = aistate_bench()["shared"]
 
@@ -765,7 +765,7 @@ def aipoint_bench():
     D166 established that the old same-id override still loaded retail range 1500.
     These new IDs test the actual radii. Predict water found at 1500, none at 1;
     replay the native random candidates, without inventing a random seed/terrain.
-    See work/re/c_point_resume_report.md.
+    See work/re/c/c_point_resume_report.md.
     """
     mission = aitargetpick_bench()["shared"].mission
     from benches.ai.tactics.scenes import aiteams_bench
@@ -891,7 +891,7 @@ def aisearch_bench():
 
 
 def aishore_bench():
-    """MaxDistanceToShore single-target contrast; evidence: work/re/c_shore_report.md.
+    """MaxDistanceToShore single-target contrast; evidence: work/re/c/c_shore_report.md.
 
     The power plant is on the east bank, clear of the water. Predict 2000 permits
     it, 1 rejects it; EnemyStructure is the host control. Exact shore distance and
@@ -1504,7 +1504,7 @@ def aitoponly_bench():
 
     Explicit priorities: s4=30 (yard only), p1=10 (barracks). Predict on stays
     home, off reaches barracks. Control gives s4 the barracks: on reaches it.
-    Original evidence: work/re/c_toponly_report.md.
+    Original evidence: work/re/c/c_toponly_report.md.
     """
     import dataclasses
 
@@ -1587,7 +1587,7 @@ def aiunderattack_gate_c():
     INFERRED prediction: flag activation at 3/9 seconds delays the first target
     evaluation until after a real hit / after ceasefire. Native ua: gate rows,
     not episode-derived clear times, decide whether that premise holds.
-    Evidence: work/re/c_underattack_reopen_report.md.
+    Evidence: work/re/c/c_underattack_reopen_report.md.
     Measured: ordinary controls choose buildings at f49/f139; injured plant is
     absent from all four candidate lists, so the post-hit positive remains a gap.
     """
@@ -1710,7 +1710,7 @@ def aiunderattackby_bench():
     slot does not. Wake is set to 4s, but the measured first selection precedes it:
     Land has no target at f16, takes a real hit source at f19 after the f18 hit.
     Water only publishes f16, so its post-hit rejection remains unproved.
-    Evidence: work/re/c_underattackby_resume_report.md.
+    Evidence: work/re/c/c_underattackby_resume_report.md.
     """
     underattack = aiunderattack_bench()["shared"].mission
 
@@ -1740,7 +1740,7 @@ def aivital_bench():
     Before AI wake: set at s0, clear at s4, set again at s6 only in the matching build.
     Prediction: native status mask 15/0/15 (matching), 15/0/0 (nonmatching);
     at s55 each matching team has four at its goal, each nonmatching team four home.
-    Any unobserved candidate qualification remains a gap. See work/re/c_vital_report.md.
+    Any unobserved candidate qualification remains a gap. See work/re/c/c_vital_report.md.
     Measured s55-60: on 24/4/4/140, off 24/4/4/4. Ground AIRBORNE_TARGET
     samples read zero throughout. Only the script-controlled ATTACHED slice matched;
     lane zero's goal/home areas overlap, so its counts are not disjoint membership.
@@ -1852,7 +1852,7 @@ def aiwake_bench():
 
 
 def aiwater_bench():
-    """ThreatToWater sorting contrast (and ThreatToAir, air()); see work/re/c_water_report.md.
+    """ThreatToWater sorting contrast (and ThreatToAir, air()); see work/re/c/c_water_report.md.
 
     Two power plants: the nearer has a Guardian nearby, the farther is undefended.
     Distance predicts near; the model's INFERRED water threat predicts far. Named

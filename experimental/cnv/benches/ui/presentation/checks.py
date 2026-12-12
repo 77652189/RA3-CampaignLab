@@ -419,7 +419,7 @@ def engine_joypad():
     No mouse or keyboard event is passed off as native Joypad input: the current
     bench publishes keyboard/mouse injection but no controller input/state contract.
     Observe the real run before deciding whether a native UI gate can be measured.
-    Evidence and remaining gate: work/re/c_joypad_report.md.
+    Evidence and remaining gate: work/re/c/c_joypad_report.md.
     BENCH 11-16: one run, 17 readings f40..182, all phases 0/1/2/3 observed,
     untouched alive=1 throughout; final phase/alive/frame=3/1/182, NOEXPECT.
     These are script markers, not native Joypad state. No enabled/accept/reject
@@ -610,7 +610,7 @@ def engine_mousehud():
     Alive bits: native=1, scripted=2, untouched=4; expected final A=5, B=4.
     Money starts at 2000; full-health AlliedPowerPlant costs 800, refund 400.
     This is a UI probe, not evidence that every fixed element is a simulation no-op.
-    Evidence/scope: work/re/c_mousehud_report.md. No HUD-state interface is assumed.
+    Evidence/scope: work/re/c/c_mousehud_report.md. No HUD-state interface is assumed.
     BENCH 11-28 (A437, button and plant clicked in one resume): A 5/2400, B 4/2800 from
     f582, as predicted. The 11-16 runs paused (Esc) between the clicks: that drops the mode.
     """

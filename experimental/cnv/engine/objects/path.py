@@ -481,7 +481,7 @@ def claims(world, b, skip=()):
     Whose spots: an ally's (own units too) goal always; an enemy's or a neutral's only where it stands still and b
     cannot crush it -- a moving enemy's goal and a crushable one's spot are b's to take (INFERRED: no bench sent a
     unit onto an enemy's spot yet; the crush case is aicrush1's, below). Until 11-11 every unit's spot was held:
-    aicrush1's first Crush move (benches/ai/tactics/checks.py#engine_aicrush, work/re/c_crush_path_report.md) had its goal, the
+    aicrush1's first Crush move (benches/ai/tactics/checks.py#engine_aicrush, work/re/c/c_crush_path_report.md) had its goal, the
     guard's own spot, moved 31.6 aside, and the tank drove past the guard it was sent over."""
     if b.surface == 'air' or not HOLD_SPOTS:
         return []

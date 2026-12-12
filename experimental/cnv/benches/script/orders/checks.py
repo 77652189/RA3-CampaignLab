@@ -1805,7 +1805,7 @@ def engine_attackarea():
     """NAMED_ATTACK_AREA retail Dreadnought region contrast.
 
     Four retail uses are a02 Leviathans bombarding one trigger region.
-    Prediction/evidence: work/re/c_attackarea_report.md. At 4s order a north,
+    Prediction/evidence: work/re/c/c_attackarea_report.md. At 4s order a north,
     b south (with map revealed); the other plant and same-player uncommanded ship are controls.
     At 18s directly attack the other plant and the control plant (positive).
     Actual HP, control HP plus ship-position mask, and logical frames are read.
@@ -2074,7 +2074,7 @@ def engine_eggcmd():
     untouched defense stays home. Counters: replacement-at-goal bit mask,
     living-name bit mask, original-core-at-home bit mask, logic frame.
     Bits: generic defense 1, generic power 2, concrete defense 4, untouched 8.
-    Evidence: work/re/c_eggcmd_report.md. No terrain/arrival timing claim.
+    Evidence: work/re/c/c_eggcmd_report.md. No terrain/arrival timing claim.
     MEASURED A: f59 0/15/15/59; f249 4/15/11/249;
     f393 4/15/11/393; f560 4/15/11/560.
     MEASURED naval A: f57 0/7/7/57; f247/390/496 2/7/5/frame.
@@ -2367,7 +2367,7 @@ def engine_enter():
 
 
 def engine_exitbld():
-    """Named container exit contrast; evidence: work/re/c_exitbld_report.md.
+    """Named container exit contrast; evidence: work/re/c/c_exitbld_report.md.
 
     Prediction: four Conscripts (two crews, two per apartment) start enclosed.
     At 5s exit West (a) or East (b), irrespective of crew. The other apartment
@@ -2440,7 +2440,7 @@ def engine_exitbld():
 
 
 def engine_jpndeploy():
-    """Japan MCV waypoint command; evidence: work/re/c_jpndeploy_report.md.
+    """Japan MCV waypoint command; evidence: work/re/c/c_jpndeploy_report.md.
 
     Prediction from the SDK ReplaceSelf ability and existing order_unpack:
     two ordered MCVs drive 400 east to separate clear pads and become yards;
@@ -2502,7 +2502,7 @@ def engine_modeldur():
     action. Predict mask 8 -> 11 -> 10 -> 8 and 45/105 active logic frames.
     The four counters are mask, short active frames, long active frames, clock.
     No visual/animation inference. Fourth-argument alternatives, repeat/overlap,
-    zero duration and native producers remain gaps. Evidence: work/re/c_modeldur_report.md.
+    zero duration and native producers remain gaps. Evidence: work/re/c/c_modeldur_report.md.
     MEASURED A: f44 11/14/14/44, f75 11/45/45/75, f83 10/46/53/83,
     f134 10/46/104/134, f144 8/46/106/144. Inclusive duration boundary.
     MEASURED B: f44 11/14/14/44, f54 10/16/24/54, f62 8/16/31/62;
@@ -2621,7 +2621,7 @@ def engine_namedcount():
     same (comparison 2 is equality, NOT positive power); last counter is
     the actual logical frame. No AI is woken.
     This queries readiness, not a countdown display or an actual reload end.
-    Evidence and remaining clock gap: work/re/c_namedcount_report.md.
+    Evidence and remaining clock gap: work/re/c/c_namedcount_report.md.
     MEASURED IC: f43..143 ready=0, f153..315 ready=7, alive=7 and
     zero-excess-power=0 throughout. The untouched owner changes too;
     the prediction is refuted. Do not infer named countdown semantics.
@@ -3080,7 +3080,7 @@ def engine_sighted():
 
 
 def engine_sovdeploy():
-    """Soviet MCV waypoint command; evidence: work/re/c_sovdeploy_report.md.
+    """Soviet MCV waypoint command; evidence: work/re/c/c_sovdeploy_report.md.
 
     Prediction from the SDK ReplaceSelf ability and existing order_unpack:
     two ordered MCVs drive 400 east to separate clear pads and become yards;
@@ -3149,7 +3149,7 @@ def engine_teamexit():
     Four counters: Target enclosed mask (house=1, frog=2, outside=4), Other
     enclosed mask (house=1, frog=2), alive mask (five men then two hosts), frame.
     MEASURED A: f44..74 3/3/127/frame; f82..287 0/3/127/frame (33 samples).
-    Evidence and unmeasured boundaries: work/re/c_teamexit_report.md.
+    Evidence and unmeasured boundaries: work/re/c/c_teamexit_report.md.
     """
     from maps import probe_border
     from parts import Mission, Script, Test, status
@@ -3234,7 +3234,7 @@ def engine_teamexit():
 
 
 def engine_teamgarr():
-    """Nearest-building team action; evidence: work/re/c_teamgarr_report.md.
+    """Nearest-building team action; evidence: work/re/c/c_teamgarr_report.md.
 
     Prediction before bench: Target's two conscripts walk into the nearer neutral
     apartment, Other stays out. Empty crew at 2s and repeated order at 12s do no
@@ -3321,7 +3321,7 @@ def engine_teamhp():
     Guardian stay 100 percent. Variant b reverses 75/25. Actual named HP
     counters, controls packed as other + 1000*enemy, and logical frame.
     Future/dead/absent members, AI team instances, out-of-range values and
-    exact dispatch phase remain gaps. Evidence: work/re/c_teamhp_report.md.
+    exact dispatch phase remain gaps. Evidence: work/re/c/c_teamhp_report.md.
     MEASURED: a f44..59=100/100, f68..120=25/25, f128..241=75/75;
     b f45..59=100/100, f66..120=75/75, f127..241=25/25.
     All 54 displayed samples have control HP code 100100.
@@ -3427,7 +3427,7 @@ def engine_teamup():
     same-owner Other and enemy Other have none (mask 0), player holds >=2
     but not >=3 upgraded units (query mask 3). At 16 s remove one member's
     upgrade: masks 2/0/1. Re-grant the team at 22 s: masks 3/0/3.
-    Fourth counter is logic frame. Evidence: work/re/c_teamup_report.md.
+    Fourth counter is logic frame. Evidence: work/re/c/c_teamup_report.md.
     MEASURED A: f150 0/0/0/150; f157 3/0/3/157; f248 2/0/1/248;
     f323 2/0/1/323; f332 3/0/3/332; f453 3/0/3/453.
     Map-local j05 effects, future members, dead/absent teams remain gaps.
@@ -3491,7 +3491,7 @@ def engine_unitban():
     with s5 multiplied by ten.
     B presses once at 2 s, disables p1 at 6 s and enables it at 12 s: predict a
     partly paid queue freezes without refund and resumes, while s5 finishes normally.
-    Scope and evidence: work/re/c_unitban_report.md.
+    Scope and evidence: work/re/c/c_unitban_report.md.
     BENCH 11-16: A f150 2000/1603/0, f198 1843/1500/10, f484 1000/1000/33;
     B f101 1800/1766/0, f180 1800/1503/0, f195 1753/1500/10, f285 1500/1500/11.
     The gate holds queued jobs and retains partial payments. A f322 1466/1129/11:

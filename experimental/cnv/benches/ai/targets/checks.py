@@ -10,7 +10,7 @@ def engine_aibridge():
     Ordinary neutral plants control: all five zero. Counts encode n as n+1;
     an unavailable condition cannot pass as zero. Endpoint identities are observed
     separately without assuming that the builder's named objects survive generation.
-    Evidence and unresolved semantics: work/re/c_bridge_report.md.
+    Evidence and unresolved semantics: work/re/c/c_bridge_report.md.
     BENCH: on/off PASS, encoded parts 322/33 and 111/11; endpoint alive 1/0
     and 1/1. Both Bridge slots at f16 found=false with zero published candidates.
     True bridge NamedObject finds only the start; this is not a Bridge positive.
@@ -49,7 +49,7 @@ def engine_aibridge():
 
 
 def engine_aibuildexclude():
-    """C ExcludeThing contrast; original readings and orders: work/re/c_buildexclude_report.md.
+    """C ExcludeThing contrast; original readings and orders: work/re/c/c_buildexclude_report.md.
 
     Original prediction (superseded by D103): excluding an explicitly included
     request would remove its structure-basket priority. Direct factory observations
@@ -59,7 +59,7 @@ def engine_aibuildexclude():
     CNVDearPK at frame 570. Neither template occurs in an order line, so the
     positive production controls do not establish basket choice. D103's build picks
     and direct orders resolve the filter and basket boundary; whole-game production
-    timing is still a separate gap (work/re/c_buildexclude_follow_report.md).
+    timing is still a separate gap (work/re/c/c_buildexclude_follow_report.md).
     """
     from benches.ai.production.checks import engine_aiskirm
     yc = engine_aiskirm()["shared"].yc
@@ -94,7 +94,7 @@ def engine_aiclosestenemy():
     """Four land ClosestToEnemy hosts; predicted four members at each selected structure.
 
     Measured s16-80: 4/4/0/0 versus predicted 4/4/4/4.
-    Raw readings and unresolved candidate qualifications: work/re/c_closest_report.md.
+    Raw readings and unresolved candidate qualifications: work/re/c/c_closest_report.md.
     """
     from parts import Script, Test, counted, square
 
@@ -128,7 +128,7 @@ def engine_aiconyard():
     Observe core / total plant / local plant / host before and after 15s. Read
     teamlog.target_picks and team membership from the same run; no movement proxy
     can establish the real conyard exit or a placement candidate's eligibility.
-    Evidence and gate: work/re/c_conyard_report.md.
+    Evidence and gate: work/re/c/c_conyard_report.md.
     """
     from parts import Test, counted, square
 
@@ -154,7 +154,7 @@ def engine_aiconyard():
 
 
 def engine_aicrate():
-    """Crate/native named-slot selection; evidence work/re/c_crate_report.md.
+    """Crate/native named-slot selection; evidence work/re/c/c_crate_report.md.
 
     Counter verifies the placed control survives through the selection window.
     Only target_picks establishes the native heuristic's selection verdict.
@@ -235,7 +235,7 @@ def engine_aienemygarr():
 
 
 def engine_aiforbid():
-    """Native status and target-area counters; work/re/c_forbid_report.md.
+    """Native status and target-area counters; work/re/c/c_forbid_report.md.
 
     Read the named plant's original status every frame alongside area counts.
     The mission's observer records candidate eligibility and selection by state/index.
@@ -288,7 +288,7 @@ def engine_aifrdistance():
 
     Tactical target identity must be read from the same-frame team log and
     matched to the idle MCV IDs/coordinates, not inferred from arrival counts.
-    Pre-run prediction: nearest MCV; see work/re/c_friendly_distance_report.md.
+    Pre-run prediction: nearest MCV; see work/re/c/c_friendly_distance_report.md.
     """
     original = engine_aifriendly()["shared"].a
     from parts import Script
@@ -344,7 +344,7 @@ def engine_aifriendly():
 
 
 def engine_aihusk():
-    """Selection-only Husk probe; expectations recorded in work/re/c_husk_report.md.
+    """Selection-only Husk probe; expectations recorded in work/re/c/c_husk_report.md.
 
     Only survival/placed-derrick controls use counters. Native selection is read
     from target_picks, never inferred from whether a team moves or attacks.
@@ -406,10 +406,10 @@ def engine_aimindist():
 
     The oil uses the host's plant counter. Predicted zero/control: 4/0/0/0;
     2000: 0/0/0/4. Counters establish movement, not live candidate distance.
-    Original evidence: work/re/c_mindist_report.md.
+    Original evidence: work/re/c/c_mindist_report.md.
     Two-oil contrast: minimum 0 selects near oil (4/0/0/4), 350 stays home
     (0/0/4/4), contradicting the model's far-oil prediction. Qualification and
-    fallback remain gaps; see work/re/c_mindist_pair_report.md.
+    fallback remain gaps; see work/re/c/c_mindist_pair_report.md.
     TechBuilding type contrast: aitechkind oil / aitechnon ordinary neutral plant.
     Native f16 includes/selects the oil but never includes the ordinary plant;
     the negative stays home (B 11-27, under its own heuristic id: work/re/b/b1127_techdup.md).
@@ -422,7 +422,7 @@ def engine_aimindist():
         """Read both neutral oil destinations and survival, at s40.
 
         Prediction: minimum 0 -> near/far/home/total 4/0/0/4;
-        minimum 350 -> 0/4/0/4. See work/re/c_mindist_pair_report.md.
+        minimum 350 -> 0/4/0/4. See work/re/c/c_mindist_pair_report.md.
         Observed: 0 -> 4/0/0/4; 350 -> 0/0/4/4 (original prediction FAIL).
         No claim about exact boundary, far qualification or fallback order.
         """
@@ -456,7 +456,7 @@ def engine_aiminvalue():
 
     Corrected data predictions s40-60: low 0/4/4/0, high 0/4/0/4. Source and raw results:
     Measured s40-60: low 0/4/4/1 (last lane differs), high 0/4/0/4 (PASS).
-    work/re/c_minvalue_report.md. Equality at 2500 and damaged-unit valuation remain gaps.
+    work/re/c/c_minvalue_report.md. Equality at 2500 and damaged-unit valuation remain gaps.
     """
     from parts import Script, Test, counted, square
 
@@ -543,7 +543,7 @@ def engine_aipoint():
     """Point selection is read through teamlog.target_picks, not inferred from arrival.
 
     Only the survival control is asserted by on-screen counters. Selection and
-    search-range predictions are recorded before running in work/re/c_point_report.md.
+    search-range predictions are recorded before running in work/re/c/c_point_report.md.
     """
     from model import Test, Script, counted
 
@@ -650,7 +650,7 @@ def engine_aishore():
     """MaxDistanceToShore: 2000 leaves, 1 stays; ordinary structure control leaves.
 
     Only the primary pair's distance limit differs. Original expectations are
-    retained if the host fails; see work/re/c_shore_report.md for interpretation.
+    retained if the host fails; see work/re/c/c_shore_report.md for interpretation.
     """
     from benches.ai.production.checks import engine_aipoweradv
     a = engine_aipoweradv()["shared"].a
@@ -1050,7 +1050,7 @@ def engine_aitoponly():
 
     aitopon predicts 0/0/0/4; aitopoff and positive host aitopctl 0/4/0/0.
     The host keeps targets alive; explicit s4=30, p1=10 priorities are set at wake.
-    Evidence: work/re/c_toponly_report.md. No same-frame priority readback claimed.
+    Evidence: work/re/c/c_toponly_report.md. No same-frame priority readback claimed.
     """
     a = engine_aitargetpick()["shared"].a
 
@@ -1132,7 +1132,7 @@ def engine_aiunderattackby():
     The prediction is land selects the real attacker / water rejects it. A missing
     source in the candidate list is a world-fact gate, not a location verdict.
     No counter or movement proxy establishes source registration. Evidence:
-    work/re/c_underattackby_fight_report.md.
+    work/re/c/c_underattackby_fight_report.md.
     """
     fight = engine_aiunderattack()["shared"].a
 
@@ -1237,7 +1237,7 @@ def engine_aiwake():
 
 
 def engine_aiwater():
-    """Three original counters for ThreatToWater; work/re/c_water_report.md.
+    """Three original counters for ThreatToWater; work/re/c/c_water_report.md.
 
     No threat value or same-frame candidate eligibility is published by this host.
     Keep all named units healthy so combat losses cannot masquerade as sorting.

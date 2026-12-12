@@ -15,7 +15,7 @@ its disguise bit was valid but its prelatched marker was not hit evidence.
 The simulator replays the direct-hit DISGUISED bit and script positive control.
 Identity/rendering/acquisition/retargeting/cancellation remain explicit gaps;
 this is not whole-item coverage.
-See work/re/c_spndisguise_report.md and c_spndisguise_measured.json.
+See work/re/c/c_spndisguise_report.md and c_spndisguise_measured.json.
 """
 import re
 from pathlib import Path
@@ -94,7 +94,7 @@ def cross_kind_mission():
     SpecialPower_InfantryDisguise declares Include=INFANTRY; the filter
     belongs to the power template, not the weapon or update module.
     Initial incomplete-data prediction wrongly allowed vehicles; see
-    work/re/c_spnspyx_report.md for chronology and independent readings.
+    work/re/c/c_spnspyx_report.md for chronology and independent readings.
     Every lane must independently register a hit before it is evidence.
     Only DISGUISED is measured; identity and acquisition remain gaps.
     MEASURED 2026-11-13: one run, retry=0, PASS in 132.3s; s1-4 all1100,
@@ -120,7 +120,7 @@ def scout_exclusion_mission():
     PREDICT 1111/1110/1110/1111; identity and acquisition remain gaps.
     MEASURED 2026-11-13: retry=0, one run PASS in 128.1s; s1-4 all1100,
     s5-15 1111/1110/1110/1111, all four hit markers independently latched.
-    Evidence: work/re/c_spnspyex_report.md.
+    Evidence: work/re/c/c_spnspyex_report.md.
     """
     return mission(cross_kind=True, exclude_scout=True)
 

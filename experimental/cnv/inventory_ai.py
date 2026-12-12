@@ -135,28 +135,28 @@ NOTES = {
         '补目标视图漏掉的可驻军地图建筑；GARRISON资格代理仍INFERRED，'
         '完整容器/容量/占领/进入/撤销/排序/范围及BaseSelection仍gap；'
         '阴性局原存活判定因s2–s3无采样FAIL，原始值及原因保留，未重跑；'
-        '见work/re/c_garrison_report.md'),
+        '见work/re/c/c_garrison_report.md'),
     '目标/AITargetingHeuristic.HeuristicType=Crate': (BENCHED,
         'C engine_aicrate aicrateon/off:a同位原版HealCrate与普通中立油井对照；'
         'tests/test_crate_target_c.py按名回放并断言原生Crate槽与独立NamedObject槽的选择/对象/坐标。'
         '真实箱子阳性、普通中立物阴性；只验恒定状态下选择，原版CratePickup的29秒间隔、'
-        '捡取/治疗/撤销、多箱排序、所有权与范围仍gap；原始证据见work/re/c_crate_report.md'),
+        '捡取/治疗/撤销、多箱排序、所有权与范围仍gap；原始证据见work/re/c/c_crate_report.md'),
     '目标/AITargetingHeuristic.SortType=ClosestToEnemy': (BENCHED,
         'C aiclosest:a：D158 target_picks同帧f16四槽按过滤分组选择塔/塔/电厂/电厂，'
         'tests/test_closest_enemy_c.py按名回放目标选择并断言实机候选/forbid/最近敌距；'
         '仅陆地选择切片已对拍，水域/矿厂过滤仍gap。选后战术/微操转攻导致区域人数4/4/0/0，'
-        '后两路整局strict xfail保留交E；见work/re/c_closest_recheck_report.md'),
+        '后两路整局strict xfail保留交E；见work/re/c/c_closest_recheck_report.md'),
     '启发条件/EnemyNearbyHeuristic.MinEnemyValue': (BENCHED,
         'C engine_aiminvalue aiminvalue/aiminvaluehi:a：27关依赖显式取值1000/2500；'
         '单盟军矿车1000、合计2400/3800对照；experimental/cnv/benches/ai/targets/readings.toml#engine_aiminvalue 读数核对台上前三路。'
         '低值反向组台上留家1、模型0，strict xfail；招募/个人移动原因及其他对象价值算法保持gap；'
-        '见work/re/c_minvalue_report.md'),
+        '见work/re/c/c_minvalue_report.md'),
     '启发条件/TimeSinceLastExpansionHeuristic.Time': (BENCHED,
         'C engine_ailastexp ailastexp:a：原版27关有效依赖仅60s/240s，另设常量阳性组；'
         '同图一局12条预写断言PASS，在家人数s19-62为4/4/0、s64-242为0/4/0、s244-345为0/0/0。'
         'experimental/cnv/benches/ai/production/readings.toml#engine_ailastexp 读数核对四个窗口一致，无模型修改。'
         '扩张后重置见 ailastx200/50 读数（B 11-22）；SDK其他Time取值、初始时刻精确值、Past=false/逐帧边界仍gap；'
-        '见work/re/c_lastexp_report.md'),
+        '见work/re/c/c_lastexp_report.md'),
     '启发条件/AllNearbyNodesFullHeuristic': (BENCHED,
         'B208-B210：simai facts 给 nodes full（Brain.open_nodes，与"还要不要矿场"同一扫描，已读）；'
         '台子 engine_ainodesfull ainf0-ainf5（0/1/2 座矿场，每座矿场连自带共 1/2/3 辆矿车）：'
@@ -169,38 +169,38 @@ NOTES = {
         's40在家/AI总数/玩家坦克/玩家塔为0/8/4/1与8/8/4/1，两局各4条PASS。'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aipowerenemy 读数核对原读数；仅验证此塔与军队组合，'
         '精确比值公式、求值帧、其他防御类别仍gap；未改模型或阈值，'
-        '见work/re/c_powerenemy_report.md'),
+        '见work/re/c/c_powerenemy_report.md'),
     '启发条件/PowerAdvantageHeuristic.IncludeOwnDefenses': (BENCHED,
         'C engine_aipowerown aipownoff/aipownon:a：同图4对8守护者、一座己方光谱塔及电厂，'
         '固定Value=0.5/Above=true，仅IncludeOwnDefenses=false/true；'
         's40在家/AI总数/玩家坦克/己方塔为4/4/8/1与0/4/8/1，两局各4条PASS。'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aipowerown 读数核对原读数；仅验证此塔与军队组合，'
         '精确比值公式、求值帧、其他防御类别及敌方防御计入仍gap；未改模型或阈值，'
-        '见work/re/c_powerown_report.md'),
+        '见work/re/c/c_powerown_report.md'),
     '启发条件/PowerAdvantageHeuristic.Value': (BENCHED,
         'C engine_aipowervalue aipval1/aipval01:a：同图4对8同型守护者、Above=true，'
         '仅Value=1.0/0.1；s40在家/AI总数/玩家坦克分别4/4/8与0/4/8，两局各3条PASS。'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aipowervalue 读数核对两组实测；仅验证该固定军队下两阈值的行为差异，'
         '完整比值公式、精确边界/求值帧、动态伤亡与防御计入仍gap；未改模型或阈值，'
-        '见work/re/c_powervalue_report.md'),
+        '见work/re/c/c_powervalue_report.md'),
     '启发条件/PowerAdvantageHeuristic.Above': (BENCHED,
         'C engine_aipowerabove aipabtrue/aipabfalse:a：同图4对8同型守护者、Value=1.0，'
         '仅Above=true/false；s40在家/AI总数/玩家坦克分别4/4/8与0/4/8，'
         '两局各3条PASS，experimental/cnv/benches/ai/production/readings.toml#engine_aipowerabove 读数核对两组实测。'
         '仅验证该固定军队与阈值下Above翻转；精确求值帧、其他比值/动态伤亡/防御计入仍gap；'
-        '未改模型与阈值，见work/re/c_powerabove_report.md'),
+        '未改模型与阈值，见work/re/c/c_powerabove_report.md'),
     '启发条件/IntervalHeuristic.CountFrom': (BENCHED,
         'C engine_aiintervalfrom aiintmap/aiintai:a：同人格同图s10唤醒，仅MAP_START/AI_START；'
         'IntervalTime=25s、ActiveTime=30s，s24在家/总数均4/4，s32为0/4与4/4，s42均0/4。'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aiintervalfrom 读数核对两组实测；'
         '只验证首次开启起点，后续循环、精确求值帧、未唤醒边界仍gap；'
-        '见work/re/c_intervalfrom_report.md'),
+        '见work/re/c/c_intervalfrom_report.md'),
     '启发条件/ConstantHeuristic.Weight': (BENCHED,
         'C engine_aiconstweight aicwzero/aicwone:a：同人格单战略状态，仅Weight=0/1；'
         's40步兵在家/总数/未登记坦克在家为4/4/4与0/4/4，'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aiconstweight 读数核对两组实测。'
         '仅验证零排除及正值可进入；多个正权重的抽样比例、随机分布和预算/造兵消费者仍gap；'
-        '见work/re/c_constweight_report.md'),
+        '见work/re/c/c_constweight_report.md'),
     '微操/AIMicroManagerData.TimeToKeepTargetMin': (BENCHED,
         'E123 aikeeptwo:a：Min=Max=2秒，score分配f495写until525，f503/519 hold，'
         'f527 go重写until557；aiegon:a零保持f375/383均go。'
@@ -297,26 +297,26 @@ NOTES = {
         'engine_aicannot aicantig/di/su:r：Ignore保留两人和空靶；Disband f95清空/f97重招；'
         'TreatLikeSuccess f92换地面厂/f500进入攻击态，读数 benches/ai/tactics/readings.toml#engine_aicannot；'
         '仅显式三值、SimpleAttack/RAMPAGE；精确周期、模板资格、缺省、回家和多队仍gap；'
-        '见work/re/c_cannot_report.md、e122_cannot.md'),
+        '见work/re/c/c_cannot_report.md、e122_cannot.md'),
     '造兵/BuildEntry.CountModifier': (BENCHED,
         'C engine_countmodifier a：同经济/工厂/候选和初始新维和4/新标枪2，仅切0.5/4；'
         '台上低组s27先补标枪、s38–66人数4/5，高组s27先补维和、s39–66人数7/2。'
         'tests/test_count_modifier.py按名回放s40原人数。B206 b：两组都在开局存款2000花到剩100时停'
         '（原版兵营2狗+2/3标枪），模型加开局只有存款时按价格挡；'
-        'gap：原版兵营兵种搭配（模型3狗+1标枪+1维和）使高组模型停在8/2（strict xfail）；见work/re/c_countmodifier_report.md'),
+        'gap：原版兵营兵种搭配（模型3狗+1标枪+1维和）使高组模型停在8/2（strict xfail）；见work/re/c/c_countmodifier_report.md'),
     '人格/BaseSelection.PreferredBaseTypes': (BENCHED,
         'C aibp1old/aibp1new:b初始双基地固定OLD、反偏好为空，仅切偏好OLDEST/MOST_RECENT；'
         'f274两基地均合格，分数1/0选0与0/1选1；f284点命令东矿/崖矿。'
         's55–65东/崖队员/双厂分别4/0/1/1与0/0/1/1；'
         'tests/test_expansion_target.py按名断言类型、分数、选择点与原计数。'
-        '仅年龄类型偏好命中子集；自动注册、死亡清理和矿点资格仍gap；见work/re/c_bp1_report.md'),
+        '仅年龄类型偏好命中子集；自动注册、死亡清理和矿点资格仍gap；见work/re/c/c_bp1_report.md'),
     '人格/BaseSelection.PreferredNotBaseTypes': (BENCHED,
         'C aibn2old/aibn2new:b初始双基地固定OLD，仅切反偏好OLDEST/MOST_RECENT；'
         'f274两基地均合格，分数0/1选1与1/0选0，f284点命令崖矿/东矿。'
         's55–65东/崖队员/双厂分别0/0/1/1与4/0/1/1；'
         'tests/test_expansion_target.py按名断言类型、分数、选择点和原计数。'
         '仅年龄类型反偏好命中子集；自动注册、死亡清理和矿点资格仍gap，'
-        '旧CAPTURED单基地只回放计数，不证明类型；见work/re/c_bn2_report.md'),
+        '旧CAPTURED单基地只回放计数，不证明类型；见work/re/c/c_bn2_report.md'),
     '人格/AIPersonalityDefinition.ReactiveDefenseRadius': (BENCHED,
         'B199 engine_aireactive aireact750/aireact1200：ReactiveDefense 单状态、敌人在基地正南 1000，仅半径不同；'
         '750 全程不动（家300 4、敌存活 1 到 s80），1200 s8 全员出门、s20 敌人死；'
@@ -343,10 +343,10 @@ NOTES = {
         'OLD pick/model=0/0、NEW=1/1；点命令分别东矿/崖矿。'
         's55–65东/崖队员与双厂OLD=4/0/1/1、NEW=0/0/1/1；'
         'tests/test_expansion_target.py按名回放断言选择点和计数。'
-        '仅OLD/NEW按基地编号排序；其他排序、注册顺序和矿点资格仍gap，见work/re/c_bs3_report.md'),
+        '仅OLD/NEW按基地编号排序；其他排序、注册顺序和矿点资格仍gap，见work/re/c/c_bs3_report.md'),
     **{f'人格/BaseSelection.SortOrder={order}': (BENCHED,
         '初始双厂同分候选，OLD选基地0、NEW选基地1；按名选择点/计数回放，'
-        '仅该排序子集，见work/re/c_bs3_report.md')
+        '仅该排序子集，见work/re/c/c_bs3_report.md')
        for order in ('PREFER_OLDEST', 'PREFER_NEWEST')},
     '目标/AITargetingHeuristic.ForbiddenObjectStatus': (GUESSED,
         'C engine_aiforbid a：同近电厂仅切UNDER_IRON_CURTAIN禁用字段；'
@@ -366,20 +366,20 @@ NOTES = {
         '原版技能仍gap。B 11-23 aitpairn/aitpairf：飞着的基洛夫，原版"AIRBORNE_TARGET SUBMERGED"跳过它去坦克、'
         '空过滤去基洛夫（读数engine_aitargetpick forbidden_airborne_skips_the_kirov，AI目标快照改用status_now）；'
         '原版四个位已上台三个，SUBMERGED模拟器无潜艇下潜状态（不是过滤的问题），据此晋升；'
-        '见work/re/c_forbidnew_report.md（旧证据见c_forbidframe_report.md及该报告指针）'),
+        '见work/re/c/c_forbidnew_report.md（旧证据见c_forbidframe_report.md及该报告指针）'),
     '目标/AITargetingHeuristic.HeuristicType=Expansion': (BENCHED,
         'C aiexpc:a东矿区4、崖矿区0、普通实体0；D104同帧基地中心3850/3400，'
         '三矿点state2，选44号4173/2987（最近524）；模型先选基地再取最近合格矿点。'
         'tests/test_expansion_target.py按名回放原计数与候选选择；无距离上限、不读SortType。'
         '仅state2普通陆矿子集对拍；其他状态/占用/标记/敌距/水域拒绝仍INFERRED，'
-        '动态矿表/基地注册和死亡清理仍gap；见work/re/c_expansion_d104_report.md'),
+        '动态矿表/基地注册和死亡清理仍gap；见work/re/c/c_expansion_d104_report.md'),
     '造兵/CountAsStructureForBuildPurposesFilter.ExcludeThing': (BENCHED,
         'C engine_aibuildexclude：旧aibex/aibin直接过滤New/Dear=0/1，IncludeThing优先；'
         '新aibxo/aibxi:x类别Include INFANTRY、无Dear的IncludeThing，仅切Dear的ExcludeThing，'
         '直接过滤分别1/0和1/1；New首成功f343均走SD，Dear首成功f409分别走U/SD，两局PASS。'
         'tests/test_build_exclude.py按名加载台子并对拍过滤、同帧工厂候选篮子及请求；'
         '现有模型吻合，无模型修改。整体产兵资格/时钟仍gap，两旧整局回放保留strict xfail；'
-        '见work/re/c_buildexclude_follow_report.md'),
+        '见work/re/c/c_buildexclude_follow_report.md'),
     **{f'造兵/CountAsStructureForBuildPurposesFilter.{k}': (BENCHED,
         'B第198轮 engine_aibuildexclude x：原版过滤（Rule ANY、Include STRUCTURE UNPACKS_INTO_BUILDING）去掉 IncludeThing，'
         '只改 Rule：aibxall（ALL）五种兵的候选 flt 全 1、下单走 SD 篮；aibxany（ANY）全 0、走 U 篮；'
@@ -388,7 +388,7 @@ NOTES = {
       for k in ('Include', 'Rule')},
     '造兵/BuildEntry.Upgrade': (BENCHED,
         'C engine_aiupgrade a：aicupgon常量状态含UPGRADE_TECH/Tech2，s39起持有2（建造厂+它够得着的兵营）；'
-        'aicupgoff移除专用状态后恒0；见work/re/c_upgrade_report.md。B第153轮接模型：'
+        'aicupgoff移除专用状态后恒0；见work/re/c/c_upgrade_report.md。B第153轮接模型：'
         '升级条目按状态权重×分（UPGRADE 140；UPGRADE_TECH MinTime前0、ForceTime后200推断、中间140推断）'
         '挑最高下单，扣PRODUCTION，下了升级这一轮不下兵；模拟器s20下单、s40起持有2。'
         'benches/ai/production/readings.toml#engine_aiupgrade 的两组读数相符。电力门、效率/兵力比两道、开局里的升级单没建模'),
@@ -403,7 +403,7 @@ NOTES = {
         's30逻辑帧478/486，tact对应原友车/second，同帧坐标均为距基地650的最近候选；'
         '友/敌MCV存活3/1。tests/test_simai_friendly_c.py::test_friendly_distance_target按名回放通过。'
         '仅验SAME_PLAYER、MCV、Distance、单槽StaticDefense；其他排序、默认关系、unique多槽仍INFERRED。'
-        '旧E85远处双车的站位strict xfail保留，不由新配方解释；见work/re/c_friendly_distance_report.md'),
+        '旧E85远处双车的站位strict xfail保留，不由新配方解释；见work/re/c/c_friendly_distance_report.md'),
     '启发条件/PathToTargetHeuristic.LocomotorConditionToUseForTest': (BENCHED,
         'B 11-25 aipttn / aipttp a（missions/aiupgrade_bench.path_test）：aicupgon 的二级状态只挂一条 PathToTarget，'
         '测试单位天狗；NORMAL（地面）ptt 行 path=1 res=1.0、s36 起 2 个二级持有；PANIC（天狗没这套）why=noloco res=0、'
@@ -415,7 +415,7 @@ NOTES = {
         'true时0/4，两组PASS；experimental/cnv/benches/ai/production/readings.toml#engine_aibuilding::is_building_idle 读数核对通过。'
         'C补充活跃连续电厂队列false反向对照：匹配组s40到陆厂/在家0/4，不匹配4/0，'
         '两组电厂4/基地1、各一次PASS；模型匹配组4/0，experimental/cnv/benches/ai/production/readings.toml#engine_aibuildkind为strict xfail，'
-        '队列/求值时序未解；取消/挂起/等待仍gap；见 work/re/c_buildkind_false_report.md、e_building_e83.md')
+        '队列/求值时序未解；取消/挂起/等待仍gap；见 work/re/c/c_buildkind_false_report.md、e_building_e83.md')
        for k in ('IsBuildingHeuristic', 'IsBuildingHeuristic.PassIfBuilding')},
     '启发条件/IsBuildingHeuristic.KindOf': (BENCHED,
         'C engine_aibuildkind a：同一连续电厂开局，FS_POWER匹配时s40到陆厂4/在家0，'
@@ -424,9 +424,9 @@ NOTES = {
         'FS_BARRACKS FS_TECHNOLOGY均不匹配时0/4，两组电厂4/基地1；'
         'experimental/cnv/benches/ai/production/readings.toml#engine_aibuildkind 读数核对单token和多token四组，验证活跃队列KindOf按OR匹配。'
         'false反向两组各一次PASS：匹配0/4、不匹配4/0，均电厂4/基地1；'
-        '模型匹配false组4/0，strict xfail，见 work/re/c_buildkind_false_report.md。'
+        '模型匹配false组4/0，strict xfail，见 work/re/c/c_buildkind_false_report.md。'
         '仅连续电厂开局，队列挂起/取消/等待阶段仍gap；'
-        '见 work/re/c_buildkind_or_report.md、c_buildkind_report.md；空队列边界见 work/re/e_building_e83.md'),
+        '见 work/re/c/c_buildkind_or_report.md、c_buildkind_report.md；空队列边界见 work/re/e_building_e83.md'),
     '开局/SkirmishOpeningMove.Side': (BENCHED,
         'E82 engine_aiopenside a：固定盟军玩家显式挂载三电厂开局，仅切Side。'
         'Allies在[s55,s60)电厂3/兵营0，Soviet电厂2/兵营1。D66：Side和玩家阵营全等才进候选，'
@@ -490,7 +490,7 @@ NOTES = {
         'priority在(526,541]同两ID转进攻，never保留至末样本；'
         '读数 experimental/cnv/benches/ai/tactics/readings.toml#engine_airelease::never_release_keeps_the_pair_priority_hands_it_to_attack 跑两台、'
         '核对模型f301/601/976成员归属（实机ID/n/active写在读数的bench里）；仅固定两辆车的保留/转队，'
-        '精确激活/转队时钟、priority后段短暂第三ID及其他释放模式仍gap；见 work/re/c_release_teams_report.md'),
+        '精确激活/转队时钟、priority后段短暂第三ID及其他释放模式仍gap；见 work/re/c/c_release_teams_report.md'),
     '组队招人/TeamTemplate.ReleaseType': (BENCHED,
         'engine_aiskirm aiskirm:m 实机（11-11 CampAISkirmM_mcp_1111_221811）s125-128防御8/清扫99，s129防御0/清扫8，'
         '池兵0、转队时逐帧兵池峰1：DEFENSE队RELEASE_TO_PRIORITY放人给STANDARD清扫队，一个采样内直接转、不经兵池。'
@@ -534,7 +534,7 @@ NOTES = {
         '固定到目标距离约985/700、到基地顺序相反；'
         'experimental/cnv/benches/ai/tactics/readings.toml#engine_aisort::sort_by_distance_replays_named_departure 两组台内计数读数核对；'
         '已对拍限具名候选离开顺序；招走解释仍INFERRED，同帧动态队成员ID/实际距离和等距规则仍gap；'
-        '见 work/re/c_sort_report.md'),
+        '见 work/re/c/c_sort_report.md'),
     '组队招人/TeamTemplate.AllowRecruitUnitsInCombat': (BENCHED,
         '专用engine_aicombat aicombat0/aicombat1：容量1、先放守护者与玩家坦克对射、后放一辆闲着；'
         '关闭时闲车f184先离、战者留原位到s55，开启时战者被招走（打到敌人s30消失才f462离开）、闲车留原位；'
@@ -557,7 +557,7 @@ NOTES = {
         '专用engine_aidistance aidist250/aidist2000保留AI队、同次传送1200，仅Distance不同；'
         's65小组圈300/900=1/1，大组0/0，存活均1；两组各5条PASS、模型末态匹配；'
         '大组实机传送前离300、传送后回900再离，模型美学轨迹strict xfail；'
-        '精确边界/动态队成员仍gap，不晋升；读数 experimental/cnv/benches/ai/tactics/readings.toml#engine_aidistance::tactic_distance_replays_observed_excursion；见 work/re/c_distance_report.md'),
+        '精确边界/动态队成员仍gap，不晋升；读数 experimental/cnv/benches/ai/tactics/readings.toml#engine_aidistance::tactic_distance_replays_observed_excursion；见 work/re/c/c_distance_report.md'),
     '战术/Tactic.UseAestheticsManager': (BENCHED,
         'D145晋升：experimental/cnv/benches/ai/production/readings.toml#engine_aiaesthetics::tactic_aesthetics_switch_after_displacement 按名跑 aiaeson/aiaesoff，'
         '传送出圈后开的一侧回900再离开（s65 圈300/900=0/0）、关的一侧回双圈（1/1），模型两边都对上，正常断言；'
@@ -593,7 +593,7 @@ NOTES = {
         '低的6 f240→1 f480、从不进0，正常断言；精确帧和低的一侧后段8/6/1循环、血量/存活结局仍strict xfail。旧记录：'
         'engine_aialphahp 旧固定70%对照；engine_aialphaclose 独立延迟守军、仅阈值0.01/0.9不同；'
         '读数 benches/ai/tactics/readings.toml#engine_aialphaclose::alpha_observer_team_fills_before_the_wake_then_forms_up_goes_and_strikes（f230 状态 6 那条标 mismatch），有限诊断不等于字段闭环；'
-        '目标适用条件与回放差异仍gap，见 work/re/c_alpha_close_report.md'),
+        '目标适用条件与回放差异仍gap，见 work/re/c/c_alpha_close_report.md'),
     '微操/AIMicroManagerData.AlphaStrikeTargetTimeToKill': (BENCHED,
         'B219：tests/test_ai_alpha_switch.py 按名跑 aialobttk（= aialobshi 只把 TimeToKill 1000 改 0.01，CNVTeams宿主，'
         '台上 PASS）：上台前模型预测"血量比×击杀时间 < 0.01 不成立→不集火"，台上 8→6 f230→1 f470、从不进0，'
