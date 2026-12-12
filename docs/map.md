@@ -36,7 +36,6 @@ RA3Modding/                         外层文件夹（不是 git 仓库）
 | `experimental/units/`、`music/` | 新单位模型管线、自制配乐 | `check_model.py`、`mus.py` |
 | `experimental/outsource/` | 派活给 Codex | `codex_task.py` |
 | `experimental/simui/`、`autoplay/` | 浏览器里玩模拟器、自动玩家 | `simui/serve.py a4` |
-| `experimental/archive/` | 退役的构建器，不再用 | — |
 | `ra3voice/` | big / csf 等格式小库（和配音线共用） | — |
 | `tests/` | 分层测试，见 `docs/engine/testing.md` | `affected_tests.py --cmd` 挑要跑的 |
 | `docs/` | 文档，见下表 | — |

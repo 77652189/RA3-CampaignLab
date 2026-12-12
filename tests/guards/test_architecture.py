@@ -19,8 +19,7 @@ CAMPNEW_FROZEN = {
     'make_campnew29', 'make_campnew35',
 }
 
-# G2: dead probes live in experimental/archive/ and nothing outside it may import them (ADR 0016).
-ARCHIVE = 'experimental/archive'
+# G2 (nothing imports experimental/archive/) retired 12-12 with the archive itself: an import of a deleted module fails.
 
 # G3a: the only files under experimental/cnv that may spell out the caption action (one outlet for dialogue).
 CAPTION_LITERAL = 'SHOW_MILITARY_CAPTION'
@@ -90,17 +89,6 @@ def _import_names(source):
     return names
 
 
-def test_g2_nothing_imports_the_archive():
-    files = _tracked()
-    archived = {PurePosixPath(f).stem for f in _under(files, ARCHIVE, '.py')}
-    archived.discard('__init__')
-    assert archived, 'the archive holds no modules, the guard would pass vacuously'
-    bad = {f: sorted(_import_names(_read(f)) & archived) for f in files
-           if f.endswith('.py') and not f.startswith(ARCHIVE + '/')}
-    bad = {f: v for f, v in bad.items() if v}
-    assert not bad, f'live files import archived modules: {bad}'
-
-
 def test_g3a_caption_action_has_one_outlet():
     hits = {f for f in _under(_tracked(), CNV) if CAPTION_LITERAL in _read(f)}
     assert hits, 'literal not found anywhere, the guard would pass vacuously'
@@ -109,7 +97,7 @@ def test_g3a_caption_action_has_one_outlet():
 
 def test_g4_sys_path_ratchet():
     needles = ('sys.path.' + 'insert', 'sys.path.' + 'append')    # split so this file does not count itself
-    py = [f for f in _tracked() if f.endswith('.py') and not f.startswith('experimental/archive/')]   # live code only
+    py = [f for f in _tracked() if f.endswith('.py')]
     assert py
     count = sum(1 for f in py if any(n in _read(f) for n in needles))
     assert count > 0, 'no sys.path edits found, the guard would pass vacuously'
@@ -278,7 +266,7 @@ PROBES = {f'make_campnew{k}' for k in range(23, 36)} | {'make_campchrono'}
 
 
 def test_g7b_only_probes_import_probes():
-    files = [f for f in _tracked() if f.endswith('.py') and not f.startswith((ARCHIVE + '/', 'tests/'))]
+    files = [f for f in _tracked() if f.endswith('.py') and not f.startswith('tests/')]
     found = {f: _import_names(_read(f)) & PROBES for f in files}
     assert found['experimental/units/make_campchrono.py'] == {'make_campnew35'}, 'the scan would pass vacuously'
     assert not sorted(f for f, names in found.items() if names and PurePosixPath(f).stem not in PROBES)
