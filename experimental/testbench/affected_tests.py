@@ -784,6 +784,7 @@ def replay_files(path=REPLAYS, where=None):
 
 
 READINGS = 'tests/conformance/test_readings.py'
+LEGACY_READINGS = re.compile(rf'{CNV}/checks/[^/]+\.readings\.toml$')     # checks/<bench>.readings.toml
 PIN = CNV + '/inventory_model.rev'      # the engine model commit the public side runs on (modelpin.py)
 READINGS_TEST = READINGS + '::test_the_bench_readings_hold_on_the_simulator[%s]'
 
@@ -791,13 +792,13 @@ READINGS_TEST = READINGS + '::test_the_bench_readings_hold_on_the_simulator[%s]'
 READINGS_INDEX = (
     'import os, readings\n'
     'loc = list(readings.located())\n'
-    'where = {id(r): os.path.dirname(p) for p, r in loc}\n'
+    'where = {id(r): str(p) for p, r in loc}\n'
     'for ks, g in readings.groups([r for _, r in loc]):\n'
     '    print("\\t".join([readings.test_id(ks, g)] + [where[id(r)] + "|" + r["id"].split("[")[0] for r in g]))\n')
 
 
 def readings_index():
-    """{group id now (readings.test_id): {(bench folder, reading id without its 'each' tag)}}, None if the readings do
+    """{group id now (readings.test_id): {(readings file, reading id without its 'each' tag)}}, None if the readings do
     not load. readings.py loads its benches with experimental/cnv on the path, so this runs there in a child Python."""
     r = subprocess.run([sys.executable, '-X', 'utf8', '-c', READINGS_INDEX], cwd=os.path.join(ROOT, CNV),
                        capture_output=True, text=True, encoding='utf-8')
@@ -835,14 +836,15 @@ def narrow_readings(nodes, changes, sources, remaps, index, root=None, pin_range
     for key, shown, hunks, deleted in changes:
         if is_test_file(key) and key != READINGS or key.endswith('.md') or key == PIN and pin_range:
             continue                                # another test, a document, the pin: the runner does not run it
-        if BENCH_LEAF.fullmatch(key):
-            folder = os.path.dirname(key)
+        if BENCH_LEAF.fullmatch(key) or LEGACY_READINGS.fullmatch(key):
+            table = key.endswith('readings.toml')
             ids = None
-            if key.endswith('readings.toml') and hunks is not None and os.path.exists(os.path.join(root, key)):
+            if table and hunks is not None and os.path.exists(os.path.join(root, key)):
                 lines = {n for _, _, c, d in hunks for n in range(c, c + max(d, 1))}
                 ids = touched_readings(open(os.path.join(root, key), encoding='utf-8').read(), lines)
-            picked |= {READINGS_TEST % t for t, rs in index.items()
-                       if any(d == folder and (ids is None or i in ids) for d, i in rs)}
+            picked |= {READINGS_TEST % t for t, rs in index.items() if any(
+                (f == key if table else os.path.dirname(f) == os.path.dirname(key)) and (ids is None or i in ids)
+                for f, i in rs)}
             continue
         if not (key.startswith('experimental/') or key.startswith(ENGINE_KEY)):
             if key.startswith('tests/') and key.endswith('.py'):
@@ -931,7 +933,7 @@ def pick(cov, changes, sources, remaps, fallback, graph=None, facade=(None, None
         if is_test_file(shown):
             add({shown}, 'changed test')
             continue
-        if BENCH_LEAF.fullmatch(key):
+        if BENCH_LEAF.fullmatch(key) or LEGACY_READINGS.fullmatch(key):
             add({'tests/conformance/test_readings.py', 'tests/tools/test_readings_format.py'}, 'bench leaf: ' + shown)
             if graph and key in graph.paths and not deleted:
                 add(graph.importers(key), 'loads bench: ' + shown)

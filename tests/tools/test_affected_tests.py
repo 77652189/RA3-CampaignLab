@@ -258,12 +258,16 @@ def test_the_conformance_runner_narrows_to_the_groups_a_change_reaches(tmp_path)
     leaf = 'experimental/cnv/benches/ai/t/readings.toml'
     (tmp_path / leaf).parent.mkdir(parents=True)
     (tmp_path / leaf).write_text('[[reading]]\nid = "r1"\nbench = "a"\n\n[[reading]]\nid = "r2[each]"\n', encoding='utf-8')
-    index = {'b:x': set(), 'b:y': {('experimental/cnv/benches/ai/t', 'r2')}, 'b:new': set()}
+    old = 'experimental/cnv/checks/b.readings.toml'
+    (tmp_path / old).parent.mkdir(parents=True)
+    (tmp_path / old).write_text('[[reading]]\nid = "r2"\n', encoding='utf-8')
+    index = {'b:x': {(old, 'r1')}, 'b:y': {(leaf, 'r2')}, 'b:new': set()}
     run = lambda changes: at.narrow_readings(nodes, changes, {KEY: at.Source(SRC)}, {KEY: lambda ls: ls}, index,
                                              str(tmp_path))
     assert run([(KEY, KEY, [(5, 1, 5, 1)], False)]) == {g % 'b:x', g % 'b:new'}
     assert run([(leaf, leaf, [(6, 1, 6, 1)], False), ('docs/x.md', 'docs/x.md', None, False)]) == {g % 'b:y', g % 'b:new'}
     assert run([(leaf, leaf, [(2, 1, 2, 1)], False)]) == {g % 'b:new'}     # r1's table: no group of it now
+    assert run([(old, old, [(2, 1, 2, 1)], False)]) == {g % 'b:new'}       # r2 here is not leaf's r2: by file
     assert run([('tests/helpers.py', 'tests/helpers.py', [(1, 1, 1, 1)], False)]) is None
     pin = [(at.PIN, at.PIN, [(1, 1, 1, 1)], False)]
     assert run(pin) is None                                     # the model's changes unknown: the whole file
