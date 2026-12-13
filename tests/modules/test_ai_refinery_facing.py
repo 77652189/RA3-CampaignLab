@@ -56,7 +56,8 @@ def test_a_general_spot_snaps_to_the_turned_grid_and_keeps_off_the_passage_point
     from engine.ai.spots import Spots
     node = NS(template='OreNode', x=5077.7, y=1413.6, angle=math.pi / 4)
     me = NS(settings=NS(borders=[(0.0, 0.0, 6800.0, 4800.0)]), _half=lambda t: (45.0, 45.0), _node_offset=lambda n: 180.0,
-            world=NS(living=lambda: [node]))
+            world=NS(living=lambda: [node]), ai=NS(opening_done=lambda: done))
+    done = False
     me._map_rect = lambda: Spots._map_rect(me)
     me._grid = lambda: Spots._grid(me)
     u0, v0 = me._grid()
@@ -67,3 +68,5 @@ def test_a_general_spot_snaps_to_the_turned_grid_and_keeps_off_the_passage_point
         assert (round(sx, 1), round(sy, 1), round(math.degrees(f))) == want
     px, py = node.x + 85 * math.cos(node.angle), node.y + 85 * math.sin(node.angle)
     assert not Spots.ore_clear(me, px + 299.0, py) and Spots.ore_clear(me, px + 301.0, py)
+    done = True                                             # the opening done: 150 (b1212_open)
+    assert not Spots.ore_clear(me, px + 149.0, py) and Spots.ore_clear(me, px + 151.0, py)

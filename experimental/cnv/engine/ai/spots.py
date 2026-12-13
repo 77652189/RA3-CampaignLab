@@ -39,8 +39,9 @@ NODE_MINERS = 3                     # B210 (bench ainf2 / ainf4 / ainf3: 1 / 2 /
 ALLY_OVERLAP_OK = True              # B213 allied_ok: an own radius over a friend's lets the spot through (H2, INFERRED:
                                     # the cell passes if any of its records does, read); bench acbr0 = acbr1 refutes H1
 # every placement but a refinery's (B 12-12, work/re/b/b1212_base_facing.md, read): the same node table, a spot within
-# ORE_CLEAR of a passage point fails (the 150 / 300 condition unread: INFERRED the AI's is 300 -- bench aipg feasel1's
-# blocked cells are those < 300 off P = node + 85 along its facing, the search's 75 + PASSAGE_GAP back from S)
+# ORE_CLEAR of a passage point fails, PASSAGE_CLEAR once the opening is done (read, B 12-12 b1212_open: 300 while the
+# opening mover is on and not complete; bench aipg feasel1's blocked cells are those < 300 off P = node + 85 along its
+# facing, the search's 75 + PASSAGE_GAP back from S)
 ORE_CLEAR = 300.0
 ORE_BACK = 95.0
 GRID = 30.0                         # the placement grid's cell (read); turned 45 degrees (bench aipg, see grid_snap)
@@ -174,9 +175,10 @@ class Spots:
 
     def ore_clear(self, x, y):
         """Off every ore node's passage point by ORE_CLEAR (the node table's check every non-refinery spot passes)."""
+        clear = PASSAGE_CLEAR if self.ai.opening_done() else ORE_CLEAR
         for n in (b for b in self.world.living() if 'orenode' in b.template.lower()):
             back = self._node_offset(n) - ORE_BACK
-            if math.hypot(x - n.x - back * math.cos(n.angle), y - n.y - back * math.sin(n.angle)) < ORE_CLEAR:
+            if math.hypot(x - n.x - back * math.cos(n.angle), y - n.y - back * math.sin(n.angle)) < clear:
                 return False
         return True
 

@@ -1443,15 +1443,17 @@ bench = """\
 acbr0 / acbr1 rpb (both PASS): the power plant after the barracks at +x21 +y17: strip x21 y17, 238-307 off the \
 nearest ore node's passage point P (P = node + 85 along its facing); its try's spot (A + 108, r 303-333) 253-281"""
 proves = """\
-simai general placement: the node table's ring this AI's tries pass is under 253 (150 read; 300 under an unread \
-condition, which feasel1's tries fail at up to 240)"""
+simai general placement: the node table's ring this AI's tries pass is under 253 (150 read; 300 while the opening \
+mover is on and not complete, which feasel1's tries fail at up to 240)"""
 let = {at = "first('其他X')", second = "next(r for r in rows if r['其他X'] > rows[at]['其他X'])"}
 expect = "(second['其他X'] - rows[at]['其他X'], second['其他Y'] - rows[at]['其他Y']) == (21, 17)"
 mismatch = """\
 B 12-12 (work/re b/b1212_base_facing.md "12-12 夜"): spots.ORE_CLEAR 300, fit on feasel1 (bench aipg cells; every \
 general try fails, 15% of the simulator's there at 150-240 off P), leaves no spot of strip x21 y17; the plant's \
-direction is the SPREAD draw besides (seed 1 k = 8, +x10 +y24). The condition choosing 150 / 300 (a state of the \
-AI's opening executor) is unread"""
+direction is the SPREAD draw besides (seed 1 k = 8, +x10 +y24). B 12-12 b1212_open read the condition (300 while \
+the opening mover is on and its complete flag clear); the simulator's opening (AlliedStandard, last order at 120 s) \
+still runs at the plant (s30 here), the bench's already reads 150 at s70 -- why its opening is done or off by then \
+is unread (known difference)"""
 
 [[reading]]
 id = "the_nodes_suggested_offset_moves_no_ai_refinery"
