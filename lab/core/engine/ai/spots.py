@@ -136,7 +136,8 @@ class Spots:
         rects = self.settings.borders
         if rects:
             return max(rects, key=lambda q: (q[2] - q[0]) * (q[3] - q[1]))
-        xs, ys = [b.x for b in self.world.living()] or [0.0], [b.y for b in self.world.living()] or [0.0]
+        alive = self.world.living()
+        xs, ys = [b.x for b in alive] or [0.0], [b.y for b in alive] or [0.0]
         return min(xs), min(ys), max(xs), max(ys)
 
     def _half(self, template):
