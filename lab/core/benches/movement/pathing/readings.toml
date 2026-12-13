@@ -28,10 +28,10 @@ each = [
     {build = "air_gun280", hit = true, gone_s = 5},
     {build = "air_gun320", hit = true, gone_s = 5},
     {build = "air_gun370", hit = false, gone_s = 5},
-    {build = "air_flak280", hit = true, gone_s = 22},
-    {build = "air_flak312", hit = true, gone_s = 22},
+    {build = "air_flak280", until = 33, hit = true, gone_s = 26},
+    {build = "air_flak312", until = 33, hit = true, gone_s = 26},
 ]
-bench = "the flak cannon fires at 320 centre to centre (300 + both radii, 2D) and not at 370; the flak trooper's anti-air weapon (inheritFrom: no damage of its own) fires in place at 280 and 312. The cannon kills by s5 (bench 4 left at s5), the trooper takes ~4 a second (bench 4 at s24; sim ~5.5, dead s18)"
+bench = "the flak cannon fires at 320 centre to centre (300 + both radii, 2D) and not at 370; the flak trooper's anti-air weapon (inheritFrom: no damage of its own) fires in place at 280 and 312. The cannon kills by s5 (bench 4 left at s5); the trooper hits 25 about every 16 frames on the Twinblade's campaign MaxHealth 600 (re-read 12-13 ffwd in logic seconds: 4 from s26, where it stays; sim 19 frames a hit, 4 at s29)"
 proves = "sim.Sim.can_hit / in_range: anti-air reach is edge to edge in 2D (flight height not counted); an inheritFrom anti-air weapon fires in place"
 let = {RT = "[(t, r) for t, r in zip(times, rows) if t >= 1]"}
 expect = [
@@ -62,15 +62,15 @@ expect = "all(r['机血'] == 100 and r['原地'] == 1 for t, r in RT)"
 
 [[reading]]
 id = "air_a_placed_twinblade_is_an_air_target_from_the_start"
-scenes = {still = {build = "air_land_still", check = "frames", until = 16}, flak = {build = "air_land_flak", check = "frames", until = 26}, gun = {build = "air_land_gun", check = "frames", until = 26}}
-bench = "land_still (no order): the gun's first hit ~frame 18 (the simulator: frame 1), 66 at s1, 4 from s5; land_flak: the trooper fires in place, 91 at s1, 4 at s24 (the simulator ~3 tenths faster, as flak280); land_gun: a Guardian 100 off never touches it (bench 2026-11-08 land_*)"
+scenes = {still = {build = "air_land_still", check = "frames", until = 16}, flak = {build = "air_land_flak", check = "frames", until = 33}, gun = {build = "air_land_gun", check = "frames", until = 26}}
+bench = "land_still (no order): the gun's first hit frame 12 (the simulator: frame 1), 83 at s2, 4 from s7; land_flak: the trooper fires in place, 4 from s26 (the simulator s29, as flak280); land_gun: a Guardian 100 off never touches it (bench 2026-11-08 land_*; re-read 12-13 ffwd in logic seconds with the campaign MaxHealth 600)"
 proves = "sim.Sim.can_hit: a Twinblade placed by the map is an air target from the start (flak cannon, flak trooper; never a Guardian)"
 let = {SR = "[(t, r) for t, r in enumerate(still) if t >= 1]", FR = "[(t, r) for t, r in enumerate(flak) if t >= 1]"}
 expect = [
     "SR[0][1]['机血'] < 100",
-    "abs(next(t for t, r in SR if r['机血'] <= 5) - 5) <= 2",
+    "abs(next(t for t, r in SR if r['机血'] <= 5) - 7) <= 2",
     "FR[0][1]['机血'] < 100 and all(r['原地'] == 1 for t, r in FR)",
-    "abs(next(t for t, r in FR if r['机血'] <= 5) - 22) <= 5",
+    "abs(next(t for t, r in FR if r['机血'] <= 5) - 26) <= 4",
     "all(r['机血'] == 100 for t, r in enumerate(gun) if t >= 1)",
 ]
 

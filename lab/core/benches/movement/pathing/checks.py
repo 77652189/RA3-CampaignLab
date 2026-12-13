@@ -180,7 +180,7 @@ def engine_air():
     RANGE = {'gun': (280, 320, 370), 'flak': (280, 312, 354)}
     VARIANTS = FLY + tuple(f'{k}{d}' for k, ds in RANGE.items() for d in ds) + ('noaa', 'a2g', 'land_gun', 'land_takeoff', 'land_idle', 'land_atk', 'land_still', 'land_flak')
     HELI, UNIT, TANK = 'UNIT - CNV Air Heli', 'UNIT - CNV Air Unit', 'UNIT - CNV Air Target'
-    RUN = {'a2g': 40.0, 'noaa': 20.0, 'land_gun': 25.0, 'land_takeoff': 15.0, 'land_idle': 20.0, 'land_atk': 20.0, 'land_still': 15.0, 'land_flak': 25.0}
+    RUN = {'a2g': 40.0, 'noaa': 20.0, 'land_gun': 25.0, 'land_takeoff': 15.0, 'land_idle': 20.0, 'land_atk': 20.0, 'land_still': 15.0, 'land_flak': 32.0, 'flak280': 32.0, 'flak312': 32.0}
 
 
     def frames(m):
