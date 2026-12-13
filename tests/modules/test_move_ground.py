@@ -59,6 +59,18 @@ def test_ground_attack_route_stops_at_the_first_cell_in_range():
     assert b.path == [(1280, 2500)] and b.dest == target
 
 
+def test_a_move_onto_a_building_stands_the_men_round_it_not_on_it():
+    # B 12-13: StaticDefense attack-moves its team onto the structure's own point; each man takes the rings' next
+    # spot off the footprint, where the goal stayed on the centre and the whole team stood stacked on it
+    s = simsmall.small_world(model=False)
+    s.ground.set_blocks([(1300, 2500, 40)])
+    men = [s.add(f'm{k}', 'AlliedAntiInfantryInfantry', 'Player_1', 1100, 2400 + 100 * k) for k in range(3)]
+    for b in men:
+        locomotor.write(s.world, b, speed=60)
+        simorder.order_move(s, simorder.Peers(s), b, (1300.0, 2500.0), True)
+    assert [b.dest for b in men] == [(1340.0, 2540.0), (1260.0, 2540.0), (1260.0, 2460.0)]
+
+
 def test_air_route_ignores_ground_blocks_and_lands_exactly_on_its_last_point():
     s = simsmall.small_world(model=False)
     jet = s.add('jet', 'AlliedAntiGroundAircraft', 'Player_1', 1200, 2500)

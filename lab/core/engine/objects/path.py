@@ -358,22 +358,23 @@ def snap(p, n, grid):
     return (math.floor(p[0] / grid) * grid + grid / 2, math.floor(p[1] / grid) * grid + grid / 2)
 
 
-def spot(want, radius, held, open_at, grid, on_grid=True):
+def spot(want, radius, held, open_at, grid, on_grid=True, around=False):
     """Where a ground unit of `radius` sent to `want` stops (the module docstring's rule): `want` snapped to the grid
     by its footprint, or the first spot round that of the rings that is open_at(x, y) and overlaps no footprint square
     of `held` ((x, y, radius) each). None: none free within RINGS, or the snapped point not open. on_grid=False:
     `want` itself, not snapped, and the rings round it (INFERRED: the bench sent units to empty ground only; moves
-    to a thing's place -- a waypoint leg, a building, a unit chased -- keep their exact point)."""
+    to a thing's place -- a waypoint leg, a building, a unit chased -- keep their exact point). around: `want` is
+    shut by a shape (a building): the rings round it, as round a held spot."""
     n = footprint(radius, grid)
     p = snap(want, n, grid) if on_grid else (float(want[0]), float(want[1]))
-    if not open_at(*p):
+    if not around and not open_at(*p):
         return None
     side = n * grid
     squares = [(x, y, footprint(r, grid) * grid) for x, y, r in held]
 
     def free(q):
         return all(abs(q[0] - x) * 2 >= side + s or abs(q[1] - y) * 2 >= side + s for x, y, s in squares)
-    if free(p):
+    if not around and free(p):
         return p
     for k in range(1, RINGS + 1):
         for dx, dy in RING:
@@ -538,7 +539,14 @@ def free_spot(world, b, want, held, on_grid=False):
     R7) -> `want`."""
     if b.surface == 'air':
         return want
-    at = spot(want, b.radius, held, lambda x, y: world.ground.open(Ground.walks(b), x, y), GRID, on_grid)
+    g, surface = world.ground, Ground.walks(b)
+    c, walk = g.cell(*want), g.grids[surface]
+    # a goal on a building (the AI's StaticDefense attack-moves to the structure's own point): its men stand round it
+    # in the rings' order, not stacked on its centre (B 12-13: seed 2 s364, the whole team on the war factory's
+    # centre, 8 dead to one precision strike). INFERRED: the bench's idle defence teams centre 3-20 off the structure
+    # (CampAIvAIVid_mcp_1213_031702 aip); where each member stops is not read.
+    around = bool(0 <= c[0] < walk.shape[0] and 0 <= c[1] < walk.shape[1] and walk[c] and g.shut(surface)[c])
+    at = spot(want, b.radius, held, lambda x, y: g.open(surface, x, y), GRID, on_grid, around)
     return want if at is None else at
 
 
