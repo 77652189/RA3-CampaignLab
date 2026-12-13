@@ -6,7 +6,7 @@ import pytest
 
 
 _spec = importlib.util.spec_from_file_location(
-    'paralyze_bootstrap', Path(__file__).resolve().parents[1] / 'experimental/cnv/simbench.py')
+    'paralyze_bootstrap', Path(__file__).resolve().parents[1] / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
@@ -17,8 +17,8 @@ def test_paralyze_entry_a_as_on_the_bench():
     Assert the measured zero model-condition bits, not the failed prediction
     that the same-owner Mirage would expose PARALYZED. Exact entry is a gap.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, mod = build.resolve('engine_infpara', 'a')
     assert len(mod) <= 15 and '_' not in mod
     s = sim.Sim(m, t).run(50)
@@ -35,8 +35,8 @@ def test_paralyze_movement_b_as_on_the_bench():
 
     Use stable measured windows: no exact entry/expiry or arrival-frame claim.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infpara', 'b')
     s = sim.Sim(m, t).run(50)
     for start, end, wanted in [(1, 7, [11100, 11100, 0, 0]),
@@ -56,8 +56,8 @@ def test_paralyze_soviet_movement_as_on_the_bench():
     Exact application, expiry and arrival seconds remain INFERRED.
     See work/re/e129_paralyze_soviet.md for original counter samples.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, mod = build.resolve('engine_infpsov', 'a')
     assert len(mod) <= 15 and '_' not in mod
     s = sim.Sim(m, t).run(50)
@@ -74,8 +74,8 @@ def test_paralyze_soviet_movement_as_on_the_bench():
 
 def test_paralyze_soviet_unmeasured_configuration_stays_a_gap():
     """A measured host must not silently admit unmeasured module overrides."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     m, t, _ = build.resolve('engine_infpsov', 'a')
     s = sim.Sim(m, t)
@@ -97,8 +97,8 @@ def test_paralyze_japanese_movement_as_on_the_bench():
     HP/owner unchanged, only same-owner Mirage delayed. Exact clocks INFERRED.
     Original observations: work/re/e133_paralyze_japan.md.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, mod = build.resolve('engine_infpjap', 'a')
     assert len(mod) <= 15 and '_' not in mod
     s = sim.Sim(m, t).run(50)
@@ -114,8 +114,8 @@ def test_paralyze_japanese_movement_as_on_the_bench():
 
 def test_paralyze_japanese_unmeasured_configuration_stays_a_gap():
     """Host extension admits only the measured complete retail configuration."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     m, t, _ = build.resolve('engine_infpjap', 'a')
     s = sim.Sim(m, t)
@@ -143,8 +143,8 @@ def test_paralyze_attack_as_on_the_bench(mission_name):
     bounds were fixed before running; exact damage/entry/expiry remain gaps.
     New orders in each trial do not establish retained-order behavior.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, mod = build.resolve(mission_name, 'a')
     assert len(mod) <= 15 and '_' not in mod
     s = sim.Sim(m, t).run(55)
@@ -175,8 +175,8 @@ def test_paralyze_complete_configuration_as_on_the_bench(movement, variant, atta
     production, repeated entry and retained orders remain gaps.
     See work/re/e202_paralyze.md and E128/E129/E133/E139/E140/E141.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     for name, check, until in [(movement, variant, 50), (attack, 'a', 55)]:
         m, t, _ = build.resolve(name, check)
@@ -213,8 +213,8 @@ def test_paralyze_complete_configuration_as_on_the_bench(movement, variant, atta
 @pytest.mark.parametrize('name', ['engine_infpatk', 'engine_infasov', 'engine_infajap'])
 def test_paralyze_exact_attack_readings_as_on_the_bench(name):
     """Preserve original HP counters without fitting the weapon clock."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve(name, 'a')
     s = sim.Sim(m, t).run(55)
     for start, end, wanted in [(8, 9, [111111, 1076, 1095, 1076]),
@@ -230,8 +230,8 @@ def test_paralyze_exact_attack_readings_as_on_the_bench(name):
     ('engine_infpjap', 'a', 22, 45)])
 def test_paralyze_exact_arrival_readings_as_on_the_bench(name, variant, control, included):
     """Original compressed seconds are retained, not claimed as frame boundaries."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve(name, variant)
     s = sim.Sim(m, t).run(50)
     first = [next(second for second, values in s.series if values[3] // scale % 10)

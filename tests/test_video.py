@@ -1,4 +1,4 @@
-"""The video pack (experimental/video/pack.py): our .vp6 clips declared like retail's (a Video and a VideoEventList of the
+"""The video pack (lab/video/pack.py): our .vp6 clips declared like retail's (a Video and a VideoEventList of the
 same id) and carried in the mod's big under data\\movies, as retail's sit on disk."""
 import sys
 from pathlib import Path
@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
 sys.path.insert(0, str(ROOT))
-from experimental.video import pack  # noqa: E402
+from lab.video import pack  # noqa: E402
 
 
 def test_a_clip_is_declared_as_a_video_and_a_video_event_list_of_one_id():

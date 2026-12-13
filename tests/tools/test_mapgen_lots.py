@@ -2,7 +2,7 @@ from collections import Counter
 
 import numpy as np
 
-from experimental.mapgen import dressing, lot_miner, retail
+from lab.mapgen import dressing, lot_miner, retail
 
 
 def test_mine_fenced_and_textured_lots_without_roads(monkeypatch):

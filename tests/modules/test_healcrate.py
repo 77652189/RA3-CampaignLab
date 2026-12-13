@@ -2,8 +2,8 @@
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
+from simhost import simsmall  # noqa: E402
 from engine.modules.healcrate import AttributeCrate, HealCrate, MoneyCrate, UnitCrate, VeterancyCrate  # noqa: E402
 
 

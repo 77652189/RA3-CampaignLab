@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
@@ -25,7 +25,7 @@ def test_closest_enemy_original_readings():
 
 
 def test_closest_enemy_teamlog_reads_unpadded_state_hash(monkeypatch):
-    import teamlog
+    from gameside import teamlog
     monkeypatch.setattr(teamlog, '_hashed', lambda name: '019dcc78')
     names = teamlog._wants('CNVClosest0')
     assert teamlog._named({'names': ('Soviet_1', '19dcc78_StaticDefense_0_0')}, names)
@@ -38,7 +38,7 @@ PICKS = ROOT / 'tests/fixtures/aiclosest_target_picks.txt'
 
 def test_closest_enemy_same_frame_native_selection():
     """D158 run CampClosestA_mcp_1115_094417; only process tokens redacted."""
-    import teamlog
+    from gameside import teamlog
     rows = teamlog.target_picks(str(PICKS))
     assert [r['slot'] for r in rows] == [0, 1, 2, 3]
     assert all(r['frame'] == 16 and r['sort'] == 'ClosestToEnemy' and r['found']
@@ -69,7 +69,7 @@ def test_closest_enemy_same_frame_native_selection():
 def test_closest_enemy_named_selection_replays_native_picks():
     """Compare strategic selection only; later movement remains separately xfailed."""
     import ast
-    import teamlog
+    from gameside import teamlog
     if not simai.available():
         pytest.skip('no private AI model')
     w = simai_run.run('aiclosest', 'a', 3, lib=simai.model()['xmldata'].Library())

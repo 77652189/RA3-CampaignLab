@@ -1,4 +1,4 @@
-"""The proxy player (experimental/cnv/proxy): its decisions on hand-made observations, then whole loops on the toy world.
+"""The proxy player (lab/core/proxy): its decisions on hand-made observations, then whole loops on the toy world.
 Nothing here is checked against the game -- these pin the playtester's behaviour (the user's style), not retail."""
 from proxy import fake as fk
 from proxy import player as pp

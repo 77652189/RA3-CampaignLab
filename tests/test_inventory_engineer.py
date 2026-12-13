@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('engineer_audit', ROOT / 'experimental/cnv/engineer_audit.py')
+spec = importlib.util.spec_from_file_location('audit.engineer_audit', ROOT / 'lab/core/audit/engineer_audit.py')
 engineer_audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(engineer_audit)
-import inventory
-import retailmodules
+from audit import inventory
+from audit import retailmodules
 import engine.data.units as simunits
 
 

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import sim  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import sim  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.orders import order as simorder, seq as simseq  # noqa: E402
 from engine.ports import command as command_port  # noqa: E402
 from engine.ports.command import Command, Commands, ROUTED, command, event, queued, text  # noqa: E402
@@ -167,7 +167,7 @@ def test_a_queued_command_is_the_one_given():
 def _autoplay():
     import importlib.util
     import sys
-    spec = importlib.util.spec_from_file_location('autoplay', ROOT / 'experimental' / 'autoplay' / 'autoplay.py')
+    spec = importlib.util.spec_from_file_location('autoplay', ROOT / 'lab' / 'autoplay' / 'autoplay.py')
     if 'autoplay' not in sys.modules:
         mod = importlib.util.module_from_spec(spec)
         sys.modules['autoplay'] = mod
@@ -612,7 +612,7 @@ def test_a_cast_from_named_is_the_casters_not_a_name_it_had():
 def test_the_proxy_players_click_reaches_his_units_not_a_reference_of_their_name():
     """simproxy.SimWorld.issue gives the units it picked (alive, his) by serial (review 11-19 h #1: by name, a script
     reference `a` pointing at an enemy took a's move; the attack and the transform went astray the same way)."""
-    import simproxy
+    from simhost import simproxy
     from types import SimpleNamespace
     s = simsmall.small_world([('a', APOC, 'Player_1', 1250.0, 2500.0), ('b', APOC, 'Player_1', 1300.0, 2500.0),
                               ('enemy', APOC, 'Player_2', 1350.0, 2500.0), ('t', APOC, 'Player_2', 1600.0, 2500.0)],
@@ -634,7 +634,7 @@ def test_the_proxy_players_click_reaches_his_units_not_a_reference_of_their_name
 
 
 def _proxy(objs):
-    import simproxy
+    from simhost import simproxy
     s = simsmall.small_world(objs, model=False)
     s.relations[('Player_1', 'Player_2')] = s.relations[('Player_2', 'Player_1')] = 'Enemy'
     w = object.__new__(simproxy.SimWorld)
@@ -851,7 +851,7 @@ def test_the_players_power_is_cast_by_the_object_he_picked_not_a_reference_of_it
 def test_a_sequential_scripts_this_object_is_the_unit_queued_not_a_reference_of_its_name():
     """A sequential script's <This Object> is the unit it was queued on (11-19 same-name sweep S5: by its name, the
     reference `lead` pointing at another unit took the step's move); the reference reads as before after the step."""
-    import parts
+    from modkit import parts
     s = sim.Sim(parts.Mission(name='T', map=simsmall.island, scripts=[
         parts.Script('seqtask', [], [('MOVE_NAMED_UNIT_TO', '<This Object>', 'dest')], once=False)]), model=False)
     for name in list(s.bodies):
@@ -866,7 +866,7 @@ def test_a_sequential_scripts_this_object_is_the_unit_queued_not_a_reference_of_
 
 
 def _seq_world(actions, *more):
-    import parts
+    from modkit import parts
     s = sim.Sim(parts.Mission(name='T', map=simsmall.island, scripts=[
         parts.Script('seqtask', [], actions, once=False), *(parts.Script(n, [], a, once=False) for n, a in more)]),
         model=False)
@@ -1395,7 +1395,7 @@ def test_a_pinned_order_moves_only_the_object_its_name_picked_and_a_gone_one_is_
     """Review 1120bb P2 #1: `unit_serials` pins the objects `units` names (one each). A pin of another object (a foe's
     serial beside `bob`) orders nothing and is refused; a pin whose object is gone (bob deleted and made again: a new
     serial) is refused, and the new `bob` is not ordered (the pin is the object clicked, not its name)."""
-    import parts
+    from modkit import parts
     from maps import probe_range
     tank = 'AlliedAntiVehicleVehicleTech1'
     make = ('CREATE_NAMED_ON_TEAM_AT_WAYPOINT', 'bob', tank, 'Player_1/t', '@1060,1230')
@@ -1423,7 +1423,7 @@ def test_a_pinned_order_moves_only_the_object_its_name_picked_and_a_gone_one_is_
 def _review_cc():
     """Review 1120cc's port scene: bob / foe tanks, an engineer, a garrisonable house of Player_2's, an infantryman,
     each side's yard and war factory, Player_1's refinery."""
-    import parts
+    from modkit import parts
     from maps import probe_range
 
     def make(name, template, owner, where):
@@ -1478,7 +1478,7 @@ def test_a_pinned_order_to_a_unit_given_away_is_refused_and_the_others_go():
     """Review 1120cc P2 #1: the player's pin is a unit he clicked as his; given to another player since (a script's
     NAMED_TRANSFER_OWNERSHIP_PLAYER), it is not his to order -- not ordered, and with none of his left, refused. The
     AI's serials (`objects: serial`) likewise: only its own living ones move."""
-    import parts
+    from modkit import parts
     w = _review_cc()
     bob, man, foe = w.bodies['bob'], w.bodies['man'], w.bodies['foe']
     w.act('NAMED_TRANSFER_OWNERSHIP_PLAYER', ['bob', 'Player_2'], parts.Script('Review', [], []))

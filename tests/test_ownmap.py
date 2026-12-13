@@ -1,4 +1,4 @@
-"""Our own Pathfinder map (experimental/music/ownmap.py): the spy map reads back through the writer, every event
+"""Our own Pathfinder map (lab/music/ownmap.py): the spy map reads back through the writer, every event
 jumps to a section looping on its own stream, and the menu section's router pairs play the right transition into
 the right section."""
 import os
@@ -10,8 +10,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from experimental.music import ownmap, pfdx  # noqa: E402
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'experimental', 'campaign')))
+from lab.music import ownmap, pfdx  # noqa: E402
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 RETAIL = Path(labpaths.WORK) / 'music' / 'retail'
@@ -20,7 +20,7 @@ RETAIL = Path(labpaths.WORK) / 'music' / 'retail'
 @pytest.fixture(scope='module')
 def spy():
     if not (RETAIL / 'map.bin').exists():
-        pytest.skip('run experimental/music/extract.py first (needs the game)')
+        pytest.skip('run lab/music/extract.py first (needs the game)')
     names = json.loads((RETAIL / 'event_hashes.json').read_text())
     base = pfdx.parse((RETAIL / 'map.bin').read_bytes(), names)
     b, lengths = ownmap.spy(base)
@@ -37,8 +37,8 @@ def test_name_table_names_the_events(spy):
 
 def test_mission_music_events_are_held_to_the_pack():
     """parts.contract: with Mission.music set, PATH_MUSIC_PLAY_EVENT may name only the events the pack plays."""
-    sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-    import parts
+    sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+    from modkit import parts
     from missions import music_bench
     m = music_bench.mission()
     assert parts.contract(parts.merged(m)) == []

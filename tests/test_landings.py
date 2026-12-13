@@ -6,11 +6,11 @@ import dataclasses
 import types
 
 import pytest
-from test_plans import small  # (puts experimental/cnv on the path)  # noqa: F401, I001
-import build  # noqa: E402
-import parts  # noqa: E402
-import sim  # noqa: E402
-import simstatic  # noqa: E402
+from test_plans import small  # (puts lab/core on the path)  # noqa: F401, I001
+from modkit import build  # noqa: E402
+from modkit import parts  # noqa: E402
+from simhost import sim  # noqa: E402
+from analysis import simstatic  # noqa: E402
 
 # what the levels do today (a name prefix of the finding's line): delete a line when it is fixed, never add one.
 # A4's Ghost King transport: made at the sea, it reaches no dry land -- the quay is a wall, the bench (2026-11-07,

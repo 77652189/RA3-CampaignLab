@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.ai.core as simai  # noqa: E402
 
 CANNON = {'range': 150.0, 'anti': ('ANTI_GROUND',)}

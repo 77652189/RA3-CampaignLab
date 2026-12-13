@@ -6,14 +6,14 @@ import re
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('kindgate_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('kindgate_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 
 def test_meta_kindgate_controls():
-    import build
+    from modkit import build
     from benches.weapon.impact.checks import engine_knock_kindgate
     kg = engine_knock_kindgate()["shared"]
     from benches.weapon.impact.checks import engine_knock_probe
@@ -59,8 +59,8 @@ def test_meta_kindgate_parses_only_measured_combo():
 @pytest.mark.parametrize('check', ['a', 'b'])
 def test_meta_kindgate_named_counters(check):
     """Native evidence and run ids: work/re/c_kindgate_report.md."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('engine_knock_kindgate', check)
     e = sim.Sim(m, t).run(24.)
@@ -90,8 +90,8 @@ def test_meta_kindgate_noninf_native_trajectory(monkeypatch):
 
 
 def _replay(check, lane, delta, monkeypatch, verify_noninf=False):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_objectgate

@@ -194,7 +194,7 @@
 
 用户："可以，按A做"。每个模型上传前先过参考图的"游戏视角缩略图"（游戏镜头俯角、默认缩放下的实际像素大小），认不出就不送建模；模型出来后再跑完整检查。不及格回源头改参考图（放大招牌形状、去碎细节、阵营色挪顶面）再生成，不在成品上修。"好看"仍按美观清单，最后交用户挑。
 
-**检查脚本** `experimental/units/readability.py`（`calibrate <阵营>` / `check <模型.glb> --faction --size` / `thumb <参考图> --size`），测试 `tests/test_readability.py`。镜头取自 `experimental/testbench/calib.py` 用真实台上截图拟合的投影：俯角 51.6°，屏幕中心东西向 1.50 像素 / 地图单位。新模型按体型档位缩到原版同档的中位长度再渲染。
+**检查脚本** `lab/units/readability.py`（`calibrate <阵营>` / `check <模型.glb> --faction --size` / `thumb <参考图> --size`），测试 `tests/test_readability.py`。镜头取自 `lab/testbench/calib.py` 用真实台上截图拟合的投影：俯角 51.6°，屏幕中心东西向 1.50 像素 / 地图单位。新模型按体型档位缩到原版同档的中位长度再渲染。
 
 **及格线（拿原版单位量出来的）**：
 - ① 剪影重叠度（各方位里最像的那次）：新模型和同阵营任一原版单位的重叠不超过原版单位两两之间的最大值——盟军 0.777，帝国 0.651。

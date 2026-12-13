@@ -4,15 +4,15 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(simai_run)      # puts experimental/cnv on the path (build, contract, model)
+_spec.loader.exec_module(simai_run)      # puts lab/core on the path (build, contract, model)
 
 
 def test_ignore_rule_fixture_changes_only_rule():
-    import build
-    from contract import contract
-    from model import merged
+    from modkit import build
+    from modkit.contract import contract
+    from modkit.model import merged
 
     views = []
     for name, rule in [('aiignrany', 'ANY'), ('aiignrall', 'ALL')]:

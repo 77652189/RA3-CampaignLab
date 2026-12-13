@@ -2,7 +2,7 @@
 
 引擎线第 10 轮（2026-11-04），先答 A8 卡着的两问（`docs/story/handoff-phase4.md` 第十八个会话"没做、要测试台答的"第 1、2 条）。写法照 `script-semantics.md`：**码** = 读了游戏程序；**测** = 测试台；**推断，未实测** = 只从资料推出来。
 
-探针图 `experimental/cnv/maps/probe_range.py`（平地，六条炮道，每门炮正北按距离摆靶子）。炮是 A8 的浪涌炮塔（`units/platform.py` `tide_gun`：原版哨戒炮，武器射程 300、视野 300；升级"高" = RANGE x2，"低" = RANGE x0.6，`Category="NONE"`），归玩家；靶子是工程师，先归中立（谁都不打），第 8 秒才转给敌方，所以每门炮见到靶子时，升级已经给完、撤完。靶子掉血或死了就记一次。检查在 `experimental/cnv/benches/weapon/firing/checks.py#engine_range`：`cnv_check engine_range swell`（看炮自己挑不挑）、`cnv_check engine_reach reach`（强令攻击量武器射程：炮不会动，够不着就不开火）。日志 `work/logs/engine10_range.log`、`engine10_reach.log`。
+探针图 `lab/core/maps/probe_range.py`（平地，六条炮道，每门炮正北按距离摆靶子）。炮是 A8 的浪涌炮塔（`units/platform.py` `tide_gun`：原版哨戒炮，武器射程 300、视野 300；升级"高" = RANGE x2，"低" = RANGE x0.6，`Category="NONE"`），归玩家；靶子是工程师，先归中立（谁都不打），第 8 秒才转给敌方，所以每门炮见到靶子时，升级已经给完、撤完。靶子掉血或死了就记一次。检查在 `lab/core/benches/weapon/firing/checks.py#engine_range`：`cnv_check engine_range swell`（看炮自己挑不挑）、`cnv_check engine_reach reach`（强令攻击量武器射程：炮不会动，够不着就不开火）。日志 `work/logs/engine10_range.log`、`engine10_reach.log`。
 
 ## 1. 撤掉升级，它带来的修正就跟着没了；再给一次又回来（测）
 
@@ -26,7 +26,7 @@
 
 ## 4. 无敌：光写 `INVULNERABLE 100%` 不管用，要再设铁幕状态位；撤掉就能打，再给又无敌（测）
 
-关卡线 A9 原子球问的（`experimental/cnv/units/tower_ball.py`：暗 = 升级挂 `INVULNERABLE 100%`，亮 = 无修正）。探针 `experimental/cnv/benches/body_death/state/checks.py#engine_invuln`：同一张炮道图，靶子是探针自己复制的原版地堡（去掉驻军、光环、隐身，4000 血），哨戒炮强令攻击（哨戒炮不会自己挑建筑打，不下令谁都不掉血）。`cnv_check engine_invuln invuln`、`engine_invuln_enemy invuln`、`engine_invuln_kinds invuln`。
+关卡线 A9 原子球问的（`lab/core/units/tower_ball.py`：暗 = 升级挂 `INVULNERABLE 100%`，亮 = 无修正）。探针 `lab/core/benches/body_death/state/checks.py#engine_invuln`：同一张炮道图，靶子是探针自己复制的原版地堡（去掉驻军、光环、隐身，4000 血），哨戒炮强令攻击（哨戒炮不会自己挑建筑打，不下令谁都不掉血）。`cnv_check engine_invuln invuln`、`engine_invuln_enemy invuln`、`engine_invuln_kinds invuln`。
 
 - **只写 `<Modifier Type="INVULNERABLE" Value="100%"/>`，经 `AttributeModifierUpgrade` 挂上：照样掉血。** 两轮（靶子先中立再转敌方 / 一直归敌方）都一样，亮暗来回切的那个血一直匀速往下掉。
 - **同一个修正加 `ObjectStatusToSet="NO_BRIBE UNDER_IRON_CURTAIN"`（原版铁幕修正设的状态位）：不掉血。** 一直挂着的那个整局满血；打的途中撤掉升级，马上开始掉血；按节律设备的两步切"亮"（撤暗、给亮）8 秒掉到 90% 以下，再切回"暗"后到结束不再掉。
@@ -39,7 +39,7 @@
 
 **找过的路子**：脚本动作里没有"给一块区域里的单位加状态"的（按区域的只有 `UNIT_KILL_ALL_IN_AREA`、守区、攻区；`UNIT_CHANGE_OBJECT_STATUS` / `TEAM_CHANGE_OBJECT_STATUS` 只给点名的单位或一队，管不到后来进圈的追兵）。原版的时间类效果：超时空裂隙（`SpecialPowerChronoRift`）是选一片再传送，不是冻住；时间炸弹（`AlliedTimeBombLvl1`）有寿命、最后要炸。现成能用的是两样拼起来：**光环模块 `AttributeModifierAuraUpdate`**（原版 A09 铁幕光环物体、本仓库干扰车 `units/jammer.py` 都这么用，`Relationship="ALLIES ENEMIES NEUTRAL"` 管敌我中立）+ **时滞炮车的"推出时间"修正**（`units/chronolag.py`：状态位 `UNATTACKABLE NO_ATTACK NON_AUTOACQUIRABLE IN_STASIS`、`SPEED 0%`、超时空裂隙的着色）。光环每隔 `RefreshDelay` 给圈里的单位挂一次修正，修正自带很短的 `Duration`，不再被挂就到时自己掉。
 
-探针 `experimental/cnv/checks/engine_stasis.py`（单位就是里面的 `zone()`）。`cnv_check engine_stasis zone`（平地，测了两次，读数一样）、`cnv_check engine_stasis_plug plug`（窄口，`pathing.md` 第 7 节那张图）。时停区物体归敌方，半径 200，刷新 0.25 秒，修正 `Duration` 1 秒。
+探针 `lab/core/checks/engine_stasis.py`（单位就是里面的 `zone()`）。`cnv_check engine_stasis zone`（平地，测了两次，读数一样）、`cnv_check engine_stasis_plug plug`（窄口，`pathing.md` 第 7 节那张图）。时停区物体归敌方，半径 200，刷新 0.25 秒，修正 `Duration` 1 秒。
 
 - **圈里的全停住，不分敌我中立**：我方坦克、我方步兵班、敌方坦克、中立坦克开局就在圈里，第 3 秒都下令开走：都没动。一直不动，到删掉物体为止。
 - **追兵进圈就停**：圈外的敌方坦克下令穿过圈：在圈边停住。另一辆敌方坦克奉命去打圈里的我方坦克：自己开进圈里也停了（追着冻住的目标会把自己送进去）。

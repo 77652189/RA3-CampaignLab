@@ -1,5 +1,5 @@
 """A force order's behavior after dispatch, including the allied-only edge."""
-import simsmall
+from simhost import simsmall
 import engine.orders.order as simorder
 from engine.ports.command import Command
 

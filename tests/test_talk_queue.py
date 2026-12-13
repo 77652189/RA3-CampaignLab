@@ -1,12 +1,12 @@
-"""The one dialogue queue (experimental/cnv/ctx.py Talk, ADR 0016 K1 / K2 / E6, 总控 2026-11-04). The screen has two channels:
+"""The one dialogue queue (lab/core/plans/ctx.py Talk, ADR 0016 K1 / K2 / E6, 总控 2026-11-04). The screen has two channels:
 the caption box holds ONE line (a new one replaces it, each leaves after its own seconds) and the dialogue panel stacks the
 subtitles of dubbed lines. A 功能 line is a caption shown the frame its event comes (never dropped, never late: FUNC_LATE),
 a 闲话 line nobody recorded is a caption that waits for the box, a 闲话 line that waited CHAT_LIFE seconds is dropped, the
 ending's own line waits for the floor. Run on the simulator, which runs the product's scripts in order as the engine does."""
-from test_plans import small  # (puts experimental/cnv on the path)  # noqa: I001
-import contract  # noqa: E402
-import ctx  # noqa: E402
-import sim  # noqa: E402
+from test_plans import small  # (puts lab/core on the path)  # noqa: I001
+from modkit import contract  # noqa: E402
+from plans import ctx  # noqa: E402
+from simhost import sim  # noqa: E402
 
 BEAT = [{'镜头': 'west field'}]                 # an act before the first line: the rule hangs on something the player sees
 
@@ -111,8 +111,8 @@ def test_the_product_rule_refuses_a_gong_caption_that_waits_and_a_line_on_both_c
 
 def test_no_more_than_strip_max_sentences_are_on_screen_at_once():
     # I1 (CampShell 2026-11-05, second round): a caption on top and a different line in the panel at the same time
-    import plan
-    import strip
+    from plans import plan
+    from analysis import strip
     s = sim.simulate('a4', until=200.0)
     assert len(strip.lines(s)) >= 20 and not strip.too_deep(s), strip.too_deep(s)
     saved = ctx.STRIP_MAX

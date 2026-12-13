@@ -1,8 +1,8 @@
 """The A1 rewrite's ownership, unlock and loss rules."""
 from test_plans import small  # noqa: F401, I001
-import build  # noqa: E402
-import sim  # noqa: E402
-from parts import NOT  # noqa: E402
+from modkit import build  # noqa: E402
+from simhost import sim  # noqa: E402
+from modkit.parts import NOT  # noqa: E402
 from engine.data.units import engineer_contain  # noqa: E402
 
 
@@ -167,7 +167,7 @@ def test_generated_a1_preserves_the_white_box_mission_contract():
 def test_a1_art_uses_the_native_borders_cast_and_bridge(tmp_path):
     from mapscript import MapFile
     from mapxml import objects
-    from package import preview
+    from modkit.package import preview
 
     m, _, _ = build.resolve('a1', '')
     assert m.map.__name__ == 'maps.a1art'

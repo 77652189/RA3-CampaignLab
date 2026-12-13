@@ -3,7 +3,7 @@ work/bench_results aiskirm / aiskin0c / aiskirmrc rpx, the team trail's tstate h
 import math
 from types import SimpleNamespace as NS
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 import engine.ai.core as simai  # noqa: E402
 
 YARD = NS(template='AlliedConstructionYard', x=3850.0, y=3400.0)

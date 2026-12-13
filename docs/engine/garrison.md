@@ -2,7 +2,7 @@
 
 引擎线第 39 轮（2026-11-05），ADR 0019 第二层。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。
 
-探针 `experimental/cnv/checks/engine_garrison.py`（`cnv_check engine_garrison in` 和 `hp`）。平地探针图六条车道各摆一栋原版民房 `AM_Apartments_01`（归平民；最多 5 人、只收步兵、允许中立和自己人进、不许敌人和盟友进；带 `CAN_CONTEST_GARRISON` 的兵可以争夺；3000 血），旁边摆动员兵（`SovietAntiInfantryInfantry`），开局全部挂 `NO_ATTACK` 免得互相开火。全用脚本：进楼用 `NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY`，出楼用 `NAMED_EXIT_BUILDING`。"在楼里"按兵身上有没有 `ENCLOSED`（民房给乘员挂的状态）来数。运行 `work/testbench/runs/CampGarrisonIn_mcp_1105_183705`、`CampGarrisonHp_mcp_1105_183510`（读数比计时器早约 1 秒）。
+探针 `lab/core/checks/engine_garrison.py`（`cnv_check engine_garrison in` 和 `hp`）。平地探针图六条车道各摆一栋原版民房 `AM_Apartments_01`（归平民；最多 5 人、只收步兵、允许中立和自己人进、不许敌人和盟友进；带 `CAN_CONTEST_GARRISON` 的兵可以争夺；3000 血），旁边摆动员兵（`SovietAntiInfantryInfantry`），开局全部挂 `NO_ATTACK` 免得互相开火。全用脚本：进楼用 `NAMED_GARRISON_SPECIFIC_BUILDING_INSTANTLY`，出楼用 `NAMED_EXIT_BUILDING`。"在楼里"按兵身上有没有 `ENCLOSED`（民房给乘员挂的状态）来数。运行 `work/testbench/runs/CampGarrisonIn_mcp_1105_183705`、`CampGarrisonHp_mcp_1105_183510`（读数比计时器早约 1 秒）。
 
 ## 1. 脚本瞬间进驻不管人数上限，也不管敌我（测）
 

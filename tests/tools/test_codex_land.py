@@ -31,11 +31,11 @@ def repo(tmp_path):
     git(main, 'config', 'commit.gpgsign', 'false')
     git(main, 'remote', 'add', 'origin', str(origin))
 
-    tool_dir = main / 'experimental' / 'outsource'
+    tool_dir = main / 'lab' / 'outsource'
     tool_dir.mkdir(parents=True)
     for filename in ('codex_land.py', 'codex_task.py'):
-        shutil.copyfile(ROOT / 'experimental' / 'outsource' / filename, tool_dir / filename)
-    picker_dir = main / 'experimental' / 'testbench'
+        shutil.copyfile(ROOT / 'lab' / 'outsource' / filename, tool_dir / filename)
+    picker_dir = main / 'lab' / 'testbench'
     picker_dir.mkdir()
     (picker_dir / 'affected_tests.py').write_text(
         'import sys\n'
@@ -64,7 +64,7 @@ def repo(tmp_path):
 def land(main, tree, *args):
     env = {**os.environ, 'PYTEST_DISABLE_PLUGIN_AUTOLOAD': '1', 'PYTHONDONTWRITEBYTECODE': '1'}
     return subprocess.run(
-        [sys.executable, '-I', '-X', 'utf8', 'experimental/outsource/codex_land.py', str(tree),
+        [sys.executable, '-I', '-X', 'utf8', 'lab/outsource/codex_land.py', str(tree),
          '-m', 'Land demo', '--co-author', TRAILER, *args], cwd=main, env=env,
         capture_output=True, encoding='utf-8')
 

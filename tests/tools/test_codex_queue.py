@@ -12,7 +12,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location('codex_queue', ROOT / 'experimental' / 'outsource' / 'codex_queue.py')
+SPEC = importlib.util.spec_from_file_location('codex_queue', ROOT / 'lab' / 'outsource' / 'codex_queue.py')
 queue_runner = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(queue_runner)
 

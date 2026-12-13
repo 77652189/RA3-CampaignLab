@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 _run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_run)
 simai = _run.simai
-import sim  # noqa: E402  (on the path once simai is loaded; simai names no Sim, R3 13f-2d)
+from simhost import sim  # noqa: E402  (on the path once simai is loaded; simai names no Sim, R3 13f-2d)
 pytestmark = pytest.mark.skipif(not simai.available(), reason='requires private engine model')
 
 
@@ -22,7 +22,7 @@ def test_engage_tactical_dispatch_and_plant_health(name, enabled):
     Final snapshots are 0%/100%; exact shot damage and start frame are outside
     this replay's scope.
     """
-    import build
+    from modkit import build
     m, t, _ = build.resolve(name, 'a')
     w = simai.SimAI(sim.Sim(m, t, 'normal'), 'normal', 1, None, None, simai.BLOCKS)
     # Brains appear when the mission's wake script runs; capture their orders as

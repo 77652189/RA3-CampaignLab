@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
@@ -14,13 +14,13 @@ BUILDS = ('aihusknone', 'aihusknamed')
 
 
 def native_picks(build):
-    import teamlog
+    from gameside import teamlog
     return teamlog.target_picks(str(ROOT / f'tests/fixtures/{build}_target_picks.txt'))
 
 
 @pytest.mark.parametrize('build', BUILDS)
 def test_husk_native_selection_distinguishes_ordinary_neutral_oil(build):
-    import teamlog
+    from gameside import teamlog
     rows = native_picks(build)
     assert rows
     for row in rows:

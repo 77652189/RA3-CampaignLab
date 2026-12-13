@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
-    'w3x', Path(__file__).resolve().parent.parent / 'experimental' / 'campaign' / 'w3x.py')
+    'w3x', Path(__file__).resolve().parent.parent / 'lab' / 'campaign' / 'w3x.py')
 w3x = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(w3x)
 

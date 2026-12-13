@@ -3,14 +3,14 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('capturespecial_bootstrap', ROOT / 'experimental/cnv/simbench.py')
+spec = importlib.util.spec_from_file_location('capturespecial_bootstrap', ROOT / 'lab/core/simhost/simbench.py')
 bootstrap = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bootstrap)
 
 
 def test_capture_special_probe_controls():
-    import build
-    from parts import contract, merged
+    from modkit import build
+    from modkit.parts import contract, merged
     m, t, _ = build.resolve('engine_capture', 'a')
     assert not contract(merged(m, t))
     assert {m.role(tag + ' flag').template for tag in ('neutral', 'enemy', 'own', 'off')} == {'CaptureFlag'}
@@ -26,8 +26,8 @@ def test_capture_special_probe_controls():
 
 def test_capture_special_named_negative_baseline():
     """Replay only the measured failed-input baseline, not capture capability."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_capture', 'a')
     # Keep the positive bench prediction in the check; this test separately
     # replays actual E151 observations. No BENCHED registration is warranted.

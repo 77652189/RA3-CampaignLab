@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 import flowcheck as fc
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'experimental', 'campaign')))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 TEMPLATE = fc.HERE / 'flowview.html'

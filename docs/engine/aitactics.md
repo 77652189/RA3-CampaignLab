@@ -3,8 +3,8 @@
 引擎线 A 第 54～65 轮（2026-11-06），ADR 0019 第四层（遭遇战 AI）的 ④ 目标和战术、⑤ 防守。写法照 `script-semantics.md`：**测** = 测试台；**读到** = 程序里读到、没上测试台；**推断** = 只从资料推出来。
 
 探针两个，都用尼亚加拉图、敌方盟军 AI、人格只留一个常开状态（做法同 `aistate.md`）：
-- `experimental/cnv/benches/ai/targets/checks.py#engine_aitarget`（任务 `benches/ai/targets/scenes.py#aitarget_bench`）：玩家有两座电厂，近的带炮塔、远的不设防，看 AI 的 4 个维和步兵先去哪座、几秒出门。
-- `experimental/cnv/benches/ai/tactics/checks.py#engine_aidefense`（任务 `benches/ai/tactics/scenes.py#aidefense_bench`）：AI 用 `StaticDefense` 守自己的建造厂，用脚本把守兵弄走，看它们会不会、多久被拉回来。
+- `lab/core/benches/ai/targets/checks.py#engine_aitarget`（任务 `benches/ai/targets/scenes.py#aitarget_bench`）：玩家有两座电厂，近的带炮塔、远的不设防，看 AI 的 4 个维和步兵先去哪座、几秒出门。
+- `lab/core/benches/ai/tactics/checks.py#engine_aidefense`（任务 `benches/ai/tactics/scenes.py#aidefense_bench`）：AI 用 `StaticDefense` 守自己的建造厂，用脚本把守兵弄走，看它们会不会、多久被拉回来。
 
 ## 给关卡线的结论
 
@@ -69,7 +69,7 @@
 
 ### 目标挑哪个（aitargetpick：VitalKindOf / ForbiddenKindOf / EnemyUnit / Priority / MaxTargets）
 
-探针 `experimental/cnv/benches/ai/targets/scenes.py#aitargetpick_bench` + `benches/ai/targets/checks.py#engine_aitargetpick`（11-09，8 组全 PASS，读数在检查 docstring）。AI 家里 4 辆守护者（MaxTargets 两组 8 辆），一个常开状态一队 SimpleAttack、MaxUnits 4；玩家三个保活目标：近电厂（~710）、远兵营（~1010）、一辆坦克（~910）。
+探针 `lab/core/benches/ai/targets/scenes.py#aitargetpick_bench` + `benches/ai/targets/checks.py#engine_aitargetpick`（11-09，8 组全 PASS，读数在检查 docstring）。AI 家里 4 辆守护者（MaxTargets 两组 8 辆），一个常开状态一队 SimpleAttack、MaxUnits 4；玩家三个保活目标：近电厂（~710）、远兵营（~1010）、一辆坦克（~910）。
 
 | 变体 | 状态里的目标启发 | 去哪 |
 | --- | --- | --- |

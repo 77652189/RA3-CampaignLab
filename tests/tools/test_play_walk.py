@@ -5,7 +5,7 @@ import sys
 import types
 from pathlib import Path
 
-_spec = importlib.util.spec_from_file_location('play', Path(__file__).resolve().parents[2] / 'experimental' / 'cnv' / 'play.py')
+_spec = importlib.util.spec_from_file_location('gameside.play', Path(__file__).resolve().parents[2] / 'lab' / 'core' / 'gameside' / 'play.py')
 play = importlib.util.module_from_spec(_spec)       # by its path: no sys.path edit
 _spec.loader.exec_module(play)
 
@@ -67,7 +67,7 @@ def test_at_loads_the_nearest_earlier_save_of_the_newest_run_on_the_main_menu(tm
 
 def test_the_desktop_shortcut_opens_the_launchers_window():
     """launcher.md R5 E1 (D251): the shortcut runs this play.py's gui on Steam with the windowless Python, not the old HTA."""
-    spec = importlib.util.spec_from_file_location('launcher', Path(play.__file__).with_name('launcher.py'))
+    spec = importlib.util.spec_from_file_location('gameside.launcher', Path(play.__file__).with_name('gameside/launcher.py'))
     launcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(launcher)
     pyw, args, wd = launcher.shortcut_target(r'C:\Py\python.exe')

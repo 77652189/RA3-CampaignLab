@@ -1,8 +1,8 @@
 """SET_UNIT_HEALTH_PERCENTAGE_TO_COUNTER of the dead (engine.script.act_world): 0 while it lies its SlowDeath out
 (E161 the dish, engine_acts_jmn g the conscript), the last value once gone (a Guardian has no SlowDeath; NAMED_DELETE)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.script.act_world as simact_world  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 
 
 def test_the_dead_read_0_while_lying_and_keep_the_last_value_once_gone():

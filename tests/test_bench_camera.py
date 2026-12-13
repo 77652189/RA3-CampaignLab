@@ -8,11 +8,11 @@ import pytest
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, 'experimental', 'cnv'))
-sys.path.insert(1, os.path.join(ROOT, 'experimental', 'testbench'))
+sys.path.insert(0, os.path.join(ROOT, 'lab', 'core'))
+sys.path.insert(1, os.path.join(ROOT, 'lab', 'testbench'))
 import calib  # noqa: E402
 import harness  # noqa: E402
-import parts  # noqa: E402
+from modkit import parts  # noqa: E402
 
 WEST = (0.0, 0.0, 3640.0, 5000.0)               # festival's 'west of the canal'
 

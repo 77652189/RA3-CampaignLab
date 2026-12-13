@@ -4,7 +4,7 @@
 
 时空传送是三个模块一组：`StoreObjectsSpecialPower`（第一步：点一个位置，记下半径内的单位）、`TeleportStoredObjectsSpecialPower`（第二步：点落点）、`TeleportStoredObjectsUpdate`（搬运：几时冻结、几时瞬移、落点撞上东西怎么办）。超时空传送仪、玩家技能里的时空互换和时空裂缝都用这一组。
 
-探针 `experimental/cnv/checks/engine_teleport.py`（`cnv_check engine_teleport a`，`engine_teleport_b b` 到 `engine_teleport_e e`）。尼亚加拉图，每个变体一份原版超时空传送仪（存人半径 100），只改搬运模块的参数。西边草地 A 点放一辆守护者坦克和一个维和步兵（都禁火），B 在 A 东边 450。任务第 1 秒（Test Go）同一帧用脚本打第一步到 A、第二步到 B；坦克一进 B 区就命令它开去 C（量冻结有多长）。即死名单设成步兵。计数器从 Go 起**按帧累加**。运行 `work/testbench/runs/CampTeleport{A,B,C,D,E}_mcp_1106_*`。
+探针 `lab/core/checks/engine_teleport.py`（`cnv_check engine_teleport a`，`engine_teleport_b b` 到 `engine_teleport_e e`）。尼亚加拉图，每个变体一份原版超时空传送仪（存人半径 100），只改搬运模块的参数。西边草地 A 点放一辆守护者坦克和一个维和步兵（都禁火），B 在 A 东边 450。任务第 1 秒（Test Go）同一帧用脚本打第一步到 A、第二步到 B；坦克一进 B 区就命令它开去 C（量冻结有多长）。即死名单设成步兵。计数器从 Go 起**按帧累加**。运行 `work/testbench/runs/CampTeleport{A,B,C,D,E}_mcp_1106_*`。
 
 | 变体 | 搬运参数 | 读数 |
 | --- | --- | --- |

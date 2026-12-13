@@ -7,12 +7,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('engineer_audit', ROOT / 'experimental/cnv/engineer_audit.py')
+spec = importlib.util.spec_from_file_location('audit.engineer_audit', ROOT / 'lab/core/audit/engineer_audit.py')
 bootstrap = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bootstrap)
-import contain_audit
-import inventory
-import retailmodules
+from audit import contain_audit
+from audit import inventory
+from audit import retailmodules
 
 
 @functools.cache
@@ -122,7 +122,7 @@ def test_engineer_allies_split_matches_complete_filter_and_preserves_level_scope
     assert contain_audit.engineer_capture_share(allies=True) == {'campaign': 6, 'templates': 7}
     rows = [r for r in inventory.collect((inventory.MODULE,))
             if r['name'].startswith('Behaviors/EngineerContain')]
-    import inventory_levels
+    from audit import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/EngineerContain'): {'a1': {
             'AlliedPowerPlant', 'SovietBaseDefenseGround', 'TH_TombBuilding02', 'CustomBuilding'}}})
@@ -150,7 +150,7 @@ def test_infiltrator_energy_split_preserves_weight_and_other_effect_gaps():
     assert (measured['uses'], measured['all'], measured['state']) == (4, 6, inventory.BENCHED)
     assert (gap['uses'], gap['all'], gap['state']) == (0, 0, inventory.GUESSED)
     assert measured['why'].startswith('tests/test_siminfiltrator.py::test_spy_power_plant_as_on_the_bench')
-    import inventory_levels
+    from audit import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/InfiltratorContain'): {
             'a1': {'JapanPowerPlant', 'AlliedBarracks', 'UnknownPlant'}}})
@@ -183,7 +183,7 @@ def test_infiltrator_money_split_preserves_weight_and_level_scope():
     assert money['why'].startswith('tests/test_siminfiltrator.py::test_spy_refinery_transfer_amount_as_on_the_bench')
     assert 'BlockedDuration收入阻断' in money['why']
     assert 'strict xfail' in money['why']
-    import inventory_levels
+    from audit import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/InfiltratorContain'): {
             'a1': {'AlliedRefinery', 'JapanPowerPlant', 'AlliedBarracks'}}})
@@ -275,7 +275,7 @@ def test_infiltrator_vehicle_and_ship_forms_scope_by_host():
     rows = _rows('InfiltratorContain')
     vehicle = next(r for r in rows if r['name'].endswith(':VISION_UNITS_VEHICLE'))
     ship = next(r for r in rows if r['name'].endswith(':VISION_UNITS_SHIP'))
-    import inventory_levels
+    from audit import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/InfiltratorContain'): {
             'a1': {'AlliedWarFactory', 'AlliedRefinery', 'AlliedBarracks'}}})
@@ -334,7 +334,7 @@ def test_infiltrator_port_configuration_partition():
     assert sum(r['uses'] for r in rows) == 34
     assert sum(r['all'] for r in rows) == 38
     assert 'work/re/e/e201_port.md' in port['why']
-    import inventory_levels
+    from audit import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/InfiltratorContain'): {
             'a1': {'CA_PortStructure', 'UnknownPlant'}}})
@@ -357,7 +357,7 @@ def test_infiltrator_paralyze_configuration_partition(monkeypatch):
         'tests/test_siminfiltrator_paralyze.py::test_paralyze_complete_configuration_as_on_the_bench')
     assert sum(r['uses'] for r in rows) == 34 and sum(r['all'] for r in rows) == 38
     assert 'strict xfail' in form['why'] and 'work/re/e/e202_paralyze.md' in form['why']
-    import inventory_levels
+    from audit import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/InfiltratorContain'): {
             'a1': {'AlliedTechStructure', 'SovietCrane'}}})
@@ -391,7 +391,7 @@ def test_infiltrator_kill_complete_configuration_partition(monkeypatch):
     assert (inventory.MODULE, form['name']) not in inventory.BENCHED_TESTS
     assert 'engine_infkill.readings.toml' in form['why']
     assert sum(r['uses'] for r in rows) == 34 and sum(r['all'] for r in rows) == 38
-    import inventory_levels
+    from audit import inventory_levels
     scope, _ = inventory_levels.expand_forms(rows, {
         (inventory.MODULE, 'Behaviors/InfiltratorContain'): {
             'a1': {'SovietCrane', 'UnknownCrane'}}})

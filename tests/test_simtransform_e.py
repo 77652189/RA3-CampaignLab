@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_transform_gap_has_measured_player_route():
-    spec = importlib.util.spec_from_file_location('coverage_e206', ROOT / 'experimental/cnv/simcoverage.py')
+    spec = importlib.util.spec_from_file_location('coverage_e206', ROOT / 'lab/core/audit/simcoverage.py')
     sc = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(sc)
     assert ('命令', '技能 SpecialPower_JAIV_Transform') not in sc.KNOWN

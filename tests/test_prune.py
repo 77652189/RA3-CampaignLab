@@ -1,4 +1,4 @@
-"""experimental/testbench/prune.py loads and points at the bench folders.
+"""lab/testbench/prune.py loads and points at the bench folders.
 
 The daily ra3-prune-bench task runs it with --apply; a typo in a module-level line (11-10, `os.path.joinlabpaths`)
 made every run die at import for four days and the test mods filled the disk. Importing it here catches that.
@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('prune', ROOT / 'experimental' / 'testbench' / 'prune.py')
+_spec = importlib.util.spec_from_file_location('prune', ROOT / 'lab' / 'testbench' / 'prune.py')
 prune = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(prune)
 
@@ -67,7 +67,7 @@ def test_folders_holding_a_junction_are_never_deleted(tmp_path):
 def test_bench_tool_prune_hook_names_only_defined_globals():
     # 12-04: _prune_if_low used an undefined HERE; it only runs under 100 GB free, then every bench run crashed
     import ast
-    src = (ROOT / 'experimental' / 'testbench' / 'bench.py').read_text(encoding='utf-8')
+    src = (ROOT / 'lab' / 'testbench' / 'bench.py').read_text(encoding='utf-8')
     fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef) and n.name == '_prune_if_low')
     import builtins
     known = set(dir(builtins)) | {'__file__', '__name__'}

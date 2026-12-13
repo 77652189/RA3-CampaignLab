@@ -4,8 +4,8 @@ import math
 
 import pytest
 
-from test_plans import small as _  # noqa: F401,I001  (puts experimental/cnv on the path)
-import plan  # noqa: E402
+from test_plans import small as _  # noqa: F401,I001  (puts lab/core on the path)
+from plans import plan  # noqa: E402
 
 
 def small(*units):

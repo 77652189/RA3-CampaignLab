@@ -6,7 +6,7 @@
 - 方括号 = 原版脚本名（`work/retailref/camp_j07_yokohama_stewart.txt`）。条件行末 `+0100000001000000` 按取反读。
 - "推断"= 脚本没直接写、靠坐标/数据/命名推出来的；"估"= 按正常推进节奏估的分钟数（步兵约 30 单位/秒，这个速度没在数据里核实）。
 - 坐标：地图 5000×5000，x 向东、y 向北；玩家出生点在西南角 (569,312)；盟军主基地在东北角。
-- 兵的数量来源：预摆的兵取自 `.json`（普通难度已扣掉 `HARD_*`，[delete units on easy and normal]）；刷出来的队伍取自地图文件里的队伍定义（`experimental/campaign/mapxml.teams` 只读解出，写的是"上限数"，按上限刷是推断）。
+- 兵的数量来源：预摆的兵取自 `.json`（普通难度已扣掉 `HARD_*`，[delete units on easy and normal]）；刷出来的队伍取自地图文件里的队伍定义（`lab/campaign/mapxml.teams` 只读解出，写的是"上限数"，按上限刷是推断）。
 - L = 视频长度未知（TH04 记 L4、TH05 记 L5）。
 
 ## 1. 分段

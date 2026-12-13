@@ -2,7 +2,7 @@
 attack's first shot skips the part of its 3 s pre-attack it has charged (idle / ChargeTime 5 s); idle OverChargeTime
 2 s more, that shot deals 40 % more. The host asks at a clip clock's fresh start (WeaponSet.start_clip,
 Sim.shots_due)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import pytest  # noqa: E402
 
 from engine.kernel import interfaces  # noqa: E402
@@ -10,7 +10,7 @@ from engine.modules import weaponset  # noqa: E402
 
 
 def _tower(at):
-    import simsmall
+    from simhost import simsmall
     s = simsmall.small_world([('tower', 'JapanBaseDefenseAdvanced', 'Player_1', 0.0, 0.0)])
     s.t = at
     s.clock.frame = round(at * s.fps)

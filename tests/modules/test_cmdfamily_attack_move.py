@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-import simsmall
+from simhost import simsmall
 from engine.ports.command import Command
 
 GUARDIAN = 'AlliedAntiVehicleVehicleTech1'

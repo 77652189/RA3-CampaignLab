@@ -1,11 +1,11 @@
-"""The bench driver (experimental/testbench/bench.py): a check's step texts cut down to what the verdict does not
+"""The bench driver (lab/testbench/bench.py): a check's step texts cut down to what the verdict does not
 already say, the until condition, the speed a scripted run plays at, a watch's end by game time."""
 import importlib.util
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_spec = importlib.util.spec_from_file_location('bench', os.path.join(ROOT, 'experimental', 'testbench', 'bench.py'))
+_spec = importlib.util.spec_from_file_location('bench', os.path.join(ROOT, 'lab', 'testbench', 'bench.py'))
 bench = sys.modules.setdefault('bench', importlib.util.module_from_spec(_spec))
 if not hasattr(bench, 'S'):
     _spec.loader.exec_module(bench)
@@ -87,7 +87,7 @@ def test_run_steps_saves_pictures_and_stops_at_the_end(monkeypatch, tmp_path, ca
 
 def test_testbench_needs_no_mcp():
     """ra3bench retired 2026-12-12: the bench is plain Python, no MCP server or client left in it."""
-    folder = os.path.join(ROOT, 'experimental', 'testbench')
+    folder = os.path.join(ROOT, 'lab', 'testbench')
     for name in os.listdir(folder):
         if name.endswith('.py'):
             src = open(os.path.join(folder, name), encoding='utf-8').read()

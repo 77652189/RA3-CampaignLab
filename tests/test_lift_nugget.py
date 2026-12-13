@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 _spec = importlib.util.spec_from_file_location('simbench_lift', Path(__file__).resolve().parents[1] /
-                                             'experimental/cnv/simbench.py')
+                                             'lab/core/simhost/simbench.py')
 _harness = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_harness)
 
@@ -69,8 +69,8 @@ def test_lift_unsupported_filter_stays_a_gap():
 
 def test_lift_retail_closure_counts_all_six_consumers():
     """The six native Lift weapons are the whole census; the item is benched (engine_liftground / engine_liftair)."""
-    import inventory
-    import retailmodules as rm
+    from audit import inventory
+    from audit import retailmodules as rm
 
     if not Path(rm.SAGEXML).is_dir():
         pytest.skip('requires retail XML')

@@ -2,14 +2,14 @@
 The faster units are copies carrying an upgrade whose SPEED modifier brings them to the slowest member's speed; the
 upgrade is taken away when one of them gets inside the arrival area (docs/engine/pathing.md 5)."""
 import pytest
-from test_plans import named, small  # (puts experimental/cnv on the path)  # noqa: F401, I001
-import contract  # noqa: E402
-import parts  # noqa: E402
-import sim  # noqa: E402
+from test_plans import named, small  # (puts lab/core on the path)  # noqa: F401, I001
+from modkit import contract  # noqa: E402
+from modkit import parts  # noqa: E402
+from simhost import sim  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from maps import festival  # noqa: E402
-from parts import Mission, Script, square  # noqa: E402
-from plantime import PlanError  # noqa: E402
+from modkit.parts import Mission, Script, square  # noqa: E402
+from plans.plantime import PlanError  # noqa: E402
 from units import pace  # noqa: E402
 
 TANK, WALKER = 'JapanAntiVehicleVehicleTech1', 'JapanAntiInfantryInfantry'         # speed 75 and 50
@@ -155,7 +155,7 @@ def test_a_paced_copy_of_an_amphibious_tank_leaves_its_retail_naval_variant_behi
 
 
 def _arrivals(build_name):
-    import build
+    from modkit import build
     m, t, _ = build.resolve(build_name, 'go')
     s = sim.Sim(m, t).run(150.0)
     first = lambda k, n: next(sec for sec, v in s.series if v[k] is not None and v[k] >= n)

@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / 'experimental' / 'cnv'), str(ROOT / 'experimental' / 'campaign')]
+sys.path[:0] = [str(ROOT / 'lab' / 'core'), str(ROOT / 'lab' / 'campaign')]
 
-import inventory as I  # noqa: E402
-import inventory_retail as R  # noqa: E402
+from audit import inventory as I  # noqa: E402
+from audit import inventory_retail as R  # noqa: E402
 
 AI_JSON = os.path.join(I.RETAIL_SCRIPTS, 'ai.json')
 pytestmark = pytest.mark.skipif(not os.path.exists(AI_JSON), reason='no retail AI cache (retailref.py cache)')
@@ -41,7 +41,7 @@ def test_a01_own_attack_state_reads_back_from_its_compiled_form():
 def test_decoded_sdk_states_write_nothing_their_xml_does_not():
     """The ~175 states the SDK ships as xml are also in the compiled stream: what the decoder reads back from them is
     a subset of what their xml writes (it only misses attributes written at their default value)."""
-    import inventory_ai as A
+    from audit import inventory_ai as A
     index = A.assets()
 
     def names(el, idx):
@@ -67,7 +67,7 @@ def test_underattackby_original_heuristics_and_compiled_consumers():
     The distinct UnderAttack boolean is not set on these two original assets.
     Live selection remains gated: see work/re/c_underattackby_gate_report.md.
     """
-    import inventory_ai as A
+    from audit import inventory_ai as A
     assets = A.assets()
     if 'UnderAttackByLandEnemyHeuristic' not in assets:
         pytest.skip('no SDK target heuristic library')
@@ -102,7 +102,7 @@ def test_the_maps_own_ai_assets_are_all_read_back():
 def test_items_only_the_compiled_maps_write_are_in_the_inventory(monkeypatch):
     """原版编译状态 is a census source: what only the maps' own compiled states write is an inventory item, and the 27's
     AI scope names nothing the inventory does not know."""
-    import inventory_ai as A
+    from audit import inventory_ai as A
     from test_inventory import items
     got = A.census()
     for name in ('战术/Tactic.UseTransports', '战术/Tactic.GatherWaypoint', '战术/Tactic.UpdateTime',

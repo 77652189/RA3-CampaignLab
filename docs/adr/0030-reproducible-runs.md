@@ -6,7 +6,7 @@
 
 2026-11-17 核全量红时发现：
 
-- 模拟器运行时直接加载硬盘上 `RA3-EngineModel` 当时的工作树（`labpaths.ENGINE_MODEL`，可被 `CNV_ENGINE_MODEL` 改），和公开提交没有对应关系。`experimental/cnv/inventory_model.rev` 只给清单页用。结果：同一个公开提交，私有模型一变测试结果就变——B228 自己的提交 afb1273d 用现在的模型跑也红，按公开提交二分得不出结论。
+- 模拟器运行时直接加载硬盘上 `RA3-EngineModel` 当时的工作树（`labpaths.ENGINE_MODEL`，可被 `CNV_ENGINE_MODEL` 改），和公开提交没有对应关系。`lab/core/inventory_model.rev` 只给清单页用。结果：同一个公开提交，私有模型一变测试结果就变——B228 自己的提交 afb1273d 用现在的模型跑也红，按公开提交二分得不出结论。
 - 生成的清单页（`docs/engine/inventory*.md`）提交在仓库里：11-15 起 352 个提交里 110 个是"重新生成清单页"，各线并行时这几个文件互相冲突，AGENTS.md 还专门有一条冲突处理规矩。
 
 ## 决定

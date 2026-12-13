@@ -1,4 +1,4 @@
-"""The editable map page (experimental/mappage, ADR 0017): its rules are the --show contract, problems land on the map,
+"""The editable map page (lab/mappage, ADR 0017): its rules are the --show contract, problems land on the map,
 --pull turns the page's proposals into a list naming sites."""
 import dataclasses
 import importlib.util
@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('mappage', ROOT / 'experimental' / 'mappage' / 'mappage.py')
+_spec = importlib.util.spec_from_file_location('mappage', ROOT / 'lab' / 'mappage' / 'mappage.py')
 mappage = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mappage)
 

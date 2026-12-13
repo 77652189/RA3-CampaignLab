@@ -1,6 +1,6 @@
 # SAGE 地图脚本运行语义（据《将军/绝命时刻》官方源码 + OpenSAGE）
 
-日期：2026-10-27。目的：给"策划案模拟器"（`experimental/cnv/sim.py`）定规则。
+日期：2026-10-27。目的：给"策划案模拟器"（`lab/core/simhost/sim.py`）定规则。
 
 ## 0. 来源与读法
 
@@ -36,7 +36,7 @@
 **"每 N 秒评估一次"**（`SE` 里的 `checkConditionsForTeamNames`、`executeScript`）
 - 脚本头里有 `m_delayEvaluationSeconds`。开图时，凡是 N>0 的脚本，首次评估帧取 `GameLogicRandomValue(0, 2*LOGICFRAMES_PER_SECOND)`，也就是开局后 0～2 秒内的随机一帧。
 - 之后每次"真正评估"（激活、难度对、帧到了），先把下次评估帧设为 `now + N*30`，再评估条件。条件真也好、假也好都会重排；脚本不激活时不重排。
-- 我们的编译器写的是 `interval=0`（`experimental/mapio/mapscript.py` 里的 `new_script`），所以每帧都评估，上面这套用不上。
+- 我们的编译器写的是 `interval=0`（`lab/mapio/mapscript.py` 里的 `new_script`），所以每帧都评估，上面这套用不上。
 - OpenSAGE `Script.Execute` 自己的注释写着 "TODO: Is there an off-by-one error here?"，不可信。
 
 **一次性脚本（deactivate upon success）**（`SE` 里的 `executeScript`）
@@ -84,7 +84,7 @@
 
 ## 4. 我们用到的条件和动作：源码要点
 
-我们用到的名字从 `experimental/cnv/**/*.py` 里 grep 出来，再和 `experimental/mapio/script_catalog.json` 取交集：条件 19 个，动作 72 个。其中《将军》源码里有的如下，查不到的见第 6 节。
+我们用到的名字从 `lab/core/**/*.py` 里 grep 出来，再和 `lab/mapio/script_catalog.json` 取交集：条件 19 个，动作 72 个。其中《将军》源码里有的如下，查不到的见第 6 节。
 
 ### 4.1 区域、敌人清空
 
@@ -150,7 +150,7 @@
 - 《将军》靠 `VICTORY` / `DEFEAT` 动作结束任务（`SA` 里的 `doVictory` / `doDefeat`）：关窗、禁止输入、弹出胜/负窗口、`TheCampaignManager->SetVictorious(...)`，并启动 `startEndGameTimer`（`m_endGameTimer = 120` 帧，即 `FRAMES_TO_SHOW_WIN_LOSE_MESSAGE`）。
 - `ScriptEngine::update` 里只要 `m_endGameTimer >= 0` 就直接 `return`，所以**从下一帧起脚本停跑**。但**当前这一帧排在后面的脚本照常执行**：如果同一帧里后面又有一个脚本执行了 DEFEAT，它会再关一次窗、再 `SetVictorious(FALSE)`，最后生效的是后执行的那个。
 - `VictoryConditions::update`（同目录 `VictoryConditions.cpp`）只在多人游戏里起作用，单人战役不会自动判胜负。
-- **`"Mission Won"` / `"Mission Lost"` 旗标**：两份源码里都**搜不到**这两个字符串。"设这个旗标就结束任务"是红警3自己的机制，只有我们的实测为证（`experimental/cnv/checks/a7.py` 注释写着 "Mission Won ends the mission"）。它在帧内的什么时刻被读取、同一帧后面的脚本还跑不跑，源码里都查不到。后来查清了：读这两个旗标的是零售战役共用的库地图脚本，设旗标后还要 3～5 秒才结束，见第 8 节第 10 条。
+- **`"Mission Won"` / `"Mission Lost"` 旗标**：两份源码里都**搜不到**这两个字符串。"设这个旗标就结束任务"是红警3自己的机制，只有我们的实测为证（`lab/core/checks/a7.py` 注释写着 "Mission Won ends the mission"）。它在帧内的什么时刻被读取、同一帧后面的脚本还跑不跑，源码里都查不到。后来查清了：读这两个旗标的是零售战役共用的库地图脚本，设旗标后还要 3～5 秒才结束，见第 8 节第 10 条。
 
 ## 5. 同一帧里，一个动作造成的变化后面的脚本能不能马上看到
 
@@ -195,7 +195,7 @@
 
 ## 7. 与 sim.py、编译器现有假设的对照
 
-都是对照 `experimental/cnv/sim.py`（未提交的新文件）和 `plan.py` 读出来的。
+都是对照 `lab/core/simhost/sim.py`（未提交的新文件）和 `plan.py` 读出来的。
 
 | # | 现有假设 | 源码（《将军》） | 影响 |
 | --- | --- | --- | --- |
@@ -229,7 +229,7 @@
 
 ## 8. 红警3测试台实测（引擎线，2026-11-04）
 
-第 1～11 条只写测试台上量到的行为。每条后面括号里写了在哪个检查或录音里量的，检查用 `cnv_check <构建> <检查>` 重跑（多数在 `experimental/cnv/checks/engine_*.py`）。末尾"推断，未实测"一段是读程序得来、还没上测试台核对的，用之前要先补测。
+第 1～11 条只写测试台上量到的行为。每条后面括号里写了在哪个检查或录音里量的，检查用 `cnv_check <构建> <检查>` 重跑（多数在 `lab/core/checks/engine_*.py`）。末尾"推断，未实测"一段是读程序得来、还没上测试台核对的，用之前要先补测。
 
 1. **按种类数区内单位，数的是所有人的**（`engine_area`：`field`、`camp`）。`PLAYER_HAS_COMPARISON_UNIT_KIND_IN_TRIGGER_AREA` 不管条件里写的是哪个玩家都一样：敌方的读数是我方那 3 个；我方在敌营的读数是敌人那 2 个。按模板数（`..._UNIT_TYPE_IN_TRIGGER_AREA`）和 `SKIRMISH_PLAYER_HAS_UNITS_IN_AREA` 只数条件里写的那个玩家。所以"玩家在那里能打的少于 N 个"如果用按种类数来写，会把敌人、中立、盟友站在那里的也算进去。
 2. **"被玩家攻击"只看最后打它的那个单位还在不在**（`engine_attack`：`gone`）。`NAMED_ATTACKED_BY_PLAYER` 在打它的单位还在场时一直成立，两炮之间也成立；打它的单位一被删或被杀，下一帧就变假，哪怕目标还活着、刚被打掉三分之一血。它不是"曾经被这个玩家打过"。如果一击就死的单位（自爆类、被击落的飞机）是唯一打它的，只有被打的那一帧能抓到。
@@ -241,8 +241,8 @@
 6. **测试台会加速游戏时钟，音频按真实时间放**。`cnv_check` 默认按 ×8 跑；要逐秒截帧时会降到能跟上截帧的速度（每秒一帧大约 ×2.9，每 0.35 秒一帧是 ×1）。脚本帧、计时器、字幕框、对白面板都按游戏时钟走；`HAS_FINISHED_AUDIO` 等的是真实时间的音频。所以加速时一句对白要数更多帧才放完（×2.9 时 44 帧/音频秒，×8 时 33 游戏秒都没放完）。用音频长度定时间线的检查，要么在 ×1 下跑，要么只和同速度下的原版对白比。另外，测试台报的秒数是它自己估的，比任务里的计时器早约 2 秒；要对时间，用游戏计帧或任务自己的计时器。
 7. **对白面板是整块清空的**（`engine_dialog`：`stack`）。两句相隔 2 秒播放：第一句 1.0 秒出现，第二句约 3 秒时加在它下面（第一句往上挪一行）。两行一直同时在，到 7.7 秒还在，8.1 秒一起没了。第一句因此停了约 7 秒，比它单独播时的 5.5 秒长。也就是说，面板从最后一句出现起约 5 秒整块清空，每来一句就重新计时。sim 的 `PANEL_CLEAR`（5.4 秒，按整组清）和这个一致。
 8. **脚本按技能按钮时不看冷却**（`clone`：`twice`、`once`）。`NAMED_USE_COMMANDBUTTON_ABILITY` 在技能冷却中照样把技能放出去。量法：克隆体的"收买"冷却 10 秒，2 秒按一次收走身边的 A 工程师；4 秒把 B 工程师瞬移到它身边，5 秒再按，B 马上被收走。对照组同样瞬移、但不按第二次，B 要等到 20 秒第三次按才被收走，说明不是瞬移过去自己被收的。所以：关卡脚本发的技能不用等冷却；反过来，冷却也挡不住脚本连发，想限制就得自己在脚本里计时。冷却只拦玩家自己点按钮。只量了这一种技能，而且单位在电脑一方；玩家一方的单位、别种技能没量。
-9. **发一个配乐 cue，游戏自带的战况音乐就停了，之后不会自己恢复**（录音判读：构建 `musicdyncue` 对照 `musicdyntr`，`experimental/music/bench_listen.py`）。两个构建都在开局打开战况音乐，然后让敌人来打。不发 cue 的那次，交战后音乐转到激烈段，再转到劣势段。发了 cue 的那次，任务 20 秒发了一个行进段的 cue，此后一直放行进段，直到录音结束（约任务 135 秒），激烈、劣势一次都没出现。所以任何 `PATH_MUSIC_PLAY_EVENT` 都会关掉战况音乐，包括胜负时库脚本自动发的结束配乐（见第 10 条）。想让 cue 之后战况音乐接着管，得再发一次 `PATH_MUSIC_ENABLE_SPECIFIC_DYNAMIC_SYSTEM`；`PATH_MUSIC_ENABLE_RESUME_SYSTEM` 能不能恢复还没测。
-10. **`"Mission Won"` / `"Mission Lost"` 旗标由零售战役共用的库地图读取**。"设了旗标任务就结束"是测试台上看到的（`experimental/cnv/checks/a7.py`）。下面的时长和顺序是从游戏数据里的库地图脚本读出来的，没在测试台上掐表。零售战役地图都挂了一张叫 `Lib_End_Mission` 的库地图，加载时它的脚本并进来，读这两个旗标的就是它：
+9. **发一个配乐 cue，游戏自带的战况音乐就停了，之后不会自己恢复**（录音判读：构建 `musicdyncue` 对照 `musicdyntr`，`lab/music/bench_listen.py`）。两个构建都在开局打开战况音乐，然后让敌人来打。不发 cue 的那次，交战后音乐转到激烈段，再转到劣势段。发了 cue 的那次，任务 20 秒发了一个行进段的 cue，此后一直放行进段，直到录音结束（约任务 135 秒），激烈、劣势一次都没出现。所以任何 `PATH_MUSIC_PLAY_EVENT` 都会关掉战况音乐，包括胜负时库脚本自动发的结束配乐（见第 10 条）。想让 cue 之后战况音乐接着管，得再发一次 `PATH_MUSIC_ENABLE_SPECIFIC_DYNAMIC_SYSTEM`；`PATH_MUSIC_ENABLE_RESUME_SYSTEM` 能不能恢复还没测。
+10. **`"Mission Won"` / `"Mission Lost"` 旗标由零售战役共用的库地图读取**。"设了旗标任务就结束"是测试台上看到的（`lab/core/checks/a7.py`）。下面的时长和顺序是从游戏数据里的库地图脚本读出来的，没在测试台上掐表。零售战役地图都挂了一张叫 `Lib_End_Mission` 的库地图，加载时它的脚本并进来，读这两个旗标的就是它：
     - 旗标设上后，下一次脚本评估时就关掉玩家输入、收起界面、取消选择、关掉 EVA。
     - 赢：1 秒播"任务完成"语音，2 秒出胜利画面，3 秒开始淡出到黑，5 秒任务真正结束；同时把"输"的那条脚本关掉，并发结束配乐 `S_EndMissionWin`。
     - 输：先把"赢"的那条脚本关掉，1 秒播"任务失败"语音，2 秒开始淡出，3 秒任务结束；并发结束配乐 `S_EndMissionLose`。

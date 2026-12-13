@@ -4,9 +4,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
-import plan  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
+from plans import plan  # noqa: E402
 
 
 def mission():

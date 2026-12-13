@@ -4,10 +4,10 @@ a transport's passengers ENCLOSED, a contestable
 one's clearing bits; the passengers, the bits given each, the owner before and the listener's upgrades kept on the
 module, which the host's garrisons (simgarrison.Garrisons) find by interface. On the bench: engine_garrison in / hp /
 del, engine_transport load (docs/engine/garrison.md)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import pytest  # noqa: E402
 import engine.objects.garrison as simgarrison  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.orders import order as simorder, ability as simability  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402

@@ -2,7 +2,7 @@
 
 引擎线 B 第 5 轮（2026-11-06），ADR 0019 第二层。只答两个问题。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。本项没有写私有模型（只答问题，不对拍）。
 
-探针 `experimental/cnv/benches/body_death/state/checks.py#engine_crush`（`cnv_check engine_crush all`、`cnv_check engine_crush_b two`）。节日图西边草地，三条东西向车道相距 300，我方坦克在敌方目标西边 200，第 1 秒（Test Go）命令坦克开到目标东边 200（正好穿过目标）。**所有单位都设成禁火**，所以目标死了只能是被压死。计数器从 Go 起按帧累加。运行 `work/testbench/runs/CampCrushAll_mcp_1106_042112`、`CampCrushBTwo_mcp_1106_042416`。
+探针 `lab/core/benches/body_death/state/checks.py#engine_crush`（`cnv_check engine_crush all`、`cnv_check engine_crush_b two`）。节日图西边草地，三条东西向车道相距 300，我方坦克在敌方目标西边 200，第 1 秒（Test Go）命令坦克开到目标东边 200（正好穿过目标）。**所有单位都设成禁火**，所以目标死了只能是被压死。计数器从 Go 起按帧累加。运行 `work/testbench/runs/CampCrushAll_mcp_1106_042112`、`CampCrushBTwo_mcp_1106_042416`。
 
 | 车道 | 压的（CrusherLevel） | 被压的（CrushableLevel） | 读数 |
 | --- | --- | --- | --- |

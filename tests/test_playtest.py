@@ -1,11 +1,11 @@
-"""experimental/cnv/playtest.py (ADR 0025): the playtest edition starts the release mod from its own copy of the game with
+"""lab/core/modkit/playtest.py (ADR 0025): the playtest edition starts the release mod from its own copy of the game with
 the dev keys on; the Steam folder and the mod are not touched. The keys themselves are checked in the game by
-experimental/testbench/devkeys_check.py."""
+lab/testbench/devkeys_check.py."""
 import importlib.util
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_spec = importlib.util.spec_from_file_location('playtest', os.path.join(ROOT, 'experimental', 'cnv', 'playtest.py'))
+_spec = importlib.util.spec_from_file_location('modkit.playtest', os.path.join(ROOT, 'lab', 'core', 'modkit', 'playtest.py'))
 playtest = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(playtest)
 

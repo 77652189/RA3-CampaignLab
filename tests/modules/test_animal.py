@@ -1,11 +1,11 @@
 """The AnimalAIUpdate module (engine/modules/animal.py, A587): an idle civilian wanders off, one given its way or drawing
-none does not. On the bench: experimental/cnv/checks/engine_animal_e.py check w."""
+none does not. On the bench: lab/core/checks/engine_animal_e.py check w."""
 import math
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simsmall  # noqa: E402
 from engine.modules import locomotor  # noqa: E402
 
 CIV = ('<GameObject id="CNV_TestCiv" Side="Civilian" KindOf="INFANTRY"><Behaviors><AnimalAIUpdate id="AI" '

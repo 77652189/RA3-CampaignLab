@@ -5,13 +5,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_infship', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_infship', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_ship_configuration():
-    import build
+    from modkit import build
     import engine.objects.infiltrator as siminfiltrator
     import engine.data.units as simunits
     import re
@@ -34,7 +34,7 @@ def test_ship_configuration():
 
 
 def test_ship_clock_probe_contract():
-    import build
+    from modkit import build
     m, t, mod = build.resolve('engine_infship', 'c')
     assert len(mod) <= 15 and '_' not in mod
     assert build.show('engine_infship', 'c').endswith('contract: ok')
@@ -47,8 +47,8 @@ def test_ship_clock_probe_contract():
 
 def test_ship_entry_as_on_the_bench():
     """Only consume the enemy spy; leave friendly spy and both full-HP owners."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infship', 'a')
     s = sim.Sim(m, t).run(35)
     for start, end, expected in ((1, 7, [11100, 11100]), (20, 35, [1100, 11100])):
@@ -64,16 +64,16 @@ def test_ship_entry_as_on_the_bench():
 
 
 def test_ship_marker_identity_as_on_the_bench():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infship', 'a')
     s = sim.Sim(m, t).run(41)
     assert s.series and all(values[3] == 511 for _, values in s.series)
 
 
 def test_ship_wrong_kind_and_third_owner_as_on_the_bench():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infship', 'a')
     s = sim.Sim(m, t).run(41)
     assert s.series and all(values[2] in (0, 1) for _, values in s.series)
@@ -81,8 +81,8 @@ def test_ship_wrong_kind_and_third_owner_as_on_the_bench():
 
 @pytest.mark.xfail(strict=True, reason='E200 a墙钟匹配舰船1/0间歇，逐帧调度另验；见 work/re/e200_ship.md')
 def test_ship_discovery_wall_clock_as_on_the_bench():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infship', 'a')
     s = sim.Sim(m, t).run(41)
     for second, expected in ((11, 1), (18, 0), (19, 1), (20, 0), (21, 1),
@@ -94,8 +94,8 @@ def test_ship_discovery_wall_clock_as_on_the_bench():
 
 def test_ship_clock_sequence_as_on_the_bench():
     """engine_infship:c: entry 182, twenty pages each 31710, all 300 samples."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infship', 'c')
     s = sim.Sim(m, t).run(80)
     assert s.infiltrators.unit_observers

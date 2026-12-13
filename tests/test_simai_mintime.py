@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental' / 'cnv' / 'simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab' / 'core' / 'simhost' / 'simai_run.py')
 _run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_run)
 simai = _run.simai
@@ -28,7 +28,7 @@ NONE_BY = {'aiskmt2': 4721, 'aiskmt': 365 * 15}     # aiskmt2 watched to s367; a
 
 
 def _predict(name, advantage=None):
-    import build
+    from modkit import build
     mod = simai.model()
     m, _, _ = build.resolve(name, 'mt')
     data = mod['data'].AIData()

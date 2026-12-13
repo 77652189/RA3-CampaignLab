@@ -6,15 +6,15 @@ import pytest
 
 
 _spec = importlib.util.spec_from_file_location(
-    'kill_bootstrap', Path(__file__).resolve().parents[1] / 'experimental/cnv/simbench.py')
+    'kill_bootstrap', Path(__file__).resolve().parents[1] / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_kill_unmeasured_configuration_stays_a_gap():
     """No fling scaling, extra fields or other spy templates gain acceptance."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     m, t, _ = build.resolve('engine_infkill', 'a')
     s = sim.Sim(m, t)
@@ -49,8 +49,8 @@ def test_kill_unmeasured_configuration_stays_a_gap():
 @pytest.mark.xfail(strict=True, reason='E205 b敌间谍到s47仍存活，模型消耗；进入前置未闭合，见 work/re/e205_kill.md')
 def test_kill_credit_probe_entry_as_on_the_bench():
     """b actual s1..47=11100/11100/0; zero credit is not KILL acceptance."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infkill', 'b')
     s = sim.Sim(m, t).run(30)
     for start, end in [(1, 7), (18, 30)]:
@@ -60,7 +60,7 @@ def test_kill_credit_probe_entry_as_on_the_bench():
 
 def test_kill_phase_probe_contract():
     """Resolve the diagnostic before spending a game on its readouts."""
-    import build
+    from modkit import build
     m, t, _ = build.resolve('engine_infkill', 'c')
     assert len(t.counters) == 4
     names = {obj.name for obj in m.objects}
@@ -73,8 +73,8 @@ def test_kill_phase_probe_contract():
 @pytest.mark.xfail(strict=True, reason='E205 c派发到s36、消失到s46，原18..30窗口仍未闭合；不拟合墙钟，见 work/re/e205_kill.md')
 def test_kill_phase_probe_exact_readings_as_on_the_bench():
     """Preserve c actual four-line snapshots, including the failed prediction."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infkill', 'c')
     s = sim.Sim(m, t).run(52)
     for start, end, wanted in [(18, 30, [11100, 11100, 0, 1]),

@@ -7,10 +7,10 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('culprit_under_test', ROOT / 'experimental/testbench/culprit.py')
+_spec = importlib.util.spec_from_file_location('culprit_under_test', ROOT / 'lab/testbench/culprit.py')
 culprit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(culprit)
-_spec = importlib.util.spec_from_file_location('pytest_run_under_test', ROOT / 'experimental/testbench/pytest_run.py')
+_spec = importlib.util.spec_from_file_location('pytest_run_under_test', ROOT / 'lab/testbench/pytest_run.py')
 pytest_run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pytest_run)
 FIRST = 'test_sample.py::test_first'

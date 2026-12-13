@@ -1,4 +1,4 @@
-"""A4's music (experimental/music/a4.py) and the jump rules it is played by (ownmap.timeline): the map sends every
+"""A4's music (lab/music/a4.py) and the jump rules it is played by (ownmap.timeline): the map sends every
 mission event to its section, a playthrough goes through the transitions the story needs, jumps without PREP land
 on a segment's end and PREP cuts at once; the synthesizer's loops have no seam."""
 import os
@@ -11,8 +11,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from experimental.music import a4, ownmap, pfdx, synth  # noqa: E402
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'experimental', 'campaign')))
+from lab.music import a4, ownmap, pfdx, synth  # noqa: E402
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 RETAIL = Path(labpaths.WORK) / 'music' / 'retail'
@@ -21,7 +21,7 @@ RETAIL = Path(labpaths.WORK) / 'music' / 'retail'
 @pytest.fixture(scope='module')
 def music():
     if not (RETAIL / 'map.bin').exists():
-        pytest.skip('run experimental/music/extract.py first (needs the game)')
+        pytest.skip('run lab/music/extract.py first (needs the game)')
     names = json.loads((RETAIL / 'event_hashes.json').read_text())
     base = pfdx.parse((RETAIL / 'map.bin').read_bytes(), names)
     b, secs, lengths = a4.music_map(base)
@@ -119,7 +119,7 @@ def test_the_shell_plays_retail_music_as_retail_does():
     reaches copies of the retail nodes it reached, every one of them, the same graph by branches, playing streams
     after ours that are the retail streams of the originals; none of our sections is reached, none reaches ours."""
     if not (RETAIL / 'map.bin').exists():
-        pytest.skip('run experimental/music/extract.py first (needs the game)')
+        pytest.skip('run lab/music/extract.py first (needs the game)')
     base = pfdx.parse((RETAIL / 'map.bin').read_bytes(), json.loads((RETAIL / 'event_hashes.json').read_text()))
     b, secs, lengths = a4.music_map(base)
     ours = len(a4.stream_ms())
@@ -159,9 +159,9 @@ def test_the_shell_plays_retail_music_as_retail_does():
 
 def test_kept_streams_are_the_retail_streams_the_map_names():
     """extract.retail_streams reads the stream the retail sample table points at (its SNS offset / 0x80)."""
-    from experimental.music import extract, mus
+    from lab.music import extract, mus
     if not (RETAIL / 'track.cdata').exists():
-        pytest.skip('run experimental/music/extract.py first (needs the game)')
+        pytest.skip('run lab/music/extract.py first (needs the game)')
     base = pfdx.parse((RETAIL / 'map.bin').read_bytes(), json.loads((RETAIL / 'event_hashes.json').read_text()))
     rows = mus.read_directory((RETAIL / 'track.cdata').read_bytes())
     kept = a4.music_map(base)[0].kept
@@ -186,7 +186,7 @@ def test_sections_are_mixed_to_the_retail_balance():
 def test_the_choir_is_heard(monkeypatch):
     """The user heard no choir at first (2026-10-28: it sat 20-34 dB under the rest): where it sings, its loudest
     half-second is within 8 dB of everything else."""
-    from experimental.music import sampler
+    from lab.music import sampler
     real = sampler.choir
     for name in ('prep', 'tense', 'fierce', 'final'):
         full = a4.render(name)

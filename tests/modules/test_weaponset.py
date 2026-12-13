@@ -5,8 +5,8 @@ XML comment, a block the template Removes (the SDK compiler reads neither). Kept
 writes no WeaponSetUpdate holds no weapon (it inherits one: a gap Sim.add notes). Rules: docs/engine/weaponset.md;
 on the bench: benches/weapon/target_effects/checks.py#engine_weaponset. Step W2 (below): the WeaponSet module holds a thing's weapons and slots,
 armed by Sim.add, written back by the modifier pass, read through the body's forwards and in the frame record."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simcoverage  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from audit import simcoverage  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.modules import weaponset  # noqa: E402
 
@@ -119,7 +119,7 @@ def test_an_unconditioned_slot_keeps_its_power_calling_line():
 # --- step W2: the module holds the thing's weapons and slots ------------------------------------------------------
 
 def _world():
-    import simsmall
+    from simhost import simsmall
     return simsmall.small_world([('tank', 'AlliedAntiVehicleVehicleTech1', 'Player_1', 0.0, 0.0),
                                  ('plant', 'SovietPowerPlant', 'Player_1', 300.0, 0.0),
                                  ('tut', 'MR_LaserMtRushmore_Jefferson_Ready', 'Player_1', 600.0, 0.0)])
@@ -127,7 +127,7 @@ def _world():
 
 def test_the_module_holds_what_sim_add_armed_and_the_body_reads_it_through_forwards():
     import pytest
-    import simrecord
+    from simhost import simrecord
     from engine.kernel import interfaces
     s = _world()
     tank, plant, tut = s.bodies['tank'], s.bodies['plant'], s.bodies['tut']
@@ -200,7 +200,7 @@ BAZOOKA = 'JapanAntiVehicleInfantryPlasmaBazooka'      # PreAttackType PER_TARGE
 
 
 def test_the_clip_clock_is_the_shooters_by_weapon_key_and_a_copy_shares_it():
-    from simsmall import preload_clips
+    from simhost.simsmall import preload_clips
     from engine.kernel import interfaces
     s = _world()
     tank, tut = s.bodies['tank'], s.bodies['tut']
@@ -220,7 +220,7 @@ def test_the_clip_clock_is_the_shooters_by_weapon_key_and_a_copy_shares_it():
 
 
 def test_a_first_clip_loads_from_creation_unless_the_weapon_starts_full():
-    from simsmall import small_world
+    from simhost.simsmall import small_world
 
     s = small_world(model=False)
     s.own['ClipTank'] = '<AssetDeclaration>' + _tank('ClipTank', '''
@@ -278,8 +278,8 @@ def test_a_per_target_weapon_gates_only_its_shooter_and_that_target():
 
 
 def test_the_firing_state_is_left_out_of_the_frame_record_and_kept_by_a_snapshot():
-    import simrecord
-    import simsmall
+    from simhost import simrecord
+    from simhost import simsmall
     import engine.state.snapshot as simsnap
     from engine.kernel import interfaces
     objects = [('tank', 'AlliedAntiVehicleVehicleTech1', 'Player_1', 0.0, 0.0),
@@ -307,7 +307,7 @@ def test_a_second_set_block_arms_the_one_module_with_every_blocks_slots():
     readers (fight, weapon_sets) walk every block, so the thing has one WeaponSet holding what they read (INFERRED:
     how the game fires two sets is not measured). The same with the child block's id Main is review l's case."""
     from engine.kernel import interfaces
-    import simsmall
+    from simhost import simsmall
     ak = 'SovietAntiInfantryInfantryAK47'
     parent = _tank('CNV_RevParent', f'<WeaponSetUpdate id="Main"><WeaponSlotHardpoint ID="1"><Weapon '
                                     f'Ordering="PRIMARY_WEAPON" Template="{ak}" ObjectStatus="GENERIC_TOGGLE_STATE"/>'

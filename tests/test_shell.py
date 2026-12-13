@@ -1,4 +1,4 @@
-"""The campaign shell probe (experimental/cnv/shell.py, ADR 0014): a retail APT screen with our picture in it keeps every other
+"""The campaign shell probe (lab/core/modkit/shell.py, ADR 0014): a retail APT screen with our picture in it keeps every other
 byte of the stream, the template edits land where intended, and the mod's name is one the game starts with."""
 import importlib.util
 import os
@@ -11,20 +11,20 @@ from pathlib import Path
 import pytest
 # by file (G4; tests/guards/test_layers.py keeps helpers out of the top level)
 _tc = importlib.util.spec_from_file_location(
-    '_testcache', Path(__file__).resolve().parents[1] / 'experimental' / 'testbench' / 'testcache.py')
+    '_testcache', Path(__file__).resolve().parents[1] / 'lab' / 'testbench' / 'testcache.py')
 _testcache = importlib.util.module_from_spec(_tc)
 _tc.loader.exec_module(_testcache)
 content_key = _testcache.content_key
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / 'experimental' / 'video'))
+sys.path.insert(0, str(ROOT / 'lab' / 'video'))
 import apt_textures  # noqa: E402
-import package  # noqa: E402  (experimental/cnv)
+from modkit import package  # noqa: E402  (lab/core)
 import make_campnew2 as c2  # noqa: E402
-import shell  # noqa: E402
+from modkit import shell  # noqa: E402
 
 B = chr(92)
 ARCHIVE = Path(c2.splice_assets.DATA) / 'Apt.big'
@@ -139,7 +139,7 @@ def test_the_briefing_narration_events_are_renamed_to_ours_with_the_same_length_
 def test_a_recorded_narration_line_is_spoken_only_while_it_says_the_screens_words_and_joins_the_mods_one_voice_pack(
         tmp_path, monkeypatch):
     import json
-    from experimental.voice import pack
+    from lab.voice import pack
     here = tmp_path / 'zh' / 'SHELL'
     here.mkdir(parents=True)
     (here / 'manifest.json').write_text(json.dumps([{'event': 'CNV_SHELL_I_010100', 'text': '旧'},
@@ -433,7 +433,7 @@ def test_a_button_added_to_the_selection_panel_leaves_every_retail_byte_but_the_
 def test_a_level_with_the_panel_brings_the_speed_tiers_and_no_host():
     """D246 J2: formation.panel turns the cell on and adds CNVSync's 14 modifiers, one linked asset each (the dll's
     per-frame look finds them by id); a level that has a host already (it declares them) gets none twice."""
-    from parts import Mission, Unit
+    from modkit.parts import Mission, Unit
     from units import formation
     m = formation.panel(Mission(name='CampX', map=None, units=[]))
     assert (m.ext, m.ext_logs) == (True, ('uicell15',))
@@ -474,7 +474,7 @@ def test_the_chapter_lists_faction_icons_are_all_repainted():
 
 
 def test_the_talking_head_is_made_at_retails_size():
-    import to_vp6  # noqa: F401  (experimental/video)
+    import to_vp6  # noqa: F401  (lab/video)
     assert to_vp6.SIZES['head'] == shell.HEAD_SIZE == (512, 288)
 
 
@@ -580,7 +580,7 @@ def _written(spec):
 def test_a_check_as_a_layer_writes_the_map_the_merged_build_writes():
     """build.py --shell --check (ADR 0016 phase 2): the check rides on the plain mission as a layer, and the map it
     writes has the scripts, trigger areas and objects of the check merged into the mission (build.py --check)."""
-    import build
+    from modkit import build
     m, t, _ = build.resolve('a4', 'win')
     layer = package.check_layer(m, t)
     merged, layered = package.spec_of(m, t), package.spec_of(m, layers=(layer,))
@@ -611,7 +611,7 @@ def test_a_slot_with_no_targets_zooms_on_the_missions_own_objectives_and_neither
 
 def test_every_allied_level_publishes_where_its_objectives_send_the_player():
     """The source of the automatic targets: each level a1..a9 (build.LEVELS) has at least one objective with a place."""
-    import build
+    from modkit import build
     for name in (n for n in build.LEVELS if n.startswith('a')):
         m = build.MISSIONS[name][0]()
         assert package.goal_points(package.merged(m)), name
@@ -661,7 +661,7 @@ def test_a_campaign_of_levels_carries_each_on_its_own_map_and_keeps_the_editions
 
 
 def test_campaign_unites_voice_items_and_rejects_conflicting_ids(monkeypatch):
-    from voice_link import Later
+    from plans.voice_link import Later
 
     monkeypatch.setattr(shell, 'make_slots', lambda built, *_args, **_kwargs: shell.Shell(drawn=dict.fromkeys(built)))
     a_line = ('CNV_A1_001', 'a.wav', 'one', None)
@@ -724,7 +724,7 @@ def test_the_bench_walks_a_shells_chapter_list_into_the_chapter_asked(tmp_path):
     """I18: bench_start on the release shell stopped on the faction cards (its sidecar named no slot). Every shell build
     names one now; chapter=N picks level N and that level's map borders."""
     import json
-    sys.path.insert(0, str(ROOT / 'experimental' / 'testbench'))
+    sys.path.insert(0, str(ROOT / 'lab' / 'testbench'))
     import harness
     sku = tmp_path / 'CampX_1.0.skudef'
     sku.write_text('')
@@ -739,7 +739,7 @@ def test_the_bench_walks_a_shells_chapter_list_into_the_chapter_asked(tmp_path):
 def test_the_allied_end_cards_show_voss_not_retails_pin_up():
     """I21: the defeat card (tacticalendgamedialog) still showed retail's pin-up: the screen was not in SCREENS at all. The
     Allied victory and defeat cards' band is repainted, the rest of the textures (the other factions' posters) is not."""
-    sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
+    sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
     import apt_textures
     assert 'tacticalendgamedialog' in shell.SCREENS
     orig = apt_textures.originals('Apt.big', shell.APT + 'tacticalendgamedialog.')
@@ -758,7 +758,7 @@ def test_the_bench_keeps_the_menu_walk_as_half_size_frames(tmp_path):
     frame before the HUD. bench_start(menu_frames=S) keeps them as frames with no mission second, at half size."""
     import json
     from PIL import Image
-    sys.path.insert(0, str(ROOT / 'experimental' / 'testbench'))
+    sys.path.insert(0, str(ROOT / 'lab' / 'testbench'))
     import harness
     s = harness.Session()
     s.run_dir, s.mod = str(tmp_path), 'CampX'
@@ -774,7 +774,7 @@ def test_the_bench_keeps_the_menu_walk_as_half_size_frames(tmp_path):
 # ---- a retail instance other than a GameObject recompiled under its retail id (AIData:AIData, from global.xml): the
 # mission names it in Mission.replaces, packaging hands it to make_campnew7.OVERRIDE instead of EXTRA_OWN (which links
 # only ids the static streams lack), and the override pass picks BAB's instance by its full name (engine A round 184).
-# Here, not a file of their own: this file already reaches experimental/cnv and experimental/campaign (G4 ratchet).
+# Here, not a file of their own: this file already reaches lab/core and lab/campaign (G4 ratchet).
 import make_campnew7 as c7  # noqa: E402
 from benches.ai.production.checks import engine_aiskirm  # noqa: E402
 ck = engine_aiskirm()["shared"]

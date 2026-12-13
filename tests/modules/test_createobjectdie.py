@@ -3,9 +3,9 @@ DieMux.applies (death types, forbidden, required / exempt status), a death of ag
 stood (only one read off the template: the skirmish AI's late lifetime leaves nothing), any other death nothing, and a
 death in the air making the first airborne module's wrecks fall (World.create airborne). On the bench:
 benches/body_death/state/checks.py#engine_life (the ice core's wall), benches/body_death/state/checks.py#engine_crash_fall (the Apollo's wreck)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.objects.body as simbody  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces, module  # noqa: E402
 from engine.modules import createobjectdie as cod  # noqa: E402
 from engine.modules import locomotor  # noqa: E402

@@ -13,9 +13,9 @@ import pytest
 from test_mappage import ROOT, _a4, mappage
 
 te = mappage.terrain_edit
-JS = ROOT / 'experimental' / 'mappage' / 'terrain.js'
+JS = ROOT / 'lab' / 'mappage' / 'terrain.js'
 NODE = shutil.which('node')
-_spec = importlib.util.spec_from_file_location('terrain_rules', ROOT / 'experimental' / 'mapio' / 'terrain_rules.py')
+_spec = importlib.util.spec_from_file_location('terrain_rules', ROOT / 'lab' / 'mapio' / 'terrain_rules.py')
 tr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tr)
 
@@ -152,7 +152,7 @@ def test_apply_preview_reports_a_cast_point_made_steep(tmp_path):
 
 
 def test_lint_on_restores_platmap():
-    import contract
+    from modkit import contract
     import platmap
     before = (platmap.heights, platmap.walkable, dict(contract._DESIGN))
     with te.lint_on(_ground()):

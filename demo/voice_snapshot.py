@@ -19,9 +19,9 @@ LEVELS = ('A4', 'ICEENG')
 def make(out=CANDIDATES[1], level='a4'):
     """Needs the voice repository beside this one (and its recordings, for their lengths)."""
     import wave
-    import clips
-    import langs
-    import plan
+    from plans import clips
+    from modkit import langs
+    from plans import plan
     snap = dict(route={}, groups={}, lengths={}, clips=[])
     for lv in LEVELS:
         snap['groups'][lv] = langs.unit_groups(lv)
@@ -50,9 +50,9 @@ def find():
 
 
 def install(path):
-    import clips
-    import langs
-    import voice_link
+    from plans import clips
+    from modkit import langs
+    from plans import voice_link
     snap = json.load(open(path, encoding='utf-8'))
     langs.route = lambda level, lang: snap['route'][f'{str(level).upper()}/{lang}']
     langs.unit_groups = lambda level: snap['groups'].get(str(level).upper(), {})
@@ -71,5 +71,5 @@ def install(path):
 
 
 if __name__ == '__main__':
-    sys.path[:0] = [os.path.join(ROOT, 'experimental', 'cnv'), os.path.join(ROOT, 'experimental', 'campaign')]
+    sys.path[:0] = [os.path.join(ROOT, 'lab', 'core'), os.path.join(ROOT, 'lab', 'campaign')]
     print(make())

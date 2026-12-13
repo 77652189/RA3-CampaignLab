@@ -1,4 +1,4 @@
-"""The proxy player's target rules (experimental/cnv/proxy/player.py): what cannot be aimed at, an escort level's leash, a
+"""The proxy player's target rules (lab/core/proxy/player.py): what cannot be aimed at, an escort level's leash, a
 refused attack, defending by attack-move. Pins the playtester's behaviour (INFERRED rules), not retail."""
 from proxy import player as pp
 from proxy import world as pw

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('filter_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('filter_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import Peers  # noqa: E402
@@ -28,8 +28,8 @@ def test_meta_filter_replays_native_ground_dispatch(check, lane, frame, centre, 
     Arrival frame/centre are native inputs, same-frame dispatch INFERRED.
     Aircraft exclusion remains unproved, so it is excluded from this assertion.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe

@@ -11,7 +11,7 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CNV = ROOT / 'experimental' / 'cnv'
+CNV = ROOT / 'lab' / 'core'
 
 
 def _load(name, path):
@@ -22,7 +22,7 @@ def _load(name, path):
 
 
 # loaded by file: simcoverage.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-sc = _load('simcoverage', CNV / 'simcoverage.py')
+sc = _load('audit.simcoverage', CNV / 'audit/simcoverage.py')
 _LAYERS = _load('test_sim_layers_registry', ROOT / 'tests' / 'test_sim_layers.py')
 LAYER_OF = _LAYERS.LAYER_OF
 
@@ -56,7 +56,7 @@ def test_reading_sim_py_by_name_would_be_caught():
     out of sim.py: the guard above sees it."""
     old = ('sim', 'engine.data.units', 'simproxy')
     code = set().union(*(sc.code_strings(sc.enginefiles.file_of(m)) for m in old))
-    status = set(sc.STATUS_TEST.findall((CNV / 'sim.py').read_text(encoding='utf-8'))) | {'IN_STASIS'}
+    status = set(sc.STATUS_TEST.findall((CNV / 'simhost/sim.py').read_text(encoding='utf-8'))) | {'IN_STASIS'}
     missed = uncounted(code, status)
     assert ('engine.script.cond_vision', 'status', 'SHROUD_REVEAL_TO_ALL') in missed
     assert ('engine.objects.heal', 'status', 'GENERIC_TOGGLE_STATE') in missed

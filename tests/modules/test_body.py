@@ -5,7 +5,7 @@ replaces (immortal_body / manager_body / prop_body / max_health and Sim.add's he
 work/re/sim_split/b2_draft/b2_census.py: 3448 retail + 520 own templates, no difference."""
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.data.units as simunits  # noqa: E402
 from engine.modules import body  # noqa: E402
 
@@ -14,7 +14,7 @@ BASE = ('<GameObject id="CNVBodyBase"><Body><ActiveBody id="B" MaxHealth="400"/>
 
 
 def test_bare_body_health_defaults_and_writes_require_body_module():
-    import sim
+    from simhost import sim
 
     bare = sim.Body('bare', 'ProbeBare', 'P', 0., 0.)
     assert bare.hp == bare.max_hp == bare.health == 100.0
@@ -88,7 +88,7 @@ def test_a_campaign_override_is_read_first_as_max_health_reads_it():
 # --- step B2b: the module (one a thing, made by Sim.add; hp / max_hp / health_floor its state)
 
 def _world(*objects):
-    import simsmall
+    from simhost import simsmall
     return simsmall.small_world([(n, t, 'Player_1', 0.0, 0.0) for n, t in objects], model=False)
 
 
@@ -167,7 +167,7 @@ def test_the_fields_live_on_the_module_read_only_on_the_body_and_recorded_by_the
 
 def test_the_last_damage_and_the_indestructible_flag_live_on_the_module_step_b3():
     import pytest
-    import sim
+    from simhost import sim
     import engine.script.act_object as simact_object
     from engine.ports.observe import Observe
     s = _world(('p', 'AlliedPowerPlant'), ('q', 'AlliedPowerPlant'))
@@ -242,7 +242,7 @@ def test_a_damage_kill_keeps_its_bits_readable_that_frame_on_the_module_step_b4a
 def test_a_killed_prop_that_stays_is_counted_until_deleted():
     """engine_block gk: a killed GV_Ring02 (no die module) stays with NO_COLLISIONS and a status count sees it; a
     NAMED_DELETE after the kill takes it out of the count (review tt P2 #4)."""
-    import simsmall
+    from simhost import simsmall
     from engine.script.cond_object import player_has_number_objects_with_object_status as count
     s = simsmall.small_world([('cage', 'GV_Ring02', 'Player_1', 300, 300)], model=False)
     cage, ask = s.bodies['cage'], ('Player_1', 2, 1, 'NO_COLLISIONS')
@@ -256,7 +256,7 @@ def test_a_killed_prop_that_stays_is_counted_until_deleted():
 def test_an_object_count_kept_past_its_list_growing_is_asked_again_at_a_death():
     """engine_scripts7 list: PLAYER_HAS_OBJECT_COMPARISON keeps its answer till the objects change, a type added to
     the list later unseen; a death (any player's, the body still lying) is a change (review 1125 P2 C)."""
-    import simsmall
+    from simhost import simsmall
     from engine.script.cond_object import player_has_object_comparison as has
     s = simsmall.small_world([('a', 'AlliedPowerPlant', 'Player_1', 300, 300),
                               ('b', 'SovietPowerPlant', 'Player_1', 600, 300),

@@ -1,4 +1,4 @@
-"""Our 9 levels' share of the inventory, engine A's parts (experimental/cnv/inventory_levels.py ->
+"""Our 9 levels' share of the inventory, engine A's parts (lab/core/audit/inventory_levels.py ->
 docs/engine/inventory-levels-a.md, ADR 0026 stop condition 1): generated on demand from the inventory's items."""
 import importlib.util
 import os
@@ -8,22 +8,22 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # loaded by file (guard G4: no new sys.path edits); the module puts the cnv folders on the path itself
-_spec = importlib.util.spec_from_file_location('inventory_levels',
-                                               os.path.join(ROOT, 'experimental', 'cnv', 'inventory_levels.py'))
+_spec = importlib.util.spec_from_file_location('audit.inventory_levels',
+                                               os.path.join(ROOT, 'lab', 'core', 'audit', 'inventory_levels.py'))
 inventory_levels = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(inventory_levels)
-import inventory  # noqa: E402  (on the path now)
+from audit import inventory  # noqa: E402  (on the path now)
 
 pytestmark = pytest.mark.skipif(
     not os.path.isdir(inventory.RETAIL_SCRIPTS) or not os.path.isdir(inventory_levels.rm.SAGEXML)
-    or not __import__('sim').engine_model(),
+    or not __import__('simhost.sim').sim.engine_model(),
     reason='needs the retail scripts cache, the SDK data and the private engine model: the states depend on them')
 
 
 def test_the_level_scope_a_page_is_generated_from_the_items(tmp_path, monkeypatch):
     from test_inventory import items as all_items
 
-    # generated on demand (not committed, ADR 0030): python -I -X utf8 experimental/cnv/inventory_levels.py --write;
+    # generated on demand (not committed, ADR 0030): python -I -X utf8 lab/core/audit/inventory_levels.py --write;
     # its rows carry the inventory's states (plus 0-use rows for a weapon form the inventory has no refinement of)
     items = [i for i in all_items() if i['part'] in inventory_levels.PARTS]
     scope, missing = inventory_levels.level_scope()

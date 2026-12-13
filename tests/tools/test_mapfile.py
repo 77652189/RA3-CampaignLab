@@ -8,12 +8,12 @@ import pathlib
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('maprender', ROOT / 'experimental' / 'campaign' / 'maprender.py')
+_spec = importlib.util.spec_from_file_location('maprender', ROOT / 'lab' / 'campaign' / 'maprender.py')
 maprender = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(maprender)                         # puts experimental/campaign on the path
+_spec.loader.exec_module(maprender)                         # puts lab/campaign on the path
 mapscript, mapterrain = maprender.mapscript, maprender.mapterrain
 
-MAPS = ROOT / 'experimental' / 'cnv' / 'maps'
+MAPS = ROOT / 'lab' / 'core' / 'maps'
 WORLDBUILDER = MAPS / 'a1art-game.map'
 GAME_MAPS = os.path.join(mapscript.mapfile.DATA, 'MapsCampaign.big')
 needs_game = pytest.mark.skipif(not os.path.exists(GAME_MAPS), reason='no game data')

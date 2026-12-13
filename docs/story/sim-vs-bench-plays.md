@@ -1,10 +1,10 @@
 # 对照局：同一份打法在模拟器和测试台上跑（ADR 0023 第 1 条第三个前提）
 
-关卡线 2026-11-08 建。做法：把 `experimental/cnv/plays/<关>.txt`（玩家打法剧本）编译成关卡自己的脚本动作（`派` = `ATTACK_MOVE_NAMED_UNIT_TO`，`造` = `CREATE_NAMED_ON_TEAM_AT_WAYPOINT`，`删除` / `摧毁` / `旗标`；时间 = 任务开始时设的计时器，或 `<旗>+<秒>` = 旗升起后设的计时器），做成每关的 `play` 检查。模拟器跑的是**同一份**编译后的脚本，所以两边的差别只来自游戏规则，不来自翻译（`tests/test_playcheck.py` 验：编译版和模拟器原生剧本结局一致）。
+关卡线 2026-11-08 建。做法：把 `lab/core/plays/<关>.txt`（玩家打法剧本）编译成关卡自己的脚本动作（`派` = `ATTACK_MOVE_NAMED_UNIT_TO`，`造` = `CREATE_NAMED_ON_TEAM_AT_WAYPOINT`，`删除` / `摧毁` / `旗标`；时间 = 任务开始时设的计时器，或 `<旗>+<秒>` = 旗升起后设的计时器），做成每关的 `play` 检查。模拟器跑的是**同一份**编译后的脚本，所以两边的差别只来自游戏规则，不来自翻译（`tests/test_playcheck.py` 验：编译版和模拟器原生剧本结局一致）。
 
 ```
-python -I -X utf8 experimental/cnv/playcheck.py <关>              # 编译后的脚本和这个检查的期望
-python -I -X utf8 experimental/cnv/playcheck.py <关> sim          # 模拟器读数：结果、旗升起的秒、各阶段开始的秒
+python -I -X utf8 lab/core/modkit/playcheck.py <关>              # 编译后的脚本和这个检查的期望
+python -I -X utf8 lab/core/modkit/playcheck.py <关> sim          # 模拟器读数：结果、旗升起的秒、各阶段开始的秒
 cnv_check <关> play                                               # 测试台（a1 a3 a6 a9 j7 已注册；a7 a8 的剧本能编，检查没注册，等模拟器那边稳了）
 ```
 

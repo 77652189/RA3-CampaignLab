@@ -4,9 +4,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-import plan  # noqa: E402
-import plancheck  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+from plans import plan  # noqa: E402
+from plans import plancheck  # noqa: E402
 
 
 def test_a_building_in_the_cleared_site_is_a_problem():

@@ -1,4 +1,4 @@
-"""What the plan simulator does not understand (experimental/cnv/simcoverage.py): every level's list of things it makes and
+"""What the plan simulator does not understand (lab/core/audit/simcoverage.py): every level's list of things it makes and
 the simulator silently ignores must be the register of known gaps (KNOWN) -- a new unmodelled thing turns this red, and a
 register entry nothing matches any more is stale. Skipped where the engine model is not on this computer (the script
 engine's own names are told from it)."""
@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simcoverage.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simcoverage', ROOT / 'experimental' / 'cnv' / 'simcoverage.py')
+_spec = importlib.util.spec_from_file_location('audit.simcoverage', ROOT / 'lab' / 'core' / 'audit' / 'simcoverage.py')
 sc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sc)
 

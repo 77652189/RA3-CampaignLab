@@ -2,8 +2,8 @@
 effect; simmodifier.modify / aura_tick). Bench: docs/engine/upgrades.md 1 (an upgrade taken away takes its modifier),
 2 (RANGE the weapon only, VISION the sight), 4 (INVULNERABLE + UNDER_IRON_CURTAIN; a Duration hung through an upgrade
 still runs out), 5 (the stasis zone: an aura, everyone within stops, free within 1 s of the zone's going)."""
-from test_plans import named, small  # (puts experimental/cnv on the path)  # noqa: F401, I001
-import sim  # noqa: E402
+from test_plans import named, small  # (puts lab/core on the path)  # noqa: F401, I001
+from simhost import sim  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 import engine.ports.templates as tport
 import engine.world.handle as simworld  # noqa: E402

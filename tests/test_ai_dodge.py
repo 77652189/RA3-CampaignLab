@@ -7,16 +7,16 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
 
 
 def test_micro_dodge_fixture_changes_only_the_switch():
-    import build
-    from contract import contract
-    from model import merged
+    from modkit import build
+    from modkit.contract import contract
+    from modkit.model import merged
 
     views = []
     for name, enabled in (('aidodgeon', 'true'), ('aidodgeoff', 'false')):
@@ -91,9 +91,9 @@ def test_micro_dodge_replay_expires_the_native_threat(dodge_replay):
 
 
 def test_micro_dodge_timing_fixture_changes_only_fixed_wait():
-    import build
-    from contract import contract
-    from model import merged
+    from modkit import build
+    from modkit.contract import contract
+    from modkit.model import merged
 
     views = []
     for name, wait in (('aidodgezero', '0s'), ('aidodgetwo', '2s')):

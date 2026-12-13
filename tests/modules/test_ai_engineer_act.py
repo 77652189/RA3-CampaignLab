@@ -3,7 +3,7 @@ target is the AI's, gone, or no member can take it. The whole-run reading is ben
 (skirmish_ai_engineer_tactic_captures_the_derrick)."""
 from types import SimpleNamespace as NS
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 import engine.ai.core as simai  # noqa: E402
 
 

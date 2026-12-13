@@ -10,7 +10,7 @@
 
 用户定的方向是先看原版后几关和起义时刻战役的共同做法，"这是一个服务性的需求，更多考虑玩家的游戏体验，而不是合理性"。
 
-数字来自 `experimental/campaign/mapstudy.py`，量了原版全部 27 张战役图和起义时刻的 13 张。每张图的结果和俯视图在 `work/mapstudy/<图名>.json / .png`，`mapstudy.py --table` 出总表。下文"中位数"去掉了 4 张不建基地的突击队关：尤里子三关和罗马尼亚。高度单位是游戏世界单位，水面在 200。
+数字来自 `lab/campaign/mapstudy.py`，量了原版全部 27 张战役图和起义时刻的 13 张。每张图的结果和俯视图在 `work/mapstudy/<图名>.json / .png`，`mapstudy.py --table` 出总表。下文"中位数"去掉了 4 张不建基地的突击队关：尤里子三关和罗马尼亚。高度单位是游戏世界单位，水面在 200。
 
 ## 1. 任务目标
 
@@ -35,7 +35,7 @@
   - 主目标的加码版：救出全部科学家。
   - 奖励多半就是占到的建筑本身，其次是钱（2500）、电力、转过来的部队。
 
-我们的做法（`experimental/cnv/parts.py` 的 `Goal`，已用在 A4、J4、A7、A8）：
+我们的做法（`lab/core/modkit/parts.py` 的 `Goal`，已用在 A4、J4、A7、A8）：
 - 关卡声明目标时写明主目标还是奖励目标、标记挂在哪些角色或路点上（`show`）。
 - 编图时自动生成"开局 2 秒起每隔 4 秒亮一个"的脚本。
 - 关卡脚本用 `m.done()` / `m.failed()` 完成或失败一个目标，标记跟着摘掉。
@@ -81,7 +81,7 @@
   - 挡路的大建筑和墙（塑造路线）；
   - 科技建筑。
 - 纯装饰（树、贴花）按"美术最后"放到最后统一做（用户 2026-10-23："这个也可以靠后做，但至少要加入矿脉"）。
-- 2026-10-26 起三张图都用**原版物体**摆了布景（自制美术仍放最后）：`experimental/campaign/platprops.py`。
+- 2026-10-26 起三张图都用**原版物体**摆了布景（自制美术仍放最后）：`lab/campaign/platprops.py`。
   - 地图模块发布 `SCENERY`：成片的树林（噪声分出林子和空地）、沿路的路灯/栅栏/行道树、面朝街道的民房、崖脚的石头、水边的树和石头。
   - 布景自动避开所有道路、坡道、地点（建筑位整块避开）、矿、科技建筑、桥头；树、灌木这类能被压倒或穿过的东西可以进地点圈的外半圈。
   - 地图检查（`platmap.lint`）和测试守着：布景不压路、不压地点；任何关卡或测试摆的单位、路点都不落在布景上。
@@ -89,7 +89,7 @@
 
 ### 4.1 新地图怎么画轮廓、加布景（做法）
 
-例子：`experimental/cnv/maps/niagara.py`、`festival.py`；岛图（没有 LAYOUT 的噪声地形）见 `island.py`。
+例子：`lab/core/maps/niagara.py`、`festival.py`；岛图（没有 LAYOUT 的噪声地形）见 `island.py`。
 
 1. **轮廓。** 形状用 `platmap.poly(platmap.wobble(点列, 幅度, 种子, keep=[(x, y, r)…]), 层)`。
    - `wobble` 把边切成约 90 一段，按位置的平滑噪声左右推（平均约等于幅度，最多两倍）；原来的顶点不动，`keep` 圈里不弯。
@@ -128,7 +128,7 @@
 - **口子**：`Layout(gaps=[Gap(x, y, 宽度, 说明)])`。LINT 量那一点能走的宽度（悬崖、水和地图摆的墙段都算挡），和写的宽度差不能超过 20。节日地图三个广场门写的是 120（坡道宽），实测 130，长 200 的冰墙封得住。
 - **据点**：`platmap.strongpoint(x, y)` 给出一栋能驻军的民房（默认 `MJ_Structure_04`），地图把它放进 `OBJECTS`，起个名字，再放进模块常量 `STRONGPOINTS = {名字: Obj}`。任务用 `m.strongpoint(名字)` 拿它的物体名写脚本，`cnv_show` 会列出来。
 - **墙**：`platmap.wall_line(折线, gaps=[(x, y, 宽度)])` 沿线摆宫墙段 `MJ_PalaceWall01`，每段长 60、间隔 54（互相压一点），口子两头的墙段正好卡在口子边上，每个拐角再补一段（不补的话两边的墙段在拐角接不上，留约 10 的缝，2026-10-28 札幌返工图的 2 号广场封了门还进得去）。墙段可以顺着悬崖脚摆，只要求在旱地上，不要求平地。测试台确认过：宫墙拦得住步兵，原版的篱笆和石栏拦不住（`fence bar`）。墙段也算进 LINT 的"能不能走"，墙上的口子可以再用 `Gap` 量。
-- **对照原版**：`cnv_preview` 最后几行 `TERRAIN` 拿 `docs/design/teardowns/data/terrain_measure.py` 的量法量这张图，对照 40 张原版图的四分位范围：主路过几个隘口、主路旁有高地的比例、隘口、路口密度、能上去的高台、坡道、能驻军的建筑、墙段、任务用到的比例、空地块、远景。偏离原版范围的项后面标 `←`。命令行：`python -I -X utf8 experimental/campaign/terrainref.py <预览出来的 .map>`。
+- **对照原版**：`cnv_preview` 最后几行 `TERRAIN` 拿 `docs/design/teardowns/data/terrain_measure.py` 的量法量这张图，对照 40 张原版图的四分位范围：主路过几个隘口、主路旁有高地的比例、隘口、路口密度、能上去的高台、坡道、能驻军的建筑、墙段、任务用到的比例、空地块、远景。偏离原版范围的项后面标 `←`。命令行：`python -I -X utf8 lab/campaign/terrainref.py <预览出来的 .map>`。
 
 ### 4.3 设计感：原版实测（2026-11-08）
 
@@ -155,7 +155,7 @@
 
 ## 6. 落到我们的地图上（检查单）
 
-地图用 `experimental/campaign/platmap.py` 按"台地 + 坡道 + 水道 + 桥"声明（例子：`experimental/cnv/maps/festival.py`）。每次改完先跑 `build.py <关> --preview`（打出 LINT 和地图路径），再对那张图跑 `experimental/campaign/mapstudy.py --ours <路径>` 和 `terrainref.py <路径>`，十几秒出结果（原来 MCP 的 cnv_preview 就是这三步，12-12 退役）。设计检查（`platmap.lint`，`tests/test_maps.py` 守着）和下面几条里能量化的，它都会对照原版范围报出来：
+地图用 `lab/campaign/platmap.py` 按"台地 + 坡道 + 水道 + 桥"声明（例子：`lab/core/maps/festival.py`）。每次改完先跑 `build.py <关> --preview`（打出 LINT 和地图路径），再对那张图跑 `lab/campaign/mapstudy.py --ours <路径>` 和 `terrainref.py <路径>`，十几秒出结果（原来 MCP 的 cnv_preview 就是这三步，12-12 退役）。设计检查（`platmap.lint`，`tests/test_maps.py` 守着）和下面几条里能量化的，它都会对照原版范围报出来：
 
 - [ ] 建基地的关：开局 1000 以内有一组矿，全图 6～20 个，敌方基地旁和争夺区也有。
 - [ ] 平地占陆地 75% 以上；高差用 80 一级的台地 + 窄悬崖 + 少数坡道做，不用连续缓坡。

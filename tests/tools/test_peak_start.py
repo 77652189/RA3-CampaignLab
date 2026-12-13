@@ -1,4 +1,4 @@
-"""The peak benchmark from a snapshot (step S 11c-2; experimental/cnv/simbench_peak.py ai_start / run_ai(start=)):
+"""The peak benchmark from a snapshot (step S 11c-2; lab/core/simhost/simbench_peak.py ai_start / run_ai(start=)):
 the scene's start taken once and kept, read back the next time (the same file, its sha in the result), taken again
 with a line when none is kept or restore refuses it, and the run timed from it a world that goes on. Guard 7's
 ai_crush1 here (a short AI task; the benchmark's own scene is too long to take in a test)."""
@@ -7,12 +7,12 @@ import json
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 import engine.ai.core as simai  # noqa: E402
 import engine.state.ai_snapshot as simaisnap  # noqa: E402
-import simbench_peak  # noqa: E402
-import simrecord  # noqa: E402
-import snapfile  # noqa: E402
+from simhost import simbench_peak  # noqa: E402
+from simhost import simrecord  # noqa: E402
+from simhost import snapfile  # noqa: E402
 
 SCENE = simrecord.TASKS['ai_crush1'][1]
 AT = 4.0

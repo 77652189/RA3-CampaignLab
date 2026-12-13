@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'experimental' / 'cnv' / f'{name}.py')
+    spec = importlib.util.spec_from_file_location(name, ROOT / 'lab' / 'core' / (name.replace('.', '/') + '.py'))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -45,7 +45,7 @@ def over_ceiling(counts, ceilings=REGISTER_CEILING):
 
 
 def test_the_bench_registers_only_shrink():
-    grew = over_ceiling(register_counts(_load('inventory'), _load('inventory_ai')))
+    grew = over_ceiling(register_counts(_load('audit.inventory'), _load('audit.inventory_ai')))
     assert not grew, (f'{grew}: a hand-written 已对拍 register grew -- put the reading into '
                       'checks/<bench>.readings.toml (docs/engine/testing.md) instead')
 
@@ -64,12 +64,12 @@ def test_a_register_that_grows_is_caught():
 # the list in the same change (a stale line would let a test of that name come back).
 
 BASELINE = ROOT / 'tests' / 'guards' / 'bench_tests_baseline.txt'
-inventory = _load('inventory')
+inventory = _load('audit.inventory')
 
 
 def _affected_tests():
     spec = importlib.util.spec_from_file_location('affected_tests_bt',
-                                                  ROOT / 'experimental' / 'testbench' / 'affected_tests.py')
+                                                  ROOT / 'lab' / 'testbench' / 'affected_tests.py')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -272,12 +272,12 @@ def test_a_new_bench_test_in_a_tree_is_caught(tmp_path):
 
 def test_no_stale_bench_paths():
     paths = subprocess.check_output(
-        ['git', 'ls-files', '-z', '--', 'experimental', 'tests', 'docs',
+        ['git', 'ls-files', '-z', '--', 'lab', 'tests', 'docs',
          ':(exclude)docs/adr', ':(exclude)docs/archive'],
         cwd=ROOT,
     ).decode('utf-8').split('\0')[:-1]
     assert paths, 'no tracked files to scan'
-    cnv = 'experimental/cnv/'
+    cnv = 'lab/core/'
     pattern = re.compile(
         rb'(?<![\w-])(?:experimental[/\\]cnv[/\\]checks[/\\](?:[\w-]+[/\\])*[\w-]+(?:\.[\w-]+)+'
         rb'|missions[/\\][\w-]+_bench\.py)(?![\w/\\-])'

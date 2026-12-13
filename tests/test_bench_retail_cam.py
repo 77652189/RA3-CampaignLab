@@ -10,7 +10,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # loaded by file (guard G4: no new sys.path edits); harness puts its own folder on the path
-_spec = importlib.util.spec_from_file_location('harness', os.path.join(ROOT, 'experimental', 'testbench', 'harness.py'))
+_spec = importlib.util.spec_from_file_location('harness', os.path.join(ROOT, 'lab', 'testbench', 'harness.py'))
 harness = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(harness)
 import calib  # noqa: E402  (on the path now)

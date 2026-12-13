@@ -1,6 +1,6 @@
 """The readers of the simulator's source know the parts by their full names (ADR 0029 step 10-0, refactor line R2):
-before step 10 moves sim*.py into experimental/cnv/engine/, the tools that read the source instead of importing it --
-cnv/enginefiles.py (module name <-> file), simcoverage.sim_files / sim_code, testbench/affected_tests.py's import graph
+before step 10 moves sim*.py into lab/core/engine/, the tools that read the source instead of importing it --
+core/simhost/enginefiles.py (module name <-> file), simcoverage.sim_files / sim_code, testbench/affected_tests.py's import graph
 -- already follow `import engine.world.base`, `from engine.objects import mend as simmend` and
 `from engine.objects.mend import Mend`. A fake tree under tmp_path; nothing here moves a real file."""
 import ast
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CNV = ROOT / 'experimental' / 'cnv'
+CNV = ROOT / 'lab' / 'core'
 
 
 def _load(name, path):
@@ -19,9 +19,9 @@ def _load(name, path):
     return mod
 
 
-ef = _load('enginefiles', CNV / 'enginefiles.py')
-sc = _load('simcoverage', CNV / 'simcoverage.py')
-at = sys.modules.get('affected_tests') or _load('affected_tests', ROOT / 'experimental' / 'testbench' / 'affected_tests.py')
+ef = _load('simhost.enginefiles', CNV / 'simhost/enginefiles.py')
+sc = _load('audit.simcoverage', CNV / 'audit/simcoverage.py')
+at = sys.modules.get('affected_tests') or _load('affected_tests', ROOT / 'lab' / 'testbench' / 'affected_tests.py')
 
 SIM = '''from engine.objects import mend as simmend
 import engine.world.base as base
@@ -37,9 +37,9 @@ class Sim:
         return go()
 '''
 CNV_FILES = {
-    'sim.py': SIM,
-    'simproxy.py': 'import sim\n',
-    'simshow.py': 'import sim\nSHOWN = "NotAPart"\n',
+    'simhost/sim.py': SIM,
+    'simhost/simproxy.py': 'import sim\n',
+    'analysis/simshow.py': 'import sim\nSHOWN = "NotAPart"\n',
     'simold.py': 'OLD = "OldStyle"\n',
     'engine/__init__.py': '',
     'engine/objects/__init__.py': '',
@@ -57,8 +57,8 @@ TEST_FILES = {
 
 
 def fake(tmp_path):
-    cnv = tmp_path / 'experimental' / 'cnv'
-    for rel, text in {**{f'experimental/cnv/{k}': v for k, v in CNV_FILES.items()}, **TEST_FILES}.items():
+    cnv = tmp_path / 'lab' / 'core'
+    for rel, text in {**{f'lab/core/{k}': v for k, v in CNV_FILES.items()}, **TEST_FILES}.items():
         p = tmp_path / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding='utf-8')
@@ -98,9 +98,9 @@ def test_simcoverage_counts_the_parts_under_engine(tmp_path):
 def test_affected_tests_picks_by_full_name_imports(tmp_path):
     fake(tmp_path)
     g = at.ImportGraph(str(tmp_path))
-    mend = 'experimental/cnv/engine/objects/mend.py'
-    assert mend in g.sim_files() and 'experimental/cnv/engine/orders/move.py' in g.sim_files()
-    assert 'experimental/cnv/simshow.py' not in g.sim_files()
+    mend = 'lab/core/engine/objects/mend.py'
+    assert mend in g.sim_files() and 'lab/core/engine/orders/move.py' in g.sim_files()
+    assert 'lab/core/analysis/simshow.py' not in g.sim_files()
     assert g.handles()['engine.objects.mend'] == {'patch'}
     assert g.users(mend) == {'tests/test_mend.py', 'tests/test_facade.py::test_x'}
     src = at.Source(SIM)

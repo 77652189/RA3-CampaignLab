@@ -12,13 +12,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def _load(name):
     # loaded by file: the cnv modules put their folders on the path themselves (guard G4)
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'experimental' / 'cnv' / (name.replace('.', '/') + '.py'))
+    spec = importlib.util.spec_from_file_location(name, ROOT / 'lab' / 'core' / (name.replace('.', '/') + '.py'))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-_load('sim')        # engine.data.units imports `engine.x`; sim.py puts its folder on the path (alone it failed, A538)
+_load('simhost.sim')        # engine.data.units imports `engine.x`; sim.py puts its folder on the path (alone it failed, A538)
 simunits = sys.modules.setdefault('engine.data.units', _load('engine.data.units'))
 
 HAMMER = 'SovietAntiVehicleVehicleTech1'

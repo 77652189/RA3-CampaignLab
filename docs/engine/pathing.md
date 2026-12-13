@@ -2,7 +2,7 @@
 
 引擎线第 10 轮（2026-11-04），按 ADR 0017 往下一层。写法照 `script-semantics.md`：**码** = 读了游戏程序；**测** = 测试台；**推断，未实测** = 只从资料推出来。反编译细节只在 `work/re/`（不进仓库）。
 
-测试台题目都在一张探针图上：`experimental/cnv/maps/probe_paths.py`，平地，墙用第 0 个位图画（游戏只认这个位图，见 `terrain.md` 第 3 节），每条道各自围起来、互不串道。检查在 `experimental/cnv/benches/movement/pathing/checks.py#engine_paths`：`cnv_check engine_paths detour | stuck | alive | where | group`。所有命令都是整队命令（`Mission.order`，和关卡发令的路子一样）。日志在 `work/logs/engine10_*.log`。
+测试台题目都在一张探针图上：`lab/core/maps/probe_paths.py`，平地，墙用第 0 个位图画（游戏只认这个位图，见 `terrain.md` 第 3 节），每条道各自围起来、互不串道。检查在 `lab/core/benches/movement/pathing/checks.py#engine_paths`：`cnv_check engine_paths detour | stuck | alive | where | group`。所有命令都是整队命令（`Mission.order`，和关卡发令的路子一样）。日志在 `work/logs/engine10_*.log`。
 
 ## 1. 绕路太远，单位就不绕了（测）
 
@@ -70,7 +70,7 @@
 
 ## 6. 建筑挡路：开局就在的会绕，下令后才出现的不绕（测）
 
-探针 `experimental/cnv/maps/probe_block.py`：每个盒子 800×1000，一堵横墙，只在东头留缺口，绕路约 950（第 1 节已知能绕）。墙有三种：第 0 个位图画的（对照）、开局就摆好的一排原版建筑（`SovietBunker`，冰墙本身就是建筑）、下令 1 秒后用脚本造出来的同样一排。每道一辆多功能步兵车。检查 `cnv_check engine_block wall | made`，日志 `work/logs/engine10_block2.log`、`engine10_made.log`。计数器"记住"经过：进过缺口记 1，到过终点记 10。
+探针 `lab/core/maps/probe_block.py`：每个盒子 800×1000，一堵横墙，只在东头留缺口，绕路约 950（第 1 节已知能绕）。墙有三种：第 0 个位图画的（对照）、开局就摆好的一排原版建筑（`SovietBunker`，冰墙本身就是建筑）、下令 1 秒后用脚本造出来的同样一排。每道一辆多功能步兵车。检查 `cnv_check engine_block wall | made`，日志 `work/logs/engine10_block2.log`、`engine10_made.log`。计数器"记住"经过：进过缺口记 1，到过终点记 10。
 
 - 读数：位图墙、开局建筑墙都是 11（绕过缺口，s7 到）。后建墙是 10，s4 就到了，没经过缺口，等于直接穿过了那排建筑。`made` 证实这排建筑 s1 已经造好（区内座数读满 8）。
 - 结论：寻路只在下令时看一次建筑。下令以后才出现的建筑，正在走的单位不会改路，会直接从中间穿过去（为什么能穿过去没查）。

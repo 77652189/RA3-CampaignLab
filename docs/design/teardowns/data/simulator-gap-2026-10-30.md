@@ -1,7 +1,7 @@
 # 模拟器能不能对比打法（代码调查）
 子 Agent 调研，2026-10-30，总控派。【已证】=有出处，【推测】=推断。
 
-**前提**：以下全是只读调查，没启动游戏或测试台，只用 python 读缓存 JSON 数了数。路径以 R=`C:\Users\63097\Documents\RA3Modding\RA3-CampaignLab` 为根。`sim.py`、`simunits.py`、`simstatic.py`、`simchecks.py`、`offline.py`、`plan.py`、`parts.py` 在 `R\experimental\cnv\`，`platmap.py`、`mapstudy.py` 在 `R\experimental\campaign\`。
+**前提**：以下全是只读调查，没启动游戏或测试台，只用 python 读缓存 JSON 数了数。路径以 R=`C:\Users\63097\Documents\RA3Modding\RA3-CampaignLab` 为根。`sim.py`、`simunits.py`、`simstatic.py`、`simchecks.py`、`offline.py`、`plan.py`、`parts.py` 在 `R\lab\core\`，`platmap.py`、`mapstudy.py` 在 `R\lab\campaign\`。
 
 **一句话**：它现在是"给一份人写的剧本，推演任务脚本的时间线和结局"，还不是"两种打法谁更好"的比较器。战斗、移动、视野有粗模型，经济、生产、AI 压力完全没有。
 
@@ -9,7 +9,7 @@
 - 算法：每 0.5 秒，每个武器打射程内最近、打得着、己方看得见的敌人。伤害 = dps × 0.5 × 目标护甲对该伤害类型的百分比，同一刻结算（`sim.py:942-1002`，公式在 988）。只追被点名的目标（1006-1012），攻击移动遇敌停下（992、1013）。
 - 数据字段：MaxHealth，ArmorSet 对应 Armor.xml（没列的伤害类型按 100%），每个武器槽的 PRIMARY 武器（`simunits.py:151,192-264`）。武器取 AttackRange、RequiredAntiMask、DamageNugget、弹体战斗部、ClipSize、FiringDuration、DelayBetweenShots、ClipReloadTime。没血量数据时建筑按 2000、单位按 300（`sim.py:433-436`）。没有溅射、弹道、最小射程、命中率、升级、技能、驻军、姿态、治疗（`sim.py:113-117`）。
 - 精度：自己标"未对齐、最后上测试台调"（`sim.py:113-120`），测试台只对上"没人打冰墙"一条。测试只手算核对了一对单位（`tests/test_sim.py:169-179`）。数据有洞：`work/sim_combat_v2.json` 的 696 个模板只有 55 个读到武器，63 个三阵营可动单位里 23 个没有，含征召兵、阿波罗（`docs/design/teardowns/data/units_measure.py:17-18` 也说"三分之一读不到"）。够看量级，不够判"明显更好"。
-- 所以现有走查都把战斗关掉、结果由剧本给：`不打; 自动打掉 5`（`tests/test_sim.py:193`，`offline.py:36`）。MCP 的 `plan_sim` 说明还写着"Combat is not simulated"（`experimental/testbench/bench_mcp.py:507`），已过时。
+- 所以现有走查都把战斗关掉、结果由剧本给：`不打; 自动打掉 5`（`tests/test_sim.py:193`，`offline.py:36`）。MCP 的 `plan_sim` 说明还写着"Combat is not simulated"（`lab/testbench/bench_mcp.py:507`），已过时。
 
 **2 移动**
 - 时间 = 路径长 ÷ 速度，每 0.5 秒一步（`sim.py:51,1015-1025`）。速度取 LocomotorSet(NORMAL) 的 Speed（`simunits.py:68-76`），缺了按兵种默认，并列进"猜的"（`simunits.py:45-47`，`sim.py:1156`）。
@@ -18,7 +18,7 @@
 
 **3 经济和生产：没有**
 - 没有收入、矿车、油井、费用、造兵时间、产能。money 只是脚本能设能加的数（`sim.py:364,731-736`）。玩家 `造` 免费、瞬间刷出，只查禁造（893-909）。`占领` 瞬间改归属，没有油井收入（888-890；`sim.py` 里没有 derrick）。
-- 周边：造价只在 `offline.py:68-80` 读，BuildTime 哪都没读。测试台量过一次油井约 10/秒（`experimental/cnv/checks/a4.py:77-78`）。AI 造兵不模拟（`sim.py:106-107,757`）。
+- 周边：造价只在 `offline.py:68-80` 读，BuildTime 哪都没读。测试台量过一次油井约 10/秒（`lab/core/checks/a4.py:77-78`）。AI 造兵不模拟（`sim.py:106-107,757`）。
 
 **4 敌人的波次**
 - 策划案 `进攻` 的字段：名字、开始（条件）、兵 {单位: 数量，可按难度}、从（地点）、打/守、每隔、最多、来源、直到、加码（`docs/story/plans/README.md:68`，例子 139-151）。`plan.py:877-933` 把每一波 × 每个难度编成一条脚本，条件是旗标、计时器、计数 == i-1、来源未毁（出发点 901，上限 887，来源 898 和 927-930）。
@@ -34,7 +34,7 @@
 - 没有：建筑树木遮挡、隐身探测，玩家下命令也不需要先看见目标。高地规则和 NAMED_DISCOVERED 都是"未对齐"（85-87、121-128）。11 关对照开关，结局一样（`docs/story/plans/README.md:32`）。所以"地形伏击"目前靠一条没验证的假设。
 
 **7 地图的形式**
-- 地图是 Python 模块 `experimental/cnv/maps/*.py`，发布 `SITES`（`parts.py:47-56`，命名地点 x、y、r）、`BORDERS`、`OBJECTS`（矿、油井、桥）、`SCENERY`、`LAYOUT`（`platmap.py:84-91`：地块高度、坡道、路、`blocks` 用途、`gaps` 口子）。
+- 地图是 Python 模块 `lab/core/maps/*.py`，发布 `SITES`（`parts.py:47-56`，命名地点 x、y、r）、`BORDERS`、`OBJECTS`（矿、油井、桥）、`SCENERY`、`LAYOUT`（`platmap.py:84-91`：地块高度、坡道、路、`blocks` 用途、`gaps` 口子）。
 - `sim.py` 用 SITES 当地点名（451-466），LAYOUT 只取高度再算可走栅格（231-237），OBJECTS 和 SCENERY 建筑当障碍（254-259、385-389）。blocks 和 gaps 不用。没有"区域—通道—据点"图，路线靠栅格自己找。
 - 与 cnv_map、mapstudy 没连：它们看编好的 .map（`bench_mcp.py:596-608`，`mapstudy.py:1-19`），`sim.py` 直接读 Python 模块（227-259）。只共享 `work/sagexml_gameobjects.json`（`mapstudy.py:46`，`simunits.py:17`）。旁路文件 `cnv_map.json` 只存边界，给测试台用（`parts.py:650-658`）。`docs/story/map-language.md` 第 7 节（155-240）是原版节奏的文字总结，没有机器可读的对应物。
 

@@ -1,4 +1,4 @@
-"""experimental/outsource/codex_app.py: the pure parts -- line framing, the brief check, auto-answers, the
+"""lab/outsource/codex_app.py: the pure parts -- line framing, the brief check, auto-answers, the
 codex_watch-shaped events. No Codex process, no model."""
 import importlib.util
 import os
@@ -6,7 +6,7 @@ import os
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-spec = importlib.util.spec_from_file_location('codex_app', os.path.join(ROOT, 'experimental', 'outsource', 'codex_app.py'))
+spec = importlib.util.spec_from_file_location('codex_app', os.path.join(ROOT, 'lab', 'outsource', 'codex_app.py'))
 app = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(app)
 
@@ -75,5 +75,5 @@ def test_turn_usage_is_the_difference_of_thread_totals():
 
 
 def test_outside_flags_git_status_lines_not_under_the_globs():
-    touched = [' M experimental/cnv/sim.py', '?? tests/test_new.py', ' M docs/x.md']
-    assert app.outside(touched, ['experimental/cnv/*.py', 'tests/test_*.py']) == [' M docs/x.md']
+    touched = [' M lab/core/simhost/sim.py', '?? tests/test_new.py', ' M docs/x.md']
+    assert app.outside(touched, ['lab/core/*.py', 'tests/test_*.py']) == [' M docs/x.md']

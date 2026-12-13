@@ -7,7 +7,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simbench.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simbench_c', ROOT / 'experimental' / 'cnv' / 'simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_c', ROOT / 'lab' / 'core' / 'simhost' / 'simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
 import engine.objects.modifier as simmodifier  # noqa: E402
@@ -22,8 +22,8 @@ def _clocks(b):
 
 def test_levelup_heroic_vision_sights_inner_engineer_after_near_controls_are_deleted():
     """engine_levelvision a:11/11/11/11 ->0/0/0/0 ->0/101/0/100 at240/310."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.body_death.state.checks import SHROUD_LANES as engine_levelup_lanes
     m, t, _ = build.resolve('engine_levelvision', 'a')
     e = sim.Sim(m, t)
@@ -60,8 +60,8 @@ def test_levelup_heroic_vision_sights_inner_engineer_after_near_controls_are_del
 
 def test_levelup_heroic_shroud_discovers_inner_target_only_without_changing_sight():
     """engine_levelshroud a:1/1/1/1 ->1/111/1/101; near controls stay visible."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.body_death.state.checks import SHROUD_LANES as engine_levelup_lanes
     m, t, _ = build.resolve('engine_levelshroud', 'a')
     e = sim.Sim(m, t)
@@ -89,8 +89,8 @@ def test_levelup_heroic_shroud_discovers_inner_target_only_without_changing_sigh
 
 def test_levelup_heroic_rate_changes_three_intershot_spans_without_scaling_each_hit():
     """engine_levelrate a: spans25/25/20/25, then HP84/80/68/80 (4/4/5/4 hits)."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_levelrate', 'a')
     e = sim.Sim(m, t)
     e.shot_clock = True
@@ -122,8 +122,8 @@ def test_levelup_heroic_rate_changes_three_intershot_spans_without_scaling_each_
 
 def test_levelup_elite_health_persists_at_heroic_and_freezes_before_healing():
     """engine_levelhealth a: structure only (the 80/80/84/84 readings are in benches/body_death/state/readings.toml#engine_levelup)."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_levelhealth', 'a')
     e = sim.Sim(m, t)
     e.run(12)
@@ -142,8 +142,8 @@ def test_levelup_injured_elite_promotion_preserves_fraction_and_scales_current_h
     Check absolute HP too: skipping the modifier also preserves percentages.
     No heroic autoheal is present in this probe.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_levelhealth', 'b')
     e = sim.Sim(m, t)
     e.run(16)
@@ -165,8 +165,8 @@ def test_levelup_creation_grants_reach_heroic_only_after_three_distinct_triggers
     A single CreationVeterancy_HEROIC adds one rank; repeated held grants add
     none. Heroic modifiers remain partial; check b covers creation remove/regrant.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_levelup', 'a')
     e = sim.Sim(m, t)
     e.run(12)                      # the 0/0/1/0 -> 0/1/1/0 readings: benches/body_death/state/readings.toml#engine_levelup
@@ -181,8 +181,8 @@ def test_levelup_creation_remove_keeps_rank_and_regrant_can_trigger_twice():
     The one-grant control never upgrades, while the two-grant lane turns heroic
     on the first regrant and the one-grant lane only on the second regrant.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.body_death.state.checks import CREATION
     m, t, _ = build.resolve('engine_levelup', 'b')
     e = sim.Sim(m, t)
@@ -206,8 +206,8 @@ def test_levelup_elite_and_heroic_creation_regrants_each_need_two_reactivations(
     The two triggers are isolated; neither borrows the veteran trigger's evidence.
     Check nonempty windows before/after both removals and both regrants.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.body_death.state.checks import CREATION
     m, t, _ = build.resolve('engine_levelup', 'c')
     e = sim.Sim(m, t)
@@ -230,8 +230,8 @@ def test_levelup_heroic_range_reaches_only_the_inner_target_without_moving():
     The heroic weapon alone is 150, insufficient at 220 centre distance;
     RANGE125% makes it 187.5. No kill, movement, XP or repeated range stacking.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_levelrange', 'a')
     e = sim.Sim(m, t)
     e.shot_clock = True
@@ -264,8 +264,8 @@ def test_levelup_veteran_damage_persists_at_elite_and_heroic_without_gated_targe
     Its measured RATE_OF_FIRE modifier must not enlarge this single hit.
     The Tsunami's state-gated heal stays off with no GENERIC_TOGGLE_STATE.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_leveldamage', 'a')
     e = sim.Sim(m, t)
     e.shot_clock = True
@@ -276,7 +276,7 @@ def test_levelup_veteran_damage_persists_at_elite_and_heroic_without_gated_targe
 
 
 def test_a_mission_file_holding_two_game_objects_gives_each_its_own_crush_levels():
-    import build
+    from modkit import build
     import engine.data.units as simunits
     from engine.modules import crush
     m, _, _ = build.resolve('engine_dynamics', 'a')
@@ -290,8 +290,8 @@ def test_a_mission_file_holding_two_game_objects_gives_each_its_own_crush_levels
 
 
 def test_topple_the_legacy_loop_still_drives_through_and_removes_the_props():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_topple', 'a')
     s = sim.Sim(m, t, model=False).run(50.0)
     _, *rows = s.series[-1][1]
@@ -302,8 +302,8 @@ def test_topple_the_legacy_loop_still_drives_through_and_removes_the_props():
 # PREDICTED only: the retail dummy's 100 HP, 200 script damage, 1 HP floor.
 # KILL is MaxHealth damage in the reference; DELETE bypasses the body.
 def test_immortal_damage_stops_at_one_hp_kill_is_damage_and_delete_removes():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     for lane in 'ab':
         m, t, _ = build.resolve('engine_immortal', lane)
         s = sim.Sim(m, t)
@@ -327,16 +327,16 @@ def test_immortal_damage_stops_at_one_hp_kill_is_damage_and_delete_removes():
 
 def test_suppression_predictions():
     """Guard finite probe inputs and compare the model against the suppression bench."""
-    import build
+    from modkit import build
     from benches.weapon.firing.checks import engine_clip
     clip_bench = engine_clip()["shared"]
     from benches.weapon.target_effects.checks import engine_suppression
     suppression_bench = engine_suppression()["shared"]
-    import sim
+    from simhost import sim
     import engine.data.units as simunits
-    from parts import contract, merged
+    from modkit.parts import contract, merged
     import struct
-    import package
+    from modkit import package
     import make_campnew18 as c18
     import mapxml
     import xml.etree.ElementTree as ET
@@ -538,8 +538,8 @@ def test_suppression_samples_entry_refresh_and_expiry_at_the_four_probe_readings
     Replay the named probe without its injected read-only logging carrier. Bench
     2026-11-10: tail, lifetime, duration, expiry all PASS (D rounds 21/22).
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import re
     # Exact module state/end readings from the four runs. Final walking
     # counters remain in engine_suppression: retail's lateral path drift is
@@ -580,8 +580,8 @@ def test_suppression_samples_entry_refresh_and_expiry_at_the_four_probe_readings
 
 def test_weaponfx_predictions_and_finite_bursts():
     """Round1: attribute/line bench PASS."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     for variant, expected in [('attribute', (79,1,74,1)),
                               ('line', (90,90,90,100))]:
         m,t,_=build.resolve('engine_weaponfx',variant)
@@ -604,16 +604,16 @@ def test_weaponfx_predictions_and_finite_bursts():
 
 
 def test_strip_max_health_percent_uses_maximum_at_full_and_half_health():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_strip','exact')
     engine=sim.Sim(m,t);engine.shot_clock=True
     assert tuple(engine.run(16).series[-1][1])==(100095,100045,100074,3)
 
 
 def test_weapon_first_hit_is_observed_one_frame_after_the_order_script():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_emp','phase')
     engine=sim.Sim(m,t);engine.shot_clock=True
     assert tuple(engine.run(16).series[-1][1])==(16051,31066,61096,1)
@@ -624,8 +624,8 @@ def test_weapon_first_hit_is_observed_one_frame_after_the_order_script():
 # script, at 8 s and 11 s, each beside a Guardian at 20 % health 57 off its centre: each Guardian dies with its mig and
 # its health counter freezes there; the keep factory (its edge > 100 from either) stands.
 def test_fire_weapon_when_dead_a_scripted_kill_blows_the_mig_and_the_guardian_beside_it():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spawn_refill', 'refill')
     s = sim.Sim(m, t).run(32.0)
     north, west = s.body('UNIT - CNV Refill North'), s.body('UNIT - CNV Refill West')
@@ -638,7 +638,7 @@ def test_fire_weapon_when_dead_a_scripted_kill_blows_the_mig_and_the_guardian_be
 
 def test_weapon_bench_register_points_to_replayed_engine_probes():
     import inspect
-    import inventory
+    from audit import inventory
     pairs={'ProjectileNugget':('test_projectile_nugget_flight_uses_retail_shell_speed_and_resolved_warhead','engine_projectile'),
            'AttributeModifierNugget':('test_weaponfx_predictions_and_finite_bursts','engine_weaponfx'),
            'LineDamageNugget':('test_weaponfx_predictions_and_finite_bursts','engine_weaponfx'),
@@ -659,8 +659,8 @@ def test_weapon_bench_register_points_to_replayed_engine_probes():
 
 
 def test_projectile_nugget_flight_uses_retail_shell_speed_and_resolved_warhead():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     assert any(w.get('projectile')=='SovietAntiVehicleVehicleTech1TankProjectile'
                for w in simunits.weapon_table().values())
@@ -670,11 +670,11 @@ def test_projectile_nugget_flight_uses_retail_shell_speed_and_resolved_warhead()
 
 
 def test_activate_laser_uses_separate_damage_nugget_without_delaying_the_hit():
-    import inventory
+    from audit import inventory
     assert inventory.NOTES[inventory.NUGGET,'ActivateLaserNugget'][0]==inventory.NA
     assert inventory.NOTES[inventory.MODULE,'Behaviors/LaserState'][0]==inventory.NA
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_laser','pair')
     e=sim.Sim(m,t);e.shot_clock=True
     assert tuple(e.run(16).series[-1][1])==(2,90,2,90)
@@ -683,10 +683,10 @@ def test_activate_laser_uses_separate_damage_nugget_without_delaying_the_hit():
 
 
 def test_tint_changes_no_health_or_hit_timing_beyond_the_separate_damage_nugget():
-    import inventory
+    from audit import inventory
     assert inventory.NOTES[inventory.NUGGET,'TintObjectsNugget'][0]==inventory.NA
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_tint','pair')
     e=sim.Sim(m,t);e.shot_clock=True
     assert tuple(e.run(16).series[-1][1])==(2,90,2,90)
@@ -694,8 +694,8 @@ def test_tint_changes_no_health_or_hit_timing_beyond_the_separate_damage_nugget(
 
 
 def test_damage_contained_limits_eligible_passengers_without_damaging_the_others():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_contained','a')
     e=sim.Sim(m,t);e.shot_clock=True
     for lane in ('base','high','order','removed'):
@@ -704,8 +704,8 @@ def test_damage_contained_limits_eligible_passengers_without_damaging_the_others
 
 
 def test_emp_blocks_an_ordered_shot_and_allows_a_new_shot_after_expiry():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_empfire','a')
     e=sim.Sim(m,t);e.shot_clock=True
     assert all('Armor="NoArmor"' in u.xml for u in m.units if
@@ -714,8 +714,8 @@ def test_emp_blocks_an_ordered_shot_and_allows_a_new_shot_after_expiry():
 
 
 def test_special_power_nugget_dispatches_the_casters_self_modifier_only_with_module_and_eligible_target():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     retail=simunits._fight_data()['weapons']['JapanLightTransportVehicleDisguiser']
     assert retail['special_powers'][0]['power']=='SpecialPower_JapanLightTransportVehicleDisguise'
@@ -725,8 +725,8 @@ def test_special_power_nugget_dispatches_the_casters_self_modifier_only_with_mod
 
 
 def test_attach_nugget_sets_parent_child_status_and_follows_the_moving_parent():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     retail=simunits._fight_data()['weapons']['JapanScoutInfantryAttachWeaponWarhead']
     assert retail['attach'][0]['module']=='ModuleTag_Attach'
@@ -737,8 +737,8 @@ def test_attach_nugget_sets_parent_child_status_and_follows_the_moving_parent():
 
 def test_attach_child_death_clears_the_surviving_parents_status():
     """engine_attach_child a: live127/killed124; see work/re/c_attach_child_report.md."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_attach_child','a')
     e=sim.Sim(m,t);e.shot_clock=True
     rows=e.run(18).series
@@ -755,8 +755,8 @@ def test_attach_child_death_clears_the_surviving_parents_status():
 
 def test_attach_child_delete_clears_the_surviving_parents_status():
     """engine_attach_child_delete a: live127/deleted124; work/re/c_attach_delete_report.md."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_attach_child_delete','a')
     e=sim.Sim(m,t);e.shot_clock=True
     rows=e.run(18).series
@@ -773,8 +773,8 @@ def test_attach_child_delete_clears_the_surviving_parents_status():
 
 def test_attach_parent_delete_clears_the_surviving_childs_status():
     """engine_attach_parent_delete a: live3871/deleted3856; work/re/c_attach_parent_delete_report.md."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_attach_parent_delete','a')
     e=sim.Sim(m,t);e.shot_clock=True
     rows=e.run(18).series
@@ -801,8 +801,8 @@ def test_attach_probe_rejects_an_unpublished_module_before_building():
 
 def test_attach_child_is_not_crushed_by_the_parent_it_travels_with():
     """A linked child has no independent collision along its carrier's path."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_attach','a')
     e=sim.Sim(m,t);e.shot_clock=True
     from engine.kernel import interfaces
@@ -822,8 +822,8 @@ def test_attach_child_is_not_crushed_by_the_parent_it_travels_with():
                    reason='Flagged direct dispatch attaches transiently before8s; two-run gate, cause unresolved')
 def test_attach_move_flag_transient_link_matches_engine_attach_detach_observation():
     """Observed engine_attach_detach a; never treat the rejected16s-detach prediction as truth."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m,t,_=build.resolve('engine_attach_detach','a')
     e=sim.Sim(m,t);e.shot_clock=True
     rows=e.run(28).series

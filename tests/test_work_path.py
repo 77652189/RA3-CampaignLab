@@ -8,17 +8,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
 import labpaths  # noqa: E402
 
 # Files allowed to spell out a 'work' folder by hand, each with the reason.
 ALLOW = {
-    'experimental/campaign/labpaths.py': 'the one definition',
-    'experimental/voice/pack.py': "VOICE is the other repository (RA3-ChineseVoice); its work\\ is not this repo's WORK",
-    'experimental/simui/game.py': "VOICE_LINE points into RA3-ChineseVoice\\work (other repo)",
+    'lab/campaign/labpaths.py': 'the one definition',
+    'lab/voice/pack.py': "VOICE is the other repository (RA3-ChineseVoice); its work\\ is not this repo's WORK",
+    'lab/simui/game.py': "VOICE_LINE points into RA3-ChineseVoice\\work (other repo)",
     'demo/voice_snapshot.py': 'ships standalone inside the demo zip, which does not carry labpaths.py; keeps the CNV_WORK expression inline',
-    'experimental/outsource/codex_task.py': "bench_dirs() names the MAIN checkout's work (LAB/RA3-CampaignLab/work) as a writable dir for the Codex sandbox on purpose; CNV_WORK still overrides",
-    'experimental/outsource/codex_land.py': "lands into the main checkout it is given (main / 'work' / 'logs' is that checkout's log folder, not this tree's WORK)",
+    'lab/outsource/codex_task.py': "bench_dirs() names the MAIN checkout's work (LAB/RA3-CampaignLab/work) as a writable dir for the Codex sandbox on purpose; CNV_WORK still overrides",
+    'lab/outsource/codex_land.py': "lands into the main checkout it is given (main / 'work' / 'logs' is that checkout's log folder, not this tree's WORK)",
     'tests/tools/test_codex_land.py': "builds throwaway main checkouts under tmp_path and spells their work folders",
     'tests/test_missing_data.py':'isolated fixtures spell out their input and expected paths independently',
     'tests/test_work_path.py': 'this file spells the patterns',

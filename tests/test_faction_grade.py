@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('faction_grade', ROOT / 'experimental' / 'units' / 'faction_grade.py')
+_spec = importlib.util.spec_from_file_location('faction_grade', ROOT / 'lab' / 'units' / 'faction_grade.py')
 faction_grade = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(faction_grade)
 

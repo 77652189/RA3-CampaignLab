@@ -5,13 +5,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_infbatch', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_infbatch', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_infiltrator_batch_retail_configuration():
-    import build
+    from modkit import build
     import engine.objects.infiltrator as siminfiltrator
     m, t, mod = build.resolve('engine_infbatch', 'a')
     assert len(mod) <= 15 and '_' not in mod
@@ -28,7 +28,7 @@ def test_infiltrator_batch_retail_configuration():
 
 
 def test_infiltrator_batch_requires_real_retail_markers():
-    import build
+    from modkit import build
     import engine.data.units as simunits
     m, _, _ = build.resolve('engine_infbatch', 'a')
     missing = [obj.template for obj in m.objects if not simunits.retail_xml(obj.template)]
@@ -47,8 +47,8 @@ def test_infiltrator_batch_requires_real_retail_markers():
 
 def test_infiltrator_batch_independent_prerequisite_bits():
     """Every single failed original predicate remains identifiable in variant b."""
-    import build
-    from parts import NOT, square
+    from modkit import build
+    from modkit.parts import NOT, square
     m, original, _ = build.resolve('engine_infbatch', 'a')
     _, diagnostic, mod = build.resolve('engine_infbatch', 'b')
     assert len(mod) <= 15 and '_' not in mod
@@ -90,8 +90,8 @@ def test_infiltrator_batch_independent_prerequisite_bits():
                    '前置不等价且效果未闭合，不登记覆盖；见work/re/handoff-e.md和work/re/e149_infiltrator.md')
 def test_infiltrator_batch_diagnostic_as_on_the_bench():
     """Replay actual E149 diagnostic readings; failed gates forbid effect claims."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infbatch', 'a')
     s = sim.Sim(m, t).run(45)
     # Keep the failed real prerequisites, rather than changing their expectations.

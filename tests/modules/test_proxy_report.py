@@ -1,4 +1,4 @@
-"""The playtest report (experimental/cnv/proxy/report.py) on the toy world: the keys a level reads, the counts, the goals,
+"""The playtest report (lab/core/proxy/report.py) on the toy world: the keys a level reads, the counts, the goals,
 the Chinese summary. Like test_proxy.py this pins the playtester, not retail."""
 import json
 

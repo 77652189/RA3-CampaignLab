@@ -1,8 +1,8 @@
 """NotifyWhenAttackingBehavior + AttackAssistResponseBehavior (engine/modules/assist.py, engine.orders.order.assist; bench
 checks/engine_attackassist.readings.toml b): a firing prism tower calls the one 250 behind it, whose link boosts it
 x1.5; a friend without the response module, or past NotifyRadius 350, gives nothing."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simsmall  # noqa: E402
 
 TOWER, HAMMER = 'AlliedBaseDefenseAdvanced', 'SovietAntiVehicleVehicleTech1'
 

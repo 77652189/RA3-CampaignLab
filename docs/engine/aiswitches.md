@@ -2,7 +2,7 @@
 
 我们的关卡在敌方 AI 醒来时都发这三个动作（`plan.py` 的 `敌方AI`：优先级 20、修理和重建默认"否"=0）。这里写它们在原版里实际管什么，给关卡线和模拟器用。
 
-测试台探针：`experimental/cnv/benches/ai/tactics/scenes.py#aiswitch_bench` + `benches/ai/tactics/checks.py#engine_aiswitch`（地图、AI 和玩家建筑同 `aitarget_bench`）；模拟器对拍在 `tests/test_simai.py` 末尾。
+测试台探针：`lab/core/benches/ai/tactics/scenes.py#aiswitch_bench` + `benches/ai/tactics/checks.py#engine_aiswitch`（地图、AI 和玩家建筑同 `aitarget_bench`）；模拟器对拍在 `tests/test_simai.py` 末尾。
 
 ## 1. SKIRMISH_AI_SET_ALL_ENEMY_PLAYERS_PRIORITIES（玩家, n）
 

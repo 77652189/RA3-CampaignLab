@@ -6,7 +6,7 @@ import sys
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, 'experimental', 'testbench'))
+sys.path.insert(0, os.path.join(ROOT, 'lab', 'testbench'))
 import harness  # noqa: E402
 
 

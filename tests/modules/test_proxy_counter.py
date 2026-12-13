@@ -1,4 +1,4 @@
-"""Style.counter_defend (experimental/cnv/proxy/player.py): at home each unit answers only the enemies it is made for, the
+"""Style.counter_defend (lab/core/proxy/player.py): at home each unit answers only the enemies it is made for, the
 rest keep to home. Pins the playtester's behaviour (INFERRED rule), not retail."""
 from proxy import player as pp
 from proxy import world as pw

@@ -10,8 +10,8 @@ import ast
 import subprocess
 from pathlib import Path
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
-import sim  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
+from simhost import sim  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -49,7 +49,7 @@ def unwritten(texts, align):
 
 
 def sources():
-    files = subprocess.run(['git', 'ls-files', 'experimental/cnv'], cwd=ROOT, capture_output=True, text=True,
+    files = subprocess.run(['git', 'ls-files', 'lab/core'], cwd=ROOT, capture_output=True, text=True,
                            check=True).stdout.split()
     return {f: (ROOT / f).read_text(encoding='utf-8', errors='replace') for f in files if f.endswith('.py')}
 

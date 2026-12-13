@@ -1,8 +1,8 @@
 """StealthDetectorUpdate (engine/modules/detector.py): what the bench's counters cannot see. Read on the bench:
 checks/engine_detector.readings.toml (a dog in range marks the hidden target, none out of range or without the module,
 the mark goes with the dog)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simsmall  # noqa: E402
 
 
 def _hidden(dog_owner):

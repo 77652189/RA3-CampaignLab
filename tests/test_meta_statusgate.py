@@ -6,14 +6,14 @@ import re
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('statusgate_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('statusgate_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 
 def test_meta_statusgate_controls_remove_only_xml_status_exclusion():
-    import build
+    from modkit import build
     from benches.weapon.impact.checks import engine_knock_relation
     retail_shock = engine_knock_relation()["shared"].retail_shock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -51,8 +51,8 @@ def test_meta_statusgate_replays_native_dispatch_and_path(check, lane, frame, de
     Collision frame/centre and scripted status are observed replay inputs;
     same-frame dispatch INFERRED. No native status lifecycle claim.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe

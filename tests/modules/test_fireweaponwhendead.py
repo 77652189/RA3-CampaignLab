@@ -3,8 +3,8 @@
 death fires its DeathWeapon (World.fire -> simbody.Life.fire: the weapon's DamageNuggets queued as death blasts); a
 deletion fires nothing; a falling wreck's weapons come from its template's module data (Life.wreck_blasts). On the
 bench: checks/engine_spawn.py refill (the exploding MiG), benches/body_death/state/checks.py#engine_crash_fall (the Apollo's wreck)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces, module  # noqa: E402
 from engine.modules import fireweaponwhendead as fw  # noqa: E402
 from engine.modules import locomotor  # noqa: E402

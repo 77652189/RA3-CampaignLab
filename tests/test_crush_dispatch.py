@@ -6,11 +6,11 @@ from types import SimpleNamespace
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 _run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_run)
 simai = _run.simai
-import sim  # noqa: E402  (on the path once simai is loaded; simai names no Sim, R3 13f-2d)
+from simhost import sim  # noqa: E402  (on the path once simai is loaded; simai names no Sim, R3 13f-2d)
 pytestmark = pytest.mark.skipif(not simai.available(), reason='requires private engine model')
 
 
@@ -28,7 +28,7 @@ def test_crush_host_dispatch(name, expected):
     engine_aicrush's on/off/low readings motivate the dispatch distinction;
     this test asserts orders, not the old bench's timing or casualty totals.
     """
-    import build
+    from modkit import build
     from benches.ai.tactics.scenes import aicrush_bench as aicrush_bench_tables
     from benches.ai.tactics.scenes import airetreat_bench as airetreat_bench_tables
     aicrush_bench = aicrush_bench_tables()["shared"]

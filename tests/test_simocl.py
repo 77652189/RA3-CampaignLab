@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simhost.simbench', ROOT / 'lab/core/simhost/simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
 
@@ -20,8 +20,8 @@ _spec.loader.exec_module(simbench)
                                               ('engine_oclnone', False),
                                               ('engine_oclwrong', False)])
 def test_iron_curtain_ocl_host_boundary(mission, protected):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve(mission, 'a')
     s = sim.Sim(m, t).run(34.0)
     rows = [row for _, row in s.series if 90 <= row[0] <= 180]
@@ -38,8 +38,8 @@ def test_iron_curtain_ocl_host_boundary(mission, protected):
 
 def test_iron_curtain_empty_ocl_reference():
     """E63: empty OCL dispatches once without protecting against enemy fire."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_oclempty', 'a')
     s = sim.Sim(m, t).run(34.0)
     rows = [row for _, row in s.series if 90 <= row[0] <= 180]
@@ -54,8 +54,8 @@ def test_iron_curtain_zero_count_ocl_reference():
 
     Protection readings only, not generated-object counts: work/re/e_ocl_e65.md.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     m, t, _ = build.resolve('engine_oclzero', 'a')
     s = sim.Sim(m, t).run(34.0)
@@ -85,8 +85,8 @@ def test_iron_curtain_copied_ocl_reference():
     Engine protection/cast readings: see work/re/e_ocl_e64.md.
     Unknown payloads must retain their gap instead of inheriting protection.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     m, t, _ = build.resolve('engine_oclcopy', 'a')
     s = sim.Sim(m, t).run(34.0)

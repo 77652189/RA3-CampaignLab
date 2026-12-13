@@ -1,4 +1,4 @@
-"""Step S 11c (docs/engine/sim-modules.md 9.2): a run's snapshot in a file (experimental/cnv/snapfile.py), and guard
+"""Step S 11c (docs/engine/sim-modules.md 9.2): a run's snapshot in a file (lab/core/simhost/snapfile.py), and guard
 7 across processes -- `simrecord snap` takes the cut run in one process, writes it to a file and goes on in another."""
 import gzip
 import io
@@ -7,9 +7,9 @@ import os
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
-import simrecord  # noqa: E402
-import snapfile  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
+from simhost import simrecord  # noqa: E402
+from simhost import snapfile  # noqa: E402
 
 TASK = 'heal_a'         # guard 7's shortest fixed mission
 
@@ -119,7 +119,7 @@ def test_a_fresh_process_reads_a_file_of_this_shape(tmp_path):
     import engine.state.snapshot as simsnap
     path = str(tmp_path / 's.json.gz')
     snapfile.save(path, {'a': 1}, task='t')
-    cnv = Path(__file__).resolve().parents[2] / 'experimental' / 'cnv'
+    cnv = Path(__file__).resolve().parents[2] / 'lab' / 'core'
     code = ('import sys, snapfile, engine.state.snapshot as simsnap; assert "engine.modules" not in sys.modules; '
             'print(snapfile.load(sys.argv[1])[0]["task"], simsnap.version())')
     out = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-c', code, path], capture_output=True, text=True,

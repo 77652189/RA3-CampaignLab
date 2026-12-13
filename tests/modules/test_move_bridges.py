@@ -5,7 +5,7 @@ import numpy as np
 
 import newmap
 import platmap
-from sim import Ground
+from simhost.sim import Ground
 
 
 def test_bridge_connects_ground_banks_and_ignores_an_obstacle_on_the_deck(monkeypatch):

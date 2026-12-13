@@ -6,7 +6,7 @@
 
 起无 mod 的原版游戏进盟军第一关（`camp_a01_brightonbeach_smith`），开局镜头不动：框选开局小队（4 个维和步兵 + 2 条警犬），在**世界坐标 (505, 1577)**（草坪东边的马路上）右键移动。量：小队中心离目标 30 单位内的任务秒；停下时的位置。
 
-命令：`python -I -X utf8 experimental/testbench/retail_q1.py`（脚本 [retail_q1.py](../../experimental/testbench/retail_q1.py)，输出 `work/testbench/retail_q/a01_q1.json` 和帧存档）。
+命令：`python -I -X utf8 lab/testbench/retail_q1.py`（脚本 [retail_q1.py](../../lab/testbench/retail_q1.py)，输出 `work/testbench/retail_q/a01_q1.json` 和帧存档）。
 
 ## 答案（游戏里量的，跑了 3 次）
 
@@ -23,7 +23,7 @@
 
 - 原版图按名读：`maprender.load('camp_a01_brightonbeach_smith')`（短名或 `档案.big::包内路径`），`calib.Ground` 读它的地形（这张图是平地，没有高度修正）。
 - 边界读地图本身：`harness.retail_borders`（这张图两个：全图 4750×4750，可玩区 2700×2510，小队开局在后者，小地图只画后者）。
-- 相机：原版开局镜头是朝北的针孔相机（俯角约 44°，焦距约 1069 像素，看着 (384, 1671)），不是岛图那台。标定数据在 [retail_cam/camp_a01_brightonbeach_smith.json](../../experimental/testbench/retail_cam/camp_a01_brightonbeach_smith.json)：12 个栅栏柱顶 + 小地图视野梯形四角，拟合残差 2.8 像素。拟合命令 `python -I experimental/testbench/calib.py fit_retail <图名>`。
+- 相机：原版开局镜头是朝北的针孔相机（俯角约 44°，焦距约 1069 像素，看着 (384, 1671)），不是岛图那台。标定数据在 [retail_cam/camp_a01_brightonbeach_smith.json](../../lab/testbench/retail_cam/camp_a01_brightonbeach_smith.json)：12 个栅栏柱顶 + 小地图视野梯形四角，拟合残差 2.8 像素。拟合命令 `python -I lab/testbench/calib.py fit_retail <图名>`。
 - 小地图跳转后的平移模型也对：跳到三处（900,2200）（1500,1500）（400,3000）各抓一帧，用桌子、树、灯柱、围栏的位置对，误差约 5～10 像素。
 - `bench_start(mod="")` 现在读这张图的标定；`retail_map` 参数可指定别的图，**别的图没有标定文件时会在日志里说"没标定"**，世界坐标点击不可信。
 

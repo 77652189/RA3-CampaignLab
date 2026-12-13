@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('codex_lane', ROOT / 'experimental' / 'outsource' / 'codex_lane.py')
+_spec = importlib.util.spec_from_file_location('codex_lane', ROOT / 'lab' / 'outsource' / 'codex_lane.py')
 lane = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lane)
 

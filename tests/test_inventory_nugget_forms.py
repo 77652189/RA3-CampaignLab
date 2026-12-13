@@ -6,13 +6,13 @@ import xml.etree.ElementTree as ET
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('inventory', ROOT / 'experimental/cnv/inventory.py')
+spec = importlib.util.spec_from_file_location('audit.inventory', ROOT / 'lab/core/audit/inventory.py')
 inventory = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(inventory)
 
 
 def test_nugget_form_split_rejects_unmeasured_fields_children_and_mixed_inheritance():
-    import retailmodules as rm
+    from audit import retailmodules as rm
 
     assert inventory.nugget_form_slice('InformTargetNugget', []) == ''
     ordinary = ET.fromstring('<MetaImpactNugget ShockWaveAmount="50" ShockWaveRadius="50" ShockWaveZMult="1"/>')
@@ -43,7 +43,7 @@ def test_nugget_form_split_rejects_unmeasured_fields_children_and_mixed_inherita
 
 
 def test_retail_nugget_partitions_conserve_uses_and_only_register_measured_forms():
-    import retailmodules as rm
+    from audit import retailmodules as rm
     import engine.data.units as simunits
 
     if not Path(rm.SAGEXML).is_dir():
@@ -87,7 +87,7 @@ def test_retail_nugget_partitions_conserve_uses_and_only_register_measured_forms
 
 @pytest.mark.parametrize('with_base', [True, False])
 def test_level_nugget_scope_uses_membership_and_keeps_custom_weapons_uncovered(with_base):
-    import inventory_levels as levels
+    from audit import inventory_levels as levels
 
     kind = inventory.NUGGET
     items = [dict(part=kind, name='InformTargetNugget', uses=1, state=inventory.TODO,

@@ -1,10 +1,10 @@
-"""experimental/cnv/retailmodules.py: the retail module / weapon-effect census behind the inventory (ADR 0026)."""
+"""lab/core/audit/retailmodules.py: the retail module / weapon-effect census behind the inventory (ADR 0026)."""
 import importlib.util
 import os
 
 # loaded by file (guard G4: no new sys.path edits)
-_spec = importlib.util.spec_from_file_location('retailmodules', os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'experimental', 'cnv', 'retailmodules.py'))
+_spec = importlib.util.spec_from_file_location('audit.retailmodules', os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lab', 'core', 'audit', 'retailmodules.py'))
 rm = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rm)
 

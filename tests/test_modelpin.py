@@ -1,4 +1,4 @@
-"""ADR 0030 item 1: the private engine model loads only at the commit experimental/cnv/inventory_model.rev pins
+"""ADR 0030 item 1: the private engine model loads only at the commit lab/core/inventory_model.rev pins
 (modelpin.check). sim.engine_model, and modelpin.package (simai.model loads through it), refuse
 any other HEAD with both commit ids and how to fix it; a clean clone without the model is not checked."""
 import os
@@ -6,10 +6,10 @@ import subprocess
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 import labpaths  # noqa: E402
-import modelpin  # noqa: E402
-import sim  # noqa: E402
+from simhost import modelpin  # noqa: E402
+from simhost import sim  # noqa: E402
 
 
 def _git(root, *args):

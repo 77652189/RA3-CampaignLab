@@ -29,15 +29,15 @@ from pathlib import Path
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
-import simrecord  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
+from simhost import simrecord  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import factory, interfaces, module, schedule, world  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 from maps import probe_block  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-CNV = ROOT / 'experimental' / 'cnv'
+CNV = ROOT / 'lab' / 'core'
 ENGINE = CNV / 'engine'
 _spec = importlib.util.spec_from_file_location('test_sim_layers_registry_k', ROOT / 'tests' / 'test_sim_layers.py')
 _layers = importlib.util.module_from_spec(_spec)
@@ -189,7 +189,7 @@ def test_find_is_by_interface_and_body_is_one():
 
 
 def test_a_body_is_a_thing_with_no_modules_field_until_its_modules_are_made():
-    import sim
+    from simhost import sim
     bare = sim.Body('a', 'BaseBridgeGateHouse', 'Player_1', 0.0, 0.0)     # not made by Sim.add: no module
     assert isinstance(bare, module.Thing) and bare.modules == () and 'modules' not in vars(bare)
     assert (bare.hp, bare.max_hp, bare.immortal, bare.prop) == (100.0, 100.0, False, None)    # the forwards' defaults
@@ -294,9 +294,9 @@ def _sim_fields(classes):
 
 
 def center(sim_src=None, units_src=None, loop_src=None, part_srcs=None):
-    """part_srcs: the texts of experimental/cnv/simparts/*.py (the Sim's mixins, a_sim_split_plan): their *Part
+    """part_srcs: the texts of lab/core/simparts/*.py (the Sim's mixins, a_sim_split_plan): their *Part
     classes' methods and fields are the Sim's -- a move out does not lower the counts, only 'sim.py lines'."""
-    sim_src = sim_src if sim_src is not None else (CNV / 'sim.py').read_text(encoding='utf-8')
+    sim_src = sim_src if sim_src is not None else (CNV / 'simhost/sim.py').read_text(encoding='utf-8')
     if part_srcs is None:
         part_srcs = [p.read_text(encoding='utf-8') for p in sorted((CNV / 'simparts').glob('*.py'))] if CNV else []
     units_src = units_src if units_src is not None else (CNV / 'engine/data/units.py').read_text(encoding='utf-8')
@@ -333,7 +333,7 @@ def test_the_centre_only_shrinks():
 def test_centre_guard_bites():
     now = center()
     sim_src = re.sub(r'^class Sim\b.*:\n', lambda m: m[0] + '    def extra(self):\n        pass\n',
-                     (CNV / 'sim.py').read_text(encoding='utf-8'), count=1, flags=re.M)
+                     (CNV / 'simhost/sim.py').read_text(encoding='utf-8'), count=1, flags=re.M)
     assert grown(center(sim_src=sim_src))['Sim methods'] == (now['Sim methods'] + 1, CENTER['Sim methods'])
     part = 'class XPart:\n    def extra(self):\n        self.zz = 1\n'       # a part's method / field: the Sim's
     assert center(part_srcs=[part])['Sim methods'] == center(part_srcs=[])['Sim methods'] + 1
@@ -377,7 +377,7 @@ WRITTEN = {'path', 'dest', 'face', 'acquire', 'goal', 'mode'}  # written through
 
 def body_forwards(sim_src=None):
     """(Body.FORWARDS, the class-level names bound to kernel_module.forward(...), any of those with a setter)."""
-    sim_src = sim_src if sim_src is not None else (CNV / 'sim.py').read_text(encoding='utf-8')
+    sim_src = sim_src if sim_src is not None else (CNV / 'simhost/sim.py').read_text(encoding='utf-8')
     body = next(n for n in ast.parse(sim_src).body if isinstance(n, ast.ClassDef) and n.name == 'Body')
     listed, bound, written = (), set(), set()
     for n in body.body:
@@ -403,7 +403,7 @@ def test_body_forwards_are_read_only_listed_and_only_shrink():
 
 
 def test_forward_guard_bites():
-    src = (CNV / 'sim.py').read_text(encoding='utf-8')
+    src = (CNV / 'simhost/sim.py').read_text(encoding='utf-8')
     listed = re.search(r'    FORWARDS = [(].*?[)]', src, re.S).group(0)     # as sim.py writes it (lines may wrap)
     more = src.replace(listed, '    FORWARDS = ' + repr(tuple(BODY_FORWARDS) + ('shielded',)), 1)
     assert more != src and set(body_forwards(more)[0]) != body_forwards(more)[1]
@@ -725,7 +725,7 @@ def test_private_guard_bites():
 
 # Step P1: a plug-in's adapter (the private model's script core on the script executor port) imports only the ports
 # (engine.ports.*) and the standard library -- never the kernel's insides nor the simulator (sim-modules.md 6).
-ADAPTERS = ('scriptplugin.py',)
+ADAPTERS = ('simhost/scriptplugin.py',)
 
 
 def adapter_breaks(sources):
@@ -745,7 +745,7 @@ def test_adapters_import_only_the_ports():
 
 
 def test_adapter_guard_bites():
-    src = (CNV / 'scriptplugin.py').read_text(encoding='utf-8')
+    src = (CNV / 'simhost/scriptplugin.py').read_text(encoding='utf-8')
     assert adapter_breaks({'a': src + '\nimport sim\n'}) == [('a', 'sim')]
     assert adapter_breaks({'a': src + '\nfrom engine.kernel import world\n'}) == [('a', 'engine.kernel')]
     assert not adapter_breaks({'a': 'import math\nfrom engine.ports import scripts\nimport engine.ports.templates\n'})
@@ -754,13 +754,13 @@ def test_adapter_guard_bites():
 # Guard 8 (steps K2, B1): a thing's health and its maximum are written only by Body.set_hp, which calls health_moved
 # (its Damage modules are told: an asleep AutoHeal wakes on it) unless the body is being made or filled before its
 # modules first run, or dies. Body.damage / mend / health and every other write (a script's maximum, an elite's
-# multiplier, a death) go through it; a direct `.hp` / `.max_hp` write anywhere else in experimental/cnv/sim*.py or
+# multiplier, a death) go through it; a direct `.hp` / `.max_hp` write anywhere else in lab/core/sim*.py or
 # engine/ breaks the guard.
 HEALTH_WRITES = {('engine/modules/body.py', 'Body.set_health')}     # the Body module's since step B2b
 
 
 def health_sources():
-    """{file: source}: experimental/cnv/sim*.py by name, the engine package by path under experimental/cnv."""
+    """{file: source}: lab/core/sim*.py by name, the engine package by path under lab/core."""
     return {**{p.name: p.read_text(encoding='utf-8') for p in sorted(CNV.glob('sim*.py'))},
             **{p.relative_to(CNV).as_posix(): p.read_text(encoding='utf-8') for p in sorted(CNV.glob('simparts/*.py'))},
             **{p.relative_to(CNV).as_posix(): p.read_text(encoding='utf-8') for p in sorted(ENGINE.rglob('*.py'))}}
@@ -823,8 +823,8 @@ def test_health_guard_bites():
     hurt = dict(sources, **{mod: sources[mod] + '\n\ndef hurt(thing):\n    thing.hp = 0.0\n'})
     assert health_breaks(health_writes(hurt)) == [(mod, 'hurt')]
     # a sim.py function named as a Body method but outside the class
-    stray = dict(sources, **{'sim.py': sources['sim.py'] + '\n\ndef damage(b):\n    b.hp = 0.0\n    b.health_moved(1, 0)\n'})
-    assert health_breaks(health_writes(stray)) == [('sim.py', 'damage')]
+    stray = dict(sources, **{'simhost/sim.py': sources['simhost/sim.py'] + '\n\ndef damage(b):\n    b.hp = 0.0\n    b.health_moved(1, 0)\n'})
+    assert health_breaks(health_writes(stray)) == [('simhost/sim.py', 'damage')]
     # the Body's own damage writing past set_hp
     bm = 'engine/modules/body.py'
     past = dict(sources, **{bm: sources[bm].replace(
@@ -910,7 +910,7 @@ def test_module_state_guard_bites():
 # Guard 10 (step B4b): a thing's end has two entries, World.kill -> simbody.Life.kill (a death: lethal damage to an
 # immortal, a prop's fall, death weapons, an air crash) and World.remove -> Life.delete (no death); both go through
 # Life._out, the one function that writes a body's alive / deleted / died_at. A write anywhere else in
-# experimental/cnv/sim*.py or engine/, or a third caller of _out, breaks the guard (step B4c hangs the Die
+# lab/core/sim*.py or engine/, or a third caller of _out, breaks the guard (step B4c hangs the Die
 # modules' broadcast on the death entry alone).
 DEATH_WRITES = {('engine/objects/body.py', 'Life._out')}
 DEATH_ENTRIES = {('engine/objects/body.py', 'Life.kill'), ('engine/objects/body.py', 'Life.delete')}      # the callers of Life._out
@@ -981,7 +981,7 @@ def test_death_guard_bites():
 # dead (simgarrison.Garrisons.due) and the host's World.vacate hook (Sim.__init__).
 END_CALLS = {'on_die', 'on_destroy', 'child_died', 'parent_died', 'died'}
 END_BROADCAST = {('engine/objects/body.py', 'Life._out'), ('engine/modules/spawn.py', 'Slaved.on_die'),
-                 ('engine/objects/garrison.py', 'Garrisons.due'), ('sim.py', 'Sim.__init__')}
+                 ('engine/objects/garrison.py', 'Garrisons.due'), ('simhost/sim.py', 'Sim.__init__')}
 
 
 def end_calls(sources=None):
@@ -1024,7 +1024,7 @@ def test_end_broadcast_guard_bites():
 ID_CALLS = {
     ('engine/orders/order.py', 'follow_due'): 2,                  # `done`: one call's set of follow dicts, by identity
     ('engine/ai/look.py', 'Look.team_named'): 2,                 # `held`: one call's set of wrappers, by identity
-    ('simcoverage.py', 'code_strings'): 2,              # an AST walk's own nodes (a tool, no state of a run)
+    ('audit/simcoverage.py', 'code_strings'): 2,              # an AST walk's own nodes (a tool, no state of a run)
     ('engine/data/merge.py', '_ModuleTemplates._effective'): 1,  # the template port's inheritance trail (one lookup's cycle check)
     ('engine/ai/orders.py', 'Orders.stand'): 1,                  # tactics.runs: the private model's own key, changed on its side
     ('engine/state/snapshot.py', '_Codec._put'): 1,                   # one snapshot's identity maps (taken or written in one
@@ -1035,7 +1035,7 @@ ID_CALLS = {
 
 
 def id_calls(sources=None):
-    """{(file, innermost function): how many id(...) calls} over experimental/cnv/sim*.py and the engine package."""
+    """{(file, innermost function): how many id(...) calls} over lab/core/sim*.py and the engine package."""
     if sources is None:
         sources = health_sources()
     found = {}

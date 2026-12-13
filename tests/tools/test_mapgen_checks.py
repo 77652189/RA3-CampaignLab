@@ -8,15 +8,15 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from experimental.campaign.mapscript import Node
-from experimental.mapgen import build as builder, paint, roads, terrain
-from experimental.mapgen.build import MapBuild
-from experimental.mapgen.buildings import Footprint, Layout, Shape
-from experimental.mapgen.checks import base_pad_areas, draw_failures
-from experimental.mapgen.campaign_writer import rules
-from experimental.mapgen.design import Design, DesignError
-from experimental.mapgen.export import export
-from experimental.mappage import viewer
+from lab.campaign.mapscript import Node
+from lab.mapgen import build as builder, paint, roads, terrain
+from lab.mapgen.build import MapBuild
+from lab.mapgen.buildings import Footprint, Layout, Shape
+from lab.mapgen.checks import base_pad_areas, draw_failures
+from lab.mapgen.campaign_writer import rules
+from lab.mapgen.design import Design, DesignError
+from lab.mapgen.export import export
+from lab.mappage import viewer
 from test_mapgen_terrain import _container
 
 
@@ -488,7 +488,7 @@ def test_playable_state_checks_the_exported_border_and_its_margin():
 
 def test_pockets_flag_open_ground_the_objects_ring_off_but_not_terrain_islands():
     from types import SimpleNamespace
-    from experimental.mapgen.checks import ROUTE_STRIDE, _pockets
+    from lab.mapgen.checks import ROUTE_STRIDE, _pockets
     terrain = np.ones((9, 12), bool)
     terrain[:, 9] = False                       # a cliff: the strip east of it is its own terrain area, not a pocket
     open_ = terrain.copy()

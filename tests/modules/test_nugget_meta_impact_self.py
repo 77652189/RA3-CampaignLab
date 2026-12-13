@@ -5,10 +5,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 import engine.data.units as simunits  # noqa: E402
 import engine.objects.knock as simknock  # noqa: E402
-from sim import Ground  # noqa: E402
+from simhost.sim import Ground  # noqa: E402
 from engine.combat.host import impact_ground_z  # noqa: E402
 from engine.world.handle import GAP_WEAPON  # noqa: E402
 

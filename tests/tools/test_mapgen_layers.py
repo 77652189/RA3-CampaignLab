@@ -3,8 +3,8 @@ from importlib.util import resolve_name
 from pathlib import Path
 
 
-PACKAGE = 'experimental.mapgen'
-ROOT = Path(__file__).resolve().parents[2] / 'experimental' / 'mapgen'
+PACKAGE = 'lab.mapgen'
+ROOT = Path(__file__).resolve().parents[2] / 'lab' / 'mapgen'
 
 
 def test_mapgen_layers():
@@ -27,7 +27,7 @@ def test_mapgen_layers():
             for alias in node.names:
                 target = f'{source}.{alias.name}' if source else alias.name
                 where = f'{path.name}:{node.lineno}'
-                if target == 'experimental.mappage' or target.startswith('experimental.mappage.'):
+                if target == 'lab.mappage' or target.startswith('lab.mappage.'):
                     errors.append(f'{where}: predecessor import {target}')
                 if source and alias.name.startswith('_'):
                     errors.append(f'{where}: private import {target}')

@@ -3,8 +3,8 @@ inner text kept as the unmeasured-children marker), the retail structures' block
 (Includes/InfiltratorContain*.xml), the measured slices entered and a port's block kept on the module, and the host
 (siminfiltrator.Infiltrators) reading the first module's rule, a KILL host with siblings marked. On the bench:
 engine_infpower / infvis / infkill / infport ... (tests/test_siminfiltrator*.py)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simsmall  # noqa: E402
 import engine.objects.infiltrator as siminfiltrator  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402

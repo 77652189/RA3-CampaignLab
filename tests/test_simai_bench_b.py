@@ -1,13 +1,13 @@
 """Rule tests of the skirmish AI's build states that a reading cannot hold: a personality written by enemy_ai,
 and an empty IFV's weapons. The bench readings of engine_aiskirm z (aiskvinf / aiskvveh / aiskvd9 / aiskvd0) are
-in experimental/cnv/benches/ai/production/readings.toml#engine_aiskirm (tests/conformance/test_readings.py)."""
+in lab/core/benches/ai/production/readings.toml#engine_aiskirm (tests/conformance/test_readings.py)."""
 import importlib.util
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental' / 'cnv' / 'simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab' / 'core' / 'simhost' / 'simai_run.py')
 simai_run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
@@ -32,7 +32,7 @@ def test_a_level_personality_lists_our_units_in_a_build_state_of_its_own():
     """enemy_ai.personality(new_units=...) writes what aisknew2 benched (a ConstantHeuristic state, FEWEST_UNIT,
     the unit's file included): read by the engine model, the personality's build states list it with its
     CountModifier, and its AI orders it from an idle factory that makes it."""
-    spec = importlib.util.spec_from_file_location('enemy_ai', ROOT / 'experimental' / 'cnv' / 'enemy_ai.py')
+    spec = importlib.util.spec_from_file_location('plans.enemy_ai', ROOT / 'lab' / 'core' / 'plans' / 'enemy_ai.py')
     enemy_ai = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(enemy_ai)
     m = simai.model()
@@ -62,7 +62,7 @@ def test_a_level_personality_runs_no_emergency_and_its_level_reads_none_of_their
     import xml.etree.ElementTree as ET
     mods = {}
     for n in ('enemy_ai', 'inventory_ai'):
-        spec = importlib.util.spec_from_file_location(n, ROOT / 'experimental' / 'cnv' / f'{n}.py')
+        spec = importlib.util.spec_from_file_location(n, ROOT / 'lab' / 'core' / f'{n}.py')
         mods[n] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mods[n])
     enemy_ai, inv = mods['enemy_ai'], mods['inventory_ai']

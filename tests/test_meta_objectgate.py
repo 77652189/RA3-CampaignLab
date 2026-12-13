@@ -6,15 +6,15 @@ import re
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('objectgate_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('objectgate_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 
 def test_meta_objectgate_controls_isolate_forbidden_object_status():
-    import build
-    from model import status
+    from modkit import build
+    from modkit.model import status
     from benches.weapon.impact.checks import engine_knock_objectgate
     knock_objectgate = engine_knock_objectgate()["shared"]
     BIT = knock_objectgate.BIT
@@ -53,8 +53,8 @@ def test_meta_objectgate_replays_native_dispatch_and_path(check, lane, frame, de
     Observed collision/centre and scripted bit are replay inputs; same-frame
     dispatch INFERRED. No native leech lifecycle or full RushAttack claim.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_objectgate
@@ -123,8 +123,8 @@ def test_meta_objectgate_retains_unmeasured_combinations_as_gaps():
 @pytest.mark.parametrize('check', ['a', 'b'])
 def test_meta_objectgate_named_counters_match_native(check):
     """Both runs s22..23: direct HP99/99, scripted neighbour status1/0."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('engine_knock_objectgate', check)
     e = sim.Sim(m, t).run(24.)

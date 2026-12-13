@@ -1,4 +1,4 @@
-"""The plan's offline checks (experimental/cnv/offline.py) and the unit numbers they stand on (simunits)."""
+"""The plan's offline checks (lab/core/analysis/offline.py) and the unit numbers they stand on (simunits)."""
 import importlib.util
 import os
 import sys
@@ -7,14 +7,14 @@ from pathlib import Path
 
 # by file (G4; tests/guards/test_layers.py keeps helpers out of the top level)
 _tc = importlib.util.spec_from_file_location(
-    '_testcache', Path(__file__).resolve().parents[1] / 'experimental' / 'testbench' / 'testcache.py')
+    '_testcache', Path(__file__).resolve().parents[1] / 'lab' / 'testbench' / 'testcache.py')
 _testcache = importlib.util.module_from_spec(_tc)
 _tc.loader.exec_module(_testcache)
 content_key = _testcache.content_key
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, 'experimental', 'cnv'), os.path.join(ROOT, 'experimental', 'campaign')]
-import offline  # noqa: E402
+sys.path[:0] = [os.path.join(ROOT, 'lab', 'core'), os.path.join(ROOT, 'lab', 'campaign')]
+from analysis import offline  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 
 _walk = offline.walk
@@ -24,8 +24,8 @@ _replay = {}
 def a4_walk(level):
     """Keep the replay, giving each reader a world of its own for specimen creation."""
     import labpaths
-    import plan
-    import sim
+    from plans import plan
+    from simhost import sim
     from engine.ports.observe import Observe
 
     compiler = plan.Compiler(plan.load(level))
@@ -38,7 +38,7 @@ def a4_walk(level):
     radar = {clips.get(a[1], movies / f'{a[1]}.vp6') for s in mission.scripts for a in s.do + s.orelse
              if a[0] == 'MOVIE_PLAY_RADAR'}
     key = (level, script, repr(mission.scripts), repr(mission.strings), sim.UNTIL, sim.DT, sim.QUIET,
-           content_key(Path(ROOT) / 'experimental', plan.path(level), simunits.SAGEXML,
+           content_key(Path(ROOT) / 'lab', plan.path(level), simunits.SAGEXML,
                        simunits.INDEX, simunits.CACHE, simunits.COMBAT_CACHE,
                        Path(labpaths.ENGINE_MODEL) / 'ra3model',
                        *(wav for _, wav, _, group in getattr(voice, 'items', ()) if not group),

@@ -1,13 +1,13 @@
-"""What the player sees, hears and may do, read off the simulator (experimental/cnv/simshow.py, ADR 0022): the scripted
+"""What the player sees, hears and may do, read off the simulator (lab/core/analysis/simshow.py, ADR 0022): the scripted
 camera and its picture (K5), the lines and their timing (K1, I1), the hand-back of the controls, the objectives and
 counters on the screen. Small missions on the sapporo map with a hand-set camera, then A4 itself."""
-from test_plans import small  # (puts experimental/cnv on the path)  # noqa: I001
-import build  # noqa: E402
-import ctx  # noqa: E402
-import model  # noqa: E402
-import simshow  # noqa: E402
+from test_plans import small  # (puts lab/core on the path)  # noqa: I001
+from modkit import build  # noqa: E402
+from plans import ctx  # noqa: E402
+from modkit import model  # noqa: E402
+from analysis import simshow  # noqa: E402
 from maps import sapporo  # noqa: E402
-from parts import Mission, Script  # noqa: E402
+from modkit.parts import Mission, Script  # noqa: E402
 
 CORRIDOR = sapporo.BORDERS['corridor']          # (300, 1700, 3200, 3300): the playable area A4 opens in
 WAYS = {'West': (450.0, 2500.0), 'Safe': (1250.0, 2500.0), 'East': (3000.0, 2500.0), 'Edge': (800.0, 2500.0), 'BandEdge': (900.0, 2500.0),

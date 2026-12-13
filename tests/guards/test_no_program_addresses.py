@@ -1,5 +1,5 @@
 """Red line (AGENTS.md): reverse-engineering products -- program addresses, struct offsets, decompiler notes -- live
-only in work/re/ (the private repo); this repo is public. This guard scans every tracked file under experimental/,
+only in work/re/ (the private repo); this repo is public. This guard scans every tracked file under lab/,
 tests/ and docs/ for what reads as one:
 
 - a code address of the game: 0x + six hex digits whose first is 4 to C, the game's code range (optionally
@@ -17,7 +17,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-SCANNED = ('experimental', 'tests', 'docs')
+SCANNED = ('lab', 'tests', 'docs')
 
 ADDRESS = re.compile(r'\b0x0{0,2}[4-9a-cA-C][0-9a-fA-F]{5}\b'      # code address, first digit 4 to C
                      r'|\.game\+0x[0-9a-fA-F]+'                     # RA3_1.13.game+0x...
@@ -25,9 +25,9 @@ ADDRESS = re.compile(r'\b0x0{0,2}[4-9a-cA-C][0-9a-fA-F]{5}\b'      # code addres
 
 # file formats whose constants look like addresses (music event words, replay chunk codes); prefix match
 FORMAT_FILES = (
-    'experimental/music/pfdx.py',
-    'experimental/music/ownmap.py',
-    'experimental/replay/',
+    'lab/music/pfdx.py',
+    'lab/music/ownmap.py',
+    'lab/replay/',
     'tests/test_pfdx.py',
     'tests/test_replay.py',
 )

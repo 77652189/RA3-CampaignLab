@@ -23,7 +23,7 @@ os.environ['CNV_ENGINE_MODEL'] = os.path.join(ROOT, 'no-engine-model')
 # the few SDK data files the compiler reads travel in the zip (sdk3/); in the repository the real SDK is used
 if os.path.isdir(os.path.join(ROOT, 'sdk3')):
     os.environ['CNV_SDK'] = os.path.join(ROOT, 'sdk3')
-sys.path[:0] = [HERE, os.path.join(ROOT, 'experimental', 'cnv'), os.path.join(ROOT, 'experimental', 'campaign')]
+sys.path[:0] = [HERE, os.path.join(ROOT, 'lab', 'core'), os.path.join(ROOT, 'lab', 'campaign')]
 
 LEVEL = 'a4'
 UNTIL = 900.0
@@ -55,7 +55,7 @@ def scripts_for(offline):
 def compiler():
     """The plan compiler. The plan's dubbed lines are looked up in a saved snapshot of the voice repository's answers
     (demo/voice_snapshot.py), so no other repository is needed and the timings do not depend on the machine."""
-    import plan
+    from plans import plan
     import voice_snapshot
     path = voice_snapshot.find()
     if path:
@@ -66,9 +66,9 @@ def compiler():
 def play(job):
     """Run one behaviour; returns plain data (it runs in a worker process)."""
     label, script = job
-    import offline
-    import plan
-    import sim
+    from analysis import offline
+    from plans import plan
+    from simhost import sim
     from engine.ports.observe import Observe
     t0 = time.time()
     c = compiler()
@@ -95,11 +95,11 @@ def play(job):
 
 def analyse():
     """Static analysis of the compiled plan and the map's design lint."""
-    import contract
-    import parts
-    import plan
-    import sim
-    import simstatic
+    from modkit import contract
+    from modkit import parts
+    from plans import plan
+    from simhost import sim
+    from analysis import simstatic
     c = compiler()
     m = c.compile()
     mm = parts.merged(m, None)
@@ -123,7 +123,7 @@ def analyse():
 
 def main():
     t0 = time.time()
-    import offline
+    from analysis import offline
     jobs = scripts_for(offline)
     workers = max(1, min(len(jobs) + 1, os.cpu_count() or 1))
     try:

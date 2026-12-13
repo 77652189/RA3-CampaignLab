@@ -3,9 +3,9 @@ from functools import cache
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 import engine.data.units as simunits  # noqa: E402
-from simsmall import island, small_world  # noqa: E402
+from simhost.simsmall import island, small_world  # noqa: E402
 
 
 @pytest.fixture(scope='session')

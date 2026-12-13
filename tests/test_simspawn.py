@@ -4,15 +4,15 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('spawn_simbench', ROOT / 'experimental/cnv/simbench.py')
+spec = importlib.util.spec_from_file_location('spawn_simbench', ROOT / 'lab/core/simhost/simbench.py')
 bootstrap = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bootstrap)
 
 
 def test_spawn_initial_burst_and_parent_kill_delete_match_named_bench():
     """engine_spawn:spawn: 9/333 initially, 3/3 after parent kill and deletion."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spawn', 'spawn')
     e = sim.Sim(m, t)
     rows = e.run(24).series
@@ -36,8 +36,8 @@ def test_spawn_refill_two_independent_deaths_match_named_bench_with_position_pre
     Place one initial drone at each repair target before replay; the named recipe's real
     MiG death weapons must cause the deaths. Never inject death times or count offsets.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spawn_refill', 'refill')
     e = sim.Sim(m, t)
     parent = e.body(m.role('keep factory').name)
@@ -66,8 +66,8 @@ def test_spawn_refill_two_independent_deaths_match_named_bench_with_position_pre
 
 
 def test_spawn_refill_tracks_actual_death_frame_and_parent_removal_cancels_pending():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     for delete in (False, True):
         m, t, _ = build.resolve('engine_spawn_refill', 'refill')
         e = sim.Sim(m, t)
@@ -93,8 +93,8 @@ def test_spawn_refill_tracks_actual_death_frame_and_parent_removal_cancels_pendi
 
 def test_spawn_power_outage_and_recovery_match_named_bench():
     """engine_spawn_power:power; use real supply/demand and the recipe's plant lifecycle."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spawn_power', 'power')
     e = sim.Sim(m, t)
     assert e.power(m.player('p1')) == (100, 50)
@@ -119,8 +119,8 @@ def test_spawn_power_outage_and_recovery_match_named_bench():
 def test_a_placed_refinery_gives_its_collector_a_built_one_does_not():
     """Placed by the map: its collector at the start, on its spot, outliving it; built (by=...): a gap, none made
     (simai gives the AI's its own)."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('mineniag', 'p')
     e = sim.Sim(m, t)
     ref = e.body(m.role('refinery').name)

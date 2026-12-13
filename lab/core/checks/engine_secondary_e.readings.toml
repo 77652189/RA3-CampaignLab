@@ -1,0 +1,37 @@
+# Bench readings of checks/engine_secondary_e.py (format: lab/core/audit/readings.py; runner: tests/conformance).
+# E174: IF_SecondaryObjectListener, an engineer inside a base defense, with and without the listener.
+
+[[reading]]
+id = "test_secondary_named_sim_bench"
+scene = {build = "engine_secondon_e", check = "a", until = 25}
+each = [{build = "engine_secondon_e", inside = 15}, {build = "engine_secondoff_e", inside = 7}]
+bench = "E174 frame 360, before 3, inside 15 (with the listener) / 7 (removed), after 3; the check's own expectations hold"
+proves = "IF_SecondaryObjectListener: the listener adds the secondary object's bits while the engineer is inside"
+expect = ["list(rows[-1].values()) == [360, 3, inside, 3]", "verdicts() and all(ok for ok, _ in verdicts())"]
+
+[[reading]]
+id = "secondary_repair_weapon_mends_the_near_guardian"
+scene = {build = "engine_secondrep_e", check = "r", until = 15}
+bench = "CampSecondRepER_mcp_1123_125236 (血N 血F 血C 态, once a wall second from the hurt at 2 s): 51 57 63 70 78 86 92 100 then 100; F and C 50 throughout; 态 11 (crew ENCLOSED, Uprade_IFV_Repair held)"
+proves = "IF_SecondaryObjectListener's Uprade_IFV_Repair holds ABD_RepairWeapon (5 HEALING every 2 frames, 37.5 a second, reach 25): the crewed turret mends a hurt Guardian 40 off; not one 150 off, not an empty turret's"
+item = "物体模块 Behaviors/SecondaryObjectListenerModule"
+expect = ["all(4 <= b - a <= 9 for a, b in zip(win(3, 7, '血N'), win(4, 8, '血N')))", "win(10, 14, '血N') == [100] * 5",
+          "win(3, 14, '血F') == [50] * 12 and win(3, 14, '血C') == [50] * 12"]
+
+[[reading]]
+id = "turret_garrison_seats_one_of_its_own_and_keeps_him_to_the_end"
+scene = {build = "engine_turretgar_e", check = "g", until = 15}
+bench = "CampTurretGarEG_mcp_1125_101705 (驻 敌 死 血, bench seconds ~1 s ahead of the timers): s1-s2 101 100 1111 100 | s3-s5 101 0 1111 10 | s6-s8 101 0 0 0 | s9-s15 0 0 0 0"
+proves = "the multigunner turret's GarrisonContain: of two GIs walking in only the nearer gets the one seat (ContainMax 1) and the turret carries CONTAINER_OCCUPIED; an enemy GI never gets into an enemy's turret (AllowEnemiesInside false); a passenger stays in at 10 % (GARRISONABLE_UNTIL_DESTROYED) and dies with the turret, killed by script or by a hit (KillPassengersOnDeath); told out, the turret is empty"
+item = "物体模块 Behaviors/GarrisonContain"
+expect = ["win(2, 9, '驻') == [101] * 8 and win(10, 14, '驻') == [0] * 5",
+          "win(1, 6, '死') == [1111] * 6 and win(7, 14, '死') == [0] * 8",
+          "win(4, 6, '血') == [10] * 3", "all(v % 100 == 0 for v in win(1, 14, '敌'))"]
+
+[[reading]]
+id = "turret_garrison_enemy_walker_is_shot"
+scene = {build = "engine_turretgar_e", check = "g", until = 15}
+bench = "CampTurretGarEG_mcp_1125_101705: 敌 100 at s1-s2, 0 from s3 (e, sent at 1 s into a powerless enemy's turret, dead about 2 s later, never inside)"
+proves = "who kills the GI walking up to an idle enemy's empty turret (its owner has no power plant: engine_powerdef's Tesla coil of such a player never fires)"
+expect = ["win(3, 14, '敌') == [0] * 12"]
+mismatch = "sim 敌 100 all run (e alive by the unpowered turret); bench 0 from s3. Not the garrison's: e is never in. Next run to tell: the same lane without the walk order (does the turret shoot at all)"

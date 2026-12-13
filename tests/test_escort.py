@@ -1,13 +1,13 @@
-"""The escort devices (experimental/cnv/devices/convoy.py, ice_plazas.py) compile to what they say: trucks' health
+"""The escort devices (lab/core/devices/convoy.py, ice_plazas.py) compile to what they say: trucks' health
 by difficulty set the retail way, and with 遇伏: 停下 a plaza's troops out, alive and ungated stop the convoy --
 counted only once made, from the moment a truck reaches that plaza -- until they are down or the gate is iced."""
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-import parts  # noqa: E402
-import plan  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+from modkit import parts  # noqa: E402
+from plans import plan  # noqa: E402
 
 EASY, NORMAL, HARD = plan.ONE
 

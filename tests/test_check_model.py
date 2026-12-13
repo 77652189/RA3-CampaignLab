@@ -4,8 +4,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'units'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
+sys.path.insert(0, str(ROOT / 'lab' / 'units'))
 import check_model  # noqa: E402
 import w3x  # noqa: E402
 

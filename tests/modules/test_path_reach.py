@@ -7,11 +7,11 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simhost.simbench', ROOT / 'lab/core/simhost/simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
-from sim import Ground  # noqa: E402
-from simsmall import small_world  # noqa: E402
+from simhost.sim import Ground  # noqa: E402
+from simhost.simsmall import small_world  # noqa: E402
 
 
 def terrain(cells):

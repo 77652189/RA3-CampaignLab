@@ -6,7 +6,7 @@
 - 方括号 = 原版脚本名（`work/retailref/camp_j02_stalingrad_stewart.txt`）。
 - "推断"= 脚本没直接写、靠坐标/数据/命名推出来的；"估"= 按正常推进节奏估的分钟数。
 - 坐标：地图 4000×5000，x 向东、y 向北。玩家出生点在西南角海面 (53,329)；苏军基地在西北角 wp_soviet_base (607,4448)；玩家基地位在东南陆地（`area_start_right` 2654～3953, 837～2141）；一条河从东北流到西边。
-- 兵的数量：预摆的兵取自 `.json`（普通难度已扣掉 `Preplaced_HARD`，[delete hard mode units]，`[EN-]`）；刷出来的队伍取自地图文件的队伍定义（`experimental/campaign/mapxml.teams` 只读解出，写的是上限数，"按上限刷"是推断）。数量与 `docs/story/plans/retail/j02_stalingrad.md` 第 7 节对得上。
+- 兵的数量：预摆的兵取自 `.json`（普通难度已扣掉 `Preplaced_HARD`，[delete hard mode units]，`[EN-]`）；刷出来的队伍取自地图文件的队伍定义（`lab/campaign/mapxml.teams` 只读解出，写的是上限数，"按上限刷"是推断）。数量与 `docs/story/plans/retail/j02_stalingrad.md` 第 7 节对得上。
 - L = 视频长度未知（TH07 记 L7，TH01 记 L1，TH02 记 L2）。
 - 普通难度开关：`[-N-]` 只普通、`[-NH]` 普通和困难、`[EN-]` 简单和普通。
 

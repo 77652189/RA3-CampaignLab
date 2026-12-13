@@ -1,0 +1,131 @@
+# Bench readings of checks/engine_a1coil.py (format: lab/core/audit/readings.py; runner: tests/conformance).
+# The retail tesla coil (SovietBaseDefenseAdvanced, gun AttackRange 350; BOX 10 x 10, circle 14.1) against the
+# player's retail SovietPowerPlant (BOX 30 x 30, circle 42.4), the plant at a centre distance east of the coil.
+# Counters a / d: 射程甲 = base 1, removed 10, high 100, switch 1000 (lanes picked by the coil); 射程乙 = order 1,
+# low 10 (d: ordered by NAMED_ATTACK_NAMED at 10 s). A flag once the lane's plant is hurt.
+
+[[reading]]
+id = "a_the_coil_leaves_plants_370_to_410_off_alone"
+scene = {build = "engine_a1coil", check = "a", until = 46}
+bench = "CampA1CoilA (11-25, A382, head f8eff838): 射程甲 0, 射程乙 0 at s1-s46 (centres 370 / 385 / 393 / 400 / 410 and the P4 offset 404)"
+proves = "engine/combat/range.in_range: a structure target is reached at its centre -- the coil's circle edge to the plant's centre <= 345 (centre 359.1); the plant's circle 42.4 counts for 11 at most (INFERRED for other structures)"
+expect = "win(2, 45, '射程甲') == [0] * 44"
+
+[[reading]]
+id = "d_the_idle_coil_takes_the_plants_300_to_355_off"
+scene = {build = "engine_a1near", check = "d", until = 46}
+bench = "CampA1NearD (11-25, A382, head f8eff838): 射程甲 1111 at s2-s46 (centres 300 / 320 / 340 / 355, no order). Re-shot 12-08 twice (CampA1NearD_mcp_1208_201415 / _203701): 0 0 throughout -- as a1cap b (A541), the 11-25 shots were s1's woken AI; with no AI (A465) the idle coil takes nothing"
+mismatch = "sim 1111 (the 11-25 AI run): A1's s1 is run by the AI, so takes_by_itself keeps the computer's immobile shooter on buildings; the AI-less bench now reads 0 (A571)"
+proves = "engine/orders/target.takes_by_itself: an AI-less side's idle coil leaves an enemy building alone (the 11-25 run: an AI side's takes it, NOT_AUTOACQUIRABLE + AUTO_ACQUIRABLE_BY_AI too; mobile shooters do not, engine_seal)"
+expect = "win(2, 45, '射程甲') == [0] * 44"
+
+[[reading]]
+id = "d_an_order_does_not_stretch_the_coil_to_370"
+scene = {build = "engine_a1near", check = "d", until = 46}
+bench = "CampA1NearD: 射程乙 0 at s1-s46 (370 east and the P4 offset, both ordered at 10 s)"
+proves = "engine/combat/range.in_range: a named target is held to the same reach (the coil's circle edge to the plant's centre <= 345)"
+expect = "win(2, 45, '射程乙') == [0] * 44"
+
+[[reading]]
+id = "b_the_coil_shoots_its_side_plant_once_the_player_takes_it"
+scene = {build = "engine_a1cap", check = "b", until = 46}
+bench = "CampA1CapB (11-25, A382): 归属 1000 from s11; 占打 0 to s11, 1 at s12-s15, then one more every 4 s (9 at s44-s46). Re-shot 12-04 (A541): 归属 1000 from s11, 占打 0 throughout -- the 11-25 shots were s1's container AI (A03 personality) at work; with no AI (A465) the idle coil leaves the taken plant alone"
+proves = "takes_by_itself: the engineer takes the plant; an AI-less side's idle coil does not shoot the building it lost"
+mismatch = "sim 归属 0, 占打 0 throughout: the engineer dies on its way in (bench: in at s11)"
+expect = ["win(11, 11, '归属') == [1000]", "win(1, 45, '占打') == [0] * 45"]
+
+[[reading]]
+id = "h_a_named_attack_on_a_neutral_target_is_dropped"
+scene = {build = "engine_a1gate", check = "h", until = 31}
+bench = "CampA1GateH (11-25, A382, head 756e44ab): 甲 111 at s1-s31 -- Tanya never leaves her 30 square for a neutral wall, gate or rock (NAMED_ATTACK_NAMED at 3 s), all three stand"
+proves = "engine/orders/order.order_attack: a target of a neutral side is turned down without force, as one of its own (INFERRED: one order, NAMED_ATTACK_NAMED, one shooter, Tanya)"
+expect = "win(1, 30, '甲') == [111] * 30"
+
+[[reading]]
+id = "h_b_tanya_walks_up_to_an_enemy_wall_and_plant_and_blows_them"
+scene = {build = "engine_a1gate", check = "h", until = 31, shot_clock = true}
+bench = "CampA1GateH (11-25, A382, run_queue head 756e44ab): 乙 s1 711, s2 655, s3 677, s4 477, s5-s31 066 -- the s1 wall (removed) and plant (switch) each blown ~1 s after she is on it, and she stays by them"
+proves = "engine/data/units.read_fight: a template writing no ArmorSet takes the first unconditioned one it inherits (MJ_PalaceWall01: StructureArmor, SNIPER 0 %, so her pistols cannot take it and her C4 line does); engine/combat/attach: a ground STRUCTURE is a parent of the C4 as a ground vehicle is (A387 h)"
+expect = "[v % 100 for v in win(9, 30, '乙')] == [66] * 22"
+
+[[reading]]
+id = "h_c_tanya_goes_for_enemies_by_herself_before_the_order"
+scene = {build = "engine_a1gate", check = "h", until = 31, shot_clock = true}
+bench = "CampA1GateH_mcp_1126_161525 (E265, ra3ext clock, logic seconds; 11-25's wall-clock sN ran ~2 s behind): 乙 711 at 2.93-3.4, 655 at 3.93-4.4, 677 at 4.87, 477 at 5.4-5.87, 66 from 6.47 -- low's tank dead by 3.93, she is home by 6.47"
+proves = "an idle Tanya takes an enemy past her C4's reach (1) by herself and walks to it; the order on the dead tank finds nothing and she goes back to where she stood (INFERRED)"
+expect = "win(7, 30, '乙') == [66] * 24" # first whole-second sample after 6.47
+
+[[reading]]
+id = "c4_after_the_first_parent_is_killed_or_deleted_the_next_charge_waits_a_full_second"
+scene = {build = "engine_c4break", check = "a", until = 14, shot_clock = true}
+bench = "CampC4BreakA_mcp_1126_222454 (E274): from s7.0, 正常 11817, 击杀 11701, 删除 11701. Both interrupted lanes count 1 attached frame on the first tank, 17 on the next and the second tank dies."
+proves = "an interrupted Tanya C4 does not carry its running fuse to the next target. The simulator infers cancellation when a marked parent is deleted or dies to something other than Tanya."
+expect = "all(v // 10000 == 1 and v % 100 == 1 and v // 100 % 100 >= 15 for v in win(7, 13, '击杀') + win(7, 13, '删除'))"
+
+[[reading]]
+id = "c4_exact_attached_frames_after_parent_interruption"
+scene = {build = "engine_c4break", check = "a", until = 14, shot_clock = true}
+bench = "CampC4BreakA_mcp_1126_222454 (E274): 正常 11817, 击杀 11701, 删除 11701 from s7.0."
+proves = "frame counts of the native C4 attachment window on stationary Hammer tanks"
+mismatch = "sim reads 11816 / 11601 / 11601: one fewer attached frame on the first control tank and on the second tank of each interrupted lane. See work/re/e274_c4_interrupt.md."
+expect = ["win(7, 13, '正常') == [11817] * 7", "win(7, 13, '击杀') == [11701] * 7", "win(7, 13, '删除') == [11701] * 7"]
+
+[[reading]]
+id = "g_a_chronosphere_charges_180_s_and_waits_while_its_owner_is_dark"
+scene = {build = "engine_a1cd", check = "g", until = 290}
+bench = "CampA1CdG (11-25, A382, head 3f93950d, every 2 s): 就绪 0 to s175, 1 at s177-s205, 11 from s207; 电 10 at s59-s87 (s2's plant the player's 60-90 s). The bench's labels run 1-3 s behind the mission clock (the 20 / 60 / 90 s timers seen by s19 / s59 / s89, not by s17 / s57 / s87): s1 ready in (177, 180], s2 in (207, 210]"
+proves = "engine/objects/power.charged / charge_due: SKIRMISH_SPECIAL_POWER_READY of a thing's own power reads its charge -- AvailableAtStart false: ReloadTime from the frame it was made, held a frame for each frame it is POWERED and unpowered (paused, not reset); engine/modules/specialpower.SpecialPowerData.parse reads AvailableAtStart for every family (StoreObjects too)"
+expect = ["win(2, 177, '就绪') == [0] * 176", "win(181, 207, '就绪') == [1] * 27", "win(211, 289, '就绪') == [11] * 79", "win(61, 88, '电') == [10] * 28"]
+
+# engine_a1gar: per lane a retail GE_TownHouse01 (angle 0) held by two of s1's conscripts (reach 262.5 inside: the
+# house's AttributeModifier_Garrisoned RANGE 175 %), the player's engineer east (255 / 280 / 310 / 335) or north
+# (280 / 310) of its centre. 驻甲 / 驻乙 flag the lanes whose engineer is hurt (base 1 removed 10 high 100 / switch 1
+# order 10 low 100); j / k add 位甲 / 位乙: where each conscript sits, a digit each (lane k of the three at 10 ** 2k,
+# con 0 then con 1), 3 x (1 east / 2 west of the centre by > 3) + (1 north / 2 south). Bone sides: a389_garrison_seats.md.
+
+[[reading]]
+id = "e_two_conscripts_reach_310_east_and_280_north_but_not_255_east"
+scene = {build = "engine_a1gar", check = "e", until = 31}
+bench = "CampA1GarE (11-25, A382, head 3f93950d): 驻甲 100, 驻乙 10 at s1-s31 -- only high (310 east) and order (280 north) hit; j (11-26, head f1df41ba) the same"
+proves = "engine/objects/garrison.Garrisons.spot: a passenger shoots from its seat (a BONEGARRISON bone), not the house's centre -- j: the high house's con 0 sat east (bone 08, 252.6 from 310 east), the order house's at 01 (242.4 from 280 north)"
+mismatch = "sim 驻甲 11, 驻乙 10: its seats are its own draws (k), not the game's logic random stream's"
+expect = ["win(1, 30, '驻甲') == [100] * 30", "win(1, 30, '驻乙') == [10] * 30"]
+
+[[reading]]
+id = "k_every_passenger_sits_at_a_bone_and_the_houses_differ"
+scene = {build = "engine_a1gar", check = "k", until = 31}
+bench = "CampA1GarK (11-26, head a7fb2450; j with every engineer deleted at the start): 位甲 258788, 位乙 788428 at s1-s31 -- no digit 0 (no one at the centre), the same entry seated on four sides"
+proves = "engine/objects/garrison.seats / spot / put: a passenger stands at a free seat bone of its house (data/garrison_bones.json), turned with the house, drawn (not the first free); engine/script/cond_object.unit_health: an engineer deleted whole reads no hurt (驻 0 0)"
+expect = ["win(1, 30, '驻甲') == [0] * 30", "win(1, 30, '驻乙') == [0] * 30", "all(c != '0' for v in win(1, 30, '位甲') + win(1, 30, '位乙') for c in str(v).zfill(6))", "len(set(str(win(1, 30, '位甲')[0]) + str(win(1, 30, '位乙')[0]))) > 2"]
+
+[[reading]]
+id = "k_with_no_target_each_house_seats_its_two_its_own_way"
+scene = {build = "engine_a1gar", check = "k", until = 31}
+bench = "CampA1GarK: 驻 0 0, 位甲 258788, 位乙 788428 at s1-s31 -- every lane put in the same way, the seats differ house to house (removed 78, high 52, switch 28, order 84, low 87); j's (238788 / 788428) are these but the high house's con 0 east (bone 08: with its target in reach it moved to the free bone nearest it)"
+proves = "the seat a house gives each passenger: the same game to game (j and k, 11 of 12): the logic random stream's draws (l, m)"
+mismatch = "sim 位甲 825855, 位乙 437557: the simulator's own draws"
+expect = ["win(1, 30, '位甲') == [258788] * 30", "win(1, 30, '位乙') == [788428] * 30"]
+
+[[reading]]
+id = "l_put_in_back_to_front_the_nth_in_sits_as_ks_nth"
+scenes = {k = {build = "engine_a1gar", check = "k", until = 31}, l = {build = "engine_a1gar", check = "l", until = 31}}
+bench = "CampA1GarL (11-26, head 92f15360; k with the twelve put in back to front, the same objects): 位甲 824887, 位乙 887852 at s1-s31 -- k's twelve seats read back to front: not by id (k's again), not the house's model"
+proves = "engine/objects/garrison.Garrisons.put: the n-th entry draws the n-th draw, whoever and wherever it is"
+let = {ks = "str(k[-1]['位乙']).zfill(6) + str(k[-1]['位甲']).zfill(6)", ls = "str(l[-1]['位乙']).zfill(6) + str(l[-1]['位甲']).zfill(6)"}
+expect = "ls == ks[::-1]"
+
+[[reading]]
+id = "m_three_script_draws_first_move_every_seat"
+scenes = {k = {build = "engine_a1gar", check = "k", until = 31}, m = {build = "engine_a1gar", check = "m", until = 31}}
+bench = "CampA1GarM (11-26, head 92f15360; k with three SET_RANDOM_COUNTER 1..1000 first, the last 612): 位甲 872755, 位乙 574577 -- other seats than k's: the script's draws and the seats' are one stream"
+proves = "the seats come from the game's logic random stream (shared with SET_RANDOM_COUNTER)"
+mismatch = "sim 位甲 825855, 位乙 437557 in both: its seat draws are its own, the script's another stream"
+expect = ["m[-1]['位甲'] != k[-1]['位甲']", "m[-1]['位乙'] != k[-1]['位乙']"]
+
+[[reading]]
+id = "n_a_passenger_aiming_moves_to_the_free_bone_nearest_its_target"
+scenes = {n = {build = "engine_a1gar", check = "n", until = 31}}
+bench = "CampA1GarN (11-26, head 111b2f84; j with the base / removed / high / switch engineers 150 east / west / north / south, every bone in reach): 驻 111 11, 位甲 478735, 位乙 788428 at s1-s31 -- base 3 5 (08 10), removed 8 7 (04 12), high 4 7 (03 06, both 10 up: not 01 / 02, 50 up, the nearer on the map), switch 2 8 (09 07); with no move k's 88 87 25 28"
+proves = "engine/objects/garrison.Garrisons.track: a house's passenger aiming moves to the free bone nearest its target, the bone's height counted (data/garrison_bones.json z); engine/objects/modifier.aura_tick AffectContainedOnly: the garrison's RANGE 175 % on a passenger at any seat; sim.line_blocked: not its own house"
+let = {a = "str(n[-1]['位甲']).zfill(6)", b = "str(n[-1]['位乙']).zfill(6)"}
+expect = ["sorted(a[4:6]) == ['3', '5']", "sorted(a[2:4]) == ['7', '8']", "sorted(a[0:2]) == ['4', '7']", "sorted(b[4:6]) == ['2', '8']", "n[-1]['驻甲'] == 111"]

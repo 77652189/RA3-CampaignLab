@@ -6,15 +6,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('radius_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('radius_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 @pytest.mark.parametrize('check_name', ['a', 'b'])
 def test_inform_radius_launch_replays_measured_neighbours(check_name, monkeypatch):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     data = json.loads((ROOT / f'tests/fixtures/c_inform_radius_{check_name}.json').read_text(encoding='utf-8'))
     observed = {row['target']: row['entries'] for row in data['events'] if row['frame'] <= 302}

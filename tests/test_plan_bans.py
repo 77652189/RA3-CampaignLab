@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-import parts  # noqa: E402
-import plan  # noqa: E402
-import sim  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+from modkit import parts  # noqa: E402
+from plans import plan  # noqa: E402
+from simhost import sim  # noqa: E402
 
 
 def small(**more):

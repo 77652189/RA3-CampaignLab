@@ -4,9 +4,9 @@ import dataclasses
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
-import build  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
+from modkit import build  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.ports import capability  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 

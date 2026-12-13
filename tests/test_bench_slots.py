@@ -1,4 +1,4 @@
-"""experimental/testbench/slots.py: several bench games at once -- who holds which slot, whose game is whose, when a
+"""lab/testbench/slots.py: several bench games at once -- who holds which slot, whose game is whose, when a
 build must stage. The process list is faked; the locks go to a temporary folder."""
 import json
 import os
@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'experimental', 'testbench'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lab', 'testbench'))
 import slots  # noqa: E402
 
 ME = os.getpid()

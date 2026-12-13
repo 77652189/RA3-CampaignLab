@@ -1,4 +1,4 @@
-"""The A4 rework's map (experimental/cnv/maps/sapporo.py, docs/design/a4-redesign.md 第 3 步): each way the ice is to
+"""The A4 rework's map (lab/core/maps/sapporo.py, docs/design/a4-redesign.md 第 3 步): each way the ice is to
 shut is the only way, on the walking grid the lint uses -- shut a courtyard's gate and nobody gets into it; shut the
 back lane's two ramps and its depot is out of reach; shut the three ways from the north (the north mouth, the east
 street, plaza 3's gate) and the north bridge, and the north camp cannot reach the road. And the player starts at the
@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
 import platmap  # noqa: E402
 from maps import island, sapporo as sp  # noqa: E402
 

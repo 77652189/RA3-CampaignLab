@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 from scipy import ndimage as nd
 
-from experimental.mapgen import build, design, paint, roads, terrain
-from experimental.mapgen.library import CITY_KIT, place_recipe
+from lab.mapgen import build, design, paint, roads, terrain
+from lab.mapgen.library import CITY_KIT, place_recipe
 
 import mapterrain
 import mapxml

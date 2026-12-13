@@ -1,5 +1,5 @@
 """The sketch map (示意图) drawn on the real map. A flow script whose 示意图 names a map module (地图: sapporo, one
-of experimental/cnv/maps) has its places where the map has them -- a place's 块 is one of the map's land-use blocks
+of lab/core/maps) has its places where the map has them -- a place's 块 is one of the map's land-use blocks
 (LAYOUT.blocks, by its `what`), its 点 one of the map's named sites -- over the map's own ground (height tiers,
 water, roads, the blocks coloured by their use), and each segment's 可玩区 (a name in the map's BORDERS) is the
 playable area: what the player can see and reach in that segment. Without 地图 the sketch stays on its 100x60 grid
@@ -20,8 +20,8 @@ WIDTH = 100                     # a real map is drawn this wide; its height foll
 
 
 def load(name):
-    """The map module experimental/cnv/maps/<name>.py, or None."""
-    for sub in ('experimental/cnv', 'experimental/campaign'):
+    """The map module lab/core/maps/<name>.py, or None."""
+    for sub in ('lab/core', 'lab/campaign'):
         p = str(ROOT / sub)
         if p not in sys.path:
             sys.path.insert(0, p)
@@ -143,7 +143,7 @@ def problems(p, where):
         return out
     mod = load(sk['地图'])
     if mod is None:
-        return out + [f'{where} 示意图/地图: no map module experimental/cnv/maps/{sk["地图"]}.py']
+        return out + [f'{where} 示意图/地图: no map module lab/core/maps/{sk["地图"]}.py']
     x0, y0, x1, y1 = _frame(mod)
     for k, v in zones.items():
         if isinstance(v, list):

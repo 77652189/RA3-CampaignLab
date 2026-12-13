@@ -1,4 +1,4 @@
-"""The .mus writer (experimental/music/mus.py): its constant header matches retail, the directory it writes reads
+"""The .mus writer (lab/music/mus.py): its constant header matches retail, the directory it writes reads
 back, and every stream decodes (through our XAS decoder) to what went in."""
 import os
 import struct
@@ -10,9 +10,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from experimental.music import mus, pfdx  # noqa: E402
+from lab.music import mus, pfdx  # noqa: E402
 from ra3voice import xas  # noqa: E402
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'experimental', 'campaign')))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 RETAIL = Path(labpaths.WORK) / 'music' / 'retail' / 'track_mem.cdata'
@@ -20,7 +20,7 @@ RETAIL = Path(labpaths.WORK) / 'music' / 'retail' / 'track_mem.cdata'
 
 def test_constant_matches_retail():
     if not RETAIL.exists():
-        pytest.skip('run experimental/music/extract.py first (needs the game)')
+        pytest.skip('run lab/music/extract.py first (needs the game)')
     assert RETAIL.read_bytes()[8:0x28] == mus.CONSTANT
 
 
@@ -30,7 +30,7 @@ def test_repack_with_retail_ids_is_retail(name):
     header end and sample table we return are the ones in the retail map."""
     path = RETAIL.parent / name
     if not path.exists():
-        pytest.skip('run experimental/music/extract.py first (needs the game)')
+        pytest.skip('run lab/music/extract.py first (needs the game)')
     data = path.read_bytes()
     ids = [r['id'] for r in mus.read_directory(data)]
     got, header_end, table = mus.pack(mus.raw_streams(data), data[:4], ids)

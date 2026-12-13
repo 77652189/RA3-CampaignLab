@@ -1,6 +1,6 @@
 # A1 金门不锁 · 节拍分镜（前三个画面试点）
 
-依据：流程 `docs/design/flow/a1.md`、计划 `docs/story/plans/a1.md`、地图 `experimental/cnv/maps/a1mc.py` 的 SITES（坐标 x 向东、y 向北，原点西南角）。
+依据：流程 `docs/design/flow/a1.md`、计划 `docs/story/plans/a1.md`、地图 `lab/core/maps/a1mc.py` 的 SITES（坐标 x 向东、y 向北，原点西南角）。
 开场要交代的背景（用户 11-29 定）：**盟军基地被苏军占领，大批苏联步兵正在占领可驻军建筑。**
 验收：只看三张图，答得出"这是旧金山""发生了什么""接下来往哪走"，并且觉得比现在更像红警。
 

@@ -1,4 +1,4 @@
-"""experimental/testbench/cpupool.py (T5): the machine's CPU tokens. Every test here uses a pool in a temporary folder
+"""lab/testbench/cpupool.py (T5): the machine's CPU tokens. Every test here uses a pool in a temporary folder
 (never the real <shared>\\locks\\cpu) and an explicit environment, so it neither waits on nor disturbs the lines'
 real jobs; the pytest test runs a child pytest with RA3_SHARED pointed at a temporary folder."""
 import importlib.util
@@ -16,7 +16,7 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _spec = importlib.util.spec_from_file_location('_cpupool_under_test',
-                                               os.path.join(ROOT, 'experimental', 'testbench', 'cpupool.py'))
+                                               os.path.join(ROOT, 'lab', 'testbench', 'cpupool.py'))
 cp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cp)
 
@@ -404,7 +404,7 @@ def test_a_small_job_is_not_starved_by_one_exclusive_take_after_another(tmp_path
 
     small = threading.Thread(target=take_small, daemon=True)
     hog = subprocess.Popen([sys.executable, str(tmp_path / 'hog.py'),
-                            os.path.join(ROOT, 'experimental', 'testbench', 'cpupool.py'), str(tmp_path)])
+                            os.path.join(ROOT, 'lab', 'testbench', 'cpupool.py'), str(tmp_path)])
     try:
         wait_until(cycles.exists, 'hog did not take the pool')
         small.start()
@@ -478,7 +478,7 @@ def test_run_command_holds_while_it_runs(tmp_path):
     env.pop(cp.HELD_ENV, None)
     probe = ('import os, glob; print(os.environ["RA3_CPU_HELD"], '
              'len(glob.glob(os.path.join(os.environ["RA3_SHARED"], "locks", "cpu", "[0-9]*.json"))))')
-    out = subprocess.run([sys.executable, os.path.join(ROOT, 'experimental', 'testbench', 'cpupool.py'), 'run', '-n',
+    out = subprocess.run([sys.executable, os.path.join(ROOT, 'lab', 'testbench', 'cpupool.py'), 'run', '-n',
                           '3', '--', sys.executable, '-c', probe], env=env, capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr
     assert out.stdout.split() == ['2', '2'] and 'at most 2' in out.stderr      # one request: two at most (T5c)

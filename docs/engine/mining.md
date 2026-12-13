@@ -2,7 +2,7 @@
 
 引擎线第 43 轮（2026-11-05），ADR 0019 第二层。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。
 
-探针 `experimental/cnv/benches/economy/construction/checks.py#engine_mining`（`cnv_check engine_mining a` 到 `e`）。在 probe_range 图的矿场地块上摆一座盟军矿场（朝向 45°，正前方 180 处一个原版矿井 `OreNode`），矿场展开时自己送一辆矿车。开局把玩家的钱设成 0。计数器按任务第一帧起数帧，所以读数是帧，不受观察时钟影响。运行 `work/testbench/runs/CampMineA_mcp_1105_201253`、`CampMineB_mcp_1105_201544`、`CampMineC_mcp_1105_201837`、`CampMineD_mcp_1105_203036`、`CampMineE_mcp_1105_203435`。
+探针 `lab/core/benches/economy/construction/checks.py#engine_mining`（`cnv_check engine_mining a` 到 `e`）。在 probe_range 图的矿场地块上摆一座盟军矿场（朝向 45°，正前方 180 处一个原版矿井 `OreNode`），矿场展开时自己送一辆矿车。开局把玩家的钱设成 0。计数器按任务第一帧起数帧，所以读数是帧，不受观察时钟影响。运行 `work/testbench/runs/CampMineA_mcp_1105_201253`、`CampMineB_mcp_1105_201544`、`CampMineC_mcp_1105_201837`、`CampMineD_mcp_1105_203036`、`CampMineE_mcp_1105_203435`。
 
 原版数据（SDK）：矿车 `OreMinerBehavior DeliveryCapacity="250" DeliveryTime="2s"`；矿井 `OreNodeBehavior` 进矿 3.5 秒、采矿 2 秒、出矿 3.5 秒、装车 2 秒，每趟 250，`MaximumGatheredValue` 30000，采完后每趟 `DeliveryAmountWhenEmpty` 60；矿场和矿井都有 `QueueDockBehavior`（码头排队）。
 
@@ -34,7 +34,7 @@
 - d：数谁在矿井旁边——干活的一直是摆的那辆；矿场送的那辆晚到一步，在矿井外面等着，再也没进去过。
 - e：第一趟钱到账后把干活的那辆删掉，剩下那辆 40 秒里一分钱没送，也没进过矿井。
 - 原因（程序里读到的规则 + 推断）：码头有三个站位和若干个排队位，排队位的个数等于模型上 "Que" 骨骼的个数。车到的时候三个站位都空就直接进，**不看有没有车在排队**——所以回来的那辆总能插到前面；站位有人就去排队，排在最前面的车在站位 0、1 都空时才能进。**原版矿井模型看来没有排队骨骼**（推断：模型文件不在 SDK 里，没核对），没有排队位时排队的车永远拿不到位置，就一直等下去。
-- 对关卡的意思：**一个矿井只养一辆矿车**。想要两倍收入要两个矿井（地图生成里矿场可以配一对矿井，`experimental/cnv/resources.py` 的 twin）。给 AI 或玩家多送的矿车，如果抢不到空矿井，就是白给。
+- 对关卡的意思：**一个矿井只养一辆矿车**。想要两倍收入要两个矿井（地图生成里矿场可以配一对矿井，`lab/core/modkit/resources.py` 的 twin）。给 AI 或玩家多送的矿车，如果抢不到空矿井，就是白给。
 
 ## 4. 矿井采完不会枯竭（推断，未实测）
 

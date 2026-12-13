@@ -3,7 +3,7 @@
 **背景**：用户 2026-10-27 问测试效率。量下来，截图和读计数器几乎不花时间；慢在关卡按真实时间跑。一批 7 个检查：构建每个约 60 秒、排队编；跑检查合计 52 分钟，其中每局固定约 45 秒是启动和走菜单，其余全在等关卡里的时间过去（"守住倒计时"要真等那么久）。
 
 **决策**（用户 2026-10-27 同意，"8 倍也稳定的话就推广到共用测试台"）：
-- 截帧垫片（`experimental/testbench/capture_shim.cpp`）在设了 `CNV_SPEED` 时，改掉游戏主模块导入的 `QueryPerformanceCounter`、`GetTickCount`、`timeGetTime`，按倍数放快；运行中可以用截帧文件夹里的 `speed.req` 改倍速，每次改都接着原来的时钟往下走，不往回跳。不设就什么都不挂，和原来一样。
+- 截帧垫片（`lab/testbench/capture_shim.cpp`）在设了 `CNV_SPEED` 时，改掉游戏主模块导入的 `QueryPerformanceCounter`、`GetTickCount`、`timeGetTime`，按倍数放快；运行中可以用截帧文件夹里的 `speed.req` 改倍速，每次改都接着原来的时钟往下走，不往回跳。不设就什么都不挂，和原来一样。
 - 测试台（`harness.py`）按 `RA3_BENCH_SPEED` 跑：走菜单、看简报视频仍是 1 倍，进关那一刻才加速；"关卡第几秒"、`bench_wait`、`bench_watch` 都按关卡时间算。
 - 脚本化的运行（`bench_client.py`，也就是 `build.py --check`）默认 8 倍；各会话手动驾驶测试台（ra3bench MCP）默认 1 倍，因为手动点选、拖框之间，8 倍下关卡里已经过去好几秒。
 - 测试台实测（2026-10-27，试验副本 `work/testbench/RA3fast`）：j7 win、j3 lose、a5 hold、s5 escape、j5 hold、s6 hold 六个在 1 倍下过了的检查，4 倍、8 倍都过，合计 2147 秒 → 771 秒 → 570 秒。游戏读得最多的是 `timeGetTime`。

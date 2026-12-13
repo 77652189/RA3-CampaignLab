@@ -3,13 +3,13 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_infclock', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_infclock', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_clock_probe_contract():
-    import build
+    from modkit import build
     name = 'engine_inffoot'
     m, t, mod = build.resolve(name, 'c')
     assert len(mod) <= 15 and '_' not in mod
@@ -22,7 +22,7 @@ def test_clock_probe_contract():
 
 
 def test_clock_dual_probe_contract():
-    import build
+    from modkit import build
     m, t, mod = build.resolve('engine_infclock', 'a')
     assert len(mod) <= 15 and '_' not in mod
     assert build.show('engine_infclock', 'a').endswith('contract: ok')
@@ -34,8 +34,8 @@ def test_clock_dual_probe_contract():
 
 def test_clock_infantry_sequence_as_on_the_bench():
     """engine_inffoot:c: all twenty immutable pages read 31710 (300 samples)."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_inffoot', 'c')
     s = sim.Sim(m, t).run(80)
     host = s.infiltrators.module(s.body(m.role('enemy').name))
@@ -47,8 +47,8 @@ def test_clock_infantry_sequence_as_on_the_bench():
 
 def test_clock_aircraft_vehicle_sequences_as_on_the_bench():
     """engine_infclock:a: both complete 300-pass streams are twenty 31710 pages."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infclock', 'a')
     s = sim.Sim(m, t).run(90)
     for lane in ('air', 'vehicle'):

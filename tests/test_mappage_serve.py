@@ -1,4 +1,4 @@
-"""The map page served locally (experimental/mappage/serve.py, user 2026-11-04): proposals posted to the server land as
+"""The map page served locally (lab/mappage/serve.py, user 2026-11-04): proposals posted to the server land as
 files that --pull reads, delete removes them, other origins cannot write, and /api/preview is the contract on the
 edited ground (nothing proposed = what build.py --show says)."""
 import importlib.util
@@ -17,7 +17,7 @@ from test_mappage import ROOT, _a4, mappage
 from test_mappage_terrain import _terrain_doc
 
 sys.modules.setdefault('mappage', mappage)
-_spec = importlib.util.spec_from_file_location('mappage_serve', ROOT / 'experimental' / 'mappage' / 'serve.py')
+_spec = importlib.util.spec_from_file_location('mappage_serve', ROOT / 'lab' / 'mappage' / 'serve.py')
 serve = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(serve)
 
@@ -47,7 +47,7 @@ def _call(url, method='GET', body=None, origin=None):
 @pytest.mark.skipif(shutil.which('node') is None, reason='node not installed')
 def test_page_script_parses(tmp_path):
     """The page's own script (template.html) is valid JavaScript: a stray quote stops the whole page, store included."""
-    src = (ROOT / 'experimental' / 'mappage' / 'template.html').read_text(encoding='utf-8')
+    src = (ROOT / 'lab' / 'mappage' / 'template.html').read_text(encoding='utf-8')
     js = re.findall(r'<script>(.*?)</script>', src, re.S)[-1].replace('__DATA__', '{}')
     f = tmp_path / 'page.js'
     f.write_text(js, encoding='utf-8')

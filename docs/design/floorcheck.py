@@ -20,7 +20,7 @@ import json
 import os
 import re
 import sys
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'experimental', 'campaign')))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))

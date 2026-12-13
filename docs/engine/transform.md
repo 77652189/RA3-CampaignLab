@@ -4,7 +4,7 @@
 
 日本的天狗、VX 直升机 / 战机、海翼机都是同一种开关能力（ToggleStatusSpecialAbilityUpdate），幻影坦克的力场、维和步兵的盾也是它（见 `specialpower.md`）。每按一次，下标 +1 再对状态个数取模（原版都是两个状态：0 = 关，1 = 开），在同一次调用里先撤掉旧状态挂的东西、再挂上新状态的东西。
 
-探针 `experimental/cnv/checks/engine_transform.py`（`cnv_check engine_transform a` 到 `d`）。尼亚加拉图西边空地只放一个单位，开局挂 NO_ATTACK；任务第 1 秒（Test Go）脚本按一次变形按钮（NAMED_USE_COMMANDBUTTON_ABILITY）。四个计数器都从 Go 起**按帧累加**：帧数；第二行 = 变形状态 TRANSFORMATION_TOGGLE_STATE 在的帧 ×1 + 模型状态 USER_1 在的帧 ×1000；第三行 = USER_3 在的帧 ×1 + TAKING_OFF 在的帧 ×1000；第四行 = 第一次看见变形状态之前的帧 ×1 + 第一次看见 USER_3 之前的帧 ×1000。运行 `work/testbench/runs/CampTransformA_mcp_1106_032729` 等。
+探针 `lab/core/checks/engine_transform.py`（`cnv_check engine_transform a` 到 `d`）。尼亚加拉图西边空地只放一个单位，开局挂 NO_ATTACK；任务第 1 秒（Test Go）脚本按一次变形按钮（NAMED_USE_COMMANDBUTTON_ABILITY）。四个计数器都从 Go 起**按帧累加**：帧数；第二行 = 变形状态 TRANSFORMATION_TOGGLE_STATE 在的帧 ×1 + 模型状态 USER_1 在的帧 ×1000；第三行 = USER_3 在的帧 ×1 + TAKING_OFF 在的帧 ×1000；第四行 = 第一次看见变形状态之前的帧 ×1 + 第一次看见 USER_3 之前的帧 ×1000。运行 `work/testbench/runs/CampTransformA_mcp_1106_032729` 等。
 
 | 变体 | 做什么 | 第二行 | 第三行 | 第四行 |
 | --- | --- | --- | --- | --- |

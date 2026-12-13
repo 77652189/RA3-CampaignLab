@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('impact_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('impact_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import Peers, impact_ground_z  # noqa: E402
@@ -22,8 +22,8 @@ def test_meta_impact_arc_probe_has_one_retail_payload_and_one_unfiltered_control
     """
     import re
     import xml.etree.ElementTree as ET
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_arc
     retail_shock = engine_knock_arc()["shared"].retail_shock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -65,8 +65,8 @@ def test_meta_impact_arc_probe_replays_plain_neighbour_and_retains_filter_gap():
     full curved-projectile prediction. A rejected parser producing no motion
     is NOT evidence of implemented retail filtering: retain that explicit gap.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -109,7 +109,7 @@ def test_meta_impact_neighbour_velocity_and_ground_launch_match_engine_knock_pro
     Replays numerical shock inputs, not full Sim.run or the flight's five frames.
     Exact direct-hit direction is collision noise and is not a stable target.
     """
-    import build
+    from modkit import build
     import engine.data.units as simunits
     import engine.objects.knock as simknock
 
@@ -146,8 +146,8 @@ def test_meta_impact_ground_launch_replays_observed_direct_hit_vectors(velocity,
 
 
 def test_meta_impact_partial_interface_retains_unsupported_variants_and_retail_gap():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
 
@@ -187,8 +187,8 @@ def test_meta_impact_collision_event_replays_engine_knock_probe_neighbour_five_f
     The arrival frame/centre is supplied from the bench: V4 curved projectile
     arrival and the direct victim's noise-dependent direction remain gaps.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -242,8 +242,8 @@ def test_meta_impact_straight_projectile_dispatches_on_arrival_not_launch(monkey
     dispatches the shock even if the shooter dies while the shell is in flight.
     """
     import re
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
     from benches.weapon.target_effects.checks import engine_shot
@@ -291,8 +291,8 @@ def test_meta_impact_straight_projectile_dispatches_on_arrival_not_launch(monkey
 
 
 def test_meta_impact_dispatch_retains_nondefault_physics_and_outside_radius_gaps():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -320,8 +320,8 @@ def test_meta_impact_dispatch_retains_nondefault_physics_and_outside_radius_gaps
 
 
 def _knock_water(check, centre=None):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_water
     knock_water = engine_knock_water()["shared"]
     CHECK_LANES = knock_water.CHECK_LANES
@@ -351,7 +351,7 @@ def test_physics_p3_a_man_knocked_toward_water_lands_on_the_nearest_cell_he_can_
     """engine_knock_water man / far (bench 11-11): his own landing in the trench (man 2220, far 2420) is moved to the
     nearest standable cell -- man back to his bank's 2080, far on to the far bank's top 2500, not back along the line --
     and the curve is rebuilt to it with the launch's height (Ground.landing, Ground.stand); he lives."""
-    import sim
+    from simhost import sim
     e, wet, dry = _knock_water(check)
     count, frames = KNOCK_WATER[check]
     _, _, points = e.impact_flights[wet.serial]
@@ -395,7 +395,7 @@ def test_physics_p3_a_hammer_lands_on_the_plus_10_grid_and_drowns_within_10_of_t
     the frame it lands -- tank's wet one 178, its direct hit 192 (Ground.drowns) -- while ramp's dry slope (65 over)
     and edge's bank top (20 over) do not; the curves down to lower ground match the engine's frames
     (simknock.meta_impact_trajectory)."""
-    import sim
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_water
     knock_water = engine_knock_water()["shared"]
     CHECK_LANES = knock_water.CHECK_LANES
@@ -465,8 +465,8 @@ def test_meta_impact_omitted_z_replays_engine_knock_z_tall_neighbour():
     apex222.85. The fourteen positions below match that run's ra3ext.log.
     Delays/filters/nondefault Physics still retain the whole-nugget gap.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -521,8 +521,8 @@ def test_meta_impact_delay_probe_keeps_phase_gap_and_publishes_projectiles(lane,
     then advances: do not register an immediate-shock replay as delayed cover.
     Both projectile assets must exist; the initial short copy omitted its file.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -563,8 +563,8 @@ def test_meta_impact_delay_queue_replays_engine_knock_delay_due_frames(lane, col
     decrement-before-strict-negative expiry; count=collision is INFERRED.
     The returned event is not fed to Physics: shock+1 sampling/landing is a gap.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -613,8 +613,8 @@ def test_meta_impact_delayed_collision_replays_observed_shock_frame(lane, collis
     This asserts only that recorded sample, never a physical landing frame or
     an unobserved Physics pause. Later probe/module ordering remains a gap.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -673,8 +673,8 @@ def test_physics_a_knocked_man_keeps_still_38_frames_after_landing_then_walks_hi
     (Physics defaults ShockStunnedTime 1 s + ShockStandingTime 1.5 s), whether the move order came in the air
     (stand: frame 248, the unshot control steps at 249) or on the ground (standlate: frame 310). The flight is the
     bench's own launch vector (the direct hit's direction is collision noise, not simulated)."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -718,8 +718,8 @@ def test_physics_p4_a_knocked_man_fires_his_order_while_lying_before_he_stands()
     flung man's Hammer first drops ~9.0 s of bench samples later: frame ~300-316 -- from the landing, well before the
     landing hold ends at 338: the hold stops his feet, not his gun, and the attack order given in the air is kept.
     The simulator's 2-D reach has the target from frame 292, ~840 up: no fire in the air (INFERRED, not told apart)."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -756,7 +756,7 @@ def test_physics_p4b_a_knocked_man_does_not_fire_in_the_air_with_the_target_in_r
     after he landed (199), lay out of reach and walked in: no fire in the air (Sim.fight skips impact_flights). The
     curve is the engine's own (probe lines 176, 177, 187, 199)."""
     import math
-    import sim
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_water
     name = engine_knock_water()["shared"].name
 
@@ -796,7 +796,7 @@ def test_physics_p4b_a_knocked_man_does_not_fire_in_the_air_with_the_target_in_r
 
 
 def build_farfire(check='farfire'):
-    import build
+    from modkit import build
     return build.resolve('engine_knock_water', check)
 
 
@@ -807,7 +807,7 @@ def test_physics_p4b_an_attack_order_kept_through_the_knock_walks_at_landing_plu
     farwalk straight ahead), he lies to 248 and takes his first step at 249 both times -- landing + 50, a move order's
     + 38 plus simknock.KNOCK_ATTACK_WAIT 12, not a turn. (Where he stops to fire, centre 171.6 / 164.2 off, gap 140 /
     133, deeper in than the simulator's range edge, is not modelled.)"""
-    import sim
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_water
     name = engine_knock_water()["shared"].name
 
@@ -841,7 +841,7 @@ def test_physics_p4b_an_attack_order_kept_through_the_knock_walks_at_landing_plu
 def test_physics_p5_a_shot_down_wreck_falls_the_knock_curve_under_its_own_gravity(lane):
     """Bench 11-11 engine_crash_fall (CampCFFall_mcp_1111_221320): an Apollo copy killed 175 up drops its wreck
     copy; the wreck's own GravityMultiplier (1 / 30) sets the fall, the logged landing, N 30 / 8 and every probe z."""
-    import build
+    from modkit import build
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.body_death.state.checks import BENCH, LANES
@@ -872,7 +872,7 @@ def test_physics_p5_the_apollo_s_air_death_reads_its_crash_from_the_data():
     assert choose and [w['template'] for w in wrecks] == ['AlliedFighterAircraft_Collapse', 'AlliedFighterAircraft_Dying']
     dying = wrecks[1]
     import engine.objects.body as simbody
-    import simsmall
+    from simhost import simsmall
     s = simsmall.small_world()                  # the wreck's death weapons: its FireWeaponWhenDead's data (step B5c)
     assert (dying['scale'], dying['gravity'], dying['falls']) == (0.5, 1.0, True)
     assert not simbody.Life().wreck_blasts(s, wrecks[0]['template'])
@@ -892,8 +892,8 @@ def test_physics_p5_a_hovering_apollo_s_crash_hurts_what_is_under_it_as_on_the_b
     killed; each wreck (v 0.1 drift, 38 points) hits 38 counted frames after the kill, the enemy Hammer to 72 %, the
     player's own to 86 % (allies 50 %); the Hammer 40 off the flying plane's landing is never hit. The flying lane's
     plane is where the sim's coarse flight puts it (no acceleration), so only its untouched neighbour is held here."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.body_death.state.checks import HIT_BENCH
     m, t, name = build.resolve('engine_crash_hit', 'hit')
     assert name == 'CampCHHit'
@@ -922,8 +922,8 @@ def _face_health():
     """simbody.Life.air_crash from the bench's kill (x 2885, 15 a frame east) of engine_crash_face's four planes,
     death_blast_due past the landing: each Hammer's health percent as the counter reads it."""
     import math
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.body_death.state.checks import FACE_LANES, face_name
     from engine.kernel import interfaces
     m, t, name = build.resolve('engine_crash_face', 'face')
@@ -964,7 +964,7 @@ def test_meta_impact_relation_probe_changes_only_relationship():
     """Two identical payloads and mixed allegiance make the filter observable."""
     import re
     import xml.etree.ElementTree as ET
-    import build
+    from modkit import build
     from benches.weapon.impact.checks import engine_knock_relation
     retail_shock = engine_knock_relation()["shared"].retail_shock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -1000,8 +1000,8 @@ def test_meta_impact_relation_collision_replays_observed_selection(lane, collisi
     The engine collision centre is supplied, so this does not claim curved
     arrival prediction. Negative positions alone cannot establish filtering.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -1038,8 +1038,8 @@ def test_meta_impact_relation_collision_replays_observed_selection(lane, collisi
 @pytest.mark.parametrize('gate', ['source', 'kind', 'status', 'condition', 'flight', 'hold'])
 def test_meta_impact_relation_rejects_missing_source_and_ineligible_bodies(gate):
     """Synthetic safety checks; native status timing remains an unmeasured gap."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 

@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from experimental.mapgen import build, dressing, paint, terrain
-from experimental.mapgen.buildings import Building, Foundation, Layout, Shape
-from experimental.mapgen.design import Design, DesignError
-from experimental.mapgen.roads import Roadbed
-from experimental.mapgen.terrain import Piece, TerrainPlan, expand
+from lab.mapgen import build, dressing, paint, terrain
+from lab.mapgen.buildings import Building, Foundation, Layout, Shape
+from lab.mapgen.design import Design, DesignError
+from lab.mapgen.roads import Roadbed
+from lab.mapgen.terrain import Piece, TerrainPlan, expand
 
 
 def _style():

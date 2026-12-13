@@ -1,4 +1,4 @@
-"""experimental/testbench/golden.py on a made-up repository: which commit is the base, what a commit declares changed,
+"""lab/testbench/golden.py on a made-up repository: which commit is the base, what a commit declares changed,
 when this checkout's side is a new record, and simrecord.first_difference on made-up records."""
 import gzip
 import importlib.util
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('golden', ROOT / 'experimental' / 'testbench' / 'golden.py')
+_spec = importlib.util.spec_from_file_location('golden', ROOT / 'lab' / 'testbench' / 'golden.py')
 golden = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(golden)
 TASKS = {'heal_a': None, 'ai_open': None, 'old_heal_a': None}
@@ -35,15 +35,15 @@ def repo(tmp_path):
     r = tmp_path / 'repo'
     r.mkdir()
     _git(r, 'init', '-q')
-    first = _commit(r, 'one', {'experimental/cnv/sim.py': 'a = 1\n', golden.PIN_REL: 'aaa\n'})
-    second = _commit(r, 'two\n\nGolden-Changed: heal_a, old_heal_a', {'experimental/cnv/sim.py': 'a = 2\n'})
+    first = _commit(r, 'one', {'lab/core/simhost/sim.py': 'a = 1\n', golden.PIN_REL: 'aaa\n'})
+    second = _commit(r, 'two\n\nGolden-Changed: heal_a, old_heal_a', {'lab/core/simhost/sim.py': 'a = 2\n'})
     return r, first, second
 
 
 def test_the_base_is_the_parent_when_clean_and_head_when_not(repo):
     r, first, second = repo
     assert golden.base_rev(str(r), {}) == first
-    (r / 'experimental' / 'cnv' / 'sim.py').write_text('a = 3\n', encoding='utf-8')
+    (r / 'lab' / 'core' / 'simhost' / 'sim.py').write_text('a = 3\n', encoding='utf-8')
     assert golden.base_rev(str(r), {}) == second
     assert golden.base_rev(str(r), {'GOLDEN_BASE': first}) == first
 
@@ -52,7 +52,7 @@ def test_an_untracked_file_under_experimental_counts_as_uncommitted(repo):
     r, first, second = repo
     (r / 'notes.txt').write_text('x', encoding='utf-8')
     assert golden.base_rev(str(r), {}) == first
-    (r / 'experimental' / 'cnv' / 'simnew.py').write_text('b = 1\n', encoding='utf-8')
+    (r / 'lab' / 'core' / 'simnew.py').write_text('b = 1\n', encoding='utf-8')
     assert golden.base_rev(str(r), {}) == second
 
 
@@ -82,13 +82,13 @@ def test_this_checkouts_side_is_recorded_anew_when_the_work_changes(repo):
     r, first, second = repo
     clean = golden.work_key(str(r))
     assert clean.startswith('c-' + second[:12])
-    sim = r / 'experimental' / 'cnv' / 'sim.py'
+    sim = r / 'lab' / 'core' / 'simhost' / 'sim.py'
     sim.write_text('a = 3\n', encoding='utf-8')
     one = golden.work_key(str(r))
     sim.write_text('a = 4\n', encoding='utf-8')
     two = golden.work_key(str(r))
     assert one.startswith('w-') and two.startswith('w-') and one != two
-    (r / 'experimental' / 'cnv' / 'simnew.py').write_text('b = 1\n', encoding='utf-8')
+    (r / 'lab' / 'core' / 'simnew.py').write_text('b = 1\n', encoding='utf-8')
     assert golden.work_key(str(r)) != two
 
 
@@ -232,17 +232,17 @@ def _imports(path):
 
 
 def test_every_lab_module_the_recorder_imports_goes_over_with_it_or_is_the_bases():
-    """The class of 1120bb P2 #3: a recorder file that comes to import a module of experimental/cnv must say whether
+    """The class of 1120bb P2 #3: a recorder file that comes to import a module of lab/core must say whether
     the module goes over with it (RECORDER_RELS / RECORDER_HELPERS) or is the base's own simulator (RECORDER_READS);
     unsaid, a base without it cannot be recorded."""
-    cnv = ROOT / 'experimental' / 'cnv'
+    cnv = ROOT / 'lab' / 'core'
 
     def in_lab(name):
         p = cnv.joinpath(*name.split('.'))
         return p.with_suffix('.py').exists() or (p / '__init__.py').exists()
 
     def module(rel):
-        return Path(rel).with_suffix('').relative_to(Path('experimental', 'cnv')).as_posix().replace('/', '.')
+        return Path(rel).with_suffix('').relative_to(Path('lab', 'core')).as_posix().replace('/', '.')
     files = golden.RECORDER_RELS + golden.RECORDER_HELPERS
     seen = set()
     for rel in files:

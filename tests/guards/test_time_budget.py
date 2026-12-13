@@ -1,4 +1,4 @@
-"""Each test layer stays under its time ceiling (ADR 0035 6): experimental/testbench/time_budget.py holds the lines,
+"""Each test layer stays under its time ceiling (ADR 0035 6): lab/testbench/time_budget.py holds the lines,
 the last full run's time record holds the numbers. Ceilings only go down (the module's docstring says why)."""
 import importlib.util
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('time_budget', ROOT / 'experimental' / 'testbench' / 'time_budget.py')
+_spec = importlib.util.spec_from_file_location('time_budget', ROOT / 'lab' / 'testbench' / 'time_budget.py')
 tb = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tb)
 
@@ -17,7 +17,7 @@ def test_the_layers_stay_under_their_ceilings():
     if all(secs is None for secs, _ in m.values()):
         pytest.skip('no time record (affected_tests.py --save-durations junit.xml after a full run)')
     grew = tb.over(m)
-    assert not grew, (f'{grew}: a test layer takes longer than its line (experimental/testbench/time_budget.py) -- '
+    assert not grew, (f'{grew}: a test layer takes longer than its line (lab/testbench/time_budget.py) -- '
                       'make the new tests faster or put a whole-game one on tests/replay_tests.txt; never raise a line')
 
 

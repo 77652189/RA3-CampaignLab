@@ -8,14 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simbench.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simbench_sweep', ROOT / 'experimental' / 'cnv' / 'simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_sweep', ROOT / 'lab' / 'core' / 'simhost' / 'simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
 
 
 def _series(check, until):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_sweepoff', check)
     engine = sim.Sim(m, t)
     engine.shot_clock = True                    # the line starts on a shot: the discrete hit clock
@@ -23,8 +23,8 @@ def _series(check, until):
 
 
 def test_linear_damage_reads_the_shooters_update_speed_a_frame_and_the_sweep_weapon():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.combat.sweeps as simsweep
     m, t, _ = build.resolve('engine_sweepoff', 'a')
     d = simsweep.linear_damage('CNV_Sweep', sim.Sim(m, t).own)

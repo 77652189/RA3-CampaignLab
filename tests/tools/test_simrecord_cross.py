@@ -1,4 +1,4 @@
-"""simrecord's executor cross (experimental/cnv/simrecord.py `--executor`, `cross`; step P1): the port tap notes
+"""simrecord's executor cross (lab/core/simhost/simrecord.py `--executor`, `cross`; step P1): the port tap notes
 each action an executor does -- the public executor's World.action, the model plug-in's World.core (it tells core()
 every action, then hands only the non-core ones to action()) -- so the two lists compare; `cross` lines two cross
 records up by frame and reports each field's first differing frame and count, and the frames only one side ran."""
@@ -7,10 +7,10 @@ import importlib.util
 import os
 import types
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-_spec = importlib.util.spec_from_file_location('simrecord', os.path.join(_ROOT, 'experimental', 'cnv', 'simrecord.py'))
+_spec = importlib.util.spec_from_file_location('simhost.simrecord', os.path.join(_ROOT, 'lab', 'core', 'simhost', 'simrecord.py'))
 simrecord = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simrecord)
 

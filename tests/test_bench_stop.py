@@ -16,7 +16,7 @@ def _load(name):
     """A testbench module by its path (as test_bench_ext.py does), not by editing the import path."""
     if name in sys.modules:
         return sys.modules[name]
-    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, 'experimental', 'testbench', name + '.py'))
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, 'lab', 'testbench', name + '.py'))
     m = importlib.util.module_from_spec(spec)
     sys.modules[name] = m
     spec.loader.exec_module(m)

@@ -4,9 +4,9 @@ steps lowest first), a hit's cold added as it comes, a tick's melting DissipateA
 within 0 .. cap x max health, the step the highest Fraction of max health reached (melt says when it moved), and its
 state in the frame record where the body's cold / cold_step were. The beam on a Hammer: tests/test_sim.py
 (test_a_cryo_beam_slows_by_steps_then_freezes...)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simrecord  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simrecord  # noqa: E402
+from simhost import simsmall  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.kernel import interfaces, module, world as kernel_world  # noqa: E402
 from engine.modules import freeze  # noqa: E402

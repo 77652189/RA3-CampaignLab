@@ -2,9 +2,9 @@
 up the chain (the template data port reads CrusherInfo merged), the body's crusher / crushable forwarded from it with
 the old defaults when it has none, and in the frame record where the body's fields were. On the bench:
 benches/body_death/state/checks.py#engine_crush (tests/test_simbench.py), engine_dynamics (tests/test_simbench_c.py)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simrecord  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simrecord  # noqa: E402
+from simhost import simsmall  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import crush  # noqa: E402

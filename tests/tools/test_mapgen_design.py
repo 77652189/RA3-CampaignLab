@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from experimental.mapgen.design import Design, DesignError, load
+from lab.mapgen.design import Design, DesignError, load
 
 
 @pytest.fixture

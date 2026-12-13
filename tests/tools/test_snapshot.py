@@ -1,4 +1,4 @@
-"""A whole run's snapshot (experimental/cnv/engine/state/snapshot.py; step S, docs/engine/sim-modules.md 9.2, guard 7): heal_a
+"""A whole run's snapshot (lab/core/engine/state/snapshot.py; step S, docs/engine/sim-modules.md 9.2, guard 7): heal_a
 taken at its half, through JSON and back equal, written onto a Sim made anew for the same mission, taken again
 equal (4.2), and run on to its end as the one never stopped; every field of the Sim, its parts and its bodies
 sorted (4.3); the fields called static the same on the new world; what it cannot keep an error. The kernel's and
@@ -13,14 +13,14 @@ import re
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import build  # noqa: E402
-import parts  # noqa: E402
-import sim  # noqa: E402
-import simrecord  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from modkit import build  # noqa: E402
+from modkit import parts  # noqa: E402
+from simhost import sim  # noqa: E402
+from simhost import simrecord  # noqa: E402
 import engine.objects.body as simbody  # noqa: E402
 import engine.objects.power as simpower  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 import engine.state.snapshot as simsnap  # noqa: E402
 from engine.kernel import interfaces, snap  # noqa: E402
 from engine.players.money import FREE_TRADE  # noqa: E402

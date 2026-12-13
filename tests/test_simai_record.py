@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental' / 'cnv' / 'simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab' / 'core' / 'simhost' / 'simai_run.py')
 _run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_run)
 simai = _run.simai
-import sim  # noqa: E402  (on the path once simai is loaded; simai names no Sim, R3 13f-2d)
+from simhost import sim  # noqa: E402  (on the path once simai is loaded; simai names no Sim, R3 13f-2d)
 
 pytestmark = pytest.mark.skipif(not simai.available(), reason='no ra3model.ai (labpaths.ENGINE_MODEL)')
 
@@ -31,7 +31,7 @@ def _world(w):
 
 
 def _steps(build, check, secs, record, lib):
-    import build as bld
+    from modkit import build as bld
     m, t, _ = bld.resolve(build, check)
     w = simai.SimAI(sim.Sim(m, t, 'normal'), lib=lib, record=record)
     out = []

@@ -1,7 +1,7 @@
 """A group command gives each mover its own destination and route (the files: tests/test_sim_column.py)."""
 import pytest
 
-import simsmall
+from simhost import simsmall
 import engine.orders.order as simorder  # noqa: E402
 
 

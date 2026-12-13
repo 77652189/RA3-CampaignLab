@@ -1,10 +1,10 @@
 # 原版关验收题 2、3：盟军第二关（戛纳）、第三关（海德堡），开局不操作看目标时间线（2026-11-08）
 
-接 [retail-q1-a01.md](retail-q1-a01.md)。两关都**不派兵**（没有点击，所以这两题不需要相机标定；要派兵的题再按 retail-q1 的做法拟合相机）。量的是"开局任务目标列表什么时候出现几条"，台上用任务菜单（暂停就是它）逐帧读，模拟器用 `experimental/cnv/retail.py`。
+接 [retail-q1-a01.md](retail-q1-a01.md)。两关都**不派兵**（没有点击，所以这两题不需要相机标定；要派兵的题再按 retail-q1 的做法拟合相机）。量的是"开局任务目标列表什么时候出现几条"，台上用任务菜单（暂停就是它）逐帧读，模拟器用 `lab/core/simhost/retail.py`。
 
 ## 怎么进这两关（关键发现）
 
-原版战役是线性的：世界地图的"继续"只通向第一关，第二关要先打赢第一关。`bench_start(mod="")` 进不了 a02 / a03。走的路：**只带一关的战役壳**——`CNV_SHELL_NAME=CampShRetail python -I -X utf8 experimental/cnv/build.py a4 --shell` 生成 `Documents\Red Alert 3\Mods\CampShRetail`（名字是新的，不覆盖用户的 `CampShell`；`CampShell` 本身 9 关都是我们的草稿，它的第 2 槽不是戛纳）。这个壳里第 1～9 槽里没造的槽放的是原版自己的地图和脚本。`harness.shell_steps(槽号)` 走章节列表进槽。脚本：[retail_q2.py](../../experimental/testbench/retail_q2.py)（`python -X utf8 experimental/testbench/retail_q2.py <2|3> --until 60 --step 1`，输出 `work/testbench/retail_q/a0N_idle.json` 和帧存档）；读目标条数：[retail_q2_read.py](../../experimental/testbench/retail_q2_read.py)（目标列表框里绿字像素数，≈1011 一条、≈1789 两条）。
+原版战役是线性的：世界地图的"继续"只通向第一关，第二关要先打赢第一关。`bench_start(mod="")` 进不了 a02 / a03。走的路：**只带一关的战役壳**——`CNV_SHELL_NAME=CampShRetail python -I -X utf8 lab/core/modkit/build.py a4 --shell` 生成 `Documents\Red Alert 3\Mods\CampShRetail`（名字是新的，不覆盖用户的 `CampShell`；`CampShell` 本身 9 关都是我们的草稿，它的第 2 槽不是戛纳）。这个壳里第 1～9 槽里没造的槽放的是原版自己的地图和脚本。`harness.shell_steps(槽号)` 走章节列表进槽。脚本：[retail_q2.py](../../lab/testbench/retail_q2.py)（`python -X utf8 lab/testbench/retail_q2.py <2|3> --until 60 --step 1`，输出 `work/testbench/retail_q/a0N_idle.json` 和帧存档）；读目标条数：[retail_q2_read.py](../../lab/testbench/retail_q2_read.py)（目标列表框里绿字像素数，≈1011 一条、≈1789 两条）。
 
 注意：壳里第 4 槽是我们自己的 a4；战役壳给每槽换了关名（"坝上风云"等占位名），目标文字、地图、脚本是原版的。
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('repair_simai_run', ROOT / 'experimental/cnv/simai_run.py')
+_spec = importlib.util.spec_from_file_location('repair_simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
@@ -24,8 +24,8 @@ def _job(b):
     # repairmed__a.json, both PASS): "" -> 50 50 10000 the whole run; "MEDIUM" -> +1 HP/s, 100 50 9900 from s49
     ('repairoff', [50, 50, 10000]), ('repairmed', [100, 50, 9900])])
 def test_ai_repair_funded_and_zero_credit_final_readings(name, expected):
-    import build
-    from parts import contract, merged
+    from modkit import build
+    from modkit.parts import contract, merged
 
     w = simai_run.run(name, 'a', until=81, blocks=())
     e = w.sim
@@ -39,7 +39,7 @@ def test_ai_repair_funded_and_zero_credit_final_readings(name, expected):
 
 
 def test_ai_repair_funded_activation_and_cost_prediction():
-    import build
+    from modkit import build
 
     w = simai_run.run('repairai', 'a', until=81, blocks=())
     rows = [row for sec, row in w.sim.series if 75 <= sec <= 80]
@@ -50,9 +50,9 @@ def test_ai_repair_funded_activation_and_cost_prediction():
 
 
 def test_ai_repair_quarter_health_cost_prediction_and_bench_readings():
-    import build
-    import sim
-    from parts import contract, merged
+    from modkit import build
+    from simhost import sim
+    from modkit.parts import contract, merged
 
     m, t, _ = build.resolve('repairq', 'a')
     assert not contract(merged(m, t))
@@ -76,9 +76,9 @@ def test_ai_repair_quarter_health_cost_prediction_and_bench_readings():
 
 
 def test_ai_repair_three_quarter_health_cost_prediction_and_bench_readings():
-    import build
-    import sim
-    from parts import contract, merged
+    from modkit import build
+    from simhost import sim
+    from modkit.parts import contract, merged
 
     m, t, _ = build.resolve('repairt', 'a')
     assert not contract(merged(m, t))
@@ -97,8 +97,8 @@ def test_ai_repair_three_quarter_health_cost_prediction_and_bench_readings():
 
 
 def test_ai_repair_rate_and_unmeasured_configuration_gate():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('repairai', 'a')
     e = sim.Sim(m, t)
@@ -136,7 +136,7 @@ def test_ai_repair_rate_and_unmeasured_configuration_gate():
 
 @pytest.mark.parametrize('initial_health', [10, 90])
 def test_ai_repair_unmeasured_initial_health_is_refused(initial_health):
-    import sim
+    from simhost import sim
     from missions.repair_bench import mission
     from checks.engine_repair_ai import check
 

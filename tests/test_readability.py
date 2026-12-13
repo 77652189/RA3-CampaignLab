@@ -1,11 +1,11 @@
-"""experimental/units/readability.py: the pure metric functions (no Blender, no game files)."""
+"""lab/units/readability.py: the pure metric functions (no Blender, no game files)."""
 import importlib.util
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location('readability', ROOT / 'experimental' / 'units' / 'readability.py')
+spec = importlib.util.spec_from_file_location('readability', ROOT / 'lab' / 'units' / 'readability.py')
 R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
 

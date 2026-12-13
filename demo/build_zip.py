@@ -7,7 +7,7 @@ import glob
 import os
 import zipfile
 import sys
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'experimental', 'campaign')))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,9 +15,9 @@ OUT = os.path.join(labpaths.WORK, 'demo', 'ra3sim_demo.zip')
 TOP = 'ra3sim_demo'
 PATTERNS = [
     'demo/run_demo.py', 'demo/voice_snapshot.py',
-    'experimental/cnv/*.py', 'experimental/cnv/devices/*.py', 'experimental/cnv/maps/*.py',
-    'experimental/cnv/missions/*.py', 'experimental/cnv/units/*.py',
-    'experimental/campaign/*.py', 'experimental/music/*.py', 'experimental/voice/pack.py', 'ra3voice/*.py',
+    'lab/core/*.py', 'lab/core/devices/*.py', 'lab/core/maps/*.py',
+    'lab/core/missions/*.py', 'lab/core/units/*.py',
+    'lab/campaign/*.py', 'lab/music/*.py', 'lab/voice/pack.py', 'ra3voice/*.py',
     'docs/story/plans/a4.md', 'docs/story/plans/a4.en.json',
     'work/sim_combat_v2.json', 'work/sim_units_v3.json',
     'work/demo/SIM_README.txt',

@@ -1,4 +1,4 @@
-"""The map page's site-name layout (experimental/mappage/labels.js): run under node on A4's sites at the widths the map
+"""The map page's site-name layout (lab/mappage/labels.js): run under node on A4's sites at the widths the map
 takes on a 1024 and a 375 wide screen, and the shown labels must not overlap one another, cover another site's dot,
 leave the map or have a leader line run through a label. Checked here in Python, not with labels.js's own helpers."""
 import importlib.util
@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-LABELS = ROOT / 'experimental' / 'mappage' / 'labels.js'
-_spec = importlib.util.spec_from_file_location('mappage', ROOT / 'experimental' / 'mappage' / 'mappage.py')
+LABELS = ROOT / 'lab' / 'mappage' / 'labels.js'
+_spec = importlib.util.spec_from_file_location('mappage', ROOT / 'lab' / 'mappage' / 'mappage.py')
 mappage = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mappage)
 
@@ -110,7 +110,7 @@ def test_crowded_cluster_spreads_with_leaders():
     assert n >= 8 and any(r['leader'] for r in res)
 
 
-VIEW = ROOT / 'experimental' / 'mappage' / 'view.js'
+VIEW = ROOT / 'lab' / 'mappage' / 'view.js'
 
 
 def _view(expr):

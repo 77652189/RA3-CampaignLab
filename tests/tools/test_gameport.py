@@ -1,4 +1,4 @@
-"""The game adapter's step 1 (experimental/testbench/gameport.py; work/re/sim_split/adapter_pack/plan.md 会话 1): a
+"""The game adapter's step 1 (lab/testbench/gameport.py; work/re/sim_split/adapter_pack/plan.md 会话 1): a
 fixed bench map's reading contract read back off a recorded transcript, no bench.
 
 The transcript (tests/fixtures/gameport/formss_1112_222747.json) is `gameport.py record` on the archived run
@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('gameport', ROOT / 'experimental' / 'testbench' / 'gameport.py')
+_spec = importlib.util.spec_from_file_location('gameport', ROOT / 'lab' / 'testbench' / 'gameport.py')
 gp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gp)
 
@@ -242,7 +242,7 @@ def test_a_contract_names_only_its_own_lines():
 # its view, two boxes and two right clicks are asks answered by their archived pause records.
 INPUTS = json.loads((ROOT / 'tests' / 'fixtures' / 'gameport' / 'formss_1112_222747_inputs.json').read_text('utf-8'))
 _cspec = importlib.util.spec_from_file_location('command_port_for_gameport',
-                                                ROOT / 'experimental' / 'cnv' / 'engine' / 'ports' / 'command.py')
+                                                ROOT / 'lab' / 'core' / 'engine' / 'ports' / 'command.py')
 cp = importlib.util.module_from_spec(_cspec)
 _cspec.loader.exec_module(cp)
 PLAIN = tuple(f'UNIT - CNV Form Plain {k}' for k in range(4))
@@ -483,8 +483,8 @@ def test_one_plugin_gives_the_same_commands_on_the_simulator_and_on_the_bench(ho
     assert a.transport.left() == 0 and [f for f, _ in game.ticks] == sample_frames(tr)  # no pause record ticks
     assert [ok for _, (ok, _) in game.given] == [None] * len(orders)                   # issued; receipts follow
     assert all(ok for _, _, ok, _ in a.commands.sent())
-    from test_plans import small  # noqa: I001  (puts experimental/cnv on the path)
-    import sim
+    from test_plans import small  # noqa: I001  (puts lab/core on the path)
+    from simhost import sim
     from engine.ports import ai
     from engine.ports.observe import Observe
     w = sim.Sim(small())

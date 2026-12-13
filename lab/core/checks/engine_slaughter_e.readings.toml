@@ -1,0 +1,390 @@
+# Bench readings of checks/engine_slaughter_e.py (format: lab/core/audit/readings.py; runner: tests/conformance).
+# E170 (work/re/e170_slaughter.md): the retail Aircraft Carrier and a copy without SlaughterHordeContain, each told to
+# attack a held target; counters frozen at script frames 180 (攻击期数量) and 600 (返航后数量).
+
+[[reading]]
+id = "the_carriers_show_no_drone_in_either_count"
+scene = {build = "engine_slaughter_e", check = "a", until = 41}
+bench = "E170 a (DRONE meter; not rerun after the A454 fix: the meter cannot see AlliedAttackDrone, KindOf AIRCRAFT): 完成帧 600, 宿主存活 11, 攻击期数量 0, 返航后数量 0"
+proves = "the DRONE KindOf meter sees no AlliedAttackDrone (its KindOf is AIRCRAFT); b counts the same runs as AIRCRAFT"
+expect = ["counter('E170Frame') == 600", "counter('E170Hosts') == 11",
+          "all(r['攻击期数量'] == 0 and r['返航后数量'] == 0 for r in rows)"]
+
+[[reading]]
+id = "carriers_have_four_drones_out_at_f180_and_five_at_f600"
+scene = {build = "engine_slaughter_e", check = "b", until = 41}
+bench = "A460 CampSlaughterEB (0b5f2744, after the A454 fix): 完成帧 600, 宿主存活 11, 攻击期数量 44 (4 + 4x10), 返航后数量 55 (5 + 5x10). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "both carriers (with and without SlaughterHordeContain), told NAMED_ATTACK_NAMED at f60 at a held SovietAntiAirShip, have 4 drones up at f180 and 5 at f600 (the target deleted at f240)"
+expect = ["counter('E170Frame') == 600", "counter('E170Hosts') == 11",
+          "rows[-1]['攻击期数量'] == 44 and rows[-1]['返航后数量'] == 55"]
+
+[[reading]]
+id = "both_carriers_hit_the_held_ship_and_only_the_stripped_drones_stay_out"
+scene = {build = "engine_slaughter_p", check = "p", until = 41}
+bench = "A460 CampSlaughterPP (0b5f2744, after the A454 fix): f600, gate 15 from the first frame read (both hit, both out) then 63 (hosts alive); OnLate 0, OffLate 300 (every frame f300-f600). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "both arms launch and hit the held ship; after it is deleted (f240) the retail carrier's drones are gone from the air by f300 while the copy without SlaughterHordeContain keeps one up every frame f300-f600"
+expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
+          "all(r['原版晚段帧'] == 0 for r in rows)", "rows[-1]['删模块晚段帧'] == 300"]
+
+[[reading]]
+id = "both_carriers_launch_again_and_hit_fresh_targets"
+scene = {build = "engine_slaughter_p", check = "z", until = 61}
+bench = "E878 CampSlaughterZ_mcp_1204_053735: both carriers accept the second orders at f601; new drone IDs 36/37 first appear at f619. At f664 targets 34/35 each fall from 300 to 150 HP. The second gate reads 1 at f604, 3 at f619, and 15 by f677; final counters are 900 / 0 / 15 / 63."
+proves = "After the retail lane stays clear through the first return window, both carriers launch new drones at the fresh targets. The second gate latches the orders, the retail AIRCRAFT count and a drone hit on each fresh target. See work/re/e878_carrier_second_sortie.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63",
+          "counter('E170OnLate') == 0", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "both_carriers_take_fresh_targets_one_frame_after_the_retail_lane_clears"
+scene = {build = "engine_slaughter_p", check = "z2", until = 61}
+bench = "E879 CampSlaughterZ2_mcp_1204_054559: the last retail drone disappears and targets 34/35 appear at f282. Both f283 orders are logged. Fresh drones 36/37 appear at f371 and each takes 150 HP off its own target at f416. The gate reads 1 at f284, 3 at f376 and 15 at f421; final counters 900 / 99 / 15 / 63."
+proves = "Both carriers accept the attack one frame after the retail lane clears and eventually launch a fresh sortie. Both fresh targets receive a drone hit. See work/re/e879_carrier_first_clear.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "retail_lane_aircraft_frames_after_early_reissue"
+scene = {build = "engine_slaughter_p", check = "z2", until = 61}
+bench = "E879: the retail AIRCRAFT meter counts 99 frames in f300–600 after the early reissue."
+proves = "The late-window AIRCRAFT meter now includes the second sortie and its return."
+mismatch = "The simulator counts 86 frames instead of the bench's 99. The meter cannot separate outbound flight and return timing. See work/re/e879_carrier_first_clear.md."
+expect = "counter('E170OnLate') == 99"
+
+[[reading]]
+id = "mid_window_orders_leave_the_second_launch_frame_unchanged"
+scene = {build = "engine_slaughter_p", check = "z3", until = 61}
+bench = "E880 CampSlaughterZ3_mcp_1204_055428: targets 34/35 appear at f330 and both carriers take their orders at f331. Fresh drones 36/37 appear at f371 and each takes 150 HP off its target at f416. The gate reads 1 at f331, 3 at f377 and 15 at f422; final counters 900 / 99 / 15 / 63."
+proves = "Delaying the second orders from f283 to f331 leaves the observed second launch and hit frames unchanged on both sides. Only the counters are replayed here. See work/re/e880_carrier_mid_window.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "retail_lane_aircraft_frames_after_mid_window_reissue"
+scene = {build = "engine_slaughter_p", check = "z3", until = 61}
+bench = "E880: the retail AIRCRAFT meter counts 99 frames in f300–600 after the mid-window reissue."
+proves = "The late-window AIRCRAFT meter includes the second sortie and its return."
+mismatch = "The simulator counts 86 frames instead of the bench's 99. The meter cannot separate outbound flight and return timing. See work/re/e880_carrier_mid_window.md."
+expect = "counter('E170OnLate') == 99"
+
+[[reading]]
+id = "orders_one_frame_before_the_earlier_launch_delay_the_second_sortie"
+scene = {build = "engine_slaughter_p", check = "z4", until = 61}
+bench = "E881 CampSlaughterZ4_mcp_1204_060200: targets 34/35 appear at f369, both carriers take orders at f370, and fresh drones 36/37 first appear in unit: at f388. Each target loses 150 HP at f433. The gate reads 1/3/15 at f381/f396/f437; final counters 900 / 97 / 15 / 63."
+proves = "Orders at f370 delay the second launch on both sides by 17 frames relative to f331 orders. The final counters replay both hits and both host survivals. Native cooldown and preparation stages are unobserved. See work/re/e881_carrier_near_launch.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "near_launch_orders_leave_the_retail_lane_airborne_for_97_frames"
+scene = {build = "engine_slaughter_p", check = "z4", until = 61}
+bench = "E881: the retail AIRCRAFT meter counts 97 late frames. At least one retail drone is sampled in the region on every frame from f388 through f484."
+proves = "The late-window AIRCRAFT meter includes the second sortie and its return."
+mismatch = {xfail = "E885: the replay counts 86 frames. From the first lane hit to the last drone reaching the deck point, the bench takes 43 frames and the replay takes 32. Split at the farthest point and then at the start of steady return, the durations are 12/6/25 versus 7/0/25 frames. See work/re/handoff-e.md and work/re/e885_carrier_turn_split.md."}
+expect = "counter('E170OnLate') == 97"
+
+[[reading]]
+id = "earlier_targets_restore_the_f371_launch_with_f370_orders"
+scene = {build = "engine_slaughter_p", check = "z5", until = 61}
+bench = "E882 CampSlaughterZ5_mcp_1204_061014: targets 34/35 appear at f330 and both carriers take orders at f370. Fresh drones 36/37 first appear in unit: at f371 and each damages its target for 150 HP at f416. Final counters are 900 / 99 / 15 / 63."
+proves = "With f370 orders on both sides, placing the targets at f330 instead of f369 advances the observed launch and hit by 17 frames. Only the final counters are replayed here. Native launch readiness and target eligibility are unobserved. See work/re/e882_carrier_target_age.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "earlier_targets_leave_the_retail_lane_airborne_for_99_frames"
+scene = {build = "engine_slaughter_p", check = "z5", until = 61}
+bench = "E882: the retail AIRCRAFT meter counts 99 late frames. At least one retail drone is sampled in the region on every frame from f371 through f469."
+proves = "The late-window AIRCRAFT meter includes the second sortie and its return."
+mismatch = {xfail = "E885: the replay counts 86 frames. From the first lane hit to the last drone reaching the deck point, the bench takes 45 frames and the replay takes 32. Split at the farthest point and then at the start of steady return, the durations are 13/7/25 versus 7/0/25 frames. See work/re/handoff-e.md and work/re/e885_carrier_turn_split.md."}
+expect = "counter('E170OnLate') == 99"
+
+[[reading]]
+id = "intermediate_target_spawn_staggers_the_second_carrier_sorties"
+scene = {build = "engine_slaughter_p", check = "z6", until = 61}
+bench = "E909 CampSlaughterZ6_mcp_1204_092848: targets 34/35 first appear at f353 and both carriers receive attack orders at f370. The first module-off and retail drones appear at f374 and f377 respectively, and their targets each lose 150 HP at f419 and f422."
+proves = "Moving target creation between the z5 and z4 spawn frames produces staggered launches, with both first appearances between the two comparison runs. Replay checks both second-sortie hits and the first-sortie controls. Native launch readiness and exact sortie timing remain gaps. See work/re/e909_carrier_staggered_sortie.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "only_the_module_off_target_has_been_hit_at_the_intermediate_gate"
+scene = {build = "engine_slaughter_p", check = "z6", until = 61}
+bench = "E909: the second gate is 11 at f420 and 15 at f435. The module-off target took its first hit three frames before the retail target."
+proves = "The second gate distinguishes a module-off hit from the later retail hit."
+mismatch = {xfail = "E909: replay first records both hits together at f438 and never displays gate 11. See work/re/handoff-e.md."}
+expect = "any(r['二轮位'] == 11 for r in rows)"
+
+[[reading]]
+id = "staggered_sorties_leave_the_retail_lane_airborne_for_97_frames"
+scene = {build = "engine_slaughter_p", check = "z6", until = 61}
+bench = "E909: the retail AIRCRAFT meter finishes at 97 late frames."
+proves = "The AIRCRAFT count includes the second sortie and its return."
+mismatch = {xfail = "E909: replay counts 86 frames. The meter combines launch, outbound flight and return. See work/re/handoff-e.md."}
+expect = "counter('E170OnLate') == 97"
+
+[[reading]]
+id = "earlier_intermediate_spawn_reverses_the_second_sortie_order"
+scene = {build = "engine_slaughter_p", check = "z7", until = 61}
+bench = "E910 CampSlaughterZ7_mcp_1204_093658: both targets appear at f344 and both carriers take their orders at f370. The retail and module-off lanes first show new drones at f371 and f374, then their targets lose 150 HP at f416 and f419 respectively."
+proves = "With target creation nine frames earlier than in z6, the retail lane launches and hits first. Replay checks that both lanes hit and all first-sortie controls settle. See work/re/e910_carrier_sortie_order.md."
+expect = ["counter('E170Frame') == 900", "counter('E170Gate') == 63", "counter('E878Gate') == 15"]
+
+[[reading]]
+id = "earlier_intermediate_spawn_shows_retail_aircraft_by_frame_376"
+scene = {build = "engine_slaughter_p", check = "z7", until = 61}
+bench = "E910: HUD f376 reads 376/6/3/15."
+proves = "The retail lane registers second-sortie aircraft by f376."
+mismatch = {xfail = "E910: replay f376 still reads gate 1. See work/re/handoff-e.md and work/re/e910_carrier_sortie_order.md."}
+expect = "any(370 <= r['完成帧'] <= 376 and r['二轮位'] == 3 for r in rows)"
+
+[[reading]]
+id = "earlier_intermediate_spawn_leaves_the_retail_lane_airborne_for_102_frames"
+scene = {build = "engine_slaughter_p", check = "z7", until = 61}
+bench = "E910: the retail AIRCRAFT meter finishes at 102 late frames."
+proves = "The late AIRCRAFT count includes the second sortie and its return."
+mismatch = {xfail = "E910: the late AIRCRAFT meter finishes at 86 in replay. See work/re/handoff-e.md and work/re/e910_carrier_sortie_order.md."}
+expect = "counter('E170OnLate') == 102"
+
+[[reading]]
+id = "only_the_liberty_with_drone_home_clears_its_lane"
+scene = {build = "engine_slaughter_liberty", check = "l", until = 41}
+bench = "CampLibertyL_mcp_1130_045016: both held ships first take 150 damage at f195; both are deleted at script f240. At script f600 the counters are 600 / 0 / 300 / 63 (frame, home late frames, stripped late frames, gate)."
+proves = "Both Liberty variants launch and hit. With drones_home enabled the lane has no extra AIRCRAFT throughout f300-f599; with it disabled there is at least one extra every frame. The regional count includes one Liberty per lane and does not identify parking slots."
+expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
+          "all(r['原版晚段帧'] == 0 for r in rows)", "rows[-1]['删模块晚段帧'] == 300"]
+
+[[reading]]
+id = "both_liberty_lanes_clear_with_parking_and_different_containment_lists"
+scene = {build = "engine_slaughter_liberty_filter", check = "l", until = 41}
+bench = "E728 CampLibertyFL_mcp_1203_043230: both held ships first take 150 damage at f195. At script f600 the counters are 600 / 0 / 0 / 63 (frame, original late frames, changed-list late frames, gate)."
+proves = "Both AIRFIELD hosts keep the drone parking filter and the containment module. Replacing AlliedAttackDrone with AlliedFighterAircraft in the containment list still clears the changed lane of extra AIRCRAFT throughout f300-f599. The drone log records arrivals and disappearance on both sides, with no native parking or containment branch field. See work/re/e728_liberty_contain_filter.md."
+expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63",
+          "all(r['原版晚段帧'] == 0 and r['换名单晚段帧'] == 0 for r in rows)"]
+mismatch = {xfail = "E728: changed-list lane counts 300 late frames in the sim, 0 on the bench; see work/re/handoff-e.md and e728_liberty_contain_filter.md"}
+
+[[reading]]
+id = "liberty_parking_filter_comparison_reaches_the_sortie_gate"
+scene = {build = "engine_slaughter_liberty_parking", check = "l", until = 41}
+bench = "E729 CampLibertyPL_mcp_1203_061355: both targets first take damage at f195; the script reaches f600 with gate 63."
+proves = "Both lanes sent aircraft and hit their targets before deletion, and both hosts survived."
+expect = ["counter('E170Frame') == 600", "counter('E170Gate') == 63"]
+
+[[reading]]
+id = "both_liberty_lanes_clear_with_equal_containment_and_different_parking_lists"
+scene = {build = "engine_slaughter_liberty_parking", check = "l", until = 41}
+bench = "E729: at script f600 both lanes have 0 extra-AIRCRAFT frames during f300-f599."
+proves = "With AlliedFighterAircraft in both containment lists and both modules present, changing only the parking list leaves the late counts equal. The log has no parking slot, containment decision or removal reason; see work/re/e729_liberty_parking.md."
+expect = ["counter('E170OnLate') == 0", "counter('E170OffLate') == 0"]
+mismatch = {xfail = "E729: both lanes count 300 late frames in the sim, 0 on the bench; see work/re/handoff-e.md and e729_liberty_parking.md"}
+
+[[reading]]
+id = "every_carrier_lane_sends_and_hits_ship_or_plant"
+scene = {build = "engine_slaughter_q", check = "q", until = 41}
+bench = "A460 CampSlaughterQQ (0b5f2744, after the A454 fix): f600, 出机位 7 from s20, 命中位 7 from s23 (order at f300). The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "the scripted attack order starts the drone weapon at a ship and at a plant ashore, retail carrier or the copy alike"
+expect = ["counter('E170Frame') == 600", "rows[-1]['出机位'] == 7 and rows[-1]['命中位'] == 7"]
+
+[[reading]]
+id = "the_retail_carrier_ordered_by_hand_hits_and_takes_its_drones_in"
+scene = {build = "engine_slaughter_r", check = "r", until = 101, script = "38.0667 攻击 R host 打 R target"}
+bench = "A460 CampSlaughterRR (0b5f2744, after the A454 fix) and E665 CampSlaughterRR_mcp_1202_194300 both finish at 1500 / 7 / 400 / 0. E665 records the carrier accepting the targeted order at f571, the first hit at f629, and the five drones disappearing by f695 after returning to the carrier, before the plant disappears at f779."
+proves = "Replaying the accepted player attack at a plant 350 away launches the sortie, hits the plant and leaves the area clear of player aircraft 60–240 frames after the plant is deleted. Native right-click dispatch, individual return timing and the final containment transition remain gaps. See work/re/e665_carrier_player_return.md."
+expect = ["counter('E170Frame') == 1500", "rows[-1]['前置位'] == 7", "counter('E170Since') == 400", "counter('E170Late') == 0"]
+
+[[reading]]
+id = "no_carrier_lane_sends_a_drone_and_the_athena_control_is_dark_too"
+mismatch = "sim: a lane lights (the Athena at least fires at its plant); bench all dark -- the bench, not the sim, is the unexplained one (E251 hypothesis table), so the sim is not bent to it"
+scene = {build = "engine_slaughter_s", check = "s", until = 86}
+bench = "CampSlaughterSS_mcp_1126_001514: f600, 出机位 0, 命中位 0, 预装 1 from s18 (retail carrier, the clone on a WeaponSlotHardpoint, the retail one with a drone garrisoned in at f30, an Athena; all told NAMED_ATTACK_NAMED at a SovietPowerPlant at f300)"
+proves = """a negative baseline (the sixth): not the turret slot (D191 H2), not an empty container (H1: the drone left the \
+lane's area by f290) -- and the Athena, the positive control for an OCL-only weapon, read dark as well, so the bench, \
+not the carrier, is what stops the sortie (inventory TODO stays)"""
+expect = ["counter('E170Frame') == 600", "all(r['出机位'] == 0 and r['命中位'] == 0 for r in rows)"]
+
+[[reading]]
+id = "the_carrier_garrisoned_at_f30_reads_one_preload"
+mismatch = "sim: 预装 0 to f600; bench 1 from s18 -- read apart from the lanes' hits (review 141 P3: in one group the sim's 命中位 8 already failed it)"
+scene = {build = "engine_slaughter_s", check = "s", until = 86}
+bench = "CampSlaughterSS_mcp_1126_001514: 预装 1 from s18 to f600"
+proves = """the preload bit on its own: what the bench's carrier holds after the f30 GARRISON_INSTANTLY (inventory TODO stays)"""
+expect = ["rows[-1]['预装'] == 1"]
+
+[[reading]]
+id = "the_athena_does_not_turn_to_the_ordered_plant"
+mismatch = "sim: the Athena fires at its plant (雅典娜 > 0); bench 0, its turret never turned -- unexplained on the bench (E251 hypothesis table), the sim is not bent to it"
+scene = {build = "engine_slaughter_s", check = "t", until = 132}
+bench = "CampSlaughterST_mcp_1126_001943: f600, 出机位 0, 命中位 0, 雅典娜 0 (its plant unhealed: never attacked by p1, never under 100 %); frame s23.8 (f386, 86 after the order) shows the Athena 350 south of the plant still facing away, the turret not turned"
+proves = """the control fails on its own: an OCL-only weapon (Athena, carrier) takes no NAMED_ATTACK_NAMED at a plant on this \
+map, while engine_shield's V4s take the same NO_ATTACK-clear-then-order and hit; the carrier runs (e p q r s) measure \
+that, not SlaughterHordeContain (inventory TODO stays); not reproduced: u (A400) ordered the same Athena the same way \nand it hit, so this run's dark Athena stays unexplained and says nothing about OCL weapons"""
+expect = ["counter('E170Frame') == 600", "all(r['出机位'] == 0 and r['命中位'] == 0 and r['雅典娜'] == 0 for r in rows)"]
+
+[[reading]]
+id = "an_ordered_athena_hits_its_plant_and_an_unordered_one_never_picks_it"
+scene = {build = "engine_slaughter_u", check = "u", until = 62}
+bench = "CampSlaughterUU_mcp_1127_051621 (A400): f900; 打到 / 掉血 0 to s20 (f332), 30 from s21 (f347, 47 after the f300 order) to the end; 早打 0 throughout"
+proves = """the attack order takes an OCL-only weapon: the retail Athena cleared of NO_ATTACK and told NAMED_ATTACK_NAMED hits \
+its SovietPowerPlant on infiltrator_batch (c), as does the Damage=1 clone (b), the one never quieted (d) and the one \
+at an AlliedBaseDefense (e) -- t's dark Athena does not come back, so E251's H6 / H7 / H8 / H9 are out and the carriers' \
+darkness is the carrier's own; left alone (a after its clear, d before f300) an Athena picks no plant 350 off"""
+expect = ["counter('A400Frame') == 900", "rows[-1]['打到'] == 30 and rows[-1]['掉血'] == 30", "all(r['早打'] == 0 for r in rows)"]
+
+[[reading]]
+id = "the_placed_carriers_target_dies_before_the_paired_order"
+scene = {build = "engine_slaughter_v", check = "v", until = 72}
+bench = "CampSlaughterVV_mcp_1127_070427: placed target 100% through f203, 50% at f212 and f218, 0% from f227. ua: records damage at f210 and f218. Both typed aircraft peaks stay 0; built target stays 100%; yard/reference/order gate stays 0 through f1050."
+proves = "the placed arm deals damage without a yard-built carrier in this setup. The built arm and the typed drone count yield no production or sortie comparison. See work/re/e290_slaughter_h4.md."
+mismatch = "sim (A463 sortie): no second carrier and both typed peaks 0 as on the bench, but both targets stay at 100 % -- the placed arm's early hit (f212) is not reproduced"
+expect = ["counter('E251Frame') == 1050", "all(r['出厂位'] == 0 and r['现造'] == 100 for r in rows)",
+          "rows[-1]['预摆'] == 0", "13 <= first('预摆', lambda hp: hp < 100) <= 15"]
+
+[[reading]]
+id = "the_yard_builds_a_carrier_the_paired_order_can_reference"
+scene = {build = "engine_slaughter_v", check = "w", until = 72}
+bench = "CampSlaughterVW_mcp_1127_070738: production and live reference (gate 3) first sampled at f493, both orders (gate 7) at f606; pre-order meters 100 and 3100 (both targets full, three repair aircraft)."
+proves = "the build-button press enters the naval yard queue and produces a carrier addressable by the script. Both orders are dispatched in the same script."
+expect = ["counter('E251Frame') == 1050", "32 <= first('出厂位', lambda v: v == 3) <= 34",
+          "40 <= first('出厂位', lambda v: v == 7) <= 41",
+          "all(r['预摆'] == 100 and r['现造'] == 3100 for r in rows if r['完成帧'] < 600)"]
+
+[[reading]]
+id = "both_carriers_launch_five_and_kill_their_ships"
+scene = {build = "engine_slaughter_v", check = "w", until = 72}
+bench = "CampSlaughterVW_mcp_1127_070738: after the f600 orders, AIRCRAFT peak 0->5 placed (f622-f652 samples), 3->8 built (f659-f690). ua: first damage f662 and f692, second f670 and f700; both ships read 0% by f706."
+proves = "both carrier origins sortie and kill the same target type. Yard completion is unnecessary for launch in this setup. The built lane has three repair aircraft before the command; the region peak increases by five. See work/re/e290_slaughter_h4.md for the timing and counter limits."
+expect = ["rows[-1]['预摆'] == 5000 and rows[-1]['现造'] == 8000",
+          "44 <= first('预摆', lambda v: v % 1000 < 100) <= 45",
+          "46 <= first('现造', lambda v: v % 1000 < 100) <= 47"]
+
+[[reading]]
+id = "the_carrier_with_contain_clears_its_lane_after_paired_target_deletion"
+scene = {build = "engine_slaughter_y", check = "y", until = 72}
+bench = "CampSlaughterYY_mcp_1127_071449: both lanes start at 0 AIRCRAFT. At f621 the sortie/deletion gate is 7 and the current counts are 1/1. At f643 counts become 0/1 and stay there through f1204 (script frame capped at 1050)."
+proves = "After both carriers launch and the script removes both live targets together, only the retail lane clears. There is no yard or other player aircraft source in the setup. Actual containment and individual drone identity remain unobserved. See work/re/e291_slaughter_return.md."
+expect = ["counter('E291Frame') == 1050 and rows[-1]['出机位'] == 7",
+          "any(r['出机位'] == 7 and r['原版机'] == r['删模块机'] == 1 for r in rows if 610 <= r['完成帧'] <= 635)",
+          "rows[-1]['原版机'] == 0 and rows[-1]['删模块机'] == 1",
+          "all(r['原版机'] == 0 and r['删模块机'] == 1 for r in rows if r['完成帧'] >= 650)"]
+
+[[reading]]
+id = "the_built_carrier_enters_the_first_sortie_later_than_the_placed_carrier"
+scene = {build = "engine_slaughter_v", check = "w2", until = 49, shot_clock = true}
+bench = "CampSortieW2_mcp_1130_084020: first near carrier / near target / in whole lane, placed 618/652/618, built 656/681/656. Both hulls in their carrier squares; both ATTACKING at f618. The built preattack-or-fire bit is clear at f638 and set at f643; FIRING_A is clear at f652 and set at f657. Damage log: placed f662/f670, built f691/f700; each target reads 100/50/0%."
+proves = "The built lane's first additional AIRCRAFT is seen around its carrier on the same script frame as in the whole lane, 38 frames after the placed lane. The built carrier's firing state is also later. Regional and model-state reads do not time native order acceptance or OCL creation independently."
+mismatch = "A500 sim: placed 618/651/618, built 656/681/656. The placed drone is at y 4150, on the target square's low edge, at f651: the bench counts it out (also y3's 3790), the sim's even-odd test in. Flipping the edge rule (handle.inside) breaks engine_air a2g and engine_acts_wet, so it stays."
+expect = ["rows[-1]['预摆'] == 618652618 and rows[-1]['现造'] == 656681656",
+          "rows[-1]['状态血量'] == 392000000"]
+
+[[reading]]
+id = "the_retail_drone_remains_beside_the_carrier_for_21_frames_after_target_deletion"
+scene = {build = "engine_slaughter_y", check = "y2", until = 49, shot_clock = true}
+bench = "CampSortieY2_mcp_1130_084357: paired deletion stamped f618; the retail 30-square, 60-square and whole lane each read 1 with last-change f618 on the f620/624/629/634 samples. All three read 0 with last-change f639 and stay there through f757. Frames 38-42 show the drone over the deck and then gone."
+proves = "The retail aircraft remains in the smallest host square for 21 script frames following paired deletion, and all three regions clear together. This sees neither an exit from the host square nor a distinct landing or containment event."
+expect = ["counter('E252Delete') == 618",
+          "any(r['舰旁'] == 618618011 and r['外区'] == 618001 for r in rows)",
+          "rows[-1]['舰旁'] == 639639000 and rows[-1]['外区'] == 639000"]
+
+[[reading]]
+id = "the_placed_carrier_drone_loses_eight_frames_before_the_first_boundary"
+scene = {build = "engine_slaughter_v", check = "w3", until = 49, shot_clock = true}
+bench = "CampSortieW3_mcp_1130_123004: final rows 302008494 / 923149697 / 867494523. Placed first aircraft f618, exits 60/120/240 squares f632/636/644, enters target square f652, HP falls f663. AIRBORNE_TARGET clear on first count, set at all subsequent stamps. Built first aircraft f656 and HP falls f692. The built reference did not bind inside its own near square, so its intermediate zeros and airborne bits are not built-drone observations. Damage log f662/691, one frame before the script HP changes. A497 rerun with the ra3ext unit log (CampSortieW3_mcp_1202_032227, units600to700, same final rows): placed drone id19 appears f618 at the carrier's x, 25 behind its centre, z 200 (the carrier's z); f619-626 it only climbs (z +20 +20 +20 +10 +5 +2.5 +1.25 +0.6 = min(20, half the gap to deck + 80)), x/y still; from f627 straight at the target at 15 per frame (225/s) at z ~280; f654 fires 105 from the target centre (status bit 0x4000), f655 turns home (state 10 -> 54) in an 11-frame arc. Built drone id25: the same eight-frame climb f657-664, fires f683 109 from the target. The script sees the HP drop 9 frames after the shot in both lanes."
+proves = "Both first drones have eight stationary climb frames after birth. The placed drone's 60/120/240 exits are f632/636/644. Its first damage is at f662, eight frames after firing and one frame before the script sees it. On return the placed id19 turns at f655, flies on a steady heading from f666, reaches (1290, 3810) at f691, then changes heading and reaches the deck point (1290, 3828.7) at f693. Placed ids 22 and 23 also turn again near the deck before reaching that point. Built id25 turns at f684 and holds its return heading from f693. The unit log ends at f700 before it reaches the deck. See work/re/e886_w3_return.md for the per-aircraft observations."
+expect = ["rows[-1]['预摆'] == 302008494", "rows[-1]['现造'] // (16 * 101**3) == 56",
+          "counter('E254HitsAt1') == 63"]
+
+[[reading]]
+id = "the_placed_drone_enters_the_target_square_at_frame_652"
+scene = {build = "engine_slaughter_v", check = "w3", until = 49, shot_clock = true}
+bench = "A497 w3 above: first placed drone in the target square at f652."
+proves = "The first step counted inside the target square comes one frame after reaching its low edge."
+mismatch = "The simulator counts the low-edge point at f651 (see w2)."
+expect = ["counter('E254HitsAt0') == 52"]
+
+[[reading]]
+id = "the_built_carriers_first_drone_hit_is_seen_at_frame_692"
+scene = {build = "engine_slaughter_v", check = "w3", until = 49, shot_clock = true}
+bench = "A497 w3 above: built drone id25 fires f683, ua records 150/300 HP at f691 and the script sees the drop at f692."
+proves = "The built lane also has eight frames from firing to damage and one frame from damage to script visibility."
+mismatch = "E668 sim fires f683 and the script sees damage f693. Shortening the missile flight alone advances the placed hit to f662, before its f663 bench stamp. After correcting the climb start and flight in a diagnostic replay, the built drone needs the observed launch position to keep its f683 shot. See work/re/e668_sortie_hit_frames.md."
+expect = ["counter('E254HitsAt3') == 92"]
+
+[[reading]]
+id = "the_retail_drone_lands_before_it_disappears_beside_the_carrier"
+scene = {build = "engine_slaughter_y", check = "y3", until = 49, shot_clock = true}
+bench = "CampSortieY3_mcp_1130_123247: pages f650/665/680/695 give the packed f617-645 samples and deletion/clear f618/639. Live and inside 30 at f618-638, inside 10 at f618-626 and f628-630. AIRBORNE_TARGET f620-634; both LANDING and LANDING_IN_PROGRESS f630-638. No DOCKING (model or status), PARKED_AT_AIRFIELD or ENCLOSED read while the reference is live. The reference and the lane count clear at f639. A497 rerun with the ra3ext unit log (CampSortieY3_mcp_1202_032356, units600to700, same pages): retail drone id14 appears f618 at (carrier x, carrier y - 25, z 200); the targets leave the object map at f619; f619-626 the same eight-frame climb to z ~279.4 as in w3, x/y still; f627-631 state 54 flies home at 15 per frame to (carrier x, carrier y + 28.7), the carrier's far end; f633-638 it descends (z -20 -20 -20 -4 -1.9 -1, toward ~211.5); bit 0x80 clears f635; it leaves the map at f639 (the log's container field stays 0: it is removed, not held). The stripped copy id15 follows it to f638, then (state 999999) climbs back toward z ~280 and hovers there to f700."
+proves = "The 12 frames before landing are the eight-frame takeoff climb plus five frames of flight to a deck point 28.7 past the carrier's centre; the 9 landing frames are a six-frame descent and the removal the next frame. Without SlaughterHordeContain the drone climbs back and hovers over that point."
+mismatch = "Both landing flags, AIRBORNE_TARGET and the f639 clear match. The full deck words still differ: the climbing drone 25 behind the centre is outside the 10 square (the bench counts it inside f618-626 and again at f630, unexplained)."
+let = {deck = "[counter(f'E254Word{i}') for i in range(10)]"}
+expect = ["deck == [527875, 544742919, 544742919, 544741895, 544882318, 686439054, 682240650, 681574400, 0, 0]",
+          "rows[-1]['舰旁乙'] == 618639 and rows[-1]['舰旁丙'] == 0"]
+
+[[reading]]
+id = "the_returning_drone_shows_both_landing_flags_until_it_is_taken_in"
+scene = {build = "engine_slaughter_y", check = "y3", until = 49, shot_clock = true}
+bench = "Same y3 deck pages above: LANDING_IN_PROGRESS (bit 3) and LANDING (bit 7) both read f630-638. Both are clear outside that interval. The lane count clears at f639."
+proves = "The returning drone shows the landing status and model condition during the carrier deck wait."
+let = {landing = "[(counter(f'E254Word{i}') >> shift) & ((1 << 3) | (1 << 7)) for i in range(10) for shift in (20, 10, 0)]"}
+expect = ["landing[:29] == [0] * (630 - 617) + [136] * (639 - 630) + [0] * (646 - 639)",
+          "rows[-1]['舰旁乙'] == 618639 and rows[-1]['舰旁丙'] == 0"]
+
+[[reading]]
+id = "the_carrier_drone_is_an_airborne_target_from_climb_to_descent"
+scene = {build = "engine_slaughter_y", check = "y3", until = 49, shot_clock = true}
+bench = "Same two y3 bench runs: bit 2 is clear f617-619, set f620-634, and clear f635-645. The logged drone descends with the bit clear before its f639 removal."
+proves = "The drone's target status starts during the climb and clears during descent while it still exists."
+let = {airborne = "[(counter(f'E254Word{i}') >> shift) & 4 for i in range(10) for shift in (20, 10, 0)]"}
+expect = ["airborne[:29] == [0] * (620 - 617) + [4] * (635 - 620) + [0] * (646 - 635)"]
+
+[[reading]]
+id = "late_target_removal_clears_the_retail_carrier_lane_only"
+scene = {build = "engine_slaughter_y", check = "y6", until = 49, shot_clock = true}
+bench = "E706 CampSortieY6_mcp_1203_012311: HUD latches deletion at f640, and reads 0/3 aircraft at f682–755. Both lead drones are 185 units ahead of their carriers at f640. The targets leave the object map and both drones start turning at f641. Retail/stripped reach the deck at f661/f664 and start descending at f663/f666. The retail lead disappears at f670. The stripped lead climbs again at f673 and is still above the deck at f719. E707: matching HUD counts leave a gap in return and descent timing; see work/re/e707_carrier_recall_trace.md."
+proves = "After both sorties leave their decks, deleting the live targets leads to removal at the retail carrier and retention over the carrier without SlaughterHordeContain. The HUD checks the two lane counts; the bench unit log supplies the identities and trajectories."
+# E708 compares first-drone unit logs: early y3 both arrive f631 and first drop in height f633.
+# The retail drone disappears and the stripped drone first rises at f639. In late y6, arrival-to-drop
+# is also 2 frames in both lanes, but drop-to-removal/rise is 7 frames, 1 longer than early y3.
+# E709: swapping lane positions preserved retail/stripped deck arrival at f661/f664.
+# Reversing placement order with the swapped positions changed retail/stripped arrival to f664/f661.
+# Both controls kept the f640 deletion and 0/3 HUD result. The native turn rule is a gap; see work/re/e709_carrier_turn_order.md.
+expect = ["counter('E254Delete') == 640", "counter('E291AirOn') == 0", "counter('E291AirOff') == 3"]
+
+[[reading]]
+id = "the_named_drone_crosses_from_the_launch_square_to_the_deck"
+scene = {build = "engine_slaughter_y", check = "y4", until = 49, shot_clock = true}
+bench = "E669 CampSortieY4_mcp_1202_201027: f625/f628/f634 latch 75/82/100. Bits 0-2 count AIRCRAFT in aft/centre/forward squares, bits 3-5 check the named drone in those squares, bit 6 checks it is alive. unit: id14 y=3775.0/3805.0/3828.7, x=1290 throughout."
+proves = "The named drone reads in the aft square during climb, the centre during crossing and the forward square on descent. The kind count also sees those three presences."
+expect = ["counter('E669At625') & 125 == 73", "counter('E669At628') == 82", "counter('E669At634') == 100"]
+
+[[reading]]
+id = "the_aircraft_count_sees_the_carrier_centre_occupied_during_climb"
+scene = {build = "engine_slaughter_y", check = "y4", until = 49, shot_clock = true}
+bench = "Same y4 run: f625 latch 75 (64 + 8 + 2 + 1). The two 10-unit half-side squares are disjoint. The named drone is only in the aft square, while the AIRCRAFT condition also sees a presence in the centre square."
+proves = "The centre AIRCRAFT count can report a presence during climb while the named drone reads outside that square."
+mismatch = "The simulator counts using current x/y and latches 73 at f625. The actual count logs no matching object ID or queried position. See work/re/e669_drone_deck_count.md."
+expect = ["counter('E669At625') & 2 == 2"]
+
+[[reading]]
+id = "exact_template_count_misses_the_named_carrier_drone_throughout_the_sortie"
+scene = {build = "engine_slaughter_y", check = "y5", until = 49, shot_clock = true}
+bench = "E670 CampSortieY5_mcp_1202_201726: f625/f628/f634 latch 75/82/100. Bits 7-9 are exact AlliedAttackDrone template presence in the aft/centre/forward squares, all clear at all three samples. The lower bits retain the y4 reading layout."
+proves = "The named drone and AIRCRAFT are present in the corresponding square at all three samples. The exact-template condition stays clear even in the crossing and descent controls."
+expect = ["counter('E669At625') & 1021 == 73", "counter('E669At628') == 82", "counter('E669At634') == 100"]
+
+[[reading]]
+id = "only_the_aircraft_condition_reports_the_centre_occupied_during_climb"
+scene = {build = "engine_slaughter_y", check = "y5", until = 49, shot_clock = true}
+bench = "Same y5 run: f625 latch 75, with AIRCRAFT present in the centre. The named and exact-template conditions are both clear in that square."
+proves = "The extra centre presence during climb is observed in the AIRCRAFT condition under these inputs."
+mismatch = "The simulator latches 73 at f625. The exact-template condition also misses both controls, so it cannot identify the object behind the extra AIRCRAFT presence. See work/re/e670_drone_deck_template.md."
+expect = ["counter('E669At625') & 2 == 2"]
+
+[[reading]]
+id = "stock_drones_die_with_their_carrier"
+scene = {build = "engine_droneproducer_on", check = "a", until = 55}
+bench = "A460 CampDroneOnA (0b5f2744, after the A454 fix): gate 0 to f614, 2 from f622 (both lanes up, the kill host killed); kill lane 1 at f622 then 0 from f629 to f871; keep lane up to 5, cycling. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "DieOnProducerDeathUpdate: the stock drones of a killed carrier are gone within a few frames; the other carrier's keep flying"
+expect = ["counter('E306Frame') >= 800", "any(r['门'] == 2 for r in rows)",
+          "all(r['击毁侧'] == 0 for r in rows if r['帧'] >= 640)", "max(r['存活侧'] for r in rows) == 5"]
+
+[[reading]]
+id = "stripped_drones_outlive_their_carrier"
+scene = {build = "engine_droneproducer_off", check = "a", until = 55}
+bench = "A460 CampDroneOffA (0b5f2744, after the A454 fix): gate 0 to f612, 2 from f620; kill lane 1 from f620 to f890; keep lane up to 5, cycling. The old reading (0, a negative baseline) was the old build's: UNIT_SET_HEALTH 100 was written as 0 %, so the held targets were killed at once (A454 whole-number REAL fix, work/logs/a454_rerun_list.md)."
+proves = "with DieOnProducerDeathUpdate removed a drone of the killed carrier stays up (the control for the stock run)"
+expect = ["counter('E306Frame') >= 800", "any(r['门'] == 2 for r in rows)",
+          "all(r['击毁侧'] == 1 for r in rows if r['门'] == 2)", "max(r['存活侧'] for r in rows) == 5"]

@@ -3,10 +3,10 @@ worlds built one after the other in one process, each overriding the same templa
 override -- through the unit's own file and through a GameObject that only another of the mission's files defines."""
 import dataclasses
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import model  # noqa: E402
-import parts  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from modkit import model  # noqa: E402
+from modkit import parts  # noqa: E402
+from simhost import simsmall  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 import engine.data.production as simproduction  # noqa: E402
 

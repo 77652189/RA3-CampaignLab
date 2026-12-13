@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
@@ -14,13 +14,13 @@ FIXTURES = ROOT / 'tests/fixtures'
 
 
 def native_picks(build):
-    import teamlog
+    from gameside import teamlog
     return teamlog.target_picks(str(FIXTURES / f'{build}_target_picks.txt'))
 
 
 @pytest.mark.parametrize('build', ['aipointwater', 'aipointtiny'])
 def test_point_native_water_search_finds_a_non_object_target(build):
-    import teamlog
+    from gameside import teamlog
     rows = native_picks(build)
     assert rows and rows[0]['frame'] == 16
     for row in rows:
@@ -50,7 +50,7 @@ def test_point_original_controls_and_public_records(build):
 
 
 def resumed_picks(build):
-    import teamlog
+    from gameside import teamlog
     return teamlog.target_picks(str(FIXTURES / f'{build}_point_resume.txt'))
 
 
@@ -61,8 +61,8 @@ def test_point_resume_native_search_and_named_slot_replay(build, radius, found):
     """Replay the named mission with native candidates, not the selected point."""
     if not simai.available():
         pytest.skip('no private AI model')
-    import build as builds
-    import teamlog
+    from modkit import build as builds
+    from gameside import teamlog
     from types import SimpleNamespace
     targets = simai.model()['targets']
     mission, _, _ = builds.resolve(build, 'a')

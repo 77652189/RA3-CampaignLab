@@ -1,4 +1,4 @@
-"""The platform generator's terrain words (experimental/campaign/platmap.py; docs/design/principles.md P24-P27,
+"""The platform generator's terrain words (lab/campaign/platmap.py; docs/design/principles.md P24-P27,
 docs/design/teardowns/terrain.md): blocks with a use and the lint that holds a map to them (at most a quarter of the
 ground one can walk to in no block, no backdrop one can walk to), gaps measured, wall lines with openings, a map's
 strongpoints published to the missions."""
@@ -10,8 +10,8 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
 import mapterrain  # noqa: E402
 import newmap  # noqa: E402
 import platmap  # noqa: E402
@@ -95,7 +95,7 @@ def test_festival_gates_as_wide_as_their_ramp():
 
 
 def test_a_mission_names_a_maps_strongpoint():
-    from parts import Mission, Obj
+    from modkit.parts import Mission, Obj
     t, x, y, a = platmap.strongpoint(300, 400)
     house = Obj(t, x, y, side='civ', angle=a, name='MAP - Strongpoint Mill', site='map')
     m = Mission(name='T', map=types.SimpleNamespace(__name__='maps.t', STRONGPOINTS={'mill': house}, SITES={}))
@@ -113,7 +113,7 @@ def test_the_retail_ranges_for_the_preview():
     assert 0.4 < q1 <= med <= q3 < 0.9                  # retail: 59 % of the walkable ground used (terrain.md)
 
 
-# -- terrain_rules (experimental/campaign): the rules a terrain edit follows (docs/engine/terrain.md), held to
+# -- terrain_rules (lab/campaign): the rules a terrain edit follows (docs/engine/terrain.md), held to
 # the writers we already have (platmap, newmap, mapterrain) so the editor and the generators cannot drift apart.
 # (Moved here from tests/test_terrain_rules.py: guard G4, one file fewer that edits sys.path.)
 W = newmap.WATERLINE
@@ -174,7 +174,7 @@ def test_site_lint_holds_build_and_cast_squares_to_the_game_rule(monkeypatch):
     assert platmap.relief(e, x, y, 100.0, b) <= platmap.FLAT
     assert not platmap.level_enough(e, x, y, 100.0, b)
     # lint reports both kinds of site, in world units, on that ground (and a flat one stays quiet)
-    from model import Site                               # experimental/cnv is on the path (top of this file)
+    from modkit.model import Site                               # lab/core is on the path (top of this file)
     monkeypatch.setattr(platmap, 'heights', lambda layout, w, h, bb: (e, []))
     monkeypatch.setattr(platmap, 'walkable', lambda *a, **k: np.ones((560, 560), bool))
     sites = {'b': Site(x, y, 0.0, build=100.0), 'c': Site(x, y, 0.0, cast=50.0), 'f': Site(1500.0, 1500.0, 0.0, build=100.0)}

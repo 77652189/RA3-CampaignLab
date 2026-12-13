@@ -1,4 +1,4 @@
-"""The bench's counter reader (experimental/testbench/counters.py) on drawn frames: a counter line's value ends with
+"""The bench's counter reader (lab/testbench/counters.py) on drawn frames: a counter line's value ends with
 its dark box (bright ground past it is no digit), and a speck below the counters does not slide the lines."""
 import sys
 from pathlib import Path
@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'testbench'))
+sys.path.insert(0, str(ROOT / 'lab' / 'testbench'))
 import counters  # noqa: E402
 
 GRASS, SAND, BOX, TEXT = (140, 150, 50), (215, 205, 120), (40, 40, 40), (255, 255, 120)

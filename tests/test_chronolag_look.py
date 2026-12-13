@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT / 'experimental' / 'cnv'), str(ROOT / 'experimental' / 'campaign')]
+sys.path[:0] = [str(ROOT / 'lab' / 'core'), str(ROOT / 'lab' / 'campaign')]
 from units import chronolag  # noqa: E402
 
 STATE = re.compile(r'<ModelConditionState\b([^>]*)>.*?<Model\s+Name="([^"]*)"', re.S)

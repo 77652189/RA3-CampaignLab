@@ -5,7 +5,7 @@
 
 ## 怎么比的
 
-- **我们的**：A4 返工图 `experimental/cnv/maps/sapporo.py`，构建好的 `CampA4`（2026-11-08 15:59）。
+- **我们的**：A4 返工图 `lab/core/maps/sapporo.py`，构建好的 `CampA4`（2026-11-08 15:59）。
 - **原版**：红警 3 和起义时刻全部 40 张战役图用同一把尺子量；重点看场景最像的三张日本城市图：东京港（盟 7）、横滨（帝 7）、大阪（起义盟 2）。
 - **尺子**：[look_measure.py](../design/teardowns/data/look_measure.py)。"中位"是原版的中位数，"N 张比它多"是实数。物体类读出 39 张（拉什莫尔山读图出错），地形 40 张。原始读数在 `work/mapdiag/*.log`（work 不进 git）。
 - **对比图**（已缩小）：`work/mapdiag/map-diagnosis-a4.jpg`。左上是 A4 开局镜头，右上是 A4 的 1 号广场，中间是 A4 和东京港的俯视图，下面是大阪的俯视图和东京港局部放大。截图原件在 `work/testbench/runs/CampA4_mcp_1108_160243/`。

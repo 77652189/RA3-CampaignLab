@@ -10,7 +10,7 @@ from pathlib import Path
 
 # loaded by file: simbench.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
 _spec = importlib.util.spec_from_file_location(
-    'simbench_sp', Path(__file__).resolve().parents[1] / 'experimental' / 'cnv' / 'simbench.py')
+    'simbench_sp', Path(__file__).resolve().parents[1] / 'lab' / 'core' / 'simhost' / 'simbench.py')
 _spec.loader.exec_module(importlib.util.module_from_spec(_spec))
 
 import engine.data.units as simunits  # noqa: E402

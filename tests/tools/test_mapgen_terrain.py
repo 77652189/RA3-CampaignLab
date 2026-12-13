@@ -6,12 +6,12 @@ import struct
 import numpy as np
 import pytest
 
-from experimental.campaign.mapscript import MapFile
-from experimental.mapgen.design import Design
-from experimental.mapgen.terrain import Block, Cliff, Ramp, Surface, TerrainPlan, Water, apply, expand, from_design
-from experimental.mapgen.build import build
-from experimental.mapgen import paint, terrain
-from experimental.mappage import sketch2map
+from lab.campaign.mapscript import MapFile
+from lab.mapgen.design import Design
+from lab.mapgen.terrain import Block, Cliff, Ramp, Surface, TerrainPlan, Water, apply, expand, from_design
+from lab.mapgen.build import build
+from lab.mapgen import paint, terrain
+from lab.mappage import sketch2map
 
 import mapterrain
 import mapxml
@@ -321,7 +321,7 @@ def test_quay_corner_fits_both_straights_and_a_diagonal_join():
 
 def test_named_atmosphere_reaches_both_mapgen_outputs_and_saves_review(tmp_path, monkeypatch):
     size = (61, 61, 0)
-    monkeypatch.setattr('experimental.mapgen.build.CONTAINER', size)
+    monkeypatch.setattr('lab.mapgen.build.CONTAINER', size)
     monkeypatch.setattr(paint, 'ART', tmp_path)
     (tmp_path / 'surface.tga').touch()
     kit = 'Heidelberg_HB'
@@ -383,7 +383,7 @@ def test_named_atmosphere_reaches_both_mapgen_outputs_and_saves_review(tmp_path,
 
 
 def test_winter_apron_keeps_the_adjacent_surface():
-    from experimental.mapgen.design import Design
+    from lab.mapgen.design import Design
 
     sketch = Design({
         'version': 2, 'blocks': {'woods': {'height': 3, 'at': [500, 400], 'use': 'snow_woodland',
@@ -435,8 +435,8 @@ def test_beach_bank_descends_from_the_adjacent_grade():
 
 
 def test_delivery_rejects_missing_cliff_wall(tmp_path):
-    from experimental.mapgen.build import MapBuild
-    from experimental.mapgen.buildings import Layout
+    from lab.mapgen.build import MapBuild
+    from lab.mapgen.buildings import Layout
 
     plan = terrain.TerrainPlan(
         blocks=(terrain.Block(((0, 100), (300, 100), (300, 300), (0, 300)), 4),),

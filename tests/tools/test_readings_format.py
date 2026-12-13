@@ -1,4 +1,4 @@
-"""experimental/cnv/readings.py, the bench readings' format and the conformance runner's logic, on made-up runs (no
+"""lab/core/audit/readings.py, the bench readings' format and the conformance runner's logic, on made-up runs (no
 simulator): one run per scene, prefixes per until, each / scenes / let, the mismatch mark both ways."""
 import ast
 import importlib.util
@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('readings', ROOT / 'experimental' / 'cnv' / 'readings.py')
+_spec = importlib.util.spec_from_file_location('audit.readings', ROOT / 'lab' / 'core' / 'audit' / 'readings.py')
 rd = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rd)
 
@@ -341,7 +341,7 @@ def test_an_expression_that_does_not_compile_fails_on_load(tmp_path):
 
 def test_the_repository_readings_load_and_sit_beside_their_bench(monkeypatch):
     monkeypatch.syspath_prepend(rd.HERE)          # the bench factories import maps, parts
-    spec = importlib.util.spec_from_file_location('registry', Path(rd.HERE) / 'registry.py')
+    spec = importlib.util.spec_from_file_location('modkit.registry', Path(rd.HERE) / 'modkit/registry.py')
     registry = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(registry)
     merged = {path: registry.bench_sources(path) for path in registry.BENCH_ROOT.glob('*/*/checks.py')}
@@ -363,7 +363,7 @@ def test_the_repository_readings_load_and_sit_beside_their_bench(monkeypatch):
 
 
 def _simai_constant(name, file='core'):
-    tree = ast.parse((ROOT / 'experimental' / 'cnv' / f'engine/ai/{file}.py').read_text(encoding='utf-8'))
+    tree = ast.parse((ROOT / 'lab' / 'core' / f'engine/ai/{file}.py').read_text(encoding='utf-8'))
     return [ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and
             any(getattr(t, 'id', None) == name for t in n.targets)]
 

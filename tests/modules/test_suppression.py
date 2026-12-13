@@ -5,9 +5,9 @@ strictly after the end clears it, the host told on each change (World.modify), t
 frame (World.suppression_at), a Remove block taking the inherited module away, and its state in the frame record where
 the body's fields were. On the bench: engine_suppress_probe tail / lifetime / duration / expiry
 (tests/test_simbench_c.py)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simrecord  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simrecord  # noqa: E402
+from simhost import simsmall  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.kernel import interfaces, module, world as kernel_world  # noqa: E402
 from engine.modules import suppression  # noqa: E402

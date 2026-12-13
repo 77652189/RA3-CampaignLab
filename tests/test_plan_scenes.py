@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-import contract  # noqa: E402
-import plan  # noqa: E402
-import plancheck  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+from modkit import contract  # noqa: E402
+from plans import plan  # noqa: E402
+from plans import plancheck  # noqa: E402
 
 SCENE = [{'镜头': 'west field', '秒': 3}, {'揭全图': '看一眼'}, {'跟随': 'camp', '秒': 4}, {'停': 2}, '通报 看好了']
 
@@ -184,7 +184,7 @@ def test_a_scene_films_the_whole_map_and_hands_back_inside_the_border():
     """Coordinator 11-29 (A454: a scripted move ignores the border, black beyond it): a 过场 switches to the whole map,
     its 镜头 aim a letterboxed half picture inside it, the last one (the hand-back) a play picture inside the phase's
     border, before the switch back. 俯仰 / 缩放 ride a 镜头 and a 复位 undoes them."""
-    import model
+    from modkit import model
     pan = {'镜头': 'north base', '秒': 4, '俯仰': 0.5, '缩放': 0.8}
     back = {'镜头': 'west field', '秒': 3, '复位': '是', '偏移': [0, -100]}
     m = small(边界='west of the canal', 段=[{'名字': '一', '过场': [pan, {'停': 1}, back]}])
@@ -222,7 +222,7 @@ def test_the_first_picture_of_every_level_shows_no_black(monkeypatch):
     the west edge and past the north one, so the first minute had black at the top and top left (A9, A1, A6 too); the
     check watched only the camera moves a script makes. Phase 1 now cuts the camera to the view point of `start` when
     it is outside, and contract.start_camera_inside_the_view holds every level to it -- and does fail without it."""
-    import build                                        # each level as its build compiles it (A1: its own compiler)
+    from modkit import build                                        # each level as its build compiles it (A1: its own compiler)
     for level in plan.levels():
         m = build.resolve(level, '')[0]
         assert contract.start_camera_inside_the_view(m) == [], level

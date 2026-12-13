@@ -3,12 +3,12 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CNV = 'experimental/cnv'
+CNV = 'lab/core'
 
 G3B_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, ctx, plan, sim, strip
+from modkit import build; from plans import ctx; from plans import plan; from simhost import sim; from analysis import strip
 levels = {{n: build.resolve(n, '')[:2] for n in sorted(build.LEVELS)}}
 close, deep = [], []
 for lv in build.LEVELS:

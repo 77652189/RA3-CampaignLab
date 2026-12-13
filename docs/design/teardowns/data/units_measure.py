@@ -46,7 +46,7 @@ import layout_measure as LM  # noqa: E402
 import timeline_measure as TM  # noqa: E402
 from layout_measure import mapstudy, mapxml  # noqa: E402
 
-sys.path.insert(0, os.path.join(LM.ROOT, 'experimental', 'cnv'))
+sys.path.insert(0, os.path.join(LM.ROOT, 'lab', 'core'))
 import engine.data.units as simunits  # noqa: E402
 
 OUT_JSON = os.path.join(HERE, 'units.json')

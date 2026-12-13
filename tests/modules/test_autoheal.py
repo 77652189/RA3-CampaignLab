@@ -2,9 +2,9 @@
 block on the things whose template has one, the gated blocks as the XML says (step K3: the upgrade trigger, the status
 check; the ones healing others a gap), a thing taken out of the world off the schedule, and its state in the frame
 record where the body's fields were. The healing itself: tests/test_simheal.py; on the bench: test_simbench.py."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simrecord  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simrecord  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import autoheal  # noqa: E402
 import engine.objects.modifier as simmodifier  # noqa: E402

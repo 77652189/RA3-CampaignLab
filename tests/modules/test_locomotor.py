@@ -3,10 +3,10 @@ Sim.add takes. The census against the readers it replaced (stats' speed and surf
 3448 retail + 88 mission-own templates, one difference -- BaseMagneticSatelliteEffect's set writes no Condition and
 now counts as NORMAL for locomotor_of too, as stats and turning already read it."""
 import pytest
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.objects.locomotion as simlocomotion  # noqa: E402
 import engine.data.units as units  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import locomotor as loco  # noqa: E402
 

@@ -1,7 +1,7 @@
 # Test functions that name a bench at T4 (11-18), 880 of them, 887 with the 7 T6 found (11-18: build names the bench reader had missed): in code (not a comment or docstring), an engine_X probe,
 # a build variant of it, or one of its build names ('aiaeson'). Only shrinks: tests/guards/test_bench_tests.py is red
 # on a new one and on a line whose test is gone or no longer names a bench. New readings go into
-# experimental/cnv/checks/<bench>.readings.toml (docs/engine/testing.md).
+# lab/core/checks/<bench>.readings.toml (docs/engine/testing.md).
 tests/test_aesthetics_positions.py::test_aesthetics_model_replays_same_frame_initial_guardian_positions
 tests/test_ai_dodge.py::test_micro_dodge_fixture_changes_only_the_switch
 tests/test_ai_dodge.py::test_micro_dodge_replay_expires_the_native_threat

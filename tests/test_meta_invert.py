@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('invert_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('invert_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import impact_ground_z  # noqa: E402
@@ -14,7 +14,7 @@ from engine.combat.host import impact_ground_z  # noqa: E402
 def test_meta_invert_probe_keeps_retail_filter_and_changes_only_inversion():
     import re
     import xml.etree.ElementTree as ET
-    import build
+    from modkit import build
     from benches.weapon.impact.checks import engine_knock_invert
     retail_shock = engine_knock_invert()["shared"].retail_shock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -50,8 +50,8 @@ def test_meta_invert_velocity_replays_native_neighbour(lane, centre, velocity):
     Selected neighbours only, not proof of retail filter eligibility. Their
     half-height is six; inversion reverses the vector, not radial falloff.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -70,7 +70,7 @@ def test_meta_invert_velocity_replays_native_neighbour(lane, centre, velocity):
 
 def test_meta_invert_plain_probe_retains_unsupported_filter_and_vertical_variants():
     import re
-    import build
+    from modkit import build
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_invert
@@ -108,8 +108,8 @@ def test_meta_invert_collision_replays_native_neighbour_frames(lane, collision, 
     Collision frames are observed shock frames (same-frame dispatch INFERRED),
     centre is supplied from shockinfo. No curved arrival or retail filter claim.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 
@@ -138,8 +138,8 @@ def test_meta_invert_collision_replays_native_neighbour_frames(lane, collision, 
 ])
 def test_meta_invert_retail_filter_replays_native_landing(lane, collision, centre, landing):
     """Original filtered check a moved both neighbours; ground eligibility now replays."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_probe
     name = engine_knock_probe()["shared"].name
 

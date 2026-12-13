@@ -1,5 +1,5 @@
 """The map page's new-map mode (user 2026-11-04: "地形编辑器升级成能画新地图"): a sketch becomes a map module in the
-platmap format (experimental/mappage/sketch2map.py). The same sketch gives the same text; an existing map written out as
+platmap format (lab/mappage/sketch2map.py). The same sketch gives the same text; an existing map written out as
 a sketch and generated again reads the same to every rule (sapporo, the A4 map); a drawn map is linted, its cut-off
 sites found, its .map written; the server keeps the sketch and only takes writes from its own pages."""
 import os
@@ -17,12 +17,12 @@ from pathlib import Path
 import pytest
 
 from test_mappage import ROOT, mappage
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'experimental', 'campaign')))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 sys.modules.setdefault('mappage', mappage)
-sk = mappage._load('sketch2map', str(ROOT / 'experimental' / 'mappage' / 'sketch2map.py'))
-_spec = importlib.util.spec_from_file_location('mappage_serve', ROOT / 'experimental' / 'mappage' / 'serve.py')
+sk = mappage._load('sketch2map', str(ROOT / 'lab' / 'mappage' / 'sketch2map.py'))
+_spec = importlib.util.spec_from_file_location('mappage_serve', ROOT / 'lab' / 'mappage' / 'serve.py')
 serve = sys.modules.get('mappage_serve') or importlib.util.module_from_spec(_spec)
 if 'mappage_serve' not in sys.modules:
     sys.modules['mappage_serve'] = serve
@@ -300,7 +300,7 @@ def test_bad_names_refused(tmp_path):
 
 @pytest.mark.skipif(shutil.which('node') is None, reason='node not installed')
 def test_sketch_page_script_parses(tmp_path):
-    src = (ROOT / 'experimental' / 'mappage' / 'sketch.html').read_text(encoding='utf-8')
+    src = (ROOT / 'lab' / 'mappage' / 'sketch.html').read_text(encoding='utf-8')
     js = re.findall(r'<script>(.*?)</script>', src, re.S)[-1].replace('/*BOOT*/null', '{}')
     f = tmp_path / 'sketch.js'
     f.write_text(js, encoding='utf-8')
@@ -367,7 +367,7 @@ def test_cli_checks_a_sketch_written_anywhere(tmp_path):
     f.write_text(json.dumps(_river()), encoding='utf-8')
     name = 'zz_clitest'
     try:
-        r = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(ROOT / 'experimental' / 'mappage' / 'sketch2map.py'),
+        r = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(ROOT / 'lab' / 'mappage' / 'sketch2map.py'),
                             name, '--check', '--no-map', '--sketch', str(f)], capture_output=True, text=True,
                            encoding='utf-8', errors='replace', timeout=300)
         lines = r.stdout.strip().split('\n')

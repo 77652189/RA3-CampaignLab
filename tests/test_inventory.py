@@ -1,4 +1,4 @@
-"""The retail feature inventory (experimental/cnv/inventory.py -> docs/engine/inventory.md, ADR 0026) is generated,
+"""The retail feature inventory (lab/core/audit/inventory.py -> docs/engine/inventory.md, ADR 0026) is generated,
 complete and only uses legal states. The pages are generated on demand and not committed (ADR 0030): the tests check
 that the generators run and agree with the items, never what a file on disk says."""
 import importlib.util
@@ -13,27 +13,27 @@ from pathlib import Path
 import pytest
 # by file (G4; tests/guards/test_layers.py keeps helpers out of the top level)
 _tc = importlib.util.spec_from_file_location(
-    '_testcache', Path(__file__).resolve().parents[1] / 'experimental' / 'testbench' / 'testcache.py')
+    '_testcache', Path(__file__).resolve().parents[1] / 'lab' / 'testbench' / 'testcache.py')
 _testcache = importlib.util.module_from_spec(_tc)
 _tc.loader.exec_module(_testcache)
 content_key = _testcache.content_key
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # loaded by file (guard G4: no new sys.path edits); inventory.py puts the cnv folders on the path itself
-_spec = importlib.util.spec_from_file_location('inventory', os.path.join(ROOT, 'experimental', 'cnv', 'inventory.py'))
+_spec = importlib.util.spec_from_file_location('audit.inventory', os.path.join(ROOT, 'lab', 'core', 'audit', 'inventory.py'))
 inventory = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(inventory)
 
 pytestmark = pytest.mark.skipif(
-    not os.path.isdir(inventory.RETAIL_SCRIPTS) or not __import__('sim').engine_model(),
+    not os.path.isdir(inventory.RETAIL_SCRIPTS) or not __import__('simhost.sim').sim.engine_model(),
     reason='needs the retail scripts cache (work/retailref) and the private engine model: the states depend on them')
 
 
 @lru_cache(maxsize=1)
 def _collect(parts, key):
-    import inventory_levels
-    import retailmodules
-    import simcoverage
+    from audit import inventory_levels
+    from audit import retailmodules
+    from audit import simcoverage
 
     # A miss must rebuild the tables and source census for this input snapshot.
     retailmodules.clear_caches()
@@ -43,12 +43,12 @@ def _collect(parts, key):
 
 
 def items():
-    from inventory_ai import AI_DATA, COMPILED, MODEL_REV_FILE
-    from retailmodules import RETAILREF, SAGEXML
+    from audit.inventory_ai import AI_DATA, COMPILED, MODEL_REV_FILE
+    from audit.retailmodules import RETAILREF, SAGEXML
     import labpaths
 
     root = Path(ROOT)
-    key = content_key(root / 'experimental', root / 'docs' / 'story', inventory.ENGINE_DOCS,
+    key = content_key(root / 'lab', root / 'docs' / 'story', inventory.ENGINE_DOCS,
                       inventory.TESTS, inventory.CHECKS, inventory.READINGS, inventory.CATALOG,
                       inventory.RETAIL_SCRIPTS, RETAILREF, SAGEXML, AI_DATA, COMPILED, MODEL_REV_FILE)
     # The collector reads private AI files from the pinned Git object, not the working tree.
@@ -56,14 +56,14 @@ def items():
 
 
 def test_inventory_cache_refreshes_retail_xml_and_placements(tmp_path, monkeypatch):
-    import inventory_levels as levels
-    import retailmodules
+    from audit import inventory_levels as levels
+    from audit import retailmodules
 
     # Keep this tiny retail census separate from the real data other tests use.
-    spec = importlib.util.spec_from_file_location('retailmodules', retailmodules.__file__)
+    spec = importlib.util.spec_from_file_location('audit.retailmodules', retailmodules.__file__)
     rm = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rm)
-    monkeypatch.setitem(sys.modules, 'retailmodules', rm)
+    monkeypatch.setitem(sys.modules, 'audit.retailmodules', rm)
     monkeypatch.setattr(levels, 'rm', rm)
     monkeypatch.setattr(levels, '_retail', None)
     monkeypatch.setattr(inventory, 'PARTS', (inventory.MODULE,))
@@ -197,16 +197,16 @@ def prose_missing(text, root=ROOT):
 def test_prose_missing_reads_paths_names_cases_prefixes_and_bare_names(tmp_path):
     (tmp_path / 'tests').mkdir()
     (tmp_path / 'tests' / 'test_x.py').write_text('def test_kept_one():\n    pass\n', encoding='utf-8')
-    (tmp_path / 'experimental').mkdir()
-    (tmp_path / 'experimental' / 'r.readings.toml').write_text('[[reading]]\nid = "side[a]"\n', encoding='utf-8')
+    (tmp_path / 'lab').mkdir()
+    (tmp_path / 'lab' / 'r.readings.toml').write_text('[[reading]]\nid = "side[a]"\n', encoding='utf-8')
     root = str(tmp_path)
     assert prose_missing('tests/test_x.py::test_kept_one按名回放、test_kept* 和 tests/test_x.py', root) == []
-    assert prose_missing('experimental/r.readings.toml::side[a]通过；test_x 整个文件', root) == []
+    assert prose_missing('lab/r.readings.toml::side[a]通过；test_x 整个文件', root) == []
     assert prose_missing('RA3-EngineModel tests/no_such_file.py::test_y', root) == []
     assert prose_missing('tests/no_such_file.py按名回放；tests/test_x.py::test_nope；test_nope_too；'
-                         'experimental/r.readings.toml::side[b]', root) == [
+                         'lab/r.readings.toml::side[b]', root) == [
         'no file tests/no_such_file.py', 'no test_nope in tests/test_x.py',
-        'no side[b] in experimental/r.readings.toml', 'no test test_nope_too under tests/']
+        'no side[b] in lab/r.readings.toml', 'no test test_nope_too under tests/']
 
 
 def test_the_registers_point_at_real_items_and_tests():
@@ -223,7 +223,7 @@ def test_the_items_readings_declare_exist_and_the_held_ones_are_benched_citing_t
     """A reading's `item` (readings.py) names an inventory item that exists -- every one reported, mismatch-marked
     readings too -- and each one a held reading declares is 已对拍 with that reading in its why."""
     rows = {(i['part'], i['name']): i for i in items()}
-    import inventory_levels                         # our own features: 9-level rows only (inventory_levels.OWN)
+    from audit import inventory_levels                         # our own features: 9-level rows only (inventory_levels.OWN)
     problems = [f'{src}: no item {k[0]} {k[1]}' for k, src in inventory.declared_items(held_only=False).items()
                 if k not in rows and k not in inventory_levels.OWN]
     problems += [f'{k}: {rows[k]["state"]} {rows[k]["why"][:80]}' for k, src in inventory.declared_items().items()
@@ -277,7 +277,7 @@ def test_production_info_ui_exclusion_preserves_weight_without_claiming_bench():
 
 def test_weapon_fired_stat_exclusion_keeps_both_empty_retail_forms_without_claiming_bench():
     """A statistics exclusion must not swallow OCL effects or a future configured form."""
-    import retailmodules as rm
+    from audit import retailmodules as rm
 
     key = inventory.NUGGET, 'ReportWeaponFiredStatNugget'
     rows = [i for i in items() if (i['part'], i['name']) == key]
@@ -388,12 +388,12 @@ def test_a_missing_source_stops_it_instead_of_an_empty_list(monkeypatch, tmp_pat
         inventory.retail_uses()
 
 
-# ---- the AI part (engine B, experimental/cnv/inventory_ai.py)
-_spec_ai = importlib.util.spec_from_file_location('inventory_ai', os.path.join(ROOT, 'experimental', 'cnv', 'inventory_ai.py'))
+# ---- the AI part (engine B, lab/core/audit/inventory_ai.py)
+_spec_ai = importlib.util.spec_from_file_location('audit.inventory_ai', os.path.join(ROOT, 'lab', 'core', 'audit', 'inventory_ai.py'))
 inventory_ai = importlib.util.module_from_spec(_spec_ai)
 _spec_ai.loader.exec_module(inventory_ai)
-_spec_lv = importlib.util.spec_from_file_location('inventory_levels',
-                                                  os.path.join(ROOT, 'experimental', 'cnv', 'inventory_levels.py'))
+_spec_lv = importlib.util.spec_from_file_location('audit.inventory_levels',
+                                                  os.path.join(ROOT, 'lab', 'core', 'audit', 'inventory_levels.py'))
 inventory_levels = importlib.util.module_from_spec(_spec_lv)
 _spec_lv.loader.exec_module(inventory_levels)
 
@@ -443,7 +443,7 @@ def page_rows(text):
 
 def test_the_ai_level_scope_page_is_generated_from_the_items(tmp_path, monkeypatch):
     # docs/engine/inventory-levels.md: what our 9 levels' enemy AI uses ("AI done" point 1), generated on demand with
-    # python -I -X utf8 experimental/cnv/inventory_ai.py levels --write; its rows carry the inventory's states
+    # python -I -X utf8 lab/core/audit/inventory_ai.py levels --write; its rows carry the inventory's states
     xs, scope = items(), inventory_ai.level_scope()
     # the wake's SET_ALL (plan.py) turns the personality's enemy sort off: its items are none of the levels'
     assert not {(inventory_ai.PART, n) for ns in inventory_ai.SCRIPT_GATED.values() for n in ns} & set(scope)
@@ -459,7 +459,7 @@ def test_the_ai_level_scope_page_is_generated_from_the_items(tmp_path, monkeypat
     monkeypatch.setattr(inventory_ai, 'LEVELS_OUT', str(out))
     monkeypatch.setattr(inventory_ai, 'level_scope', lambda *a, **k: scope)
     monkeypatch.setattr(inventory, 'collect', lambda *a, **k: xs)
-    monkeypatch.setitem(sys.modules, 'inventory', inventory)     # main_levels imports it by name
+    monkeypatch.setitem(sys.modules, 'audit.inventory', inventory)     # main_levels imports it by name
     inventory_ai.main_levels(write=True)
     assert out.read_text(encoding='utf-8') == want
 
@@ -654,7 +654,7 @@ def test_mintime_is_not_benched_by_a_check_no_test_runs():
 def test_every_item_says_which_of_our_levels_use_it_as_the_level_inventories_count():
     """'9 关用到' is the level inventories' scope: engine A's parts as inventory_levels.py (nugget forms split as there),
     the AI part as inventory_ai.py levels -- an item is marked iff that scope has it."""
-    import inventory_levels
+    from audit import inventory_levels
     xs = items()
     assert all(isinstance(i['levels'], list) for i in xs)
     scope, _ = inventory_levels.expand_forms(xs, inventory_levels.level_scope()[0])

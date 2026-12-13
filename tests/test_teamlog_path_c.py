@@ -7,7 +7,7 @@ import importlib.util
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
-    'teamlog_path_c', Path(__file__).resolve().parents[1] / 'experimental/cnv/teamlog.py')
+    'teamlog_path_c', Path(__file__).resolve().parents[1] / 'lab/core/gameside/teamlog.py')
 teamlog = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(teamlog)
 

@@ -1,6 +1,6 @@
 # 0002 AI 画概念图，手写几何建模
 
-**背景**：同一辆轻型坦克做了两版。AI 版用 HunyuanDiT 画概念图、Hunyuan3D-2 从图生成网格，再体素重建、平滑、减面（`experimental/units/ai_lighttank.py`、`ai_lighttank_blend.py`）；参数化版在 Blender 里手写几何（`cnv_lighttank.py`）。游戏内并排对比（CampNew24）。
+**背景**：同一辆轻型坦克做了两版。AI 版用 HunyuanDiT 画概念图、Hunyuan3D-2 从图生成网格，再体素重建、平滑、减面（`lab/units/ai_lighttank.py`、`ai_lighttank_blend.py`）；参数化版在 Blender 里手写几何（`cnv_lighttank.py`）。游戏内并排对比（CampNew24）。
 
 **决策**：用户定下的流程是"AI 画概念图，我搭模型"：概念图用 AI，模型照着概念图手写几何（`cnv_lighttank2.py`）。
 

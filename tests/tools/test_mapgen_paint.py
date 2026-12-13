@@ -5,8 +5,8 @@ import struct
 import numpy as np
 import pytest
 
-from experimental.mapgen import paint, terrain
-from experimental.mapgen.roads import Roadbed
+from lab.mapgen import paint, terrain
+from lab.mapgen.roads import Roadbed
 
 import mapterrain
 from test_mapgen_terrain import _container

@@ -7,14 +7,14 @@ import xml.etree.ElementTree as ET
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
 
 
 def test_build_exclude_single_input():
-    import build
+    from modkit import build
     views = []
     for name in ('aibex', 'aibin'):
         m, _, build_name = build.resolve(name, 'r')
@@ -31,7 +31,7 @@ def test_build_exclude_single_input():
 
 
 def test_build_exclude_category_single_input():
-    import build
+    from modkit import build
     views = []
     for name in ('aibxo', 'aibxi'):
         m, _, build_name = build.resolve(name, 'x')
@@ -49,7 +49,7 @@ def test_build_exclude_category_single_input():
 
 
 def test_build_exclude_log_reader(tmp_path):
-    import teamlog
+    from gameside import teamlog
     path = tmp_path / 'ra3ext.log'
     path.write_text(
         'unrelated: line\n'
@@ -80,7 +80,7 @@ def test_build_exclude_named_factory_replay(name, dear_pass, new_pass, chosen):
     category probes. Account eligibility/production timing remain a separate
     strict-xfail comparison below.
     """
-    import build
+    from modkit import build
     mod = simai.model()
     m, _, _ = build.resolve(name, 'r' if name in ('aibex', 'aibin') else 'x')
     data = mod['data'].AIData()
@@ -169,7 +169,7 @@ BENCH_RULE = {'aibxall': (True, 'S'), 'aibxany': (False, 'U'), 'aibxi': (True, '
 @pytest.mark.parametrize('name', sorted(BENCH_RULE))
 def test_count_as_structure_rule_and_include(name):
     """benches/ai/targets/checks.py#engine_aibuildexclude x on aibxall / aibxany / aibxi: the model's filter and basket as the bench."""
-    import build
+    from modkit import build
     passed, basket = BENCH_RULE[name]
     mod = simai.model()
     m, _, build_name = build.resolve(name, 'x')

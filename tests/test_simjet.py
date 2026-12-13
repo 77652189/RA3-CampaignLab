@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('jet_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('jet_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.modules import locomotor  # noqa: E402
@@ -13,9 +13,9 @@ import engine.orders.order as simorder  # noqa: E402
 
 @pytest.mark.parametrize('check', ['a', 'b'])
 def test_jet_vindicator_ordinary_move_first_entry_and_survival(check):
-    import build
-    import sim
-    from parts import contract, merged
+    from modkit import build
+    from simhost import sim
+    from modkit.parts import contract, merged
 
     m, t, mod = build.resolve('engine_jet', check)
     assert len(mod) <= 15 and mod.isalnum()
@@ -45,8 +45,8 @@ def test_jet_vindicator_first_entry_frame_matches_bench(check, measured, frame_c
 
     Jet startup uses its own frame cadence under either global movement clock.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('engine_jet', check)
     e = sim.Sim(m, t)
@@ -62,8 +62,8 @@ def test_jet_vindicator_first_entry_frame_matches_bench(check, measured, frame_c
 @pytest.mark.parametrize('frame_clock', [False, True])
 def test_jet_startup_replays_d43_frame_positions(check, entry, frame_clock):
     """D43 a/b share the whole startup, not just a fitted endpoint counter."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('engine_jet', check)
     e = sim.Sim(m, t)
@@ -92,8 +92,8 @@ def test_jet_startup_replays_d43_frame_positions(check, entry, frame_clock):
 
 @pytest.mark.parametrize('variant', ['turn', 'configuration', 'repeated', 'speed-change'])
 def test_jet_unmeasured_motion_does_not_reuse_startup(variant):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('engine_jet', 'a')
     e = sim.Sim(m, t)
@@ -122,8 +122,8 @@ def test_jet_unmeasured_motion_does_not_reuse_startup(variant):
 
 
 def test_jet_routing_leaves_ground_movement_on_its_existing_clock():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('engine_jet', 'a')
     m.objects[0].template = 'AlliedAntiInfantryVehicle'

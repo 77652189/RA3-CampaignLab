@@ -1,4 +1,4 @@
-"""The launcher's third-party patches (experimental/cnv/patches.py; launcher.md section 9): offline, a fake download."""
+"""The launcher's third-party patches (lab/core/gameside/patches.py; launcher.md section 9): offline, a fake download."""
 import dataclasses
 import hashlib
 import importlib.util
@@ -9,7 +9,7 @@ import zipfile
 
 import pytest
 
-_P = os.path.join(os.path.dirname(__file__), '..', '..', 'experimental', 'cnv', 'patches.py')
+_P = os.path.join(os.path.dirname(__file__), '..', '..', 'lab', 'core', 'gameside', 'patches.py')
 _spec = importlib.util.spec_from_file_location('patches_t', _P)
 patches = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(patches)

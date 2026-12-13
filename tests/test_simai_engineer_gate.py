@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 _spec = importlib.util.spec_from_file_location(
-    'simai_run', Path(__file__).resolve().parents[1] / 'experimental/cnv/simai_run.py')
+    'simhost.simai_run', Path(__file__).resolve().parents[1] / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)

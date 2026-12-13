@@ -10,10 +10,10 @@
 |---|---|---|
 | 注入启动程序 `ra3ext_launch.exe` | 私有 `work/re/ext/ra3ext/launch.cpp` | 挂起建进程、在游戏入口之前把 dll 载进去、恢复；**只在 `-modConfig` 指向的 skudef 旁边有 `ra3ext.allow` 时注入**，否则原样启动；启动后查子进程模块列表，打一行 `pid= inject= reason= dll_loaded=`；自己退出不留进程 |
 | 注入的 dll `ra3ext.dll` | 私有同目录 | 每个补丁点先比对原字节，不符记 `skip: fingerprint differs` 并关掉那一项；按 `ra3ext.allow` 里的词开昂贵日志 |
-| 测试台走启动器 | `experimental/testbench/harness.py`（`EXT_LAUNCH`） | 台子起"带 ra3ext.allow 的 mod"时经它启动；玩家入口也走它（D251 起） |
-| 构建写 `ra3ext.allow` | `experimental/cnv/package.py`（`ModSpec.ext / ext_logs / inject`） | 关卡 `Mission(ext=True)` 才写 |
-| 日志读取 | `experimental/cnv/inject.py`（`look()`） | 把 `cmd:` `goal:` `sst:` `ent:` 等行统一成"帧、种类、单位、做了什么、来源" |
-| 玩家入口 | `experimental/cnv/play.py`（`gui` / `run` / `status` / `update`）；`launcher.py --desktop` 建快捷方式；单关构建旁的 `Play_<名>.bat` 只是开发入口 | 桌面快捷方式 → `pythonw play.py gui --game steam`（tkinter 窗口，设置页存语言）→ 查新旧 → 经 `ra3ext_launch.exe` **注入**启动（D251，12-12 在 Steam 真游戏上验过 `inject=yes`）。`play.hta` 已删 |
+| 测试台走启动器 | `lab/testbench/harness.py`（`EXT_LAUNCH`） | 台子起"带 ra3ext.allow 的 mod"时经它启动；玩家入口也走它（D251 起） |
+| 构建写 `ra3ext.allow` | `lab/core/modkit/package.py`（`ModSpec.ext / ext_logs / inject`） | 关卡 `Mission(ext=True)` 才写 |
+| 日志读取 | `lab/core/gameside/inject.py`（`look()`） | 把 `cmd:` `goal:` `sst:` `ent:` 等行统一成"帧、种类、单位、做了什么、来源" |
+| 玩家入口 | `lab/core/gameside/play.py`（`gui` / `run` / `status` / `update`）；`launcher.py --desktop` 建快捷方式；单关构建旁的 `Play_<名>.bat` 只是开发入口 | 桌面快捷方式 → `pythonw play.py gui --game steam`（tkinter 窗口，设置页存语言）→ 查新旧 → 经 `ra3ext_launch.exe` **注入**启动（D251，12-12 在 Steam 真游戏上验过 `inject=yes`）。`play.hta` 已删 |
 | 游戏在跑时不写 Mods | `package.mod_folder()` / `game_running()` | 游戏在跑时构建落到 `work/staging/<名>` |
 
 玩家入口改走注入程序、启动时查新旧、每局日志都已做（D251，见 R5"现状"）；还没做的在 R5 和 D 交接。
@@ -22,7 +22,7 @@
 
 ### R1 一个启动器，两种用法
 
-两种用法共用同一个注入程序和同一个 Python 前端（暂名 `experimental/cnv/play.py`，吸收现在 `launcher.py` 的入口部分）。
+两种用法共用同一个注入程序和同一个 Python 前端（暂名 `lab/core/gameside/play.py`，吸收现在 `launcher.py` 的入口部分）。
 
 **玩家用（用户自己玩）**
 
@@ -41,7 +41,7 @@
 - 另给一条无界面命令，供 agent 跑完拿结果：
 
   ```
-  python -I -X utf8 experimental/cnv/play.py run <构建名> --game bench|steam [--seconds N] [--json]
+  python -I -X utf8 lab/core/gameside/play.py run <构建名> --game bench|steam [--seconds N] [--json]
   ```
 
   输出一行 JSON：`{"exit":..., "inject":"yes|no", "reason":..., "caps":{"能力名":"ok|skip|off"}, "seconds":..., "run_dir":..., "summary":...}`。
@@ -76,12 +76,12 @@
 
 **现状（12-12 查）**
 - 桌面"红警3 · 战役实验室"快捷方式仍指 `mshta Play_CampShell.hta` → `RA3.exe`：**不注入、不查新旧**。第 7 节那个深色窗（`play.py gui`）做好了，但没有入口指向它；所以玩家今天双击进的关走的是"不经启动器"那条退路（J1/J2 接进的同速 / 密集按钮不在）。
-- **D251（12-12）改了**：`launcher.py --desktop`（在主仓库跑）把快捷方式改指 `pythonw.exe "<主仓库>\experimental\cnv\play.py" gui --game steam`，名字、图标、说明不变；`play.hta` 模板和装好的 `Play_CampShell.hta`、`last_edition.txt` 删掉（语言改由设置页存）。`Play_<关>.bat` 是台子各单关构建的开发入口、不是玩家入口，留着。顺带修：`play.py status` 一直崩（新算的指纹关号是整数、读回的 JSON 键是字符串，排序时类型不同），gui 点"开始"第一步就是它——所以修之前点开始只会卡在"正在检查…"。第 8 步验收（12-12）：打开快捷方式 8 s 出窗口（`pythonw … play.py gui --game steam`，进程里没有 mshta），关后不留进程；"开始"那条链在真游戏上窗口化跑 60 s（`play.py run --game steam`，CampShell）：`inject=yes`、`dll_loaded=yes`、`cap: name=uicell state=ok`，关后进程表没有我们的进程。**没做**：用户双击 → 开始 → 进 a1 选兵看同速按钮（Steam 上没有走菜单的工具，要用户点；装好的 CampShell 现在报"旧了"，会先弹"照旧开始？"）；Steam 直接开原版复验（这次没碰原版入口）；E1 第 6 条截图给用户看。
+- **D251（12-12）改了**：`launcher.py --desktop`（在主仓库跑）把快捷方式改指 `pythonw.exe "<主仓库>\lab\core\gameside\play.py" gui --game steam`，名字、图标、说明不变；`play.hta` 模板和装好的 `Play_CampShell.hta`、`last_edition.txt` 删掉（语言改由设置页存）。`Play_<关>.bat` 是台子各单关构建的开发入口、不是玩家入口，留着。顺带修：`play.py status` 一直崩（新算的指纹关号是整数、读回的 JSON 键是字符串，排序时类型不同），gui 点"开始"第一步就是它——所以修之前点开始只会卡在"正在检查…"。第 8 步验收（12-12）：打开快捷方式 8 s 出窗口（`pythonw … play.py gui --game steam`，进程里没有 mshta），关后不留进程；"开始"那条链在真游戏上窗口化跑 60 s（`play.py run --game steam`，CampShell）：`inject=yes`、`dll_loaded=yes`、`cap: name=uicell state=ok`，关后进程表没有我们的进程。**没做**：用户双击 → 开始 → 进 a1 选兵看同速按钮（Steam 上没有走菜单的工具，要用户点；装好的 CampShell 现在报"旧了"，会先弹"照旧开始？"）；Steam 直接开原版复验（这次没碰原版入口）；E1 第 6 条截图给用户看。
 - **D252（12-12）第 9 步走查（台子副本，卡片部分等待答①跳过）**：装好的 CampShell 已更新到最新（`play.py status` 报最新，`update` 后不再弹"旧了"）；修了构建写的指纹（组装会就地改 Later 字段，组装后算的指纹和 status 现算的永远不同，公开 a5f6c05e）。中英两版都走通：主菜单 → 阵营卡 → 片头标题卡 → 模式选择 → 世界地图 → 播报（难度下拉在播报页，原版样子）→ 进 a1，章节列表 9 格，都不崩。截图在 `work/playtest/d252_zh`、`d252_zh_in`、`d252_en`、`d252_en2`（不进仓库）。**有问题的**：①盟军卡仍是占位——卡面"战役实验室 / 占位卡片"，介绍"盟军战役（占位）：札幌雪祭…"讲的是第 4 关（E2 第 1 条不过）；②中文章节列表第 1 格"金门不锁"没有副题，其余 8 格都是"关名 · 副题"；③英文版阵营卡上的字超出卡片被裁（"viet campa""mpaign La""laceholder car"）；④英文版 a1 播报和目标还是旧剧情（拆南北塔引信、截车队），中文已是"夺回四座电站"；进关字幕是中文——除 a4 外 8 关没有英文版（构建本来就列在 MISSING）。原版英文字串在中文 SKU 台子上被截（"Campaigr""REPLAY VIDE"）不算我们的。台子工具补了 `work/testbench/nav/step2_shell.png`（`shell_shots.py` 引用但文件不在）；英文版菜单版式和中文不同，`nav.json` 的模板走不过英文主菜单，这次用一次性脚本按画面逐步点。
 - 游戏里：主菜单 → 战役 → 阵营卡片（盟军卡 = 我们的，苏联、帝国两张是占位字）→ 章节列表 9 格 → 原版难度选择 → 播报 → 进关（`shell.py`，外壳线）。
 
 **E1 游戏外：启动器窗口**
-1. 快捷方式改指 `pythonw <仓库>\experimental\cnv\play.py gui --game steam`，名字和图标不变（用户 12-07 已定 tkinter 替掉 HTA）。HTA、`Play_*.bat` 退役（删前照红线先推私有）。依赖本机 Python 和仓库路径，只在开发机给用户自己用，和第 5 节第 20 条一致。
+1. 快捷方式改指 `pythonw <仓库>\lab\core\gameside\play.py gui --game steam`，名字和图标不变（用户 12-07 已定 tkinter 替掉 HTA）。HTA、`Play_*.bat` 退役（删前照红线先推私有）。依赖本机 Python 和仓库路径，只在开发机给用户自己用，和第 5 节第 20 条一致。
 2. 首页：标题、版本行、一个"开始"。点开始到游戏窗口出现之间每步有一行字（检查新旧 → 检查注入条件 → 启动中），窗口不卡死（已是后台线程）。
 3. 弹窗只在三种情况出：不是最新（第 7 节第 3 条）、注入条件不过（R1 第 4 步）、必需能力没装上（R1 第 6 步）。每个弹窗说原因和后果、两个按钮；不出现地址、完整路径、英文报错原文。
 4. 关掉游戏后窗口回来，写"本局日志在 …"（已做）。
@@ -130,7 +130,7 @@
 ## 3. 更新命令
 
 ```
-python -I -X utf8 experimental/cnv/play.py update [<构建名>|campaign] [--lang zh|intl] [--json]
+python -I -X utf8 lab/core/gameside/play.py update [<构建名>|campaign] [--lang zh|intl] [--json]
 ```
 
 - 输入：构建名（默认上次玩的那个）、版本。

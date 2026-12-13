@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-CAMPAIGN = Path(__file__).resolve().parents[2] / 'experimental' / 'campaign'
+CAMPAIGN = Path(__file__).resolve().parents[2] / 'lab' / 'campaign'
 
 
 def _scalar_heights(newmap, dims, center, radius):

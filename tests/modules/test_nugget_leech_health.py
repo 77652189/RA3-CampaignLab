@@ -1,5 +1,5 @@
 """Characterize LeechHealthDamageNugget's payout (engine/combat/leech.refund)."""
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 
 
 def test_the_payout_is_what_the_victim_lost_at_most_and_one_claim_only():

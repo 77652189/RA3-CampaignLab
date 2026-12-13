@@ -2,7 +2,7 @@
 
 引擎线第 16 轮（2026-11-05），ADR 0019 第二层第 4 批；第 18 轮补了第 2 节的复测和第 5 节。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。
 
-探针 `experimental/cnv/checks/engine_spawn.py`（`cnv_check engine_spawn spawn`），平地探针图上摆玩家的三座盟军战车工厂（加三座电厂，免得缺电）：一座第 12 秒被杀（`NAMED_KILL`），一座同时被删（`NAMED_DELETE`），一座留着做对照；对照工厂北边 170 处一辆守护者坦克、东边 380 处一辆，开局都设成 20% 血；第 12 秒用 `UNIT_KILL_ALL_IN_AREA` 杀近车那一小块地里玩家的一切。运行 `work/testbench/runs/CampSpawnSpawn_mcp_1105_052200`（测试台读数比计时器早约 1 秒）。
+探针 `lab/core/checks/engine_spawn.py`（`cnv_check engine_spawn spawn`），平地探针图上摆玩家的三座盟军战车工厂（加三座电厂，免得缺电）：一座第 12 秒被杀（`NAMED_KILL`），一座同时被删（`NAMED_DELETE`），一座留着做对照；对照工厂北边 170 处一辆守护者坦克、东边 380 处一辆，开局都设成 20% 血；第 12 秒用 `UNIT_KILL_ALL_IN_AREA` 杀近车那一小块地里玩家的一切。运行 `work/testbench/runs/CampSpawnSpawn_mcp_1105_052200`（测试台读数比计时器早约 1 秒）。
 
 ## 1. 工厂一出来就有 3 架，工厂死了或被删，无人机当秒全没（测）
 

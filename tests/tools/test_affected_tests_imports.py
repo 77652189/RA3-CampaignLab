@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-_spec = importlib.util.spec_from_file_location('affected_tests', ROOT / 'experimental' / 'testbench' / 'affected_tests.py')
+_spec = importlib.util.spec_from_file_location('affected_tests', ROOT / 'lab' / 'testbench' / 'affected_tests.py')
 at = sys.modules['affected_tests'] = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(at)
 
@@ -36,16 +36,16 @@ class Sim:
         return d
 '''
 FILES = {
-    'experimental/cnv/sim.py': SIM,
-    'experimental/cnv/simproxy.py': 'import sim\n',
-    'experimental/cnv/simleaf.py': 'class Heal:\n    def autoheal(self, w, f):\n        return f\n',
-    'experimental/cnv/simother.py': 'import simleaf\n\ndef go(a):\n    return a\n',
-    'experimental/cnv/simconst.py': 'LAG = 3\n',
-    'experimental/cnv/simsmall.py': 'import sim\n',
-    'experimental/cnv/simshow.py': 'import sim\nimport simleaf\n',            # sits on top: imports sim itself
+    'lab/core/simhost/sim.py': SIM,
+    'lab/core/simhost/simproxy.py': 'import sim\n',
+    'lab/core/simleaf.py': 'class Heal:\n    def autoheal(self, w, f):\n        return f\n',
+    'lab/core/simother.py': 'import simleaf\n\ndef go(a):\n    return a\n',
+    'lab/core/simconst.py': 'LAG = 3\n',
+    'lab/core/simhost/simsmall.py': 'import sim\n',
+    'lab/core/analysis/simshow.py': 'import sim\nimport simleaf\n',            # sits on top: imports sim itself
     'tests/test_plans.py': 'import simsmall\n',
     'tests/test_leaf.py': 'import simleaf\n\ndef test_a():\n    pass\n',
-    'tests/test_by_file.py': "import importlib.util\nS = importlib.util.spec_from_file_location('o', 'experimental/cnv/simother.py')\n",
+    'tests/test_by_file.py': "import importlib.util\nS = importlib.util.spec_from_file_location('o', 'lab/core/simother.py')\n",
     'tests/test_facade.py': ('from test_plans import simsmall\n\n\ndef test_heals(s):\n    s.heal.autoheal(s, 0)\n\n\n'
                              'def test_steps(s):\n    s.step(0)\n\n\nclass TestMore:\n    def test_x(self, s):\n'
                              '        s.autoheal(1)\n'),
@@ -65,12 +65,12 @@ def tree(tmp_path):
 def test_sim_files_are_the_run_ends_and_the_parts_they_import(tmp_path):
     g = tree(tmp_path)
     assert {p.rsplit('/', 1)[1] for p in g.sim_files()} == {
-        'sim.py', 'simproxy.py', 'simleaf.py', 'simother.py', 'simconst.py'}     # not simsmall / simshow: they import sim
+        'simhost/sim.py', 'simhost/simproxy.py', 'simleaf.py', 'simother.py', 'simconst.py'}     # not simsmall / simshow: they import sim
 
 
 def test_importers_do_not_walk_through_the_facade(tmp_path):
     g = tree(tmp_path)
-    leaf = 'experimental/cnv/simleaf.py'
+    leaf = 'lab/core/simleaf.py'
     assert g.importers(leaf) == {'tests/test_leaf.py', 'tests/test_by_file.py'}  # test_by_file via simother (a .py string)
     assert 'tests/test_replay.py' not in g.importers(leaf)                      # reaches simleaf only through sim
     assert g.facade_tests() == {'tests/test_facade.py', 'tests/test_helper_names.py', 'tests/test_replay.py',
@@ -87,7 +87,7 @@ def test_handles_are_forwarders_and_attributes(tmp_path):
 
 def test_users_pick_single_tests_and_whole_files_for_helpers(tmp_path):
     g = tree(tmp_path)
-    assert g.users('experimental/cnv/simleaf.py') == {
+    assert g.users('lab/core/simleaf.py') == {
         'tests/test_leaf.py', 'tests/test_by_file.py',
         'tests/test_facade.py::test_heals', 'tests/test_facade.py::TestMore::test_x',
         'tests/test_helper_names.py'}                                           # named in a helper: the whole file
@@ -123,30 +123,30 @@ def test_pick_a_forwarder_change_by_import_and_unmoved_code_by_coverage(tmp_path
 
 def test_pick_a_part_change_and_a_part_nobody_imports(tmp_path):
     g = tree(tmp_path)
-    changes = [('experimental/cnv/simleaf.py', 'experimental/cnv/simleaf.py', [(2, 1, 2, 1)], False)]
+    changes = [('lab/core/simleaf.py', 'lab/core/simleaf.py', [(2, 1, 2, 1)], False)]
     tests, why, fell = at.pick(None, changes, {}, {}, lambda p: set(), g, (None, None), decided := [])
     assert 'tests/test_leaf.py' in tests and 'tests/test_replay.py' not in tests and decided == []
     assert why['tests/test_leaf.py'] == ['imports simleaf']
-    (tmp_path / 'experimental/cnv/simlone.py').write_text('X = 1\n', encoding='utf-8')
-    (tmp_path / 'experimental/cnv/simconst.py').write_text('import simlone\nLAG = 3\n', encoding='utf-8')
+    (tmp_path / 'lab/core/simlone.py').write_text('X = 1\n', encoding='utf-8')
+    (tmp_path / 'lab/core/simconst.py').write_text('import simlone\nLAG = 3\n', encoding='utf-8')
     g = at.ImportGraph(str(tmp_path))
-    changes = [('experimental/cnv/simlone.py', 'experimental/cnv/simlone.py', None, False)]
+    changes = [('lab/core/simlone.py', 'lab/core/simlone.py', None, False)]
     tests, why, fell = at.pick(None, changes, {}, {}, lambda p: {'tests/test_by_name.py'}, g, (None, None), decided)
-    assert tests == {'tests/test_by_name.py'} and fell == ['experimental/cnv/simlone.py']   # nobody imports it
+    assert tests == {'tests/test_by_name.py'} and fell == ['lab/core/simlone.py']   # nobody imports it
 
 
 def test_tests_in_sub_folders_and_packages_on_the_way(tmp_path):
     """A test under tests/modules/ is a test file like any other; importing a.b.c imports a/ and a/b/ too."""
-    for rel, text in {'experimental/cnv/pkg/__init__.py': '', 'experimental/cnv/pkg/sub/__init__.py': '',
-                      'experimental/cnv/pkg/sub/leaf.py': 'X = 1\n',
+    for rel, text in {'lab/core/pkg/__init__.py': '', 'lab/core/pkg/sub/__init__.py': '',
+                      'lab/core/pkg/sub/leaf.py': 'X = 1\n',
                       'tests/modules/test_leaf.py': 'from pkg.sub import leaf\n',
                       'tests/modules/helper.py': '', 'tests/test_top.py': 'import pkg.sub.leaf\n'}.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text, encoding='utf-8')
     g = at.ImportGraph(str(tmp_path))
     assert g.test_files() == ['tests/modules/test_leaf.py', 'tests/test_top.py']
-    assert g.importers('experimental/cnv/pkg/sub/leaf.py') == {'tests/modules/test_leaf.py', 'tests/test_top.py'}
-    assert g.importers('experimental/cnv/pkg/__init__.py') == {'tests/modules/test_leaf.py', 'tests/test_top.py'}
+    assert g.importers('lab/core/pkg/sub/leaf.py') == {'tests/modules/test_leaf.py', 'tests/test_top.py'}
+    assert g.importers('lab/core/pkg/__init__.py') == {'tests/modules/test_leaf.py', 'tests/test_top.py'}
     assert at.all_test_files(str(tmp_path)) == ['tests/modules/test_leaf.py', 'tests/test_top.py']
     assert at.is_test_file('tests/modules/test_leaf.py') and not at.is_test_file('tests/modules/helper.py')
 
@@ -155,18 +155,18 @@ def test_a_package_that_loads_its_folder_is_a_registry(tmp_path):
     """Importing one file of engine/modules loads every file of it (K1.5), but only registers them: a test importing
     lifetime does not import autoheal; it can still schedule autoheal, so it is picked if it names its tag."""
     loader = 'import importlib, pkgutil\nfor i in pkgutil.iter_modules(__path__):\n    importlib.import_module(i.name)\n'
-    for rel, text in {'experimental/cnv/eng/__init__.py': '', 'experimental/cnv/eng/mods/__init__.py': loader,
-                      'experimental/cnv/eng/mods/heal.py': "PHASE = 'autoheal'\n",
-                      'experimental/cnv/eng/mods/life.py': 'X = 1\n',
-                      'experimental/cnv/proxy.py': 'from eng.mods import life\n',
+    for rel, text in {'lab/core/eng/__init__.py': '', 'lab/core/eng/mods/__init__.py': loader,
+                      'lab/core/eng/mods/heal.py': "PHASE = 'autoheal'\n",
+                      'lab/core/eng/mods/life.py': 'X = 1\n',
+                      'lab/core/proxy.py': 'from eng.mods import life\n',
                       'tests/test_life.py': 'import proxy\n',
                       'tests/test_kernel_reg.py': 'import eng.mods\n'}.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text, encoding='utf-8')
     g = at.ImportGraph(str(tmp_path))
-    heal, init = 'experimental/cnv/eng/mods/heal.py', 'experimental/cnv/eng/mods/__init__.py'
+    heal, init = 'lab/core/eng/mods/heal.py', 'lab/core/eng/mods/__init__.py'
     assert heal in g.edges(init)                                        # the graph still knows what it loads
-    assert g.importers('experimental/cnv/eng/mods/life.py') == {'tests/test_life.py'}
+    assert g.importers('lab/core/eng/mods/life.py') == {'tests/test_life.py'}
     assert g.importers(heal) == set()                                   # not walked through the registry
     assert init in g.reach('tests/test_kernel_reg.py') and heal not in g.reach('tests/test_kernel_reg.py')
     assert heal in g.reach(init)                                        # unless it is where the walk starts
@@ -180,14 +180,14 @@ def test_estimate_counts_a_single_test_as_its_share_of_the_file():
 
 def test_the_real_tree():
     g = at.ImportGraph()
-    sc_spec = importlib.util.spec_from_file_location('simcoverage', ROOT / 'experimental' / 'cnv' / 'simcoverage.py')
+    sc_spec = importlib.util.spec_from_file_location('audit.simcoverage', ROOT / 'lab' / 'core' / 'audit' / 'simcoverage.py')
     sc = importlib.util.module_from_spec(sc_spec)
     sc_spec.loader.exec_module(sc)
     assert {at.module_name(p) for p in g.sim_files()} == set(sc.sim_files())
     # engine/modules/__init__ imports its folder (step K1.5): sim.py names no module file, the tools still see them
-    assert 'experimental/cnv/engine/modules/autoheal.py' in g.edges('experimental/cnv/engine/modules/__init__.py')
+    assert 'lab/core/engine/modules/autoheal.py' in g.edges('lab/core/engine/modules/__init__.py')
     assert 'engine.modules.autoheal' in sc.sim_files()
-    users = g.users('experimental/cnv/engine/modules/autoheal.py')   # simheal.Heal.autoheal until step K1
+    users = g.users('lab/core/engine/modules/autoheal.py')   # simheal.Heal.autoheal until step K1
     assert {'tests/test_simheal.py', 'tests/modules/test_autoheal.py'} <= {at.file_of(u) for u in users}
     assert not {u for u in users if os.path.basename(at.file_of(u)).startswith('test_simai_bench')}
-    assert g.module_names('experimental/cnv/engine/modules/autoheal.py') == {'autoheal', 'AutoHealBehavior'}
+    assert g.module_names('lab/core/engine/modules/autoheal.py') == {'autoheal', 'AutoHealBehavior'}

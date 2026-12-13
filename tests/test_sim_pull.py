@@ -1,5 +1,5 @@
 """R3 step X, path straightening (sim.Ground.pull / clear) against the bench: `engine_pull ways` 2026-11-17
-(experimental/cnv/benches/movement/pathing/checks.py#engine_pull; CNVProbe tracks read by work/re/scripts/x_pull.py), on the blocked-way probe
+(lab/core/benches/movement/pathing/checks.py#engine_pull; CNVProbe tracks read by work/re/scripts/x_pull.py), on the blocked-way probe
 map the simulator reads too (maps/probe_block.py: a field-0 wall x 300..900, y 780..820, the way round at its east
 end)."""
 import importlib.util
@@ -10,10 +10,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simbench.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simbench', ROOT / 'experimental' / 'cnv' / 'simbench.py')
+_spec = importlib.util.spec_from_file_location('simhost.simbench', ROOT / 'lab' / 'core' / 'simhost' / 'simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
-import sim  # noqa: E402
+from simhost import sim  # noqa: E402
 from maps import probe_block  # noqa: E402
 
 WALL = (300.0, 780.0, 900.0, 820.0)

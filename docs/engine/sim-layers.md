@@ -3,7 +3,7 @@
 分层决定见 [ADR 0029](../adr/0029-simulator-layers.md)，模块迁移查私有仓库 `work/re/sim_split/module_plan.md`，窄接口分期见 [ADR 0037](../adr/0037-narrow-interfaces-two-phases.md)。逐方法和字段归层查 `work/re/sim_split/` 的 `methods.csv`、`fields.csv`。
 
 实现已归进 `engine/`，旧平铺名查 [ADR 0036](../adr/0036-simulator-package-layout.md) 的映射表。
-开工分工、优先缺口与待答问题见 `work/re/handoff-coord.md`、本线交接和 `experimental/cnv/inventory_retail.py`。
+开工分工、优先缺口与待答问题见 `work/re/handoff-coord.md`、本线交接和 `lab/core/audit/inventory_retail.py`。
 
 ## 为什么按引擎的部件分，不按线分
 
@@ -32,7 +32,7 @@
 2. **不伸手进别人的状态**：子系统通过公开接口交互。驻军、渗透、扫射、维修、分配和 AI 用 `WORLD_API` 接入宿主。仍须借宿主方法的模块另列 `PEERS`，AI 另有 `engine.ai.core.AI_WORLD` 及守卫里的 `AI_WORLD_LEAKS`。AI 的端口和剩余借用见 [模块文档 §6](sim-modules.md#6-对外端口)。
 3. **一个字段一个主人**：`FIELD_OWNER` 检查已登记字段的写点（含 `follow`、`move_to`），已知例外见 `OWNER_KNOWN`。钱、位置、目标和模式的所有权仍未全覆盖，命令规则优先放在 `engine.orders.order`。
 4. **有这个部件才推进**：已迁入内核的更新模块按 `PHASE` 登记进格，只推进该格到期的实例；宿主未迁入的格仍可能遍历全局。
-5. **帧顺序只写一处**：帧循环是一张有序的子系统列表。有引擎模型和没有引擎模型（`Sim(model=False)`）两种跑法走同一个 `engine.loop.frame.step`、同一个顺序，脚本格调用所选执行器。模型开关和脚本执行器可分别指定（例如 `python -X utf8 experimental/cnv/simrecord.py record DIR --executor public@model`，用法见 `simrecord.py`）。
+5. **帧顺序只写一处**：帧循环是一张有序的子系统列表。有引擎模型和没有引擎模型（`Sim(model=False)`）两种跑法走同一个 `engine.loop.frame.step`、同一个顺序，脚本格调用所选执行器。模型开关和脚本执行器可分别指定（例如 `python -X utf8 lab/core/simhost/simrecord.py record DIR --executor public@model`，用法见 `simrecord.py`）。
 6. **审计是公共服务**：记录"哪条规则被用到"的那个集合放在 L0，任何层都能写，只能追加。
 
 ## 测试分层
@@ -52,7 +52,7 @@
 
 ## 新规则放哪个文件（给恢复的引擎线和 Codex）
 
-**新规则先查 [sim-modules.md](sim-modules.md) §2–4、§7 和 `experimental/cnv/engine/kernel/{factory,module}.py`**（ADR 0031 第 4 条）。内核模块按扩展点接入；仍走宿主的部件按下表落位。
+**新规则先查 [sim-modules.md](sim-modules.md) §2–4、§7 和 `lab/core/engine/kernel/{factory,module}.py`**（ADR 0031 第 4 条）。内核模块按扩展点接入；仍走宿主的部件按下表落位。
 
 先问"这条事实长在引擎的哪个部件上"，再按下表落位。只写模块名和登记表名，位置以代码为准（搜 `def 名字`、`名字 = `）。登记表都在模块里或守卫测试里。新规则按表登记，涉及执行顺序的名单按规则指定的位置插入。
 
@@ -62,7 +62,7 @@
 | 脚本条件 | 同上，`engine.script.cond_world` / `engine.script.cond_object` / `engine.script.cond_vision` / `engine.script.cond_player` / `engine.script.cond_show`（L6），`fn(sim, name, a)` 回真假 | 那组的 `CONDITIONS`；新开一组加进 `engine.script.cond.GROUPS` + `LAYER_OF` | 同上；不认得的情形回 `None`（记缺口、当不成立） |
 | 物体模块（AutoHeal、Toggle 这类 XML 模块） | L2。AutoHeal、Toggle 的本体规则写进 `engine/modules/autoheal.py`、`toggle.py`。XML 标签由 `engine.modules` 加载后登记到 `engine.kernel.factory.TAGS`；宿主规则放在 `engine/objects/` 等对应部件，状态归部件本身 | 以下登记用于宿主规则：`LAYER_OF` 记 2；收世界句柄 → `WORLD_TAKERS`；用到世界的新能力 → `engine.world.handle.WORLD_API`；独占字段 → `FIELD_OWNER`；还要借 sim.py 里没搬的方法 → 模块自己的 `PEERS` + `PEER_TAKERS` | 最小世界 + 只推进这个部件几帧（样板：`tests/modules/test_autoheal.py`） |
 | 武器伤害规则（各种 Nugget、MetaImpact） | L3 `engine.combat.host.Damage.deal` 负责协调结算，已迁入 `engine/combat/` 的弹体、线伤害和直接伤害按阶段分派。射程规则在 `engine.combat.range`；追击和攻击状态机归 L5 | 处理器的阶段及顺序登记在 `engine.combat.registry.ORDER`，规则与接法见 [模块文档 §7](sim-modules.md#7-扩展点加一样东西要写什么)。宿主结算的新缓存按 `FIELD_OWNER` 登记；还在 `sim.py` 的宿主动作查 `engine.combat.host.PEERS` | 最小世界里一个开火方一个挨打方，断言血量 / 状态；只做了一部分的 Nugget 写 `world.gap(GAP_WEAPON, 'XxxNugget', 缺什么)` |
-| 单位命令（移动、攻击、警戒、跟随、撤退……） | L5 `engine.orders.order`（技能 / 变形 / 展开 / 离图逃跑在 `engine.orders.ability`，TEAM_HUNT 在 `engine.orders.hunt`，顺序脚本在 `engine.orders.seq`）：下命令用 `order_*`（如 `order_stop(b)`），每帧由相应的 `*_due` 等入口推进。移动的物理调 L2，开火的数值调 L3；扣钱加钱调 L4 `engine.players.money.Money` | 命令字段的写点见 `FIELD_OWNER` 和 `OWNER_KNOWN`；借的名字进 `engine.orders.order.PEERS`；字段归属和同名对象下令查 `experimental/cnv/engine/modules/{aiupdate,locomotor}.py`（`AIOrderState` / `LocomotorState`）及 `engine/ports/command.py` | 最小世界里下命令、推进几帧，断言位置 / 目标；脚本动作那一层只测"翻译对了" |
+| 单位命令（移动、攻击、警戒、跟随、撤退……） | L5 `engine.orders.order`（技能 / 变形 / 展开 / 离图逃跑在 `engine.orders.ability`，TEAM_HUNT 在 `engine.orders.hunt`，顺序脚本在 `engine.orders.seq`）：下命令用 `order_*`（如 `order_stop(b)`），每帧由相应的 `*_due` 等入口推进。移动的物理调 L2，开火的数值调 L3；扣钱加钱调 L4 `engine.players.money.Money` | 命令字段的写点见 `FIELD_OWNER` 和 `OWNER_KNOWN`；借的名字进 `engine.orders.order.PEERS`；字段归属和同名对象下令查 `lab/core/engine/modules/{aiupdate,locomotor}.py`（`AIOrderState` / `LocomotorState`）及 `engine/ports/command.py` | 最小世界里下命令、推进几帧，断言位置 / 目标；脚本动作那一层只测"翻译对了" |
 | AI 规则 | L8 `engine.ai.core` 和它的适配器（样板 `engine.ai.pullback`、`engine.orders.micro`）。`SimAI` 和 `Brain` 用 `Settings`、`PlayerSystems`、`Observe` 和持有的命令端口接宿主（详见 [模块文档 §6](sim-modules.md#6-对外端口)），单位命令推进归 `engine.orders.order` | `engine.orders.micro`（L5）和 `engine.ai.pullback`（L8）均在 `WORLD_TAKERS`；`engine.ai.pullback` 和 `engine.ai.core` 也在 `PEER_TAKERS`。`engine.ai.core` 登记为 L8，不导入 `sim`（目标是物体用内核的 `Thing` 判断；造局跑整局的入口是 `simai_run.py`，测试从它拿 `engine.ai.core`，进程里只有一份）；`AI_SIDE` 成员从玩家链清单排除 | 直接喂适配器一个小局面断言它的决定；AI 回放用于整局验证 |
 | 每帧要做的事 | 已迁入内核的规则写成模块，例如 AutoHeal；仍在宿主的规则用主人对象的 `due` / `tick`，例如 `s.repairs.due` | 模块用 `PHASE` 选现有格；宿主调用和门控见 `engine.loop.frame.CELLS` / `FRAME`，两种跑法共用 | 规则在主人模块测；改 `FRAME` 顺序会改录制，要有台上证据 |
 

@@ -26,7 +26,7 @@ def _load(name, rel):
     return mod
 
 
-at = _load('affected_tests_for_layers', 'experimental/testbench/affected_tests.py')
+at = _load('affected_tests_for_layers', 'lab/testbench/affected_tests.py')
 
 BASE = '488035c07e5373d317b47ede73a9c44ebeb21e4d'   # origin/main when the layers came (11-17): the old top level
 OTHER_FOLDERS = {'fixtures'}                         # data, not tests

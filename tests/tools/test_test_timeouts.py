@@ -13,7 +13,7 @@ PROBE_ENV = 'RA3_TEST_TIMEOUT_PROBE'
 PROBE_ID = 'tests/tools/test_test_timeouts.py::test_timeout_probe_sleeps'
 
 _spec = importlib.util.spec_from_file_location('_cpupool_for_timeout_probe',
-                                               ROOT / 'experimental' / 'testbench' / 'cpupool.py')
+                                               ROOT / 'lab' / 'testbench' / 'cpupool.py')
 cpupool = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cpupool)
 

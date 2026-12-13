@@ -1,4 +1,4 @@
-"""The optional talking-head clip of a dubbed line (experimental/cnv/clips.py): no mp4 beside the recording is no clip and
+"""The optional talking-head clip of a dubbed line (lab/core/plans/clips.py): no mp4 beside the recording is no clip and
 no failure; an mp4 with a current .vp6 is the line's clip (the movie id is the line's event); a plan with a clip plays
 it in the radar window with the line."""
 import os
@@ -6,9 +6,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
-import clips  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
+from plans import clips  # noqa: E402
 
 
 def test_a_line_without_an_mp4_has_no_clip_and_nothing_goes_missing(tmp_path):

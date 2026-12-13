@@ -1,10 +1,10 @@
 # 灰盒结论：九张题卡（ADR 0011，模拟器定性分析）
 
-写于 2026-10-30，关卡线。题卡在 [docs/design/cards/](../design/cards/)（a4、s1、j7，各甲乙丙），分析所用的数字由 `experimental/cnv/graybox_cards.py` 算出（测试 `tests/test_graybox_cards.py` 守着，数字变了会报）。**只是定性**：筛掉明显站不住的，细处留给用户进游戏判断。
+写于 2026-10-30，关卡线。题卡在 [docs/design/cards/](../design/cards/)（a4、s1、j7，各甲乙丙），分析所用的数字由 `lab/core/analysis/graybox_cards.py` 算出（测试 `tests/test_graybox_cards.py` 守着，数字变了会报）。**只是定性**：筛掉明显站不住的，细处留给用户进游戏判断。
 
 ## 校准（先过的闸门）
 
-旧 A4 的三段，按 `experimental/cnv/graybox.py`（异质兰彻斯特，全押一种兵，k\* = 造价是敌军几倍时刚好赢、剩一半）：
+旧 A4 的三段，按 `lab/core/analysis/graybox.py`（异质兰彻斯特，全押一种兵，k\* = 造价是敌军几倍时刚好赢、剩一半）：
 
 | 段 | 敌军（造价） | 最好的编成 | k\* | 判 |
 |---|---|---|---|---|

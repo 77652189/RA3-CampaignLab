@@ -1,4 +1,4 @@
-"""The playable simulator's back end (experimental/simui/game.py, ADR 0024) agrees with the simulator: the same play
+"""The playable simulator's back end (lab/simui/game.py, ADR 0024) agrees with the simulator: the same play
 driven through the page's order path gives the same ending and key moments as sim.simulate(); a run of clicks replays
 to the same run; a stage jump hands over at its flag; the page's state serialises."""
 import importlib.util
@@ -9,13 +9,13 @@ import sys
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_spec = importlib.util.spec_from_file_location('simui_game', os.path.join(ROOT, 'experimental', 'simui', 'game.py'))
+_spec = importlib.util.spec_from_file_location('simui_game', os.path.join(ROOT, 'lab', 'simui', 'game.py'))
 game = importlib.util.module_from_spec(_spec)      # loaded by file: no sys.path edit here (G4 ratchet)
 sys.modules['simui_game'] = game
 _spec.loader.exec_module(game)
-import sim  # noqa: E402  (game puts experimental/cnv on the path)
+from simhost import sim  # noqa: E402  (game puts lab/core on the path)
 
-A4 = os.path.join(ROOT, 'experimental', 'cnv', 'plays', 'a4.txt')
+A4 = os.path.join(ROOT, 'lab', 'core', 'plays', 'a4.txt')
 
 
 def lines(path):
@@ -105,7 +105,7 @@ def test_clicks_replay_to_the_same_run():
     again = game.replay('a4', list(se.rec.happened), until=s.t - sim.DT)
     assert round(again.t, 3) == round(s.t, 3)
     assert snapshot(again) == snapshot(s)
-    import build                                            # the plain simulator, no UI class at all, the same
+    from modkit import build                                            # the plain simulator, no UI class at all, the same
     m, t, _ = build.resolve('a4', '')
     plain = sim.Sim(m, t, 'normal', '')
     plain.events = sorted(se.rec.happened, key=lambda e: e[0])
@@ -218,6 +218,6 @@ def test_the_page_draws_north_up_by_the_map_pictures_own_definition():
     sites = {x['name']: x for x in st['sites']}
     north, south = sites['north refinery'], sites['south refinery']
     assert north['y'] > south['y']                              # so on screen the north camp is above the south
-    page = open(os.path.join(ROOT, 'experimental', 'simui', 'index.html'), encoding='utf-8').read()
+    page = open(os.path.join(ROOT, 'lab', 'simui', 'index.html'), encoding='utf-8').read()
     assert 'SY = ST.screen_y' in page                           # the page takes it from there, no copy of its own
     assert 'SY * (y - view.cy)' in page and 'SY * (y - cv.height / 2)' in page    # both ways (W2S, S2W)

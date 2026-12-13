@@ -1,8 +1,8 @@
-"""experimental/campaign/lint.py catches each pitfall it was written for (a small XML per bench lesson)."""
+"""lab/campaign/lint.py catches each pitfall it was written for (a small XML per bench lesson)."""
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'experimental', 'campaign'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lab', 'campaign'))
 import lint  # noqa: E402
 
 HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<AssetDeclaration xmlns="uri:ea.com:eala:asset">\n'

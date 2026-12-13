@@ -1,4 +1,4 @@
-"""T7: every test has its layer's limit (experimental/testbench/time_budget.py TEST_TIMEOUT, given by tests/conftest.py);
+"""T7: every test has its layer's limit (lab/testbench/time_budget.py TEST_TIMEOUT, given by tests/conftest.py);
 one that passes it is red, named, and its run's CPU token comes back. The child runs use a pool in a temporary folder
 (RA3_SHARED), as tests/tools/test_cpupool.py does, so they neither wait on nor disturb the lines' real jobs."""
 import importlib.util
@@ -20,8 +20,8 @@ def _load(name, rel):
     return mod
 
 
-tb = _load('_time_budget_under_test', 'experimental/testbench/time_budget.py')
-cp = _load('_cpupool_for_timeouts', 'experimental/testbench/cpupool.py')
+tb = _load('_time_budget_under_test', 'lab/testbench/time_budget.py')
+cp = _load('_cpupool_for_timeouts', 'lab/testbench/cpupool.py')
 
 PROBE = 'RA3_TIMEOUT_PROBE'
 PROBE_ID = 'tests/tools/test_timeouts.py::test_probe_sleeps_past_its_limit'

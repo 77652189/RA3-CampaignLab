@@ -1,7 +1,7 @@
 """A capture enables an academy's configured production tiers on that object."""
 from types import SimpleNamespace
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 from engine.kernel import factory, interfaces  # noqa: E402
 
 

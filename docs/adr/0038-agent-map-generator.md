@@ -46,12 +46,12 @@
    - 五类：结构、原厂规矩（说明书的硬规则，单人战役可以写一句理由豁免）、关系、像不像原版、装扮前后的玩法比对。
    - 三档：设计层上几秒、展开后几分钟、上台几十分钟。
    - 和台上实测冲突时以台上为准。
-9. **取代 [ADR 0017](0017-engine-layers-and-map-page.md) 的第 4 条"图形化编辑器是长期目标"。** 不做给人拖的编辑器：人用的编辑器 EA 已经给了，主要改图的又是 agent。地图页改成查看页，看设计、检查结果和并排对照。`experimental/mappage/` 归新开的地图工具线。
+9. **取代 [ADR 0017](0017-engine-layers-and-map-page.md) 的第 4 条"图形化编辑器是长期目标"。** 不做给人拖的编辑器：人用的编辑器 EA 已经给了，主要改图的又是 agent。地图页改成查看页，看设计、检查结果和并排对照。`lab/mappage/` 归新开的地图工具线。
 
 **后果**：
 
 - 每关不再写地图代码。新地形种类加在展开器里，所有地图共用。
-- 现有的草图格式（[shell/sketch-format.md](../shell/sketch-format.md)）和 `experimental/mappage/sketch2map.py` 往下当原厂图元层到地图层这一段用，往原厂图元的规格上补。
+- 现有的草图格式（[shell/sketch-format.md](../shell/sketch-format.md)）和 `lab/mappage/sketch2map.py` 往下当原厂图元层到地图层这一段用，往原厂图元的规格上补。
 - 质量落在展开器的规则和原厂库上，要一类类对照原版调。最难的是从"两侧和谁能过"推出好看的崖、岸、台阶。
 - 布局阶段就要用真楼，所以"先占位、后换皮"不再允许。
 - 流程和架构细节写在 [mapgen/design.md](../mapgen/design.md)，需求在 [requirements.md](../requirements.md)「地图工具」，进度在 [plan.md](../plan.md)。

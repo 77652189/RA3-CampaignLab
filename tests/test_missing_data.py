@@ -9,8 +9,8 @@ import sys
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'experimental', 'campaign'))
-sys.path.insert(0, os.path.join(HERE, '..', 'experimental', 'cnv'))
+sys.path.insert(0, os.path.join(HERE, '..', 'lab', 'campaign'))
+sys.path.insert(0, os.path.join(HERE, '..', 'lab', 'core'))
 import labpaths  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 import engine.data.stats as simstats  # noqa: E402

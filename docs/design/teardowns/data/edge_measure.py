@@ -16,7 +16,7 @@ from scipy import ndimage
 from skimage import morphology
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-sys.path.insert(0, os.path.join(ROOT, 'experimental', 'campaign'))
+sys.path.insert(0, os.path.join(ROOT, 'lab', 'campaign'))
 import mapstudy as MS  # noqa: E402
 import mapterrain  # noqa: E402
 import mapscript  # noqa: E402

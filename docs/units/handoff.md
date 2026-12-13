@@ -18,29 +18,29 @@
 | 1 | 科伊特塔（电报山顶白色凹槽圆柱塔 + 低矮门楼） | A1 | **11-29 进游戏了**（`CNCoitTower`，9000 面，见下一步 1）。高模 `work/units/coit/hunyuan/coit_hy1.glb`（99 万面）+ 混元低模拓扑 `coit_low1.glb`（16766 面） |
 | 2 | 艺术宫（湖边圆顶 + 两翼弧形柱廊） | A1 | **11-29 进游戏了**（`CNFineArts`，9000 面，高 170 = 圆亭 49 米）：a 版右下 3/4 鸟瞰（`palace_a/gpt/v1_views/threequarter.png`，a 的四格不一致不能送多视图）→ 混元单图 1M（8 分钟，`palace/hunyuan/palace_hy1.glb` 99 万面）→ 低模拓扑 15000（20 秒，18451 面，`palace_low1.glb`）→ `tripo_unit.py palace` → `ice_kit.py CNFineArts`（亮度 ×1.14）。草坪和铺地一起删了，圆亭和两段柱廊立在地上 |
 | 3 | 伦巴底街弯道花坛段 | A1 | 建议不建模：弯道是地形，花坛和树篱用原版灌木（`Civilian/*/Shrubbery`）摆，由地图工具做；分镜要特写时再说 |
-| 4 | 保险车、游隼（设计见 `docs/story/units.md`） | A2 | **游隼 11-29 进游戏了**（`CNFalcon`，4668 面）：`tripo_unit.py falcon`（`kind='split'`，没有 `align` 时车体居中；宽 24，略小于守护者）→ `split_kit.py`（按盟军原版调色）。台上（一次性测试关 `work/units/falcon_hy/falcon_look.py` → `CampFalconLook`，守护者的副本穿它）：RTS 镜头和守护者并排认得出，开得动，开火从炮口出、铁锤中弹（`work/units/falcon/review/01_crops.jpeg`）。还没有 cnv 单位：游隼的机制在旧 `make_campnew27.py`，搬进 `experimental/cnv/units/` 归关卡线，搬时照 `chronolag.dress` 换模型。保险车待出四视图 |
+| 4 | 保险车、游隼（设计见 `docs/story/units.md`） | A2 | **游隼 11-29 进游戏了**（`CNFalcon`，4668 面）：`tripo_unit.py falcon`（`kind='split'`，没有 `align` 时车体居中；宽 24，略小于守护者）→ `split_kit.py`（按盟军原版调色）。台上（一次性测试关 `work/units/falcon_hy/falcon_look.py` → `CampFalconLook`，守护者的副本穿它）：RTS 镜头和守护者并排认得出，开得动，开火从炮口出、铁锤中弹（`work/units/falcon/review/01_crops.jpeg`）。还没有 cnv 单位：游隼的机制在旧 `make_campnew27.py`，搬进 `lab/core/units/` 归关卡线，搬时照 `chronolag.dress` 换模型。保险车待出四视图 |
 | 5 | 布景 | 按分镜 | 原版 Civilian 38 套里没有旧金山；先查原版（纽约、圣莫尼卡、科德角的美式街景件），没有的再建模 |
 
 **下一步（按顺序）**：
 0. **11-30：泛美金字塔 `CNTransamerica`（高 430，真实 260 米按比例该 880，减半，A1 验收时关卡线定）、圣彼得圣保罗教堂 `CNPeterPaul`（塔高 195）进游戏了，各 8999 面，等总控看图** `work/units/sf2/review2/04_crop.png`（一次性测试关 `work/units/hunyuan/sf2_look.py` → `CampSF2Look`：科伊特塔、金字塔、教堂一排，RTS 默认镜头；教堂 `angle=0` 正立面朝南（朝镜头），侧着摆时双塔叠成一个）。参考图 `concept_sf.py <名> --one` 出单张 3/4 图（`work/units/{pyramid,church}_{a,b}/gpt/h1.png`，都选了 b）→ 混元单图 1M（7–8 分钟）→ 低模拓扑 15000。坑：`hy_job.py` 的图片路径相对 `work/units` 写（写成 `work/units/...` 会落进多视图分支超时，不扣次数）；`hy_low.py` 原来在高模页误判"已在低模页"、把高模页的"纹理生成"开关点关了，下一个高模没贴图（教堂白做 1 次，已修：按"三角面"判断页面，`hy_job` 开跑前确认纹理生成开着）。**今天混元次数用完**。地标在 A1 的摆放（替换 `SA_Church01`、金字塔放起点一带）归关卡线。11-29 的：①科伊特塔颜色改成只对齐亮度（石材地标 `STONE` 按亮的那 10% 对齐原版证交所，一个系数 ×1.33，保留烘焙自己的暖色；原来按通道 ×[1.62 1.82 2.35] 往蓝拉、发冷白）；②塔顶扇形明暗块 = 混元低模拓扑自带的洞（平顶的三角扇缺三块，透出塔内），`import_low` 先补 ≤16 条边的洞（科伊特 43 个、艺术宫 14 个）；③`strip_ground` 只删下半截的绿色面（艺术宫的铜绿圆顶被当草删了，烘焙成一团花）。低角度截图等 A 线查 `PITCH_CAMERA` 的结论。另：11-29 晚编 `CampSFLook` 时别的线的游戏在跑，构建往 Mods 新写了 `CampSFLook`——违反了"游戏运行时不往 Mods 写"，下次先查进程再编。worktree 没有 `work` 联接时 `bench_client.py` 要在主仓库目录跑（worktree 里 bench_start 找不到启动目录）。
 1. 科伊特塔：截图 `work/units/coit/review3/03_bench_camera.jpeg`（RTS 视角拉远 1.8：塔、门楼、两侧几丛树，旁边伊凡钟楼和守护者，一眼认得出）、`work/units/coit/review/03_bench_look.jpeg`（近景斜视，看得到凹槽和顶部拱窗）。流程：`tripo_unit.UNITS['coit']` 带 `low=`（混元低模拓扑）：`import_low` 按高模原始包围盒把低模挪回原位（服务把它重新居中了，差约 0.01–0.03），`drop_far` 删掉中心或任一顶点离去草坪后高模超过 1% 高度的面（草坪、远处的树；只看中心会留下一块烘焙成黑色的长三角），16766 → 15031 → 塌缩到 9000（干净网格塌得动）→ 烘焙 → `ice_kit.py CNCoitTower`。测试关是一次性脚本 `work/units/coit/coit_look.py`（不进仓库）。贴着楼的几丛树还在（高模里树和楼焊在一起，`strip_ground` 删不掉），游戏距离看是灌木，可接受。
    **镜头**：`PITCH_CAMERA(0.3, 0.5, 0, 0)` 在 6 秒执行后画面没变（前后两张一模一样），参数或用法不对，真正的低角度截图没拍成；`ZOOM_CAMERA` 在开场脚本里有效；岛图上 `MOVE_CAMERA_TO` 后楼会落在画面底边，用 `bench_camera(x, y)` 对准世界坐标才居中。**坑**：worktree 里 `CNV_SDK` 必须写成反斜杠路径（`C:\Users\…\sdk\RA3ModSDK3`），正斜杠会让编译器把产物写到 `BuiltMods/mod.*` 而不是 `BuiltMods/mods/<名>/data/`，拼装报找不到 `mod.manifest`；`CNV_SDK=work/extsdk` 也不对（那是逆向用的 SDK，11-29 误编过一次，留在它 `BuiltMods/` 根下的 `mod/`、`mod.*` 已逐个删掉）。
-   以后的地标照这条走：高模 → 网页低模拓扑（约 1 分钟，1 次）→ `UNITS` 里加 `low=`（减面卡住的假设表在 `handoff-archive.md`）。用 `experimental/testbench/bench.py <步骤 JSON>` 跑 `bench_start / bench_camera / bench_look`，设 `RA3_BENCH_SPEED=1`。
+   以后的地标照这条走：高模 → 网页低模拓扑（约 1 分钟，1 次）→ `UNITS` 里加 `low=`（减面卡住的假设表在 `handoff-archive.md`）。用 `lab/testbench/bench.py <步骤 JSON>` 跑 `bench_start / bench_camera / bench_look`，设 `RA3_BENCH_SPEED=1`。
    环境：这个工作区（`.claude/worktrees/units-models-b50716`）没有 `work` 联接，跑脚本要设 `CNV_WORK=<主仓库>/work`、`CNV_SDK`；在这里跑 `tests/guards/test_architecture.py` 有 9 条因找不到配音仓库失败，跟本线改动无关。
-2. **金门大桥 11-29 做了（总控单，不花混元）：物件 `CNV_GoldenGate`，模型 `CNGoldenGate`**（`experimental/cnv/units/landmark.py golden_gate()`：原版 `TH_rainbow_bridgeB01` 的 XML 原样，只换模型；`experimental/units/goldengate_kit.py`：原版网格原样，贴图加宽一倍，右半按亮度染国际橘 `ORANGE=(185,62,42)`，两层桥面的上下面（32 个三角形）读左半原版灰）。尺寸、碰撞盒同原版，可直接替换 Codex 231 里的原版桥。台上（一次性 `work/units/goldengate/gg_look.py` → `CampGGLook`，左边我们的、右边原版灰桥，守护者比例）：截图 `work/units/goldengate/review/02_bench_camera.jpeg`（RTS 默认镜头）、`05_rts_crop.png`（同一帧放大）、`03_bench_wait.jpeg`（远景，拉远 1.5）、`04_bench_wait.jpeg`（低角度：`SETUP_CAMERA` 0.75/0.75 从南往北看，分镜 1a 收费站看桥的方向）。画面上中位色 (165,49,17)，原版灰桥被暖光照成 (130,106,87)；嫌太红就调 `ORANGE`（等总控看图）。坑：`put` 的 `angle` 对这座桥不起作用（0 和 1.5708 摆出来一样，长轴都朝南北）；`SETUP_CAMERA(路点, 0.75, 0.75, 朝向路点)` 能放低镜头。金门大桥塔参考图先放着不送混元，记录挪进 `handoff-archive.md`。
+2. **金门大桥 11-29 做了（总控单，不花混元）：物件 `CNV_GoldenGate`，模型 `CNGoldenGate`**（`lab/core/units/landmark.py golden_gate()`：原版 `TH_rainbow_bridgeB01` 的 XML 原样，只换模型；`lab/units/goldengate_kit.py`：原版网格原样，贴图加宽一倍，右半按亮度染国际橘 `ORANGE=(185,62,42)`，两层桥面的上下面（32 个三角形）读左半原版灰）。尺寸、碰撞盒同原版，可直接替换 Codex 231 里的原版桥。台上（一次性 `work/units/goldengate/gg_look.py` → `CampGGLook`，左边我们的、右边原版灰桥，守护者比例）：截图 `work/units/goldengate/review/02_bench_camera.jpeg`（RTS 默认镜头）、`05_rts_crop.png`（同一帧放大）、`03_bench_wait.jpeg`（远景，拉远 1.5）、`04_bench_wait.jpeg`（低角度：`SETUP_CAMERA` 0.75/0.75 从南往北看，分镜 1a 收费站看桥的方向）。画面上中位色 (165,49,17)，原版灰桥被暖光照成 (130,106,87)；嫌太红就调 `ORANGE`（等总控看图）。坑：`put` 的 `angle` 对这座桥不起作用（0 和 1.5708 摆出来一样，长轴都朝南北）；`SETUP_CAMERA(路点, 0.75, 0.75, 朝向路点)` 能放低镜头。金门大桥塔参考图先放着不送混元，记录挪进 `handoff-archive.md`。
 3. 保险车出四视图。另外切好的混元车（钻地车、钩爪坦克；缩小射线车 11-23 已砍，面板盒见共享笔记 `tripo-to-units-1117.md` 第 3 节）照游隼在 `UNITS` 加 `kind='split'` 条目、`split_kit.MODELS` 加一行即可（苏军的按 `soviet` 调色）。
 
-分支 `claude/units-models-b50716`，做完一件报总控，由总控验收后合进 main。工具代码在 `experimental/units/`，大文件在 `work/units/`、`work/reference/`（不进 git）。
+分支 `claude/units-models-b50716`，做完一件报总控，由总控验收后合进 main。工具代码在 `lab/units/`，大文件在 `work/units/`、`work/reference/`（不进 git）。
 
 ## 硬约束
 
-- 接入规矩（总控定的，`docs/architecture.md`「各线负责的文件」）：单位线管 `experimental/units/`、`docs/units/` 和 `experimental/cnv/units/` 里的外观接线；只换外观（模型、贴图、按钮头像、残骸、死亡特效），尺寸、血量、速度、机制归关卡线。每个外观函数都能用 `model=None` / `texture=None` / `cargo=None` 关掉。
-- 时滞炮车的 `experimental/cnv/units/chronolag.py` 是总控特许单位线写的一次例外：机制照 `make_campnew35.py` 原样搬；合进 main 以后机制归关卡线，单位线只管 `dress()` 和外观。
-- 要动关卡线的文件（`experimental/cnv/devices/`、`experimental/cnv/missions/`、`experimental/cnv/parts.py`、`experimental/cnv/build.py` 等），先在报告里说或者先问关卡线，不要等合并时才被发现；共用文件只加需要的那几行，用 Edit 改，不顺手重构。
+- 接入规矩（总控定的，`docs/architecture.md`「各线负责的文件」）：单位线管 `lab/units/`、`docs/units/` 和 `lab/core/units/` 里的外观接线；只换外观（模型、贴图、按钮头像、残骸、死亡特效），尺寸、血量、速度、机制归关卡线。每个外观函数都能用 `model=None` / `texture=None` / `cargo=None` 关掉。
+- 时滞炮车的 `lab/core/units/chronolag.py` 是总控特许单位线写的一次例外：机制照 `make_campnew35.py` 原样搬；合进 main 以后机制归关卡线，单位线只管 `dress()` 和外观。
+- 要动关卡线的文件（`lab/core/devices/`、`lab/core/missions/`、`lab/core/modkit/parts.py`、`lab/core/modkit/build.py` 等），先在报告里说或者先问关卡线，不要等合并时才被发现；共用文件只加需要的那几行，用 Edit 改，不顺手重构。
 
 ## 现状
 
-| 单位 | 外观从哪来 | 接进 `experimental/cnv` |
+| 单位 | 外观从哪来 | 接进 `lab/core` |
 |---|---|---|
 | 时滞炮车 `CNChrono` | GPT 四格图 → Tripo（分部件）→ `tripo_unit.py chronolag` → `chrono_kit.py`；按钮、头像 `ui_kit.py` | `chronolag.py`（`dress()` 默认穿：模型、按钮、头像、名字、展开时的青色光）；检查 `chronolag hit` / `packed` 在测试台上 PASS |
 | 时滞炮车展开形态 `CNChronoDep`（2026-11-17 接） | Tripo 线交的混元模型，已切成 Hull + Turret（`work/units/chronolag_dep/split/`）→ `tripo_unit.py chronolag_dep`（`kind='split'`：转轴放到收拢模型的 `Bone_Turret` 上，炮管只转向、仰角固定；阵营色按 `panels` 里三块预留面板的盒子选，`mark_panels` + `panel_mask`）→ `chrono_kit.py` | `chronolag.dress` 把带 USER_1 的三个模型状态（展开、展开受损、展开重伤）换成它；`tests/test_chronolag_look.py`；`chronolag hit` PASS，台上看过：展开后换成新模型，炮管跟着目标转。炮塔下那块方形蓝板和侧面蓝块不在三块里，保持蓝色 |
@@ -51,7 +51,7 @@
 | 车队运输车 `CNConvoyCargo` | 原版矿车，矿石模块换成原版雪地货柜（`convoy_kit.py`） | `convoy.py` 默认穿；A4 `stop`、`win` PASS |
 | 自由号 `CNLiberty` + 女神像 `CNLibStatue` + 陀螺环 `CNLibRings` + 跃迁充能 `CNLibCharge` | 用户定的"飞起来的自由岛"（场景图 `work/units/libertyisle/gpt/h6.png`）→ 三视图 v4 → Tripo（整块）→ `tripo_unit.py libertyisle` → `liberty_kit.py`（女神像用原版纽约 `NY_LIBERTY`）；宽 280 是用户选的 | `liberty.py` 默认穿（`liberty.dress`）；敌方自由号报警时 `devices/carrier.py` 用 `liberty.charging` 点亮充能（总控放行的一行） |
 
-**名字、技能按钮、生产按钮和头像**（用户 2026-10-29："新单位至少要把技能图标和名称改掉，模型先不改也可以"）：全部新单位都走 `experimental/cnv/units/look.py`。表 `LOOKS` 按单位写名字、类型、说明，每个技能的名称、说明和图标键；各单位函数上一行 `@look.named('<种类>')`，同一个函数造好几样东西时（冰墙的建筑也是冰雕、雪堆、闸门）调用处传 `look_as=`。RA3 的按钮挂在命令上，所以原版命令要复制成我们自己的 `Command_<单位>_<键>`，单位发布的 abilities 跟着换，脚本照旧按 abilities 按按钮。
+**名字、技能按钮、生产按钮和头像**（用户 2026-10-29："新单位至少要把技能图标和名称改掉，模型先不改也可以"）：全部新单位都走 `lab/core/units/look.py`。表 `LOOKS` 按单位写名字、类型、说明，每个技能的名称、说明和图标键；各单位函数上一行 `@look.named('<种类>')`，同一个函数造好几样东西时（冰墙的建筑也是冰雕、雪堆、闸门）调用处传 `look_as=`。RA3 的按钮挂在命令上，所以原版命令要复制成我们自己的 `Command_<单位>_<键>`，单位发布的 abilities 跟着换，脚本照旧按 abilities 按按钮。
 - 技能图标 `CNA_<键>`（82×82）：`ability_icons.py gen` 每个阵营让 GPT 照三张原版技能图标出一张图标格，`write` 切开写进 `Art/CN/`。冰、建筑类道具（冰墙、冰核、冰雕、雪堆、闸门）没有按钮（`EmptyCommandSet`，原来显示地堡的"全部撤出"）。
 - 生产按钮、头像：自由号用 Tripo 模型的渲染图（`button_icon.py compose`）；借原版模型的单位用原版图加自己的技能图标角标（`ability_icons.py badges`），和同一个工厂里的原版单位分得开；都由 `ui_kit.py` 写进 `Art/`。
 - 冰、冰雕的头像：冰雕、加固冰雕用 Tripo 渲染图（`ice_kit.prop_icons`）；雪堆、船闸闸门（它是一道长条冰墙）用自己模型的透明底斜视渲染图（`retail_sheet.py` 多出的 `<模型>_icon.png` → `ice_kit.kit_icons`）；冰墙、冰核用冻冰墙的技能图标放大。
@@ -138,7 +138,7 @@ Tripo 订阅：用户买的是包月（专业版，推测），2026-10-20 04:00�
 - **测试台**：
   - 场景别放在 `west field` 西边（x < −100 是浅水，工兵会骑水上摩托过去），也别压着别的单位摆。
   - 暂停状态下 `bench_look` 可能拍到菜单，先 `bench_wait 0.5`。
-  - 拍近景（2026-11-06 演示截图摸出来的）：台子没有缩放。要用 `bench_start(hold=false)`，再给游戏窗口发 `WM_MOUSEWHEEL`，写法照 `run_bench.ps1` 的 `Wheel`，正数是拉近，约 20 格到底；拉到底单位约 120 像素宽。拉近后 `bench_click` 的地图坐标会点偏，要改用 `world=false` 的屏幕坐标。截图从存档帧裁 16:9、Lanczos 放大，避开四角的界面。旧单位的 mod 要从 git 历史临时取回 `experimental/campaign`（`git show cb0749e4:experimental/archive/campaign/<名>.py > experimental/campaign/<名>.py`；归档目录 12-12 已删）才编得过（相对路径），编完删掉；游隼特写用 `CNV_CLOSEUP=1 make_campnew25.py`。
+  - 拍近景（2026-11-06 演示截图摸出来的）：台子没有缩放。要用 `bench_start(hold=false)`，再给游戏窗口发 `WM_MOUSEWHEEL`，写法照 `run_bench.ps1` 的 `Wheel`，正数是拉近，约 20 格到底；拉到底单位约 120 像素宽。拉近后 `bench_click` 的地图坐标会点偏，要改用 `world=false` 的屏幕坐标。截图从存档帧裁 16:9、Lanczos 放大，避开四角的界面。旧单位的 mod 要从 git 历史临时取回 `lab/campaign`（`git show cb0749e4:lab/archive/campaign/<名>.py > lab/campaign/<名>.py`；归档目录 12-12 已删）才编得过（相对路径），编完删掉；游隼特写用 `CNV_CLOSEUP=1 make_campnew25.py`。
   - 暂停模式（`hold=true`）下脚本计时器和带时长的模型状态照样按真实时间走，两次调用之间的空档也会算进去。要按秒对时间的效果，用 `bench_start(hold=false)` 连续跑，或者只用一次 `bench_watch`。
   - 脚本化检查和 `bench.py` 步骤默认 8 倍速（ADR 0007）；看动画、特效时设 `RA3_BENCH_SPEED=1`。
   - 测本分支的改动：在本工作目录跑 `run_queue.py <名>:<项>`（跑的是本工作目录的代码）。

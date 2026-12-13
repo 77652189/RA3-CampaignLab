@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 _spec = importlib.util.spec_from_file_location('simbench_spng', Path(__file__).resolve().parents[1] /
-                                             'experimental/cnv/simbench.py')
+                                             'lab/core/simhost/simbench.py')
 _harness = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_harness)
 from engine.orders import order as simorder  # noqa: E402
@@ -17,8 +17,8 @@ import engine.objects.modifier as simmodifier  # noqa: E402
 ])
 def test_special_power_nugget_upgrade_gates_use_caster_not_victim(mission, expected):
     """engine_spng a: required/forbidden x caster/victim, plus grant proof."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve(mission, 'a')
     e = sim.Sim(m, t)
     e.shot_clock = True
@@ -44,8 +44,8 @@ def test_special_power_nugget_upgrade_gates_reject_unmeasured_forms(inner):
 
 def test_special_power_nugget_player_upgrade_gates_use_caster_owner():
     """engine_spngp a: PLAYER grants, distinct templates and status proof per lane."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spngp', 'a')
     grants = next(s.do for s in t.scripts if s.name == 'Test - grant upgrades')
     assert len({a[2] for a in grants}) == 4
@@ -74,8 +74,8 @@ def test_special_power_nugget_player_upgrade_gates_use_caster_owner():
 ])
 def test_special_power_nugget_player_gate_does_not_accept_object_or_unknown(mode, expected):
     """Synthetic guards: object grants cannot substitute for PLAYER ownership."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import re
     from checks.engine_spng import UPGRADE
     m, t, _ = build.resolve('engine_spngp', 'a')
@@ -103,8 +103,8 @@ def test_special_power_nugget_upgrade_gates_survive_retail_cache():
 
 def test_special_power_nugget_retail_painter_consumer():
     """engine_spnret a: retail modifier gates, SPN kept/removed, early/late HP."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spnret', 'a')
     e = sim.Sim(m, t)
     e.shot_clock = True
@@ -122,8 +122,8 @@ def test_special_power_nugget_retail_painter_consumer():
 
 def test_special_power_nugget_closure_conserves_retail_consumers():
     """Six native weapons are counted once; the closed painter and the two disguise weapons are benched."""
-    import inventory
-    import retailmodules
+    from audit import inventory
+    from audit import retailmodules
     import xml.etree.ElementTree as ET
     rows = [r for r in inventory.apply_registers(inventory.nugget_items())
             if r['name'].split(':')[0] == 'SpecialPowerNugget']
@@ -153,14 +153,14 @@ def test_special_power_nugget_closure_conserves_retail_consumers():
 
 
 def test_special_power_nugget_deck_triggers_have_storage_consumer_form():
-    from inventory_levels import level_uses
+    from audit.inventory_levels import level_uses
     uses, _ = level_uses('a7')
     assert uses['武器效果', 'SpecialPowerNugget:存取消费者'] == {'CNV_DeckStoreTrigger', 'CNV_DeckSendTrigger'}
 
 
 def test_special_power_nugget_retail_active_consumer_is_not_silently_ignored():
     """A real active companion must remain a gap, unlike the commented retail beam."""
-    import build
+    from modkit import build
     import engine.data.units as simunits
     m, _, _ = build.resolve('engine_spnret', 'a')
     caster = m.units[0]
@@ -199,8 +199,8 @@ def test_scrambler_stop_only_window_prediction():
     Original prediction failed on the real bench and is retained. This tests
     actual victim fire, not the caster's marker. The SPN companion stays gap.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spnscr', 'b')
     e = sim.Sim(m, t)
     e.shot_clock = True
@@ -212,8 +212,8 @@ def test_scrambler_stop_only_window_prediction():
 
 def test_scrambler_kept_order_stops_cached_fire_and_resumes_after_expiry():
     """Isolated frame boundary; exact retail impact timing is not a bench claim."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import re
     from checks.engine_spnscr import retail_parts
     m, t, _ = build.resolve('engine_spnscr', 'a')
@@ -272,8 +272,8 @@ def test_retail_scrambler_filter_dispatch(kinds, template, status, allowed, stat
     Categories/template exclusion reuse Garrisons.fits; the status mask uses
     current object bits. Frame90 is supplied input, not measured collision.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     m, t, _ = build.resolve('engine_spnscr', 'a')
     e = sim.Sim(m, t)
@@ -338,8 +338,8 @@ def test_retail_scrambler_modifier_expiry_clears_script_status(script_frame):
     expiry. The old bench exposes only coarse HP snapshots, not exact impact
     or expiry frames. D40 establishes clearing semantics independently.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     m, t, _ = build.resolve('engine_spnscr', 'a')
     e = sim.Sim(m, t)
@@ -386,8 +386,8 @@ def test_special_power_nugget_bombing_diagnostic_bench_replay():
     The original death prediction remains FAIL in the check; see
     work/re/c_spnbomb_report.md. It does not validate bombing dispatch.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spnbomb', 'a')
     e = sim.Sim(m, t)
     e.shot_clock = True
@@ -404,8 +404,8 @@ def test_special_power_nugget_native_bombing_consumer_bench_replay():
     The check's original synthetic-host death prediction remains FAIL.
     This replay asserts the observed consumer boundary, not that prediction.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spnbombnative', 'a')
     e = sim.Sim(m, t)
     e.shot_clock = True
@@ -418,8 +418,8 @@ def test_special_power_nugget_native_bombing_consumer_bench_replay():
 
 def test_disguise_model_condition_script_interface():
     """Synthetic interface guard; expiry boundary remains INFERRED, not bench evidence."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_spndisguise', 'a')
     e = sim.Sim(m, t, model=False)
     name = 'SPD base caster'
@@ -443,7 +443,7 @@ def test_disguise_model_condition_script_interface():
 
 @pytest.mark.parametrize('change', ['instant', 'local_power'])
 def test_native_disguise_rejects_unmeasured_configuration(change):
-    import build
+    from modkit import build
     import engine.data.units as simunits
     m, _, _ = build.resolve('engine_spndisguise', 'a')
     own = {u.id: u.xml for u in m.units}
@@ -461,7 +461,7 @@ def test_native_disguise_rejects_unmeasured_configuration(change):
 @pytest.mark.parametrize('change', ['instant', 'unpack', 'local_power'])
 def test_native_transport_disguise_rejects_unmeasured_configuration(change):
     """Do not silently extend settled-bit evidence to other handlers/powers."""
-    import build
+    from modkit import build
     import engine.data.units as simunits
     m, _, _ = build.resolve('engine_spntrans', 'a')
     own = {u.id: u.xml for u in m.units}

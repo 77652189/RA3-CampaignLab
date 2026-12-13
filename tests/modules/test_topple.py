@@ -2,9 +2,9 @@
 fall worked as the reference source has it, a knock or a kill makes it gone its fall plus its SlowDeath delay later --
 deleted in the expire cell, never dying -- and its fields in the frame record where the body's were. On the bench:
 benches/body_death/state/checks.py#engine_topple, engine_propbody (tests/test_simbench_c.py)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simrecord  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simrecord  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import topple  # noqa: E402
 

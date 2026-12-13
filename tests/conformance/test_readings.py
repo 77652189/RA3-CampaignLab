@@ -1,5 +1,5 @@
-"""The conformance runner (ADR 0035 2): every bench's readings (experimental/cnv/checks/<bench>.readings.toml, format in
-experimental/cnv/readings.py) against the plan simulator. One test per group of scenes: each scene runs once, every
+"""The conformance runner (ADR 0035 2): every bench's readings (lab/core/checks/<bench>.readings.toml, format in
+lab/core/audit/readings.py) against the plan simulator. One test per group of scenes: each scene runs once, every
 reading of it is checked in that run; a reading marked mismatch is checked too (it must still not hold). Where the
 engine model is not on this computer the runner runs on the plan simulator's own path: a group whose scene hands a
 player to the skirmish AI is skipped (simai.NoModel), a reading marked mismatch_nomodel is checked as a mismatch."""
@@ -13,14 +13,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / 'experimental' / 'cnv' / f'{name}.py')
+    spec = importlib.util.spec_from_file_location(name, ROOT / 'lab' / 'core' / (name.replace('.', '/') + '.py'))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-readings = _load('readings')
-simai_run = _load('simai_run')
+readings = _load('audit.readings')
+simai_run = _load('simhost.simai_run')
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
 
 GROUPS = readings.groups(readings.load_all())
@@ -34,7 +34,7 @@ def lib():
 
 
 def _rows_of(w):
-    import build                                   # on the path once simai is loaded
+    from modkit import build                                   # on the path once simai is loaded
     labels = [lab for _, lab in w.sim.test.counters]
     counters = {name: 0 for name, _ in w.sim.test.counters} | dict(w.sim.counters)   # never set reads 0, as in game
     headings = {role: math.degrees(body.angle) for role, cast in w.sim.m.cast.items()

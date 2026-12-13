@@ -1,6 +1,6 @@
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 from engine.kernel import interfaces, module, world  # noqa: E402
 
 

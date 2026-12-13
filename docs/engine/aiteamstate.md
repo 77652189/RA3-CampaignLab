@@ -2,7 +2,7 @@
 
 原版进攻队出门后，每 UpdateTime（常见 2 秒）由微操管理器（AIMicroManagerData）重新判一次"队伍状态"：打、清场、撤退、什么都不做……这里写我们上台确认过的两件：**撤退**（RetreatPowerAdvantage 一族）和**交战开关 EngagePassiveTargets**。给关卡线和模拟器用。
 
-测试台探针：`experimental/cnv/benches/ai/tactics/scenes.py#airetreat_bench` + `benches/ai/tactics/checks.py#engine_airetreat`（地图、AI、远处电厂同 `ainamed_bench` 的 ainmfar：一个常开状态派 4 个维和步兵按名字去打南边约 1010 远的电厂）；读数在检查文件开头；模拟器对拍在 `tests/test_simai.py` 末尾。
+测试台探针：`lab/core/benches/ai/tactics/scenes.py#airetreat_bench` + `benches/ai/tactics/checks.py#engine_airetreat`（地图、AI、远处电厂同 `ainamed_bench` 的 ainmfar：一个常开状态派 4 个维和步兵按名字去打南边约 1010 远的电厂）；读数在检查文件开头；模拟器对拍在 `tests/test_simai.py` 末尾。
 
 ## 1. 撤退
 

@@ -1,6 +1,6 @@
 import numpy as np
 
-from experimental.mapgen.edge_miner import measure
+from lab.mapgen.edge_miner import measure
 
 
 def test_edge_measure_respects_side_and_distance_band():

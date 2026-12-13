@@ -5,7 +5,7 @@ import math
 import pytest
 
 import engine.objects.toggle as simtoggle
-import simsmall
+from simhost import simsmall
 from engine.ports.command import Command
 
 

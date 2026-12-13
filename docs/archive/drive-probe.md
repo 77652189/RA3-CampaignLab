@@ -1,6 +1,6 @@
 # 脚本替玩家下命令的探针（ADR 0010 第 1 步）
 
-写于 2026-10-30，关卡线。代码：`experimental/cnv/missions/drive_bench.py`、`experimental/cnv/checks/drive.py`，构建名 `drive_cmd`、`drive_run`、`drive_ai`、`drive_enable`、`drive_idle`（提交 c6e0ac7）。
+写于 2026-10-30，关卡线。代码：`lab/core/missions/drive_bench.py`、`lab/core/checks/drive.py`，构建名 `drive_cmd`、`drive_run`、`drive_ai`、`drive_enable`、`drive_idle`（提交 c6e0ac7）。
 
 **先说结论：ADR 0011（用户 2026-10-30）已经取代了"测试台跑打法脚本"这一条**，灰盒改用模拟器做定性分析。所以这份探针到此为止，不再往下铺 A4 的实机打法脚本；下面的事实留作"以后要实机跑时能不能做"的依据。
 
@@ -39,7 +39,7 @@
 
 ## 四项引擎机制检查（关卡线 2026-10-30，读数写进 `docs/design/flow/mechanics.md`）
 
-检查文件：`experimental/cnv/checks/mech.py`、`missions/mech_bench.py`、`checks/jammer.py` 的 `jam_air`；构建名 `thin_ice`、`shown`、`jammer_air / jammer_jet / jammer_kirov`。都是引擎事实，不是打法测试。
+检查文件：`lab/core/checks/mech.py`、`missions/mech_bench.py`、`checks/jammer.py` 的 `jam_air`；构建名 `thin_ice`、`shown`、`jammer_air / jammer_jet / jammer_kirov`。都是引擎事实，不是打法测试。
 
 | 项 | 结果 | 读数 | 对题卡 |
 |---|---|---|---|

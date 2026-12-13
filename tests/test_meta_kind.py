@@ -6,14 +6,14 @@ import re
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('kind_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('kind_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 
 def test_meta_kind_controls_preserve_real_kind_and_only_remove_inclusion():
-    import build
+    from modkit import build
     import labpaths
     from benches.weapon.impact.checks import engine_knock_relation
     retail_shock = engine_knock_relation()["shared"].retail_shock
@@ -55,8 +55,8 @@ def test_meta_kind_replays_native_dispatch_health_and_neighbour_path(
     Observed collision frame and direction residual are explicit inputs;
     same-frame dispatch INFERRED. No native status or landing-entry claim.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -107,8 +107,8 @@ def test_meta_kind_empty_any_replays_native_no_dispatch(lane, monkeypatch):
     Nominal centre is INFERRED because this run has no shockinfo. All subjects
     are inside Radius50 for this centre; exact collision centre remains gap.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe

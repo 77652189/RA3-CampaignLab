@@ -1,0 +1,278 @@
+# Bench readings of benches/weapon/impact/checks.py#engine_attach (format: lab/core/audit/readings.py).
+
+[[reading]]
+id = "attach_parent_death_complete_status_reading_matches_bench"
+scene = {build = "engine_attach_parent", check = "a", until = 18, shot_clock = true}
+bench = "2026-11-11 engine_attach_parent a: 958/928/48/32."
+proves = "AttachNugget and AttachUpdate: the packed readings capture pre-kill status and post-kill status and survival for the simple and native providers."
+expect = "list(rows[-1].values()) == [958, 928, 48, 32]"
+
+[[reading]]
+id = "attach_status_never_gives_no_collisions"
+scene = {build = "engine_attach_nocoll", check = "n", until = 14, shot_clock = true}
+bench = "2026-11-23 run_queue engine_attach_nocoll n (CampAttachNCN_mcp_1123_135437): 54/36/55/1 -- AttachedObjectStatus 'NO_COLLISIONS NON_AUTOACQUIRABLE' gives only NON_AUTOACQUIRABLE, 'NO_COLLISIONS' alone nothing; a script-set NO_COLLISIONS stays on the attached child as on a free one."
+proves = "AttachUpdate: AttachedObjectStatus never gives NO_COLLISIONS, in either order (engine/modules/attach.py); nothing clears a script-set one while attached."
+expect = "list(rows[-1].values()) == [54, 36, 55, 1]"
+
+# Bench readings of benches/weapon/impact/checks.py#engine_cryo (format: lab/core/audit/readings.py; runner: tests/conformance).
+# The freeze (sim.Sim.chill, SecondaryDamageTracker): bench 2026-11-09 (the bench ran it on probe_range, the simulator
+# on Niagara's west field -- the copter's flight differs, the tracker does not).
+
+[[reading]]
+id = "cryo_a_frozen_tank_melts_334_frames_after_the_beam_whatever_the_beam"
+item = "物体模块 Behaviors/SecondaryDamageTracker"
+scenes = {one = {build = "engine_cryo", check = "one", until = 91}, two = {build = "engine_cryo", check = "two", until = 91}}
+bench = """\
+One cryocopter / two on a Hammer (550), the beam cut by script 34 s after the order. 先冻 / 冻住 / 化冰 = 139 / 705 / \
+334 (one), 79 / 765 / 334 (two): frozen until 844 frames after the order either way, melting 334 frames (= (1100 - 550) \
+/ 25 a second, the 200 % cap) once the beam is gone. The simulator's flight to the target is slower (first frozen \
+189 / 90) (bench 2026-11-09)"""
+proves = "sim chill (SecondaryDamageTracker): frozen to 844 frames after the order, melts 334 frames after the beam, two beams freeze sooner"
+let = {o = "[one[-1][k] for k in ('先冻', '冻住', '化冰')]", t = "[two[-1][k] for k in ('先冻', '冻住', '化冰')]"}
+expect = [
+    "all(abs(f + h - 844) <= 10 and abs(m - 334) <= 6 for f, h, m in (o, t))",
+    "t[0] < o[0]",
+]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_lift and benches/weapon/impact/checks.py#engine_liftretail (format: lab/core/audit/readings.py;
+# runner: tests/conformance). engine_lift / engine_liftretail are status snapshots (LIFTED_INTO_AIR at 7 s / 18 s, or
+# ever latched); engine_lift_probe counts the lifted frames frame by frame and carries 物体模块 Behaviors/LiftObjectUpdate.
+# Its gaps: renewal's MaxTimeLifted cap from module evidence only (D50), the 28 / 40 clearing edge INFERRED, the
+# landing weapon's damage, sideways drift while lifted.
+
+[[reading]]
+id = "the_two_lifted_lanes_keep_the_bit_at_7_s_and_18_s"
+scene = {build = "engine_lift", check = "a", until = 22, shot_clock = true}
+bench = "engine_lift a (first bench, the check's docstring): base / high / order / removed packed 1099 / 11001099 / 11001099 / 1099 at 20-22 s (early*1e7 + late*1e6 + alive*1000 + HP%)"
+proves = "ActivateLiftObjectNugget: one 10 UNRESISTABLE hit lifts a VEHICLE only when the caster has LiftObjectUpdate; Lifetime 2 s and 0.2 s alike keep LIFTED_INTO_AIR through 18 s without a SoftLandingWeapon (the timer's release does not clear it)"
+expect = "vals(rows)[-1] == [1099, 11001099, 11001099, 1099]"
+
+[[reading]]
+id = "the_soft_landing_clears_the_late_bit"
+scene = {build = "engine_lift", check = "landing", until = 22, shot_clock = true}
+bench = "engine_lift landing (second bench): 1099 / 10001099 / 10001099 / 1099 -- the stock JapanCommandoSoftLanding on the caster's module clears the bit by 18 s, not by 7 s"
+proves = "LiftObjectUpdate SoftLandingWeapon: a 28-high lift's landing takes LIFTED_INTO_AIR off (simunits.LiftTimers: the fall from engine_lift_probe; the 28 / 40 edge INFERRED)"
+expect = "vals(rows)[-1] == [1099, 10001099, 10001099, 1099]"
+
+[[reading]]
+id = "a_28_high_soft_landing_clears_28_frames_after_the_hit_and_a_bare_one_never"
+scene = {build = "engine_lift_probe", check = "fall", until = 13, shot_clock = true}
+bench = "CampLPFall_mcp_1111_202526 PASS (work/logs/a169_liftfall.log): lifted frames base / soft / bare / long 0 / 28 / 143 / 143 at s13-14, soft stuck at 28 from s6, bare and long still counting (the ra3ext probe: hit frame 93, soft released at 100 from +28, lands 120)"
+proves = "LiftObjectUpdate: TimeIncrement 0.5 s lifts 7 frames at LiftVelocity 4 (28 up), the SoftLandingWeapon's landing (knock-back's fall, 20 frames) clears LIFTED the frame after (7 + 20 + 1); without SoftLandingWeapon, or from 60 up, the bit stays (simunits.LiftTimers)"
+item = "物体模块 Behaviors/LiftObjectUpdate"
+let = {last = "vals(rows)[-1]", before = "vals(rows)[-3]"}
+expect = ["last[:2] == [0, 28]", "last[2] == last[3] > before[2]", "last[2] >= 60"]
+
+[[reading]]
+id = "a_lift_capped_at_28_lands_soft_and_40_up_keeps_the_bit"
+scene = {build = "engine_lift_probe", check = "height", until = 13, shot_clock = true}
+bench = "CampLPHeight_mcp_1111_203104 PASS (work/logs/a169_liftheight.log): lifted frames lowlong / long / mid / soft 36 / 136 / 136 / 28 at s14, lowlong stuck at 36 from s7, long and mid still counting"
+proves = "LiftObjectUpdate MaxElevationFromGround: 1 s (15 frames) capped at 28 lands soft at 15 + 20 + 1 = 36; 0.7 s (10 frames, 40 up) and 1 s to 60 keep LIFTED (the 28 / 40 edge INFERRED: SOFT_TOP); the site does not matter (soft on long's old site, 28 again)"
+item = "物体模块 Behaviors/LiftObjectUpdate"
+let = {last = "vals(rows)[-1]", before = "vals(rows)[-3]"}
+expect = ["[last[0], last[3]] == [36, 28]", "last[1] == last[2] > before[1]", "last[1] >= 60"]
+
+[[reading]]
+id = "native_ground_lifts_latch_on_yuriko_and_both_crewed_hosts"
+scene = {build = "engine_liftground", check = "a", until = 19, shot_clock = true}
+bench = "CampLiftGndA_mcp_1116_142008: s15-26 = 11 / 111 / 111 / 10 (ever LIFTED + alive*10 + crew ENCLOSED*100; the deleted-nugget Yuriko 10), work/re/c_liftretail_report.md"
+proves = "ActivateLiftObjectNugget through the three retail ground hosts' own filters (Rule ANY with Include / Exclude / StatusBitFlagsExclude / ExcludeThing); the crewed IFV / turret swap to the crew's Uprade_IFV_PsyonicCrush guns (the occupied container's CONTAINER_OCCUPIED forbids their default ones)"
+expect = "vals(rows)[-1] == [11, 111, 111, 10]"
+
+[[reading]]
+id = "native_air_lifts_kill_without_a_latched_bit"
+scene = {build = "engine_liftair", check = "a", until = 19, shot_clock = true}
+bench = "CampLiftAirA_mcp_1116_142206: s15-26 = 0 / 100 / 100 / 10 -- the three retail air targets died and never latched LIFTED, the deleted-nugget control lived"
+proves = "the anti-air Lift weapons on Twinblades, Yuriko's own and the crewed IFV's (its own hardpoint 2): the plane branch, the caster's AirplaneCrashWeapon fired on the plane -- it dies and never latches LIFTED (engine/combat/lift.py; the death frame INFERRED at the hit); the deleted-nugget control lives"
+item = "武器效果 ActivateLiftObjectNugget"
+expect = "[vals(rows)[-1][i] for i in (0, 1, 3)] == [0, 100, 10]"
+
+[[reading]]
+id = "the_crewed_turret_lifts_a_plane_with_its_secondary_line"
+scene = {build = "engine_liftair", check = "a", until = 19, shot_clock = true}
+bench = "CampLiftAirA_mcp_1116_142206: the order lane (crewed AlliedBaseDefense) 100 -- its plane died"
+proves = "the turret's one hardpoint holds the ground crush as PRIMARY and the anti-air one as SECONDARY under the same upgrade: the game takes the SECONDARY line against a plane (a slot fires the first of its allowed lines that can take the target: simunits.pick_weapons' lines, engine.orders.target.picks; A371 -- before, one line a slot, sim 110)"
+expect = "vals(rows)[-1][2] == 100"
+
+[[reading]]
+id = "native_terror_attaches_and_dies_with_a_script_killed_parent"
+scene = {build = "engine_attachterror", check = "a", until = 24, shot_clock = true}
+bench = "CampAttTerrorA_mcp_1115_225900: s14-s20 = 127000 / 127000 / 3000 / 3000, s20-s31 = 127007 / 127000 / 3006 / 3002 (work/re/c_attachterror_report.md)"
+proves = "the retail Terror Drone's melee AttachNugget (Relationship / ExcludeThing filter) with its whole retail AttachUpdate block (engine/modules/attach.py TERROR): attached, the child ATTACHED / ENCLOSED / UNATTACKABLE and the parent VEHICLE_ATTACHED / BOOBY_TRAPPED; a script-killed parent takes the child with it (DIE_WHEN_PARENT_DIES_FROM_NOT_ME, Sim.attachment_tick); the deleted-nugget lanes never attach"
+item = "武器效果 AttachNugget:恐怖机器人近战"
+expect = ["any(v == [127000, 127000, 3000, 3000] for t, v in zip(times, vals(rows)) if 14 <= t < 16)", "vals(rows)[-1] == [127007, 127000, 3006, 3002]"]
+
+[[reading]]
+id = "native_terror_dies_when_its_parent_is_under_repair"
+scene = {build = "engine_attachterror", check = "f", until = 24, shot_clock = true}
+bench = "CampAttTerrorF_mcp_1127_191535: s18-s25 = 133 / 133 / 109 / 109 (A420; 16 s UNDERGOING_REPAIR on the base / high / order parents, the high one UNDER_IRON_CURTAIN from 15 s)"
+proves = "the retail Terror Drone's DIE_WHEN_PARENT_HAS_FORBIDDEN_STATUS: a parent UNDERGOING_REPAIR kills the attached drone and its VEHICLE_ATTACHED / BOOBY_TRAPPED go; a curtain on the parent does not spare it; the bit on an unlinked parent kills nothing (engine/combat/attach.py ends_gone)"
+expect = "vals(rows)[-1] == [133, 133, 109, 109]"
+
+[[reading]]
+id = "native_terror_under_its_own_curtain_outlives_the_repair"
+scene = {build = "engine_attachterror", check = "g", until = 24, shot_clock = true}
+bench = "CampAttTerrorG_mcp_1127_191417: s18-s25 = 163 / 163 / 109 / 109 (A420; base: the drone UNDER_IRON_CURTAIN at 15 s, its parent UNDERGOING_REPAIR at 16 s; high: the parent's curtain alone)"
+proves = "IgnoreForbiddenParentStatusStatus UNDER_IRON_CURTAIN is read on the drone itself: curtained, it stays attached (its parent VEHICLE_ATTACHED / BOOBY_TRAPPED) through the repair bit"
+expect = "vals(rows)[-1] == [163, 163, 109, 109]"
+
+[[reading]]
+id = "native_terror_eats_its_parent_and_takes_the_next_car"
+scene = {build = "engine_attachterror", check = "h", until = 42, shot_clock = true}
+bench = "CampAttTerrorH_mcp_1127_202740: at the 40 s sample 70320 / 10320 / 10516 / 10182 (A423; 550-health Hammers, ordered at 6 s; sim 70317 / 10317 / 10511 / 10183)"
+proves = "the retail Terror Drone eats a full-health Hammer to death itself (frame 320 from the order; INTERNAL_DESTRUCTION is its own death type, so DIE_WHEN_PARENT_DIES_FROM_NOT_ME spares it: Sim.attachment_tick's last_by), lives with ATTACHED / ENCLOSED cleared, and as an idle unit takes a car 60 away 14 frames later; without the AttachNugget it never hurts the parent"
+item = "物体模块 Behaviors/AttachUpdate:恐怖机器人"
+let = {late = "next(v for v in vals(rows) if v[1] >= 10000)"}
+expect = ["abs(late[1] - 10320) <= 4", "late[0] - late[1] == 60000", "10500 <= late[2] < 20000", "8 <= (late[2] - late[3]) - (late[1] - 10000) <= 20"]
+
+[[reading]]
+id = "native_c4_attaches_marks_and_a_forbidden_parent_takes_the_mark_alone"
+scene = {build = "engine_attachc4", check = "a", until = 24, shot_clock = true}
+bench = "CampAttC4A_mcp_1116_031232: s8 on 11 / 10024 / 10030 / 10028 (work/re/c_attachc4_report.md)"
+proves = "Tanya's slot takes its C4 line against a vehicle (A371); the retail C4 AttachNugget (Radius 1, StatusBitFlagsExclude) with its whole retail AttachUpdate block (engine/modules/attach.py C4): linked, the parent MARCH_OF_DEATH, the detonation kills it and the child lives; a parent with a script-set EXPLOSIVES_ATTACHED (ForbiddenParentStatus) gets MARCH_OF_DEATH and no link; the deleted-nugget lanes never attach"
+item = ["武器效果 AttachNugget:谭雅C4", "物体模块 Behaviors/AttachUpdate:谭雅C4"]
+expect = "vals(rows)[-1] == [11, 10024, 10030, 10028]"
+
+[[reading]]
+id = "native_c4_without_its_parent_gate_links_the_marked_parent_too"
+scene = {build = "engine_attachc4", check = "b", until = 24, shot_clock = true}
+bench = "CampAttC4GateB_mcp_1116_031536: s8-s25 = 11 / 10024 / 15 / 10028 (work/re/c_attachc4_report.md)"
+proves = "only ForbiddenParentStatus deleted from the modules: the EXPLOSIVES_ATTACHED parent is linked and blown up as the normal one (the gate refuses the link, not the attack)"
+item = ["武器效果 AttachNugget:谭雅C4", "物体模块 Behaviors/AttachUpdate:谭雅C4"]
+expect = "vals(rows)[-1] == [11, 10024, 15, 10028]"
+
+[[reading]]
+id = "native_mine_attaches_where_it_is_born_and_a_forbidden_parent_takes_it_too"
+scene = {build = "engine_attachmine", check = "a", until = 14, shot_clock = true}
+bench = "CampAttMineA_mcp_1116_145613: s9-s19 = 111 / 110 / 111 / 110 (work/re/c_attachmine_report.md)"
+proves = "the retail SovietMagneticBomb made on the parent: its FireWeaponUpdate's AttachNugget (Radius 10, an area attach at its feet) with its whole retail AttachUpdate block (engine/modules/attach.py MINE) links it to the parent, a parent with a script-set SPECIAL_ARMOR_ACTIVE too (ForbiddenTargetObjectStatus does not gate this path); the deleted-nugget lanes never attach"
+item = "武器效果 AttachNugget:磁力炸弹"
+expect = "vals(rows)[-1] == [111, 110, 111, 110]"
+
+[[reading]]
+id = "native_mine_attaches_to_a_parent_with_all_three_forbidden_statuses"
+scene = {build = "engine_attachmine", check = "b", until = 14, shot_clock = true}
+bench = "CampMineGateB_mcp_1116_150137: s9-s19 = 111 / 110 / 7111 / 7110 (work/re/c_attachmine_report.md)"
+proves = "the parent holds AIRBORNE_TARGET, VEHICLE_ATTACHED and SPECIAL_ARMOR_ACTIVE (each latched before the mine is born) and the retained mine still attaches"
+item = "武器效果 AttachNugget:磁力炸弹"
+expect = "vals(rows)[-1] == [111, 110, 7111, 7110]"
+
+[[reading]]
+id = "burst_drone_rides_its_parent_and_the_dummy_power_idles_it_where_it_lands"
+scene = {build = "engine_burst", check = "a", until = 27, shot_clock = true}
+bench = "CampBurstA_mcp_1128_181622: s26.4-s30.8 = 1013 / 11100 / 1013 / 11010 (work/logs/a441_burst_a.log)"
+proves = "the retail burst drone ordered onto a Hammer leaps on it: its warhead's AttachNugget links it (drone ATTACHED, parent VEHICLE_ATTACHED, the drone rides the parent's 400 drive); the nugget deleted, the dummy SpecialPowerNugget idles it where it landed; both deleted, it stays on its attack and follows"
+item = ["武器效果 AttachNugget:爆破无人机", "武器效果 SpecialPowerNugget:附着dummy消费者", "物体模块 Behaviors/AttachUpdate:爆破无人机"]
+expect = "vals(rows)[-1] == [1013, 11100, 1013, 11010]"
+
+[[reading]]
+id = "burst_drone_parent_drives_at_half_speed"
+scene = {build = "engine_burst", check = "a", until = 25, shot_clock = true}
+bench = "CampBurstA_mcp_1128_181622: s7.0-s16.67 = 3 / 0 / 3 / 0, s17.33-s25.73 = 3 / 10000 / 3 / 10000"
+proves = "the drone's AttributeModifierAuraUpdate AffectAttacheeOnly puts its 50 % SPEED on the parent it rides: the carrying Hammers are short of the goal 5 s after the drive, the free ones there"
+expect = "vals(rows)[-1] == [3, 10000, 3, 10000]"
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_arc (format: lab/core/audit/readings.py; runner: tests/conformance).
+# engine_knock_kami (A393): counters yuri man, yuri near, rocket man, rocket near -- still on the spot (a 3 box);
+# yuri's V4 carries the kamikaze's MetaImpactNugget verbatim, rocket's without ShockWaveArc; near 12 east.
+
+[[reading]]
+id = "the_kamikazes_arc_shock_at_a_projectiles_detonation_reaches_no_one"
+scene = {build = "engine_knock_kami", check = "a", until = 20, shot_clock = true}
+bench = "CampKKamiA_mcp_1126_211950 (11-26, A393): 1 1 1 1 to s10.87, 1 1 0 0 from s11.73 to the end; ra3ext: rocket's two shocked at frame 174 (centre the detonation (2300, 3750, 219)), yuri's none -- as predicted from engine_knock_arc b"
+proves = "engine/data/units MetaImpact parse (Arc + LEECHED_TARGET_ACTIVE + STUNNED*, no filter) + engine/combat/meta_impact.launch: an arc shock at a projectile's detonation shocks no grounded body; without the arc the same shock knocks both"
+item = "武器效果 MetaImpactNugget:弹体爆心弧"
+expect = ["vals(rows)[-1] == [1, 1, 0, 0]", "vals(rows)[10] == [1, 1, 1, 1]"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_delay (format: lab/core/audit/readings.py; runner: tests/conformance).
+# Counters (b): rocket hit, strong hit (full-health script frames, +1000 at the 1% loss), rocket home, strong home
+# (script frames each neighbour still on its spot). a's raw trajectory is in work/re/c_meta_delay/ (private).
+
+[[reading]]
+id = "a_delayed_shock_goes_off_its_delay_plus_one_frames_after_the_collision"
+scene = {build = "engine_knock_delay", check = "b", until = 20, shot_clock = true}
+bench = "CampKDB_mcp_1125_184149 (A380): 1174 / 1173 / 204 / 192 from s14 to the end (the shocks 204 / 192 as a's raw ra3ext.log); sim 1169 / 1169 / 199 / 188 -- its rocket lands 5 / 4 frames early (the curve's arrival, not this slice)"
+proves = "MetaImpactNugget ShockwaveDelaySeconds (engine/combat/meta_impact: detonate queues, tick sends; simunits.meta_impact_delay_frames): the shock waits ceil(float32 seconds * 15) + 1 frames from the collision -- 1.9 s 30, 1.2 s 19 -- at the collision's centre; damage stays immediate"
+item = "武器效果 MetaImpactNugget:普通延迟"
+let = {v = "vals(rows)[-1]"}
+expect = ["v[0] > 1000 and v[1] > 1000", "v[2] - (v[0] - 1000) == 30", "v[3] - (v[1] - 1000) == 19"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_filter (format: lab/core/audit/readings.py; runner: tests/conformance).
+# Counters (check c): yuri home, rocket home -- 1 Hammer + 2 infantry + 4 near + 8 Tesla Trooper for each one still
+# on its spot (a 3 box).
+# yuri carries MagneticSingularityWeapon's MetaImpactNugget verbatim (inverted, Rule ALL Exclude AIRCRAFT INFANTRY,
+# IncludeThing Terror Drone / Tesla Trooper, StatusBitFlagsExclude UNDER_IRON_CURTAIN); rocket the same without the
+# filter. 'near' is an iron-curtained Hammer 80 east of the victim.
+
+[[reading]]
+id = "c_the_magnetic_singularity_pulls_the_hammer_and_tesla_trooper_not_infantry_or_the_iron_curtain"
+scene = {build = "engine_knock_filter", check = "c", until = 24, shot_clock = true}
+bench = "CampKFilterC_mcp_1126_230211 (11-26, A394, head cd21d5a8): 15 15 to s11.53, 6 0 from s12.0 to s27.2 -- as predicted (yuri: the infantry and the iron-curtained Hammer stay; rocket: all four pulled)"
+proves = "engine/data/units MetaImpact parse + engine/combat/meta_impact.launch: InvertShockWave pulls; SpecialObjectFilter Rule ALL Exclude AIRCRAFT INFANTRY with IncludeThing (Terror Drone, Tesla Trooper) over the kind exclusion, StatusBitFlagsExclude UNDER_IRON_CURTAIN rejects the iron-curtained Hammer; without the filter all four are pulled"
+item = "武器效果 MetaImpactNugget:磁暴反向筛选"
+expect = ["vals(rows)[-1] == [6, 0]", "vals(rows)[5] == [15, 15]"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_oni (format: lab/core/audit/readings.py; runner: tests/conformance).
+# Counters: melee in, melee out, rush beyond, rush before -- each man still on his spot (a 3 box), 1 / 0.
+# Each shock's centre and speed is in the run's ra3ext.log and the check's docstring (module test:
+# tests/modules/test_nugget_meta_impact_self.py).
+
+[[reading]]
+id = "king_onis_arc_shocks_go_off_at_its_feet_and_reach_82_degrees_off_its_line"
+scene = {build = "engine_knock_oni", check = "a", until = 12, shot_clock = true}
+bench = "CampKOniA_mcp_1126_211718 (11-26, A393): 1 1 1 1 to s5.87, 0 0 0 0 from s6.6 to the end (one shot at frame 92); predicted 0 1 0 1 (half-angle arc / 2, the rush centred on its target): wrong"
+proves = "engine/data/units MetaImpact parse (Arc + LEECHED_TARGET_ACTIVE + STUNNED* + Rule ANY Include INFANTRY) + engine/combat/meta_impact.launch / host: an instant arc shock is centred on the shooter's feet with or without DamageDealtAtSelfPosition, the arc's half-angle is the arc (135d takes the man 82 deg off)"
+item = ["武器效果 MetaImpactNugget:鬼王瞬发弧"]
+expect = ["vals(rows)[-1] == [0, 0, 0, 0]", "vals(rows)[5] == [1, 1, 1, 1]"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_psy (format: lab/core/audit/readings.py; runner: tests/conformance).
+# Counters: yuri near, yuri tank, rocket near, rocket tank -- script frames each neighbour (a man 40 east, a
+# 0-resistance Hammer copy 40 west of the rocket's target) still on its spot.
+
+[[reading]]
+id = "a_the_psyonic_blasts_rule_none_infantry_filter_shocks_the_man_not_the_tank"
+scene = {build = "engine_knock_psy", check = "a", until = 23, shot_clock = true}
+bench = "engine_knock_psy__a (11-26, A391, head 41a16f4f): yuri near 190 from s13.07, yuri tank 196 ... 347 at s23 (never moves); rocket (the filter removed) near 191, tank 190 from s13.07. Predicted the other way (NONE = none of the kinds): wrong"
+proves = "engine/data/units MetaImpact parse + engine/combat/meta_impact.launch: SpecialObjectFilter Rule NONE Include INFANTRY (+ StatusBitFlagsExclude NO_COLLISIONS) shocks infantry only; ShockWaveClearRadius false (the SDK default) changes nothing; the 1 s delay as Katana's"
+item = "武器效果 MetaImpactNugget:步兵筛选延迟"
+expect = ["len(set(win(15, 22, 'yuri near'))) == 1", "win(22, 22, 'yuri tank')[0] > win(15, 15, 'yuri tank')[0] + 90", "len(set(win(15, 22, 'rocket near'))) == 1", "len(set(win(15, 22, 'rocket tank'))) == 1", "win(15, 15, 'yuri near')[0] < 200"]
+
+# Bench readings of benches/weapon/impact/checks.py#engine_knock_self (format: lab/core/audit/readings.py; runner: tests/conformance).
+# Counters: a retail man / side, plain man / side health; b the same four "still on its spot" (a 3 box).
+# Each shock's speed and landing is in the run's ra3ext.log and the check's docstring.
+
+[[reading]]
+id = "the_shotgun_from_its_own_spot_hurts_the_man_in_line_not_the_one_beside"
+scene = {build = "engine_knock_self", check = "a", until = 12, shot_clock = true}
+bench = "CampKSelfA_mcp_1124_225511: retail man / side, plain man / side = 74 / 100 / 74 / 100 from s6.47 to the end (one shot at frame 92)"
+proves = "DamageNugget of a DamageDealtAtSelfPosition shotgun (Radius 155, DamageTaperOff 25, DamageArc 5d): 25 ahead takes 38.3 of 150, 32 off at 39 deg nothing; removing ShockWaveArc changes no damage"
+expect = "vals(rows)[-1] == [74, 100, 74, 100]"
+
+[[reading]]
+id = "the_shotgun_shocks_from_its_feet_along_its_line"
+scene = {build = "engine_knock_self", check = "b", until = 12, shot_clock = true}
+bench = "CampKSelfB_mcp_1124_231636: retail man / side, plain man / side still on their spot = 1 1 1 1 to s5.93, 0 1 0 0 from s6.47 to the end"
+proves = "MetaImpactNugget of the shotgun (engine/combat/meta_impact.fire_at_self): centred on the shooter's feet, the 5d arc about its line -- the man 25 ahead is knocked off his spot, the side man 39 deg out stays; with only ShockWaveArc removed the side man is knocked too"
+expect = "vals(rows)[-1] == [0, 1, 0, 0]"
+item = "武器效果 MetaImpactNugget:散弹自身弧"
+
+# engine_knock_selfd (A381, Omega's spelling): counters stay hit, stay home, moved hit, moved home -- hit = the man's
+# full-health script frames (+1000 at the loss), home = the side man's frames still on his spot (a 3 box).
+
+[[reading]]
+id = "a_delayed_shock_from_the_shooters_feet_stays_where_it_fired"
+scene = {build = "engine_knock_selfd", check = "a", until = 12, shot_clock = true}
+bench = "CampKSelfDA_mcp_1125_221002: 1092 111 1092 111 from s7.53 to the end; ra3ext: every shock at frame 111 (= 92 + 19), moved's centred (2300, 3300) where it fired, not (2300, 3150) where it was teleported; the shooters not shocked"
+proves = "MetaImpactNugget of a DamageDealtAtSelfPosition weapon with ShockwaveDelaySeconds (engine/combat/host -> meta_impact.fire_at_self, Damage's queue): the delayed shock goes off at the shooter's feet at the shot, wherever it is when the delay runs out"
+item = "武器效果 MetaImpactNugget:自身延迟"
+let = {v = "vals(rows)[-1]"}
+expect = ["v[0] > 1000 and v[2] > 1000", "v[1] == v[3] < 150"]
+
+[[reading]]
+id = "a_delayed_shock_from_the_shooters_feet_goes_off_its_delay_plus_one_frames_after_the_shot"
+scene = {build = "engine_knock_selfd", check = "a", until = 12, shot_clock = true}
+bench = "CampKSelfDA_mcp_1125_221002: home - (hit - 1000) = 111 - 92 = 19 both lanes (1.2 s: D 18 + 1)"
+proves = "the at-self shock's queue (as the Katana's, benches/weapon/impact/readings.toml#engine_knock_delay) and the side man off his spot on the shock frame"
+let = {v = "vals(rows)[-1]"}
+expect = ["v[1] - (v[0] - 1000) == 19"]
+mismatch = "sim 1092 113: its shock goes off at frame 111 too, but the at-self trajectory's first samples (A363's landing on the 20 grid, INFERRED: the side man falls back to (+20, 3320) while ra3ext's v is +y) keep him in his 3 box two frames longer"

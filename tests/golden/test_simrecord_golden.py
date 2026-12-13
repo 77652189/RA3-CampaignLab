@@ -1,6 +1,6 @@
 """The golden layer (docs/engine/testing.md): each simrecord fixed task, recorded frame by frame on the base commit and
 on this checkout, must read the same line for line. How the base is chosen, where records go and how a commit
-declares an intended change: experimental/testbench/golden.py. A replay (tests/replay_tests.txt): both sides take
+declares an intended change: lab/testbench/golden.py. A replay (tests/replay_tests.txt): both sides take
 minutes the first time, then come from the cache."""
 import importlib.util
 from pathlib import Path
@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('golden', ROOT / 'experimental' / 'testbench' / 'golden.py')
+_spec = importlib.util.spec_from_file_location('golden', ROOT / 'lab' / 'testbench' / 'golden.py')
 golden = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(golden)
 

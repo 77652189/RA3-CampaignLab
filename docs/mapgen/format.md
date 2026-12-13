@@ -82,7 +82,7 @@
 - 陆块可用 `kit` 指定原厂库里的套件 ID，例如在山镇的住宅以外给装卸岸指定 `StPetersburg_ST`。它决定块的地表、真楼、装扮及从该块向下看的陆崖。未命名的子块随父块继承套件。省略时用 `build()` 的默认套件。道路模型仍由 `road_kit` 选用。
 - 冬季陆块可用 `snow`（开阔雪地）、`snow_woodland`（积雪林地）、`ice`（可走的结冰地面）。三种用途用原厂冬季地表，林地沿块的边缘向内成团种树，树种来自块的套件。用点与“放得下”关系保留建造和矿场净空。裂冰之间的开水用水块。
 - 可用界把同一片水分成外锚地、港口等命名块。相邻水块共用水面和水底，岸坡沿陆水外缘生成。基础状态的水内界和过口如果声明 `pass`，须保留 `ship`。要封航道，画出陆岸。要等事件才进港，用状态扣住航令。默认岸坡每横走 10 降高 4。陆地在 3 档（世界高度 210）时，从湾缘到最深处要约 200 世界单位才能达到海底 130（比水面低 70）。若两边都有岸，湾宽先留出约 400，再按实际轮廓查格子。
-- 路宽档用 `alley`、`street`、`avenue`。路的折线实交处接成路口，整个路网必须连成一片，每段须在块内或沿块边。接到路或界的端点自动接合。只有 `ends` 明列的 `start`、`end` 可以悬空。含住宅、旧城、商业、工业或广场的设计省略 `road_kit` 时用 `New_York_NY`。其余设计省略套件时，每段道路须沿着明确写了 `ground_texture` 的陆块，跨水路段需要模型套件。弯道与路口要匹配[套件接口](../../experimental/mapgen/roads.py)。
+- 路宽档用 `alley`、`street`、`avenue`。路的折线实交处接成路口，整个路网必须连成一片，每段须在块内或沿块边。接到路或界的端点自动接合。只有 `ends` 明列的 `start`、`end` 可以悬空。含住宅、旧城、商业、工业或广场的设计省略 `road_kit` 时用 `New_York_NY`。其余设计省略套件时，每段道路须沿着明确写了 `ground_texture` 的陆块，跨水路段需要模型套件。弯道与路口要匹配[套件接口](../../lab/mapgen/roads.py)。
 - `New_York_NY` 沿原线和原宽铺灰沥青。带 `texture` 的 `corridors` 也叠加街段、车道线、路缘和人行道。汇合处让开交叉车道，斜坡上只留底层铺装。未指定贴图的城区块默认铺人行道或混凝土。住宅和旧城的自动地段先保留原有建筑，再在临街空处补楼，其余作停车区或铺装后院。停车位、街边设施和补楼都由原版纽约的取样指导，并按路线净空择位。
 - 跨水的实桥用一条 `street` 直路贯穿水块，两端沿同一方向各留一段干平引道。两端落在等高陆地，桥位的岸界让道路贯穿，避开封闭的码头界。展开用 `HB_Bridge_02`，桥面可走宽 120，跨度按两端各 75 加每节 150 向上配整；多出的长度平分进两边引道。桥下须有原厂水翼艇需要的宽 36、净高 20。默认水面 200 下，两岸取 4 档可满足净高。铁路来路可用可走桥配货运站场，展开器目前只有这一种桥面。
 - 矩形外框外的镜头缓冲区延续边缘陆块的地势、地表和套件。水块接到矩形外框时，水域也向同一侧延伸，自动展开的干岸地势随水延续到栅格边缘。陆海相接处的斜岸从最近的干岸高度降坡，画在低处的沙滩可与高岸、桥台使用同一水位。手写 `TerrainPlan.water` 自己控制水面边缘，须保留完整设计水域和原水位。通行关系仍按设计面裁范围。
@@ -104,7 +104,7 @@
 - 节点的 `group.id` 可选库里同 ID 的成套件，`sprigs` 的第三个偏移量可写物件相对节点的朝向角度。`first_fit` 可沿备选偏移尝试成组动作，放成功即停。
 - 边带可用 `cycle` 给出各站循环使用的节点，起相位由块种子决定，`first` 仍可指定首站。`road_surface.ramp_infill` 用指定贴图处理坡面上无模型遮盖的道路补片。
 - 实测 `measurement` 记录各原版图的样本数、距离和相邻站距的四分位数、物件族频数，以及借用过的套件。`profile` 给生成器使用的世界单位站距、各族距离带与可安全放置的模板权重。先试第 25–75 百分位距离，被净空或碰撞拦下再试第 75–95 百分位。仅记录证据时保留原配方。
-- `python -X utf8 -m experimental.mapgen.edge_miner <规格.json>` 用共享零售读图器在规格旁生成 `dressing.json`。规格指定底表、各套源图、边的取样条件、独立证据下限和借用顺序。带 `cliffs` 的规格重建同目录的 `cliffs.json` 和 `cliff_borrowing.json`。
+- `python -X utf8 -m lab.mapgen.edge_miner <规格.json>` 用共享零售读图器在规格旁生成 `dressing.json`。规格指定底表、各套源图、边的取样条件、独立证据下限和借用顺序。带 `cliffs` 的规格重建同目录的 `cliffs.json` 和 `cliff_borrowing.json`。
 
 ### 地段
 
@@ -115,7 +115,7 @@
 - `contents.buildings` 和 `contents.scattered_props` 按模板计实例。`set_pieces` 是候选组合，有 `anchor`、`count` 和一份实测 `relative_transforms`（伴随件的 `template`、`dx`、`dy`、`dz`、`angle_deg`）。地标或街具 60 单位内至少有两件伴随物才记作候选，同锚点和同伴随模板组合计次数。`reserved_empty` 数的是内部无内容、占地、停车面或内部围挡的样本。该样本计数可给设计要求的留空地段提供依据。
 - `mix_by_use` 按街区用途列地段类型及次数。`evidence` 按原版图列样本代号、源包及包内路径、解压后的地图 SHA-256 和街区读数。每街区有连通面编号、用途、净格数、楼占格数、每类段数，以及距物件和围挡指定净距后的最大单片空地格数。一格为 10×10 世界单位。
 
-从仓库根运行 `python -X utf8 -m experimental.mapgen.lot_miner <规格.json> [<另一规格.json>]` 重写该表。每份规格包含 `kit`、`min_lot_cells`、`open_clearance`、`parking_models` 和 `maps`。停车模型值用 `null` 表示整片车位，混合模型用 `[轴, 偏移, 方向]` 记模型局部坐标里的车道半平面（轴为 0 或 1，方向为 1 或 −1）。每张图给 `map`（证据代号）、`archive`、`inner`、`exclude`（取样排除的街区编号）、`default_use` 和 `uses`（用途到街区编号列表的覆盖）。一次重建传入该表需要的所有规格。
+从仓库根运行 `python -X utf8 -m lab.mapgen.lot_miner <规格.json> [<另一规格.json>]` 重写该表。每份规格包含 `kit`、`min_lot_cells`、`open_clearance`、`parking_models` 和 `maps`。停车模型值用 `null` 表示整片车位，混合模型用 `[轴, 偏移, 方向]` 记模型局部坐标里的车道半平面（轴为 0 或 1，方向为 1 或 −1）。每张图给 `map`（证据代号）、`archive`、`inner`、`exclude`（取样排除的街区编号）、`default_use` 和 `uses`（用途到街区编号列表的覆盖）。一次重建传入该表需要的所有规格。
 
 ## 过口与状态
 
@@ -153,13 +153,13 @@
 
 种子是非负整数。块可显式写 `seed`，否则用 UTF-8 字符串 `全图种子:块ID` 的 SHA-256 前 8 字节转成大端无符号整数。全图种子默认 0。展开按 ID 排序，修补目标用 `块ID.类别.语义槽位`。先用无补丁的全量构建在 `built.scenery_slots` 查看槽位和原始摆放。带补丁的全量构建中，`built.scenery_slots` 反映补丁执行后的摆放。删除后的槽位从字典移除。槽位以摆放位置与用途确定，插入其他位置的物件时保持原名。每槽一条修补，支持 `move` 加 `at`、`delete`、`replace` 加 `with`。展开时须核对实际槽位是否存在。
 
-从仓库根运行 `python -X utf8 -m experimental.mapgen.design design.json`。结构错误给出对象 ID 和规则，文件级错误用 `$` 定位。通行关系按块、过口和实交道路图返回 `pass` 或 `fail`。其余关系返回 `needs the grid`，留给展开后的格子检查。坡长、地表素材和楼的净空也要在展开后核对。
+从仓库根运行 `python -X utf8 -m lab.mapgen.design design.json`。结构错误给出对象 ID 和规则，文件级错误用 `$` 定位。通行关系按块、过口和实交道路图返回 `pass` 或 `fail`。其余关系返回 `needs the grid`，留给展开后的格子检查。坡长、地表素材和楼的净空也要在展开后核对。
 
 展开用 `build(..., level="sketch")` 铺出真实的高度、水深、过口与可玩边框。路在查看页上是线。航令以及只用这些格子就能确定的关系直接判定。若楼房、实路或桥有可能改变结果，清单标「待展开」并指向布局。
 
 `level="layout"` 按选定的 `road_kit` 铺实路，按已放置物件的占地锁定楼房，再用实路和楼房检查关系。从布局层起，每段路都需要模型或明确的陆地贴图。改变通行格的命名态仍需展开对应状态的地图。`level="full"` 是默认层级，继续刷材质、装扮、加载氛围，并把实际装扮的占地计入关系检查，供双格式地图导出。
 
-用 `experimental.mappage.viewer.write_preview(directory, built, title=...)` 写查看页和红绿清单。页面从当前地形格绘制，北向上，可点击关系定位到图上。`MapBuild.write()` 保存成图时另外写 `*-relations.svg` 和 `*-checks.md`。在同一 Python 会话重跑可复用素材库（含原厂氛围块）和布局、装扮读取的 SDK XML。
+用 `lab.mappage.viewer.write_preview(directory, built, title=...)` 写查看页和红绿清单。页面从当前地形格绘制，北向上，可点击关系定位到图上。`MapBuild.write()` 保存成图时另外写 `*-relations.svg` 和 `*-checks.md`。在同一 Python 会话重跑可复用素材库（含原厂氛围块）和布局、装扮读取的 SDK XML。
 
 ## 战役接口与导出
 
@@ -176,6 +176,6 @@
 | `strongpoints` | 驻军楼名 → 地块 ID。该块必须有一座可驻军的主角建筑。 |
 | `ore` | 单矿井记录写 `pad`（炼矿厂地点）、`node`（生成的矿井地点 ID）、`facing`（厂的朝向，45 + k×90 度），可写 `base` 指向它供应的玩家基地。由现有资源接口算矿轴和矿井朝向。 |
 
-调用 `experimental.mapgen.export.export(build(design_file, library_file), container, stem)`。容器使用战役打包器对应的原始模板。输出 `<stem>-game.map`、`<stem>-editor.map`、`<stem>-locked.json`、生成的地图数据 `<stem>.json` 及其加载模块 `<stem>.py`。要改地图数据，请修改设计后重新生成。任务用模块的 `mission(name)` 接入地图，再用 `m.site`、`m.mark` 和 `m.strongpoint` 引用发布的 ID。触发区和引擎路径标签已经写入，脚本可直接引用它们，`contract` 检查这些名字。
+调用 `lab.mapgen.export.export(build(design_file, library_file), container, stem)`。容器使用战役打包器对应的原始模板。输出 `<stem>-game.map`、`<stem>-editor.map`、`<stem>-locked.json`、生成的地图数据 `<stem>.json` 及其加载模块 `<stem>.py`。要改地图数据，请修改设计后重新生成。任务用模块的 `mission(name)` 接入地图，再用 `m.site`、`m.mark` 和 `m.strongpoint` 引用发布的 ID。触发区和引擎路径标签已经写入，脚本可直接引用它们，`contract` 检查这些名字。
 
 `STATE_BORDERS` 把 `base` 和每个命名状态映射到 `BORDERS` 中的引擎序号，0 为完整容器。状态选定地块时，取其外接矩形并按地形层的镜头余量外扩，到基础视界为止。边界相同的状态共用一个序号；开场启用 `base`，任务可按状态名查序号切换。只变 `playable` 的状态按同一个原生矩形裁切设计面的格子，所以镜头余量内的设计地形也参与关系检查。变动水位或过口时需要展开该状态的地形。

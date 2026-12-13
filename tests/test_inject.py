@@ -1,4 +1,4 @@
-"""experimental/cnv/inject.py ("注入看", engine line D round 135): ra3ext log lines -> one kind of record (frame, unit,
+"""lab/core/gameside/inject.py ("注入看", engine line D round 135): ra3ext log lines -> one kind of record (frame, unit,
 what, program piece). The log here is made up in the bench's line shapes (work/re/d133_airevk2.md, d132_whenidle.md:
 the airevk2 reverse order and the aibdi1 garrison order); the program places are fake tokens and the names table is
 passed in, so nothing private is spelled here."""
@@ -6,7 +6,7 @@ import importlib.util
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
-    'inject', Path(__file__).resolve().parent.parent / 'experimental' / 'cnv' / 'inject.py')
+    'gameside.inject', Path(__file__).resolve().parent.parent / 'lab' / 'core' / 'gameside' / 'inject.py')
 inject = importlib.util.module_from_spec(_spec)     # by its path, as test_ai_reverse_k2.py: no sys.path edit
 _spec.loader.exec_module(inject)
 
@@ -114,7 +114,7 @@ def test_entry_word_turns_on_the_private_entry_set(tmp_path, monkeypatch):
     """ra3ext.allow word entry<name> -> RA3EXT_ENTRY from the private table; a name the table lacks, or no table, adds
     nothing (the bench then runs without the entry log)."""
     spec = importlib.util.spec_from_file_location(
-        'harness_d179', Path(__file__).resolve().parent.parent / 'experimental' / 'testbench' / 'harness.py')
+        'harness_d179', Path(__file__).resolve().parent.parent / 'lab' / 'testbench' / 'harness.py')
     harness = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(harness)
     table = tmp_path / 'entries.json'

@@ -3,7 +3,7 @@ import itertools
 import types
 
 import numpy as np
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 from engine.orders import target  # noqa: E402
 
 Q = types.SimpleNamespace(hostile=lambda a, t: a.owner != t.owner, can_hit=lambda w, t: True,

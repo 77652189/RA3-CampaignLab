@@ -1,6 +1,6 @@
 """simunits weapon reading: a campaign override (inheritFrom its own id) changes the earlier template instead of
 replacing it; a LineDamageNugget's damage counts; a mission's own WeaponTemplate is read, inheriting a retail one."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.data.units as simunits  # noqa: E402
 
 BASE = '''<WeaponTemplate id="Gun" AttackRange="150.0" ClipSize="3">

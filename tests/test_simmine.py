@@ -3,10 +3,10 @@ the subsystem asked about. Whole-mission versions against the bench: tests/test_
 sharing."""
 from types import SimpleNamespace
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 import engine.objects.mine as simmine  # noqa: E402
 import engine.players.money as simmoney  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 
 
 def test_a_miner_unloads_a_load_8_a_frame_and_the_rest_on_the_last():

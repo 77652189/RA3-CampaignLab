@@ -1,4 +1,4 @@
-"""The plan language (experimental/cnv/plan.py, docs/story/plans/README.md) compiles to the scripts it says: values by
+"""The plan language (lab/core/plans/plan.py, docs/story/plans/README.md) compiles to the scripts it says: values by
 difficulty land in scripts with that difficulty's header bit only, a repeating wave stops at its cap and while none
 of its sources stands, `X + t` waits on X, phases start in order, an unknown word is an error that names it, and
 every plan passes its design check without a 问题 (against what the retail missions do)."""
@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-import plan  # noqa: E402
-import plancheck  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+from plans import plan  # noqa: E402
+from plans import plancheck  # noqa: E402
 
 EASY, NORMAL, HARD = plan.ONE
 
@@ -73,7 +73,7 @@ def test_phases_start_in_order_and_reveal_their_objectives():
 def test_chinese_names_stay_out_of_the_map():
     """Phases, waves, rules and roles named in Chinese: the scripts and objects get ASCII names (the map stores
     them as Latin-1), the cast keeps the plan's names."""
-    import parts
+    from modkit import parts
     m = small(开局={'部队': [{'单位': '兵营', '在': 'north base', '阵营': '敌', '角色': '北营兵营'}]},
               段=[{'名字': '布防', '目标': ['拆掉北营'], '结束': '开局 + 1:00'}, {'名字': '进攻'}],
               目标={'拆掉北营': {'标记': ['北营兵营'], '完成': '摧毁 北营兵营'}},
@@ -105,7 +105,7 @@ def test_an_unknown_word_is_an_error(bad):
 def test_two_waves_on_the_convoy_keep_the_contract():
     """Each wave on a device gets its own chase scripts (names cut from the troops' collided), and the convoy's tick
     runs before it sets off, so troops sent at it early have orders."""
-    import parts
+    from modkit import parts
     wave = {'开始': '开局 + 0:30', '兵': {'帝国武士': 1}, '从': 'north base', '打': '车队'}
     m = small(机关={'车队': {'类型': '车队', '出发': '开局 + 3:00'}},
               进攻=[dict(wave, 名字='甲'), dict(wave, 名字='乙')])
@@ -218,7 +218,7 @@ def test_unattackable_and_sent_off():
     rule = named(m, 'CNV ZZ - Rule 1')[0].do
     assert [a[0] for a in rule] == ['UNIT_SET_TEAM'] * 2 + ['ATTACK_MOVE_TEAM_TO', 'UNIT_CHANGE_OBJECT_STATUS']
     assert rule[-1] == ('UNIT_CHANGE_OBJECT_STATUS', 'UNIT - CNV ZZ guard 1', 'UNATTACKABLE', 0)
-    import parts
+    from modkit import parts
     assert not parts.contract(parts.merged(m))
 
 
@@ -237,7 +237,7 @@ def test_sent_off_there_first_then_attack():
 def test_sent_off_from_inside_the_first_area_waits_for_the_send_off():
     """Review 1125 V: placed inside its 先到 area and sent at 0:10 -- idle till then (the via scripts wait on the
     send-off's flag), then the attack at once; the first one in lowers the flag (the rest fire nothing)."""
-    import sim
+    from simhost import sim
     m = small(开局={'部队': [{'单位': '帝国武士', '在': 'west field', '阵营': '敌', '角色': 'guard'}]},
               规则=[{'当': '开局 + 0:10', '做': [{'出动': 'guard', '先到': 'west field', '打': 'north base'}]}])
     s = sim.Sim(m, model=False)
@@ -255,7 +255,7 @@ def test_an_enemy_ai_of_the_levels_own():
     personality (the co-op skirmish base, the style's moves and states, no taunts), 敌's ally and the player's
     enemy, asleep with no money until woken, then given 接管, its base, money and no secret protocols; what the plan
     moves stays 敌's (bench 2026-10-25, a7/jumps)."""
-    import enemy_ai
+    from plans import enemy_ai
     m = small(开局={'部队': [{'单位': '兵营', '在': 'north base', '阵营': '敌', '角色': 'camp'},
                           {'单位': '帝国武士', '数量': 2, '在': 'north base', '阵营': '敌', '角色': 'guard',
                            '守': 'north base'}]},
@@ -287,7 +287,7 @@ def test_an_enemy_ai_of_the_levels_own():
     assert {tuple(s.levels): s.do[0][2] for s in named(m, 'CNV ZZ - AI money')} == {EASY: 2000, NORMAL: 4000,
                                                                                     HARD: 6000}
     assert ('PLAYER_SET_MAX_PLAYER_POWER_POINTS', 'Soviet_2', 0) in wake.do
-    import parts
+    from modkit import parts
     assert not parts.contract(parts.merged(m))
     assert m.ai_wake == [wake.name]
     m.keep_ai_asleep()                                                  # a check about something else
@@ -397,7 +397,7 @@ def test_the_levels_own_music():
     """音乐: a4 sets the mission's music (made only when built); 音乐 <提示词> plays its event, 战况音乐 开 turns on the
     game's combat music; the endings play the win / lose music before they end the mission."""
     sys.path.insert(0, str(ROOT))
-    from experimental.music import a4
+    from lab.music import a4
     m = small(音乐='a4', 规则=[{'当': '开局', '做': ['音乐 行进', '战况音乐 开']}],
               胜利='开局 + 9:00', 失败=[{'当': '摧毁 camp', '原因': '输了'}])
     assert m.music is not None and a4.EVENTS['escort'][0] in m.music.events
@@ -419,9 +419,9 @@ def test_a_cue_after_the_combat_music_switches_it_on_again():
     """E7-6: a cue suspends the combat music for good (bench 2026-11-04: after a cue the dynamic states never came),
     so every cue in or after the phase that switched it on is followed by the switch-on, in the same action list. A
     cue before that phase is left as written; a rule gated by a later phase's flag is held too."""
-    import contract
+    from modkit import contract
     sys.path.insert(0, str(ROOT))
-    from experimental.music import a4
+    from lab.music import a4
     on =('PATH_MUSIC_ENABLE_SPECIFIC_DYNAMIC_SYSTEM', a4.DYNAMIC_SYSTEM)
     m = small(音乐='a4', 段=[{'名字': '一', '开场': ['音乐 布防'], '结束': '开局 + 1:00'},
                            {'名字': '二', '开场': ['音乐 港口', '战况音乐 开'], '结束': '开局 + 2:00'},
@@ -444,7 +444,7 @@ def test_a_cue_after_the_combat_music_switches_it_on_again():
 def test_an_ending_says_its_line_inside_the_librarys_time():
     """E7-7: Mission Lost ends the mission 3 s after its flag (DEFEAT()), so the ending's caption stays 3 s at most and
     has the words a player reads in that time; the contract holds a longer one and a script's own end music."""
-    import contract
+    from modkit import contract
     m = small(音乐='a4', 胜利='开局 + 9:00', 失败=[{'当': '摧毁 camp', '原因': '车队被劫走了……两辆车被毁。'}])
     lose = [s for s in m.scripts if s.name in m.endings and 'Lose' in s.name][0]
     cap = [a for a in lose.do if 'MILITARY_CAPTION' in a[0]][0]
@@ -463,7 +463,7 @@ def test_an_ending_says_its_line_inside_the_librarys_time():
 def test_a_build_to_listen_with_shows_the_cue(monkeypatch):
     """CNV_MUSIC_CAPTIONS set: each cue also puts its word on screen (a counter of its own) and hides the others'."""
     sys.path.insert(0, str(ROOT))
-    from experimental.music import a4
+    from lab.music import a4
     rules = [{'当': '开局', '做': ['音乐 行进']}, {'当': '开局 + 1:00', '做': ['音乐 伏击']}]
     assert len(named(small(音乐='a4', 规则=rules), 'CNV ZZ - Rule 1')[0].do) == 1
     monkeypatch.setenv('CNV_MUSIC_CAPTIONS', '1')

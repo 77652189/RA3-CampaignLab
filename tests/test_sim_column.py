@@ -1,5 +1,5 @@
 """R3 step X, an infantry group's ends (simpath.formation_spots -> block) against the bench: `engine_column lanes`,
-`engine_crowd big`, `engine_colgate two` 2026-11-17 (experimental/cnv/benches/movement/pathing/checks.py#engine_column; CNVProbe stops read by
+`engine_crowd big`, `engine_colgate two` 2026-11-17 (lab/core/benches/movement/pathing/checks.py#engine_column; CNVProbe stops read by
 work/re/scripts/x_column.py): Peacekeepers sent to one point by one MOVE_TEAM_TO, on the probe map's open ground."""
 import importlib.util
 import math
@@ -9,11 +9,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simbench.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simbench', ROOT / 'experimental' / 'cnv' / 'simbench.py')
+_spec = importlib.util.spec_from_file_location('simhost.simbench', ROOT / 'lab' / 'core' / 'simhost' / 'simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
-import build  # noqa: E402
-import sim  # noqa: E402
+from modkit import build  # noqa: E402
+from simhost import sim  # noqa: E402
 import engine.objects.path as simpath  # noqa: E402
 from benches.movement.pathing.checks import COLUMN_RUN, column_key  # noqa: E402
 

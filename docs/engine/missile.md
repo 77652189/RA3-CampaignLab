@@ -2,7 +2,7 @@
 
 引擎线第 21 轮（2026-11-05），ADR 0019 第二层愿望单第二项。计划和分批在本机 `work/re/misc/missile_plan.md`（不进 git）。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。
 
-探针：`experimental/cnv/benches/weapon/firing/checks.py#engine_missile`（`miss`、`flight` 两个检查，读数在文档串里）。
+探针：`lab/core/benches/weapon/firing/checks.py#engine_missile`（`miss`、`flight` 两个检查，读数在文档串里）。
 
 ## 0. 结论：给关卡线和单位线抄的
 

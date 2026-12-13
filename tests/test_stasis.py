@@ -2,12 +2,12 @@
 the rings are made and taken away by script, and the plan's rings are in the order the plan says (the object is the
 one checks/engine_stasis.py measured: it imports it)."""
 import pytest
-from test_plans import small  # (puts experimental/cnv on the path)  # noqa: F401, I001
-import build  # noqa: E402
-import parts  # noqa: E402
+from test_plans import small  # (puts lab/core on the path)  # noqa: F401, I001
+from modkit import build  # noqa: E402
+from modkit import parts  # noqa: E402
 from checks import a3  # noqa: E402
 from devices import stasis  # noqa: E402
-from plantime import PlanError  # noqa: E402
+from plans.plantime import PlanError  # noqa: E402
 from units import stasis_zone  # noqa: E402
 
 def test_a_ring_is_made_by_script_and_taken_by_script():

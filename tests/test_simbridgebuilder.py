@@ -3,16 +3,16 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('bridge_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('bridge_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_bridgebuilder_counts_short_and_long_retail_bridges():
     """engine_bridgebuilder:a: exact five-template counts, 270 / 700, four rows."""
-    import build
+    from modkit import build
     import engine.data.units as simunits
-    from parts import contract, merged
+    from modkit.parts import contract, merged
 
     m, t, mod = build.resolve('engine_bridgebuilder', 'a')
     assert len(mod) <= 15 and mod.isalnum()
@@ -70,9 +70,9 @@ def test_bridgebuilder_counts_short_and_long_retail_bridges():
 
 def test_bridgebuilder_mixed_retail_end_marker_counts():
     """engine_bridgebuilder_b:b: HB start / Bridge1a end, four measured rows."""
-    import build
+    from modkit import build
     import engine.data.units as simunits
-    from parts import contract, merged
+    from modkit.parts import contract, merged
 
     m, t, mod = build.resolve('engine_bridgebuilder_b', 'b')
     assert len(mod) <= 15 and mod.isalnum()

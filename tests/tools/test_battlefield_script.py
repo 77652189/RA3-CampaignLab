@@ -1,4 +1,4 @@
-"""Battlefield's placing of the script's state (experimental/cnv/engine/state/battlefield.py place_script / place; step S 11d
+"""Battlefield's placing of the script's state (lab/core/engine/state/battlefield.py place_script / place; step S 11d
 step 5, work/re/sim_split/bf_pack/plan.md): a run cut while one timer runs, one has run out and one is stopped, its
 file placed onto a run of the same map whose clock reads another time: each table reads back on the file's clock, and
 the scripts that wait on those timers fire as many frames after the placing as the source's did after the cut (the
@@ -7,11 +7,11 @@ ending, even for a file whose won flag is up; a deadline the host cannot hold as
 import json
 from pathlib import Path
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
-import parts  # noqa: E402
-import sim  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
+from modkit import parts  # noqa: E402
+from simhost import sim  # noqa: E402
 import engine.state.battlefield as simbattlefield  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 from maps import probe_range  # noqa: E402
 

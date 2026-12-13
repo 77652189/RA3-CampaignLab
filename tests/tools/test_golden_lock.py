@@ -12,7 +12,7 @@ import psutil
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('golden', ROOT / 'experimental' / 'testbench' / 'golden.py')
+_spec = importlib.util.spec_from_file_location('golden', ROOT / 'lab' / 'testbench' / 'golden.py')
 golden = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(golden)
 

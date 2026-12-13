@@ -1,5 +1,5 @@
 """Air target eligibility and line of fire at the normal fight entry."""
-import simsmall
+from simhost import simsmall
 import engine.orders.order as simorder
 from engine.ports.command import Command
 

@@ -1,4 +1,4 @@
-"""The decoupled build layer (experimental/cnv): unit variants keep apart, a check merges into its mission, the
+"""The decoupled build layer (lab/core): unit variants keep apart, a check merges into its mission, the
 verdict follows the counters, the counter reader reads back its calibration -- all without the game."""
 import dataclasses
 import os
@@ -6,15 +6,15 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, 'experimental', 'cnv'))
-sys.path.insert(1, os.path.join(ROOT, 'experimental', 'testbench'))
-import build  # noqa: E402
-import lint  # noqa: E402  (experimental/campaign, put on the path by parts)
-import parts  # noqa: E402
-import registry  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'lab', 'core'))
+sys.path.insert(1, os.path.join(ROOT, 'lab', 'testbench'))
+from modkit import build  # noqa: E402
+import lint  # noqa: E402  (lab/campaign, put on the path by parts)
+from modkit import parts  # noqa: E402
+from modkit import registry  # noqa: E402
 from missions import a8_rough as a8, liberty_bench  # noqa: E402
 from units import liberty as lib  # noqa: E402
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'experimental', 'campaign')))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 
@@ -364,7 +364,7 @@ def test_every_registered_build_and_check_resolves():
 def test_every_control_build_takes_one_module_out_and_nothing_else():
     """Review 1119 qq P3 / pp P3 #7: a two-build control (CONTROLS) keeps its original's placement, scripts, counters
     and bench calls; held here for every one, not in each reading file."""
-    import contract
+    from modkit import contract
     reg = registry.get()
     assert len(reg.controls) >= 11
     drift = {f'{off} --check {c}': d for off, on in reg.controls.items() for c in reg.checks.get(on) or ['']
@@ -376,7 +376,7 @@ def test_every_control_build_takes_one_module_out_and_nothing_else():
 
 
 def test_arm_drift_allows_one_shift_and_the_module_out():
-    import contract
+    from modkit import contract
     xml = '<G id="XOn"><B><M a="1"/><K/></B></G>'
 
     def arms(off_xml=xml.replace('<K/>', '').replace('XOn', 'XOff'), dx=500.0, side='p1', point=(0.0, 0.0), gun='gun',
@@ -409,7 +409,7 @@ def test_arm_drift_allows_one_shift_and_the_module_out():
 
 
 def test_control_drift_allows_only_the_module_out_and_on_said_off():
-    import contract
+    from modkit import contract
     xml = '<?xml version="1.0"?><G id="XOn"><B><M a="1"/><K/></B><L/></G>'
 
     def pair(xml, x=1.0, bench=('go',), name='CampOn'):
@@ -477,8 +477,8 @@ def test_registry_finds_only_modules_that_declare(monkeypatch):
 
 
 def test_ctx_outlets_hand_over_the_same_actions():
-    from ctx import Ctx
-    from plantime import PlanError
+    from plans.ctx import Ctx
+    from plans.plantime import PlanError
     import pytest
     import types
     m = parts.Mission(name='X', map=types.SimpleNamespace(PLAYERS={'p1': 'Player_1', 's1': 'Soviet_2'}, TEAMS={}))
@@ -511,7 +511,7 @@ def test_ctx_outlets_hand_over_the_same_actions():
 
 
 def test_ctx_forwards_the_missions_own_writes():
-    from ctx import Ctx
+    from plans.ctx import Ctx
     m = parts.Mission(name='X', map=None)
     ctx = Ctx(mission=m, tag='T')
     ctx.string('K', 'a')
@@ -530,9 +530,9 @@ def test_container_libraries_are_the_containers():
     the container map's LibraryMapLists; package.set_libraries writes the same bytes for the same names."""
     import make_campnew18 as c18
     import mapstudy
-    import model
-    import package
-    import retail
+    from modkit import model
+    from modkit import package
+    from simhost import retail
     from mapscript import MapFile
     data = next(d for p, d in c18.c6._map_files() if p.lower().endswith('.map'))
     m = MapFile(data)
@@ -552,9 +552,9 @@ def test_a_waypoint_path_is_written_as_retail_writes_it_and_read_back():
     *_FOLLOW_WAYPOINTS label to the paths published and every link to a waypoint."""
     import make_campnew18 as c18
     import mapxml
-    import package
+    from modkit import package
     import pytest
-    import retail
+    from simhost import retail
     import struct
     from maps import island
     from mapscript import MapFile
@@ -602,7 +602,7 @@ def test_a_computer_player_the_mission_gives_no_ai_keeps_none_of_the_containers(
     mission gives a personality (plan.py 敌方AI) keeps it."""
     import make_campnew18 as c18
     import mapstudy
-    import package
+    from modkit import package
     from maps import island
     from mapscript import MapFile
     m = parts.Mission(name='X', map=island)
@@ -625,12 +625,12 @@ def test_a_reinforcement_team_is_written_as_a_template_and_read_back():
     properties); retail.team_templates (what the simulator reads of a retail map) reads the same lines back; contract
     G6b counts CREATE_REINFORCEMENT_TEAM as a join (bench 11-10 engine_reinf)."""
     import make_campnew18 as c18
-    import contract
+    from modkit import contract
     import mapxml
-    import retail
+    from simhost import retail
     from mapscript import MapFile
     from maps import niagara
-    from parts import Mission
+    from modkit.parts import Mission
     m = Mission(name='CampT', map=niagara, units=[], facts={})
     team = m.reinforcement('Wave', [('AlliedAntiInfantryInfantry', 2, 3), ('AlliedAntiVehicleVehicleTech1', 2)], 's1')
     assert team == 'Soviet_1/teamCNVRWave' and m.teams['RWave'] == team
@@ -651,7 +651,7 @@ def test_contract_g6c_placed_ai_units_take_no_team_order():
     """G6c: a placed unit of Soviet_1 (handed to the skirmish AI by the container) is on no team after the start, so a
     level order to its team is an error -- not on s4, not once a level script (not a first-frame one) fills the team."""
     import types
-    import contract
+    from modkit import contract
     import mapscript
     from maps import island
     cat = mapscript.catalog()
@@ -686,7 +686,7 @@ def test_a_retail_template_made_at_run_time_is_compiled_whole(monkeypatch):
     file a placed object shares goes in once, whole); a placed one stays instance, one in the static stream or ours
     (extra / also) adds nothing."""
     import mapxml
-    import package
+    from modkit import package
     from benches.script.orders.checks import engine_acts12
     a12 = engine_acts12()["shared"]
     m = a12.drop_mission()
@@ -740,7 +740,7 @@ def test_bench_script_helpers_write_what_the_benches_count_on():
     """benchscript (was checks/engine_scripts8.py; ~36 bench files take their timers and counters from it): at()
     starts a timer and acts when it runs out, total() recounts its weights every frame, watch() shows every counter,
     put() and the waypoints place absolutely on probe_border."""
-    import benchscript as s8
+    from modkit import benchscript as s8
     t = parts.Test()
     s8.at(t, 'go', 2.0, [('NOOP',)])
     s8.total(t, 'c', 'C', [(1, ('A',)), (10, ('B',))])

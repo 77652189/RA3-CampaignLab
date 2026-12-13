@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
-# G1: no new experimental/campaign/make_campnewNN.py. The 14 that are still live (the packaging chain 2 3 4 6 7 18, and
+# G1: no new lab/campaign/make_campnewNN.py. The 14 that are still live (the packaging chain 2 3 4 6 7 18, and
 # 23..29 + 35 which make_campchrono still imports); shrink as they are archived.
 CAMPNEW_FROZEN = {
     'make_campnew2', 'make_campnew3', 'make_campnew4', 'make_campnew6', 'make_campnew7', 'make_campnew18',
@@ -19,18 +19,18 @@ CAMPNEW_FROZEN = {
     'make_campnew29', 'make_campnew35',
 }
 
-# G2 (nothing imports experimental/archive/) retired 12-12 with the archive itself: an import of a deleted module fails.
+# G2 (nothing imports lab/archive/) retired 12-12 with the archive itself: an import of a deleted module fails.
 
-# G3a: the only files under experimental/cnv that may spell out the caption action (one outlet for dialogue).
+# G3a: the only files under lab/core that may spell out the caption action (one outlet for dialogue).
 CAPTION_LITERAL = 'SHOW_MILITARY_CAPTION'
 CAPTION_ALLOWED = {
-    'experimental/cnv/checks/a8_rough.py',
-    'experimental/cnv/checks/liberty.py',
-    'experimental/cnv/ctx.py',          # the outlet itself (Ctx.say)
-    'experimental/cnv/model.py',
-    'experimental/cnv/sim.py',
-    'experimental/cnv/engine/script/common.py',    # the simulator reading the action (SHOWN), moved out of sim.py (ADR 0029)
-    'experimental/cnv/engine/script/act_show.py',  # the same: its Sim.act branch, moved out of sim.py
+    'lab/core/checks/a8_rough.py',
+    'lab/core/checks/liberty.py',
+    'lab/core/plans/ctx.py',          # the outlet itself (Ctx.say)
+    'lab/core/modkit/model.py',
+    'lab/core/simhost/sim.py',
+    'lab/core/engine/script/common.py',    # the simulator reading the action (SHOWN), moved out of sim.py (ADR 0029)
+    'lab/core/engine/script/act_show.py',  # the same: its Sim.act branch, moved out of sim.py
 }
 
 # G4: how many tracked .py files still edit sys.path. Only lower it.
@@ -40,14 +40,14 @@ SYS_PATH_CEILING = 159
 
 # G5: checks may not reach into missions/maps/devices/units (a check asks the mission, not another module).
 CHECK_IMPORT_ALLOWED = {
-    'experimental/cnv/checks/a4_before.py',
-    'experimental/cnv/checks/clone.py',
-    'experimental/cnv/checks/combo.py',
-    'experimental/cnv/checks/liberty.py',
-    'experimental/cnv/checks/mech.py',
+    'lab/core/checks/a4_before.py',
+    'lab/core/checks/clone.py',
+    'lab/core/checks/combo.py',
+    'lab/core/checks/liberty.py',
+    'lab/core/checks/mech.py',
 }
 
-CNV = 'experimental/cnv'
+CNV = 'lab/core'
 CNV_LAYERS = ('missions', 'maps', 'devices', 'units')
 
 
@@ -71,7 +71,7 @@ def _under(files, folder, suffix=None, deep=True):
 
 
 def test_g1_no_new_make_campnew():
-    stems = {PurePosixPath(f).stem for f in _under(_tracked(), 'experimental/campaign', '.py', deep=False)
+    stems = {PurePosixPath(f).stem for f in _under(_tracked(), 'lab/campaign', '.py', deep=False)
              if PurePosixPath(f).name.startswith('make_campnew')}
     assert stems, 'no make_campnew*.py found, the guard would pass vacuously'
     assert stems <= CAMPNEW_FROZEN, f'new make_campnew files (do not add; use cnv): {sorted(stems - CAMPNEW_FROZEN)}'
@@ -114,7 +114,7 @@ def _layer_names(files):
 
 
 def _strip(module):
-    for prefix in ('experimental.cnv.', 'cnv.'):
+    for prefix in ('lab.core.', 'cnv.'):
         if module.startswith(prefix):
             return module[len(prefix):]
     return module
@@ -130,7 +130,7 @@ def _imported_tops(source):
             if node.module:
                 mod = _strip(node.module)
                 tops.add(mod.split('.')[0])
-                if mod in ('experimental.cnv', 'experimental', 'cnv'):    # from experimental.cnv import units
+                if mod in ('lab.core', 'lab', 'core'):    # from lab.core import units
                     tops |= {a.name for a in node.names}
             else:                                                          # from . import units
                 tops |= {a.name for a in node.names}
@@ -148,7 +148,7 @@ def test_g5_checks_do_not_reach_into_content_layers():
     hits = {f for f in checks if reach(f)}
     assert hits, 'no check imports a content layer, the guard would pass vacuously'
     assert hits <= CHECK_IMPORT_ALLOWED, f'checks now import content layers: {sorted(hits - CHECK_IMPORT_ALLOWED)}'
-    spec = importlib.util.spec_from_file_location('registry', ROOT / CNV / 'registry.py')
+    spec = importlib.util.spec_from_file_location('modkit.registry', ROOT / CNV / 'modkit/registry.py')
     registry = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(registry)
     for f in files:
@@ -198,7 +198,7 @@ def test_g_layers_model_and_contract_do_not_import_upwards():
         assert not bad, f'{rel} imports {sorted(bad)}: the dependency direction is model <- contract <- package'
 
 
-# G-engine (D 12-09, work/re/d_mapbase_plan.md S3): the simulator's package experimental/cnv/engine imports nothing
+# G-engine (D 12-09, work/re/d_mapbase_plan.md S3): the simulator's package lab/core/engine imports nothing
 # above it -- the standard library, numpy / scipy / skimage and itself (imports inside functions count), plus
 # modelpin in ai/consts.py only: the private model's pin check stays outside engine, which may not name the model
 # (tests/guards/test_kernel.py PRIVATE_NAMES; a boundary module, docs/engine/sim-layers.md 1). labpaths and
@@ -238,7 +238,7 @@ def state(m):
 taken = {{}}
 for name in {chain!r}:
     taken[name] = state(importlib.import_module(name))
-import package
+from modkit import package
 bad = []
 for name, before in taken.items():
     now = vars(sys.modules[name])
@@ -252,7 +252,7 @@ print('G7 BAD', bad)
 
 def test_g7_packaging_chain_has_no_import_side_effects():
     import sys
-    probe = G7_PROBE.format(campaign=str(ROOT / 'experimental' / 'campaign'), cnv=str(ROOT / CNV), chain=CHAIN)
+    probe = G7_PROBE.format(campaign=str(ROOT / 'lab' / 'campaign'), cnv=str(ROOT / CNV), chain=CHAIN)
     r = subprocess.run([sys.executable, '-I', '-X', 'utf8', '-c', probe], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-2000:]
     assert 'G7 BAD []' in r.stdout, f'importing the chain changed: {r.stdout.strip()}'
@@ -268,7 +268,7 @@ PROBES = {f'make_campnew{k}' for k in range(23, 36)} | {'make_campchrono'}
 def test_g7b_only_probes_import_probes():
     files = [f for f in _tracked() if f.endswith('.py') and not f.startswith('tests/')]
     found = {f: _import_names(_read(f)) & PROBES for f in files}
-    assert found['experimental/units/make_campchrono.py'] == {'make_campnew35'}, 'the scan would pass vacuously'
+    assert found['lab/units/make_campchrono.py'] == {'make_campnew35'}, 'the scan would pass vacuously'
     assert not sorted(f for f, names in found.items() if names and PurePosixPath(f).stem not in PROBES)
 
 
@@ -278,8 +278,8 @@ def test_g7b_only_probes_import_probes():
 G11_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, contract
-from model import Script, Test, Obj
+from modkit import build; from modkit import contract
+from modkit.model import Script, Test, Obj
 m, look, _ = build.resolve('sight', 'look')
 assert contract.observes(m, look) == [], contract.observes(m, look)
 m, win, _ = build.resolve('a4', 'win')
@@ -310,10 +310,10 @@ def test_g11_acceptance_checks_only_observe():
 G3B_STATIC_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, contract, model
+from modkit import build; from modkit import contract; from modkit import model
 from dataclasses import replace
 from mapscript import catalog
-from model import Script
+from modkit.model import Script
 cat = catalog()
 bad = []
 for n in sorted(build.MISSIONS):
@@ -355,7 +355,7 @@ def test_g3b_built_levels_use_the_one_queue():
 G10_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, contract, model
+from modkit import build; from modkit import contract; from modkit import model
 bad, moves = [], 0
 for n in sorted(build.MISSIONS):
     m, _, _ = build.resolve(n, '')
@@ -395,8 +395,8 @@ def test_g10_every_camera_move_aims_at_a_view_point():
 G14_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, contract, model
-from model import Script
+from modkit import build; from modkit import contract; from modkit import model
+from modkit.model import Script
 bad, stages = [], 0
 for n in sorted(build.MISSIONS):
     m, _, _ = build.resolve(n, '')
@@ -447,8 +447,8 @@ G6_LEFT = ()
 G6_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, contract, model
-from model import Script
+from modkit import build; from modkit import contract; from modkit import model
+from modkit.model import Script
 bad, teamed = [], 0
 for n in sorted(build.MISSIONS):
     m, _, _ = build.resolve(n, '')
@@ -484,7 +484,7 @@ def test_g6_nothing_orders_one_unit_by_name():
 G8_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}]
-import build, contract, package, shell
+from modkit import build; from modkit import contract; from modkit import package; from modkit import shell
 package.check_layer = lambda m, t: ('layer', m, t)
 build.resolve = lambda name, check: ('M', check, 'CampA4X')
 build.missing_report = lambda m: ''
@@ -530,8 +530,8 @@ G12_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
 import math
-import build, contract, model
-from model import Obj
+from modkit import build; from modkit import contract; from modkit import model
+from modkit.model import Obj
 RULES = ('straight ahead of it', 'not made by a resources.Field', 'ore nodes together', 'oil is outside the camps',
          'no ore within', 'no facing', 'map maps.', 'off facing its refinery')
 bad, ore, pads, derricks, measured = [], 0, 0, 0, 0
@@ -599,8 +599,8 @@ def test_g12_ore_and_oil_come_from_relations():
 G13_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, contract, model, platmap
-from model import Obj, Site
+from modkit import build; from modkit import contract; from modkit import model; import platmap
+from modkit.model import Obj, Site
 bad, spells = [], 0
 for n in sorted(build.MISSIONS):
     m, _, _ = build.resolve(n, '')
@@ -672,7 +672,7 @@ def test_g13_a_cast_point_is_level_open_ground():
 G15_PROBE = '''
 import dataclasses, sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, model, platmap
+from modkit import build; from modkit import model; import platmap
 from platmap import Block, Layout, poly, rect
 bad, declared = [], 0
 for n in sorted(build.MISSIONS):
@@ -708,7 +708,7 @@ print('G15 mutation',
 def test_g15_raised_ground_says_what_it_is_for():
     import re
     import sys
-    probe = G15_PROBE.format(cnv=str(ROOT / CNV), root=str(ROOT / 'experimental' / 'campaign'))
+    probe = G15_PROBE.format(cnv=str(ROOT / CNV), root=str(ROOT / 'lab' / 'campaign'))
     r = subprocess.run([sys.executable, '-I', '-X', 'utf8', '-c', probe], cwd=ROOT, capture_output=True, text=True,
                        encoding='utf-8')
     assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
@@ -728,7 +728,7 @@ def test_g15_raised_ground_says_what_it_is_for():
 GE7_PROBE = '''
 import sys
 sys.path[:0] = [{cnv!r}, {root!r}]
-import build, contract, model
+from modkit import build; from modkit import contract; from modkit import model
 bad, ons = [], 0
 for n in sorted(build.MISSIONS):
     m, _, _ = build.resolve(n, '')

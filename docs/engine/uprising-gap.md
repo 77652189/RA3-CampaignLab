@@ -13,7 +13,7 @@
 
 ## 第一层：脚本动作和条件（29 个）
 
-起义时刻地图用到、动作号超出 RA3 1.13 分派范围的：**26 个动作、3 个条件**，RA3 战役地图用不了。清单在 `experimental/cnv/inventory.py` 的 `UPRISING_ONLY`（依据：从起义时刻地图读出动作号，对 RA3 exe 的分派表）。用得多的：`TELEPORT_STRUCTURE`（128 次）、`CREATE_UNNAMED_ON_TEAM_AT_NAMED_OBJECT_LOCATION`（67）、`SET_REFERENCE_TO_RANDOM_TEAM_MEMBER`（59），还有"引用"一族（`SET_LAST_CREATED_UNIT_TO_REFERENCE`、`SET_REFERENCE_TO_FIRST_TEAM_MEMBER_IN_AREA`）和"循环执行"一族（`FOR_EACH_TEAM_MEMBER_EXECUTE_SCRIPT`、`FOR_EACH_PLAYER_OBJECT_EXECUTE_SCRIPT`、`EVALUATE_SCRIPT`）。条件：`IS_OBJECT_OF_TYPE`、`OBJECT_IS_DISGUISED_AS_TYPE`、`PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA_WITH_MODELCONDITION`。
+起义时刻地图用到、动作号超出 RA3 1.13 分派范围的：**26 个动作、3 个条件**，RA3 战役地图用不了。清单在 `lab/core/audit/inventory.py` 的 `UPRISING_ONLY`（依据：从起义时刻地图读出动作号，对 RA3 exe 的分派表）。用得多的：`TELEPORT_STRUCTURE`（128 次）、`CREATE_UNNAMED_ON_TEAM_AT_NAMED_OBJECT_LOCATION`（67）、`SET_REFERENCE_TO_RANDOM_TEAM_MEMBER`（59），还有"引用"一族（`SET_LAST_CREATED_UNIT_TO_REFERENCE`、`SET_REFERENCE_TO_FIRST_TEAM_MEMBER_IN_AREA`）和"循环执行"一族（`FOR_EACH_TEAM_MEMBER_EXECUTE_SCRIPT`、`FOR_EACH_PLAYER_OBJECT_EXECUTE_SCRIPT`、`EVALUATE_SCRIPT`）。条件：`IS_OBJECT_OF_TYPE`、`OBJECT_IS_DISGUISED_AS_TYPE`、`PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA_WITH_MODELCONDITION`。
 
 另外注意：起义时刻地图里有些动作 RA3 也有，只是我们的 `script_catalog.json` 没收（如 `SET_UNIT_REFERENCE`、`GATE_OPEN`）——那些**能用**，先补目录条目。
 
@@ -73,7 +73,7 @@ RA3 有、起义时刻删掉的几个是 C&C3 的遗留（`HIJACKED`、`TIBERIUM
 - 做法：原版哨戒炮（SovietBaseDefenseGround）的复制品，`<Behaviors>` 里加一个空的 `<UnitUnpackUpdate id="ModuleTag_CNV_UnitUnpack"/>`，放进探针地图走正常的 mod 编译。
 - 结果：**BinaryAssetBuilder 报 Critical，编译失败**——XML 校验说 `Behaviors` 里的 `UnitUnpackUpdate` 不是合法子元素，后面列出允许的模块名（ObjectSMCHelper、AttributeModifierUpgrade……）。没有生成 mod，所以轮不到"游戏忽略"或"崩溃"。
 - 意思：上面表里标"不能用"的模块，写进 RA3 mod 的后果是**编不出来**，不会悄悄失效，也不会进游戏才崩。新枚举取值（如扫射方式表）同理会在 schema 校验处被拒（按同一个机制推断，没单独测）。
-- 复现：探针没留在仓库里（它永远编不过，留着会让整批检查报错）。要重测就照上面一条写一个单位，`python -I -X utf8 experimental/cnv/build.py <任务名>`，看 SDK 目录下 `_build_<mod名>Map.log` 末尾的 Critical。
+- 复现：探针没留在仓库里（它永远编不过，留着会让整批检查报错）。要重测就照上面一条写一个单位，`python -I -X utf8 lab/core/modkit/build.py <任务名>`，看 SDK 目录下 `_build_<mod名>Map.log` 末尾的 Critical。
 
 ## 还没做的
 

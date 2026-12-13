@@ -2,14 +2,14 @@
 a key spelt out where a thing is added or written into bodies -- f'#{k}', f'UNIT - SIM Made {n}' -- can come round to
 one a living thing holds (Sim.add refuses it, or the map load's shadow puts the new one in its place) or a dead one
 the schedule still runs a module of (written straight into bodies, a snapshot fails). The scan: every string or
-f-string in experimental/cnv/sim*.py and engine/ that spells an internal key (starts '#<word>', '#<digit>',
+f-string in lab/core/sim*.py and engine/ that spells an internal key (starts '#<word>', '#<digit>',
 '__proto_' or 'UNIT - SIM Made') is an argument of free_key / free_name (or a `.format` handed to free_key) -- no
 exceptions by prefix (review 1120aa P3: '#12', '__proto_' and a '#spawn' without its loop went through)."""
 import ast
 import pathlib
 import re
 
-CNV = pathlib.Path(__file__).resolve().parents[2] / 'experimental' / 'cnv'
+CNV = pathlib.Path(__file__).resolve().parents[2] / 'lab' / 'core'
 KEY = re.compile(r'#[\w{]|UNIT - SIM Made|__proto_')
 FREE = {'free_key', 'free_name'}
 

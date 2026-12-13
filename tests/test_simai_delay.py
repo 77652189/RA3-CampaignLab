@@ -1,5 +1,5 @@
 """MaximumDelay pair: the probe's micro data as the map compiler takes it, and the micro manager's upper endpoint.
-The bench's script counters are readings: experimental/cnv/benches/ai/tactics/readings.toml#engine_aidelay."""
+The bench's script counters are readings: lab/core/benches/ai/tactics/readings.toml#engine_aidelay."""
 import xml.etree.ElementTree as ET
 import pytest
 
@@ -14,7 +14,7 @@ def test_maximum_delay_probe_obeys_sdk_child_sequence(maximum):
     The parser accepts either order, but the real map compiler rejected the
     original pair before it could reach the game (2026-11-11).
     """
-    import build
+    from modkit import build
     m, t, _ = build.resolve('aidelay999' if maximum else 'aidelay0', 'a')
     ns = {'a': 'uri:ea.com:eala:asset'}
     micro = ET.fromstring(m.assets[0][1]).find('a:AIMicroManagerData', ns)

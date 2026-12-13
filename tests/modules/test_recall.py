@@ -1,8 +1,8 @@
 """RecallUnitsSpecialPower / ReturnToProducerSpecialPower (engine/modules/specialpower.py): what the bench's counters
 cannot see. Read on the bench: checks/engine_recall_e.readings.toml (the airport's one Apollo called home, the cast
 seen; none without), checks/engine_returnproducer_e.readings.toml (the Apollo's own return: home, USER_1, one cast)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 
 APOLLO = 'AlliedFighterAircraft'

@@ -1,4 +1,4 @@
-"""A4's bench checks judged in the plan simulator (experimental/cnv/simbench.py, docs/story/sim-vs-bench-a4.md): the ones
+"""A4's bench checks judged in the plan simulator (lab/core/simhost/simbench.py, docs/story/sim-vs-bench-a4.md): the ones
 the simulator can stand in for pass on the current plan and map, and fail when the player does nothing (so they
 are judging something); a reading the simulator has no rule for is listed as SKIP, never as PASS."""
 import importlib.util
@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simbench.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simbench', ROOT / 'experimental' / 'cnv' / 'simbench.py')
+_spec = importlib.util.spec_from_file_location('simhost.simbench', ROOT / 'lab' / 'core' / 'simhost' / 'simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
 import engine.loop.frame as simloop  # noqa: E402
@@ -35,8 +35,8 @@ def test_it_fails_when_the_player_builds_no_wall(check):
 
 
 def _sim_run(build_name, check, until):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve(build_name, check)
     return sim.Sim(m, t).run(until)
 
@@ -44,8 +44,8 @@ def _sim_run(build_name, check, until):
 def test_advance_in_slices_is_run():
     """Sim.advance (simproxy's player plays a slice at a time): 54 one-second slices and a last 7 frames make the same
     run as run(54) -- the same ticks, readings and log."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_life', 'frames')
     whole = sim.Sim(m, t).run(54.0)
     m, t, _ = build.resolve('engine_life', 'frames')
@@ -60,8 +60,8 @@ def test_r6_win_is_won_by_the_top_up_not_by_a_fight_left_out():
     """R6 (sim.Sim.deal: the fire dealt frame by frame, after the frame's scripts): win runs with the fight on and is
     won (test_the_simulators_version_of_the_check_holds); the same run without the check's top-up of the trucks must
     be lost -- the fight is real, the top-up is what holds it."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve(simbench.LEVEL, 'win')
     t.scripts = [s for s in t.scripts if s.name != 'Test - keep the trucks up']
     s = sim.Sim(m, t).run(simbench.UNTIL['win'])
@@ -71,7 +71,7 @@ def test_r6_win_is_won_by_the_top_up_not_by_a_fight_left_out():
 def test_a_counter_the_simulator_cannot_read_is_skipped_not_passed():
     """A counter listed blind (a rule the simulator lacks) is taken out of the judged expectations and said as SKIP
     (smash's wall health was, before R2 / R3: a reference nobody set reads 0, and '< 100' took it for a hit)."""
-    import build
+    from modkit import build
     _, t, _ = build.resolve(simbench.LEVEL, 'smash')
     keep, skip = simbench.judged(t, {'目标墙血量': 'no rule'})
     assert any(x.startswith('SKIP 目标墙血量') for x in skip)
@@ -134,8 +134,8 @@ BENCH_PRODUCTION = {'a': ([(16, 1946), (25, 1916), (31, 1896), (39, 1870), (145,
 def _production_rows(check, order=True, until=45):
     """The check run in the simulator with the engineer ordered at frame 30 (the bench clicks the sidebar), the
     counters read after every frame's production."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_production', check)
     s = sim.Sim(m, t)
     rows, done = [], s.production.due
@@ -202,8 +202,8 @@ def test_a_ban_holds_the_queue_and_does_not_cancel():
 def test_power_is_the_living_objects_energy(check, power, factor):
     """Supply and demand from EnergyProduction of what still stands (yard +50, plant +100, barracks -25 each), the
     low-power factor from them; PLAYER_EXCESS_POWER_COMPARE_VALUE reads supply - demand."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_production', check)
     s = sim.Sim(m, t)
     s.advance(30)
@@ -216,8 +216,8 @@ def test_production_needs_a_factory_and_its_prerequisites():
     """Nothing is offered or queued without a factory of the player's; a unit whose NeededUpgrade the barracks lacks is
     not offered until the yard holds it (NAMED_RECEIVE_UPGRADE; GIVE_PLAYER_UPGRADE gives nothing: engine_tech b); a
     banned one (ALLOW_DISALLOW_ONE_BUILDING 0) is not."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_production', 'a')
     s = sim.Sim(m, t)
     s.advance(15)
@@ -237,8 +237,8 @@ def test_production_needs_a_factory_and_its_prerequisites():
 
 
 def _skill(variant):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_skill', variant)
     s = sim.Sim(m, t)
     s.advance(15)
@@ -275,8 +275,8 @@ def test_super_a_scripts_cast_starts_the_retail_reload():
     """The proton collider's script cast (p) starts its reload: bench engine_super f -- ready again 5550 frames after the
     cast (ReloadTime 360 s = 5400 from the SDK's GlobalData SpecialPowerTemplates.xml + sim.RELOAD_LAG 150; every cast
     restarts it, RA3 1.13, read, work/re/l2_ability.md): the player's click refused (order_power, INFERRED) until it is over."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_super', 'p')
     s = sim.Sim(m, t)
     s.advance(30 * 15)
@@ -295,8 +295,8 @@ BENCH_TECH = {'a': False, 'b': False, 'c': True, 'd': False, 'g': False, 'h': Fa
 
 
 def _tech(variant, order_at=16 * 15, until=30 * 15):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_tech', variant)
     s = sim.Sim(m, t)
     s.advance(order_at)
@@ -316,8 +316,8 @@ def test_tech_the_guardian_builds_only_near_a_yard_holding_tech2(variant):
 def test_tech_bought_on_the_yard_then_the_guardian():
     """e: Tech2 on the yard's button (needs the refinery), 1500 over 15 s paid as a unit is; the yard's button then
     buys Tech3; the Guardian builds after it."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_tech', 'e')
     s = sim.Sim(m, t)
     s.advance(15)
@@ -340,8 +340,8 @@ def test_tech_bought_on_the_yard_then_the_guardian():
 def test_tech_banned_and_needs_the_refinery():
     """ALLOW_DISALLOW_ONE_UPGRADE 0 takes the yard's button away (retail campaigns ban Tech2/3 so); without a
     refinery it is grey (bench: tooltip 'needs refinery')."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_tech', 'e')
     s = sim.Sim(m, t)
     s.advance(15)
@@ -364,8 +364,8 @@ def test_production_mutation_no_order_no_engineer():
 # Guardians; on (a plant +100): first loss at 111, then one per ~125 frames; off (no plant): none in 728; cut (the
 # plant deleted ~150): none after; back (a plant made by script ~150): first loss at 475
 def _powerdef(variant, until=50.0):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve(f'powerdef_{variant}', 'frames')
     s = sim.Sim(m, t)
     s.run(until)
@@ -400,7 +400,7 @@ def test_shot_clock_the_coil_shoots_every_31_s_one_shot_a_tank(monkeypatch):
     186, combat.host.flank_of) -- one tank a shot, as on the bench (benches/economy/construction/checks.py#engine_powerdef). The bench's interval is ~125
     (~4.15 s a shot): ~1 s a shot the weapon data does not say, not found -- why the clock stays off by default and
     the xfail above stands. Frames 100-150 when found."""
-    import sim
+    from simhost import sim
     monkeypatch.setattr(sim.Sim, 'shot_clock', True)
     s, rows = _powerdef('on')
     lost = [r['帧数'] for i, r in enumerate(rows) if i and r['坦克'] < rows[i - 1]['坦克']]
@@ -432,8 +432,8 @@ def test_a_crushers_move_onto_a_crushable_enemy_keeps_its_goal_and_allies_still_
     standing enemy it cannot crush (the guardian, 20 against 20), not a crushable one (the conscript, 10) -- sent onto
     the conscript, it keeps the conscript's spot as its goal (aicrush1's first Crush move had it moved 31.6 aside,
     work/re/c_crush_path_report.md). An ally sent there is moved off the Hammer's goal."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_crush', 'all')
     s = sim.Sim(m, t)
     ground = [b for b in s.living() if b.speed > 0 and b.surface == 'ground']
@@ -454,8 +454,8 @@ def test_a_crushers_move_onto_a_crushable_enemy_keeps_its_goal_and_allies_still_
 # probe map has no ground for the simulator); the loop alone (mine_due), frames from 0
 def _mining(miners=1, frames=1200, turn=135.0):
     """turn: the node turned this many degrees off facing the refinery (retail 0; engine_mining a's pad 135)."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, _, _ = build.resolve('aiskirm', None)
     s = sim.Sim(m, None)
     node = next(b for b in s.living() if b.template == 'OreNode' and b.x > 3300 and b.y < 1400)
@@ -505,8 +505,8 @@ def test_mining_niagara_east_ore_trips_in_185_as_the_ai_s_miner_did():
     """benches/ai/production/checks.py#engine_aitower aitowerinc5 f (bench 2026-11-11, b138_bench2): the AI's miner on niagara's east pad
     (the node at angle 0, 45 off facing its refinery) pays 250 every 185 frames (the 落塔帧 clock) -- ~20.3 a second,
     not the 14.7 the 269 trip gave."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, _, _ = build.resolve('aitowerinc5', None)
     s = sim.Sim(m, None)
     miner = s.bodies[m.cast['ai miner'].name]
@@ -523,8 +523,8 @@ def test_mining_niagara_at_retail_s_facing_trips_as_mineturn0_did():
     """Round 175: the generator stands every node facing its refinery (resources.node_angle), so A7's niagara (no
     longer the benches' MEASURED copy) has the east pad's miner on mineturn0 p's geometry -- the node 180 straight
     ahead, turned 0 -- and its trip is that bench's 151 (~24.8 a second, not the 185 the benches read)."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from maps import niagara
     m, _, _ = build.resolve('aitowerinc5', None)
     assert m.map.NODES == 'measured' and getattr(niagara, 'NODES', 'retail') == 'retail'
@@ -549,8 +549,8 @@ def test_mining_a_second_miner_on_one_node_adds_nothing():
 
 
 def _sim_resolve(build_name, check):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve(build_name, check)
     return m, t, sim.Sim(m, t)
 
@@ -587,7 +587,7 @@ def test_bodies_face_as_the_built_map_puts_them():
     else the player's north (+y) and everyone else's south -- it took 0 (east) for 'none' till 2026-11-08. The
     engine_seal artyfe / artyf15 / artyf30 V4s write theirs; artyo's V4 writes none (north), its s1 MCV writes 90."""
     import math
-    import model
+    from modkit import model
     _, _, s = _sim_resolve('engine_seal', 'artyfe')
     for lane, deg in (('Artyfe', 0.0), ('Artyf15', 15.0), ('Artyf30', 30.0)):
         assert s.body(f'UNIT - CNV Seal {lane} Foot').angle == pytest.approx(math.radians(deg))
@@ -598,7 +598,7 @@ def test_bodies_face_as_the_built_map_puts_them():
 def test_a_weapon_doing_nothing_to_the_armour_never_takes_the_target():
     """Tanya's pistol (SNIPER) at a faction building's armour (SNIPER 0 %): Generals estimateWeaponDamage 0 ->
     INVALID_SHOT, ordered or not (the a6 Tanya who stood firing at a building); the peacekeeper's GUN (100 %) can."""
-    import sim
+    from simhost import sim
     import engine.data.units as simunits
     plant = sim.Body('p', 'AlliedPowerPlant', 's1', 0.0, 0.0)
     plant.armor, plant.kinds = simunits.fight('AlliedPowerPlant')['armor'], frozenset({'STRUCTURE'})
@@ -624,8 +624,8 @@ def test_audio_a_dubbed_line_is_done_its_length_after_it_is_heard(tmp_path):
     11-04 engine_dialog at x1: heard 0.9 s after the play, done at 5.3 s)."""
     import types
     import wave
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     wav = tmp_path / 'line.wav'
     with wave.open(str(wav), 'wb') as w:
         w.setnchannels(1)
@@ -675,7 +675,7 @@ def test_nanocore_deploys_at_a_far_waypoint_as_the_bench():
 def test_rewind_carrier_wears_the_time_belt():
     """The carrier the A8 rewind bench flies: ImmortalBody (HighlanderBody let NAMED_DAMAGE kill it below full
     health, bench CampRwStill_mcp_1111_161912) and Tanya's two belt modules, 3 s back."""
-    import build
+    from modkit import build
     m, _, _ = build.resolve('rewind_imm', 'auto')
     x = m.units[0].xml
     assert '<ImmortalBody' in x and 'TimeStepsBack="3s"' in x and '<StoreCurrentStateUpdate' in x

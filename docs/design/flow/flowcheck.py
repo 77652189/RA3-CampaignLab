@@ -60,12 +60,12 @@ def prompters():
 
 VOICE_GLOSSARY = HERE.parents[3] / 'RA3-ChineseVoice' / 'lines' / 'GLOSSARY.md'
 OUTLINE = HERE.parents[1] / 'story' / 'outline.md'
-PLAN_GLOSSARY = HERE.parents[2] / 'experimental' / 'cnv' / 'glossary.py'
+PLAN_GLOSSARY = HERE.parents[2] / 'lab' / 'core' / 'plans' / 'glossary.py'
 
 
 def unit_names():
     """Names 出场单位 may list: the voice line's glossary (RA3-ChineseVoice, the authority for unit names), our own
-    new units (outline.md section 3) and the plan compiler's buildings (experimental/cnv/glossary.py). None when the
+    new units (outline.md section 3) and the plan compiler's buildings (lab/core/plans/glossary.py). None when the
     voice repo is not next to this one."""
     if not VOICE_GLOSSARY.exists():
         return None

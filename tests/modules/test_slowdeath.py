@@ -2,9 +2,9 @@
 first block naming no death types, a death its DieMuxData takes lying it out (NAMED_DYING; E228), the port
 a commented-out block not read (the port merges as the SDK compiler, which reads no XML comments) and the body's
 fields in the frame record where they were. On the bench: benches/body_death/state/checks.py#engine_crush (a crushed conscript lay 127 frames)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simrecord  # noqa: E402
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simrecord  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces, module  # noqa: E402
 from engine.modules import slowdeath  # noqa: E402
 

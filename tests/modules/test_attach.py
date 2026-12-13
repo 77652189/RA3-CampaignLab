@@ -1,7 +1,7 @@
 """The AttachUpdate module (engine/modules/attach.py, step M7): the direct teleport / stick / status subset read, any
 other shape False; the body's attachment_rules forwarded as {module id: rule}, {} without one; the statuses a rule's
 links set made known to the script conditions. The bench replay: engine_attach (tests/test_simbench_c.py)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 from engine.modules import attach  # noqa: E402
 
 HEAD = ' id="ModuleTag_Attach" Flags="STICK_TO_PARENT TELEPORT" Range="50" ParentStatus="X_P" AttachedObjectStatus="X_C"'
@@ -28,8 +28,8 @@ def test_any_other_shape_is_false():
 
 
 def test_the_body_forwards_its_rules_and_the_known_statuses():
-    import sim
-    import simsmall
+    from simhost import sim
+    from simhost import simsmall
     e = simsmall.small_world()
     e.own['CNV_TestAttach'] = ('<GameObject id="CNV_TestAttach" Side="Neutral" KindOf="INFANTRY"><Behaviors>'
                                f'<AttachUpdate{HEAD} /></Behaviors></GameObject>')
@@ -49,7 +49,7 @@ def test_the_body_forwards_its_rules_and_the_known_statuses():
 
 def test_the_repair_drones_take_one_hurt_vehicle_each_mend_it_and_let_go():
     """E181 / E235 (checks/engine_assignslaves.py): the war factory's drones, each to its own hurt vehicle within 200."""
-    import simsmall
+    from simhost import simsmall
     e = simsmall.small_world()
     f = e.add('factory', 'AlliedWarFactory', 'Player_1', 1000.0, 1000.0)
     near, near2, far = (e.add(n, 'AlliedAntiVehicleVehicleTech1', 'Player_1', 1000.0 + dx, 1100.0)

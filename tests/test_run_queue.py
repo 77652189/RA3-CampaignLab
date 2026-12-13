@@ -1,4 +1,4 @@
-"""experimental/testbench/run_queue.py: the batch queue -- input forms, result files, resume, how a fail, a dropout and a
+"""lab/testbench/run_queue.py: the batch queue -- input forms, result files, resume, how a fail, a dropout and a
 crash are written down. The runner is faked: no game, no build."""
 import json
 import os
@@ -10,7 +10,7 @@ import importlib.util  # noqa: E402
 
 # loaded by its path, so this file needs no sys.path edit (tests/test_architecture.py G4 ratchet)
 _SPEC = importlib.util.spec_from_file_location('run_queue', os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'experimental', 'testbench', 'run_queue.py'))
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lab', 'testbench', 'run_queue.py'))
 rq = importlib.util.module_from_spec(_SPEC)
 sys.modules['run_queue'] = rq
 _SPEC.loader.exec_module(rq)

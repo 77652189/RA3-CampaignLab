@@ -1,8 +1,8 @@
 """SpecialDisguiseUpdate (engine/modules/disguise.py). Read on the bench: checks/engine_spntrans.readings.toml (the
 transport's DISGUISED one UnpackTime after the hit), checks/engine_spncancel.readings.toml (a foe of the hit's owner
 leaves the disguised one alone)."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simsmall  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.orders import target  # noqa: E402
 

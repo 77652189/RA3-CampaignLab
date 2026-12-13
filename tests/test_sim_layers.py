@@ -14,13 +14,13 @@ import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CNV = ROOT / 'experimental' / 'cnv'
+CNV = ROOT / 'lab' / 'core'
 # module name -> file (bare simX or full engine.<layer>.<part>, ADR 0029 step 10-0): one place, loaded by file path
-_ef_spec = importlib.util.spec_from_file_location('enginefiles', CNV / 'enginefiles.py')
+_ef_spec = importlib.util.spec_from_file_location('simhost.enginefiles', CNV / 'simhost/enginefiles.py')
 enginefiles = importlib.util.module_from_spec(_ef_spec)
 _ef_spec.loader.exec_module(enginefiles)
 # what _load runs imports `engine.x`: sim.py, loaded by file, puts its folder on the path (G4; alone it failed, A538)
-_sim_spec = importlib.util.spec_from_file_location('sim_for_layers', CNV / 'sim.py')
+_sim_spec = importlib.util.spec_from_file_location('sim_for_layers', CNV / 'simhost/sim.py')
 _sim_spec.loader.exec_module(importlib.util.module_from_spec(_sim_spec))
 # the skirmish AI's own files (B 12-07: Brain's mixins in engine/ai/, work/re/sim_split/center_split_plan.md 二),
 # read off the folder: a file split out of core.py is held by every AI rule here at once (pullback: apart, below)
@@ -163,7 +163,7 @@ def _ai_tree():
     return ast.Module(body=[n for m in AI_BRAIN for n in _tree(m).body], type_ignores=[])
 
 
-# The Sim and its parts (work/re/sim_split/a_sim_split_plan.md: mixins in experimental/cnv/simparts/): module -> class.
+# The Sim and its parts (work/re/sim_split/a_sim_split_plan.md: mixins in lab/core/simparts/): module -> class.
 # A cluster moved out adds its part here; every guard that reads "the Sim class" reads them all (sim_classes), so a
 # method moved out is still counted, and still seen.
 SIM_PARTS = {'sim': 'Sim', 'simparts.show': 'ShowPart', 'simparts.observe': 'ObservePart',
@@ -204,8 +204,8 @@ def test_a_part_moved_out_is_still_the_sim():
 
 
 def _imports(tree):
-    """The modules of experimental/cnv a tree imports, by full name (enginefiles.imports: `import engine.a.b` and
-    `from engine.a import b` are engine.a.b, not engine); the standard library, numpy, experimental/campaign are not."""
+    """The modules of lab/core a tree imports, by full name (enginefiles.imports: `import engine.a.b` and
+    `from engine.a import b` are engine.a.b, not engine); the standard library, numpy, lab/campaign are not."""
     yield from sorted(enginefiles.imports(tree))
 
 
@@ -447,7 +447,7 @@ def test_one_frame_order_with_or_without_the_model():
     no second order, no cell outside FRAME, no step_old (merged 11-17)."""
     loop = _loop()
     assert not order_breaks(loop)
-    assert 'step_old' not in (CNV / 'sim.py').read_text(encoding='utf-8')
+    assert 'step_old' not in (CNV / 'simhost/sim.py').read_text(encoding='utf-8')
 
 
 def test_one_frame_order_guard_bites():
@@ -676,7 +676,7 @@ def test_the_proxy_reads_its_sim_through_world_and_peers():
 def test_proxy_read_guard_bites():
     """Mutation check on the real file: a SimWorld method or goals() reading self.sim / w.sim again, a peers read not
     lent, a world read outside the API, and sim named beyond SIM_NAMES_UNTIL_10 are each caught."""
-    src = (CNV / 'simproxy.py').read_text(encoding='utf-8')
+    src = (CNV / 'simhost/simproxy.py').read_text(encoding='utf-8')
     for old, new in (('return self.peers.input and', 'return self.sim.input and'),
                      ('    world = w.world\n', '    world = w.sim\n')):
         assert old in src

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('inventory', ROOT / 'experimental' / 'cnv' / 'inventory.py')
+_spec = importlib.util.spec_from_file_location('audit.inventory', ROOT / 'lab' / 'core' / 'audit' / 'inventory.py')
 inventory = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(inventory)
 

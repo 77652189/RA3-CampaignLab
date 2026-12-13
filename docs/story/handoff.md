@@ -6,15 +6,15 @@
 
 ## 我是谁、管什么
 
-关卡线：`docs/story/`（outline、levels、plans/、map-language、units）、`experimental/cnv/`（单位外观接线除外）、模拟器（sim.py、simstatic.py、simchecks.py、simunits.py）、offline.py、platmap/platprops、terrainref。
-不是我的：`docs/plan.md`（总控）、`docs/design/`（设计线，机制结论可写进 `docs/design/flow/mechanics.md`）、音乐线文件（`experimental/music/*`、`docs/music/handoff.md`、`missions/music_dyn.py`）、`experimental/voice/*`（配音线）。外壳后来拆给外壳线（见 [shell/handoff.md](../shell/handoff.md)）。
+关卡线：`docs/story/`（outline、levels、plans/、map-language、units）、`lab/core/`（单位外观接线除外）、模拟器（sim.py、simstatic.py、simchecks.py、simunits.py）、offline.py、platmap/platprops、terrainref。
+不是我的：`docs/plan.md`（总控）、`docs/design/`（设计线，机制结论可写进 `docs/design/flow/mechanics.md`）、音乐线文件（`lab/music/*`、`docs/music/handoff.md`、`missions/music_dyn.py`）、`lab/voice/*`（配音线）。外壳后来拆给外壳线（见 [shell/handoff.md](../shell/handoff.md)）。
 规矩：根目录 `AGENTS.md`；mod 名 ≤15 字符不带下划线；不 cd 进子目录；交给用户检查的只列真问题。
 
 ## 已有的能力（不用再查，细节在指到的文件里）
 
-- NOT 条件 `parts.unnot`；模拟器对齐 `sim.py --align`；A4 离线检查 `experimental/cnv/offline.py`。
-- 配音接线：任务带 `voice` 包，`CNV_` 开头的声音名必须在包里（`parts.py` 的契约）；细节见 `experimental/cnv/benches/ui/presentation/checks.py#voice` 顶部注释。
-- 灰盒（ADR 0011）：`experimental/cnv/graybox.py`、`graybox_cards.py`，结论在 [graybox-cards.md](graybox-cards.md)。新题卡往 `graybox_cards.py` 加函数、往 `graybox-cards.md` 加一节；判断不了的写"留给实机"。
+- NOT 条件 `parts.unnot`；模拟器对齐 `sim.py --align`；A4 离线检查 `lab/core/analysis/offline.py`。
+- 配音接线：任务带 `voice` 包，`CNV_` 开头的声音名必须在包里（`parts.py` 的契约）；细节见 `lab/core/benches/ui/presentation/checks.py#voice` 顶部注释。
+- 灰盒（ADR 0011）：`lab/core/analysis/graybox.py`、`graybox_cards.py`，结论在 [graybox-cards.md](graybox-cards.md)。新题卡往 `graybox_cards.py` 加函数、往 `graybox-cards.md` 加一节；判断不了的写"留给实机"。
 - 引擎机制最小检查（冰面承重只能脚本做、干扰车对飞机有效、小地图闪点按物体、信息框当字符条）：结果在 [drive-probe.md](../archive/drive-probe.md) 末节和 [../design/flow/mechanics.md](../design/flow/mechanics.md)。
 
 ## 1a 引擎事实：鬼王、数冰墙、找最近的墙（结论已写进 mechanics.md，PASS）
@@ -31,24 +31,24 @@
 
 ## 1f 两个版本与配音路由（ADR 0013）
 
-- 构建：`python -I -X utf8 experimental/cnv/build.py a4 [--lang intl]`（名字 `a4` / `a4_intl`）。逻辑全在 `experimental/cnv/langs.py`（文件顶有接口说明）；每句用哪条音频、哪条字幕问配音线的 `RA3-ChineseVoice` `tools/campaign_lines.py route <关> --version zh|intl`（接口在它的 `docs/campaign_voice.md` 第 7 节，在配音线仓库里）。
+- 构建：`python -I -X utf8 lab/core/modkit/build.py a4 [--lang intl]`（名字 `a4` / `a4_intl`）。逻辑全在 `lab/core/modkit/langs.py`（文件顶有接口说明）；每句用哪条音频、哪条字幕问配音线的 `RA3-ChineseVoice` `tools/campaign_lines.py route <关> --version zh|intl`（接口在它的 `docs/campaign_voice.md` 第 7 节，在配音线仓库里）。
 - 缺的句子不静默：构建开头打印 `MISSING`（只有字幕没录音等几类）；计划自己的字符串英文在 `docs/story/plans/a4.en.json`；`tests/test_langs.py` 守着。
 - 原版播报（`Aeva_...`）编译成 `PLAY_SOUND_AS_IF_IT_WAS_AN_EVA_EVENT`，构建时用 `voice_link.Later.eva()` 核对。
 - 测试台名字不超过 15 字符（`CampA4EnHold` 等）。游戏里的声音测试台听不到，要用户试玩。
 
 ## 1g 任务脚本能播自己做的视频（2026-11-01，`cnv_check movie play` PASS）
 
-- **进 mod**：和原版一样两处声明（`<Video id=X Filename=X Volume=190/>` + 同 id 的 `<VideoEventList>` 里 `<Movie MovieAsset=X/>`，`experimental/video/pack.py`）；片子 `X.vp6` 放进 mod 的 .big，路径 `data\movies\X.vp6`，不往游戏目录放文件。脚本 `MOVIE_PLAY_RADAR('X')` 小窗、`MOVIE_PLAY_FULLSCREEN('X', 0)` 全屏。
-- **转码**：ffmpeg 不能编 VP6，用 NihAV 的 nihav-encoder（已编好，Rust 在 `~/.cargo`，源码快照在 `work/downloads/nihav/`；`git://` 连不上，用 gitweb 的 https 快照）。一条命令：`python -I -X utf8 experimental/video/to_vp6.py in.mp4 out.vp6 --size radar|full`（小窗 288×288、全屏 1280×720 留黑边、23.976 fps；输入宽高必须是 16 的倍数）。
+- **进 mod**：和原版一样两处声明（`<Video id=X Filename=X Volume=190/>` + 同 id 的 `<VideoEventList>` 里 `<Movie MovieAsset=X/>`，`lab/video/pack.py`）；片子 `X.vp6` 放进 mod 的 .big，路径 `data\movies\X.vp6`，不往游戏目录放文件。脚本 `MOVIE_PLAY_RADAR('X')` 小窗、`MOVIE_PLAY_FULLSCREEN('X', 0)` 全屏。
+- **转码**：ffmpeg 不能编 VP6，用 NihAV 的 nihav-encoder（已编好，Rust 在 `~/.cargo`，源码快照在 `work/downloads/nihav/`；`git://` 连不上，用 gitweb 的 https 快照）。一条命令：`python -I -X utf8 lab/video/to_vp6.py in.mp4 out.vp6 --size radar|full`（小窗 288×288、全屏 1280×720 留黑边、23.976 fps；输入宽高必须是 16 的倍数）。
 - **原版片子格式**：`MVhd` + `MV0K` + `MV0F`，**没有音频块**，声音是脚本另配的对白事件；所以我们的片也无声，声音走语音包。
 - **坑**：①`HAS_FINISHED_VIDEO` 对小窗片成立、对全屏片一直不成立（全屏靠定时器）；②全屏时计数条被盖住，读数读不出；③小窗放片子时小地图被替换，播完恢复；④测试台不出声，没验 Esc 能否跳过全屏片。
-- 接进计划：顶层 `头像: [CNV_A4_…]`（只放玩家不用看地图的句子，不写名单就没有头像，见 `plans/README.md`）；`experimental/cnv/clips.py`：录音旁 `video/<同音频名>.mp4` 存在就转 vp6、同句小窗播；头像画面/嘴型/同步没人看过。代码：`parts.py` 的 `Mission.video`、`benches/ui/presentation/scenes.py#movie`、`checks/movie.py`、`tests/test_video.py`、`tests/test_clips.py`。
+- 接进计划：顶层 `头像: [CNV_A4_…]`（只放玩家不用看地图的句子，不写名单就没有头像，见 `plans/README.md`）；`lab/core/plans/clips.py`：录音旁 `video/<同音频名>.mp4` 存在就转 vp6、同句小窗播；头像画面/嘴型/同步没人看过。代码：`parts.py` 的 `Mission.video`、`benches/ui/presentation/scenes.py#movie`、`checks/movie.py`、`tests/test_video.py`、`tests/test_clips.py`。
 
 ## 配音叠播的真根因（4、7 叠播的真根因 ②；ADR 0015 第 1 类）
 
 - 规则的 `做:` 列表编译时整串同一帧发出，"顺序播"只在 `过场` 里实现过；旧检查（单关、x8、只数读数器）永远抓不到。
 - 引擎把配音排队播，但**字幕条**（`SHOW_MILITARY_CAPTION` 和对话字幕共用）是累积的日志：新句追加一行，**最后一句加入后约 5.4 秒整条一起清空**，与字幕秒数无关（`r3_fine*` 一秒一帧测的；`work/shell/shots/r3_before/`、`r3_fine3/`）。原版没有清字幕条的动作。
-- 现做法：过场外所有 `通报` 走唯一队列出口 `Compiler.say()`/`compile_talk()`（`Say k` 脚本占住话筒 `max(录音长度+0.6, STRIP_CLEAR=6.5)` 秒）；配音事件不带自带字幕（`pack.py xml(subtitles=False)`），由脚本按录音长度显示字幕；过场里 `scene_steps` 也按 `STRIP_CLEAR` 一句一句排，过场因此变长（会场过场实测超 2 分钟）。测试 `tests/test_plan_lines.py`、`tests/test_plan_scenes.py`。复验用 `experimental/testbench/caption_rows.py <目录>`（每帧黄字行数应 ≤1），`shell_shots.py --hud-wait 150 --every 1`。
+- 现做法：过场外所有 `通报` 走唯一队列出口 `Compiler.say()`/`compile_talk()`（`Say k` 脚本占住话筒 `max(录音长度+0.6, STRIP_CLEAR=6.5)` 秒）；配音事件不带自带字幕（`pack.py xml(subtitles=False)`），由脚本按录音长度显示字幕；过场里 `scene_steps` 也按 `STRIP_CLEAR` 一句一句排，过场因此变长（会场过场实测超 2 分钟）。测试 `tests/test_plan_lines.py`、`tests/test_plan_scenes.py`。复验用 `lab/testbench/caption_rows.py <目录>`（每帧黄字行数应 ≤1），`shell_shots.py --hud-wait 150 --every 1`。
 - 过场不能跳：`DISABLE_INPUT` 的过场不认 Esc，脚本里没有按键条件和跳过动作，原版同样，只能缩短。
 
 ## 画面和台词对照表（用户 2026-11-03 说"画面和台词也有不统一的时候"；`docs/issues.md` I2 引用本节）
@@ -67,20 +67,20 @@ ADR 0015 第 2 类要求编译器拒收没挂镜头/事件的台词（I2，已�
 - 开场黑区：新站点 `view start`（x=1000），会场过场首尾镜头用它；"编译时把所有镜头夹进可玩区"没做。
 - 演示：兵遇冰墙先走回出兵口再钻地道消失（`horn.py demo_scripts`，`Demo down`），没进游戏看。
 - 矿：A4 的矿点按"成对贴矿场"猜的，要用 `retail_objects`/`map_study` 对原版摆法；`cnv_map` 不画矿，矿看 `cnv_preview a4` 的图。
-- 冰墙放置：玩家点的是 `AssembleStructureSpecialAbilityUpdate` 放"冰核"（`units/icewall.py seed`，`SEED_SIZE=20`），技能 `ForbiddenObjectRange=32`、`PATHABLE_ONLY`；旧检查用脚本直接放，不走放置合法性。新检查 `a4 --check place`：用 `bench_view`（脚本镜头下点位在屏幕 (640,350)）+ `bench_click` + `bench_ability`，要用 bench 环境的 python 跑 `experimental/testbench/run_check.py a4 place`（`--no-build --keep --x1`；x1 过场 110 秒会被"连接中断"弹窗拉回主菜单）。x8 下点击让游戏跑约 29 秒，所以用锁存读数。源头修法（生成器保证冰点周围平地、可走、无物件，并进 lint）没做。
+- 冰墙放置：玩家点的是 `AssembleStructureSpecialAbilityUpdate` 放"冰核"（`units/icewall.py seed`，`SEED_SIZE=20`），技能 `ForbiddenObjectRange=32`、`PATHABLE_ONLY`；旧检查用脚本直接放，不走放置合法性。新检查 `a4 --check place`：用 `bench_view`（脚本镜头下点位在屏幕 (640,350)）+ `bench_click` + `bench_ability`，要用 bench 环境的 python 跑 `lab/testbench/run_check.py a4 place`（`--no-build --keep --x1`；x1 过场 110 秒会被"连接中断"弹窗拉回主菜单）。x8 下点击让游戏跑约 29 秒，所以用锁存读数。源头修法（生成器保证冰点周围平地、可走、无物件，并进 lint）没做。
 - 过场镜头自动揭图（`plan.py scene()`，`不揭: 是` 关掉）；头像去掉 `CNV_A4_082`；A4 地面草/土换雪（`sapporo.py SNOW`）；冰核 40→20（推测，没在游戏验证）。
 
 ## 1 ADR 0016 重构（关卡部分）留下的坑
 
-交接在 [handoff-phase3.md](../archive/level-handoff-phase3.md)。已做：`cnv/plantime.py`（`PlanError`/`times` 等，`plan.py` re-export）、`cnv/registry.py`（扫 `missions/`、`checks/` 里的 `MISSION`/`CHECKS`/`PAIR_BUILDS`；`build.MISSIONS/PAIRS` 是它的视图）、`cnv/ctx.py`（机关只拿 Ctx，不再有 `self.c/self.m`）。
-- 基线只信指纹：`python -I -X utf8 experimental/testbench/fingerprint.py record <名>`（约 8 分钟，跑时别改源码），`diff baseline` 三目标一致；`git archive`/`git worktree` 在仓库外解出的树跑 `sim.py a4` 结局不同，别当基线；`self.c.xxx` 遗漏要到运行才报 NameError，改完做一次 symtable 检查（函数里引用但模块没定义的全局名）。
+交接在 [handoff-phase3.md](../archive/level-handoff-phase3.md)。已做：`core/plans/plantime.py`（`PlanError`/`times` 等，`plan.py` re-export）、`core/modkit/registry.py`（扫 `missions/`、`checks/` 里的 `MISSION`/`CHECKS`/`PAIR_BUILDS`；`build.MISSIONS/PAIRS` 是它的视图）、`core/plans/ctx.py`（机关只拿 Ctx，不再有 `self.c/self.m`）。
+- 基线只信指纹：`python -I -X utf8 lab/testbench/fingerprint.py record <名>`（约 8 分钟，跑时别改源码），`diff baseline` 三目标一致；`git archive`/`git worktree` 在仓库外解出的树跑 `sim.py a4` 结局不同，别当基线；`self.c.xxx` 遗漏要到运行才报 NameError，改完做一次 symtable 检查（函数里引用但模块没定义的全局名）。
 - `tests/test_architecture.py` 的 G4（sys.path 上限只降不升）、G9、G3a 白名单；不能新建带 `sys.path.insert` 的测试文件；混着别人未提交改动时只暂存自己的函数（`git hash-object` + `update-index --cacheinfo`）。
 - `plan.py` 和多数源文件是 CRLF，批量改写要保留换行风格；`sed -i` 往 .py 塞 `\r\n` 会弄坏文件。
 
 ## 外壳（已拆给外壳线；这里只留以前搜"外壳""CampShell"的人需要的坑；`docs/shell/handoff.md`、issues.md K9 引用）
 
-- 构建：`python -I -X utf8 experimental/cnv/build.py a4 --shell [--lang intl]`（`cnv/shell.py` 管一切；`make_campnew2.SHELL` 以原版 `Allies_1` 为底、盟军 9 个位置全是我们的模板；`make_campnew3.OVERRIDES/PREFIX_OVERRIDES` 改字符串；`campaign/apt_textures.py` 改 APT 贴图/脚本常量）。mod `CampShell`、`CampShellEn`；启动器 `experimental/cnv/launcher.py`、`play.hta`（中文/国际两个按钮，选择存 `Mods\CampShell\last_edition.txt`）。
-- 测试台走菜单：`experimental/testbench/shell_shots.py <mod> <输出目录> [--plain] [--tour cards,overview,chapters] [--slot K] [--every 秒] [--hud-wait 秒]`。
+- 构建：`python -I -X utf8 lab/core/modkit/build.py a4 --shell [--lang intl]`（`core/modkit/shell.py` 管一切；`make_campnew2.SHELL` 以原版 `Allies_1` 为底、盟军 9 个位置全是我们的模板；`make_campnew3.OVERRIDES/PREFIX_OVERRIDES` 改字符串；`campaign/apt_textures.py` 改 APT 贴图/脚本常量）。mod `CampShell`、`CampShellEn`；启动器 `lab/core/gameside/launcher.py`、`play.hta`（中文/国际两个按钮，选择存 `Mods\CampShell\last_edition.txt`）。
+- 测试台走菜单：`lab/testbench/shell_shots.py <mod> <输出目录> [--plain] [--tour cards,overview,chapters] [--slot K] [--every 秒] [--hud-wait 秒]`。
 - APT 画面换贴图可行：换原版流的 `Texture:apt_*` 实例像素、其余字节不动，放进 mod 的 big 的 `data\aptui\<名>.bin`；带 `.5` 补丁的 `fes_m_factionmenu` 只换基础 `.bin`。阵营卡文字是 `APT:ALLIES_FACTION_DESCRIPTION`。
 - 副指挥官面板去干净：21 条 `MONITOR:*` 标签覆盖成空格 + `apt_textures.hollow(.., renames=)` 把 `AptConstData` 里的 `RenderImage` 改成同长度 `RenderImagx`。**坑**：改 `AptAptData` 里的会进游戏就崩（0xC0000005）。
 - 简报旁白事件 `MA0k_AlliedIntelNN` 在 APT 里写死，`apt_textures.patch(..., renames=)` 同长度改名成不存在的事件，字幕标签在 csf 里。

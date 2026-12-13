@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-import parts  # noqa: E402
-import plan  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+from modkit import parts  # noqa: E402
+from plans import plan  # noqa: E402
 
 ALLY = {'我': '盟军', '敌': '帝国', '其他': {'护送队': {'阵营': '盟军', '对我': '盟友', '对敌': '敌人'}, '哨所': '盟军'}}
 
@@ -39,8 +39,8 @@ def test_a_relation_is_written_with_its_index():
     """Retail stores a relation as index and name (0 Enemy, 1 Neutral, 2 Friend) and the game reads the index:
     written by name alone it was 0, every Friend an Enemy (bench 2026-10-28, a4 idle: the player shot the allied
     convoy). Every PLAYER_RELATES_PLAYER of every plan carries the index of its name, and so does what is encoded."""
-    sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
-    import build
+    sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
+    from modkit import build
     import mapscript
     import struct
     seen = 0

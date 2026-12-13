@@ -1,12 +1,12 @@
-"""The facts docs/story/graybox-cards.md stands on (experimental/cnv/graybox_cards.py): each is a qualitative claim about a
+"""The facts docs/story/graybox-cards.md stands on (lab/core/analysis/graybox_cards.py): each is a qualitative claim about a
 question card, cheap arithmetic on the unit numbers. If a number moves (a patch to the SDK data, a changed fight model),
 the write-up is stale and this says so."""
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, 'experimental', 'cnv'), os.path.join(ROOT, 'experimental', 'campaign')]
-import graybox_cards  # noqa: E402
+sys.path[:0] = [os.path.join(ROOT, 'lab', 'core'), os.path.join(ROOT, 'lab', 'campaign')]
+from analysis import graybox_cards  # noqa: E402
 
 _cache = []
 

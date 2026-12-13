@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_infiltrator', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_infiltrator', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
@@ -21,8 +21,8 @@ def test_spy_vehicle_factory_as_on_the_bench():
     s30=1100/11100/0; s32=1100/11100/1; s33=1100/11100/0;
     s34-s38=1100/11100/1. Absent samples impose no timing constraint.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     m, t, mod = build.resolve('engine_infveh', 'a')
     assert len(mod) <= 15 and '_' not in mod
@@ -56,8 +56,8 @@ def test_spy_vehicle_factory_entry_window_as_on_the_bench():
     unchanged in the strict xfail above; this test grants no reveal coverage.
     Travel/entry clock remains INFERRED.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infveh', 'a')
     s = sim.Sim(m, t).run(35)
     for start, end, wanted in ((1, 7, [11100, 11100]), (10, 35, [1100, 11100])):
@@ -79,8 +79,8 @@ def test_spy_vehicle_factory_entry_as_on_the_bench(check):
     Earlier entry-window failure remains intact above. This comparison of
     existing late samples does not claim the entry clock or reveal effect.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infveh', check)
     s = sim.Sim(m, t).run(35)
     for start, end, wanted in ((1, 7, [11100, 11100]),
@@ -99,8 +99,8 @@ def test_spy_power_plant_as_on_the_bench():
     """Every scene of checks/engine_infiltrator.py SCENES (bench rows in its docstring): the check's own expectations
     hold on the simulator, the enemy spy is consumed for a ~20 s outage, the ally refused; plants keep owner and HP.
     Travel timing INFERRED: stable windows only."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from checks.engine_infiltrator import SCENES
     for v, (spy, plant_template, _) in SCENES.items():
         m, t, mod = build.resolve('engine_infiltrator', v)
@@ -122,8 +122,8 @@ def test_spy_power_plant_as_on_the_bench():
 
 @pytest.mark.parametrize('variant', ['duration', 'spy', 'player', 'repeat'])
 def test_ordinary_vision_unmeasured_variants_report_gap(variant):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infvis', 'a')
     s = sim.Sim(m, t)
     spy, yard = s.body(m.role('enemy spy').name), s.body(m.role('enemy').name)
@@ -142,8 +142,8 @@ def test_ordinary_vision_unmeasured_variants_report_gap(variant):
 
 
 def test_spy_entry_rechecks_relation_and_building_state_without_capturing():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infiltrator', 'a')
     s = sim.Sim(m, t)
     spy, plant = s.body(m.role('enemy spy').name), s.body(m.role('enemy').name)
@@ -161,8 +161,8 @@ def test_spy_entry_rechecks_relation_and_building_state_without_capturing():
 
 
 def test_unmeasured_infiltration_effect_reports_gap_instead_of_capture():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infiltrator', 'a')
     s = sim.Sim(m, t)
     spy, plant = s.body(m.role('enemy spy').name), s.body(m.role('enemy').name)
@@ -181,8 +181,8 @@ def test_spy_superweapon_reset_entry_window_as_on_the_bench(check, until, entere
     Remove only the separately observed ready digit, preserving all other
     published digits. This does not assert a reset duration or ready clock.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     m, t, _ = build.resolve('engine_infreset', check)
     rule = siminfiltrator.spec('SovietSuperWeapon')
@@ -208,8 +208,8 @@ def test_spy_superweapon_reset_entry_as_on_the_bench(check, until, entered):
     The earlier entry-window comparison above stays unchanged as strict xfail.
     These existing samples establish neither arrival nor cooldown timing.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infreset', check)
     s = sim.Sim(m, t).run(until)
     for start, end, wanted in ((1, 7, [1011100, 1011100]),
@@ -226,8 +226,8 @@ def test_spy_superweapon_reset_entry_as_on_the_bench(check, until, entered):
 
 @pytest.mark.parametrize('variant', ['config', 'host', 'spy', 'player', 'repeat'])
 def test_spy_superweapon_reset_unmeasured_entry_reports_gap(variant):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infreset', 'a')
     s = sim.Sim(m, t)
     spy, target = s.body(m.role('enemy spy').name), s.body(m.role('enemy').name)
@@ -264,8 +264,8 @@ def test_spy_superweapon_reset_as_on_the_bench(check, until, windows):
     The condition returns true again too soon to prove a full retail reload.
     No cooldown rule or initial ready delay is fitted to these samples.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     m, t, mod = build.resolve('engine_infreset', check)
     assert len(mod) <= 15 and '_' not in mod
@@ -293,8 +293,8 @@ def test_spy_refinery_transfer_window_as_on_the_bench():
     and later income keep their original assertions in the strict xfail.
     Entry reach/clock remain INFERRED; see work/re/e193_money.md.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     m, t, mod = build.resolve('engine_infmon', 'a')
     assert len(mod) <= 15 and '_' not in mod
@@ -322,8 +322,8 @@ def test_spy_refinery_transfer_amount_as_on_the_bench():
     friendly spy alive and both refinery HP/owners unchanged. The window
     replay above keeps the unresolved earlier arrival as strict xfail.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infmon', 'a')
     s = sim.Sim(m, t).run(13)
     rows = [values[2:] for second, values in s.series if second == 13]
@@ -339,8 +339,8 @@ def test_spy_refinery_transfer_amount_as_on_the_bench():
 
 @pytest.mark.parametrize('variant', ['amount', 'blocked', 'host', 'spy', 'player', 'repeat', 'poor', 'poor_at_entry'])
 def test_spy_refinery_unmeasured_money_variants_report_gap(variant):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infmon', 'a')
     s = sim.Sim(m, t)
     spy, target = s.body(m.role('enemy spy').name), s.body(m.role('enemy').name)
@@ -379,8 +379,8 @@ def test_spy_refinery_money_as_on_the_bench():
     Measured second run: no-miner bits stay zero; enemy bank recovers 250 twice.
     Transfer is covered separately; keep every original late-income assertion.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.objects.infiltrator as siminfiltrator
     m, t, mod = build.resolve('engine_infmon', 'a')
     assert len(mod) <= 15 and '_' not in mod

@@ -1,4 +1,4 @@
-"""The auto player (experimental/autoplay, ADR 0026 item 4): what it sees, that every run is a script that plays back
+"""The auto player (lab/autoplay, ADR 0026 item 4): what it sees, that every run is a script that plays back
 the same game, that the card player with a steady hand reproduces the plan's own play, that a seed is a run, and the
 batch's statistics."""
 import importlib.util
@@ -9,12 +9,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file (guard G4: no new sys.path edits); autoplay.py loads the simulator, the players and the briefs itself
-_spec = importlib.util.spec_from_file_location('autoplay', ROOT / 'experimental' / 'autoplay' / 'autoplay.py')
+_spec = importlib.util.spec_from_file_location('autoplay', ROOT / 'lab' / 'autoplay' / 'autoplay.py')
 autoplay = importlib.util.module_from_spec(_spec)
 sys.modules['autoplay'] = autoplay
 _spec.loader.exec_module(autoplay)
 sim, players = autoplay.sim, autoplay.players
-_bspec = importlib.util.spec_from_file_location('autoplay_batch', ROOT / 'experimental' / 'autoplay' / 'batch.py')
+_bspec = importlib.util.spec_from_file_location('autoplay_batch', ROOT / 'lab' / 'autoplay' / 'batch.py')
 batch = importlib.util.module_from_spec(_bspec)
 _bspec.loader.exec_module(batch)
 
@@ -27,7 +27,7 @@ def a3_rush():
 
 
 def test_the_view_holds_only_what_the_player_sees():
-    import build
+    from modkit import build
     m, t, _ = build.resolve('a4', '')
     s = sim.Sim(m, t, 'normal', '')
     s.advance(15 * 100)
@@ -83,7 +83,7 @@ def test_idle_does_not_win_a3():
 
 
 def test_a_unit_no_line_can_name_is_skipped_not_misaddressed():
-    import build
+    from modkit import build
     m, t, _ = build.resolve('a3', '')
     s = sim.Sim(m, t, 'normal', '')
     view, out = autoplay.attach(s, autoplay.levels.brief('a3'))

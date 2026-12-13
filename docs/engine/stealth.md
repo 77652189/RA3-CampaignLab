@@ -2,7 +2,7 @@
 
 引擎线第 40 轮（2026-11-05）测，第 42 轮补读程序解释了第 3～5 节，ADR 0019 第二层。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。
 
-探针 `experimental/cnv/checks/engine_stealth.py`（`cnv_check engine_stealth a` / `b` / `c` / `d`，四个检查用同一张图，只是读的计数器不同；`d` 是 `c` 把开火命令推迟 4 秒）。平地探针图五条车道各摆一辆玩家的守护者坦克（`AlliedAntiVehicleVehicleTech1`，480 血）、南边 100 一辆玩家的幻影坦克（`AlliedAntiVehicleVehicleTech3`：带 `GENERIC_TOGGLE_STATE` 时每 0.2 秒给 175 内的友军步兵和车辆隐形）、北边 150 一辆敌方海啸坦克（`JapanAntiVehicleVehicleTech1`）。开局全部挂 `NO_ATTACK`，幻影坦克再挂 `UNATTACKABLE`；第 5 秒放开海啸坦克，用 `NAMED_ATTACK_NAMED` 叫它打守护者。光环开关用脚本 `UNIT_CHANGE_OBJECT_STATUS GENERIC_TOGGLE_STATE`。第六条车道摆两栋原版民房 `AM_Apartments_01`，各塞一个玩家的动员兵，其中一栋用脚本挂 `GARRISON_CAN_STEALTH`。运行 `work/testbench/runs/CampStealthA_mcp_1105_185256`、`CampStealthB_mcp_1105_185454`、`CampStealthC_mcp_1105_185830`、`CampStealthD_mcp_1105_190133`（读数比计时器早约 1 秒）。
+探针 `lab/core/checks/engine_stealth.py`（`cnv_check engine_stealth a` / `b` / `c` / `d`，四个检查用同一张图，只是读的计数器不同；`d` 是 `c` 把开火命令推迟 4 秒）。平地探针图五条车道各摆一辆玩家的守护者坦克（`AlliedAntiVehicleVehicleTech1`，480 血）、南边 100 一辆玩家的幻影坦克（`AlliedAntiVehicleVehicleTech3`：带 `GENERIC_TOGGLE_STATE` 时每 0.2 秒给 175 内的友军步兵和车辆隐形）、北边 150 一辆敌方海啸坦克（`JapanAntiVehicleVehicleTech1`）。开局全部挂 `NO_ATTACK`，幻影坦克再挂 `UNATTACKABLE`；第 5 秒放开海啸坦克，用 `NAMED_ATTACK_NAMED` 叫它打守护者。光环开关用脚本 `UNIT_CHANGE_OBJECT_STATUS GENERIC_TOGGLE_STATE`。第六条车道摆两栋原版民房 `AM_Apartments_01`，各塞一个玩家的动员兵，其中一栋用脚本挂 `GARRISON_CAN_STEALTH`。运行 `work/testbench/runs/CampStealthA_mcp_1105_185256`、`CampStealthB_mcp_1105_185454`、`CampStealthC_mcp_1105_185830`、`CampStealthD_mcp_1105_190133`（读数比计时器早约 1 秒）。
 
 ## 1. 幻影坦克光环：脚本开关就能用，光环里的单位敌人打不着（测）
 

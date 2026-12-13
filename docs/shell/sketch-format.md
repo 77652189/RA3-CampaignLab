@@ -1,17 +1,17 @@
 # 地图草图格式（sketch.json，版本 1）
 
-给人和 Agent 共用：页面（`serve.py --new`）画出来的、脚本直接写出来的，是同一种文件。生成器是 `experimental/mappage/sketch2map.py`，它文件开头的说明和这里一致；两边对不上时以代码为准，并改这份文档。
+给人和 Agent 共用：页面（`serve.py --new`）画出来的、脚本直接写出来的，是同一种文件。生成器是 `lab/mappage/sketch2map.py`，它文件开头的说明和这里一致；两边对不上时以代码为准，并改这份文档。
 
 ## 不开页面：写文件 → 生成 → 检查
 
 ```bash
-python -I -X utf8 experimental/mappage/sketch2map.py mymap --check --sketch my.json
+python -I -X utf8 lab/mappage/sketch2map.py mymap --check --sketch my.json
 ```
 
 - `--sketch 文件`（`-` 读标准输入）：存成 `work/mappage/mymap/sketch.json`，`name` 字段会被改成命令行里的名字。
 - `--check`：只打摘要（结论、每项检查、橙色提醒、文件位置），十来行；全文在 `work/mappage/mymap/report.json`。退出码 0 = 全部通过。
 - `--no-map`：不写 .map、不跑 mapstudy（快几秒）；`--pathing`：加跑引擎线寻路模型。
-- 产物：`work/mappage/mymap/mymap.py`、`mymap_names.py`（地图模块草稿）、`.map`、`ground.png`、`regions.png`。模块草稿只在 work/；关卡线审过搬进 `experimental/cnv/maps/` 后，**模块就是源**，别再从草图重生成覆盖它（ADR 0017）。
+- 产物：`work/mappage/mymap/mymap.py`、`mymap_names.py`（地图模块草稿）、`.map`、`ground.png`、`regions.png`。模块草稿只在 work/；关卡线审过搬进 `lab/core/maps/` 后，**模块就是源**，别再从草图重生成覆盖它（ADR 0017）。
 - 页面也能接：右栏"草图 JSON"粘贴导入，或者直接把文件写到 `work/mappage/<名字>/sketch.json` 再开页面。
 
 ## 坐标和单位

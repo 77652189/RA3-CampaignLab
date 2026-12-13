@@ -5,8 +5,8 @@
 ## 1. 现状和限制
 
 - 红警3的程序（`ra3_1.12.game`，改了扩展名的 exe）是编译好的机器码，写死了用 DirectX 9 画。我们没有源码，能换的只有程序外的着色器文件，或者在程序和显卡之间插中间层。"只能在 DX9 框架里改"是**没有源码**的限制，不是 SAGE 引擎设计的限制。
-- 着色器：EA 公开了 FX 源码（`CnC_Modding_Support`），我们能改能编（`experimental/rtx-remix/shaders/`）；受 DX9 着色器模型 3.0 和"游戏只传固定那些数据"限制。
-- RTX Remix 试验（10-14，[experimental/rtx-remix/README.md](../../experimental/rtx-remix/README.md)）：中间层从着色器常量取摄像机（c119–c123）、模型矩阵（c124–c127）、骨骼（c128 起）、主光源（c5–c10）。单位和建筑光追正确；地形和水面（多层混合只拿到一层）、部分贴图、对局界面、放置虚影、残影没解决。
+- 着色器：EA 公开了 FX 源码（`CnC_Modding_Support`），我们能改能编（`lab/rtx-remix/shaders/`）；受 DX9 着色器模型 3.0 和"游戏只传固定那些数据"限制。
+- RTX Remix 试验（10-14，[lab/rtx-remix/README.md](../../lab/rtx-remix/README.md)）：中间层从着色器常量取摄像机（c119–c123）、模型矩阵（c124–c127）、骨骼（c128 起）、主光源（c5–c10）。单位和建筑光追正确；地形和水面（多层混合只拿到一层）、部分贴图、对局界面、放置虚影、残影没解决。
 
 ## 2. 帧率：画面层还是逻辑层
 
@@ -48,7 +48,7 @@
 
 ## 7. 第 0 步结果（2026-11-07，画面线）
 
-**做法**：`work/render/RA3` 是测试台副本的硬链接副本（大文件共享，测试台和 Steam 那份都没动）；`work/render/tools/switch.py` 只换这份副本 `Data` 里的 DLL。测试台截帧垫片一直留在 `d3d9.dll`，它每秒记一次画面帧数，再转给 `d3d9_next.dll`（DXVK 或 SAGE 的 d3d9 代理）。场景是探针任务 `render_war`（`experimental/cnv/missions/render_bench.py`、`checks/render_war.py`）：岛图西场地两军对冲、不断补兵；脚本每个逻辑帧给"帧数"加一，测试台每 2 秒读一次，用真实时间去除就是逻辑帧率。`war`：每方主战坦克上限 24（约 100 单位）；`big`：上限 60（到结尾约 360 单位）。都是原速（x1），1280×720 窗口，RTX 5060 Ti，驱动 616.64，DXVK 3.1.1，SAGE-smooth 按 c2b3da2 编译。
+**做法**：`work/render/RA3` 是测试台副本的硬链接副本（大文件共享，测试台和 Steam 那份都没动）；`work/render/tools/switch.py` 只换这份副本 `Data` 里的 DLL。测试台截帧垫片一直留在 `d3d9.dll`，它每秒记一次画面帧数，再转给 `d3d9_next.dll`（DXVK 或 SAGE 的 d3d9 代理）。场景是探针任务 `render_war`（`lab/core/missions/render_bench.py`、`checks/render_war.py`）：岛图西场地两军对冲、不断补兵；脚本每个逻辑帧给"帧数"加一，测试台每 2 秒读一次，用真实时间去除就是逻辑帧率。`war`：每方主战坦克上限 24（约 100 单位）；`big`：上限 60（到结尾约 360 单位）。都是原速（x1），1280×720 窗口，RTX 5060 Ti，驱动 616.64，DXVK 3.1.1，SAGE-smooth 按 c2b3da2 编译。
 
 | 配置 | 普通战 画面 均/最低 | 重战 画面 均/最低/5% | 重战 逻辑帧（120 s，应为 ~1818） |
 |---|---|---|---|

@@ -1,9 +1,9 @@
 """Production during the sell animation and on the deletion frame."""
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 from engine.ports.command import Command  # noqa: E402
-from simsmall import small_world  # noqa: E402
+from simhost.simsmall import small_world  # noqa: E402
 
 PLAYER = 'Player_1'
 ENGINEER = 'AlliedEngineer'

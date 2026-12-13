@@ -1,5 +1,5 @@
 """R3 step X, a move's goal spot (simpath.free_spot -> spot) against the bench: `engine_drop lanes` and
-`engine_dropring tens` 2026-11-17 (experimental/cnv/benches/movement/pathing/checks.py#engine_drop; CNVProbe stops read by
+`engine_dropring tens` 2026-11-17 (lab/core/benches/movement/pathing/checks.py#engine_drop; CNVProbe stops read by
 work/re/scripts/x_drop.py): units of one kind sent one at a time to one point, on the probe map's open ground."""
 import importlib.util
 from pathlib import Path
@@ -8,11 +8,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simbench.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simbench', ROOT / 'experimental' / 'cnv' / 'simbench.py')
+_spec = importlib.util.spec_from_file_location('simhost.simbench', ROOT / 'lab' / 'core' / 'simhost' / 'simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
-import build  # noqa: E402
-import sim  # noqa: E402
+from modkit import build  # noqa: E402
+from simhost import sim  # noqa: E402
 import engine.objects.path as simpath  # noqa: E402
 from benches.movement.pathing.checks import drop_key, engine_drop  # noqa: E402
 

@@ -144,7 +144,7 @@
 | 每 5 个步兵 | 帝国武士 2 / 天狗 1 / 天狗 2 | `'spawn anti infantry teams *'` |
 | 每 5 架飞机 | 弓箭少女 2 / 3 / 4 | `'spawn anti aircraft teams *'` |
 
-（"天狗"指 `JapanAntiInfantryVehicle`，"打击者"指 `JapanAntiAirVehicleTech1`。注意我们 `experimental/cnv/glossary.py` 里这两个中文名对应的模板好像是反的，`jammer_bench.py` 把 `JapanAntiInfantryVehicle` 叫作 Mecha Tengu。）
+（"天狗"指 `JapanAntiInfantryVehicle`，"打击者"指 `JapanAntiAirVehicleTech1`。注意我们 `lab/core/plans/glossary.py` 里这两个中文名对应的模板好像是反的，`jammer_bench.py` 把 `JapanAntiInfantryVehicle` 叫作 Mecha Tengu。）
 
 ## 4. 段
 

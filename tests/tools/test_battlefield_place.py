@@ -1,4 +1,4 @@
-"""Battlefield's placing of things (experimental/cnv/engine/state/battlefield.py place_things; step S 11d step 3, work/re/sim_split/
+"""Battlefield's placing of things (lab/core/engine/state/battlefield.py place_things; step S 11d step 3, work/re/sim_split/
 bf_pack/plan.md): the three hand-made files (tests/fixtures/battlefield) placed onto an empty run of their map read back
 through the export thing for thing -- the refinery's one collector the host made, moved to the file's spot; the two
 rank 4 Mirages at 625 HP -- with nothing else living; ai_open's factory job at half, paid 100. A file the
@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 import engine.state.battlefield as simbattlefield  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.ports.observe import Observe  # noqa: E402
 from maps import niagara, probe_range  # noqa: E402
 
@@ -130,7 +130,7 @@ def test_a_collector_the_file_has_not_leaves_the_host_whole():
 def test_a_script_reference_of_its_name_does_not_spare_the_collector():
     """Review 1120aa P2: a reference named as the collector points at another (deleted) thing: the collector the
     host made goes all the same (by the thing, not its name), the reference to the other kept."""
-    import parts
+    from modkit import parts
     host = simsmall.small_world(model=False, map=probe_range)
     script = parts.Script('Review', [], [])
     ref = '#unpack UNIT - CNV Mine Refinery'

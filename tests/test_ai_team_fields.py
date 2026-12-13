@@ -1,5 +1,5 @@
 """GatherWaypoint, MaxTypesOfUnits, Priority=HOTSPOT (D round 148): each bench pair differs in one field only.
-The pairs' effects are readings: experimental/cnv/benches/ai/tactics/readings.toml#engine_aiteamfields."""
+The pairs' effects are readings: lab/core/benches/ai/tactics/readings.toml#engine_aiteamfields."""
 import sys
 from pathlib import Path
 
@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_pairs_differ_in_one_field_only():
-    sys.path[:0] = [str(ROOT / 'experimental/cnv'), str(ROOT / 'experimental/campaign')]
+    sys.path[:0] = [str(ROOT / 'lab/core'), str(ROOT / 'lab/campaign')]
     from benches.ai.tactics.scenes import aiteamfields_bench
     b = aiteamfields_bench()
     xml = {k: f().assets[0][1] for k, f in b["MISSION"].items()}

@@ -88,7 +88,7 @@
 
 ## 五、原厂库
 
-从仓库根用 `python -X utf8 -m experimental.mapgen.library` 生成 `work/mapgen/library.json`，有现成库可直接读。独立工作区没有自己的 `work` 时，工具使用主仓库的 `work`（见 `experimental/campaign/labpaths.py`）。库带版本号，只在本机使用。打开展开所需的 `kits`、`texture_kits`、`blocking` 和 `retail_moods` 查名字和来源，再看 `issues`。崖壁规格、场景组合、碰撞分类和氛围有额外的本地数据来源，单从 SDK 重建的库可能缺其中几项。
+从仓库根用 `python -X utf8 -m lab.mapgen.library` 生成 `work/mapgen/library.json`，有现成库可直接读。独立工作区没有自己的 `work` 时，工具使用主仓库的 `work`（见 `lab/campaign/labpaths.py`）。库带版本号，只在本机使用。打开展开所需的 `kits`、`texture_kits`、`blocking` 和 `retail_moods` 查名字和来源，再看 `issues`。崖壁规格、场景组合、碰撞分类和氛围有额外的本地数据来源，单从 SDK 重建的库可能缺其中几项。
 
 | 库 | 来源 | 用途 |
 |---|---|---|
@@ -96,7 +96,7 @@
 | 路面件和崖壁件规格 | 原版和起义时刻图里的摆法（含 `_GRID` 版） | 接口位置、长度、弯道半径、崖高 |
 | 场景件 | 原版图里"同样几种物件、同样相对位置、出现不止一次"的组合 | 成组展开 |
 | 挡谁表 | E 线 E266 的结论 | 装扮前后寻路比对、零件挑选 |
-| 密度统计 | `experimental/campaign/mapstudy.py` 对原版图的量 | 沿线间距、成片密度、"像不像原版" |
+| 密度统计 | `lab/campaign/mapstudy.py` 对原版图的量 | 沿线间距、成片密度、"像不像原版" |
 
 ## 六、检查
 
@@ -130,9 +130,9 @@
 
 ```python
 from pathlib import Path
-from experimental.campaign import labpaths
-from experimental.mapgen.build import build
-from experimental.mappage.viewer import write_preview
+from lab.campaign import labpaths
+from lab.mapgen.build import build
+from lab.mappage.viewer import write_preview
 
 library = Path(labpaths.WORK) / "mapgen" / "library.json"
 
@@ -148,9 +148,9 @@ preview("sketch")
 
 ```python
 from pathlib import Path
-from experimental.campaign import labpaths
-from experimental.mapgen.build import build
-from experimental.mapgen.export import export
+from lab.campaign import labpaths
+from lab.mapgen.build import build
+from lab.mapgen.export import export
 import make_campnew18
 
 library = Path(labpaths.WORK) / "mapgen" / "library.json"
@@ -166,11 +166,11 @@ container.write_bytes(raw)
 export(built, container, out / "my_map")
 ```
 
-`kit` 可以取自设计的 `commitments.kit`。原始模板可复用，`export` 会调用 CNV 写出流程，生成模板所需的玩家、对象和脚本。图上只要地形和原厂景物时可停在这一步。俯视预览可用 `python -I -X utf8 experimental/campaign/maprender.py output/my_map-game.map --around 2250 2150 600 --px 4 --out output/overhead.png`（按设计替换中心和半径）。
+`kit` 可以取自设计的 `commitments.kit`。原始模板可复用，`export` 会调用 CNV 写出流程，生成模板所需的玩家、对象和脚本。图上只要地形和原厂景物时可停在这一步。俯视预览可用 `python -I -X utf8 lab/campaign/maprender.py output/my_map-game.map --around 2250 2150 600 --px 4 --out output/overhead.png`（按设计替换中心和半径）。
 
 把导出的 `my_map.py` 和 `my_map-game.map` 放在一起。任务用地图模块的 `mission("MyMission")` 起步，直接用 [发布的地点、路径和触发区](format.md#战役接口与导出)，再放小队、目标和剧本。地图模块已接好自带图集和雷达图。若临时文件放在 `work`，可在探针工厂内用 `runpy.run_path(str(module_file))["mission"]("MyMission")` 加载导出的模块，省去手写地图适配器。
 
-用本工作区的 `python -I -X utf8 experimental/cnv/build.py <mission> --check <check> --show` 查合约，再用 `python -I -X utf8 experimental/testbench/run_queue.py <mission>:<check> --jobs 2` 上台。临时探针可由 `experimental/cnv/checks/` 下的模块注册 `MISSION` 和 `CHECKS`，地图模块放在同级 `maps/`。构建名加检查后缀也须在 15 字内。验证两条来路时分别为中点和出口命名，按实际单位依次进区计数。实桥验证把移动命令下到对岸干地，用桥中点的区域观察经过。要证明任一侧都能完成同一目标，为两场单路检查各保留一侧的兵力，并读实际完成事件。若测试需要对单个单位发命令，脚本名以 `Test` 开头。
+用本工作区的 `python -I -X utf8 lab/core/modkit/build.py <mission> --check <check> --show` 查合约，再用 `python -I -X utf8 lab/testbench/run_queue.py <mission>:<check> --jobs 2` 上台。临时探针可由 `lab/core/checks/` 下的模块注册 `MISSION` 和 `CHECKS`，地图模块放在同级 `maps/`。构建名加检查后缀也须在 15 字内。验证两条来路时分别为中点和出口命名，按实际单位依次进区计数。实桥验证把移动命令下到对岸干地，用桥中点的区域观察经过。要证明任一侧都能完成同一目标，为两场单路检查各保留一侧的兵力，并读实际完成事件。若测试需要对单个单位发命令，脚本名以 `Test` 开头。
 
 ### agent 的循环
 
@@ -184,10 +184,10 @@ export(built, container, out / "my_map")
 
 ## 八、和现有代码的接法
 
-- `experimental/mappage/sketch2map.py` 和它的草图格式（[shell/sketch-format.md](../shell/sketch-format.md)）往下当"③ → ④"这一段用，按原厂图元的规格扩充，不另起一套写出工具。
-- `experimental/mappage/cityblocks.py`（沿街排楼）、`experimental/campaign/platprops.py`（布景）是展开器的前身，收拢成按用途通用的规则后去掉每关各写一份的做法。
-- `garrison_cover.py`、`attack_routes.py`、`experimental/campaign/maprender.py`、`mapstudy.py` 直接当检查和诊断的零件用。
-- v2 设计的各层用 `experimental.mappage.viewer.write_preview` 写同一套查看页。旧地图页（`serve.py`、`sketch.html`）读旧草图格式。
+- `lab/mappage/sketch2map.py` 和它的草图格式（[shell/sketch-format.md](../shell/sketch-format.md)）往下当"③ → ④"这一段用，按原厂图元的规格扩充，不另起一套写出工具。
+- `lab/mappage/cityblocks.py`（沿街排楼）、`lab/campaign/platprops.py`（布景）是展开器的前身，收拢成按用途通用的规则后去掉每关各写一份的做法。
+- `garrison_cover.py`、`attack_routes.py`、`lab/campaign/maprender.py`、`mapstudy.py` 直接当检查和诊断的零件用。
+- v2 设计的各层用 `lab.mappage.viewer.write_preview` 写同一套查看页。旧地图页（`serve.py`、`sketch.html`）读旧草图格式。
 
 ## 九、不许
 

@@ -2,7 +2,7 @@
 
 引擎线第 47～48 轮（2026-11-05～06），ADR 0019 第二层。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来；**对不上** = 测试台和模型不一致，模型里留着严格 xfail，没有为了凑读数改模型。
 
-探针 `experimental/cnv/checks/engine_power.py`（`cnv_check engine_power a` 到 `e`）。尼亚加拉图玩家基地摆建造场（+50 电）、电厂（+100）、三座兵营（各 −25），西边空地一座苏联超武建筑（铁幕，−75 电，ReloadTime 180 秒，开局不可用）、旁边一辆幻影坦克，再远一点一个施放点。任务第 1 秒（Test Go）起每个变体只做一件事。四个计数器都从 Go 起**按帧累加**：帧数、就绪帧（条件 SKIRMISH_SPECIAL_POWER_READY 成立的帧；e 里改数幻影坦克的 GENERIC_TOGGLE_STATE）、施放数（PLAYER_TRIGGERED_SPECIAL_POWER，读一次就清）、效果帧（玩家拥有铁幕效果物体 IronCurtainEffect 的帧；c 里另加 1000 × 建筑处于"展开中"的帧）。运行 `work/testbench/runs/CampPowerA_mcp_1105_230155`、`CampPowerB_mcp_1105_230356`、`CampPowerC_mcp_1105_230549`、`CampPowerD_mcp_1105_230804`、`CampPowerE_mcp_1105_230956`。
+探针 `lab/core/checks/engine_power.py`（`cnv_check engine_power a` 到 `e`）。尼亚加拉图玩家基地摆建造场（+50 电）、电厂（+100）、三座兵营（各 −25），西边空地一座苏联超武建筑（铁幕，−75 电，ReloadTime 180 秒，开局不可用）、旁边一辆幻影坦克，再远一点一个施放点。任务第 1 秒（Test Go）起每个变体只做一件事。四个计数器都从 Go 起**按帧累加**：帧数、就绪帧（条件 SKIRMISH_SPECIAL_POWER_READY 成立的帧；e 里改数幻影坦克的 GENERIC_TOGGLE_STATE）、施放数（PLAYER_TRIGGERED_SPECIAL_POWER，读一次就清）、效果帧（玩家拥有铁幕效果物体 IronCurtainEffect 的帧；c 里另加 1000 × 建筑处于"展开中"的帧）。运行 `work/testbench/runs/CampPowerA_mcp_1105_230155`、`CampPowerB_mcp_1105_230356`、`CampPowerC_mcp_1105_230549`、`CampPowerD_mcp_1105_230804`、`CampPowerE_mcp_1105_230956`。
 
 | 变体 | 做什么 | 读数（帧数 / 就绪帧 / 施放数 / 效果帧） |
 | --- | --- | --- |

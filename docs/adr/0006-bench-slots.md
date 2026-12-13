@@ -6,7 +6,7 @@
 - 测试台的每局游戏起来后，在自己进程里关掉这个互斥锁，下一局（包括用户自己开的游戏）就能启动。只动测试台自己启动的进程；用户开的游戏不碰，它开着时测试台照旧不启动。
 - 测试台分槽位，`RA3_BENCH_SLOTS` 设几局（默认 2）。第 1 槽的锁还叫 `shared\locks\bench.json`，老工具照旧等它；之后是 `bench-2.json`……每槽有自己的截帧文件夹（截帧垫片的 `CNV_SHOT_DIR`）。锁里记着游戏进程号和 mod，用来分清哪局是测试台的、哪局是用户的。
 - 编 mod 时只有两种情况才改放 `work/staging`：用户的游戏开着（它可能开着任何 mod），或者某局测试台游戏正开着同名的 mod。别的测试台游戏开着不影响编译。
-- 代码：`experimental/testbench/slots.py`，`harness.Session.start` / `_launch` / `stop`，`experimental/cnv/parts.py` 的 `mod_busy`。
+- 代码：`lab/testbench/slots.py`，`harness.Session.start` / `_launch` / `stop`，`lab/core/modkit/parts.py` 的 `mod_busy`。
 
 **后果**：几条线可以同时跑检查，验收按槽位数成倍变快；测试台开着时用户也能开游戏。代价是显卡同时带几局；几局共用 `Documents\Red Alert 3` 下的设置和 Mods 文件夹，所以同一个 mod 名同一时间只能有一局用（mod 名本来就按检查区分）。还在用老代码的会话（会话重启前的 ra3bench MCP、`run_bench.ps1`、各个 `make_*.py`）看见任何游戏开着就不启动，只会更保守，不会冲突。
 

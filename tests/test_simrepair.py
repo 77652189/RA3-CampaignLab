@@ -3,16 +3,16 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_repair', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_repair', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_repair_update_defaults_do_not_claim_the_failed_activation_as_implemented():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
-    import inventory
+    from audit import inventory
     m, t, _ = build.resolve('engine_repair', 'a')
     e = sim.Sim(m, t)
     e.advance(15 * 100)

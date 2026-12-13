@@ -1,8 +1,8 @@
 """Marks the replay tests (tests/replay_tests.txt: whole-game and bench-mission replays) `replay`, by the list, so no
 test file has to change. The full run (pytest tests) runs them; `pytest -m "not replay"` leaves them out, and the
-daily pick (experimental/testbench/affected_tests.py) leaves them out unless --with-replays.
+daily pick (lab/testbench/affected_tests.py) leaves them out unless --with-replays.
 
-Every test without a `timeout` marker of its own gets its layer's limit (experimental/testbench/time_budget.py
+Every test without a `timeout` marker of its own gets its layer's limit (lab/testbench/time_budget.py
 TEST_TIMEOUT, T7). RA3_TEST_TIMEOUT_SCALE scales those limits (0 disables them for a debugger)."""
 import contextlib
 import importlib.util
@@ -14,14 +14,14 @@ import pytest
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 _spec = importlib.util.spec_from_file_location(     # by file path, not sys.path (G4); the list's one reader lives there
-    '_time_budget_for_conftest', os.path.join(_ROOT, 'experimental', 'testbench', 'time_budget.py'))
+    '_time_budget_for_conftest', os.path.join(_ROOT, 'lab', 'testbench', 'time_budget.py'))
 _tb = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_tb)
 _at = _tb.at
 _REPLAY_PATHS = _at.replay_files()
 REPLAYS = {os.path.basename(f): kind for f, kind in _REPLAY_PATHS.items()}
 _cpu_spec = importlib.util.spec_from_file_location(
-    '_cpupool_for_conftest', os.path.join(os.path.dirname(_HERE), 'experimental', 'testbench', 'cpupool.py'))
+    '_cpupool_for_conftest', os.path.join(os.path.dirname(_HERE), 'lab', 'testbench', 'cpupool.py'))
 cpupool = importlib.util.module_from_spec(_cpu_spec)
 _cpu_spec.loader.exec_module(cpupool)
 _held = contextlib.ExitStack()
@@ -34,7 +34,7 @@ def pytest_configure(config):
 
 
 def hold_cpu(config):
-    """The run holds the machine's CPU tokens (experimental/testbench/cpupool.py, T5) for its workers (-n, or 1) until
+    """The run holds the machine's CPU tokens (lab/testbench/cpupool.py, T5) for its workers (-n, or 1) until
     it ends, waiting its turn when other lines hold them; each worker then runs inside a share of one (RA3_CPU_HELD),
     so a test's own subprocesses (golden's recorder) take only what is free. One run takes at most cpupool.cap() (2):
     -n above it runs that many workers (T5c, 11-18). RA3_CPU_EXCLUSIVE=1: the whole pool (a timed run), as many

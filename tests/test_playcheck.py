@@ -1,4 +1,4 @@
-"""The comparison games (experimental/cnv/playcheck.py, ADR 0023): a level's player script compiled into mission script
+"""The comparison games (lab/core/modkit/playcheck.py, ADR 0023): a level's player script compiled into mission script
 actions so the simulator and the bench play the same thing. Here: it compiles for every play, the simulator reads on it
 what the check's table says (so the bench's expectations cannot drift from the simulator), and the compiled play ends
 the way the simulator's own script does (the translation is not the difference). The bench's side is
@@ -10,16 +10,16 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('playcheck', ROOT / 'experimental' / 'cnv' / 'playcheck.py')
+_spec = importlib.util.spec_from_file_location('modkit.playcheck', ROOT / 'lab' / 'core' / 'modkit' / 'playcheck.py')
 playcheck = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(playcheck)       # it puts the cnv folders on the path itself (guard G4's ceiling)
 
-PLAYS = sorted(p.stem for p in (ROOT / 'experimental' / 'cnv' / 'plays').glob('*.txt'))
+PLAYS = sorted(p.stem for p in (ROOT / 'lab' / 'core' / 'plays').glob('*.txt'))
 
 
 @pytest.mark.parametrize('level', PLAYS)
 def test_every_play_compiles_into_script_actions(level):
-    import build
+    from modkit import build
     m, _, _ = build.resolve(level, '')
     t = playcheck.build(m, level)
     assert any(s.name.startswith('Test - play ') for s in t.scripts)
@@ -54,7 +54,7 @@ def test_a_window_is_15_percent_and_never_narrower_than_the_slack():
 
 
 def test_an_attack_line_compiles_to_an_attack_order_on_the_target():
-    import build
+    from modkit import build
     m, _, _ = build.resolve('j7', '')
     c = playcheck.Compiler(m, playcheck.Test())
     acts = c.actions((5.0, '攻击', 'tengu', 'launch tower'), 5.0)
@@ -64,8 +64,8 @@ def test_an_attack_line_compiles_to_an_attack_order_on_the_target():
 
 def test_a_capture_line_is_the_engineers_capture_order_on_both_sides():
     # `占领 <who> 进 <building>`: the player's capture order -- the bench's script action, the simulator's order_capture
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('a7', '')
     c = playcheck.Compiler(m, playcheck.Test())
     acts = c.actions((5.0, '占领', 'engineer', 'station'), 5.0)
@@ -83,8 +83,8 @@ def test_a_capture_line_is_the_engineers_capture_order_on_both_sides():
 def test_a_walk_line_is_a_plain_move_on_both_sides_and_takes_map_coordinates():
     # `走 <who> 去 <place>`: MOVE_NAMED_UNIT_TO on the bench, order_move(..., attacking=False) in the simulator; a place
     # '@x,y' is map coordinates on both (model.coord: a waypoint there / Sim.point)
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('j7', '')
     c = playcheck.Compiler(m, playcheck.Test())
     acts = c.actions((5.0, '走', 'tengu', '@1500,2450.5'), 5.0)
@@ -98,7 +98,7 @@ def test_a_walk_line_is_a_plain_move_on_both_sides_and_takes_map_coordinates():
 
 
 def test_a_line_the_bench_cannot_be_told_stops_the_compile():
-    import build
+    from modkit import build
     m, _, _ = build.resolve('j7', '')
     c = playcheck.Compiler(m, playcheck.Test())
     with pytest.raises(ValueError):

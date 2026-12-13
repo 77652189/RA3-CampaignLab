@@ -1,0 +1,144 @@
+# Bench readings of checks/engine_a1toll.py (format: lab/core/audit/readings.py; runner: tests/conformance).
+# Five lanes along +x, a 300-long wall of neutral parked cars (BaseParkedCar: STRUCTURE CRUSHABLE_OBSTACLE,
+# CrushableLevel 0) or toll booths across each; movers sent across at 2 s. 到时甲 lanes 1..3 (x1, x1000, x1e6),
+# 到时乙 lanes 4..5: frames from the go to the goal; 穿心 / 车存 a digit a lane (10**(k-1)): drove through the
+# middle / how many of the middle three cars stand. a / b movers: zero-crusher truck, conscript, Riptide (crusher 1),
+# Guardian (20), Apocalypse (30); c: truck, Guardian, Apocalypse at toll booths. Bench 11-26 E255, head 58df1365.
+
+[[reading]]
+id = "a_only_infantry_goes_round_the_cars"
+scene = {build = "engine_a1tolla", check = "a", until = 20}
+bench = "CampA1TollA (11-26): 穿心 11101 at the end -- the truck, Riptide, Guardian, Apocalypse straight through, the conscript round"
+proves = "sim.Sim.reblock: a CRUSHABLE_OBSTACLE is in the way of infantry only (Ground surface 'foot'); vehicles, a zero crusher too, drive through"
+expect = "win(17, 19, '穿心') == [11101] * 3"
+
+[[reading]]
+id = "a_the_cars_cost_the_vehicles_nothing"
+scenes = {a = {build = "engine_a1tolla", check = "a", until = 20}, b = {build = "engine_a1tollb", check = "b", until = 20}}
+bench = "CampA1TollA / B: truck 147 / 147, Riptide 70 / 70, Guardian 87 / 87, Apocalypse 140 / 140; conscript 176 / 139 (+37)"
+proves = "sim.Sim.reblock: vehicles keep their open-road way through the cars; the conscript's way round them is longer"
+let = {ta = "a[-1]['到时甲']", tb = "b[-1]['到时甲']", ua = "a[-1]['到时乙']", ub = "b[-1]['到时乙']"}
+expect = ["ta % 1000 == tb % 1000", "ta // 10 ** 6 == tb // 10 ** 6", "ua == ub",
+          "ta // 1000 % 1000 - tb // 1000 % 1000 >= 15"]
+
+[[reading]]
+id = "a_a_crusher_above_zero_crushes_the_car_in_its_way"
+scene = {build = "engine_a1tolla", check = "a", until = 20}
+bench = "CampA1TollA: 车存 12233 -- truck and conscript 3 / 3 cars standing, Riptide 2, Guardian 2, Apocalypse 1"
+proves = "engine/objects/locomotion.crush: a neutral CRUSHABLE_OBSTACLE is crushed (not only an enemy's), by an amphibian on land too"
+expect = "win(19, 19, '车存')[0] % 10000 == 2233"
+
+[[reading]]
+id = "a_the_apocalypse_crushes_two_cars"
+scene = {build = "engine_a1tolla", check = "a", until = 20}
+bench = "CampA1TollA: 车存 lane 5 digit 1 (two of the middle three crushed)"
+proves = "engine/objects/locomotion.crush: the Apocalypse sweeps over a second parked car"
+expect = "win(19, 19, '车存')[0] // 10000 == 1"
+
+[[reading]]
+id = "the_apocalypse_footprint_reaches_one_side_car"
+scenes = {cr = {build = "engine_a1tollcr", check = "cr", until = 16}, ct = {build = "engine_a1tollct", check = "ct", until = 16}}
+bench = "CampA1TollCRCr (E281): 穿心 11111, 车存 11010. The centre and far-side cars are crushed; the near-side car survives against either tank. CampA1TollCTCt: 穿心 11111, 车存 20011. The two negative-offset cars live, the two positive-offset cars are crushed; only the negative-offset SM_Auto04 lives in the three-car mask."
+proves = "engine/objects/locomotion.crush: sweeping both boxes replays the isolated and mirrored parked-car outcomes and the full row"
+expect = ["cr[-1]['穿心'] == 11111 and cr[-1]['车存'] == 11010", "ct[-1]['穿心'] == 11111 and ct[-1]['车存'] == 20011"]
+
+[[reading]]
+id = "the_apocalypse_stays_in_the_centre_band"
+scene = {build = "engine_a1tollct", check = "ct", until = 16}
+bench = "CampA1TollCTCt: 偏移 22222, only the centre band is entered around the car row"
+proves = "the script saw the tanks within the 5-unit centre band at the crossing and saw no entry into either side band"
+mismatch = "sim 偏移 66666 also latches the positive-side band; see work/re/handoff-e.md (E281)"
+expect = "win(15, 15, '偏移')[0] == 22222"
+
+[[reading]]
+id = "c_toll_booths_hold_nobody_up"
+scene = {build = "engine_a1tollc", check = "c", until = 20}
+bench = "CampA1TollC (11-26): 穿心 111, 车存 333 -- truck, Guardian, Apocalypse straight through, no booth broken"
+proves = "sim.Sim.blocks: HV_TollBooth01 (no STRUCTURE) stands in nobody's way and is not crushed"
+expect = ["win(17, 19, '穿心') == [111] * 3", "win(19, 19, '车存') == [333]"]
+
+[[reading]]
+id = "r_a_scripted_attack_leaves_a_simple_object_prop_alone"
+scenes = {r = {build = "engine_a1tollr", check = "r", until = 46}, g = {build = "engine_a1tollg", check = "g", until = 46}, h = {build = "engine_a1tollh", check = "h", until = 46}, l = {build = "engine_a1tolll", check = "l", until = 46}}
+bench = "CampA1TollRR (11-26 E261): 车存 1000 -- s1's CIV (NOT_AUTOACQUIRABLE alone), CIVI, BARE, CIVA shot away, ARMI (SIMPLE_OBJECT_PROP and AUTO_ACQUIRABLE_BY_AI) at full health for 45 s; g / h / l (E256-E258): 11111 / 11000 / 11, every car left standing a SIMPLE_OBJECT_PROP"
+proves = "engine/orders/order.order_attack: an attack order without force turns down a SIMPLE_OBJECT_PROP target, an enemy's too (force INFERRED to take it)"
+expect = ["r[-1]['车存'] == 1000", "g[-1]['车存'] == 11111", "h[-1]['车存'] == 11000", "l[-1]['车存'] == 11"]
+
+[[reading]]
+id = "r_a_guardian_takes_a_300_civilian_car_in_126_frames"
+scene = {build = "engine_a1tollr", check = "r", until = 46}
+bench = "CampA1TollRR: 到时甲 126126127, 到时乙 lane 5 126 -- the four cars it may shoot gone 126-127 frames after the go"
+proves = "engine/combat: a Guardian's shots on 300 health of BaseCivilianStructureArmor"
+mismatch = "sim 150 a lane (about 1.6 s slower)"
+expect = "max(r % 1000 for r in (rows[-1]['到时甲'], rows[-1]['到时甲'] // 1000, rows[-1]['到时甲'] // 10 ** 6, rows[-1]['到时乙'])) <= 132"
+
+[[reading]]
+id = "s_a_car_killed_before_the_go_holds_nobody_up"
+scene = {build = "engine_a1tolls", check = "s", until = 46}
+bench = "CampA1TollSS (11-26 E261): 穿心 111, 车存 33000 -- the middle three of a neutral CIV wall NAMED_KILLed at 1 s (the model stays, KEEP_CLASSIFIED_WHEN_DEAD): truck 150, Guardian 87, like the NAMED_DELETEd lane's truck 151; lanes 4 / 5 round (201 / 105)"
+proves = "sim.Sim.reblock: a dead CIV car is out of the way at once, its model left or not"
+expect = ["rows[-1]['穿心'] == 111", "rows[-1]['车存'] == 33000", "abs(rows[-1]['到时甲'] % 1000 - rows[-1]['到时甲'] // 10 ** 6) <= 8"]
+
+[[reading]]
+id = "tu_a_big_rock_holds_everyone_up_a_tree_a_bush_a_simulated_fence_nobody"
+scenes = {t = {build = "engine_a1tollt", check = "t", until = 20}, u = {build = "engine_a1tollu", check = "u", until = 20}}
+bench = "CampA1TollTT / UU (11-26 E266): 穿心 111 both -- conscript / zero truck straight through HB_Tree07, CC_BUSH02, TH_JAPANFENCE01 (139 / 147-149), round TH_CARGOCONTAINER05 and YU_LARGEROCKS02 (161 180 / 159 162)"
+proves = "sim.Sim.blocks: a BaseRockBig STRUCTURE (NO_COLLIDE) is in everyone's way; a topple tree, an optimized prop, a simulated prop (no STRUCTURE) in nobody's"
+expect = ["t[-1]['穿心'] == 111", "u[-1]['穿心'] == 111"]
+
+[[reading]]
+id = "w_the_soviet_fence_holds_infantry_up"
+scene = {build = "engine_a1tollw", check = "w", until = 20}
+bench = "CampA1TollWW (11-26 E266): 穿心 1110, 到时甲 139139155, 到时乙 174139 -- the conscript round MY_ROCKS03 and ST_SOVIETFENCE01, straight through GE_BENCH, HB_BENCH01, TH_LAMPPOST04 (no Shape)"
+proves = "sim.Sim.blocks: ST_SOVIETFENCE01 holds infantry up in this layout"
+expect = ["rows[-1]['穿心'] == 1110", "rows[-1]['到时乙'] // 1000 >= 160"]
+
+[[reading]]
+id = "x_a_vehicle_drives_through_every_crushable_and_toppling_prop"
+scene = {build = "engine_a1tollx", check = "x", until = 20}
+bench = "CampA1TollXX (11-26 E266): 穿心 11111, 车存 33333 -- the zero truck straight through w's five walls (147-152), nothing crushed"
+proves = "sim.Sim.reblock: a CRUSHABLE_OBSTACLE, toppling or not, is in infantry's way only"
+expect = ["rows[-1]['穿心'] == 11111", "rows[-1]['车存'] == 33333"]
+
+[[reading]]
+id = "y_cape_cod_wood_fence_pieces_block_conscripts_head_on"
+scene = {build = "engine_a1tolly", check = "y", until = 20}
+bench = "CampA1TollYY (11-26 E269): 穿心 1; lanes 1–5 arrive in 139, 141, 140, 141, 174 frames. Only open ground crosses the 8-unit half-width center gate."
+proves = "CC_WOODFENCE01 and CC_WOODFENCE02 each deflect a conscript sent through the piece's center, as does the Soviet fence wall control"
+expect = ["rows[-1]['穿心'] % 10 == 1", "rows[-1]['穿心'] // 100 == 0"]
+
+[[reading]]
+id = "y_the_straight_34_unit_wood_fence_seam_deflects_conscripts"
+scene = {build = "engine_a1tolly", check = "y", until = 20}
+bench = "CampA1TollYY (11-26 E269): lane 2 at the seam of a straight 34-unit pair misses the center gate and arrives in 141 frames (open 139)."
+proves = "the straight pair's centerline does not behave like open ground for infantry"
+expect = "rows[-1]['穿心'] // 10 % 10 == 0"
+
+[[reading]]
+id = "z_the_staggered_niagara_fence_seam_lets_a_conscript_through"
+scene = {build = "engine_a1tollz", check = "z", until = 20}
+bench = "CampA1TollZZ (11-26 E269): 穿心 11; lanes 1–5 arrive in 139, 139, 140, 141, 174 frames. The conscript crosses the translated Niagara pair's center gate at the open lane's pace."
+proves = "a conscript can cross the staggered Cape Cod fence seam at the tested alignment"
+expect = "rows[-1]['穿心'] == 11"
+
+[[reading]]
+id = "ys_the_straight_seam_opens_once_lane_and_pair_move_off_the_grid"
+scene = {build = "engine_a1tollys", check = "ys", until = 20}
+bench = "CampA1TollYSYs (11-27 A399): 穿心 1110 from s5; lanes 1–5 arrive in 141, 139, 139, 139, 141 frames. y's straight pair and its lane moved together 0 / 5 / 10 / 14 / 18 off the 20-unit grid: lanes 2–4 cross the center gate."
+proves = "the program's box footprint (step 2, cell trunc(x / 20), a sample marks its cell only 7 or more from every cell edge unless CLASSIFY_ENTIRE_FOOTPRINT): predicted 1110; Generals' half-cell sampling, no margin and whole-cell sampling predict 0 / 0 / 1100"
+expect = "rows[-1]['穿心'] == 1110"
+
+[[reading]]
+id = "yz_all_five_conscripts_reach_their_goals"
+scenes = {y = {build = "engine_a1tolly", check = "y", until = 20}, z = {build = "engine_a1tollz", check = "z", until = 20}}
+bench = "CampA1TollYY / ZZ (11-26 E269): all five arrival timers settle at 139, 141, 140, 141, 174 / 139, 139, 140, 141, 174 frames."
+proves = "each conscript reaches its goal area; each lane's timer is positive and stops advancing once there"
+expect = ["all(run[-2][key] == run[-1][key] for run in (y, z) for key in ('到时甲', '到时乙'))",
+          "all(run[-1][key] // place % 1000 > 0 for run in (y, z) for key, places in (('到时甲', (1, 1000, 1000000)), ('到时乙', (1, 1000))) for place in places)"]
+
+[[reading]]
+id = "the_two_fences_let_the_peacekeeper_fire_from_its_start"
+scene = {build = "engine_fencefire", check = "fire", until = 11}
+bench = "CampFenceFire (11-26 E277), s1-s11: 伤 111, 离位 0. The open, ST_SOVIETFENCE01 and CC_WOODFENCE01 targets took damage; the SovietBunker control never did. All four shooters stayed in their start boxes."
+proves = "sim.Sim.shot_blocked: both measured infantry-blocking fence templates let the line-of-sight shotgun fire through"
+expect = ["rows[-1]['伤'] == 111", "rows[-1]['离位'] == 0"]

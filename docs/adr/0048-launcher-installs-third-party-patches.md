@@ -26,5 +26,5 @@
 
 ## 后果
 
-- 实现在 `experimental/cnv/patches.py` 和 `play.py patch …`，需求和验收在 `docs/engine/launcher.md` 第 9 节。
+- 实现在 `lab/core/gameside/patches.py` 和 `play.py patch …`，需求和验收在 `docs/engine/launcher.md` 第 9 节。
 - 帧率补丁和联机补丁同时装着时会偶发崩溃：两个插件的窗口处理互相转发，最后栈溢出，和我们无关。装联机补丁时，确认框会提醒这一点。

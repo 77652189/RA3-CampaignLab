@@ -4,7 +4,7 @@
 
 ## 背景
 
-[0029](0029-simulator-layers.md) 的 ⑩ 是把搬出 `sim.py` 的部件做成包；[0031](0031-simulator-module-composition.md) 先暂停了它，先立了 `engine/kernel`、`engine/modules`、`engine/ports`、`engine/script`。到 11-20，`experimental/cnv/` 顶层还平铺着五十多个 `sim*.py` 实现文件，名字只说"是模拟器的"，不说是哪块。
+[0029](0029-simulator-layers.md) 的 ⑩ 是把搬出 `sim.py` 的部件做成包；[0031](0031-simulator-module-composition.md) 先暂停了它，先立了 `engine/kernel`、`engine/modules`、`engine/ports`、`engine/script`。到 11-20，`lab/core/` 顶层还平铺着五十多个 `sim*.py` 实现文件，名字只说"是模拟器的"，不说是哪块。
 
 比过两个方案（同样的内核、模块注册和端口结构）：
 
@@ -13,7 +13,7 @@
 
 ## 决定
 
-1. **实现按用途归包**，`experimental/cnv/engine/` 下：
+1. **实现按用途归包**，`lab/core/engine/` 下：
 
    | 包 | 装什么 |
    |---|---|

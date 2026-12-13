@@ -56,7 +56,7 @@ def check(path):
         out.append(f'{n}: 地图 {p.get("地图")} is not the flow script\'s map {(flow.get("示意图") or {}).get("地图")}')
     mod = flowmap.load(p['地图']) if p.get('地图') else None
     if p.get('地图') and mod is None:
-        out.append(f'{n}: no map module experimental/cnv/maps/{p["地图"]}.py')
+        out.append(f'{n}: no map module lab/core/maps/{p["地图"]}.py')
     known = set(mod.SITES) | {b.what for b in getattr(mod.LAYOUT, 'blocks', [])} if mod else set()
 
     flow_segs = [s.get('名') for s in flow.get('段') or []]

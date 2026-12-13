@@ -6,7 +6,7 @@ an assumption. '<This Player>' reads as the executor's side. The rules behind th
 (simcond / simact), tested by name there; this is the executor's own loop only."""
 import types
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 from engine.ports import scripts as port  # noqa: E402
 from engine.script import executor  # noqa: E402
 from engine.script import lists  # noqa: E402

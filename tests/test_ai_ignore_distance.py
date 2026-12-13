@@ -6,16 +6,16 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
 
 
 def test_ignore_distance_fixture_changes_only_distance():
-    import build
-    from contract import contract
-    from model import merged
+    from modkit import build
+    from modkit.contract import contract
+    from modkit.model import merged
 
     views = []
     for name, distance in [('aiignzero', '0'), ('aiignnear', '2000')]:
@@ -34,9 +34,9 @@ def test_ignore_distance_fixture_changes_only_distance():
 
 
 def test_ignore_distance_observer_preserves_inputs_and_game_clock_gate():
-    import build
-    from contract import contract
-    from model import merged
+    from modkit import build
+    from modkit.contract import contract
+    from modkit.model import merged
 
     observed = []
     for original, diagnostic in [('aiignzero', 'aiignzt'), ('aiignnear', 'aiignnt')]:

@@ -1,16 +1,16 @@
-"""Our units show our names and buttons, not the retail unit's they are built on (experimental/cnv/units/look.py;
+"""Our units show our names and buttons, not the retail unit's they are built on (lab/core/units/look.py;
 user 2026-10-29: "新单位至少要把技能图标和名称改掉"): every new unit's name label is its own and has its text, every
 command button on it that is not a shared one (attack-move, stop, everyone out ...) shows one of our icons, and every
-icon and button picture it names is one experimental/units makes."""
+icon and button picture it names is one lab/units makes."""
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, 'experimental', 'cnv'))
-sys.path.insert(0, os.path.join(ROOT, 'experimental', 'units'))
+sys.path.insert(0, os.path.join(ROOT, 'lab', 'core'))
+sys.path.insert(0, os.path.join(ROOT, 'lab', 'units'))
 import ability_icons  # noqa: E402
-import parts  # noqa: E402,F401  (puts experimental/campaign on the path)
+from modkit import parts  # noqa: E402,F401  (puts lab/campaign on the path)
 import ui_kit  # noqa: E402
 from units import chronolag, convoy, festival, icewall, landmark, liberty, look, roster, train  # noqa: E402
 

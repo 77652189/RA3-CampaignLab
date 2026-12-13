@@ -1,7 +1,7 @@
 """A2's generated-map contract and the optional station reward."""
 from test_plans import small  # noqa: F401, I001
-import build  # noqa: E402
-import sim  # noqa: E402
+from modkit import build  # noqa: E402
+from simhost import sim  # noqa: E402
 
 
 def test_a2_publishes_the_generated_routes_and_guards_its_only_bonus():

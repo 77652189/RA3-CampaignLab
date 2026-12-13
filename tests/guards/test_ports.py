@@ -8,7 +8,7 @@ engine.ports"; R3 12b). First reader: simrecord, the frame record every pure mov
 A planted break (a raw import, a recorder reading self.s.bodies) turns each check red. (test_kernel's ADAPTERS is the
 whole-file form, for a plug-in adapter; simrecord cannot join it: run_task makes the run.)
 
-The other readers (READERS, READER_PARTS) are held to the same, outside their harness; and every file in experimental/
+The other readers (READERS, READER_PARTS) are held to the same, outside their harness; and every file in lab/
 outside the simulator that uses a world maker is a reader or a row of EXEMPT, the explicit exemption table (file,
 function or the whole file, why) -- R3 12c, the observation port's close.
 
@@ -20,7 +20,7 @@ import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-CNV = ROOT / 'experimental' / 'cnv'
+CNV = ROOT / 'lab' / 'core'
 HARNESS = {'run_task'}                  # the functions that may make a run
 RAW = {'s', 'sim_', 'bodies'}          # what holding the world itself looks like: names and arguments ...
 RAW_ATTRS = RAW | {'eng', '_w'}         # ... and attributes (`eng` is also the script port's World argument name:
@@ -29,7 +29,7 @@ RAW_ATTRS = RAW | {'eng', '_w'}         # ... and attributes (`eng` is also the 
 
 
 def simulator_modules():
-    """Top-level module names that are the simulator's (every .py and package in experimental/cnv)."""
+    """Top-level module names that are the simulator's (every .py and package in lab/core)."""
     return set(_layers.LAYER_OF) | {p.stem for p in CNV.glob('*.py')} | {p.name for p in CNV.iterdir() if (p / '__init__.py').exists()}
 
 
@@ -89,52 +89,52 @@ def raw_breaks(src, harness=HARNESS, *, data_s=()):
 
 
 def _src():
-    return (CNV / 'simrecord.py').read_text(encoding='utf-8')
+    return (CNV / 'simhost/simrecord.py').read_text(encoding='utf-8')
 
 
-EXP = ROOT / 'experimental'
+EXP = ROOT / 'lab'
 AUTOPLAY = EXP / 'autoplay'
 GAME = EXP / 'simui' / 'game.py'
-PLAYCHECK = CNV / 'playcheck.py'
+PLAYCHECK = CNV / 'modkit/playcheck.py'
 MAPPAGE = EXP / 'mappage' / 'mappage.py'
 
-# The exemption table (R3 12c, the observation port's close): everything in experimental/ that may still touch the
+# The exemption table (R3 12c, the observation port's close): everything in lab/ that may still touch the
 # simulator's world outside the port, one row each -- (file, the function, or None: the whole file -- for a
 # READER_PARTS file, the rest of it --, why). The readers' harness sets below are these rows; a file outside the
 # simulator that uses a world maker (WORLD_MAKERS) and is neither a reader nor here turns test_every_world_user_is_listed
 # red. So "the readers that go round the port" = the None rows of this table.
 EXEMPT = [
-    (CNV / 'simrecord.py', 'run_task', '造一局（build / sim / retail / simai）；记录器只拿 Observe'),
-    (CNV / 'simshow.py', 'attach', '把 Show 挂上一局（注入 CIV、通报动作、mmss：端口不许导入模拟器）'),
-    (CNV / 'simshow.py', 'play', '造局并跑'),
-    (CNV / 'simshow.py', 'run', '造局并跑'),
-    (CNV / 'simshow.py', 'main', '命令行：造局'),
+    (CNV / 'simhost/simrecord.py', 'run_task', '造一局（build / sim / retail / simai）；记录器只拿 Observe'),
+    (CNV / 'analysis/simshow.py', 'attach', '把 Show 挂上一局（注入 CIV、通报动作、mmss：端口不许导入模拟器）'),
+    (CNV / 'analysis/simshow.py', 'play', '造局并跑'),
+    (CNV / 'analysis/simshow.py', 'run', '造局并跑'),
+    (CNV / 'analysis/simshow.py', 'main', '命令行：造局'),
     (AUTOPLAY / 'autoplay.py', 'load', '造局'),
     (AUTOPLAY / 'autoplay.py', 'attach', '唯一拿世界的：View / Orders 从这里拿 Observe / Commands'),
     (AUTOPLAY / 'autoplay.py', 'play', '造局并驱动'),
     (AUTOPLAY / 'autoplay.py', 'replay', '造局并驱动'),
     (AUTOPLAY / 'autoplay.py', 'main', '命令行：造局'),
-    (CNV / 'offline.py', 'walk', '造走查那局并驱动，返回 Observe'),
-    (CNV / 'offline.py', 'spelt', '把 sim.mmss / sim.HIGH_STEP 交给报告'),
-    (CNV / 'offline.py', 'main', '命令行：造局'),
-    (CNV / 'graybox.py', 'main', '命令行：造局'),
-    (CNV / 'graybox_cards.py', 'world', '造 A4 那局'),
-    (CNV / 'graybox_cards.py', 'main', '命令行：造局'),
-    (CNV / 'simbench.py', 'play', '造局、摆路点（derrick 的 Derrick k），返回 Observe'),
-    (CNV / 'simchecks.py', 'play', '造局，返回 Observe'),
+    (CNV / 'analysis/offline.py', 'walk', '造走查那局并驱动，返回 Observe'),
+    (CNV / 'analysis/offline.py', 'spelt', '把 sim.mmss / sim.HIGH_STEP 交给报告'),
+    (CNV / 'analysis/offline.py', 'main', '命令行：造局'),
+    (CNV / 'analysis/graybox.py', 'main', '命令行：造局'),
+    (CNV / 'analysis/graybox_cards.py', 'world', '造 A4 那局'),
+    (CNV / 'analysis/graybox_cards.py', 'main', '命令行：造局'),
+    (CNV / 'simhost/simbench.py', 'play', '造局、摆路点（derrick 的 Derrick k），返回 Observe'),
+    (CNV / 'simhost/simchecks.py', 'play', '造局，返回 Observe'),
     (GAME, None, 'Session 造局、一拍一拍 Sim.advance(1)（驱动；读经 Observe，下令经命令端口，GIVER_PARTS 守）；replay 经命令端口'
                  '给新的一局喂回放记录；读者是 Play / Picture / phase_flags / key_times'),
     (PLAYCHECK, 'read', '造局，返回 Observe'),
     (PLAYCHECK, 'Compiler.play', '只用 sim.parse_script 解析打法的写法'),
     (MAPPAGE, 'simulate', '造局，返回 Observe'),
-    (CNV / 'simbench_peak.py', None, '测速：自己驱动整局、下令，等命令端口'),
-    (CNV / 'simcoverage.py', None, '"模拟器不认识什么"是模拟器的内部报告，不归观测端口'),
-    (CNV / 'simai_run.py', None, 'AI 的整局入口：造局（build / sim）交给 simai.SimAI（R3 13f-2d）'),
-    (CNV / 'simproxy.py', None, '代理玩家：自己造局、驱动、读世界（下令经命令端口，GIVERS 守，R3 13e）'),
-    (CNV / 'retail.py', None, '造原版关的局（同 build，造局的一边）'),
-    (CNV / 'simsmall.py', None, '规则测试的小世界：造局'),
-    (CNV / 'mapcalc.py', None, 'ADR 0047 的"算"：开一局图、摆兵（Sim.add）、逐帧推进（Sim.advance），下令经命令端口、读经 Observe'),
-    (CNV / 'simstatic.py', None, '静态半边：只用 sim.CMP 比较表和 sim.Ground 地面，不读跑着的世界'),
+    (CNV / 'simhost/simbench_peak.py', None, '测速：自己驱动整局、下令，等命令端口'),
+    (CNV / 'audit/simcoverage.py', None, '"模拟器不认识什么"是模拟器的内部报告，不归观测端口'),
+    (CNV / 'simhost/simai_run.py', None, 'AI 的整局入口：造局（build / sim）交给 simai.SimAI（R3 13f-2d）'),
+    (CNV / 'simhost/simproxy.py', None, '代理玩家：自己造局、驱动、读世界（下令经命令端口，GIVERS 守，R3 13e）'),
+    (CNV / 'simhost/retail.py', None, '造原版关的局（同 build，造局的一边）'),
+    (CNV / 'simhost/simsmall.py', None, '规则测试的小世界：造局'),
+    (CNV / 'analysis/mapcalc.py', None, 'ADR 0047 的"算"：开一局图、摆兵（Sim.add）、逐帧推进（Sim.advance），下令经命令端口、读经 Observe'),
+    (CNV / 'analysis/simstatic.py', None, '静态半边：只用 sim.CMP 比较表和 sim.Ground 地面，不读跑着的世界'),
     (AUTOPLAY / 'levels.py', None, '只读 simproxy 的常量 LEADS / ESCORT（任务数据）'),
 ]
 
@@ -150,15 +150,15 @@ def harness(path):
 # numbers. simbench / simchecks report a run's outcome (log, series, unknown, ending, ending_line) off its Observe;
 # simbench's build is the check's mission data.
 READERS = {
-    CNV / 'simrecord.py': set(),
-    CNV / 'simshow.py': {'ctx', 'model', 'strip'},
+    CNV / 'simhost/simrecord.py': set(),
+    CNV / 'analysis/simshow.py': {'ctx', 'model', 'strip'},
     AUTOPLAY / 'autoplay.py': set(),
     AUTOPLAY / 'players.py': {'engine.data.units'},
-    CNV / 'offline.py': {'glossary', 'engine.data.units'},
-    CNV / 'graybox.py': {'offline', 'engine.data.units'},
-    CNV / 'graybox_cards.py': {'glossary', 'graybox', 'offline', 'engine.data.units'},
-    CNV / 'simbench.py': {'build'},
-    CNV / 'simchecks.py': {'build'},
+    CNV / 'analysis/offline.py': {'glossary', 'engine.data.units'},
+    CNV / 'analysis/graybox.py': {'offline', 'engine.data.units'},
+    CNV / 'analysis/graybox_cards.py': {'glossary', 'graybox', 'offline', 'engine.data.units'},
+    CNV / 'simhost/simbench.py': {'build'},
+    CNV / 'simhost/simchecks.py': {'build'},
     PLAYCHECK: {'build', 'model', 'parts', 'engine.data.units'},
     MAPPAGE: {'contract', 'parts', 'resources'},
 }
@@ -217,7 +217,7 @@ def uses_world(src):
 
 
 def outside_files():
-    """experimental/'s .py files that are not the simulator's own."""
+    """lab/'s .py files that are not the simulator's own."""
     out = []
     for p in sorted(EXP.rglob('*.py')):
         if 'archive' in p.relative_to(EXP).parts or (CNV / 'engine') in p.parents:
@@ -267,7 +267,7 @@ def test_the_other_readers_read_only_the_port():
 
 
 def test_every_world_user_is_listed():
-    """Outside the exemption table nothing in experimental/ touches the world but through the port."""
+    """Outside the exemption table nothing in lab/ touches the world but through the port."""
     assert unlisted({p: p.read_text(encoding='utf-8') for p in outside_files()}) == []
 
 
@@ -287,25 +287,25 @@ def test_the_exemption_table_is_whole():
 def test_a_world_user_outside_the_table_is_found():
     planted = CNV / 'planted_reader.py'
     assert unlisted({planted: 'def f():\n    import sim\n    return sim.Sim(None).bodies\n'})
-    assert unlisted({planted: "x = _load('sim', 'sim.py')\n"})
+    assert unlisted({planted: "x = _load('sim', 'simhost/sim.py')\n"})
     assert unlisted({planted: 'from simproxy import LEADS\n'})
     assert not unlisted({planted: 'import build\n'})
     assert unlisted({planted: "import importlib\nm = importlib.import_module('engine.ai.core')\n"})
-    assert not unlisted({planted: "SIM = 'sim.py'\n"})
+    assert not unlisted({planted: "SIM = 'simhost/sim.py'\n"})
     assert not unlisted({planted: "ok = rel.startswith('sim')\n"})
-    peak = CNV / 'simbench_peak.py'
+    peak = CNV / 'simhost/simbench_peak.py'
     saved = list(EXEMPT)
     try:
         EXEMPT[:] = [r for r in EXEMPT if r[0] != peak]
-        assert unlisted({peak: peak.read_text(encoding='utf-8')}) == ['experimental/cnv/simbench_peak.py']
+        assert unlisted({peak: peak.read_text(encoding='utf-8')}) == ['lab/core/simhost/simbench_peak.py']
     finally:
         EXEMPT[:] = saved
     assert unlisted({peak: peak.read_text(encoding='utf-8')}) == []
 
 
 def test_planted_breaks_in_the_other_readers_are_found():
-    harness, allowed = spec(CNV / 'simshow.py')
-    src = (CNV / 'simshow.py').read_text(encoding='utf-8')
+    harness, allowed = spec(CNV / 'analysis/simshow.py')
+    src = (CNV / 'analysis/simshow.py').read_text(encoding='utf-8')
     assert reader_breaks(src + '\nimport sim\n', harness, allowed)
     assert reader_breaks(src.replace('for b in obs.living()', 'for b in self.obs._w.bodies.values()'), harness, allowed)
     assert not reader_breaks(src + '\ndef run():\n    import sim\n', harness, allowed)
@@ -317,14 +317,14 @@ def test_planted_breaks_in_the_other_readers_are_found():
     src = (AUTOPLAY / 'players.py').read_text(encoding='utf-8')
     assert reader_breaks(src + '\nimport sim\n', harness, allowed)
     assert reader_breaks(src.replace('obs.can_hit(w, f.body)', 'view.s.can_hit(w, f.body)'), harness, allowed)
-    harness, allowed = spec(CNV / 'offline.py')
-    src = (CNV / 'offline.py').read_text(encoding='utf-8')
+    harness, allowed = spec(CNV / 'analysis/offline.py')
+    src = (CNV / 'analysis/offline.py').read_text(encoding='utf-8')
     assert reader_breaks(src + '\nimport sim\n', harness, allowed)
     assert reader_breaks(src.replace('obs.ground_z(vx, vy)', 's.ground.z(vx, vy)'), harness, allowed)
     assert reader_breaks(src.replace("'段：' + '，'.join(f'{n} {mmss(t)}'", "'段：' + '，'.join(f'{n} {sim.mmss(t)}'"),
                          harness, allowed)
-    harness, allowed = spec(CNV / 'graybox_cards.py')
-    src = (CNV / 'graybox_cards.py').read_text(encoding='utf-8')
+    harness, allowed = spec(CNV / 'analysis/graybox_cards.py')
+    src = (CNV / 'analysis/graybox_cards.py').read_text(encoding='utf-8')
     assert reader_breaks(src.replace("wall = obs.specimen(", "wall = obs._w.bodies.get("), harness, allowed)
     assert reader_breaks(src + '\nimport plan\n', harness, allowed)
     play = part_src(GAME, 'Play')
@@ -338,14 +338,14 @@ def test_planted_breaks_in_the_other_readers_are_found():
     assert reader_breaks(part_src(GAME, 'key_times').replace('ending = obs.ending()', 's = obs; ending = s.ending'),
                          set(), set())
     # the outcome readers (12c): a raw read, the simulator reached in a reader function, a run made outside play
-    harness, allowed = spec(CNV / 'simbench.py')
-    src = (CNV / 'simbench.py').read_text(encoding='utf-8')
+    harness, allowed = spec(CNV / 'simhost/simbench.py')
+    src = (CNV / 'simhost/simbench.py').read_text(encoding='utf-8')
     for planted in (src.replace('in obs.series() if', 'in obs._w.series if'),
                     src.replace("b = obs.thing(m.role('engineer').name)", "b = obs._w.bodies[m.role('engineer').name]"),
                     src.replace('    import build\n    if check', '    import build\n    import sim\n    if check')):
         assert planted != src and reader_breaks(planted, harness, allowed)
-    harness, allowed = spec(CNV / 'simchecks.py')
-    src = (CNV / 'simchecks.py').read_text(encoding='utf-8')
+    harness, allowed = spec(CNV / 'simhost/simchecks.py')
+    src = (CNV / 'simhost/simchecks.py').read_text(encoding='utf-8')
     planted = src.replace('ending = obs.ending()', 's = obs; ending = s.ending')
     assert planted != src and reader_breaks(planted, harness, allowed)
     readings = part_src(PLAYCHECK, 'readings')
@@ -399,7 +399,7 @@ ORDER_FIELDS = {'goal', 'path', 'dest', 'move_to', 'mode', 'stance', 'hold_fire'
 # and setattr / delattr by the field's name are writes too.
 MUTATORS = {'clear', 'append', 'extend', 'pop', 'popitem', 'insert', 'remove', 'update', 'setdefault', 'sort',
             'reverse', 'add', 'discard', '__setitem__', '__delitem__', '__iadd__'}
-GIVERS = [AUTOPLAY / 'autoplay.py', AUTOPLAY / 'players.py', CNV / 'simproxy.py',   # simproxy: R3 13e
+GIVERS = [AUTOPLAY / 'autoplay.py', AUTOPLAY / 'players.py', CNV / 'simhost/simproxy.py',   # simproxy: R3 13e
           *(CNV / 'engine' / 'ai' / f"{m.split('.')[-1]}.py" for m in _layers.AI_PACKAGE)]      # the skirmish AI: R3 13f-1
 
 
@@ -457,7 +457,7 @@ def giver_breaks(src, harness):
 # through the port, a stage jump's hand-over drops the queue through it (game.replay, the harness, feeds a fresh run);
 # Sim.happen -- a script line's player order (派 走 攻击 放 占领 X 进 Y 生产 买) is the port's do; what it still does
 # itself is the god's hand (摧毁 删除 血量 打 one-name 占领 旗标 造), no order.
-GIVER_PARTS = [(GAME, 'Session'), (CNV / 'sim.py', 'Sim.happen')]
+GIVER_PARTS = [(GAME, 'Session'), (CNV / 'simhost/sim.py', 'Sim.happen')]
 # Script action files whose orders go through the port (R3 13d), with the functions that are no order: a teleport and
 # the AI hand-over drop the unit's order (stand) as the god's hand.
 SCRIPT_GIVERS = {CNV / 'engine/script/act_order.py': {'unit_teleport_to_waypoint', 'unit_ai_transfer'},
@@ -504,7 +504,7 @@ def test_planted_orders_in_a_giver_part_are_found():
                      ('self.commands.post(cmd, obs.t)', 'self.s.order_move(cmd, cmd.place, True)')):
         planted = src.replace(old, new)
         assert planted != src and giver_breaks(planted, set())
-    src = part_src(CNV / 'sim.py', 'Sim.happen')
+    src = part_src(CNV / 'simhost/sim.py', 'Sim.happen')
     for old, new in (('        self.commands.do(cmd)\n', '        self.order_move(rest[0], rest[1], True)\n'),
                      ("    elif verb == '旗标':\n", "    elif verb == '停':\n        b.goal = None\n"
                                                    "    elif verb == '旗标':\n")):
@@ -564,7 +564,7 @@ def test_planted_orders_in_the_ai_are_found():
 
 def test_planted_orders_in_the_proxy_are_found():
     """simproxy (R3 13e): its player's clicks go through the port; an order call or a target dropped by hand is red."""
-    f = CNV / 'simproxy.py'
+    f = CNV / 'simhost/simproxy.py'
     src = f.read_text(encoding='utf-8')
     for old, new in (("            ok, why = self._do('attack', units, target=t.name, args=(('target_serial', t.serial),))   # as clicked\n",
                       "            ok, why = True, ''\n            for b in units:\n                self.sim.order_attack(b, t.name)\n"),
@@ -582,7 +582,7 @@ def test_planted_orders_in_the_proxy_are_found():
 # `.things()`, `.thing(` or `.contents(` (a for / comprehension target, or assigned from one) and an attribute read
 # on it that is neither a field nor a port method.
 GOT = ('.living(', '.things(', '.thing(', '.contents(')
-FIELD_READERS = sorted(set(READERS) | {p for p, _, _ in READER_PARTS} | {CNV / 'mapcalc.py', EXP / 'testbench' / 'gameport.py'})
+FIELD_READERS = sorted(set(READERS) | {p for p, _, _ in READER_PARTS} | {CNV / 'analysis/mapcalc.py', EXP / 'testbench' / 'gameport.py'})
 
 
 def _observe_names():

@@ -2,7 +2,7 @@
 
 引擎线 B 第 7～8 轮（2026-11-06），ADR 0019 第四层（遭遇战 AI）第二块。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来。
 
-探针 `experimental/cnv/benches/ai/targets/checks.py#engine_aistate`（任务 `benches/ai/targets/scenes.py#aistate_bench`，各个 build 都跑检查 `a`）用的是尼亚加拉图，敌方是盟军 AI，人格继承 `AlliedCoopBasePersonality`，把继承来的 24 个状态全删掉，只留两个：
+探针 `lab/core/benches/ai/targets/checks.py#engine_aistate`（任务 `benches/ai/targets/scenes.py#aistate_bench`，各个 build 都跑检查 `a`）用的是尼亚加拉图，敌方是盟军 AI，人格继承 `AlliedCoopBasePersonality`，把继承来的 24 个状态全删掉，只留两个：
 - `CNVStateInf`：派 2～4 个维和步兵；
 - `CNVStateTank`：派 2～4 个守护者坦克。
 

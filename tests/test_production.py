@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-import plan  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+from plans import plan  # noqa: E402
 from units import production  # noqa: E402
 
 PLAZAS = {'车队': {'类型': '车队', '出发': '开局 + 1:00'},

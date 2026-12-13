@@ -9,7 +9,7 @@ while its heading changes.
 from pathlib import Path
 
 import pytest
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.data.units as simunits  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent

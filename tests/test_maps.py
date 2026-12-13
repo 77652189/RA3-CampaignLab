@@ -1,4 +1,4 @@
-"""Every map built with the platform generator (experimental/campaign/platmap.py) passes its design lint without the
+"""Every map built with the platform generator (lab/campaign/platmap.py) passes its design lint without the
 game: ramps gentle enough, the sites meant for building flat, ore and tech buildings on flat dry ground, every bridge
 from bank to bank of one level over water (docs/story/map-language.md 6). Bench 2026-10-23: a gate mid-ramp got no
 ice built and a bridge end on a raised plaza -- both now caught here in a second."""
@@ -7,9 +7,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MAPS = ROOT / 'experimental' / 'cnv' / 'maps'
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
+MAPS = ROOT / 'lab' / 'core' / 'maps'
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
 import platmap  # noqa: E402
 
 
@@ -88,7 +88,7 @@ def test_island_scenery_keeps_off_and_counts_as_nothing():
 
 
 def test_scenery_lint_catches_a_prop_on_the_way():
-    from parts import Obj
+    from modkit.parts import Obj
     fest = importlib.import_module('maps.festival')
     on_road = [Obj('HB_Tree03', 3000.0, fest.ROAD_Y, side='civ', site='map'),
                Obj('TH_Fish_Market02', fest.SITES['inside 1'].x, fest.SITES['inside 1'].y, side='civ', site='map')]
@@ -133,14 +133,14 @@ def test_place_keeps_wide_footprints_apart():
 def test_every_refinery_by_its_ore():
     """Every build's refineries (the map's, the mission's, any side) stand by an ore node, as retail (~180; user
     2026-10-27: ore and its refinery belong together)."""
-    import build
-    import parts
+    from modkit import build
+    from modkit import parts
     bad = []
     for n, (_, checks) in build.MISSIONS.items():
         m, t, _ = build.resolve(n, '')
         bad += [f'{n}: {p}' for p in platmap.ore_lint(list(getattr(m.map, 'OBJECTS', [])) + parts.merged(m, t).objects)]
     assert not bad, '\n'.join(bad)
-    from parts import Obj
+    from modkit.parts import Obj
     far = [Obj('OreNode', 0, 0), Obj('AlliedRefinery', 300, 0)]
     assert platmap.ore_lint(far) and not platmap.ore_lint([far[0], Obj('AlliedRefinery', 180, 0)])
 
@@ -197,9 +197,9 @@ BENCH_PINNED = {
 def test_nothing_a_build_places_stands_on_scenery():
     """Every build's objects and waypoints (missions, their checks, the benches) keep clear of its map's scenery:
     a unit is not made inside a tree or a house, a waypoint is not inside a rock."""
-    import build
+    from modkit import build
     import labpaths
-    import parts
+    from modkit import parts
     import platprops
     bad = []
     pinned_pairs = BENCH_PINNED['pairs']
@@ -247,7 +247,7 @@ def test_nothing_a_build_places_stands_on_scenery():
 
 def test_lint_catches_what_the_bench_caught():
     """The two bench failures of 2026-10-23, put back: a building site on a ramp, a bridge end on a plaza."""
-    from parts import Obj, Site
+    from modkit.parts import Obj, Site
     fest = importlib.import_module('maps.festival')
     x, y = fest.SITES['gate 1'].x, fest.SITES['gate 1'].y
     mid_ramp = {'mid ramp': Site(x, fest.ROAD_Y + (fest.RAMP_FOOT + fest.RAMP_LEN / 2), 0.0, '', build=160.0)}

@@ -7,21 +7,21 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
 
 
 def readings(build):
-    import teamlog
+    from gameside import teamlog
     path = ROOT / f'tests/fixtures/{build}_fight.txt'
     return path, teamlog.target_picks(str(path))
 
 
 @pytest.mark.parametrize('build', ['aiuabl', 'aiuabw'])
 def test_underattackby_native_hit_precedes_source_selection(build):
-    import teamlog
+    from gameside import teamlog
     path, rows = readings(build)
     assert rows and all(r['state_id'] == teamlog.state_hash('CNVClosest0') for r in rows)
     events = [dict(re.findall(r'(\w+)=([^\s]+)', line))
@@ -61,5 +61,5 @@ def test_underattackby_public_records_match_original_run(build):
             row[key] = 'redacted'
     path, rows = readings(build)
     assert json.loads(json.dumps(rows)) == original['picks']
-    import teamlog
+    from gameside import teamlog
     assert teamlog.under_attack(str(path)) == original['under_attack']

@@ -9,20 +9,20 @@ from xml.etree import ElementTree as ET
 import numpy as np
 import pytest
 
-from experimental.mapgen import build as builder, paint
-from experimental.mapgen.build import MapBuild
-from experimental.mapgen.buildings import Building, Foundation, Layout
-from experimental.mapgen.campaign_writer import MapFile, labpaths, mapterrain
-from experimental.mapgen.design import Design
-from experimental.mapgen.export import CampaignMap, _interface, write_module
-from experimental.mapgen.roads import Placement
-from experimental.mapgen.terrain import DesignFrame, TerrainPlan, expand
+from lab.mapgen import build as builder, paint
+from lab.mapgen.build import MapBuild
+from lab.mapgen.buildings import Building, Foundation, Layout
+from lab.mapgen.campaign_writer import MapFile, labpaths, mapterrain
+from lab.mapgen.design import Design
+from lab.mapgen.export import CampaignMap, _interface, write_module
+from lab.mapgen.roads import Placement
+from lab.mapgen.terrain import DesignFrame, TerrainPlan, expand
 from test_mapgen_terrain import _container
 
 
 def test_exported_mission_interface(tmp_path):
-    from experimental.cnv import build as cnv
-    from model import Script
+    from lab.core.modkit import build as cnv
+    from modkit.model import Script
 
     data = {
         'version': 2,
@@ -84,7 +84,7 @@ def test_exported_mission_interface(tmp_path):
 
 
 def test_export_registers_one_no_garrison_copy_for_layout_houses(monkeypatch):
-    from model import Unit
+    from modkit.model import Unit
     from units import unsellable
 
     sketch = Design({'version': 2, 'blocks': {'town': {'at': [150, 150], 'height': 3, 'use': 'park'}},
@@ -150,8 +150,8 @@ def test_full_export_replaces_template_texture_table():
 
 
 def test_export_preserves_surveyed_ground_bridge_and_named_cast(tmp_path):
-    from experimental.cnv import build as cnv
-    from experimental.mapgen import roads, terrain
+    from lab.core.modkit import build as cnv
+    from lab.mapgen import roads, terrain
     import platmap
 
     data = {'version': 2, 'blocks': {'town': {'at': [1500, 1500], 'height': 3, 'use': 'park'}},
@@ -195,7 +195,7 @@ def test_export_preserves_surveyed_ground_bridge_and_named_cast(tmp_path):
 
 
 def test_declared_ore_occupies_the_ground_that_the_module_writes(tmp_path, monkeypatch):
-    from experimental.cnv import build as cnv
+    from lab.core.modkit import build as cnv
 
     monkeypatch.setattr(builder, 'CONTAINER', (111, 91, 5))
     monkeypatch.setattr(paint, 'ART', tmp_path)
@@ -227,7 +227,7 @@ def test_declared_ore_occupies_the_ground_that_the_module_writes(tmp_path, monke
 
 
 def test_moodless_campaign_export_preserves_container_lighting(monkeypatch):
-    from experimental.cnv import build as cnv
+    from lab.core.modkit import build as cnv
     from mapscript import Node
     import make_campnew18 as c18
     import mapxml

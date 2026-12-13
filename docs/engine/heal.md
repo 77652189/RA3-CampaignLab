@@ -15,7 +15,7 @@
 
 ## 2. 探针与读数
 
-探针 `experimental/cnv/checks/engine_heal.py`（`cnv_check engine_heal a` 到 `g`）。尼亚加拉图西边空地放玩家的一个单位（开局 NO_ATTACK，其余两个删掉）。计数器从 Go 起按帧累加：帧数；低血 = 1 × 血量百分比（向下取整）低于 T1 的帧 + 1000 × 低于 T2 的帧；血量百分比。运行 `CampHealA_mcp_1106_021956`、`CampHealB_mcp_1106_022404`、`CampHealC_mcp_1106_022200`、`CampHealD_mcp_1106_022611`、`CampHealE_mcp_1106_022823`。
+探针 `lab/core/checks/engine_heal.py`（`cnv_check engine_heal a` 到 `g`）。尼亚加拉图西边空地放玩家的一个单位（开局 NO_ATTACK，其余两个删掉）。计数器从 Go 起按帧累加：帧数；低血 = 1 × 血量百分比（向下取整）低于 T1 的帧 + 1000 × 低于 T2 的帧；血量百分比。运行 `CampHealA_mcp_1106_021956`、`CampHealB_mcp_1106_022404`、`CampHealC_mcp_1106_022200`、`CampHealD_mcp_1106_022611`、`CampHealE_mcp_1106_022823`。
 
 | 变体 | 做什么 | T1 / T2 | 低血（测试台） | 模型 |
 | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@
 | f | 同 e，但第 30 帧直接给 Upgrade_Veterancy_HEROIC（不升军衔） | 81 / 82 | 38 帧 / 45 帧 | — |
 | g | 同 f，第 40 帧收回这个升级 | 81 / 82 | 38 帧 / 到结束都低于 82 | — |
 
-f、g 是 11-17 重构线 R 的 K3 加的（`run_queue.py`，结果 `work/bench_results/engine_heal__f.json` / `__g.json`）。公开模拟器（`experimental/cnv/engine/modules/autoheal.py`，K3 起认升级触发、状态门槛）a、b、c、d、f、g 和台上逐位一致（`tests/test_simbench.py`）；e 没跑（模拟器还不认 UNIT_GIVE_EXPERIENCE_POINTS，记缺口）。
+f、g 是 11-17 重构线 R 的 K3 加的（`run_queue.py`，结果 `work/bench_results/engine_heal__f.json` / `__g.json`）。公开模拟器（`lab/core/engine/modules/autoheal.py`，K3 起认升级触发、状态门槛）a、b、c、d、f、g 和台上逐位一致（`tests/test_simbench.py`）；e 没跑（模拟器还不认 UNIT_GIVE_EXPERIENCE_POINTS，记缺口）。
 
 ## 3. 对不上
 

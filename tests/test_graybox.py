@@ -1,11 +1,11 @@
-"""The simulator's graybox (ADR 0011, experimental/cnv/graybox.py): k* must call the old A4 a push, and must still
+"""The simulator's graybox (ADR 0011, lab/core/analysis/graybox.py): k* must call the old A4 a push, and must still
 refuse a stage no single unit type answers (a gauge that passes everything says nothing)."""
 import math
 
-from test_offline import a4_walk  # also puts experimental/cnv on the path
+from test_offline import a4_walk  # also puts lab/core on the path
 
-import glossary  # noqa: E402
-import graybox  # noqa: E402
+from plans import glossary  # noqa: E402
+from analysis import graybox  # noqa: E402
 
 
 def test_old_a4_can_be_pushed_through_every_stage(monkeypatch):
@@ -46,10 +46,10 @@ def test_a_mirror_match_needs_more_than_an_equal_army():
 def test_a_walkthrough_time_hangs_on_the_plans_events_not_the_clock():
     """ADR 0015 (I4 follow-up): the A4 walkthrough's seconds after the opening scene are `段 <phase>+n` / `过场 <phase>
     结束+n`, turned into the plan's flags, so a longer opening (the 演示 added 7.5 s) moves the walkthrough with it."""
-    import plan
+    from plans import plan
     import pytest
-    import sim
-    import offline
+    from simhost import sim
+    from analysis import offline
     c = plan.Compiler(plan.load('a4'))
     c.compile()
     ph = next(p for p in c.phases if p.name == '北营')

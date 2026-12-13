@@ -8,15 +8,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
-import glossary  # noqa: E402
-import plan  # noqa: E402
-import sim  # noqa: E402
-import simstatic  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
+from plans import glossary  # noqa: E402
+from plans import plan  # noqa: E402
+from simhost import sim  # noqa: E402
+from analysis import simstatic  # noqa: E402
 from engine.data.units import engineer_contain  # noqa: E402
 from maps import festival  # noqa: E402
-from parts import NOT, Mission, Script  # noqa: E402
+from modkit.parts import NOT, Mission, Script  # noqa: E402
 
 TWO_KINDS = '兵少于 3 标枪兵、多功能步兵车'
 

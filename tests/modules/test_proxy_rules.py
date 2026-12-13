@@ -1,4 +1,4 @@
-"""The proxy player's four general rules of 11-07 (experimental/cnv/proxy/player.py; the level line's A4 review): no orders in
+"""The proxy player's four general rules of 11-07 (lab/core/proxy/player.py; the level line's A4 review): no orders in
 a scene, a focused defence on the most dangerous enemy, standing ready where the coming threat's open way meets home,
 no pulling back without healing. Pins the playtester's behaviour (INFERRED rules), not retail."""
 from proxy import player as pp

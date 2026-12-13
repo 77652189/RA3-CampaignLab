@@ -9,10 +9,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-import build  # noqa: E402
-import parts  # noqa: E402
-import plan  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+from modkit import build  # noqa: E402
+from modkit import parts  # noqa: E402
+from plans import plan  # noqa: E402
 
 CARDS = ROOT / 'docs' / 'story' / 'levels.md'
 SIDES = {'我': 'p1', '敌': 's1'}

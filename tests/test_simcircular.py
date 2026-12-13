@@ -9,15 +9,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_circular', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_circular', ROOT / 'lab/core/simhost/simbench.py')
 simbench = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simbench)
 
 
 @pytest.mark.parametrize('check', ['a', 'b', 'c', 'd'])
 def test_circular_negative_diagnostic_keeps_radial_rows_healthy_and_marker_fires(check):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_circular', check)
     engine = sim.Sim(m, t)
     engine.shot_clock = True

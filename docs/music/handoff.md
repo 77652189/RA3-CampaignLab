@@ -7,7 +7,7 @@
 A4 配乐已接进 A4 关卡并提交；等用户在关卡线装的试玩版里听过后给反馈（用户 2026-10-26："第二版可以，接进 A4 关卡 mod，进游戏验证优劣势切换"）。当前项目阶段（2026-11-08）引擎优先，关卡暂停推新内容，亲手试玩改在游戏里。
 
 已经定下、不用再讨论的：
-- 作曲路线：代码写谱，自己的合成器 + 采样出声（用户 2026-10-26 定）。谱面 `experimental/music/a4.py`，音色 `synth.py`（纯 numpy）、`sampler.py` + `sf2.py`（真乐器采样，库在才用，没有就退回合成器）。
+- 作曲路线：代码写谱，自己的合成器 + 采样出声（用户 2026-10-26 定）。谱面 `lab/music/a4.py`，音色 `synth.py`（纯 numpy）、`sampler.py` + `sf2.py`（真乐器采样，库在才用，没有就退回合成器）。
 - 接口：关卡通过 `parts.Mission.music` 带音乐（`pack.py`）。计划里的用词（`音乐: a4` / `音乐 <提示词>` / `战况音乐 开`，胜负由编译器自动接收尾）由我们实现，内容会话审过。
 
 ## 下一步
@@ -20,7 +20,7 @@ A4 配乐已接进 A4 关卡并提交；等用户在关卡线装的试玩版里�
 ## 现状要点（A4 接线，计划 `docs/story/plans/a4.md`）
 
 - 会场开场 `音乐 布防`；北营开场 `音乐 港口` + `战况音乐 开`；最后一程开场 `音乐 最后一程`；二号广场冰雕裂开 `音乐 伏击`；港口生变（过场）和布防段接着放当时的曲子。提示词用 a4 现有的 `CUES`，不用改配乐代码。
-- 听辨版：`CNV_MUSIC_CAPTIONS=1 python -I -X utf8 experimental/cnv/build.py a4`，每个提示词同时在屏幕计数器显示"音乐：<提示词>"；游戏自己发的战况切换显示不了。装进 Mods 由关卡线统一做。
+- 听辨版：`CNV_MUSIC_CAPTIONS=1 python -I -X utf8 lab/core/modkit/build.py a4`，每个提示词同时在屏幕计数器显示"音乐：<提示词>"；游戏自己发的战况切换显示不了。装进 Mods 由关卡线统一做。
 - 大厅、简报、结算用原版音乐：`a4.SHELL` 四个界面事件走 `ownmap.Builder.keep`，把原版节点和 58 条原版曲子搬进我们的图（`extract.retail_streams`）；原版第 1 轨（Track_Mem）是叠在主音乐上的短插曲，不能拿来放我们的曲子。
 - 混音按原版同类曲子校正（`synth.match`，目标数字 `a4.REFERENCE`，`a4.py reference` 量出；对照曲 `a4.REFERENCE_STREAMS`）；合唱音量 `a4.CHOIR_GAIN`，`test_the_choir_is_heard` 守着。采样库没有时 `a4.RECORDED` 里的声部不写。
 - 编译日志只打印含 `CNV` 的脚本行，换曲指令不会出现在日志里，不是丢了；要核对就把计划编出来列 `PATH_MUSIC_*`。
@@ -38,7 +38,7 @@ A4 配乐已接进 A4 关卡并提交；等用户在关卡线装的试玩版里�
 
 ## 试过、没采用：MiniMax Music 3 文生音乐（2026-11-08）
 
-结论：替代不了 `synth.py`。脚本 `experimental/music/music3_probe.py`，产物和报告在 `work/music/music3/`（`report.txt`、`vocals.txt`、`compare/`）。
+结论：替代不了 `synth.py`。脚本 `lab/music/music3_probe.py`，产物和报告在 `work/music/music3/`（`report.txt`、`vocals.txt`、`compare/`）。
 - 6 段（激烈 3、布防 3，各 40 秒）都生成成功，每段 9.5～12 分钟，显存约 8～10.6 GB。
 - 不听拍号：写 96 拍测出 83～142 拍，节拍漂 100～170 ms（a4 是 5～51）；自带前奏渐强。
 - 切不出无缝循环：最好接缝 5.9～11.7 dB（a4 是 0.7～3.7）；频谱离原版 7.8～32.7 dB（a4 < 4）；写了"不要人声"仍有 1 段在唱。
@@ -56,20 +56,20 @@ A4 配乐已接进 A4 关卡并提交；等用户在关卡线装的试玩版里�
 
 ## 必读
 
-- 格式：`experimental/music/pfdx.py` 和 `mus.py` 开头（以代码为准）；`ownmap.py`、`a4.py` 开头。
-- 关卡接口：`experimental/cnv/parts.py` 的 `Mission.music`、`contract`；`plan.py` 的 `load_music` / `cue`；`docs/story/plans/README.md` 的"一关的各部分"和"动作"表。
-- 原版状态机：SDK `SageXML/PathMusic/` 下的 `StandardPathMusicGameDynamicState.xml`、`ScriptedPathMusicGameDynamicState.xml`、`PathMusicEvents.xml`。脚本动作见 `experimental/mapio/script_catalog.json` 的 `PATH_MUSIC_*`。
-- 注入：`experimental/campaign/splice_assets.py` 开头（为什么要拼进 static 流）。
+- 格式：`lab/music/pfdx.py` 和 `mus.py` 开头（以代码为准）；`ownmap.py`、`a4.py` 开头。
+- 关卡接口：`lab/core/modkit/parts.py` 的 `Mission.music`、`contract`；`plan.py` 的 `load_music` / `cue`；`docs/story/plans/README.md` 的"一关的各部分"和"动作"表。
+- 原版状态机：SDK `SageXML/PathMusic/` 下的 `StandardPathMusicGameDynamicState.xml`、`ScriptedPathMusicGameDynamicState.xml`、`PathMusicEvents.xml`。脚本动作见 `lab/mapio/script_catalog.json` 的 `PATH_MUSIC_*`。
+- 注入：`lab/campaign/splice_assets.py` 开头（为什么要拼进 static 流）。
 - 剧情：[outline.md](../story/outline.md) 第四节、[plans/a4.md](../story/plans/a4.md)「节拍」。
-- 采样库来源：`experimental/music/fetch_samples.py`（VSCO-2 CC0，`work/music/vsco2`；MuseScore_General.sf2 MIT，`work/music/musescore`；下载要用户同意）。
+- 采样库来源：`lab/music/fetch_samples.py`（VSCO-2 CC0，`work/music/vsco2`；MuseScore_General.sf2 MIT，`work/music/musescore`；下载要用户同意）。
 - 本地数据（不进 git）：`work/music/retail/`（原版曲谱图、wav、指纹、`event_hashes.json`）；`work/music/a4/`（试听页、`streams/`）；`work/music/probe/`（录音和报告）。
 
 ## 验证方式
 
 - 离线：`python -m pytest tests/test_pfdx.py tests/test_mus.py tests/test_tracer.py tests/test_ownmap.py tests/test_a4music.py tests/test_sampler.py tests/test_plans.py`。全部：`python -m pytest -q tests`。
-- A4 样品：`python -I -X utf8 experimental/music/a4.py`，约 25 秒，输出到 `work/music/a4/`。
-- 游戏里：`python -I -X utf8 experimental/music/bench_listen.py --nav <任务秒数> <录音秒数> <skudef>`。只出文字报告；录音时会一直告诉游戏"你在前台"，否则它不放音乐；`tracer:` 行的 stream 号就是曲谱图的流号；任务开始时间看报告里第一段属于任务的示踪音，菜单的 NAV 时间不准。
-- 认我们自己的音乐：`python -I -X utf8 experimental/music/a4.py heard <录音.wav>`。我们的曲子在录音里约 -55 dB、votes 偏低，激烈段和最后一程会认混，要确证就用示踪音版。
+- A4 样品：`python -I -X utf8 lab/music/a4.py`，约 25 秒，输出到 `work/music/a4/`。
+- 游戏里：`python -I -X utf8 lab/music/bench_listen.py --nav <任务秒数> <录音秒数> <skudef>`。只出文字报告；录音时会一直告诉游戏"你在前台"，否则它不放音乐；`tracer:` 行的 stream 号就是曲谱图的流号；任务开始时间看报告里第一段属于任务的示踪音，菜单的 NAV 时间不准。
+- 认我们自己的音乐：`python -I -X utf8 lab/music/a4.py heard <录音.wav>`。我们的曲子在录音里约 -55 dB、votes 偏低，激烈段和最后一程会认混，要确证就用示踪音版。
 
 ## 坑
 
@@ -81,7 +81,7 @@ A4 配乐已接进 A4 关卡并提交；等用户在关卡线装的试玩版里�
 
 ## 分工
 
-- 总控管路线、接口、审查和 `docs/plan.md`（**plan.md 只由总控改**，音乐那一行的进度发给它）。关卡线管策划案、`plan.py`、`build.py`，要改先找它说好，涉及接口的抄送总控；地图线改 `experimental/cnv/maps/`。
+- 总控管路线、接口、审查和 `docs/plan.md`（**plan.md 只由总控改**，音乐那一行的进度发给它）。关卡线管策划案、`plan.py`、`build.py`，要改先找它说好，涉及接口的抄送总控；地图线改 `lab/core/maps/`。
 - 音乐线自己的改动由音乐线提交（按仓库规则做完、测过就提交）。
 
 ## 硬约束原文

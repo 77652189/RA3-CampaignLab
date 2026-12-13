@@ -1,4 +1,4 @@
-"""The plan simulator (experimental/cnv/sim.py, simstatic.py): the game's script semantics on small missions of our
+"""The plan simulator (lab/core/simhost/sim.py, simstatic.py): the game's script semantics on small missions of our
 own (timers, flags, NOT, moving along the map, the player's script of events, stuck), the known traps it carries
 (the S5 fleet past the open lock loses at once), every level running with nothing it does not know, and the static
 half finding what can never happen."""
@@ -8,16 +8,16 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
-import parts  # noqa: E402
-import sim  # noqa: E402
-import simchecks  # noqa: E402
-import simstatic  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
+from modkit import parts  # noqa: E402
+from simhost import sim  # noqa: E402
+from simhost import simchecks  # noqa: E402
+from analysis import simstatic  # noqa: E402
 import engine.objects.locomotion as simlocomotion  # noqa: E402
 from engine.orders import order as simorder  # noqa: E402
 from maps import festival  # noqa: E402
-from parts import NOT, Mission, Script, square  # noqa: E402
+from modkit.parts import NOT, Mission, Script, square  # noqa: E402
 
 WON = ('SET_FLAG', sim.WON, 1)
 LOST = ('SET_FLAG', sim.LOST, 1)
@@ -149,7 +149,7 @@ def test_the_fleet_through_the_open_lock_loses_at_once():
 
 
 def test_every_level_runs_with_nothing_unknown():
-    import build
+    from modkit import build
     for lv in build.LEVELS:
         s = sim.simulate(lv, until=120)
         assert not s.unknown, f'{lv}: {s.unknown}'
@@ -172,7 +172,7 @@ def test_static_takes_what_the_player_makes_as_possible():
 
 @pytest.mark.parametrize('level,check', list(simchecks.CHECKS))
 def test_the_wiring_checks_in_the_simulator(level, check):
-    """experimental/cnv/simchecks.py: each bench check that is wiring only, run in the simulator -- its ending
+    """lab/core/simhost/simchecks.py: each bench check that is wiring only, run in the simulator -- its ending
     and, where they are wiring, its counters. One case a check: as one test the 39 took ~1040 s, past the 900 s
     limit, and pytest-timeout's os._exit read as a crashed xdist worker (12-03, 12-04)."""
     ok, lines = simchecks.run(level, check)
@@ -212,7 +212,7 @@ def test_won_and_lost_in_one_frame_is_a_warning_and_enable_rearms():
 def test_no_level_has_a_static_problem():
     """Every level as built: it can be won, each phase can be reached, each main objective gets its tick (a hold-out
     objective with no 完成 of its own is ticked by the win: plan.py compile_endings)."""
-    import build
+    from modkit import build
     from test_landings import LEFT, found
     bad = []
     for lv in build.LEVELS:
@@ -290,7 +290,7 @@ def test_a_placed_objects_starting_health():
     check places the carrier at 1 %, so its forced landing (at 10 %) starts at once and the mission is won when it is
     down at the base edge with our tanks there (bench 2026-11-04 PASS within LAND_BY). Before, the simulator placed it
     at 100 % and the run lost at 8:44."""
-    import build
+    from modkit import build
     from checks import a7
     m, t, _ = build.resolve('a7', 'win')
     s = sim.Sim(m, t, script='').run(a7.LAND_BY)
@@ -307,7 +307,7 @@ def test_acted_status_is_what_the_source_tests():
     the mirage aura's ObjectStatusValidation, Sim.cloaked, tested through the module's own set;
     NO_COLLISIONS: the MetaImpact XML status_exclude list, consumed through a variable;
     native keep/remove-exclusion replays live in tests/test_meta_statusgate.py)."""
-    import simcoverage
+    from audit import simcoverage
     assert simcoverage.status_modelled() | {'UNDER_FROZEN', 'SOLD', 'GENERIC_TOGGLE_STATE', 'NO_COLLISIONS'} == \
         sim.ACTED_STATUS
 
@@ -352,7 +352,7 @@ def test_a_unit_whose_guns_are_not_read_is_a_gap(monkeypatch):
 def test_a_build_line_queues_at_the_factory_and_pays():
     """`2 生产 AlliedEngineer 在 barracks 1`: queued at that barracks (order_build), 500 paid as it builds, out
     10 s + the door later (bench engine_production a / e: 帧数 160)."""
-    import build
+    from modkit import build
     m, t, _ = build.resolve('engine_production', 'a')
     s = sim.Sim(m, t, script='2 生产 AlliedEngineer 在 barracks 1')
     s.advance(15)

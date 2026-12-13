@@ -5,13 +5,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_infport', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_infport', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_port_configuration():
-    import build
+    from modkit import build
     import engine.objects.infiltrator as siminfiltrator
     import engine.data.units as simunits
     m, t, mod = build.resolve('engine_infport', 'a')
@@ -36,8 +36,8 @@ def test_port_configuration():
 
 def test_port_entry_and_blocked_repeat_as_on_the_bench():
     """engine_infport:a, actual stable rows after first and second orders."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infport', 'a')
     s = sim.Sim(m, t).run(41)
     for start, end, expected in ((1, 7, [111100, 11100, 0, 511]),
@@ -54,8 +54,8 @@ def test_port_entry_and_blocked_repeat_as_on_the_bench():
 
 @pytest.mark.parametrize('variant', ['duration', 'blocked_duration', 'extra', 'host', 'spy', 'player', 'entry_recheck'])
 def test_port_unmeasured_configurations_stay_gaps(variant):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infport', 'a')
     s = sim.Sim(m, t)
     target, spy = (s.body(m.role(role).name) for role in ('enemy', 'enemy spy'))
@@ -88,8 +88,8 @@ def test_port_unmeasured_configurations_stay_gaps(variant):
 
 def test_port_second_entry_without_first_as_on_the_bench():
     """engine_infport:b: same second spy is accepted without prior infiltration."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infport', 'b')
     s = sim.Sim(m, t).run(41)
     for start, end, expected in ((1, 22, [111100, 11100, 0, 511]),
@@ -105,8 +105,8 @@ def test_port_second_entry_without_first_as_on_the_bench():
                    '原入港/有效视野来源时钟未闭合，见 work/re/e201_port.md')
 def test_port_second_entry_transition_as_on_the_bench():
     """Original b s25 transient is preserved; no entry-time fit is applied."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_infport', 'b')
     s = sim.Sim(m, t).run(25)
     assert [values for second, values in s.series if second == 25] == [[111100, 11100, 1, 511]]

@@ -1,9 +1,9 @@
-from experimental.mapgen import terrain
-from experimental.mapgen.build import MapBuild
-from experimental.mapgen.buildings import Layout
-from experimental.mapgen.campaign_writer import CONTAINER
-from experimental.mapgen.design import Design
-from experimental.mappage.viewer import write_preview, write_viewer
+from lab.mapgen import terrain
+from lab.mapgen.build import MapBuild
+from lab.mapgen.buildings import Layout
+from lab.mapgen.campaign_writer import CONTAINER
+from lab.mapgen.design import Design
+from lab.mappage.viewer import write_preview, write_viewer
 
 
 def test_failed_relation_has_a_place_in_a_repeatable_view(tmp_path):
@@ -40,7 +40,7 @@ def test_failed_relation_has_a_place_in_a_repeatable_view(tmp_path):
 
 
 def test_route_witness_is_drawn_at_its_own_location(tmp_path):
-    from experimental.mapgen.checks import Answer, Witness
+    from lab.mapgen.checks import Answer, Witness
 
     sketch = Design({
         'version': 2, 'blocks': {'bay': {'height': 0, 'kind': 'water', 'use': 'water', 'at': [400, 350]}},

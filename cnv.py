@@ -12,7 +12,7 @@ script each time (inline scripts are where backslashes got eaten and files got g
                                                          camera was moved to VX VY by a minimap click) + minimap
   python -I -X utf8 cnv.py install CampNew30            a build staged while RA3 ran (work\staging) -> Mods
   python -I -X utf8 cnv.py status                       is RA3 running, who holds the bench / GPU locks
-  python -I -X utf8 cnv.py make a8 [--check jump] [--no-build]   the decoupled builds (experimental/cnv/build.py:
+  python -I -X utf8 cnv.py make a8 [--check jump] [--no-build]   the decoupled builds (lab/core/modkit/build.py:
                                                          units / maps / missions / checks declared apart); with
                                                          --check, a bench run judged on its counters: PASS / FAIL
 
@@ -27,8 +27,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CAMPAIGN = os.path.join(ROOT, 'experimental', 'campaign')
-TESTBENCH = os.path.join(ROOT, 'experimental', 'testbench')
+CAMPAIGN = os.path.join(ROOT, 'lab', 'campaign')
+TESTBENCH = os.path.join(ROOT, 'lab', 'testbench')
 sys.path[:0] = [ROOT, CAMPAIGN, TESTBENCH]
 import labpaths  # noqa: E402
 
@@ -190,7 +190,7 @@ def main():
     p = sub.add_parser('make')
     p.add_argument('rest', nargs=argparse.REMAINDER, help='build.py arguments: <name> [--check c] [--no-build]')
     p.set_defaults(fn=lambda a: sys.exit(subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(
-        ROOT, 'experimental', 'cnv', 'build.py')] + a.rest).returncode))
+        ROOT, 'lab', 'core', 'modkit', 'build.py')] + a.rest).returncode))
     a = ap.parse_args()
     a.fn(a)
 

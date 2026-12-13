@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
@@ -19,7 +19,7 @@ OBSERVED_CASES = [('aifdualboth', (3, 0, 4, 0)), ('aifunasingle', (2, 0, 4, 0))]
 
 
 def observed_picks(build):
-    import teamlog
+    from gameside import teamlog
     return teamlog.target_picks(str(ROOT / f'tests/fixtures/{build}_target_picks.txt'))
 
 
@@ -47,7 +47,7 @@ def test_forbidden_observed_original_status_and_counts(build, expected):
 @pytest.mark.parametrize('build,expected', OBSERVED_CASES)
 def test_forbidden_observed_same_frame_qualification(build, expected):
     """Assert the game's own filter result and selected slot, independently of why.stat."""
-    import teamlog
+    from gameside import teamlog
     rows = observed_picks(build)
     assert rows
     # Preserve the pre-wake empty call as well as the later qualified call.

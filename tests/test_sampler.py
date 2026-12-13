@@ -1,4 +1,4 @@
-"""The recorded orchestra (experimental/music/sampler.py): notes come out at the pitch asked for (the library's file
+"""The recorded orchestra (lab/music/sampler.py): notes come out at the pitch asked for (the library's file
 names are an octave low: sampler.OCTAVE) and about as loud as synth.py's instrument they stand in for, so a
 score's gains hold whichever plays it."""
 import sys
@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from experimental.music import sampler, synth  # noqa: E402
+from lab.music import sampler, synth  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not sampler.available(), reason='needs the VSCO-2 CE subset in work/music/vsco2 '
                                                                  '(fetch_samples.py) and MuseScore_General.sf2')

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'units'))
+sys.path.insert(0, str(ROOT / 'lab' / 'units'))
 import ice_kit  # noqa: E402
 
 

@@ -5,14 +5,14 @@ import re
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('sickle_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('sickle_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 
 def test_meta_sickle_controls_preserve_real_leap_and_only_remove_meta():
-    import build
+    from modkit import build
     from benches.weapon.impact.checks import engine_knock_sickle
     s = engine_knock_sickle()["shared"]
 
@@ -34,7 +34,7 @@ def test_meta_sickle_controls_preserve_real_leap_and_only_remove_meta():
 
 
 def test_meta_sickle_cease_fire_controls_preserve_damage_and_repeat_after_leap():
-    import build
+    from modkit import build
     from benches.weapon.impact.checks import engine_knock_sickle
     s = engine_knock_sickle()["shared"]
 
@@ -60,8 +60,8 @@ def test_meta_sickle_replays_real_landing_dispatch_and_path(check, lane, x, monk
     Evidence: work/re/c_sickle_report.md. Leap timing/endpoint are separate gaps;
     this must exercise the landing consumer, without a V4 or direct shock call.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_sickle
@@ -112,8 +112,8 @@ def test_meta_sickle_replays_real_landing_dispatch_and_path(check, lane, x, monk
 
 @pytest.mark.xfail(strict=True, reason='真实跳跃到达帧/落点未闭环，见 work/re/c_sickle_report.md')
 def test_meta_sickle_native_leap_arrival_remains_gap():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_sickle
     s = engine_knock_sickle()["shared"]
 
@@ -133,8 +133,8 @@ def test_meta_sickle_named_landing_counters_match_bench(check):
     This broad area observation cannot establish exact leap frame/endpoint or
     damage; those remain gaps even when these two counters agree.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_knock_sickle', check)
     e = sim.Sim(m, t).run(16.)
     rows = [values for sec, values in e.series if 10 <= sec <= 15]
@@ -150,8 +150,8 @@ def test_meta_sickle_cease_fire_named_health_and_landing_match_bench(check):
     these actual landing positions, not general DamageNugget correctness.
     The explicit landing-damage gap must remain even with matching counters.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('engine_knock_sickle', check)
     e = sim.Sim(m, t).run(16.)
@@ -172,8 +172,8 @@ def test_meta_sickle_zero_health_notification_source_replay(check, source):
     Replay the receiver's source attribution, not an UnderAttack predicate or
     a per-nugget damage amount. Its zero-health notification is still a gap.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from benches.weapon.impact.checks import engine_knock_sickle
     s = engine_knock_sickle()["shared"]
 

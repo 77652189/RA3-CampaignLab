@@ -3,12 +3,12 @@ import math
 import numpy as np
 import pytest
 
-from experimental.mapgen import roads, terrain
-from experimental.mapgen.build import MapBuild
-from experimental.mapgen.buildings import BuildingPlanner, Layout
-from experimental.mapgen.design import Design, DesignError
-from experimental.mapgen.library import _civilian
-from experimental.mapgen.terrain import TerrainPlan, expand
+from lab.mapgen import roads, terrain
+from lab.mapgen.build import MapBuild
+from lab.mapgen.buildings import BuildingPlanner, Layout
+from lab.mapgen.design import Design, DesignError
+from lab.mapgen.library import _civilian
+from lab.mapgen.terrain import TerrainPlan, expand
 
 
 @pytest.fixture
@@ -149,7 +149,7 @@ def test_lot_buildings_list_the_kit_and_an_empty_list_leaves_a_counted_yard(plan
 
 
 def test_missing_rowhouse_contents_fail_the_generic_check(planner, monkeypatch):
-    monkeypatch.setattr('experimental.mapgen.build.CONTAINER', (25, 33, 0))
+    monkeypatch.setattr('lab.mapgen.build.CONTAINER', (25, 33, 0))
     planner, plan, ground, owners, generated = _children(planner)
     index, fronts = owners['row']
     houses = planner.contents('row', ground.owners == index, fronts)
@@ -162,7 +162,7 @@ def test_missing_rowhouse_contents_fail_the_generic_check(planner, monkeypatch):
 
 def test_a_lot_building_may_not_close_a_yard_unless_it_leaves_a_retail_opening():
     from types import SimpleNamespace
-    from experimental.mapgen.buildings import Shape
+    from lab.mapgen.buildings import Shape
     flat = np.zeros((100, 100))
     planner = BuildingPlanner.__new__(BuildingPlanner)
     planner.ground, planner.border = SimpleNamespace(raw=flat + 1, waterline=flat, blocked=flat > 0), 0

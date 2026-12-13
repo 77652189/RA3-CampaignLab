@@ -1,6 +1,6 @@
 # 策划案模板的增补建议
 
-**只是建议。** 策划案（`docs/story/plans/*.md`）、编译器 `experimental/cnv/plan.py` 和 `plancheck.py` 归关卡线；这里写要加什么、为什么、plancheck 能查什么，由关卡线决定怎么落。依据是 [principles.md](principles.md)，括号里是准则编号。
+**只是建议。** 策划案（`docs/story/plans/*.md`）、编译器 `lab/core/plans/plan.py` 和 `plancheck.py` 归关卡线；这里写要加什么、为什么、plancheck 能查什么，由关卡线决定怎么落。依据是 [principles.md](principles.md)，括号里是准则编号。
 
 现在的策划案管"机制"这一层管得很全：开局、机关、段、目标、进攻、规则、输赢、检查，`plan_show` 还对照原版查分段数、第一波时间、来源和上限。缺的是上面两层：**动态**（玩家会怎么想、怎么选）和**体验**（玩家该感受到什么）。所以加的栏目都放在 yaml 之外或作为新的 yaml 顶层键，编译时不读，只给 `plan_show` 和 plancheck 用。
 

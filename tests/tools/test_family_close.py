@@ -1,11 +1,11 @@
-"""experimental/testbench/family_close.py on made-up data: the one-line verdicts of the golden compare, the centre
+"""lab/testbench/family_close.py on made-up data: the one-line verdicts of the golden compare, the centre
 table and the affected tests, the -n rewrite, and the centre counted by the kernel guard's own rule."""
 import importlib.util
 import io
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location('family_close', ROOT / 'experimental' / 'testbench' / 'family_close.py')
+_spec = importlib.util.spec_from_file_location('family_close', ROOT / 'lab' / 'testbench' / 'family_close.py')
 fc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fc)
 
@@ -55,7 +55,7 @@ def test_golden_not_recordable_here_is_red(tmp_path):
     assert not ok
     (tmp_path / 'a.failed').touch()     # the real Run: a failure with an empty log is still one (review ff P3)
     (tmp_path / 'a.txt').touch()
-    golden = fc.cpupool._load('golden', str(ROOT / 'experimental' / 'testbench' / 'golden.py'))
+    golden = fc.cpupool._load('golden', str(ROOT / 'lab' / 'testbench' / 'golden.py'))
     assert golden.Run('abc', str(tmp_path), str(tmp_path), set(), ['a']).failed('base', 'a')
 
 
@@ -132,7 +132,7 @@ def test_light_runs_the_test_files_the_step_changed(tmp_path, monkeypatch, capsy
     fake = types.SimpleNamespace(base_rev=lambda root, env: 'abcdef123456', records=lambda env, jobs: FakeRun({'a': 'same'}),
                                  labpaths=types.SimpleNamespace(WORK=str(tmp_path)), Skip=RuntimeError)
     monkeypatch.setattr(fc.cpupool, '_load', lambda name, path: fake)
-    diff = 'tests/test_simai.py\ntests/guards/test_kernel.py\ntests/conftest.py\nexperimental/cnv/sim.py\ntests/test_gone.py\n'
+    diff = 'tests/test_simai.py\ntests/guards/test_kernel.py\ntests/conftest.py\nlab/core/simhost/sim.py\ntests/test_gone.py\n'
     monkeypatch.setattr(fc, 'git', lambda root, *args: diff if args[0] == 'diff' else 'abcdef1234')
     monkeypatch.setattr(fc, 'centre', lambda root, base: (True, 'same'))
     assert fc.changed_tests(fc.ROOT, 'b') == ['tests/guards/test_kernel.py', 'tests/test_simai.py']   # gone: left out

@@ -4,7 +4,7 @@ tank moves, the formation kept, and dies landing on a parked tank (the frames: t
 import pytest
 
 import engine.script.act_ability as act
-import simsmall
+from simhost import simsmall
 from engine.kernel import interfaces
 from engine.modules import teleport
 
@@ -51,8 +51,8 @@ def test_a_second_cast_starts_the_delays_over(early):
 def test_the_liberty_jumps_after_its_unpack_and_its_deck_follows_a_frame_later():
     """TeleportSpecialAbilityUpdate (A427, checks/engine_libjump.readings.toml): UnpackTime 0.5 s rounds to 8 frames;
     the deck store (its own filter, Radius 150) takes the Guardian under it, not the one 200 off."""
-    import parts
-    import sim
+    from modkit import parts
+    from simhost import sim
     from maps import island
     from units import liberty
     s = sim.Sim(parts.Mission(name='T', map=island, scripts=[], units=[liberty.liberty('CNV_LibT', tag='T', model=None)]),

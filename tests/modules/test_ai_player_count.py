@@ -2,7 +2,7 @@
 sides and the p1 / s1 aliases not counted (B 12-11: map_mp_2_rao1 read 15, so the ore share kept expansion off)."""
 from types import SimpleNamespace as NS
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 from engine.ai.facts import Facts  # noqa: E402
 
 

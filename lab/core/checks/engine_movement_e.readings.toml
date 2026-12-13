@@ -1,0 +1,39 @@
+# Bench readings of checks/engine_movement_e.py (format: lab/core/audit/readings.py; runner: tests/conformance).
+# 完成帧 counts script frames to 210, so the readings place the bench's HUD frames to a row; On weighs 1, Off 10.
+
+[[reading]]
+id = "the_rush_button_sends_the_oni_off_and_clears_after"
+scene = {build = "engine_movement_e", check = "a", until = 18}
+bench = "E171 (bench 11-16, CampMovementEA_mcp_1116_002328): f59 0/0/0, f73 1/0/0; frozen 210 / 1 / 1 / 11 (完成帧 / 激活位 / 位移位 / 结束位)"
+proves = "物体模块 MovementSpecialPower: the retail Oni's rush at a waypoint 250 away (the press at f60) sets SPECIALABILITY_ACTIVE, takes it out of its starting square and clears the status by f210; the Oni without the module does neither (the item's reach: one press, in range, at a fixed point; the closing sprint, target tracking and ram damage / bounce are not benched nor modelled, review 1121nn)"
+item = "物体模块 Behaviors/MovementSpecialPower"
+expect = ["all(r['激活位'] == 0 for r in rows if r['完成帧'] < 60)",
+          "all(r['激活位'] == 1 for r in rows if r['完成帧'] >= 73)",
+          "all(r['位移位'] == r['结束位'] == 0 for r in rows if r['完成帧'] < 210)",
+          "[counter(c) for c in ('E171Frame', 'E171Active', 'E171Moved', 'E171Clear')] == [210, 1, 1, 11]"]
+
+[[reading]]
+id = "a_rush_pressed_past_its_reach_goes_at_once_and_on_to_the_point"
+scene = {build = "engine_movement_e", check = "b", until = 14}
+bench = """CampMovementEB_mcp_1121_212440 (clock to 900 then; 帧 / 激活 / 进 / 等): f44 11/0/0, f58 11/11/0, f76 11/33/0, \
+f95 0/56/0, f110 0/56/0, f127 0/66/0, f147 0/86/0, then 86 to the end"""
+proves = """NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT with the rush (retail j07: two Onis made and pressed in one \
+script, 542 / 770 away, MaxCastRange 300): no refusal and no walk-in -- both active from the first read (等 0), \
+the status gone by f95 (Duration 4 s); the 542 one at its point by then, the 770 one 500-600 out, going on at its \
+own speed to the point (simspecial.movement_power_press / self_power_due). Below MinCastRange not benched"""
+let = {at = "lambda f: next(r['进'] for r in rows if r['帧'] >= f)"}
+expect = ["all(r['激活'] == 11 for r in rows if 40 <= r['帧'] <= 76)",
+          "all(r['激活'] == 0 for r in rows if r['帧'] >= 95)", "all(r['等'] == 0 for r in rows)",
+          "at(90) == 56", "at(120) // 10 in (6, 7)", "at(150) == 86"]
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_AT_WAYPOINT:Command_TriggerRushAttackSpecialPower"
+
+[[reading]]
+id = "a_rush_at_a_named_enemy_activates_and_leaves_its_start"
+scene = {build = "engine_movement_e", check = "c", until = 18}
+bench = "X18 CampMovementEC_mcp_1202_040942 (帧 / 激活 / 位置 / 存活): 44/0/0/0, 59/0/1100/0, 74/11/1100/100, 90/11/1111/100, 210/11/1111/111"
+proves = "The retail Oni's NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED rush toward a stationary enemy at 250 activates and leaves its starting square while surviving, like the equal-distance waypoint control. The target's position at press time is INFERRED; tracking, contact damage and other target types remain gaps."
+expect = ["all(r['激活'] == r['存活'] == 0 for r in rows if r['帧'] < 60)",
+          "any(r['位置'] == 1100 for r in rows if r['帧'] <= 74)",
+          "all(r['激活'] == 11 and r['位置'] == 1111 for r in rows if r['帧'] >= 90)",
+          "[counter(c) for c in ('E171Frame', 'E171Act', 'E171Go', 'E171Alive')] == [210, 11, 1111, 111]"]
+item = "脚本动作 NAMED_USE_COMMANDBUTTON_ABILITY_ON_NAMED:Command_TriggerRushAttackSpecialPower"

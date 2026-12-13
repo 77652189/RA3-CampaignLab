@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('inventory', ROOT / 'experimental/cnv/inventory.py')
+spec = importlib.util.spec_from_file_location('audit.inventory', ROOT / 'lab/core/audit/inventory.py')
 inventory = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(inventory)
 import labpaths  # noqa: E402

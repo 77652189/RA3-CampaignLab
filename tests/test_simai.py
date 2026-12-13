@@ -1,4 +1,4 @@
-"""The skirmish AI on the plan simulator (experimental/cnv/engine/ai/core.py): the engine line's layer-4 model plays the enemy
+"""The skirmish AI on the plan simulator (lab/core/engine/ai/core.py): the engine line's layer-4 model plays the enemy
 -- its opening against the bench (benches/ai/production/checks.py#engine_aiopen f1-f3 and m, frames from the wake), and on a small
 skirmish (missions/aiskirm_bench.py) it builds, makes units, teams them up and attacks the player's base. Skipped
 where ra3model.ai is not on this computer (labpaths.ENGINE_MODEL), as the simulator's engine model is."""
@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simai.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental' / 'cnv' / 'simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab' / 'core' / 'simhost' / 'simai_run.py')
 simai_run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
@@ -25,7 +25,7 @@ def test_the_model_checkout_holds_the_pinned_commit():
     power-plant tests went red on main with no change of ours (B round 186). Behind the pin -> say so, not a red."""
     import subprocess
     root = simai.labpaths.ENGINE_MODEL
-    pin = (ROOT / 'experimental' / 'cnv' / 'inventory_model.rev').read_text().strip()
+    pin = (ROOT / 'lab' / 'core' / 'inventory_model.rev').read_text().strip()
     got = subprocess.run(['git', '-C', root, 'merge-base', '--is-ancestor', pin, 'HEAD'], capture_output=True)
     if got.returncode not in (0, 1):
         pytest.skip(f'the pinned commit is not in {root} (not fetched, or not a git checkout)')
@@ -175,9 +175,9 @@ def test_engage_hostile_same_view_has_same_power_decision(has_target):
     to EngageHostileTargets alone must not disable or postpone its power; with no target
     neither may charge. This is an interface check, not a bench timing replay. The observed
     off-before-on ordering is the reading
-    experimental/cnv/benches/ai/tactics/readings.toml#engine_aimicro::engage_hostile_off_charges_before_on (a mismatch).
+    lab/core/benches/ai/tactics/readings.toml#engine_aimicro::engage_hostile_off_charges_before_on (a mismatch).
     """
-    import build
+    from modkit import build
 
     model = simai.model()
     mc, sp = model['micro'], model['specials']

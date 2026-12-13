@@ -2,15 +2,15 @@
 
 开新方向（新工具、新研究、新设计）前先查这里：EA 写过、做过的不重造。2026-11-26 建：WorldBuilder 说明书在游戏目录里放了六周没人读，地图的设计规矩是一条条量原版图重新归纳的，其中不少说明书里直接写着。
 
-路径写法：`<RA3>` = Steam 的 `common\Command and Conquer Red Alert 3`，`<EP1>` = 同级的 `...Red Alert 3 Uprising`，`<LAB>` = 本仓库的上一级（见 `experimental/campaign/labpaths.py`）。EA 的原文只在本机读，不进本仓库；这里只写指针和我们自己的摘要。
+路径写法：`<RA3>` = Steam 的 `common\Command and Conquer Red Alert 3`，`<EP1>` = 同级的 `...Red Alert 3 Uprising`，`<LAB>` = 本仓库的上一级（见 `lab/campaign/labpaths.py`）。EA 的原文只在本机读，不进本仓库；这里只写指针和我们自己的摘要。
 
 | 资料 | 在哪 | 我们用了没有 | 对谁有用 |
 |---|---|---|---|
 | WorldBuilder 说明书（约 100 页；原版和起义时刻两份只差版权年份） | `<RA3>\Data\Worldbuilder Manual.rtf`、`<EP1>\Data\` 同名；纯文本 `work/logs/wb_manual.txt`（本地） | 11-26 才读 | 地图（布局、做图顺序、崖坡水的尺寸、场景件）、A 线（脚本性能）、B 线（队伍、建造清单） |
-| WorldBuilder README | 同目录 `Worldbuilder README.txt` | 10-14 读过（结论：公开版做不了单人战役内容，所以自己写了 `experimental/campaign/mapscript.py`） | 只看限制 |
+| WorldBuilder README | 同目录 `Worldbuilder README.txt` | 10-14 读过（结论：公开版做不了单人战役内容，所以自己写了 `lab/campaign/mapscript.py`） | 只看限制 |
 | WorldBuilder 本身 | `<RA3>\Data\WorldBuilder.exe`、`<EP1>\Data\` | 没用 | 可以拿来打开我们生成的图、从编辑器里检查（许可只准个人非商业用） |
 | 编辑器数据 `WBData.big` | `<RA3>\Data\`、`<EP1>\Data\` | worldbuilder 流已经在用（民用物件靠它链接，`docs/engine/know-how.md`） | 起义时刻版另有四个地形模具（碗、弯坡道、半球、坡道），是 EA 编辑器里"一键压出坡道"的形状 |
-| 民用物件库，按地方成套 | `<LAB>\sdk\RA3ModSDK3\SageXML\Civilian\<地方>_<前缀>\` | `experimental/campaign/mapstudy.py` 只用了分类标记 | 地图：36 套风格（海德堡 HB、敖德萨 OD、圣彼得堡 ST、圣莫尼卡 SA、东京港 TH……），共约 3250 种：楼 607、可破坏布景 269、优化布景 998、布景 1225、建筑 146。物件名前缀就是套名，"皮" = 选哪几套。E 线算"挡谁"表也从这里读 |
+| 民用物件库，按地方成套 | `<LAB>\sdk\RA3ModSDK3\SageXML\Civilian\<地方>_<前缀>\` | `lab/campaign/mapstudy.py` 只用了分类标记 | 地图：36 套风格（海德堡 HB、敖德萨 OD、圣彼得堡 ST、圣莫尼卡 SA、东京港 TH……），共约 3250 种：楼 607、可破坏布景 269、优化布景 998、布景 1225、建筑 146。物件名前缀就是套名，"皮" = 选哪几套。E 线算"挡谁"表也从这里读 |
 | 地面贴图表 | `<LAB>\sdk\RA3ModSDK3\SageXML\Terrain\Terrain.xml` | 渲染器读贴图用过 | 地图：407 种贴图，每种标了类（草 145、路 121、土 55、雪、崖 22、沙、岩、泥）和所属的套（28 套）；"块的用途 → 用哪张贴图"按套查 |
 | 数据结构定义（XSD） | `<LAB>\sdk\RA3ModSDK3\Schemas\xsd\` | 引擎各线一直在用 | — |
 | Mod SDK 文档（约 30 页） | `<LAB>\sdk\RA3ModSDK3\Docs\` | 内容大多已踩过（名字 15 字、民用楼不能直接引用、XML 校验） | 新人入门；Defines（常量和公式）、界面修改只能换贴图 |

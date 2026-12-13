@@ -1,4 +1,4 @@
-"""A retail campaign mission in the simulator (experimental/cnv/retail.py; ADR 0026 stop condition 2): Allied 1 read
+"""A retail campaign mission in the simulator (lab/core/simhost/retail.py; ADR 0026 stop condition 2): Allied 1 read
 from the game's MapsCampaign.big and run with its own scripts. Skipped where the game is not installed."""
 import importlib.util
 import math
@@ -11,16 +11,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _load(name):
-    """A module of experimental/cnv by file (sim.py, loaded first, puts its folder on sys.path for the rest)."""
-    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, 'experimental', 'cnv', f'{name}.py'))
+    """A module of lab/core by file (sim.py, loaded first, puts its folder on sys.path for the rest)."""
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, 'lab', 'core', (name.replace('.', '/') + '.py')))
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
 
 
-sim = sys.modules.get('sim') or _load('sim')
-retail = sys.modules.get('retail') or _load('retail')
+sim = sys.modules.get('simhost.sim') or _load('simhost.sim')
+retail = sys.modules.get('simhost.retail') or _load('simhost.retail')
 
 A01 = 'camp_a01_brightonbeach_smith'
 pytestmark = pytest.mark.skipif(not os.path.exists(retail.mapstudy.ARCHIVES['ra3']), reason='the game is not installed')

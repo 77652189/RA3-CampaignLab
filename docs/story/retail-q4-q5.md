@@ -1,6 +1,6 @@
 # 原版关验收题 4、5：帝国第一关（j01）、苏联第一关（s01），开局不操作看目标时间线（2026-11-08）
 
-接 [retail-q2-q3.md](retail-q2-q3.md)。同样不派兵，量"任务目标什么时候出现几条、有没有输赢"，台上用任务菜单逐帧读，模拟器用 `experimental/cnv/retail.py`。
+接 [retail-q2-q3.md](retail-q2-q3.md)。同样不派兵，量"任务目标什么时候出现几条、有没有输赢"，台上用任务菜单逐帧读，模拟器用 `lab/core/simhost/retail.py`。
 
 ## 怎么进帝国、苏联的关（已解决，只能进各阵营第一关）
 
@@ -8,7 +8,7 @@
 - "进游戏"那一步的模板按 HUD 右下角的阵营徽章切的，每个阵营一张：`work/testbench/nav/step8_j.png`、`step8_s.png`（盟军仍用 `step8.png`）。**`work/` 不进 git，换机器要重切**：进游戏后截一帧，按 `[1105,580,1275,715]` 灰度裁出来。苏联这张是 Natasha 被选中时的面板，若以后检测不到就重切。
 - 帝国开场有**约 17 秒过场**（黑边、雷达处是头像），期间 Esc 不开任务菜单、`pause()` 会报错；`retail_q45.py` 捕获它，这段帧不暂停直接截（json 里 `held=false`）。
 - 要进**后面的关**（j02…、s02…）：没有现成办法。盟军有"战役壳"（`shell.py` 只换盟军的 9 个槽）；帝国/苏联没有对应的壳。要做得另起一件事（改它们的战役列表模板），本轮没做。
-- 脚本：`python -X utf8 experimental/testbench/retail_q45.py <j|s> --until 60 --step 3`，输出 `work/testbench/retail_q/<j|s>01_idle.json` 和帧存档；目标条数读法同 `retail_q2_read.py`。
+- 脚本：`python -X utf8 lab/testbench/retail_q45.py <j|s> --until 60 --step 3`，输出 `work/testbench/retail_q/<j|s>01_idle.json` 和帧存档；目标条数读法同 `retail_q2_read.py`。
 
 ## 第四题：j01 俄国村庄（`camp_j01_russianvillage_white`）
 
@@ -39,7 +39,7 @@
 
 ## 归因与修复（引擎线 A 第 103 轮，2026-11-08）
 
-两题的"模拟器判输 / 跑不起来"归成三类，都从源头改了（`experimental/cnv/retail.py`、`sim.py`，测试 `tests/test_retail_sim.py` 两条）：
+两题的"模拟器判输 / 跑不起来"归成三类，都从源头改了（`lab/core/simhost/retail.py`、`sim.py`，测试 `tests/test_retail_sim.py` 两条）：
 
 1. **对象名单是全局的、不分大小写（新的一类，也是 j01 假判输的原因）**。j01 的 `AllP1DeadP2IsAI` 问"Player_1 有没有 `_object list_japan all units` 里的单位"，名单由库 `lib_object_lists` 挂在 `PlyrNeutral` 上、写作 `_OBJECT LIST_Japan All Units`。载入器以前把名单按玩家分空间且区分大小写 → 读成空名单 → 0:42 判输。扫 40 张原版战役图：没有一个名单在两方各定义一次；197 处引用来自不定义它的一方，308 处大小写不同；按"全局、不分大小写"读，0 处落空。改后 j01 前 3 分钟无结局（游戏 63 秒没输）。
 2. **地图里没有的区域按空区域算**（s01 的 `AREA - P2 Delete Aircraft`），报告"数据里没有、用了默认值"里列出名字。

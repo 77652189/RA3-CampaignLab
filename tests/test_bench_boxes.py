@@ -8,7 +8,7 @@ import sys
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BENCH = os.path.join(ROOT, 'experimental', 'testbench')
+BENCH = os.path.join(ROOT, 'lab', 'testbench')
 
 
 def _load(name):

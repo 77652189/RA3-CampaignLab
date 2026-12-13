@@ -2,7 +2,7 @@
 
 import json
 
-from experimental.mapgen import library
+from lab.mapgen import library
 
 
 def test_library_groups_inherits_and_reports_missing_sources(tmp_path, monkeypatch, capsys):

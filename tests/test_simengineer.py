@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_engineer', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_engineer', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
@@ -11,8 +11,8 @@ _spec.loader.exec_module(_module)
 def test_engineer_four_routes_as_on_the_bench():
     """Every scene of checks/engine_engineer.py SCENES (bench rows in its docstring): before entry each row is
     10000 + start HP; s30-s34 and the end are the scene's expected row. Arrival timing is INFERRED."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     from checks.engine_engineer import SCENES
     for v, (rows, _, _) in SCENES.items():
         m, t, _ = build.resolve('engine_engineer', v)
@@ -26,8 +26,8 @@ def test_engineer_four_routes_as_on_the_bench():
 
 
 def test_engineer_filters_reject_wrong_template_and_enemy_defence_and_report_replacements():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     m, t, _ = build.resolve('engine_engineer', 'a')
     s = sim.Sim(m, t)
@@ -57,7 +57,7 @@ def test_engineer_filters_reject_wrong_template_and_enemy_defence_and_report_rep
 
 
 def test_engineer_partial_slice_does_not_register_the_whole_module_as_benched():
-    import inventory
+    from audit import inventory
     key = inventory.MODULE, 'Behaviors/EngineerContain'
     assert key not in inventory.BENCHED_TESTS
     assert inventory.NOTES[key][0] == inventory.GUESSED

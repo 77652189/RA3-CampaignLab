@@ -9,20 +9,20 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
 
 
 def measured(key):
-    import teamlog
+    from gameside import teamlog
     path = ROOT / f'tests/fixtures/underattack_{key}_c.txt'
     return path, teamlog.under_attack(str(path))
 
 
 def test_underattack_native_full_health_gate_and_source_lifetimes():
-    import teamlog
+    from gameside import teamlog
     path, data = measured('d164')
     assert 'hp=1000.0/1000.0' in path.read_text(encoding='utf-8').splitlines()[0]
     gates = data['gates']
@@ -54,7 +54,7 @@ def test_underattack_public_observations_match_frozen_original(key):
 
 
 def test_underattack_delayed_gates_have_live_ordinary_controls():
-    import teamlog
+    from gameside import teamlog
     path, data = measured('aiuagate')
     rows = {r['state_id']: r for r in teamlog.target_picks(str(path))}
     actual = [rows[teamlog.state_hash(f'CNVClosest{i}')] for i in range(4)]
@@ -76,7 +76,7 @@ def test_underattack_delayed_probe_has_direct_injured_candidate_gate():
 
 
 def test_underattack_named_selection_matches_native():
-    import teamlog
+    from gameside import teamlog
     if not simai.available():
         pytest.skip('no private AI model')
     path, _ = measured('d164')

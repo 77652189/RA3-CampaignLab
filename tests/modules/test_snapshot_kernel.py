@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 from engine.kernel import interfaces, module, snap, world as kernel_world  # noqa: E402
 from engine.ports import scripts as port  # noqa: E402
 from engine.script import executor, lists  # noqa: E402

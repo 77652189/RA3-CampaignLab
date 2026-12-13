@@ -11,11 +11,11 @@ from types import SimpleNamespace as NS
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 _run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_run)
 simai = _run.simai
-import teamlog
+from gameside import teamlog
 
 
 class Member(NS):
@@ -44,7 +44,7 @@ def test_keep_target_named_clock_replay(build, seconds):
     assert first['start'] == first['frame']
     assert first['until'] == first['frame'] + 15 * seconds
     tc = simai.model()['tactics']
-    import build as bld
+    from modkit import build as bld
     mission, _, _ = bld.resolve(build, 'a')
     md = tc.MicroData(root='nonexistent')
     for _, text, _ in mission.assets:
@@ -110,7 +110,7 @@ def test_keep_target_named_death_replay():
     orders = teamlog.target_orders(str(source), 'T')
     passes = teamlog.keep_passes(str(source), 'T')
     tc = simai.model()['tactics']
-    import build as bld
+    from modkit import build as bld
     mission, _, _ = bld.resolve('aikeeptwo', 'a')
     md = tc.MicroData(root='nonexistent')
     for _, text, _ in mission.assets:

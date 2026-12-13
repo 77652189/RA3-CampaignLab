@@ -18,7 +18,7 @@ def _load(name, path):
 
 
 at = sys.modules.get('affected_tests') or _load(
-    'affected_tests', os.path.join(os.path.dirname(HERE), 'experimental', 'testbench', 'affected_tests.py'))
+    'affected_tests', os.path.join(os.path.dirname(HERE), 'lab', 'testbench', 'affected_tests.py'))
 conftest = _load('_conftest_under_test', os.path.join(HERE, 'conftest.py'))
 
 
@@ -89,7 +89,7 @@ def test_conftest_marks_exactly_the_listed_files():
 def test_daily_pick_leaves_replays_out_unless_the_change_edits_them():
     replays = {'tests/test_r.py': 'game', 'tests/test_s.py': 'bench'}
     picked = {'tests/test_r.py', 'tests/test_s.py::test_one', 'tests/test_plain.py'}
-    kept, out = at.drop_replays(picked, replays, changed={'experimental/cnv/engine/objects/heal.py'})
+    kept, out = at.drop_replays(picked, replays, changed={'lab/core/engine/objects/heal.py'})
     assert kept == {'tests/test_plain.py'} and out == {'tests/test_r.py', 'tests/test_s.py::test_one'}
     kept, out = at.drop_replays(picked, replays, changed={'tests/test_r.py'})
     assert kept == {'tests/test_r.py', 'tests/test_plain.py'}

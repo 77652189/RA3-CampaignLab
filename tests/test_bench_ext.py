@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-import test_plans  # noqa: F401  (puts experimental/cnv on the path: package, checks)
+import test_plans  # noqa: F401  (puts lab/core on the path: package, checks)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -17,7 +17,7 @@ def _load(name):
     """A testbench module by its path (as test_bench_boxes.py does), not by editing the import path."""
     if name in sys.modules:
         return sys.modules[name]
-    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, 'experimental', 'testbench', name + '.py'))
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, 'lab', 'testbench', name + '.py'))
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
@@ -157,7 +157,7 @@ def test_game_process_polls_a_real_child():
 
 
 def test_a_build_marks_ext_exactly_when_asked(tmp_path):
-    import package
+    from modkit import package
     package.mark_ext(str(tmp_path), True)
     assert (tmp_path / 'ra3ext.allow').exists()
     package.mark_ext(str(tmp_path), False)
@@ -168,7 +168,7 @@ def test_a_build_marks_ext_exactly_when_asked(tmp_path):
 
 def test_costly_ext_logs_are_on_only_when_the_mod_names_them(tmp_path):
     # D173: the dock log runs on every setState of every unit; only a mod that names it turns it on
-    import package
+    from modkit import package
     sku = tmp_path / 'x.skudef'
     sku.write_text('')
     args = ['RA3_1.13.game', '-modConfig', str(sku)]
@@ -199,7 +199,7 @@ def test_costly_ext_logs_are_on_only_when_the_mod_names_them(tmp_path):
     assert harness.ext_logs(args) == {'RA3EXT_SPEED': 'ffwd'}
     package.mark_ext(str(tmp_path), True, ('uicell', 'aiplan5'))     # D222: unit-panel cell, default every 15 frames
     assert harness.ext_logs(args) == {'RA3EXT_UICELL': '15', 'RA3EXT_AIPLAN': '5'}
-    import teamlog
+    from gameside import teamlog
     (tmp_path / 'ra3ext.log').write_text(
         'unit: frame=12 id=7 own=2 tp=1a x=1.5 y=2.0 z=0.0 hd=0.100 st=1 goal=0 gp=3.0:4.0:0.0 cmd=ffffffff in=0 s=0.0.0.0\n'
         'ucmd: frame=12 id=7 type=x22 src=3 obj=9 p=3.0:4.0:0.0\nunitgone: frame=20 id=7\n'
@@ -223,7 +223,7 @@ def test_ext_summary_counts_the_dll_lines(tmp_path):
 
 
 def test_the_probe_check_asks_for_ra3ext_and_its_control_does_not():
-    from build import resolve
+    from modkit.build import resolve
     on, _, _ = resolve('engine_ext', '')
     off, check, _ = resolve('engine_extoff', 'a')
     assert on.ext is True and off.ext is False
@@ -254,7 +254,7 @@ def test_the_sweep_check_carries_one_tagged_linear_damage_and_a_laser():
 def test_the_build_writes_the_plan_only_with_lines_and_the_bench_hands_it_over(tmp_path):
     """D round 135b ("注入摆"): package.mark_plan writes ra3ext_plan.txt next to ra3ext.allow; harness.hand_plan copies
     it into the run folder as ra3ext_cmd.txt before the start (CNVCmd reads it there)."""
-    import package
+    from modkit import package
     mod, run = tmp_path / 'mod', tmp_path / 'run'
     mod.mkdir()
     run.mkdir()
@@ -271,7 +271,7 @@ def test_the_build_writes_the_plan_only_with_lines_and_the_bench_hands_it_over(t
 
 
 def test_a_test_parts_plan_lines_join_the_missions():
-    import model
+    from modkit import model
     m = model.Mission(inject=['at 1 pos A 0.0 0.0'])
     t = model.Test(inject=['at 2 pos B 0.0 0.0'])
     assert model.merged(m, t).inject == ['at 1 pos A 0.0 0.0', 'at 2 pos B 0.0 0.0']

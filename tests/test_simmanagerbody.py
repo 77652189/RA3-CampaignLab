@@ -3,18 +3,18 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('manager_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('manager_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_manager_body_script_damage_preserves_retail_bridge_proxy():
     """engine_managerbody:a: untouched / NAMED_DAMAGE 200, HP and live retail proxy."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     from engine.ports.templates import attr
-    from parts import contract, merged
+    from modkit.parts import contract, merged
 
     m, t, mod = build.resolve('engine_managerbody', 'a')
     assert len(mod) <= 15 and mod.isalnum()

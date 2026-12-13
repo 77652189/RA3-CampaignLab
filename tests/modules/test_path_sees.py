@@ -1,7 +1,7 @@
 """Cells crossed by the routing grid's line-of-walk check."""
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 from engine.objects.path import sees  # noqa: E402
 
 

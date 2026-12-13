@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.script.act_object as simact_object  # noqa: E402
 import engine.script.act_world as simact_world  # noqa: E402
 import engine.script.cond_object as simcond_object  # noqa: E402
@@ -16,7 +16,7 @@ import engine.script.cond_world as simcond_world  # noqa: E402
 import engine.objects.mine as simmine  # noqa: E402
 import engine.orders.order as simorder  # noqa: E402
 import engine.orders.seq as simseq  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 
 GI = 'AlliedAntiInfantryInfantry'
@@ -488,8 +488,8 @@ def test_an_unpacked_builders_archive_key_leaves_a_dead_one_the_schedule_still_h
 
 
 def test_an_unnamed_map_object_does_not_take_the_index_key_a_named_one_placed_before_holds():
-    import parts
-    import sim
+    from modkit import parts
+    from simhost import sim
     from maps import island
     k = len(getattr(island, 'OBJECTS', []))
     m = parts.Mission(name='T', map=island, scripts=[],
@@ -504,8 +504,8 @@ def test_an_unnamed_map_object_does_not_take_the_index_key_a_named_one_placed_be
 def test_an_unnamed_map_object_does_not_take_the_index_key_a_named_one_placed_after_holds():
     """Review 1120aa P2 (1119y #4's rest): the free key an unnamed object moved to is not the name of one placed later
     in the same load -- the named one would push it out of the world."""
-    import parts
-    import sim
+    from modkit import parts
+    from simhost import sim
     from maps import island
     k = len(getattr(island, 'OBJECTS', []))
     m = parts.Mission(name='T', map=island, scripts=[], objects=[

@@ -1,9 +1,9 @@
-"""experimental/mappage/cityblocks.py: a block ringed by streets gets buildings on its kerb, none on the street."""
+"""lab/mappage/cityblocks.py: a block ringed by streets gets buildings on its kerb, none on the street."""
 import importlib.util
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
-    'cityblocks', Path(__file__).resolve().parents[2] / 'experimental' / 'mappage' / 'cityblocks.py')
+    'cityblocks', Path(__file__).resolve().parents[2] / 'lab' / 'mappage' / 'cityblocks.py')
 cb = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cb)
 

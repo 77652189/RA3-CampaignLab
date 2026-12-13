@@ -1,13 +1,13 @@
-"""experimental/cnv/teamlog.py reads ra3ext's CNVTeams lines (engine line D round 68). The lines below are copied from
+"""lab/core/gameside/teamlog.py reads ra3ext's CNVTeams lines (engine line D round 68). The lines below are copied from
 bench run CampAICrT3A_mcp_1112_015804 (benches/ai/tactics/checks.py#engine_aiteams aicr3t:a, PASS): the CreateUnits MinUnits 3 team
 holds 2 Guardians at frame 511 and activates with 3 at frame 646."""
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, 'experimental', 'cnv'), os.path.join(ROOT, 'experimental', 'campaign')]
+sys.path[:0] = [os.path.join(ROOT, 'lab', 'core'), os.path.join(ROOT, 'lab', 'campaign')]
 
-import teamlog  # noqa: E402
+from gameside import teamlog  # noqa: E402
 
 LOG = """ra3ext loaded pid=1 exe=x: ok
 team: frame=511 list=0 proto=08F46B20 name1='Soviet_1' name2='7203be5f_SimpleAttack_0_0' rel=1 slot=0 team=0B14B4D0 active=0 n=2 ids=3176@3881:3001,3177@3881:3041

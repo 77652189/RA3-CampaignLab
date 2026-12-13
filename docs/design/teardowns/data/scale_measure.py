@@ -1,5 +1,5 @@
 r"""How big a campaign mission is, by where it sits in its campaign (read only: the retail script cache in
-work/retailref/ that experimental/campaign/retailref.py builds, and timeline.json next to this file).
+work/retailref/ that lab/campaign/retailref.py builds, and timeline.json next to this file).
 
   python -I -X utf8 docs/design/teardowns/data/scale_measure.py      -> scale.json and scale.md next to this file
 
@@ -31,7 +31,7 @@ import os
 import re
 import statistics
 import sys
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'experimental', 'campaign')))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))

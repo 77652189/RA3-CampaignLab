@@ -7,7 +7,7 @@ import json
 import math
 import pathlib
 
-import mapcalc
+from analysis import mapcalc
 from mapscript import MapFile
 
 A1 = pathlib.Path(mapcalc.__file__).with_name('maps') / 'a1art-game.map'

@@ -1,6 +1,6 @@
 # 原版 帝国第 2 关 斯大林格勒 · 反推策划案
 
-来源：`work/retailref/camp_j02_stalingrad_stewart.txt`（234 个脚本）、`work/retailref/camp_j02_stalingrad_stewart.json`（物体、目标）、`work/mapstudy/camp_j02_stalingrad_stewart.png`。这次还用 `experimental/campaign/mapscript.py` 直接读了原版地图文件（只读），补到了 JSON 里没有的三样东西：**路点名、触发区域的范围、队伍（team）编成**。
+来源：`work/retailref/camp_j02_stalingrad_stewart.txt`（234 个脚本）、`work/retailref/camp_j02_stalingrad_stewart.json`（物体、目标）、`work/mapstudy/camp_j02_stalingrad_stewart.png`。这次还用 `lab/campaign/mapscript.py` 直接读了原版地图文件（只读），补到了 JSON 里没有的三样东西：**路点名、触发区域的范围、队伍（team）编成**。
 
 格式按我们的 `docs/story/plans/README.md` 和同目录的 `j03_odessa.md`。`yaml` 块只为对照，不会编译；地点名直接用原版的路点、区域名（`wp_*`、`area_*`），我们的地图上没有这些地点。
 

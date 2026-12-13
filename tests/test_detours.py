@@ -1,10 +1,10 @@
 """Whole-team moves that go round too far (simstatic.long_detours; docs/engine/pathing.md 1: a way round of about 1 400 is
 taken, 1 800 is not -- the units stop partway, no error). One finding class, one list that only shrinks (ADR 0016)."""
 import pytest
-from test_plans import small  # (puts experimental/cnv on the path)  # noqa: F401, I001
-import build  # noqa: E402
-import parts  # noqa: E402
-import simstatic  # noqa: E402
+from test_plans import small  # (puts lab/core on the path)  # noqa: F401, I001
+from modkit import build  # noqa: E402
+from modkit import parts  # noqa: E402
+from analysis import simstatic  # noqa: E402
 
 # what the levels do today, by the script that does it (a name prefix): delete a line when it is fixed, never add one.
 # (A4's Ghost King transports, 2 420 round for 630 straight, are gone from it: the bench, 2026-11-07 engine_land, read

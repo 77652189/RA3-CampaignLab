@@ -5,13 +5,13 @@ import xml.etree.ElementTree as ET
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('inform_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('inform_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_inform_expiry_changes_prediction_speed_without_changing_shell_flight():
-    import build
+    from modkit import build
 
     m, t, _ = build.resolve('engine_inform_expiry', 'a')
     control, original, _ = build.resolve('engine_inform_probe', 'a')
@@ -64,8 +64,8 @@ def _inform_expiry_observed(check_name):
 
 @pytest.mark.parametrize('check_name', ['a', 'b'])
 def test_inform_expiry_replays_observed_launch_deadlines(check_name, monkeypatch):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     observed = _inform_expiry_observed(check_name)
     m, t, _ = build.resolve('engine_inform_expiry', check_name)
@@ -92,8 +92,8 @@ def test_inform_expiry_replays_observed_launch_deadlines(check_name, monkeypatch
 @pytest.mark.parametrize('lane,source', [('base', 12), ('removed', 15)])
 def test_inform_expiry_replays_observed_autonomous_table_cleanup(check_name, lane, source, monkeypatch):
     """Check physical list lifecycle only, not unobserved damage-query output."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     observed = _inform_expiry_observed(check_name)
     m, t, _ = build.resolve('engine_inform_expiry', check_name)
@@ -121,8 +121,8 @@ def test_inform_expiry_replays_observed_autonomous_table_cleanup(check_name, lan
 
 @pytest.mark.parametrize('check_name', ['a', 'off'])
 def test_inform_ai_has_one_slow_projectile_and_instant_player_low_controls(check_name):
-    import build
-    from contract import RETAIL_COMMANDS
+    from modkit import build
+    from modkit.contract import RETAIL_COMMANDS
     from benches.weapon.target_effects.checks import engine_inform_ai
     probe = engine_inform_ai()["shared"]
 
@@ -159,7 +159,7 @@ def test_inform_ai_has_one_slow_projectile_and_instant_player_low_controls(check
 
 
 def test_inform_ai_off_changes_only_the_base_launch_nugget_and_expectation():
-    import build
+    from modkit import build
 
     original, before, _ = build.resolve('engine_inform_ai', 'a')
     ablated, after, _ = build.resolve('engine_inform_ai', 'off')
@@ -176,8 +176,8 @@ def test_inform_ai_off_changes_only_the_base_launch_nugget_and_expectation():
 
 
 def test_inform_ai_response_is_reported_as_a_gap_including_retail_cache():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
 
     retail = simunits._fight_data()['weapons']['SovietAntiVehicleVehicleTech1CannonWeapon']
@@ -211,8 +211,8 @@ def test_inform_incoming_table_drives_miner_armor_from_engine_inform_probe(check
     """
     import re
     from types import SimpleNamespace
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.ai.core as simai
     import labpaths
 
@@ -304,7 +304,7 @@ def test_inform_incoming_table_drives_miner_armor_from_engine_inform_probe(check
 
 
 def test_inform_max_changes_only_base_factor_for_engine_inform_max():
-    import build
+    from modkit import build
 
     original, before, _ = build.resolve('engine_inform_probe', 'a')
     changed, after, _ = build.resolve('engine_inform_max', 'a')
@@ -330,10 +330,10 @@ def test_inform_max_launch_matches_engine_inform_max_observed_deadline(run_name,
     base Max=1.6 changes expiry404 to444, not launch302/hit377/removal389.
     The normalized fixture keeps runtime addresses/keys in private logs.
     """
-    import build
+    from modkit import build
     import labpaths
     import re
-    import sim
+    from simhost import sim
 
     log = Path(labpaths.WORK) / 'testbench/runs' / run_name / 'ra3ext.log'
     if log.exists():
@@ -382,8 +382,8 @@ def test_inform_max_launch_matches_engine_inform_max_observed_deadline(run_name,
 
 
 def test_inform_launch_formula_and_matching_hit_lifecycle(monkeypatch):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
 
     m, t, _ = build.resolve('engine_inform_ai', 'a')
@@ -437,8 +437,8 @@ def test_inform_launch_formula_and_matching_hit_lifecycle(monkeypatch):
 @pytest.mark.parametrize('check_name', ['a', 'off'])
 def test_inform_normal_fire_records_launch_and_deletes_on_arrival(check_name):
     """Synthetic shot_clock dispatch, not script placement/collision phase replay."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
 
     m, t, _ = build.resolve('engine_inform_ai', check_name)
     # As in the MetaImpact wiring test, use the modeled retail straight shell.
@@ -479,7 +479,7 @@ def test_inform_normal_fire_records_launch_and_deletes_on_arrival(check_name):
 
 
 def test_a_retail_only_personality_without_the_retail_cache_is_no_model(monkeypatch, tmp_path):
-    import simai_run                                       # review 134 P2: not a brain thinking with no personality
+    from simhost import simai_run                                       # review 134 P2: not a brain thinking with no personality
     from types import SimpleNamespace as NS
     monkeypatch.setattr(simai_run.simai, 'RETAIL_AI', str(tmp_path / 'none.xml'))
     plugin = NS(data=NS(personalities={'SDKOne': None}))

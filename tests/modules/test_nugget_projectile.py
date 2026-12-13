@@ -1,9 +1,9 @@
 """Characterize ProjectileNugget in a small world."""
 import pytest
 
-import parts
-import sim
-from simsmall import island
+from modkit import parts
+from simhost import sim
+from simhost.simsmall import island
 
 FRAME = 1 / 15
 BEZIER = '<BezierProjectile id="Flight"/>'

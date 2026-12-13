@@ -2,7 +2,7 @@
 
 引擎线第 50 轮（2026-11-06），ADR 0019 第二层。写法照 `script-semantics.md`：**测** = 测试台；**推断，未实测** = 只从资料推出来；**对不上** = 测试台和模型不一致。
 
-探针 `experimental/cnv/benches/movement/pathing/checks.py#engine_stance`（`cnv_check engine_stance a` 到 `f`）。节日图西边空地，己方一辆守护者坦克 A，正前方 150 处一辆敌方守护者 T（T 挂 NO_ATTACK，e 除外）。任务第 1 秒（Test Go）起计数，姿态都用脚本动作 `UNIT_SET_STANCE`（第二个参数直接写整数：GUARD 0、AGGRESSIVE 1、HOLD_POSITION 2、HOLD_FIRE 3）。四个计数器从 Go 起**按帧累加**：帧数、T状态（1 × T 满血的帧 + 1000 × 不满血的帧，第一发命中的帧是准的）、T 血量、A 血量（百分比）。守护者一发 12.5%，30 帧一发。运行 `work/testbench/runs/CampStanceA_mcp_1106_025915` 到 `CampStanceF_mcp_1106_030945`。读数每 0.5 秒一行，所以第一发以后的命中只能说"不晚于第几帧"。
+探针 `lab/core/benches/movement/pathing/checks.py#engine_stance`（`cnv_check engine_stance a` 到 `f`）。节日图西边空地，己方一辆守护者坦克 A，正前方 150 处一辆敌方守护者 T（T 挂 NO_ATTACK，e 除外）。任务第 1 秒（Test Go）起计数，姿态都用脚本动作 `UNIT_SET_STANCE`（第二个参数直接写整数：GUARD 0、AGGRESSIVE 1、HOLD_POSITION 2、HOLD_FIRE 3）。四个计数器从 Go 起**按帧累加**：帧数、T状态（1 × T 满血的帧 + 1000 × 不满血的帧，第一发命中的帧是准的）、T 血量、A 血量（百分比）。守护者一发 12.5%，30 帧一发。运行 `work/testbench/runs/CampStanceA_mcp_1106_025915` 到 `CampStanceF_mcp_1106_030945`。读数每 0.5 秒一行，所以第一发以后的命中只能说"不晚于第几帧"。
 
 | 变体 | 做什么 | 结果 |
 | --- | --- | --- |
@@ -53,4 +53,4 @@
 
 ## 对不上
 
-- c：测试台上默认姿态的 A 第 13 帧自己开火，模型里不下命令就不开火（自动索敌没建模，写成 strict xfail）。这里的"模型"是引擎模型；战役模拟器（`experimental/cnv/sim.py`）有闲时索敌（R8），a 到 f 六个变体都对上（`test_stance_*`，打击节奏是战斗模型的事，不在这里断言）。
+- c：测试台上默认姿态的 A 第 13 帧自己开火，模型里不下命令就不开火（自动索敌没建模，写成 strict xfail）。这里的"模型"是引擎模型；战役模拟器（`lab/core/simhost/sim.py`）有闲时索敌（R8），a 到 f 六个变体都对上（`test_stance_*`，打击节奏是战斗模型的事，不在这里断言）。

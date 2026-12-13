@@ -1,8 +1,8 @@
 """Observe the effects of ending a thing through World.kill and World.remove."""
 import pytest
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
 
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces, module  # noqa: E402
 
 

@@ -7,15 +7,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('facewp_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('facewp_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 @pytest.mark.parametrize('variant', ['b'])
 def test_facewp_named_heading_and_untouched_control_match_bench(variant):
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     measured = json.loads((ROOT / 'tests/fixtures/c_facewp.json').read_text(encoding='utf-8'))[variant]
     m, t, _ = build.resolve('engine_facewpai', variant)
     e = sim.Sim(m, t, script='不打')

@@ -5,13 +5,13 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simbench_inffoot', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('simbench_inffoot', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 
 
 def test_infantry_configuration():
-    import build
+    from modkit import build
     import engine.objects.infiltrator as siminfiltrator
     import engine.data.units as simunits
     import re
@@ -35,8 +35,8 @@ def test_infantry_configuration():
 
 def test_infantry_entry_as_on_the_bench():
     """Only consume the enemy spy; leave friendly spy and both full-HP owners."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_inffoot', 'a')
     s = sim.Sim(m, t).run(35)
     for start, end, expected in ((1, 7, [11100, 11100]), (20, 35, [1100, 11100])):
@@ -53,8 +53,8 @@ def test_infantry_entry_as_on_the_bench():
 @pytest.mark.xfail(strict=True, reason='E198 a墙钟s1–18仍有敌间谍，模型较早入楼；'
                    '不拟合墙钟/移动，见 work/re/e198_infantry.md')
 def test_infantry_early_entry_window_as_on_the_bench():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_inffoot', 'a')
     s = sim.Sim(m, t).run(35)
     for start, end, expected in ((1, 18, [11100, 11100]), (20, 35, [1100, 11100])):
@@ -63,8 +63,8 @@ def test_infantry_early_entry_window_as_on_the_bench():
 
 
 def test_infantry_marker_identity_as_on_the_bench():
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_inffoot', 'a')
     s = sim.Sim(m, t).run(59)
     assert s.series and all(values[3] == 511 for _, values in s.series)
@@ -74,8 +74,8 @@ def test_infantry_marker_identity_as_on_the_bench():
                    '观察者/筛选调度未实现，见 work/re/e198_infantry.md')
 def test_infantry_discovery_as_on_the_bench():
     """Actual a samples; do not replace the failed original s20 prediction."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_inffoot', 'a')
     s = sim.Sim(m, t).run(59)
     for start, end, expected in ((1, 18, 0), (20, 24, 1), (25, 25, 0),
@@ -87,8 +87,8 @@ def test_infantry_discovery_as_on_the_bench():
 
 def test_infantry_wrong_kind_and_third_owner_as_on_the_bench():
     """The two negative controls stay hidden throughout the actual first run."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_inffoot', 'a')
     s = sim.Sim(m, t).run(59)
     assert s.series and all(values[2] in (0, 1) for _, values in s.series)
@@ -96,8 +96,8 @@ def test_infantry_wrong_kind_and_third_owner_as_on_the_bench():
 
 def test_infantry_no_hostile_entry_as_on_the_bench():
     """Actual b: all four rows remain constant without hostile entry."""
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     m, t, _ = build.resolve('engine_inffoot', 'b')
     s = sim.Sim(m, t).run(60)
     assert s.series and all(values == [11100, 11100, 0, 511] for _, values in s.series)

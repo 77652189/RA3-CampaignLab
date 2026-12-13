@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from sim import Ground
+from simhost.sim import Ground
 
 
 def test_amphibious_route_lands_by_the_shallows():

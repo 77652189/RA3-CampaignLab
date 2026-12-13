@@ -3,10 +3,10 @@ first state's status from the start, a press entering the next state at once (it
 World.toggled) or once its UnpackTime is out in the toggles cell (engine_toggle d: 1 s -> 15 frames + UNPACK_LAG), a
 state with a DisabledType or a waiting press taking no press, a dead thing's waiting press not entered, and the body's
 toggle_at / armor_up in the frame record as the fields were. On the bench: engine_toggle a-f, engine_acts_tgl."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
-import simrecord  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
+from simhost import simrecord  # noqa: E402
 import engine.objects.locomotion as simlocomotion  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import toggle  # noqa: E402
 

@@ -7,7 +7,7 @@ re-selects each member (0x1f5 by id) before it orders it, so the frames of those
 fast 376, 384, 392, 400, ... (all 8 apart or a multiple of 8), slow 405, 466, 527 (61 apart: a float32 sum of 1/15 a
 frame reaches 4.0 on the 61st frame, not round(4 x 15) = 60). The model (tactics.MicroData.update_frames) gives the
 same periods; the phase (bench first beat 376 / 405, model 394 / 391) and the first-charge frame stay INFERRED
-(mismatch readings in experimental/cnv/benches/ai/tactics/readings.toml#engine_aimicro).
+(mismatch readings in lab/core/benches/ai/tactics/readings.toml#engine_aimicro).
 """
 import importlib.util
 from pathlib import Path
@@ -15,11 +15,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location('simai_run', ROOT / 'experimental/cnv/simai_run.py')
+_spec = importlib.util.spec_from_file_location('simhost.simai_run', ROOT / 'lab/core/simhost/simai_run.py')
 simai_run = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simai_run)
 simai = simai_run.simai    # one copy of simai, the run's (R3 13f-2d)
-import teamlog
+from gameside import teamlog
 
 OBSERVED = ROOT / 'tests/fixtures/d_microclock'
 HOST = 36
@@ -64,7 +64,7 @@ def test_model_member_orders_beat_at_the_update_time(build):
 def test_a_weapon_that_cannot_hit_the_target_does_not_reach_it():
     """Review 134 P2 (INFERRED, no bench): retreat's 'targeted' / 'target reached' ask only the weapons that can hit."""
     from types import SimpleNamespace as NS
-    import simsmall
+    from simhost import simsmall
     s = simsmall.small_world([('pk', 'AlliedAntiInfantryInfantry', 'Player_1', 0.0, 0.0),
                               ('frog', 'SovietAntiAirShip', 'Player_2', 40.0, 0.0),
                               ('gi', 'AlliedAntiInfantryInfantry', 'Player_2', 40.0, 0.0)])

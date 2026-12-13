@@ -2,10 +2,10 @@
 2026-11-04), held in the simulator and the product rules: E1 a kind counted in an area is everyone's, E2 "attacked by the
 player" reads the last attacker and needs it standing, E3 an order to a team nobody joined does nothing, E4 a health
 percentage is rounded down."""
-from test_plans import small  # (puts experimental/cnv on the path)  # noqa: I001
-import contract  # noqa: E402
-import sim  # noqa: E402
-from model import Script  # noqa: E402
+from test_plans import small  # (puts lab/core on the path)  # noqa: I001
+from modkit import contract  # noqa: E402
+from simhost import sim  # noqa: E402
+from modkit.model import Script  # noqa: E402
 
 LT, LE = 0, 1                                    # the comparison codes of a condition (sim.CMP)
 

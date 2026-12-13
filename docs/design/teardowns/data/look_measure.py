@@ -15,7 +15,7 @@ from collections import Counter
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-# layout_measure (next to this file) already puts experimental/campaign on the path; load it by file so this
+# layout_measure (next to this file) already puts lab/campaign on the path; load it by file so this
 # script adds no sys.path edit of its own (G4 ratchet in tests/test_architecture.py)
 _spec = importlib.util.spec_from_file_location('layout_measure', os.path.join(os.path.dirname(__file__), 'layout_measure.py'))
 _spec.loader.exec_module(importlib.util.module_from_spec(_spec))
@@ -23,7 +23,7 @@ import mapstudy as ms  # noqa
 import mapterrain  # noqa
 import mapxml  # noqa
 from ra3voice import big  # noqa
-sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'experimental', 'campaign')))
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'lab', 'campaign')))
 import labpaths  # noqa: E402
 
 VEG = ('tree', 'bush', 'plant', 'grass', 'shrub', 'flower', 'palm', 'pine', 'weed', 'reed', 'fern', 'bamboo')

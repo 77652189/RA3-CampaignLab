@@ -1,4 +1,4 @@
-"""The peak-load benchmark's guard (ADR 0034 item 10, docs/engine/sim-modules.md 9.3; experimental/cnv/simbench_peak.py):
+"""The peak-load benchmark's guard (ADR 0034 item 10, docs/engine/sim-modules.md 9.3; lab/core/simhost/simbench_peak.py):
 one world, a skirmish's busiest stretch (two bases, 300 units a side in a fight, the factories working), 60 simulated
 seconds. Slow (a couple of minutes): listed in tests/replay_tests.txt, so only the full run takes it.
 
@@ -16,10 +16,10 @@ import sys
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (puts experimental/cnv on the path)
-import simbench_peak  # noqa: E402
+from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
+from simhost import simbench_peak  # noqa: E402
 import engine.loop.frame as simloop  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 
 BASELINE = 1.13         # the whole run's simulated / wall seconds at 016c411a (B0 11-17; raise it as steps speed up)
 WORST = 0.45            # the slowest 10 s then (the first): the peak, the one under real time
@@ -86,7 +86,7 @@ def test_ai_cli_passes_secs_and_writes_ai_result(monkeypatch, tmp_path, capsys):
         return result
 
     monkeypatch.setattr(simbench_peak, 'run_ai', run_ai)
-    monkeypatch.setattr(sys, 'argv', ['simbench_peak.py', '--ai', '--secs', '2', '--out', str(tmp_path)])
+    monkeypatch.setattr(sys, 'argv', ['simhost/simbench_peak.py', '--ai', '--secs', '2', '--out', str(tmp_path)])
 
     assert simbench_peak.main() == 0
     assert json.loads((tmp_path / 'peak_ai_abc.json').read_text(encoding='utf-8')) == result

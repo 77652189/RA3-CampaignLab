@@ -1,11 +1,11 @@
 """The 节律 device (devices/rhythm.py) and the swell turret it was made for (units/platform.py), A8 海上发布会: the
 guns of a platform change reach on a beat; a beat is two upgrades granted and taken away, group by group."""
 import pytest
-from test_plans import small  # (puts experimental/cnv on the path)  # noqa: F401, I001
-import build  # noqa: E402
-import parts  # noqa: E402
+from test_plans import small  # (puts lab/core on the path)  # noqa: F401, I001
+from modkit import build  # noqa: E402
+from modkit import parts  # noqa: E402
 from devices import rhythm  # noqa: E402
-from plantime import PlanError  # noqa: E402
+from plans.plantime import PlanError  # noqa: E402
 from units import platform, roster  # noqa: E402
 
 

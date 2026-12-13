@@ -1,4 +1,4 @@
-"""The horn device (experimental/cnv/devices/horn.py, A4's festival horn): the detour table sends a shut street's wave
+"""The horn device (lab/core/devices/horn.py, A4's festival horn): the detour table sends a shut street's wave
 to an open street, two shut streets bound for the same open one arrive at least 10 s apart; and a plan with the
 device compiles into the scripts it should (a shut mouth keeps its wave, the Ghost King smashes the nearest wall)."""
 import sys
@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
-import contract  # noqa: E402
-import model  # noqa: E402
-import plan  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
+from modkit import contract  # noqa: E402
+from modkit import model  # noqa: E402
+from plans import plan  # noqa: E402
 from devices import horn  # noqa: E402
 
 ORDER = ['L', '1', '2']                         # the back lane, plaza 1, plaza 2: west to east

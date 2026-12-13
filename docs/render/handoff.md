@@ -21,7 +21,7 @@
 | `work/render/tools/click_probe.py`、`bare_launch.py`、`start_dbg.py`、`win_scan.py` | 排查用 |
 | `work/logs/render_*.log`、`*.shim.log` | 每局结果和每秒帧数 |
 
-任务和检查进了 git：`experimental/cnv/missions/render_bench.py`、`experimental/cnv/checks/render_war.py`（检查 `war`、`big`；mod 名 CampRndrWar、CampRndrBig）。
+任务和检查进了 git：`lab/core/missions/render_bench.py`、`lab/core/checks/render_war.py`（检查 `war`、`big`；mod 名 CampRndrWar、CampRndrBig）。
 
 ## 踩过的坑
 

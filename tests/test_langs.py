@@ -1,4 +1,4 @@
-"""Language editions (experimental/cnv/langs.py): mod names, the voice line's routing of each line (ADR 0013), the lines an
+"""Language editions (lab/core/modkit/langs.py): mod names, the voice line's routing of each line (ADR 0013), the lines an
 edition lacks listed (never silently missing), the plan's strings translated or listed."""
 import json
 import re
@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / 'experimental' / 'cnv'))
-sys.path.insert(0, str(ROOT / 'experimental' / 'campaign'))
-import langs  # noqa: E402
+sys.path.insert(0, str(ROOT / 'lab' / 'core'))
+sys.path.insert(0, str(ROOT / 'lab' / 'campaign'))
+from modkit import langs  # noqa: E402
 
 
 def test_the_two_editions_are_two_mods_with_legal_names():
@@ -84,7 +84,7 @@ def test_the_plans_own_strings_are_translated_or_listed(tmp_path, monkeypatch):
 
 
 def test_a4_plan_has_an_english_edition_that_lists_what_it_lacks():
-    import plan
+    from plans import plan
     en, zh = plan.mission('a4', lang='intl'), plan.mission('a4')
     assert (en.name, zh.name) == ('CampA4En', 'CampA4')
     assert en.strings['MISSIONOBJ:CNVA4_T1'] == 'Escort the convoy through the Snow Festival grounds'
@@ -102,7 +102,7 @@ def test_a4_plan_has_an_english_edition_that_lists_what_it_lacks():
 def test_a_retail_announcer_line_plays_the_retail_event_in_both_editions():
     """A routed line with no audio language (retail's own announcer line) is played as that retail event, with no
     caption; it is checked against the retail audio events and listed if it is not one."""
-    import plan
+    from plans import plan
     for lang in ('zh', 'intl'):
         m = plan.mission('a4', lang=lang)
         rule = next(s for s in m.scripts if ('PLAY_SOUND_AS_IF_IT_WAS_AN_EVA_EVENT', 'Aeva_CritUnitLost') in s.do)

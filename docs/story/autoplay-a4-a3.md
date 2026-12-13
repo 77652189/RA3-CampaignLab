@@ -1,6 +1,6 @@
 # 自动玩家：A3 / A4 胜率与时长（模拟器，参考用）
 
-框架在 `experimental/autoplay/`（ADR 0026 第 4 条）。**结论在引擎清单达标前只作参考**：模拟器的战斗、AI、索敌都还有未对拍的规则。
+框架在 `lab/autoplay/`（ADR 0026 第 4 条）。**结论在引擎清单达标前只作参考**：模拟器的战斗、AI、索敌都还有未对拍的规则。
 
 ## 框架是什么
 
@@ -8,7 +8,7 @@
 - 命令只走剧本动词（派 / 走 / 攻击 / 放），每条都是带时间的一行字，推进 `Sim.events`。所以**每局就是一份剧本**（`Run.lines`）：同一份文字重放（`autoplay.replay`）结局和秒数完全一样（批量里每格抽 3 局，全部对上）。
 - 性格：`idle`（不动，底线）；`rush` 平推（全军攻击移动到最近的敌人，否则跟目标箭头走）；`counter` 按兵种克制（每个单位按"对该敌人的有效 dps ÷ 敌人血量 × 威胁"选目标，带噪声，残血后撤，有护送任务就守在车队旁）；`card` 照题卡（读 `plays/<关>.txt`，每条命令时间抖动、偶尔忘、目的地点偏）。`card` 三档手：`card_tight`（抖 2 秒、不忘）、`card`（抖 5 秒、忘 3%）、`card_sloppy`（抖 12 秒、忘 12%、一半点偏）。
 - 校验：手最稳的 card（抖动 0）在 A3 / A4 上复现剧本原结局（1:25 赢 / 14:48 赢），见 `tests/test_autoplay.py`。
-- 跑法：`python -I -X utf8 experimental/autoplay/batch.py a3 a4 --runs 30 --check-replay 3 --md <文件>`（A4 一局约 40 秒，8 核一格 30 局约 3 分钟）；单局 `autoplay.py <关> <性格> <种子> --script 导出.txt --replay`，导出的剧本可上测试台。每局剧本在 `work/autoplay/<关>/`（不进 git）。
+- 跑法：`python -I -X utf8 lab/autoplay/batch.py a3 a4 --runs 30 --check-replay 3 --md <文件>`（A4 一局约 40 秒，8 核一格 30 局约 3 分钟）；单局 `autoplay.py <关> <性格> <种子> --script 导出.txt --replay`，导出的剧本可上测试台。每局剧本在 `work/autoplay/<关>/`（不进 git）。
 
 ## 结果（每格 30 局，难度 normal，种子 1～30）
 

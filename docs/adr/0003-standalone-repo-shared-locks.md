@@ -7,6 +7,6 @@
 - 共享资源放在 `RA3Modding\shared\`：`locks\bench.json` 独占锁，`locks\gpu-*.json` 显卡租约，`gpu_limit.json` 是限流的唯一来源；格式由两边各一份、内容一致的 `ra3voice/reslock.py` 定义。
 - 短任务交给子 Agent，避免污染主对话；会话之间只在接口或共享资源变化时发消息。
 
-**后果**：本仓库带着 `experimental/` 和所用的 4 个工具模块的历史；`run_bench.ps1` 自动拿测试台锁，`throttle.setup` 自动登记显卡租约。
+**后果**：本仓库带着 `lab/` 和所用的 4 个工具模块的历史；`run_bench.ps1` 自动拿测试台锁，`throttle.setup` 自动登记显卡租约。
 
 **否掉的方案**：按配音 / 单位 / 地图 / 引擎拆成四条线——单位、地图和引擎的接口还在天天变，四方协调的成本比共享资源冲突更大。

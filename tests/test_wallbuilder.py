@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def _load(name):
-    cnv = Path(__file__).resolve().parents[1] / 'experimental' / 'cnv'
+    cnv = Path(__file__).resolve().parents[1] / 'lab' / 'core'
     spec = importlib.util.spec_from_file_location(name, cnv / (name.replace('.', '/') + '.py'))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -12,9 +12,9 @@ def _load(name):
 
 
 def test_wallbuilder_configuration_and_no_module_control():
-    rm = _load('retailmodules')
+    rm = _load('audit.retailmodules')
     # Inventory sets up the CNV import paths used by the mission's dependencies.
-    _load('inventory')
+    _load('audit.inventory')
     wall = _load('missions.wallbuilder_bench').wall
 
     state = rm._load()

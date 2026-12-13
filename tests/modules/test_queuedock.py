@@ -5,10 +5,10 @@ import math
 
 import pytest
 
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.data.units as simunits  # noqa: E402
 import engine.objects.mine as simmine  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simsmall  # noqa: E402
 
 
 def _world():

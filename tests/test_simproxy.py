@@ -1,4 +1,4 @@
-"""The proxy player on the plan simulator (experimental/cnv/simproxy.py): A4 played from the start to its ending, a
+"""The proxy player on the plan simulator (lab/core/simhost/simproxy.py): A4 played from the start to its ending, a
 playtest report out of it, the world's seam (what the player sees, the orders it takes, the score screen) and the
 ice criterion (report.power_at: 冰在哪) on a real run."""
 import importlib.util
@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 # loaded by file: simproxy.py puts the cnv folders on the path itself (no new sys.path edit here: guard G4's ceiling)
-_spec = importlib.util.spec_from_file_location('simproxy', ROOT / 'experimental' / 'cnv' / 'simproxy.py')
+_spec = importlib.util.spec_from_file_location('simhost.simproxy', ROOT / 'lab' / 'core' / 'simhost' / 'simproxy.py')
 simproxy = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(simproxy)
 

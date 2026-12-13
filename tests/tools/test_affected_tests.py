@@ -1,4 +1,4 @@
-"""The affected-tests picker (experimental/testbench/affected_tests.py): selection logic on a fake coverage map and
+"""The affected-tests picker (lab/testbench/affected_tests.py): selection logic on a fake coverage map and
 fake diffs -- never the real work/testmap/coverage.db."""
 import importlib.util
 import os
@@ -6,7 +6,7 @@ import sqlite3
 import sys
 
 _spec = importlib.util.spec_from_file_location('affected_tests', os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'experimental', 'testbench',
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'lab', 'testbench',
     'affected_tests.py'))
 at = sys.modules['affected_tests'] = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(at)
@@ -21,7 +21,7 @@ def f(a):
 def g():
     return f(0)
 '''
-KEY = 'experimental/cnv/fake.py'
+KEY = 'lab/core/fake.py'
 
 
 def bits(nums):
@@ -50,12 +50,12 @@ def make_db(path, covered):
 
 
 def fake_map(tmp_path):
-    p = 'C:\\repo\\experimental\\cnv\\fake.py'
+    p = 'C:\\repo\\lab\\core\\fake.py'
     make_db(tmp_path / 'cov.db', {
         '': {p: [1, 3, 8]},                                    # import time: owned by no test
         'tests/test_a.py::test_one|run': {p: [4, 6, 9]},        # f(False) via g
         'tests/test_b.py::test_two[x]|run': {p: [4, 5]},        # f(True)
-        'tests/test_c.py::test_three|run': {'C:\\repo\\experimental\\cnv\\other.py': [2]},
+        'tests/test_c.py::test_three|run': {'C:\\repo\\lab\\core\\other.py': [2]},
     })
     return at.CovMap(str(tmp_path / 'cov.db'))
 
@@ -65,7 +65,7 @@ def test_numbits_roundtrip():
 
 
 def test_path_key_maps_worktrees_and_engine():
-    assert at.path_key('C:\\a\\RA3-CampaignLab-x\\experimental\\cnv\\sim.py') == 'experimental/cnv/sim.py'
+    assert at.path_key('C:\\a\\RA3-CampaignLab-x\\lab\\core\\simhost\\sim.py') == 'lab/core/simhost/sim.py'
     assert at.path_key('C:\\a\\RA3-EngineModel\\ra3model\\m.py') == 'ENGINE:ra3model/m.py'
     assert at.path_key('C:\\elsewhere\\x.py') is None
 
@@ -101,7 +101,7 @@ def test_select_by_line_function_and_file(tmp_path):
 
 
 def test_continuation_line_widens_to_its_statement(tmp_path):
-    p = 'C:\\repo\\experimental\\cnv\\fake.py'
+    p = 'C:\\repo\\lab\\core\\fake.py'
     src = at.Source('def h(a,\n      b):\n    return foo(a,\n               b)\n')
     make_db(tmp_path / 'c2.db', {'tests/test_d.py::t|run': {p: [3]}})
     cov = at.CovMap(str(tmp_path / 'c2.db'))
@@ -131,16 +131,16 @@ def test_pick_never_names_a_conftest():
 
 
 def test_pick_follows_a_split_path_to_a_dynamically_loaded_module(tmp_path):
-    port = 'experimental/cnv/engine/ports/command.py'
+    port = 'lab/core/engine/ports/command.py'
     ui_test = 'tests/test_page.py'
     files = {
         at.FACADE: 'from engine.ports import command\n',
         port: 'class Command: pass\n',
-        'experimental/simui/game.py': 'from engine.ports.command import Command\n',
+        'lab/simui/game.py': 'from engine.ports.command import Command\n',
         'tests/game.py': 'from engine.ports import unrelated\n',
-        'experimental/cnv/engine/ports/unrelated.py': '',
+        'lab/core/engine/ports/unrelated.py': '',
         ui_test: "import importlib.util, os\n"
-                 "spec = importlib.util.spec_from_file_location('ui', os.path.join(ROOT, 'experimental', 'simui', 'game.py'))\n",
+                 "spec = importlib.util.spec_from_file_location('ui', os.path.join(ROOT, 'lab', 'simui', 'game.py'))\n",
         'tests/test_facade.py': 'import sim\n',
     }
     for path, source in files.items():
@@ -152,7 +152,7 @@ def test_pick_follows_a_split_path_to_a_dynamically_loaded_module(tmp_path):
     picked, _, _ = at.pick(None, [(port, port, None, False)], {}, {}, lambda _: set(), graph)
 
     assert picked == {ui_test}
-    assert graph.edges(ui_test) == {'experimental/simui/game.py'}
+    assert graph.edges(ui_test) == {'lab/simui/game.py'}
 
 
 def test_guards_always_present():
@@ -181,14 +181,14 @@ def test_a_test_recorded_before_a_move_is_found_by_its_name(tmp_path):
     assert at.current_path('tests/test_g.py', root) == 'tests/guards/test_g.py'       # moved into a layer
     assert at.current_path('tests/test_top.py', root) == 'tests/test_top.py'          # still there
     assert at.current_path('tests/test_gone.py', root) == 'tests/test_gone.py'        # deleted: left as named
-    assert at.current_path('experimental/cnv/x.py', root) == 'experimental/cnv/x.py'  # not a test file
+    assert at.current_path('lab/core/x.py', root) == 'lab/core/x.py'  # not a test file
 
 
 def test_the_map_and_the_replay_list_follow_a_moved_test(tmp_path):
     root = _tree(tmp_path, ['tests/content/test_a.py', 'tests/test_b.py'])
     where = lambda n: at.current_path(n, root)                                       # noqa: E731
-    make_db(tmp_path / 'm.db', {'tests/test_a.py::t|run': {'C:\\r\\experimental\\cnv\\f.py': [1]},
-                                'tests/test_b.py::t|run': {'C:\\r\\experimental\\cnv\\f.py': [1]}})
+    make_db(tmp_path / 'm.db', {'tests/test_a.py::t|run': {'C:\\r\\lab\\core\\f.py': [1]},
+                                'tests/test_b.py::t|run': {'C:\\r\\lab\\core\\f.py': [1]}})
     assert at.CovMap(str(tmp_path / 'm.db'), where).test_files() == {'tests/content/test_a.py', 'tests/test_b.py'}
     (tmp_path / 'r.txt').write_text('[game]\ntest_a.py\ntest_b.py\n', encoding='utf-8')
     assert at.replay_files(str(tmp_path / 'r.txt'), where) == {'tests/content/test_a.py': 'game',
@@ -251,11 +251,11 @@ def test_save_durations_keeps_files_and_single_tests(tmp_path):
 def test_the_conformance_runner_narrows_to_the_groups_a_change_reaches(tmp_path):
     """Coverage picks the groups that ran the changed line, a readings.toml edit the groups of the tables it touches,
     a group born since the map is always taken, one gone since is not; a test helper's change runs the whole file."""
-    p, g = 'C:\\repo\\experimental\\cnv\\fake.py', at.READINGS_TEST
+    p, g = 'C:\\repo\\lab\\core\\fake.py', at.READINGS_TEST
     make_db(tmp_path / 'r.db', {(g % 'b:x') + '|run': {p: [5]}, (g % 'b:y') + '|run': {p: [6]},
                                 (g % 'b:gone') + '|run': {p: [5, 6]}, 'tests/test_a.py::t|run': {p: [5]}})
     nodes = at.CovMap(str(tmp_path / 'r.db'), nodes={at.READINGS})
-    leaf = 'experimental/cnv/benches/ai/t/readings.toml'
+    leaf = 'lab/core/benches/ai/t/readings.toml'
     (tmp_path / leaf).parent.mkdir(parents=True)
     (tmp_path / leaf).write_text('[[reading]]\nid = "r1"\nbench = "a"\n\n[[reading]]\nid = "r2[each]"\n', encoding='utf-8')
     old = at.CNV + '/checks/b.readings.toml'                # split: test_no_stale_bench_paths scans for real paths

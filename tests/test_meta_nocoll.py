@@ -6,14 +6,14 @@ import re
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location('nocoll_simbench', ROOT / 'experimental/cnv/simbench.py')
+_spec = importlib.util.spec_from_file_location('nocoll_simbench', ROOT / 'lab/core/simhost/simbench.py')
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 from engine.combat.host import Peers, impact_ground_z  # noqa: E402
 
 
 def test_meta_nocoll_controls_change_only_observed_neighbour_status():
-    import build
+    from modkit import build
     from benches.weapon.impact.checks import engine_knock_relation
     retail_shock = engine_knock_relation()["shared"].retail_shock
     from benches.weapon.impact.checks import engine_knock_probe
@@ -53,8 +53,8 @@ def test_meta_nocoll_replays_native_status_dispatch_and_neighbour_path(
     Scripted NO_COLLISIONS only, not its native creation/cleanup lifecycle.
     XML-filter versus a separate native status gate remains unisolated.
     """
-    import build
-    import sim
+    from modkit import build
+    from simhost import sim
     import engine.data.units as simunits
     import engine.objects.knock as simknock
     from benches.weapon.impact.checks import engine_knock_probe

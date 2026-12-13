@@ -7,7 +7,7 @@
 6 个维和步兵打一栋塞了 5 个动员兵的民房：
 
 ```python
-import sys; sys.path.insert(0, 'experimental/cnv')        # 在仓库根目录运行
+import sys; sys.path.insert(0, 'lab/core')        # 在仓库根目录运行
 from simsmall import small_world, order, run_until
 from engine.ports.observe import Observe
 from glossary import template                              # 中文名 -> 原版模板名
@@ -35,7 +35,7 @@ print(f'{s.t:.1f} 秒  楼 {house.hp:.0f}/{house.max_hp:.0f}  楼里 {len(obs.co
 位置写 `'关名:命名点'`（可再跟 `dx, dy` 偏移），坐标从那关计划指定的地图（`docs/story/plans/a1.md` 的 `地图` 行，现在是 `a1art` → `maps/a1art.py`，和下节命令行读的是同一张）的 `SITES` 取，地形一起载入；不再手写坐标。命名点上也能摆楼（如 `('wh', 'OD_Warehouse01', 'PlyrCivilian', 'a1:dock_e_house')`）：命名点只给坐标，楼的模板别猜，查 `mapcalc.py names a1art` 里同名那项的 `template`；要用图上那栋真楼（连周围地形、别的楼）就走下节命令行。A1 的图还在改，下面的数字会跟着变（测试只核对能跑、位置等于 `SITES`）：
 
 ```python
-import sys; sys.path.insert(0, 'experimental/cnv')
+import sys; sys.path.insert(0, 'lab/core')
 from simsmall import small_world, order, run_until
 from engine.ports.observe import Observe
 from glossary import template
@@ -52,13 +52,13 @@ print(f'{s.t:.1f} 秒  动员兵活着 {sum(obs.thing(n).alive for n in cons)}  
 
 ## 在真图上截一场仗（命令行，不写 Python）
 
-`experimental/cnv/mapcalc.py battle` 读一张 `.map`（路径或关名，没提交的也行），引用图上现成的楼和命名点，临时加兵、下令，跑到一方死光或到时限，打印 JSON（约几秒）：
+`lab/core/analysis/mapcalc.py battle` 读一张 `.map`（路径或关名，没提交的也行），引用图上现成的楼和命名点，临时加兵、下令，跑到一方死光或到时限，打印 JSON（约几秒）：
 
 ```
-python -X utf8 experimental/cnv/mapcalc.py battle <图> --ours 单位:数@位置[/命令[/目标]] --theirs 单位:数@位置[/命令[/目标]] [--hold 楼名] [--max-s 180]
+python -X utf8 lab/core/analysis/mapcalc.py battle <图> --ours 单位:数@位置[/命令[/目标]] --theirs 单位:数@位置[/命令[/目标]] [--hold 楼名] [--max-s 180]
 ```
 
-- `<图>`：`.map` 路径，或关名 / 地图模块名（A1 现在的图是 `a1art`，文件 `experimental/cnv/maps/a1art-game.map`）。
+- `<图>`：`.map` 路径，或关名 / 地图模块名（A1 现在的图是 `a1art`，文件 `lab/core/maps/a1art-game.map`）。
 - 单位写中文名（`glossary.names()` 里的）或模板名；位置写 `x,y`、图上的命名点或楼名——写楼名 = 这队先进楼驻守。楼名和命名点：`mapcalc.py names <图>` 列出图上每个具名物体（模板、归属、坐标、`enterable` = 步兵能不能进）和路点；各名字的用途看那关计划（`docs/story/plans/a1.md`，如东 / 西码头仓库 `dock_e_house` / `dock_w_house`）。坐标以 `names` 的为准，别从计划里的偏移自己推（偏移是摆楼时的，图改过就不准）。`--ours` 是 Player_1，`--theirs` 是和它敌对的一方；两项都能写多次。
 - 位置还能写 `名字,dx,dy`：从命名点或楼往外偏，如 `dock_e_house,300,300`（`route` / `arrive` 的起止点同样能写）。
 - 命令同下面"常用命令"的 `attack` / `move` / `attack_move` / `enter`；不写就照没下令那样自己打。要先放切换技能就在命令前加 `/toggle:<按钮>`，开局先按再下令，例：维和开防暴盾清东码头仓库
@@ -73,7 +73,7 @@ python -X utf8 experimental/cnv/mapcalc.py battle <图> --ours 单位:数@位置
 |---|---|
 | 摆兵 | `small_world(objects, model=False)`：岛图，没有地图脚本、没有预摆物体，只有你给的。`model=False` 不用私有引擎模型（没有脚本时结果一样）。`(1180, 2375)` 周围约 1100 内是空地（例子的坐标都在里面），仗在这儿打 |
 | 模板名 | `glossary.template('中文名', '阵营')`（阵营：盟军 / 苏联 / 帝国），全表 `glossary.names()`；民房 `AM_Apartments_01`（3000 血、5 人、只收步兵） |
-| 玩家 | `Player_1` 是人类玩家；敌人 `Soviet_1`（还有空闲的 `Soviet_2`–`Soviet_6`，都和 Player_1 敌对）；`PlyrCivilian` 平民、`PlyrNeutral` 中立。名单在 `experimental/cnv/maps/island.py` 的 `PLAYERS` / `NEUTRAL` |
+| 玩家 | `Player_1` 是人类玩家；敌人 `Soviet_1`（还有空闲的 `Soviet_2`–`Soviet_6`，都和 Player_1 敌对）；`PlyrCivilian` 平民、`PlyrNeutral` 中立。名单在 `lab/core/maps/island.py` 的 `PLAYERS` / `NEUTRAL` |
 | 下令 | `order(s, kind, units, target=, pos=, force=)` → `(成功, 原因)`；`units` 一个名字或名字列表，哪一方的兵都能下。失败不抛异常，看返回值 |
 | 推进 | `run_until(s, 条件, max_s)`：一帧一帧跑到 `条件()` 成立（返回 True）或超时（False），看返回值别当它一定成立；`s.advance(帧数)` 跑固定帧数。15 帧 = 1 秒，`s.t` 是开局起的秒数（例子里含进楼那 1.5 秒） |
 | 读 | `obs = Observe(s)`；`obs.thing(名字)` 的 `hp`、`max_hp`、`alive`、`x`、`y`、`owner`、`template`；`obs.contents(楼)` 楼里 / 车里的人名；`obs.inside(兵)` 它所在的楼（物体，取名字用 `.name`；不在楼里是 None）——这两个都要传 `obs.thing(...)` 拿到的物体，不收名字；`obs.living()` 全部活物 |
@@ -98,11 +98,11 @@ python -X utf8 experimental/cnv/mapcalc.py battle <图> --ours 单位:数@位置
 | `exit` | `units` 写楼或车的名字 | 里面的人全出来 |
 | `sell` | — | 卖建筑 |
 
-其余种类（造兵 `build`、放技能 `power`、站姿 `stance` ……）要带额外参数，见 `experimental/cnv/engine/ports/command.py` 开头的说明和 `KINDS`。
+其余种类（造兵 `build`、放技能 `power`、站姿 `stance` ……）要带额外参数，见 `lab/core/engine/ports/command.py` 开头的说明和 `KINDS`。
 
 ## 结果能信到什么程度
 
-模拟器对着原版游戏一项一项量过（"已对拍" = 台上读数写进数据、测试核对相符；"推断" = 照数据写、没上台）。全表：`python -I -X utf8 experimental/cnv/inventory.py` 生成 `docs/engine/inventory.md`，按模块名搜。和这类步兵打楼有关的：
+模拟器对着原版游戏一项一项量过（"已对拍" = 台上读数写进数据、测试核对相符；"推断" = 照数据写、没上台）。全表：`python -I -X utf8 lab/core/audit/inventory.py` 生成 `docs/engine/inventory.md`，按模块名搜。和这类步兵打楼有关的：
 
 | 方面 | 状态 | 要注意 |
 |---|---|---|

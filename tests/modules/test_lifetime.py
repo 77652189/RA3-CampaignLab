@@ -2,10 +2,10 @@
 (engine_life: a 30 s wall 450 frames, a 5.5 s core 82), the thing killed in the expire cell at its die frame with what
 its death leaves, read only from a mission's own template, set late from outside (the skirmish AI), and its die frame
 in the frame record where the body's field was. On the bench: benches/body_death/state/checks.py#engine_life."""
-from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts experimental/cnv on it)
+from test_plans import small  # noqa: F401,I001  (tests/ is on the path by its conftest; puts lab/core on it)
 import engine.objects.body as simbody  # noqa: E402
-import simrecord  # noqa: E402
-import simsmall  # noqa: E402
+from simhost import simrecord  # noqa: E402
+from simhost import simsmall  # noqa: E402
 import engine.data.units as simunits  # noqa: E402
 from engine.kernel import interfaces  # noqa: E402
 from engine.modules import lifetime  # noqa: E402
