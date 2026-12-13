@@ -25,7 +25,7 @@ at = sys.modules.get('affected_tests') or _load('affected_tests', ROOT / 'lab' /
 
 SIM = '''from engine.objects import mend as simmend
 import engine.world.base as base
-import simold
+from simhost import simold
 
 
 class Sim:
@@ -38,9 +38,9 @@ class Sim:
 '''
 CNV_FILES = {
     'simhost/sim.py': SIM,
-    'simhost/simproxy.py': 'import sim\n',
-    'analysis/simshow.py': 'import sim\nSHOWN = "NotAPart"\n',
-    'simold.py': 'OLD = "OldStyle"\n',
+    'simhost/simproxy.py': 'from simhost import sim\n',
+    'analysis/simshow.py': 'from simhost import sim\nSHOWN = "NotAPart"\n',
+    'simhost/simold.py': 'OLD = "OldStyle"\n',
     'engine/__init__.py': '',
     'engine/objects/__init__.py': '',
     'engine/objects/mend.py': ('import engine.world.base\n\n\nclass Mend:\n    def patch(self, s, f):\n'
@@ -52,7 +52,7 @@ CNV_FILES = {
 }
 TEST_FILES = {
     'tests/test_mend.py': 'from engine.objects import mend\n\n\ndef test_it():\n    mend.Mend()\n',
-    'tests/test_facade.py': 'import sim\n\n\ndef test_x():\n    sim.Sim().patch(1)\n\n\ndef test_y():\n    sim.Sim()\n',
+    'tests/test_facade.py': 'from simhost import sim\n\n\ndef test_x():\n    sim.Sim().patch(1)\n\n\ndef test_y():\n    sim.Sim()\n',
 }
 
 
@@ -73,24 +73,24 @@ def test_names_and_files_go_both_ways(tmp_path):
     assert ef.name_of(ef.file_of('engine.objects', cnv), cnv) == 'engine.objects'       # a package: its __init__
     assert ef.file_of('engine.objects.nothing', cnv) is None and ef.file_of('os', cnv) is None
     names = {ef.name_of(p, cnv) for p in ef.files(cnv)}
-    assert {'sim', 'simproxy', 'simshow', 'simold', 'engine', 'engine.objects.mend', 'engine.world.base'} <= names
+    assert {'simhost.sim', 'simhost.simproxy', 'analysis.simshow', 'simhost.simold', 'engine', 'engine.objects.mend', 'engine.world.base'} <= names
 
 
 def test_full_name_imports_resolve_to_the_module_not_the_package(tmp_path):
     cnv = fake(tmp_path)
     tree = ast.parse(SIM)
-    assert ef.imports(tree, cnv) == {'engine.objects.mend', 'engine.world.base', 'engine.orders.move', 'simold'}
+    assert ef.imports(tree, cnv) == {'engine.objects.mend', 'engine.world.base', 'engine.orders.move', 'simhost.simold'}
     assert ef.imports(tree, cnv, packages=True) >= {'engine', 'engine.objects', 'engine.world', 'engine.orders'}
     assert ef.imports(ast.parse('from engine.objects.mend import Mend'), cnv) == {'engine.objects.mend'}
     assert ef.bindings(tree, cnv) == {'simmend': 'engine.objects.mend', 'base': 'engine.world.base',
-                                      'simold': 'simold', }                  # `from engine.orders.move import go`: a name
+                                      'simold': 'simhost.simold', }                  # `from engine.orders.move import go`: a name
 
 
 def test_simcoverage_counts_the_parts_under_engine(tmp_path):
     cnv = fake(tmp_path)
     files = set(sc.sim_files(cnv))
-    assert {'sim', 'simproxy', 'simold', 'engine.objects.mend', 'engine.world.base', 'engine.orders.move'} <= files
-    assert 'simshow' not in files                                            # it imports sim: on top, not a part
+    assert {'simhost.sim', 'simhost.simproxy', 'simhost.simold', 'engine.objects.mend', 'engine.world.base', 'engine.orders.move'} <= files
+    assert 'analysis.simshow' not in files                                            # it imports sim: on top, not a part
     code = sc.sim_code(cnv)
     assert {'MendThing', 'WorldThing', 'MoveThing', 'OldStyle'} <= code and 'NotAPart' not in code
 
@@ -105,4 +105,4 @@ def test_affected_tests_picks_by_full_name_imports(tmp_path):
     assert g.users(mend) == {'tests/test_mend.py', 'tests/test_facade.py::test_x'}
     src = at.Source(SIM)
     found, left = at.facade_parts(src, {1, 2, 3, 8}, g.part_names(src))     # two import lines, a forwarder
-    assert found == {'engine.objects.mend': {'patch'}, 'engine.world.base': set(), 'simold': set()} and not left
+    assert found == {'engine.objects.mend': {'patch'}, 'engine.world.base': set(), 'simhost.simold': set()} and not left

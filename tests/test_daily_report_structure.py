@@ -24,7 +24,7 @@ def _logs(tmp_path, worst, secs):
 
 def test_rows_name_every_number(tmp_path):
     text = '\n'.join(dr.structure(_logs(tmp_path, 1.5, 100)))
-    for label in ('simhost/sim.py', '内核模块', '高峰负载（abc）', '最近全量（full_x.log）'):
+    for label in ('sim.py', '内核模块', '高峰负载（abc）', '最近全量（full_x.log）'):
         assert label in text
     assert '!! 高峰' not in text and '!! 全量' not in text
 

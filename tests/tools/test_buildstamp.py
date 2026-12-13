@@ -50,7 +50,7 @@ def test_a_written_stamp_compares_with_a_fresh_one(tmp_path):
 def test_the_campaign_build_stamps_the_levels_as_status_sees_them(tmp_path, monkeypatch):
     """Assembly resolves Later fields in place (voice_link.Later sets made / subtitled): a stamp taken after it never
     matched play.py status's fresh one (D252: CampShellEn "stale" right after its build)."""
-    spec = importlib.util.spec_from_file_location('cnv_build', Path(_spec.origin).with_name('modkit/build.py'))
+    spec = importlib.util.spec_from_file_location('cnv_build', Path(_spec.origin).with_name('build.py'))
     build = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(build)
 
@@ -60,7 +60,8 @@ def test_the_campaign_build_stamps_the_levels_as_status_sees_them(tmp_path, monk
     package = type(sys)('package')
     package.assemble_campaign = assemble
     monkeypatch.setattr(build, 'campaign_levels', lambda lang: ({4: M(scripts=['go'])}, set()))
-    monkeypatch.setitem(sys.modules, 'modkit.package', package)
-    monkeypatch.setitem(sys.modules, 'modkit.buildstamp', bs)
+    for name, mod in (('package', package), ('buildstamp', bs)):     # `from modkit import x` reads the package first
+        monkeypatch.setitem(sys.modules, f'modkit.{name}', mod)
+        monkeypatch.setattr(sys.modules['modkit'], name, mod, raising=False)
     build.campaign()
     assert bs.changes(bs.read(tmp_path), bs.stamp('x', {4: M(scripts=['go'])}, build.DLL)) == {}

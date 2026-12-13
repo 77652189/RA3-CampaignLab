@@ -93,7 +93,7 @@ def test_agents_md_is_rules_and_map_only():
     assert len(agents.splitlines()) <= 60, 'AGENTS.md over 60 lines: move area know-how into that area\'s file'
     for head in ('## 红线', '## 提交', '## 干活', '## 地图'):
         assert head in agents, head
-    paths = re.findall(r'`((?:docs|experimental|tests)/[^`\s<*]+?\.(?:md|py))', agents)
+    paths = re.findall(r'`((?:docs|lab|tests)/[^`\s<*]+?\.(?:md|py))', agents)
     assert paths, 'AGENTS.md map names no repo paths'
     for p in paths:
         assert (ROOT / p).is_file(), p

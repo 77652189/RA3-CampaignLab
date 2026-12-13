@@ -67,10 +67,10 @@ def test_at_loads_the_nearest_earlier_save_of_the_newest_run_on_the_main_menu(tm
 
 def test_the_desktop_shortcut_opens_the_launchers_window():
     """launcher.md R5 E1 (D251): the shortcut runs this play.py's gui on Steam with the windowless Python, not the old HTA."""
-    spec = importlib.util.spec_from_file_location('gameside.launcher', Path(play.__file__).with_name('gameside/launcher.py'))
+    spec = importlib.util.spec_from_file_location('gameside.launcher', Path(play.__file__).with_name('launcher.py'))
     launcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(launcher)
     pyw, args, wd = launcher.shortcut_target(r'C:\Py\python.exe')
     path, rest = args[1:].split('" ', 1)
     assert (pyw, Path(path), rest.split(), Path(wd)) == (r'C:\Py\pythonw.exe', Path(play.__file__), ['gui', '--game', 'steam'],
-                                                         Path(play.__file__).parent)
+                                                         Path(play.__file__).parents[1])

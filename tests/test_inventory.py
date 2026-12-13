@@ -64,6 +64,7 @@ def test_inventory_cache_refreshes_retail_xml_and_placements(tmp_path, monkeypat
     rm = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rm)
     monkeypatch.setitem(sys.modules, 'audit.retailmodules', rm)
+    monkeypatch.setattr(sys.modules['audit'], 'retailmodules', rm)    # `from audit import retailmodules` reads this
     monkeypatch.setattr(levels, 'rm', rm)
     monkeypatch.setattr(levels, '_retail', None)
     monkeypatch.setattr(inventory, 'PARTS', (inventory.MODULE,))
@@ -152,7 +153,7 @@ def named_missing(src):
 
 # a test or reading a note's prose names: 'tests/x.py', 'tests/x.py::test_y', '<...>.readings.toml::id[case]', and a
 # trailing '*' or '…' makes the name a prefix. 'RA3-EngineModel tests/...' is the private model's own test, not ours.
-_PROSE_REF = re.compile(r'(?<!RA3-EngineModel )((?:tests|experimental)/[A-Za-z0-9_/.\-]+?\.(?:py|toml))'
+_PROSE_REF = re.compile(r'(?<!RA3-EngineModel )((?:tests|lab)/[A-Za-z0-9_/.\-]+?\.(?:py|toml))'
                         r'(?:::([A-Za-z0-9_]+(?:\[[^\]\s]*\])?)([*…]?))?')
 _BARE_TEST = re.compile(r'(?<![A-Za-z0-9_/:.])(test_[A-Za-z0-9_]+)([*…]?)')
 _defs = {}

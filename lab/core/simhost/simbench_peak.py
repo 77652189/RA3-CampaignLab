@@ -22,16 +22,17 @@ with ms_frame in place of units; with --from SECS (AI_FROM is the busy stretch's
 SECS in (step S 11c-2, ai_start: kept in work/cache/snaps, taken
 again when none is kept or restore refuses it), on Sim(model=False), the result's 'start' naming the snapshot's sha.
 Run it through lab/testbench/cpupool.py run -n 1 -- to share the machine with other jobs."""
-from simhost import sim  # noqa: I001  (first: it puts lab/core and campaign on the path)
+import os  # noqa: I001  (run as a script: lab/core on the path, then sim)
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from simhost import sim  # noqa: E402  (first: it puts lab/core and campaign on the path)
 import argparse
 import contextlib
 import dataclasses
 import hashlib
 import importlib.util
 import json
-import os
 import subprocess
-import sys
 import time
 
 import engine.loop.frame as simloop

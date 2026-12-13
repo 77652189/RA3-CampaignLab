@@ -430,7 +430,7 @@ CONTAINERS = {'dict', 'list', 'set', 'defaultdict', 'OrderedDict', 'Counter', 'd
 # today's process caches of read-only retail data (and the private model's loaders): only shrinks; a line goes when
 # its cache moves into the template data port's instance
 PROCESS_CACHES = {
-    ('sim', '_MODEL'), ('engine.ai.consts', '_AI'), ('engine.objects.garrison', '_memo'), ('engine.combat.sweeps', '_weapon_blocks'),
+    ('simhost.sim', '_MODEL'), ('engine.ai.consts', '_AI'), ('engine.objects.garrison', '_memo'), ('engine.combat.sweeps', '_weapon_blocks'),
     ('engine.data.source', '_reads'),     # T9 (11-18, coordinator's order): the SDK text / template reads, read-only data
     *(('engine.data.source', n) for n in ('_all_defines', '_equivalent', '_globals', '_index', '_retail_files')),
     *(('engine.data.weapons', n) for n in ('_fight', '_own_weapons', '_weapon_blocks')),
@@ -494,7 +494,7 @@ def _only_in(tree, held, fn_name):
 
 def world_files():
     """The files a world runs: the kernel, the layered modules, the facade, the proxy and the AI's side."""
-    names = set(_layers.LAYER_OF) | {'sim', 'simproxy'} | _layers.AI_SIDE
+    names = set(_layers.LAYER_OF) | {'simhost.sim', 'simhost.simproxy'} | _layers.AI_SIDE
     return {enginefiles.name_of(p): Path(p).read_text(encoding='utf-8') for p in enginefiles.files()
             if enginefiles.name_of(p) in names or Path(p).is_relative_to(ENGINE)}
 
@@ -760,8 +760,9 @@ HEALTH_WRITES = {('engine/modules/body.py', 'Body.set_health')}     # the Body m
 
 
 def health_sources():
-    """{file: source}: lab/core/sim*.py by name, the engine package by path under lab/core."""
-    return {**{p.name: p.read_text(encoding='utf-8') for p in sorted(CNV.glob('sim*.py'))},
+    """{file: source}: lab/core/{simhost,analysis,audit}/sim*.py and the engine package, by path under lab/core."""
+    return {**{p.relative_to(CNV).as_posix(): p.read_text(encoding='utf-8')
+               for h in enginefiles.HOSTS for p in sorted(CNV.glob(f'{h}/sim*.py'))},
             **{p.relative_to(CNV).as_posix(): p.read_text(encoding='utf-8') for p in sorted(CNV.glob('simparts/*.py'))},
             **{p.relative_to(CNV).as_posix(): p.read_text(encoding='utf-8') for p in sorted(ENGINE.rglob('*.py'))}}
 

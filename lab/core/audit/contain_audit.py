@@ -5,8 +5,11 @@ routes. Every template belongs to one complete effective-module signature.
 """
 import collections
 import json
+import os
+import sys
 
-from audit import engineer_audit
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # run as a script: lab/core on the path
+from audit import engineer_audit  # noqa: E402
 from audit import retailmodules as rm
 
 

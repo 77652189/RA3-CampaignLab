@@ -61,8 +61,8 @@ def test_a_level_personality_runs_no_emergency_and_its_level_reads_none_of_their
     emergencies read (MCVTemplate, PrimaryResourceThingToBuild, ConyardInDanger's gate and three values)."""
     import xml.etree.ElementTree as ET
     mods = {}
-    for n in ('enemy_ai', 'inventory_ai'):
-        spec = importlib.util.spec_from_file_location(n, ROOT / 'lab' / 'core' / f'{n}.py')
+    for d, n in (('plans', 'enemy_ai'), ('audit', 'inventory_ai')):
+        spec = importlib.util.spec_from_file_location(f'{d}.{n}', ROOT / 'lab' / 'core' / d / f'{n}.py')
         mods[n] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mods[n])
     enemy_ai, inv = mods['enemy_ai'], mods['inventory_ai']

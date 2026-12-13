@@ -79,7 +79,7 @@ def code_strings(path):
 
 _code = {}
 STATUS_TEST = re.compile(r"'([A-Z_]+)' (?:not )?in \w+\.status")       # `'X' in b.status`: a status bit acted on
-RUN_ENDS =('sim', 'simproxy')          # the player-style run: the simulator and the proxy that gives the player's orders
+RUN_ENDS =('simhost.sim', 'simhost.simproxy')          # the player-style run: the simulator and the proxy that gives the player's orders
 
 
 def _imported(name, cnv=HERE):
@@ -102,7 +102,7 @@ def sim_files(cnv=HERE):
             if m in seen:
                 continue
             imports = _imported(m, cnv)
-            if m not in RUN_ENDS and 'sim' in imports:
+            if m not in RUN_ENDS and 'simhost.sim' in imports:
                 continue
             seen.add(m)
             todo += sorted(imports)
@@ -131,7 +131,7 @@ def status_modelled():
 
 def issuable_kinds():
     """The order kinds simproxy's SimWorld.issue gives (`o.kind == 'x'` / `o.kind in (...)`): what a player proxy can do."""
-    tree = enginefiles.parse('simproxy')
+    tree = enginefiles.parse('simhost.simproxy')
     fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'issue')
     kinds = set()
     for n in ast.walk(fn):

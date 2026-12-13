@@ -82,8 +82,8 @@ def structure(logs=None, testmap=None):
     time ceilings are lab/testbench/time_budget.py's (ADR 0035 6), read from the time record in testmap."""
     logs = Path(logs) if logs else WORK / 'logs'
     rows, flags = [], []
-    sims = sorted(SIM.glob('sim*.py'))
-    big = sorted(((_lines(p), p.name) for p in sims), reverse=True)
+    sims = sorted(SIM.glob('*/sim*.py'))       # simhost/, analysis/, audit/ (ADR 0050)
+    big = sorted(((_lines(p), f'{p.parent.name}/{p.name}') for p in sims), reverse=True)
     rows.append('  模拟器 sim*.py：%d 个文件 %d 行；sim.py %d 行（只许减）' % (
         len(sims), sum(n for n, _ in big), next((n for n, name in big if name == 'simhost/sim.py'), 0)))
     fat = [f'{name} {n}' for n, name in big if n > FAT]

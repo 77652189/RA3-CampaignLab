@@ -279,7 +279,7 @@ def test_no_stale_bench_paths():
     assert paths, 'no tracked files to scan'
     cnv = 'lab/core/'
     pattern = re.compile(
-        rb'(?<![\w-])(?:experimental[/\\]cnv[/\\]checks[/\\](?:[\w-]+[/\\])*[\w-]+(?:\.[\w-]+)+'
+        rb'(?<![\w-])(?:lab[/\\]core[/\\]checks[/\\](?:[\w-]+[/\\])*[\w-]+(?:\.[\w-]+)+'
         rb'|missions[/\\][\w-]+_bench\.py)(?![\w/\\-])'
     )
     # Existing references in docs outside the sweep's edit scope.

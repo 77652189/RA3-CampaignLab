@@ -52,7 +52,7 @@ RECORDER_HELPERS = (os.path.join('lab', 'core', 'engine', 'ports', 'readonly.py'
                     os.path.join('lab', 'core', 'engine', 'ports', 'capability.py'))   # observe.py's (A591)
 # the modules of lab/core the recorder imports and reads off the base as it is: the base's own simulator
 # (tests/tools/test_golden.py: each one the recorder files import is here or goes over with them)
-RECORDER_READS = ('build', 'engine.kernel.interfaces', 'engine.kernel.module', 'retail', 'sim', 'engine.ai.core', 'engine.state.ai_snapshot', 'engine.state.snapshot', 'snapfile')
+RECORDER_READS = ('modkit.build', 'engine.kernel.interfaces', 'engine.kernel.module', 'simhost.retail', 'simhost.sim', 'engine.ai.core', 'engine.state.ai_snapshot', 'engine.state.snapshot', 'simhost.snapfile')
 PIN_REL = 'lab/core/inventory_model.rev'
 TRAILER = 'golden-changed:'
 KEEP = 4                       # cached record sets kept under work\logs\golden (about 130 MB each)
@@ -322,7 +322,8 @@ def prepare_tree(rev, root=ROOT, tree=TREE):
     recorder's files (missing_recorder: before the observation port), before touching the tree."""
     missing = missing_recorder(root, rev)
     if missing:
-        raise RuntimeError(f'the base {rev[:10]} predates the observation port (it has no {", ".join(missing)}): '
+        raise RuntimeError(f'the base {rev[:10]} predates the observation port or the lab/ layout (ADR 0050; it has '
+                           f'no {", ".join(missing)}): '
                            'the recorder reads the world through it and cannot record that base; '
                            'set GOLDEN_BASE to a commit at or after 6755aa55')
     own = labpaths.local_work_path(tree)

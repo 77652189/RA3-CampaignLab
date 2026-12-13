@@ -137,6 +137,19 @@ def _imported_tops(source):
     return tops
 
 
+def _imported_full(source):
+    """[(top, {full names})] per import, inside functions too: `import a.b` gives a.b, `from a import b, c` a.b and
+    a.c (b may be a module or a name in a)."""
+    out = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            out += [(_strip(a.name).split('.')[0], {_strip(a.name)}) for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            mod = _strip(node.module)
+            out.append((mod.split('.')[0], {f'{mod}.{a.name}' for a in node.names}))
+    return out
+
+
 def test_g5_checks_do_not_reach_into_content_layers():
     files = _tracked()
     names = _layer_names(files)
@@ -185,8 +198,8 @@ def test_g9_devices_do_not_import_the_compiler():
 # checks) nor package.py (L3, packaging); contract.py does not import package.py. The facade parts.py re-exports all
 # three, so neither of them may import it back.
 LAYER_FORBIDDEN = {
-    f'{CNV}/model.py': {'contract', 'package', 'parts'},
-    f'{CNV}/contract.py': {'package', 'parts'},
+    f'{CNV}/modkit/model.py': {'modkit.contract', 'modkit.package', 'modkit.parts'},
+    f'{CNV}/modkit/contract.py': {'modkit.package', 'modkit.parts'},
 }
 
 
@@ -194,7 +207,8 @@ def test_g_layers_model_and_contract_do_not_import_upwards():
     files = _tracked()
     for rel, forbidden in LAYER_FORBIDDEN.items():
         assert rel in files, f'{rel} is not tracked, the guard would pass vacuously'
-        bad = _imported_tops(_read(rel)) & forbidden
+        bad = {n for _, full in _imported_full(_read(rel)) for n in full
+               if n in forbidden or n.rsplit('.', 1)[0] in forbidden}
         assert not bad, f'{rel} imports {sorted(bad)}: the dependency direction is model <- contract <- package'
 
 
@@ -204,23 +218,24 @@ def test_g_layers_model_and_contract_do_not_import_upwards():
 # (tests/guards/test_kernel.py PRIVATE_NAMES; a boundary module, docs/engine/sim-layers.md 1). labpaths and
 # terrain_rules come in through engine.data.source, which loads them by file (D 12-09 S9 tails).
 ENGINE_FREE = {'engine', 'numpy', 'scipy', 'skimage'}
-ENGINE_OUTSIDE = {'modelpin': {'ai/consts.py'}}
+ENGINE_OUTSIDE = {'simhost.modelpin': {'ai/consts.py'}}
 
 
 def engine_breaks(sources):
     """(file, name) for an import of an engine file (path relative to engine/) the lists above do not allow."""
     import sys
-    return sorted((f, t) for f, src in sources.items() for t in _imported_tops(src)
-                  if t not in ENGINE_FREE and t not in sys.stdlib_module_names and f not in ENGINE_OUTSIDE.get(t, ()))
+    return sorted((f, t) for f, src in sources.items() for t, full in _imported_full(src)
+                  if t not in ENGINE_FREE and t not in sys.stdlib_module_names
+                  and not all(f in ENGINE_OUTSIDE.get(n, ()) for n in full))
 
 
 def test_g_engine_imports_nothing_above_it():
     eng = f'{CNV}/engine/'
     src = {f[len(eng):]: _read(f) for f in _under(_tracked(), eng[:-1], '.py')}
     assert not engine_breaks(src), 'engine imports a layer above it: pass it in instead (a port)'
-    assert engine_breaks({'objects/path.py': 'def f():\n    import platmap\n', 'ai/hunt.py': 'import modelpin\n',
-                          'x.py': 'from simsmall import order\n'}) == \
-        [('ai/hunt.py', 'modelpin'), ('objects/path.py', 'platmap'), ('x.py', 'simsmall')]
+    assert engine_breaks({'objects/path.py': 'def f():\n    import platmap\n', 'ai/hunt.py': 'from simhost import modelpin\n',
+                          'x.py': 'from simhost.simsmall import order\n'}) == \
+        [('ai/hunt.py', 'simhost'), ('objects/path.py', 'platmap'), ('x.py', 'simhost')]
 
 
 # G7 (ADR 0016): importing the packaging chain changes nothing. make_campnew4/6/7/18 used to point make_campnew2 at

@@ -82,12 +82,12 @@ OVER_THE_RUN = {'engine.state.snapshot', 'engine.state.ai_snapshot', 'engine.sta
 # engine.ports.readonly: the read-only views those ports hand out (review 1119z P2 #2); read by them and simrecord
 # only, no part of the player's run (it was in LAYER_OF and the inventory guard counted its strings as uncounted).
 # engine.ports.capability: the capability table (ADR 0045) Observe.capabilities reads; imports nothing of the engine.
-BOUNDARY = {'engine.ports.ai', 'engine.ports.capability', 'engine.ports.observe', 'engine.ports.readonly', 'modelpin'}
+BOUNDARY = {'engine.ports.ai', 'engine.ports.capability', 'engine.ports.observe', 'engine.ports.readonly', 'simhost.modelpin'}
 
 
 def ai_import_breaks(mods=None, source=None):
     """(module, imported) for each simulator module outside AI_SIDE that imports one inside it (lazily too)."""
-    mods = sorted((set(LAYER_OF) | set(SIM_PARTS) | {'simproxy'}) - AI_SIDE) if mods is None else mods
+    mods = sorted((set(LAYER_OF) | set(SIM_PARTS) | {'simhost.simproxy'}) - AI_SIDE) if mods is None else mods
     return [(m, n) for m in mods for n in _imports(ast.parse(source) if source is not None else _tree(m))
             if n in AI_SIDE]
 
@@ -103,20 +103,20 @@ WORLD_TAKERS = {'engine.objects.heal', 'engine.objects.mine', 'engine.players.mo
                 'engine.objects.level', 'engine.ai.pullback', 'engine.combat.sweeps',
                 'engine.objects.garrison', 'engine.objects.infiltrator', 'engine.objects.repair', 'engine.objects.bridge',
                 *AI_BRAIN,
-                'simproxy', 'engine.players.production'}
+                'simhost.simproxy', 'engine.players.production'}
 # (simpullback, L8 -- the AI tactics' pullback adapter -- is not in LAYER_OF for simmicro's reason: only simai imports it)
 
 # modules that reach their host beyond the world through a Peers loan: every `peers.X` they read is in their PEERS
 PEER_TAKERS = {'engine.orders.order', 'engine.orders.ability', 'engine.orders.hunt', 'engine.orders.seq', 'engine.combat.host',
                'engine.ai.pullback', 'engine.combat.sweeps', 'engine.objects.infiltrator',
                *AI_BRAIN,
-               'simproxy', 'engine.players.production'}
+               'simhost.simproxy', 'engine.players.production'}
 # (simai, step 9d-2: a world and peers taker holding them as self.world / self.peers; since R3 13f-2d it names no
 # sim -- a target object is a kernel Thing, the run is simai_run.py)
 SIM_NAMES_UNTIL_10 = {}
 # (simproxy, step 9d: the same for SimWorld; it makes the Sim (sim.Sim, sim.LEVELS for main's --level) as an entry
 # point, which stays after step 10 -- only its sim.Body goes then)
-SIM_NAMES_UNTIL_10['simproxy'] = {'Body', 'Sim', 'LEVELS'}
+SIM_NAMES_UNTIL_10['simhost.simproxy'] = {'Body', 'Sim', 'LEVELS'}
 
 # field -> the one file that may assign it (rule 3), for the blocks moved so far. Not yet the money dicts (money,
 # income, money_cap): scripts, selling, production, repairs, spies and simai still write them directly (simmoney.py)
@@ -166,7 +166,7 @@ def _ai_tree():
 # The Sim and its parts (work/re/sim_split/a_sim_split_plan.md: mixins in lab/core/simparts/): module -> class.
 # A cluster moved out adds its part here; every guard that reads "the Sim class" reads them all (sim_classes), so a
 # method moved out is still counted, and still seen.
-SIM_PARTS = {'sim': 'Sim', 'simparts.show': 'ShowPart', 'simparts.observe': 'ObservePart',
+SIM_PARTS = {'simhost.sim': 'Sim', 'simparts.show': 'ShowPart', 'simparts.observe': 'ObservePart',
              'simparts.teams': 'TeamsPart', 'simparts.vision': 'VisionPart', 'simparts.players': 'PlayersPart',
              'simparts.fight': 'FightPart'}
 
@@ -174,7 +174,7 @@ SIM_PARTS = {'sim': 'Sim', 'simparts.show': 'ShowPart', 'simparts.observe': 'Obs
 def sim_classes(source=None, sources=None, parts=None):
     """[(tree, ClassDef)] of the Sim and its parts. source: sim.py's text; sources: {module: text}; both in place of
     the files (the self-tests); parts in place of SIM_PARTS."""
-    sources = dict(sources or {}, **({'sim': source} if source is not None else {}))
+    sources = dict(sources or {}, **({'simhost.sim': source} if source is not None else {}))
     out = []
     for mod, name in (parts or SIM_PARTS).items():
         tree = ast.parse(sources[mod]) if mod in sources else _tree(mod)
@@ -275,7 +275,7 @@ def test_import_guard_bites():
     """Mutation check: a layer that imported one above it, or sim, would be caught."""
     assert ('engine.players.tech', 'engine.data.units', 'L4 imports L5') in import_breaks({**LAYER_OF, 'engine.data.units': 5})
     assert any(b[0] == 'engine.objects.jet' and b[1] == 'engine.objects.topple' for b in import_breaks({**LAYER_OF, 'engine.objects.topple': 3}))
-    assert ('engine.ai.consts', 'modelpin', 'not layered') in import_breaks(boundary=BOUNDARY - {'modelpin'})
+    assert ('engine.ai.consts', 'simhost.modelpin', 'not layered') in import_breaks(boundary=BOUNDARY - {'simhost.modelpin'})
     assert ('engine.ports.observe', 'engine.kernel.module', 'L0 imports L3') in \
         import_breaks({**LAYER_OF, 'engine.kernel.module': 3})
 
@@ -494,7 +494,7 @@ def test_move_tail_guard_bites():
 
 # the skirmish AI and the player proxy (L8, step 9d): they play the Sim through its methods; a field of it they
 # changed would bypass the field's owner (simmoney's wallet, the team registry, the AI's personalities, the sight)
-HOST_USERS = (*AI_BRAIN, 'simproxy')
+HOST_USERS = (*AI_BRAIN, 'simhost.simproxy')
 MUTATORS = {'append', 'pop', 'update', 'add', 'setdefault', 'remove', 'discard', 'clear', 'extend', 'insert'}
 # what the two hold of the Sim: itself, the world API, the Peers loan, and the AI port's Settings (R3 13f-2a: the
 # mission's AI settings, read through; its two writes are its methods) and PlayerSystems (13f-2c: the production
@@ -670,7 +670,7 @@ def test_the_ai_reads_its_host_through_world_and_peers():
 
 
 def test_the_proxy_reads_its_sim_through_world_and_peers():
-    assert not ai_sim_breaks(mod='simproxy', raw=PROXY_RAW_SIM)
+    assert not ai_sim_breaks(mod='simhost.simproxy', raw=PROXY_RAW_SIM)
 
 
 def test_proxy_read_guard_bites():
@@ -680,12 +680,12 @@ def test_proxy_read_guard_bites():
     for old, new in (('return self.peers.input and', 'return self.sim.input and'),
                      ('    world = w.world\n', '    world = w.sim\n')):
         assert old in src
-        assert ai_sim_breaks(src.replace(old, new), 'simproxy', PROXY_RAW_SIM)
-    assert peer_breaks(['simproxy'], src.replace('self.peers.offers(', 'self.peers.order_move(')) == \
-        [('simproxy', 'order_move')]
-    assert world_breaks(['simproxy'], src.replace('self.world.point(block)', 'self.world.timers(block)')) == \
-        [('simproxy', 'timers')]
-    assert world_breaks(['simproxy'], src.replace('simworld.CIV', 'sim.CIV')) == [('simproxy', 'sim')] * 3
+        assert ai_sim_breaks(src.replace(old, new), 'simhost.simproxy', PROXY_RAW_SIM)
+    assert peer_breaks(['simhost.simproxy'], src.replace('self.peers.offers(', 'self.peers.order_move(')) == \
+        [('simhost.simproxy', 'order_move')]
+    assert world_breaks(['simhost.simproxy'], src.replace('self.world.point(block)', 'self.world.timers(block)')) == \
+        [('simhost.simproxy', 'timers')]
+    assert world_breaks(['simhost.simproxy'], src.replace('simworld.CIV', 'sim.CIV')) == [('simhost.simproxy', 'sim')] * 3
 
 
 def test_ai_read_guard_bites():
@@ -698,8 +698,8 @@ def test_ai_read_guard_bites():
     assert peer_breaks(['engine.ai.core'], src.replace('peers.money', 'peers.order_move')) == [('engine.ai.core', 'order_move')]
     assert world_breaks(['engine.ai.core'], "def f(self):\n    return self.world.order_move, sim.Body\n") == \
         [('engine.ai.core', 'order_move'), ('engine.ai.core', 'sim')]         # R3 13f-2d: simai names no sim, Body neither
-    assert world_breaks(['simproxy'], "def f(self):\n    return sim.Body\n") == []
-    assert world_breaks(['simproxy'], "def f(self):\n    return sim.Thing\n") == [('simproxy', 'sim')]
+    assert world_breaks(['simhost.simproxy'], "def f(self):\n    return sim.Body\n") == []
+    assert world_breaks(['simhost.simproxy'], "def f(self):\n    return sim.Thing\n") == [('simhost.simproxy', 'sim')]
     assert host_write_breaks(('engine.ai.core',), "class B:\n    def f(self):\n        self.world.money[p] = 3\n") == \
         [('engine.ai.core', 'money')]
 

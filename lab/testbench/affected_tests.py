@@ -13,7 +13,7 @@ Use (from the repository root; the map lives in <WORK>/testmap/, outside git):
 
 Build / refresh the map (a parallel full run with per-test coverage contexts, then store it):
 
-    python -X utf8 -m pytest tests -n <workers> -p no:cacheprovider --cov=experimental \
+    python -X utf8 -m pytest tests -n <workers> -p no:cacheprovider --cov=lab \
         --cov=<engine model dir> --cov-context=test --cov-report= -q --junitxml=work/logs/junit.xml
     python -X utf8 lab/testbench/affected_tests.py --save-coverage .coverage --save-durations work/logs/junit.xml
 
@@ -405,7 +405,7 @@ def name_fallback(path, tests_dir_files):
 FACADE = 'lab/core/simhost/sim.py'      # the Sim facade: importing it does not count as importing the parts it imports
 CNV = 'lab/core'
 BENCH_LEAF = re.compile(rf'{CNV}/benches/[^/]+/[^/]+/(checks\.py|scenes\.py|readings\.toml)$')
-RUN_ENDS = ('sim', 'simproxy')          # simcoverage.RUN_ENDS: the player-style run
+RUN_ENDS = ('simhost.sim', 'simhost.simproxy')          # simcoverage.RUN_ENDS: the player-style run
 SEARCH = (CNV, 'lab/campaign', '', 'tests')    # where a bare import is looked for after the importer's folder
 SKIP_DIRS = {'__pycache__', 'archive', 'node_modules'}
 PY_STRING = re.compile(r'^(?:[\w./\\-]*[/\\])?([A-Za-z_]\w*)\.py$')     # 'engine/ai/core.py', 'lab/core/engine/ai/core.py'
@@ -594,7 +594,7 @@ class ImportGraph:
         if '_sim' not in self.__dict__:
             def sims(p):
                 return {x for x in self.imports.get(p, ()) if is_sim_path(x)}
-            ends = [CNV + '/%s.py' % m for m in RUN_ENDS]
+            ends = [CNV + '/%s.py' % m.replace('.', '/') for m in RUN_ENDS]
             seen, todo = set(), list(ends)
             while todo:
                 m = todo.pop()
@@ -608,10 +608,10 @@ class ImportGraph:
         return self._sim
 
     def part_names(self, facade_source):
-        """{name in sim.py: part module} for the parts (sim_files but the facade): a bare part under its own name
-        (simheal), and every name the facade binds to a part (`from engine.objects import heal as simheal`)."""
-        names = {module_name(p) for p in self.sim_files()} - {'sim'}
-        out = {n: n for n in names if '.' not in n}
+        """{name in sim.py: part module} for the parts (sim_files but the facade): a sim*.py of enginefiles.HOSTS under its
+        own name (simhost.simproxy), and every name the facade binds to a part (`from engine.objects import heal as simheal`)."""
+        names = {module_name(p) for p in self.sim_files()} - {'simhost.sim'}
+        out = {n: n for n in names if n.count('.') == 1 and n.split('.')[0] in enginefiles.HOSTS}
         if facade_source is not None and facade_source.tree is not None:
             bound = enginefiles.bindings(facade_source.tree, os.path.join(self.root, CNV))
             out.update({local: m for local, m in bound.items() if m in names})
@@ -660,7 +660,7 @@ def facade_parts(source, lines, parts):
     part module, under the method's name; a module-level `import simX` / `from simX import ...` line lives in simX,
     under the imported names (`from engine.objects import heal` lives in engine.objects.heal, under no name). Every
     other non-blank line is code still in sim.py: left for the coverage map. parts: {name in sim.py: part module}
-    (ImportGraph.part_names), or a set of bare part names (each its own module)."""
+    (ImportGraph.part_names), or a set of part module names."""
     found, left = {}, set()
     if source is None or source.tree is None:
         return found, set(lines)

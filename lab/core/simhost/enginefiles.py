@@ -6,7 +6,7 @@ A simulator module is named the way the code imports it: a bare `simheal` (a fil
 are today) or a full `engine.objects.heal` (lab/core/engine/objects/heal.py, where step 10 moves the parts).
 Both forms are read: `import a.b.c`, `import a.b.c as x`, `from a.b import c` (c a module of a/b) and
 `from a.b import name` (a name of module a.b), at the top or inside a function. Nothing is listed by hand: the
-simulator's files are sim*.py at the top of lab/core and every .py under lab/core/engine.
+simulator's files are sim*.py in lab/core/{simhost,analysis,audit} and every .py under lab/core/engine.
 
 Standard library only, no sys.path edit: tools load this file by its path."""
 import ast
@@ -15,11 +15,13 @@ import os
 CNV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGE = 'engine'          # the package the simulator's parts move into (step 10); not there yet is fine
 PARTS = 'simparts'          # the Sim's mixins (work/re/sim_split/a_sim_split_plan.md); not there yet is fine
+HOSTS = ('simhost', 'analysis', 'audit')    # where the top-level sim*.py went (ADR 0050)
 
 
 def is_engine_rel(rel):
     """Is this path (relative to lab/core, '/' separated) one of the simulator's files?"""
-    return rel.endswith('.py') and (('/' not in rel and rel.startswith('sim')) or rel.startswith(PACKAGE + '/')
+    top, _, leaf = rel.rpartition('/')
+    return rel.endswith('.py') and ((top in HOSTS and leaf.startswith('sim')) or rel.startswith(PACKAGE + '/')
                                     or rel.startswith(PARTS + '/'))
 
 
@@ -44,7 +46,8 @@ def name_of(path, cnv=CNV):
 
 def files(cnv=CNV):
     """Every file of the simulator's source (sim*.py at the top, everything under engine/), sorted."""
-    out = [os.path.join(cnv, f) for f in os.listdir(cnv) if is_engine_rel(f)]
+    out = [os.path.join(cnv, h, f) for h in HOSTS if os.path.isdir(os.path.join(cnv, h))
+           for f in os.listdir(os.path.join(cnv, h)) if is_engine_rel(f'{h}/{f}')]
     for top in (PACKAGE, PARTS):
         for d, dirs, fs in os.walk(os.path.join(cnv, top)):
             dirs[:] = sorted(x for x in dirs if x != '__pycache__')

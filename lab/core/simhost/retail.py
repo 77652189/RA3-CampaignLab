@@ -24,8 +24,10 @@ import dataclasses
 import functools
 import os
 import struct
+import sys
 
-from simhost import sim  # first: it puts lab/campaign on sys.path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # run as a script: lab/core on the path
+from simhost import sim  # noqa: E402  (first: it puts lab/campaign on sys.path)
 import mapstudy  # noqa: E402
 import mapterrain  # noqa: E402
 import mapxml  # noqa: E402

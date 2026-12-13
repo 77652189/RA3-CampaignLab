@@ -120,7 +120,8 @@ def test_a_fresh_process_reads_a_file_of_this_shape(tmp_path):
     path = str(tmp_path / 's.json.gz')
     snapfile.save(path, {'a': 1}, task='t')
     cnv = Path(__file__).resolve().parents[2] / 'lab' / 'core'
-    code = ('import sys, snapfile, engine.state.snapshot as simsnap; assert "engine.modules" not in sys.modules; '
+    code = ('import sys, engine.state.snapshot as simsnap; from simhost import snapfile; '
+            'assert "engine.modules" not in sys.modules; '
             'print(snapfile.load(sys.argv[1])[0]["task"], simsnap.version())')
     out = subprocess.run([sys.executable, '-B', '-X', 'utf8', '-c', code, path], capture_output=True, text=True,
                          env={**os.environ, 'PYTHONPATH': str(cnv)}, timeout=300)

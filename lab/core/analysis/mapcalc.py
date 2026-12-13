@@ -24,7 +24,8 @@ import tempfile
 
 import numpy as np
 
-from simhost import sim  # noqa: I001  (first: it puts lab/core and campaign on the path)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # run as a script: lab/core on the path
+from simhost import sim  # noqa: I001,E402  (first: it puts lab/core and campaign on the path)
 from simhost import retail
 import terrain_rules
 from engine.ports.observe import Observe

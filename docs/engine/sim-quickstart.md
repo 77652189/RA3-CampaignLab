@@ -8,9 +8,9 @@
 
 ```python
 import sys; sys.path.insert(0, 'lab/core')        # 在仓库根目录运行
-from simsmall import small_world, order, run_until
+from simhost.simsmall import small_world, order, run_until
 from engine.ports.observe import Observe
-from glossary import template                              # 中文名 -> 原版模板名
+from plans.glossary import template                              # 中文名 -> 原版模板名
 
 PK, CON = template('维和步兵', '盟军'), template('动员兵', '苏联')
 pks, cons = [f'pk{i}' for i in range(6)], [f'con{i}' for i in range(5)]
@@ -36,9 +36,9 @@ print(f'{s.t:.1f} 秒  楼 {house.hp:.0f}/{house.max_hp:.0f}  楼里 {len(obs.co
 
 ```python
 import sys; sys.path.insert(0, 'lab/core')
-from simsmall import small_world, order, run_until
+from simhost.simsmall import small_world, order, run_until
 from engine.ports.observe import Observe
-from glossary import template
+from plans.glossary import template
 
 PK, CON = template('维和步兵', '盟军'), template('动员兵', '苏联')
 pks, cons = [f'pk{i}' for i in range(6)], [f'con{i}' for i in range(5)]

@@ -59,7 +59,7 @@ def test_ai_plan_lines_are_events_with_the_whole_team_name_and_points(tmp_path):
 
 
 def test_the_ai_plan_summary_has_each_team_change_the_orders_sent_and_the_asks(tmp_path, monkeypatch):
-    spec = importlib.util.spec_from_file_location('gameside.play', Path(teamlog.__file__).parent / 'gameside/play.py')
+    spec = importlib.util.spec_from_file_location('gameside.play', Path(teamlog.__file__).parent / 'play.py')
     play = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(play)
     monkeypatch.setattr(play, 'template_names', lambda: {'xab': 'Tank', 'xcd': 'Dog', 'xef': 'ScoutAircraft'})
@@ -85,7 +85,7 @@ def test_the_ai_plan_summary_has_each_team_change_the_orders_sent_and_the_asks(t
 
 
 def test_beats_cut_where_a_script_first_fires_and_count_what_happened_in_each(tmp_path):
-    spec = importlib.util.spec_from_file_location('gameside.play', Path(teamlog.__file__).parent / 'gameside/play.py')
+    spec = importlib.util.spec_from_file_location('gameside.play', Path(teamlog.__file__).parent / 'play.py')
     play = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(play)
     log = tmp_path / 'ra3ext.log'

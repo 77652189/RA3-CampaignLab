@@ -28,9 +28,24 @@ RAW_ATTRS = RAW | {'eng', '_w'}         # ... and attributes (`eng` is also the 
                                         # Observe holds: a reader going round the port through it)
 
 
+PACKAGES = ('plans', 'modkit', 'simhost', 'analysis', 'audit', 'gameside')     # ADR 0050: namespaces, not modules
+
+
 def simulator_modules():
-    """Top-level module names that are the simulator's (every .py and package in lab/core)."""
-    return set(_layers.LAYER_OF) | {p.stem for p in CNV.glob('*.py')} | {p.name for p in CNV.iterdir() if (p / '__init__.py').exists()}
+    """Module names that are the simulator's: every .py and package in lab/core, the files of ADR 0050's six
+    packages by their full name (simhost.sim)."""
+    return set(_layers.LAYER_OF) | {p.stem for p in CNV.glob('*.py')} | \
+        {p.name for p in CNV.iterdir() if (p / '__init__.py').exists() and p.name not in PACKAGES} | \
+        {f'{h}.{p.stem}' for h in PACKAGES for p in (CNV / h).glob('*.py') if p.stem != '__init__'}
+
+
+def _imported(node):
+    """The module names an import statement names: `from plans import ctx` gives plans.ctx (ctx a module), `from
+    a.b import name` gives a.b."""
+    if isinstance(node, ast.Import):
+        return [a.name for a in node.names]
+    return [f'{node.module}.{a.name}' if _layers.enginefiles.file_of(f'{node.module}.{a.name}') else node.module
+            for a in node.names]
 
 
 def _functions(tree):
@@ -58,10 +73,8 @@ def import_breaks(src, sim=None, harness=HARNESS):
     where = _functions(tree)
     out = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            names = [a.name for a in node.names]
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            names = [node.module]
+        if isinstance(node, ast.Import) or isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names = _imported(node)
         else:
             continue
         for n in names:
@@ -151,16 +164,16 @@ def harness(path):
 # simbench's build is the check's mission data.
 READERS = {
     CNV / 'simhost/simrecord.py': set(),
-    CNV / 'analysis/simshow.py': {'ctx', 'model', 'strip'},
+    CNV / 'analysis/simshow.py': {'plans.ctx', 'modkit.model', 'analysis.strip'},
     AUTOPLAY / 'autoplay.py': set(),
     AUTOPLAY / 'players.py': {'engine.data.units'},
-    CNV / 'analysis/offline.py': {'glossary', 'engine.data.units'},
-    CNV / 'analysis/graybox.py': {'offline', 'engine.data.units'},
-    CNV / 'analysis/graybox_cards.py': {'glossary', 'graybox', 'offline', 'engine.data.units'},
-    CNV / 'simhost/simbench.py': {'build'},
-    CNV / 'simhost/simchecks.py': {'build'},
-    PLAYCHECK: {'build', 'model', 'parts', 'engine.data.units'},
-    MAPPAGE: {'contract', 'parts', 'resources'},
+    CNV / 'analysis/offline.py': {'plans.glossary', 'engine.data.units'},
+    CNV / 'analysis/graybox.py': {'analysis.offline', 'engine.data.units'},
+    CNV / 'analysis/graybox_cards.py': {'plans.glossary', 'analysis.graybox', 'analysis.offline', 'engine.data.units'},
+    CNV / 'simhost/simbench.py': {'modkit.build'},
+    CNV / 'simhost/simchecks.py': {'modkit.build'},
+    PLAYCHECK: {'modkit.build', 'modkit.model', 'modkit.parts', 'engine.data.units'},
+    MAPPAGE: {'modkit.contract', 'modkit.parts', 'modkit.resources'},
 }
 
 # These functions use the local name `s` for mission scripts, map sites, or preview steps.
@@ -183,11 +196,13 @@ READER_PARTS = [(GAME, 'Play', set()), (GAME, 'Picture', {'engine.data.units'}),
 
 # What makes or hands out a world (a sim.Sim): a file outside the simulator that imports one of these, or loads one by
 # file (`_load('sim', ...)`), touches the world and must be a reader or in EXEMPT.
-WORLD_MAKERS = {'sim', 'engine.ai.core', 'simai_run', 'simproxy', 'retail', 'simsmall'}
+WORLD_MAKERS = {'simhost.sim', 'engine.ai.core', 'simhost.simai_run', 'simhost.simproxy', 'simhost.retail',
+                'simhost.simsmall'}
+LOADED_AS = {m.rpartition('.')[2] for m in WORLD_MAKERS if m.startswith('simhost.')}  # a loader's own module name
 _spec = importlib.util.spec_from_file_location('test_sim_layers_registry_p', ROOT / 'tests' / 'test_sim_layers.py')
 _layers = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_layers)
-SIMULATOR = set(_layers.LAYER_OF) | {'sim'}     # the simulator's own files (they hold the world by design)
+SIMULATOR = set(_layers.LAYER_OF) | {'simhost.sim'}     # the simulator's own files (they hold the world by design)
 
 
 LOADERS = {'_load', 'load', 'import_module', 'spec_from_file_location', '__import__'}
@@ -202,13 +217,13 @@ def uses_world(src):
     """True when the source imports a world maker or loads one by name or file (a loader call whose first argument
     is its module name)."""
     for node in ast.walk(ast.parse(src)):
-        if isinstance(node, ast.Import):
-            names = [a.name for a in node.names]
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            names = [node.module]
+        if isinstance(node, ast.Import) or isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names = _imported(node)
         elif isinstance(node, ast.Call) and _called(node) in LOADERS and node.args \
                 and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
             names = [node.args[0].value]
+            if names[0] in LOADED_AS:
+                return True
         else:
             continue
         if any(n in WORLD_MAKERS or n.split('.')[0] in WORLD_MAKERS for n in names):
@@ -222,7 +237,7 @@ def outside_files():
     for p in sorted(EXP.rglob('*.py')):
         if 'archive' in p.relative_to(EXP).parts or (CNV / 'engine') in p.parents:
             continue
-        if p.parent == CNV and p.stem in SIMULATOR:
+        if CNV in p.parents and _layers.enginefiles.name_of(str(p)) in SIMULATOR:
             continue
         out.append(p)
     return out
@@ -286,10 +301,10 @@ def test_the_exemption_table_is_whole():
 
 def test_a_world_user_outside_the_table_is_found():
     planted = CNV / 'planted_reader.py'
-    assert unlisted({planted: 'def f():\n    import sim\n    return sim.Sim(None).bodies\n'})
+    assert unlisted({planted: 'def f():\n    from simhost import sim\n    return sim.Sim(None).bodies\n'})
     assert unlisted({planted: "x = _load('sim', 'simhost/sim.py')\n"})
-    assert unlisted({planted: 'from simproxy import LEADS\n'})
-    assert not unlisted({planted: 'import build\n'})
+    assert unlisted({planted: 'from simhost.simproxy import LEADS\n'})
+    assert not unlisted({planted: 'from modkit import build\n'})
     assert unlisted({planted: "import importlib\nm = importlib.import_module('engine.ai.core')\n"})
     assert not unlisted({planted: "SIM = 'simhost/sim.py'\n"})
     assert not unlisted({planted: "ok = rel.startswith('sim')\n"})
@@ -306,33 +321,33 @@ def test_a_world_user_outside_the_table_is_found():
 def test_planted_breaks_in_the_other_readers_are_found():
     harness, allowed = spec(CNV / 'analysis/simshow.py')
     src = (CNV / 'analysis/simshow.py').read_text(encoding='utf-8')
-    assert reader_breaks(src + '\nimport sim\n', harness, allowed)
+    assert reader_breaks(src + '\nfrom simhost import sim\n', harness, allowed)
     assert reader_breaks(src.replace('for b in obs.living()', 'for b in self.obs._w.bodies.values()'), harness, allowed)
-    assert not reader_breaks(src + '\ndef run():\n    import sim\n', harness, allowed)
+    assert not reader_breaks(src + '\ndef run():\n    from simhost import sim\n', harness, allowed)
     harness, allowed = spec(AUTOPLAY / 'autoplay.py')
     src = (AUTOPLAY / 'autoplay.py').read_text(encoding='utf-8')
     assert reader_breaks(src.replace('obs = self.obs', 's = self.obs'), harness, allowed)
     assert reader_breaks(src.replace('obs.fresh_sight()', 'sim.CIV'), harness, allowed)
     harness, allowed = spec(AUTOPLAY / 'players.py')
     src = (AUTOPLAY / 'players.py').read_text(encoding='utf-8')
-    assert reader_breaks(src + '\nimport sim\n', harness, allowed)
+    assert reader_breaks(src + '\nfrom simhost import sim\n', harness, allowed)
     assert reader_breaks(src.replace('obs.can_hit(w, f.body)', 'view.s.can_hit(w, f.body)'), harness, allowed)
     harness, allowed = spec(CNV / 'analysis/offline.py')
     src = (CNV / 'analysis/offline.py').read_text(encoding='utf-8')
-    assert reader_breaks(src + '\nimport sim\n', harness, allowed)
+    assert reader_breaks(src + '\nfrom simhost import sim\n', harness, allowed)
     assert reader_breaks(src.replace('obs.ground_z(vx, vy)', 's.ground.z(vx, vy)'), harness, allowed)
     assert reader_breaks(src.replace("'段：' + '，'.join(f'{n} {mmss(t)}'", "'段：' + '，'.join(f'{n} {sim.mmss(t)}'"),
                          harness, allowed)
     harness, allowed = spec(CNV / 'analysis/graybox_cards.py')
     src = (CNV / 'analysis/graybox_cards.py').read_text(encoding='utf-8')
     assert reader_breaks(src.replace("wall = obs.specimen(", "wall = obs._w.bodies.get("), harness, allowed)
-    assert reader_breaks(src + '\nimport plan\n', harness, allowed)
+    assert reader_breaks(src + '\nfrom plans import plan\n', harness, allowed)
     play = part_src(GAME, 'Play')
     assert raw_breaks(play.replace('obs = self.obs', 's = self.obs'))
     picture = part_src(GAME, 'Picture')
     assert reader_breaks(picture.replace('clock=mmss(t)', 'clock=sim.mmss(t)'), set(), {'engine.data.units'})
     assert reader_breaks(picture.replace('shape = obs.blocks(b)', 'shape = obs._w.blocks(b)'), set(), {'engine.data.units'})
-    assert reader_breaks(picture.replace('import engine.data.units as simunits', 'import engine.data.units as simunits\n        import sim'), set(), {'engine.data.units'})
+    assert reader_breaks(picture.replace('import engine.data.units as simunits', 'import engine.data.units as simunits\n        from simhost import sim'), set(), {'engine.data.units'})
     assert reader_breaks(picture.replace('readings = ex.readings()', 'readings = self.s.executor.readings()'),
                          set(), {'engine.data.units'})
     assert reader_breaks(part_src(GAME, 'key_times').replace('ending = obs.ending()', 's = obs; ending = s.ending'),
@@ -342,7 +357,7 @@ def test_planted_breaks_in_the_other_readers_are_found():
     src = (CNV / 'simhost/simbench.py').read_text(encoding='utf-8')
     for planted in (src.replace('in obs.series() if', 'in obs._w.series if'),
                     src.replace("b = obs.thing(m.role('engineer').name)", "b = obs._w.bodies[m.role('engineer').name]"),
-                    src.replace('    import build\n    if check', '    import build\n    import sim\n    if check')):
+                    src.replace('    from modkit import build\n    if check', '    from modkit import build\n    from simhost import sim\n    if check')):
         assert planted != src and reader_breaks(planted, harness, allowed)
     harness, allowed = spec(CNV / 'simhost/simchecks.py')
     src = (CNV / 'simhost/simchecks.py').read_text(encoding='utf-8')
@@ -366,9 +381,9 @@ def test_simrecord_holds_no_raw_world():
 
 def test_planted_breaks_are_found():
     src = _src()
-    assert import_breaks(src + '\nimport sim\n')
+    assert import_breaks(src + '\nfrom simhost import sim\n')
     assert import_breaks(src + '\ndef f():\n    from engine.kernel import module\n')
-    assert not import_breaks(src + '\ndef run_task():\n    import sim\n')
+    assert not import_breaks(src + '\ndef run_task():\n    from simhost import sim\n')
     planted = src.replace("parts = [f'{where} t={o.t!r}']", "parts = [f'{where} t={o.t!r}'] + list(self.s.bodies)")
     assert planted != src and raw_breaks(planted)
     assert raw_breaks(src + '\ndef g(s):\n    return 1\n')

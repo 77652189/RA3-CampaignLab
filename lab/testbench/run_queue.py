@@ -64,8 +64,8 @@ def listing(prefix):
     # in a child started in lab/core (python -c puts its cwd first on the path; no -I for that reason), so this
     # file needs no sys.path edit of its own (tests/test_architecture.py G4 ratchet)
     code = ('import json, sys\n'
-            'import parts  # noqa: F401  (puts lab/campaign on the path, as build.py does)\n'
-            'import registry\n'
+            'from modkit import parts  # noqa: F401  (puts lab/campaign on the path, as build.py does)\n'
+            'from modkit import registry\n'
             'out = []\n'
             'entries = [entry for name in registry.modules() if name.startswith("checks.")\n'
             '           or (name.startswith("benches.") and name.endswith(".checks"))\n'

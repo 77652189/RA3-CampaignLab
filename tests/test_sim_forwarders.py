@@ -66,7 +66,7 @@ FORWARDER_CALLS = {
     ('engine.script.cond_object', 'living'): 8, ('engine.script.cond_player', 'living'): 1, ('engine.script.cond_vision', 'living'): 3,
     ('engine.combat.host', 'living'): 3, ('engine.combat.meta_impact', 'living'): 1, ('engine.objects.garrison', 'living'): 1,
     ('engine.objects.infiltrator', 'living'): 2, ('engine.objects.mine', 'living'): 1, ('engine.objects.modifier', 'living'): 1,
-    ('engine.orders.order', 'living'): 3, ('engine.orders.ability', 'living'): 2, ('engine.orders.hunt', 'living'): 1, ('simproxy', 'living'): 3, ('engine.ai.pullback', 'living'): 1,
+    ('engine.orders.order', 'living'): 3, ('engine.orders.ability', 'living'): 2, ('engine.orders.hunt', 'living'): 1, ('simhost.simproxy', 'living'): 3, ('engine.ai.pullback', 'living'): 1,
     ('engine.objects.special', 'living'): 2, ('engine.combat.sweeps', 'living'): 1,
     ('engine.objects.path', 'living'): 2,       # claims / goal_off_nodes, moved off the Sim (R3 M5 3a)
     ('engine.world.living', 'living'): 1,       # the views' own method (_LivingViews.living), not the Sim's
@@ -129,16 +129,16 @@ SIM_SURFACE = {
                     'script t used*3 world*9',
     # A562 small.order / run_until (ADR 0045's 算): advance (推进) and commands (下令) are the verbs the SDK entry is
     # there to expose, allowed on purpose (总控 12-07); t / ending go through Observe
-    'simsmall': 'add advance bodies*2 commands world',
+    'simhost.simsmall': 'add advance bodies*2 commands world',
     'engine.world': 'bodies*4 world*2',
-    'simai_run': 'advance who',
-    'simbench': 'run waypoints',
-    'simbench_peak': 'advance*2 bodies*9 ending money move*2 order_build players step*2 t*4',
-    'simproxy': 'advance bodies*5 commands countdowns end ending ending_line enemy*3 forget_sight frame_now*2 guessed '
+    'simhost.simai_run': 'advance who',
+    'simhost.simbench': 'run waypoints',
+    'simhost.simbench_peak': 'advance*2 bodies*9 ending money move*2 order_build players step*2 t*4',
+    'simhost.simproxy': 'advance bodies*5 commands countdowns end ending ending_line enemy*3 forget_sight frame_now*2 guessed '
                 'human input label level*2 living*3 log*2 m*8 money note offers own players point*7 production '
                 'side_sees t timers*2 world',
-    'simrecord': 'advance*3 ending*2 report run*3 t*8 world*4',
-    'simshow': 'run',
+    'simhost.simrecord': 'advance*3 ending*2 report run*3 t*8 world*4',
+    'analysis.simshow': 'run',
 }
 RECEIVERS = {'sim', 's', 'w', 'world', 'host', 'peers', '_w'}
 
@@ -153,7 +153,7 @@ def block_functions():
     """Names of the functions and methods defined in the moved blocks (every simulator file but sim.py)."""
     out = set()
     for p in map(Path, enginefiles.files()):
-        if enginefiles.name_of(p) != 'sim':
+        if enginefiles.name_of(p) != 'simhost.sim':
             out |= {n.name for n in ast.walk(ast.parse(p.read_text(encoding='utf-8')))
                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
     return out
@@ -244,7 +244,7 @@ def test_forwarder_guard_bites():
     assert set(fw) == {'hop', 'wallet_earn'}
     part = "import engine.world.handle as simhop2\nclass HopPart:\n    def hop2(self, b):\n        return simhop2.free_name(self, b)\n"
     assert set(forwarders(sim_src, functions=set(), sources={'simparts.hop': part},     # one moved into a part, by
-                          parts={'sim': 'Sim', 'simparts.hop': 'HopPart'})) >= {'hop2'}  # that file's own import name
+                          parts={'simhost.sim': 'Sim', 'simparts.hop': 'HopPart'})) >= {'hop2'}  # that file's own import name
     layer = ("import simhop\n"
              "def f(world, peers):\n    world.hop(1)\n    peers.hop(2)\n    simhop.hop(3)\n    self.x.hop\n"
              "class C:\n    def g(self):\n        self.world.hop(4)\n        self.hop(5)\n")
@@ -288,7 +288,7 @@ def sim_surface(names=None, sources=None):
     kernel = world_names()
     out = collections.defaultdict(collections.Counter)
     for mod, text in sources.items():
-        for n in ast.walk(ast.parse(text)) if mod != 'sim' else ():
+        for n in ast.walk(ast.parse(text)) if mod != 'simhost.sim' else ():
             v = getattr(n, 'value', None)
             if isinstance(n, ast.Attribute) and n.attr in names and getattr(v, 'id', getattr(v, 'attr', None)) in RECEIVERS \
                     and not _module_world(mod, v, n.attr in kernel):
@@ -322,7 +322,7 @@ def test_sim_surface_guard_bites():
     is caught, by whichever receiver (review rr #8: counting names alone let both through); a stale list too."""
     found = sim_surface({'order_move', 't'},
                         {'engine.players.x': 'def f(sim, a):\n    sim.t\n    sim.t\n    a.order_move\n',
-                         'engine.ports.y': 'class P:\n    def g(self):\n        self._w.order_move\n', 'sim': 'sim.t\n'})
+                         'engine.ports.y': 'class P:\n    def g(self):\n        self._w.order_move\n', 'simhost.sim': 'sim.t\n'})
     assert found == {'engine.players': {'t': 2}, 'engine.ports': {'order_move': 1}}
     # a module's self.world: the World's living / used are not the Sim's; a Sim-only name still is, so is world.living
     mod = 'class M:\n    def u(self, world):\n        self.world.living()\n        self.world.used\n' \
