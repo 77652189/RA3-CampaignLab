@@ -787,5 +787,5 @@ def test_ge7_music_resumes_after_a_cue_and_endings_leave_the_end_to_the_library(
     assert got, r.stdout.strip()
     resumed, own_cue, long_line, fine = (int(x) for x in got.groups())
     assert resumed >= 1 and own_cue >= 1 and long_line >= 1 and fine == 0, r.stdout.strip()
-    src = _read(f'{CNV}/plan.py')
+    src = _read(f'{CNV}/plans/plan.py')
     assert "self.cue('胜利')" not in src and "self.cue('失败')" not in src, 'the library plays the end music (E7-7)'
