@@ -520,7 +520,8 @@ class Commands:
                 if cmd.arg('drop_target'):
                     b.goal = None
                 r.order.order_move(w, r.peers, b, where, attacking, face=face, on_grid=grid,
-                                   exact=cmd.arg('exact', False))   # the AI's crush move (SimAI.order)
+                                   exact=cmd.arg('exact', False),   # the AI's crush move (SimAI.order)
+                                   around=cmd.arg('around', False))
         return True, ''
 
     def _attack(self, cmd):

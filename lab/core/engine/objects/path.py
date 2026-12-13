@@ -533,7 +533,7 @@ def goal_off_nodes(world, b, want):
     return min(spots, key=lambda s: (s[0] - want[0]) ** 2 + (s[1] - want[1]) ** 2)
 
 
-def free_spot(world, b, want, held, on_grid=False):
+def free_spot(world, b, want, held, on_grid=False, around=False):
     """simpath.spot (L2: the goal snapped to the grid by b's footprint, off the spots `held`; bench engine_drop):
     aircraft in the air, or no spot (none free, or `want` off its ground: the way finder's closest point decides,
     R7) -> `want`."""
@@ -544,8 +544,11 @@ def free_spot(world, b, want, held, on_grid=False):
     # a goal on a building (the AI's StaticDefense attack-moves to the structure's own point): its men stand round it
     # in the rings' order, not stacked on its centre (B 12-13: seed 2 s364, the whole team on the war factory's
     # centre, 8 dead to one precision strike). INFERRED: the bench's idle defence teams centre 3-20 off the structure
-    # (CampAIvAIVid_mcp_1213_031702 aip); where each member stops is not read.
-    around = bool(0 <= c[0] < walk.shape[0] and 0 <= c[1] < walk.shape[1] and walk[c] and g.shut(surface)[c])
+    # (CampAIvAIVid_mcp_1213_031702 aip); where each member stops is not read. Only when the caller says so (`around`:
+    # the AI's attack-move onto a structure of its own): any other move keeps the centre -- garrison, crane recycling,
+    # a script's move to the nearest building go in or to it (engine_teamgarr, cranerecycle, acts5, airetreat), and
+    # the rings split a team attacking a foe's plant round it (aipullpct, aipullback).
+    around = around and bool(0 <= c[0] < walk.shape[0] and 0 <= c[1] < walk.shape[1] and walk[c] and g.shut(surface)[c])
     at = spot(want, b.radius, held, lambda x, y: g.open(surface, x, y), GRID, on_grid, around)
     return want if at is None else at
 

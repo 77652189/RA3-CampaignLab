@@ -67,8 +67,13 @@ class Orders:
         if kind == 'move' and slot is not None and math.hypot(float(arg[0]) - slot[0][0],
                                                               float(arg[1]) - slot[0][1]) < 1.0:
             _, arg, face = slot                 # SimpleExpansion's formation move: this member's slot (D168)
-        self.give('attack_move' if kind == 'attack-move' else 'move', b, pos=(float(arg[0]), float(arg[1])),
-                  args=(('drop_target', True),) + ((('face', face),) if face is not None else ()))
+        x, y = float(arg[0]), float(arg[1])     # StaticDefense's attack-move onto its own structure's point: stand
+        around = kind == 'attack-move' and any(  # round it (simpath.free_spot), not stacked on its centre
+            o.owner == self.player and 'STRUCTURE' in o.kinds and math.hypot(o.x - x, o.y - y) <= o.radius
+            for o in self.living())
+        self.give('attack_move' if kind == 'attack-move' else 'move', b, pos=(x, y),
+                  args=(('drop_target', True),) + ((('face', face),) if face is not None else ())
+                  + ((('around', True),) if around else ()))
 
     def give(self, kind, b, **kw):
         """One order of the AI's to its unit b through the command port (R3 13f-1): by serial, as the AI picked it
