@@ -486,7 +486,22 @@ def _prune_if_low():
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def _cnv_run(name, check, build, keep, shell=()):
+def logic_counters(log, n, end):
+    """ra3ext's `ctr: frame=F v=a b ?` lines (RA3EXT_CTR, D262: the counters every 15 logic frames) up to frame `end`
+    as bench_counters' text, a row a logic second: '#0 s2 f30: 6 0 5 | ...' (build.parse_counters reads f / 15)."""
+    rows = []
+    for line in open(log, encoding='utf-8', errors='replace') if log and os.path.isfile(log) else ():
+        if line.startswith('ctr: frame='):
+            f, _, vals = line[11:].strip().partition(' v=')
+            if int(f) <= end:
+                rows.append(f'#0 s{int(f) // 15} f{f}: ' + ' '.join((vals.split() + ['?'] * n)[:n]))
+    return ' | '.join(rows) or 'BENCH: no ctr lines (ra3ext RA3EXT_CTR)'
+
+
+def _cnv_run(name, check, build, keep, shell=(), logic=None):
+    """logic='x1' | 'ffwd' (D262): the counters come from ra3ext's log by logic frame, not off screen shots by wall
+    second -- the same rows at the game's own speed and in its fast-forward (RA3EXT_SPEED=ffwd, ~60x); the dll goes in
+    even for a mod without ra3ext.allow (an empty one for the run). Watches then run their whole span (no `until`)."""
     _prune_if_low()
     args = [BUILD, name] + (['--check', check] if check else []) + list(shell)
     code, out = lab(*args, '--plan', *([] if build else ['--no-build']))
@@ -499,8 +514,24 @@ def _cnv_run(name, check, build, keep, shell=()):
     if not plan['steps']:
         return '\n'.join(built + ['built (no check: nothing to run)'])
     lines, counted, done, verdict = built, '', '', ''
+    ctr = plan.get('ctr') or []
+    allow = os.path.join(os.path.dirname(harness.skudef(plan['mod'])), 'ra3ext.allow')
+    made = bool(logic) and not os.path.isfile(allow)
+    if logic:
+        if not ctr:
+            return '\n'.join(built + ['logic counters: the check shows no counters'])
+        if made:
+            open(allow, 'w').close()
+        S.ext_env = {'RA3EXT_CTR': ','.join(ctr), **({'RA3EXT_SPEED': 'ffwd'} if logic == 'ffwd' else {})}
+    end = 15 * sum(a.get('seconds', 0) for t, a in plan['steps'] if t == 'bench_watch')
     try:
         for tool, a in plan['steps']:
+            if logic and tool == 'bench_watch':
+                a = {k: v for k, v in a.items() if k != 'until'}
+            if logic and tool == 'bench_counters':
+                counted = logic_counters(S.ext_log, len(ctr), end)
+                lines.append(f'bench_counters (logic, to f{end:g}): {brief(tool, counted)}')
+                continue
             # the condition came: the waits for it go; a watch without one (a look after it) still runs
             if done and tool == 'bench_watch' and (done != 'UNTIL met' or a.get('until')):
                 lines.append(f'bench_watch: skipped ({done})')
@@ -528,6 +559,8 @@ def _cnv_run(name, check, build, keep, shell=()):
     finally:
         if not keep and S.p is not None:
             lines.append(safe_stop())
+        if made:
+            os.remove(allow)
     return '\n'.join(lines + [verdict])
 
 

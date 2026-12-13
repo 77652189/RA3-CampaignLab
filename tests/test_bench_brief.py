@@ -20,6 +20,20 @@ def test_brief_watch_keeps_span_and_events():
         == 'started X; in game'
 
 
+def test_logic_counters_rows_by_logic_frame(tmp_path):
+    """D262: ra3ext's ctr: lines -> bench_counters' text by logic frame (the same at x1 and fast-forward), cut at the
+    watches' end, a short line padded with '?'; build.parse_counters reads them as logic seconds."""
+    log = tmp_path / 'ra3ext.log'
+    log.write_text('cap: name=ctr state=ok\nctr: frame=15 v=? 0 0\nunit: frame=20\nctr: frame=30 v=4 1 2\n'
+                   'ctr: frame=45 v=4\nctr: frame=60 v=9 9 9\n', encoding='utf-8')
+    text = bench.logic_counters(str(log), 3, 45)
+    assert text == '#0 s1 f15: ? 0 0 | #0 s2 f30: 4 1 2 | #0 s3 f45: 4 ? ?'
+    import test_plans  # noqa: F401  (puts lab/core on the path)
+    from modkit import build
+    assert build.parse_counters(text) == [(1.0, [None, 0, 0]), (2.0, [4, 1, 2]), (3.0, [4, None, None])]
+    assert bench.logic_counters(str(tmp_path / 'none.log'), 3, 45).startswith('BENCH:')
+
+
 def test_until():
     assert bench.until_met('c1==0|c4==0', [2, 0, 5, 0]) == 'c4==0'
     assert bench.until_met('c1==0', [2, None]) is None

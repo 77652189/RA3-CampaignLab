@@ -368,7 +368,8 @@ def main():
                 print('PLAN ' + json.dumps({'mod': mod, 'staged': True}))
             return
     if a.plan:
-        print('PLAN ' + json.dumps({'mod': mod, 'steps': steps(mod, t) if t else []}, ensure_ascii=False))
+        print('PLAN ' + json.dumps({'mod': mod, 'steps': steps(mod, t) if t else [],     # ctr: the counters' names
+                                    'ctr': [c for c, _ in t.counters] if t else []}, ensure_ascii=False))  # (D262)
         return
     if not (a.check or a.calibrate or a.name in PAIRS) or t is None:
         return
