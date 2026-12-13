@@ -3463,6 +3463,7 @@ def engine_seal():
 
 
     def idle_open(m):
+        m.ext = True    # frames and the ua: hit lines (11-22 the soldier did not fire)
         return _idle(m, 'idle open', False)
 
 
@@ -3618,6 +3619,7 @@ def engine_seal():
 
     def attack(m):
         """row's set-up (lane 'attack'), plus an explicit attack order on the MCV at 4 s."""
+        m.ext, m.ext_logs = True, ('units0to300',)
         t = _wall(m, 'attack', 'p1', 105.0)
         t.scripts.append(Script('Test - seal attack', [('TIMER_EXPIRED', 'Test Seal Order')],
                                 m.order('attack', [m.role('attack foot').name], m.role('attack enemy').name, 'p1',

@@ -362,8 +362,8 @@ expect = [
 [[reading]]
 id = "seal_open_an_idle_soldier_fires_from_where_it_stands_at_210"
 scene = {build = "engine_seal", check = "open", until = 41}
-bench = "no ring: the peacekeeper never leaves its start, the MCV 210 off 99 % at s1 .. 88 % at s61 (bench engine_seal open)"
-proves = "sim Sim.takes_by_itself: an idle soldier fires at the MCV from where it stands (the MCV is big); sim 89 % at s40"
+bench = "no ring: the peacekeeper never leaves its start, the MCV 210 off 99 % at s1 .. 88 % at s61 (bench engine_seal open; again 12-12 with ext, CampSealOpen_mcp_1212_183513: it steps ~20 forward f12-f17, then a shot every 23 frames from f19, 13.64 of the MCV's 5000 each, 89.1 % at f915 -- 11-22's no-fire run is not reproduced)"
+proves = "sim Sim.takes_by_itself: an idle soldier fires at the MCV from where it stands (the MCV is big); sim 92 % at s41 (89.2 % at f915)"
 expect = ["all(r['兵'] == 0 for r in rows)", "85 <= rows[-1]['敌车血量'] <= 95"]
 
 [[reading]]
@@ -448,14 +448,16 @@ bench = "engine_seal attack (2026-11-08): the peacekeeper leaves the start by s4
 proves = "sim Sim.fire_spot: an ordered attack takes the shortest way to a clear spot in range"
 expect = [
     "rows[times.index(61)]['兵'] & 1 and rows[times.index(61)]['兵'] & 4",
-    "next(t for t, r in zip(times, rows) if r['敌车血量'] < 100) <= 13",
+    "next(t for t, r in zip(times, rows) if r['敌车血量'] < 100) <= 3",
     "rows[times.index(61)]['敌车血量'] <= 90",
 ]
 mismatch = """\
-the damage is not settled on the bench: 11-08 85 % at s61 (~20 hp a wall second, more than one untapered shot \
-in 23 frames can do); rerun 11-22 (CampSealAttack_mcp_1122_064738, wall seconds, no ext log) the MCV 99 % all \
-run, and open's idle soldier did not fire either (CampSealOpen_mcp_1122_064507). The sim's tapered shotgun \
-(aineutralgarr c, read to the hit) leaves the MCV above 90 at s61"""
+bench 12-12 with ext (CampSealAttack_mcp_1212_182941 / _184212, logic frames; 11-08's 85 % was wall seconds, \
+11-22's no-fire run is not reproduced): one idle shot at f15 before the row stands, none till the order; round \
+the row's north end, it stops at (2932, 4367), 184 off the MCV's centre, the first spot past the row in range \
+(stopping from a walk), and fires every 23 frames from f141, 13.34 a shot: 90.66 % at f915. The sim's first idle \
+shot is f22, the row up by then (100 to s9); fire_spot takes the ring at full reach, (2939, 4381) 195 off, from \
+f142 about 12.6 per 23 frames: 91.5 % at f915"""
 
 # Bench readings of engine_spots in checks.py (format: experimental/cnv/readings.py; runner: tests/conformance).
 # sim.HOLD_SPOTS: bench 2026-11-09 `cnv_check engine_spots same / late`.
