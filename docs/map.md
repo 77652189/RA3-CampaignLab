@@ -41,10 +41,25 @@ RA3Modding/                         外层文件夹（不是 git 仓库）
 | `docs/` | 文档，见下表 | — |
 | `.claude/` | 钩子（拦危险的行内编辑、上下文提醒）、map-design skill | — |
 
+**想做某事 → 先看哪**：
+
+| 想做 | 看 |
+|---|---|
+| 构建一关 / 一个台子 | `lab/core/modkit/build.py`（`build.py list`、`build.py <关> --check <检>`） |
+| 构建产物写到哪 | `lab/core/modkit/package.py` 的 `out_dir()`（`Documents\Red Alert 3\Mods\<构建名>`；游戏开着时转 `work\staging`；`CNV_OUT_DIR` 可改） |
+| 改一关的玩法 | 策划案 `docs/story/plans/<关>.md` → `lab/core/plans/plan.py` 读它；手写的关在 `lab/core/missions/` |
+| 加一条台上读数 | `lab/core/benches/<域>/<组>/checks.py` + 同目录 `readings.toml`（`checks/` 只减不增）；规范 `docs/engine/testing.md` |
+| 伤害、护甲怎么算 | `lab/core/engine/combat/host.py` 的 `deal()`；各弹头在 `engine/combat/` |
+| 某条规则在模拟器哪 | `docs/adr/0036-simulator-package-layout.md` 包表 → `lab/core/engine/<包>/` |
+| 跑模拟器、录逐帧、对拍 | `lab/core/simhost/`（`sim.py`、`simrecord.py`、`simbench.py`） |
+| 清单和 27 关缺口 | `lab/core/audit/inventory.py`、`inventory_retail.py` |
+| 改了代码跑哪些测试 | `lab/testbench/affected_tests.py --cmd` |
+| 和真游戏打交道（启动器、注入） | `lab/core/gameside/` |
+
 **测试分层**：`modules/`（规则写对没有）、`conformance/`（和真游戏对得上没有，`test_readings.py`）、`golden/`（重构改没改行为）、`guards/`（结构守卫：文档限长、架构分层、无程序地址）、`content/`（我们的关能不能玩）、`tools/`。根下约 200 个平铺的 `test_*.py` 是分层前的老测试。
 
 **容易找错地方的**：
-- 模拟器代码：`lab/core/engine/` 放实现；`lab/core/` 顶层的 `sim*.py` 是命令入口（ADR 0036 第 2 条）；`lab/core/simparts/` 是 Sim 门面的方法分组。找规则先去 `engine/`，Sim 自己的方法在 `simparts/`。哪块规则在哪个子包：看 `docs/adr/0036-simulator-package-layout.md` 的包表（如射程 `combat/range`、追击 `orders/order`、武器数据 `data/weapons`），再 `git grep` 规则名。
+- 模拟器代码：`lab/core/engine/` 放实现；`lab/core/simhost/` 的 `sim*.py` 是命令入口（ADR 0036 第 2 条）；`lab/core/simparts/` 是 Sim 门面的方法分组。找规则先去 `engine/`，Sim 自己的方法在 `simparts/`。哪块规则在哪个子包：看 `docs/adr/0036-simulator-package-layout.md` 的包表（如射程 `combat/range`、追击 `orders/order`、武器数据 `data/weapons`），再 `git grep` 规则名。
 - 读数表：新的放在台子旁边 `lab/core/benches/<域>/<组>/readings.toml`；旧的在 `lab/core/checks/<台子>.readings.toml`。两处一致性跑器都读。
 
 **术语**：
