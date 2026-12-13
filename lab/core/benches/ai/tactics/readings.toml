@@ -421,12 +421,14 @@ expect = "max(r['曾冲'] for r in rows) > 0"
 [[reading]]
 id = "a_second_charge_follows_within_ten_seconds_unless_the_rush_is_delayed"
 scene = {build = "aidelay0", check = "a", until = 50.0}
-each = [{build = "aidelay0", second = true, mismatch = "A599: no second charge in 10 s"}, {build = "aidelay999", second = false},
-        {build = "aidelaytype", second = true, mismatch = "A599: no second charge in 10 s"}, {build = "aidelaymin", second = true, mismatch = "A599: no second charge in 10 s"},
-        {build = "aidelayteam", second = false}, {build = "aidelayteammin", second = true, mismatch = "A599: no second charge in 10 s"}]
-# A599 (12-13): with the campaign overrides read (A599 D1, b48343d9; the sim's A599_NOOVR run holds all four) no second
-# charge comes within 10 s; the bench above was shot before the overrides got into the build: re-shoot (CampaignLab
-# work/re handoff.md A599, batch 2)
+each = [{build = "aidelay0", second = true, mismatch = "A600: second charge at +10 s"}, {build = "aidelay999", second = false},
+        {build = "aidelaytype", second = true, mismatch = "A600: second charge at +10 s"}, {build = "aidelaymin", second = true, mismatch = "A600: second charge at +10 s"},
+        {build = "aidelayteam", second = false}, {build = "aidelayteammin", second = true, mismatch = "A600: second charge at +10 s"}]
+# A600 (12-13, known difference, ADR 0051): the bench re-shot with the overrides in the build reads as above. The
+# simulator's conscripts shoot the standing warriors with AK47 damage 4 or 5 alike; one warrior charges under
+# HealthFraction 0.8, dies, then the other charges: 10 s after the first with damage 4 (out of this window), 9 s with
+# the retail 5 (in it) -- an edge, not a damage bug. The root is a_zero_maximum_delay_has_both_charging_by_s42's: the
+# bench's warriors withdraw north s27-s30 and charge together later; the simulator has no withdrawal.
 item = ["AI 微操/SpecificSpecialPowerDelay.MaximumDelay", "AI 微操/SpecificSpecialPowerDelay.MinimumDelay",
         "AI 微操/SpecificSpecialPowerDelay.PowerType", "AI 微操/AIMicroManagerData.SpecialPowerDelayMinimum",
         "AI 微操/AIMicroManagerData.SpecialPowerDelayMaximum"]
