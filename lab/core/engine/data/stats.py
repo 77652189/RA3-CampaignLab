@@ -12,7 +12,7 @@ from engine.data.source import (DEFINE, INDEX, SAGEXML, _chain, _xml, edit_kinds
 from engine.ports.templates import attr as _attr
 
 
-CACHE = os.path.join(labpaths.WORK, 'sim_units_v8.json')     # v2: defines resolved (2026-10-29); v3: + ShroudClearingHeight;
+CACHE = os.path.join(labpaths.WORK, 'sim_units_v9.json')     # v9: every campaign override (A600); v2: defines resolved (2026-10-29); v3: + ShroudClearingHeight;
                                                             # v4: + radius (R8); v5: radius read through 'Type= "BOX"'
                                                             # v6: inherited fields resolved up inheritFrom (eggs, 11-10)
                                                             # v7: DEEP_WATER is water (round 252); v8: + swim

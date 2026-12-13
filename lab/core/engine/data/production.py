@@ -7,8 +7,7 @@ import os
 import re
 
 from engine.data.module_reads import LIFE_FPS
-from engine.data.source import SAGEXML, _inherited, _reads, _text, _xml
-from engine.data.stats import _block_of
+from engine.data.source import SAGEXML, _inherited, _reads, _text, campaign_text, parent, xml_chain
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
 
 
@@ -135,6 +134,10 @@ def _upgrade_table():
                     int(_num(_attr(head, 'BuildCost'), 0)), _secs(_attr(head, 'BuildTime')),
                     re.findall(r'<RequiredObject>\s*([^<\s]+)', inner), re.findall(r'<NeededUpgrade>\s*([^<\s]+)', inner),
                     (_attr(head, 'Type', '') or '').upper())
+        for head, _ in _blocks(campaign_text(), 'UpgradeTemplate'):    # the campaign's edits (A600: Japan's
+            cost, secs, *rest = _upgrades.get((_attr(head, 'id') or '').lower(), (0, 0.0, [], [], ''))  # tech 3 60 s)
+            _upgrades[_attr(head, 'id').lower()] = (int(_num(_attr(head, 'BuildCost'), cost)),
+                                                    _secs(_attr(head, 'BuildTime')) or secs, *rest)
     return _upgrades
 
 
@@ -189,27 +192,22 @@ def production(template, own=None):
     """(cost, seconds): BuildCost Amount and BuildTime of the template's XML ((0, 0.0) where it writes none)."""
     key = _ProductionTemplates.key('production_cost_time', template, own)
     if key not in _reads:
-        stock, campaign_cost = None, None
-        if template.lower() in ('alliedantiairvehicletech1', 'alliedantinavyshiptech1'):
-            # E374/E498: the SDK index points at base templates, but the campaign overrides these costs.
-            # Apply it to the stock template only, preserving explicit mission XML and base BuildTime.
-            path = os.path.join(SAGEXML, 'Includes', 'CampaignOverrides', 'CampaignOverrides.xml')
-            if os.path.isfile(path):
-                stock = _xml(template)
-                override = _block_of(_text(path), template)
-                campaign_cost = re.search(r'<BuildCost\b[^>]*\bAmount="([\d.]+)"', override)
-
         def read(xml):
             cost = re.search(r'<BuildCost\b[^>]*\bAmount="([\d.]+)"', xml)
-            if campaign_cost and xml == stock:
-                cost = campaign_cost
             secs = re.search(r'\bBuildTime="([\d.]+)"', xml)
             seconds = float(secs.group(1)) if secs else 0.0
             # An authored zero cost still overrides the parent (E774 Crane refund).
             if cost or seconds:
                 return int(float(cost.group(1))) if cost else 0, seconds
             return None
-        _reads[key] = _inherited(template, own, read, None) or (0, 0.0)
+        edit, got = None, None      # an override (the same id inheriting itself) writing only the cost keeps
+        for t, xml in xml_chain(template, own):     # its base's BuildTime (E374/E498, Japan's eggs)
+            got = read(xml)
+            if got and not got[1] and edit is None and (parent(xml, t) or '').lower() == t.lower():
+                edit, got = got[0], None
+            elif got:
+                break
+        _reads[key] = (got[0] if edit is None else edit, got[1]) if got else (edit or 0, 0.0)
     return _reads[key]
 
 

@@ -329,7 +329,6 @@ scene = {build = "engine_powerupgrade_e", check = "a", until = 23}
 bench = "E175 frame 330, base 11, grant 10, remove 11 (original advanced plant has campaign power 500; work/re/e175_powerupgrade.md)"
 proves = "power upgrade: the advanced plant's campaign power, with and without the turbine upgrade"
 expect = "list(rows[-1].values()) == [330, 11, 10, 11]"
-mismatch = "sim [330, 15, 10, 15]: the original advanced plant has campaign power 500, the simulator 350; turbine upgrade possession was never observed"
 
 # b: each line = frame * 100000 + upgrade-holder * 10000 + exact excess power (9999 = no candidate); the clock stops at 330.
 
@@ -347,7 +346,6 @@ scene = {build = "engine_powerupgrade_e", check = "b", until = 23}
 bench = "E175 b: advancedon (the retail advanced plant) 500 in every line"
 proves = "the campaign override of the advanced plant's power (500, the SDK file says 350)"
 expect = "all(r['advancedon'] % 10000 == 500 for r in rows)"
-mismatch = "sim 350 in every line; bench 500"
 
 [[reading]]
 id = "the_turbine_grant_is_never_held"

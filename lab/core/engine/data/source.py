@@ -202,6 +202,8 @@ def _xml(template, own=None):
             _reads['objects', text] = found
         if name in _reads['objects', text]:
             return _reads['objects', text][name]
+    if ('sdk', name) not in _reads and name in _campaign_overrides():
+        _reads['sdk', name] = _campaign_overrides()[name]
     if ('sdk', name) not in _reads:               # the SageXML index's file, else the file of its own name
         path = _sdk_source(name)
         objects = re.finditer(r'<GameObject\b.*?</GameObject>', _text(path), re.S) if path else ()
@@ -209,6 +211,28 @@ def _xml(template, own=None):
                     if re.search(rf'\bid="{re.escape(template)}"', m.group(0)[:2000], re.I)), None)
         _reads['sdk', name] = retail_xml(template) if got is None else got
     return _reads['sdk', name]
+
+
+def campaign_text():
+    """Includes/CampaignOverrides/CampaignOverrides.xml's text ('' without it): what the campaign maps' layers put over
+    the retail data (b48343d9). The readers of one GlobalData file (special powers, upgrades, armour) read it after."""
+    path = os.path.join(SAGEXML, 'Includes', 'CampaignOverrides', 'CampaignOverrides.xml')
+    return _text(path) if os.path.isfile(path) else ''
+
+
+def _campaign_overrides():
+    """{id lower case: block} of the campaign overrides' GameObjects (Includes/CampaignOverrides: the same id
+    inheriting itself), read before the file the index names: the index names the unit's own file for ten of them
+    (the advanced reactor's EnergyProduction 500, the tesla trooper's cost 300, ...: construction 31 / 33 read 350)."""
+    if 'overrides' not in _reads:
+        found = {}
+        for m in re.finditer(r'<GameObject\b(?:[^>]*/>|.*?</GameObject>)', campaign_text(), re.S):
+            head = re.match(r'<GameObject\b[^>]*>', m.group(0)).group(0)
+            i, up = re.search(r'\bid="([^"]+)"', head), re.search(r'\binheritFrom="([^"]+)"', head)
+            if i and up and i.group(1).lower() == up.group(1).lower():
+                found.setdefault(i.group(1).lower(), m.group(0))
+        _reads['overrides'] = found
+    return _reads['overrides']
 
 
 def parent(xml, template=None):

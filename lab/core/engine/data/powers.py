@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from engine.data.module_reads import LIFE_FPS
 from engine.data.ocl import _ocl
 from engine.data.production import COMMANDS
-from engine.data.source import SAGEXML, _chain, _inherited, expand, xml_chain
+from engine.data.source import SAGEXML, _chain, _inherited, campaign_text, expand, xml_chain
 from engine.data.weapons import _frames, template_weapons, weapon_table
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
 
@@ -42,6 +42,9 @@ def _retail_power_heads():
             m = re.search(r'\bid="([^"]*)"', head)
             if m:
                 _retail_powers.setdefault(m.group(1), head)
+        for head, _ in _blocks(campaign_text(), 'SpecialPowerTemplate'):     # the campaign's over them (A600: the
+            m = re.search(r'\bid="([^"]*)"', head)                           # paradrop 300 s, satellite 180 s ...),
+            _retail_powers[m.group(1)] = head + ' ' + _retail_powers.get(m.group(1), '')    # its attributes first
     return _retail_powers
 
 

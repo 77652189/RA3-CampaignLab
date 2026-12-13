@@ -79,10 +79,10 @@ def test_the_managed_and_the_other_bodies_are_their_own_tags():
 
 
 def test_a_campaign_override_is_read_first_as_max_health_reads_it():
-    # CampaignOverrides: the Yari's 2000 over its file's 1500; Sim.add's health still takes fight's 1500 (B2b keeps it)
+    # CampaignOverrides: the Yari's 2000 over its file's 1500, for fight's hp too (A600)
     assert answer('JapanAntiStructureShip') == {'ActiveBody': [2000.0]}
     assert simunits.max_health('JapanAntiStructureShip') == 2000.0
-    assert simunits.fight('JapanAntiStructureShip')['hp'] == 1500.0
+    assert simunits.fight('JapanAntiStructureShip')['hp'] == 2000.0
 
 
 # --- step B2b: the module (one a thing, made by Sim.add; hp / max_hp / health_floor its state)
@@ -100,8 +100,8 @@ def _one(b):
 def test_sim_add_makes_one_body_module_of_the_tag_and_keeps_the_old_health():
     s = _world(('p', 'AlliedPowerPlant'), ('y', 'JapanAntiStructureShip'), ('f', 'RallyFlag'), ('g', 'AGenericSound'))
     assert _one(s.bodies['p']).kind() == 'ActiveBody' and not s.bodies['p'].immortal
-    # fight's hp over the block's: the Yari's file 1500, not the campaign override's 2000 (B2a; 有意改行为 later)
-    assert (s.bodies['y'].hp, s.bodies['y'].max_hp) == (1500.0, 1500.0)
+    # fight's hp, the campaign override's: the Yari's 2000 over its file's 1500 (A600)
+    assert (s.bodies['y'].hp, s.bodies['y'].max_hp) == (2000.0, 2000.0)
     flag = s.bodies['f']        # no Body block up the chain (10 retail templates): an ActiveBody attached, a guess
     assert _one(flag).kind() == 'ActiveBody' and flag.max_hp in (300.0, 2000.0) and flag.hp == flag.max_hp
     snd = s.bodies['g']

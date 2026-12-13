@@ -12,11 +12,11 @@ import xml.etree.ElementTree as ET
 
 from engine.data.merge import module_blocks
 from engine.data.modifiers import modifier
-from engine.data.source import SAGEXML, _inherited, _reads, _xml, labpaths, number, parent
+from engine.data.source import SAGEXML, _campaign_overrides, _inherited, _reads, _xml, labpaths, number, parent
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
 
 
-COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v65.json')    # v65: direct DamageScalarDetails (A599 scalars); v64: FiringDuration / ClipReloadTime ranges at their drawn mean (A599 _drawn; a stray v63 file is the dropped mean patch's); v62: the self-position shot's DamageArc (A571; a stray v61 file exists); v60: first clip's load range and activation (CX256); v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
+COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v67.json')    # v67: campaign override MaxHealth (A600; a stray v66 file exists); v65: direct DamageScalarDetails (A599 scalars); v64: FiringDuration / ClipReloadTime ranges at their drawn mean (A599 _drawn; a stray v63 file is the dropped mean patch's); v62: the self-position shot's DamageArc (A571; a stray v61 file exists); v60: first clip's load range and activation (CX256); v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
                                                                     # (Flags ATTACK_NEEDS_LINE_OF_SIGHT)
 
 
@@ -677,6 +677,8 @@ def read_fight(text, armors, template=None, own=None):
     arm = re.search(r'<ArmorSet\b[^>]*\bArmor="([^"]+)"', text) or re.search(r'\bArmor="([^"]+)"', text)
     name = arm.group(1) if arm else template and _inherited(template, own, default, None)
     hp = number(text, 'MaxHealth')      # none of its own: up the chain as the armour (A483: OD_Warehouse01's 3000)
+    if template and not (own or {}).get(template):      # a campaign override's (the Vindicator's, the drone's 200)
+        hp = number(_campaign_overrides().get(template.lower(), ''), 'MaxHealth') or hp
     return dict(hp=max_health(template, own) if hp is None and template else hp,
                 armor=armors.get(name, {}) if name else {},
                 sets=bool(re.search(r'<WeaponSetUpdate\b', re.sub(r'<!--.*?-->', '', text, flags=re.S))))

@@ -5,7 +5,7 @@ import math
 import os
 import re
 
-from engine.data.source import SAGEXML, _inherited
+from engine.data.source import SAGEXML, _inherited, campaign_text
 from engine.data.weapons import _fight_data
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num
 
@@ -40,6 +40,7 @@ def flank(armor, facing, dx, dy):
 
 def _armors():
     text = open(ARMOR, encoding='utf-8', errors='replace').read() if os.path.exists(ARMOR) else ''
+    text += campaign_text()             # its JapanScoutInfantryArmor replaces the retail one (A600)
     raw = {}
     for head, body in _blocks(text, 'ArmorTemplate'):
         own = {_attr(h, 'Damage'): _num(_attr(h, 'Percent'), 100.0) for h, _ in _blocks(body, 'Armor')}
