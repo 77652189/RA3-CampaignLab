@@ -5,29 +5,35 @@ import math
 import engine.objects.path as simpath
 
 
+def _way(g, b, partner):           # b's way, a partner's or'd in (b/b1121_transports.md: a rider's mask | its carrier's)
+    a = g.walks(b)
+    c = a if partner is None else g.walks(partner.body)
+    return a if a == c else 'ground' if {a, c} <= {'ground', 'foot'} else 'both'
+
+
 def _walks(b):                      # a unit that can walk: speed, not IMMOBILE (UseTransports' riders, review ww #2)
     return b.speed > 0 and 'IMMOBILE' not in b.status
 
 
 class Reach:
     """Brain's part (a mixin, methods as they were in core.py): can its units get there."""
-    def reach(self, ai, u, point, check):
+    def reach(self, ai, u, point, check, partner=None):
         """TacticsBlock's reach hook (PathfindingCheckType, work/re d62_b_fields.md 1): aircraft always; else
         QuickDoesPathExist = the grid its moves route on (Ground.walks: infantry 'foot') joins it to the point (its
         nearest open cell, Ground.snap); QuickDoesAttackPathExist = to some open spot within its longest weapon's
         range of the point (INFERRED: sixteen bearings at half and nine tenths of the range stand for the engine's
         search). Both on a grid without its enemies' wall pieces: bench aifbw2 (A518) teamed a hammer squad walled
         out of its target and sent it at the wall (INFERRED: the quick check takes a destructible blocker as a way);
-        its units' own moves still route round them."""
+        its units' own moves still route round them. A partner (a carrier the recruit pairs u with) ors its way in."""
         b = u.body
-        if b.surface == 'air' or not b.alive:
+        if b.surface == 'air' or not b.alive or partner is not None and partner.body.surface == 'air':
             return True
-        g, routes, walls = self._routes(b, point)
+        g, routes, walls = self._routes(b, point, partner)
         if routes != (False, False):
             return True
         if check != 'QuickDoesAttackPathExist':
             return False
-        here, way, drop = (b.x, b.y), g.walks(b), frozenset(s for _, s in walls)
+        here, way, drop = (b.x, b.y), _way(g, b, partner), frozenset(s for _, s in walls)
         r = max((w['range'] for w in b.weapons if w.get('range')), default=0.0)
         for f in (0.5, 0.9):
             for k in range(16):
@@ -37,11 +43,11 @@ class Reach:
                     return True
         return False
 
-    def _routes(self, b, point):
+    def _routes(self, b, point, partner=None):
         """(the ground, (b routes to the point, it does through its enemies' walls: None when the first does), the
         enemies' living wall pieces with their routing shapes). Kept while the world stands still (Look.still)."""
         g, memo = self.world.ground, self.still()
-        here, way = (b.x, b.y), g.walks(b)
+        here, way = (b.x, b.y), _way(g, b, partner)
         key = ('routes', way, here, point)
         if key in memo:
             return memo[key]
@@ -100,7 +106,7 @@ class Reach:
                 return state
         return None
 
-    def reach_target(self, ai, u, target, check):
+    def reach_target(self, ai, u, target, check, partner=None):
         """TeamMaker's reach hook: reach() to the target id's point (a thing in view or a Waypoint target's point);
         a target not found is not judged (True)."""
         p = self.targets.points.get(target)
@@ -109,4 +115,4 @@ class Reach:
         if p is None:
             t = next((t for t in self.view.things if t.id == target), None)
             p = None if t is None else (t.x, t.y)
-        return True if p is None else self.reach(ai, u, (float(p[0]), float(p[1])), check)
+        return True if p is None else self.reach(ai, u, (float(p[0]), float(p[1])), check, partner)
