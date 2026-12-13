@@ -20,7 +20,7 @@
 - 清单页（docs/engine 下 inventory 开头的三张）不提交，按需生成（ADR 0030）：`lab/core/` 下的 `inventory.py`、`inventory_levels.py --write`、`inventory_ai.py levels --write`。
 
 ## 干活
-- 目标（ADR 0026）：清单各部分按用量已对拍 ≥ 90%，再往 100% 推；11-13 用户定：原版 27 关用到的全部补到已对拍（`lab/core/audit/inventory_retail.py` 列缺口和归属）。"已对拍" = 读数写进台子旁边的读数数据、一致性跑器核对相符（ADR 0035，`docs/engine/testing.md`）；不再新写点名台子的整局测试，旧的和手写登记表只减（`tests/guards/test_bench_tests.py`）。
+- 目标（ADR 0026、0051）：9 关用到的已全部对拍；剩下的不符先问两条判据（9 关用不用、影不影响脚本触发或敌方压力曲线），两否就标已知差异，不上台、不修，要准数问无头真游戏（`work/re/handoff-d.md` D259 条）。测试台只在新功能第一次用、试玩和模拟器对不上时上。"已对拍" = 读数写进台子旁边的读数数据、一致性跑器核对相符（ADR 0035，`docs/engine/testing.md`）；不再新写点名台子的整局测试，旧的和手写登记表只减（`tests/guards/test_bench_tests.py`）。
 - 每项：先从数据预测 → 上台 → 读数不符照数据修模拟器（猜的标 INFERRED）→ 登记 + 测试。每轮只做一件能提交的事。
 - 代码只许慢涨（用户 11-20：仓库无限膨胀，每次都要读大量文件，维护越来越难）：改动落在最小范围，先找能复用、能删的，再写新的；测试写能抓住变异的最少几条，不按场景堆；一次性的调查脚本不进仓库（放 `work/` 或临时目录）。提交说明写净增减行数（`git diff --shortstat`），净增大的写一句为什么。
 - 开新方向（新工具、新研究、新设计）前先查原厂资料清单 `docs/research/first-party.md`：EA 写过、做过的不重造（11-26：WorldBuilder 说明书在游戏目录里放了六周没人读）。
