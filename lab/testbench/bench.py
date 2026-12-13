@@ -493,9 +493,19 @@ def logic_counters(log, n, end):
     for line in open(log, encoding='utf-8', errors='replace') if log and os.path.isfile(log) else ():
         if line.startswith('ctr: frame='):
             f, _, vals = line[11:].strip().partition(' v=')
+            if ' end=' in f:    # D263: Mission Won / Lost came up -- the counters leave the screen from then to the
+                # watches' end, rows of none (the bench's ENDED, as the shots of the counters showed it)
+                rows += [f'#0 s{g // 15} f{g}: ' + ' '.join(['?'] * n) for g in range(int(f.split()[0]), int(end) + 1, 15)]
+                break
             if int(f) <= end:
                 rows.append(f'#0 s{int(f) // 15} f{f}: ' + ' '.join((vals.split() + ['?'] * n)[:n]))
     return ' | '.join(rows) or 'BENCH: no ctr lines (ra3ext RA3EXT_CTR)'
+
+
+def logic_ended(log):
+    """ra3ext's log has the end line (D263: Mission Won / Lost came up)."""
+    return bool(log) and os.path.isfile(log) and any(
+        x.startswith('ctr: frame=') and ' end=' in x for x in open(log, encoding='utf-8', errors='replace'))
 
 
 def _cnv_run(name, check, build, keep, shell=(), logic=None):
@@ -532,6 +542,10 @@ def _cnv_run(name, check, build, keep, shell=(), logic=None):
                 counted = logic_counters(S.ext_log, len(ctr), end)
                 lines.append(f'bench_counters (logic, to f{end:g}): {brief(tool, counted)}')
                 continue
+            # D263: the log says the mission ended (in fast-forward it can end before the bench is in: a9:win won at
+            # f495, the bench in at ~f1100) -- the rows are all in the log, nothing more to watch
+            if logic and tool == 'bench_watch' and logic_ended(S.ext_log):
+                done = 'mission has ended'
             # the condition came: the waits for it go; a watch without one (a look after it) still runs
             if done and tool == 'bench_watch' and (done != 'UNTIL met' or a.get('until')):
                 lines.append(f'bench_watch: skipped ({done})')
@@ -539,7 +553,7 @@ def _cnv_run(name, check, build, keep, shell=(), logic=None):
             got = globals()[tool](**a)
             text = ' '.join(x for x in (got if isinstance(got, list) else [got]) if isinstance(x, str))
             lines.append(f'{tool}: {brief(tool, text)}')
-            if text.startswith('BENCH:') and tool == 'bench_start':
+            if text.startswith('BENCH:') and tool == 'bench_start' and not (logic and logic_ended(S.ext_log)):
                 return '\n'.join(lines)
             if tool == 'bench_counters':
                 counted = text

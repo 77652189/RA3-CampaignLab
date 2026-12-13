@@ -32,6 +32,13 @@ def test_logic_counters_rows_by_logic_frame(tmp_path):
     from modkit import build
     assert build.parse_counters(text) == [(1.0, [None, 0, 0]), (2.0, [4, 1, 2]), (3.0, [4, None, None])]
     assert bench.logic_counters(str(tmp_path / 'none.log'), 3, 45).startswith('BENCH:')
+    # D263: from the end line (Mission Won / Lost up) to the watches' end, rows of no counters: build's ENDED
+    log.write_text('ctr: frame=15 v=1 2 3\nctr: frame=30 end=won\nctr: frame=30 v=1 2 3\nctr: frame=45 v=1 2 3\n',
+                   encoding='utf-8')
+    assert bench.logic_ended(str(log)) and not bench.logic_ended(str(tmp_path / 'none.log'))
+    readings = build.parse_counters(bench.logic_counters(str(log), 3, 60))
+    assert readings == [(1.0, [1, 2, 3]), (2.0, [None] * 3), (3.0, [None] * 3), (4.0, [None] * 3)]
+    assert build.judge(type('T', (), {'counters': [], 'expect': [('ENDED', 4, '', None)]}), readings)[0][0]
 
 
 def test_until():
