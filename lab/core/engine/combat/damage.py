@@ -2,7 +2,7 @@
 import math
 
 from engine.combat.line_damage import foes
-from engine.combat.registry import nugget
+from engine.combat.registry import nugget, standing
 
 
 def tapered(dmg, taper, by, victim):
@@ -15,6 +15,23 @@ def tapered(dmg, taper, by, victim):
         return dmg
     d = min(hi, max(lo, math.hypot(victim.x - by.x, victim.y - by.y) - victim.radius))
     return dmg - (dmg - off) * (d - lo) / (hi - lo)
+
+
+def scalar(scalars, victim, rel='ENEMIES'):
+    """The DamageNugget's DamageScalarDetails factor on `victim`, standing `rel` to the shooter (weapon['scalars']:
+    data/weapons._scalars): the product of those whose Filter takes it -- its Relationship, none of Exclude, then an
+    IncludeThing, or by Rule ALL every one, ANY / NONE one of Include. INFERRED: NONE's Include taken as ANY's (the
+    tower's `Rule="NONE" Include="INFANTRY"` x2.5; a NONE without Include takes nothing, as bench engine_fwupdate's
+    ParalyzeNugget), several that match multiply (the retail ones on one nugget never overlap)."""
+    k = 1.0
+    for s, rule, include, exclude, things, relation in scalars:
+        if relation and rel.rstrip('S') not in {r.rstrip('S') for r in relation.split()}:
+            continue
+        if victim.kinds.intersection(exclude):
+            continue
+        if victim.template.lower() in things or rule == 'ALL' or victim.kinds.intersection(include):
+            k *= s
+    return k
 
 
 def arc_victims(w, by, target, candidates):
@@ -55,13 +72,15 @@ class Damage:
     entry still names the shooter."""
 
     def payload(self, weapon):
-        return (weapon['dmg'], weapon['type'], weapon.get('taper'))
+        return (weapon['dmg'], weapon['type'], weapon.get('taper'), weapon.get('scalars'))
 
     def apply(self, context, payload):
-        dmg, damage_type, taper = payload
+        dmg, damage_type, taper, scalars = payload
         victim = context.victim
         if taper:
             dmg = tapered(dmg, taper, context.by, victim)
+        if scalars:
+            dmg *= scalar(scalars, victim, standing(context.world, context.by.owner, victim))
         amount = context.n * dmg * context.by.dealt * context.boost * context.hit(victim, damage_type)
         context.add(victim, amount)
         kind = context.weapon.get('death_type')

@@ -86,7 +86,7 @@ expect = ["win(2, 177, '就绪') == [0] * 176", "win(181, 207, '就绪') == [1] 
 [[reading]]
 id = "e_two_conscripts_reach_310_east_and_280_north_but_not_255_east"
 scene = {build = "engine_a1gar", check = "e", until = 31}
-bench = "CampA1GarE (11-25, A382, head 3f93950d): 驻甲 100, 驻乙 10 at s1-s31 -- only high (310 east) and order (280 north) hit; j (11-26, head f1df41ba) the same"
+bench = "CampA1GarE (11-25, A382, head 3f93950d): 驻甲 100, 驻乙 10 at s1-s31 -- only high (310 east) and order (280 north) hit; j (11-26, head f1df41ba) the same; again with the campaign overrides in (CampA1GarE_mcp_1212_185030, A599): not the weapons, the seats"
 proves = "engine/objects/garrison.Garrisons.spot: a passenger shoots from its seat (a BONEGARRISON bone), not the house's centre -- j: the high house's con 0 sat east (bone 08, 252.6 from 310 east), the order house's at 01 (242.4 from 280 north)"
 mismatch = "sim 驻甲 11, 驻乙 10: its seats are its own draws (k), not the game's logic random stream's"
 expect = ["win(1, 30, '驻甲') == [100] * 30", "win(1, 30, '驻乙') == [10] * 30"]

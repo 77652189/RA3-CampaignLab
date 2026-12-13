@@ -2,7 +2,8 @@
 import collections
 import math
 
-from engine.combat.registry import accumulate, nugget
+from engine.combat.damage import scalar
+from engine.combat.registry import accumulate, nugget, standing
 from engine.kernel import interfaces
 
 # a weapon with any of these flies no shell yet: its effects are dealt as a direct hit (the old fallback). Suppression
@@ -118,6 +119,8 @@ class Projectile:
             # GUESSED until dynamic-armor bench: snapshot scalars at launch (the flank too: bench engine_inform_ai,
             # the side-facing miners' 68 %, from the launch)
             damage = context.n * w['dmg'] * by.dealt * context.hit(t, w['type'])
+            if w.get('scalars'):        # its warhead's DamageScalarDetails (the tower's missile on INFANTRY, A599)
+                damage *= scalar(w['scalars'], t, standing(context.world, by.owner, t))
             if frames:
                 context.queue_hit(now + frames, t, damage, by, w)
             else:

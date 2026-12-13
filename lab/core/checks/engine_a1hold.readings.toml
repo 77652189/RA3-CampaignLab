@@ -23,10 +23,11 @@ expect = "[[r[25][k] for k in ('屋内', '存活', '切换', '归属')] for r in
 [[reading]]
 id = "a1clr_javelins_and_peacekeepers_drive_a_warehouse_garrison_out_alive_at_a_third_and_stop"
 scene = {build = "engine_a1clr", check = "clr", until = 75}
-bench = "bench 11-30 人 血J 血P: s1 3222222 85 96 | s5 3222222 61 93 | s9 222222 37 89 | s10 222220 30 87 | s11-s64 222220 28 (P 1 %/s: s34 63, s63 33) | s65-s76 222200 28 32"
+bench = "engine_a1clr clr (CampA1ClrClr_mcp_1212_182651, campaign overrides in, A599) 人 血J 血P: s1 3222222 85 96 | s5 3222222 62 93 | s8 1222222 43 90 | s9 1222222 37 89 | s10 1222220 32 87 | s12-s64 222220 31 (P 1 %/s: s34 64, s64 33) | s65-s76 222200 31 32"
 proves = "OD_Warehouse01 (BaseCivilianStructureMedium =$CIV_HEALTH_MEDIUM 3000, StructureArmor ROCKET 150 % GUN 50 %) garrisoned: three Javelins take ~7 %/s, three Peacekeepers ~1 %/s; at the REALLYDAMAGED line (a third) both passengers come out alive at once (none hurt inside), the empty house goes back to the civilians and the unforced attackers stop (~30 % left)"
 expect = [
-  "[rows[s]['人'] % 1000 for s in (9, 10, 66, 72)] == [222, 220, 220, 200]",
+  # 按帧（台上 s = 帧 15 s + 25）：J 屋 s9 222 / s10 220 = f160 / f175，P 屋 s64 220 / s65 200 = f985 / f1000
+  "[rows[s]['人'] % 1000 for s in (10, 12, 65, 67, 72)] == [222, 220, 220, 200, 200]",
   "rows[72]['人'] // 1000 % 1000 == 222",
   "26 <= rows[40]['血J'] <= 33 and 30 <= rows[72]['血P'] <= 34",
   "abs(rows[36]['血P'] - 64) <= 4",

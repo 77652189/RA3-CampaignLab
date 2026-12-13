@@ -421,9 +421,12 @@ expect = "max(r['曾冲'] for r in rows) > 0"
 [[reading]]
 id = "a_second_charge_follows_within_ten_seconds_unless_the_rush_is_delayed"
 scene = {build = "aidelay0", check = "a", until = 50.0}
-each = [{build = "aidelay0", second = true}, {build = "aidelay999", second = false},
-        {build = "aidelaytype", second = true}, {build = "aidelaymin", second = true},
-        {build = "aidelayteam", second = false}, {build = "aidelayteammin", second = true}]
+each = [{build = "aidelay0", second = true, mismatch = "A599: no second charge in 10 s"}, {build = "aidelay999", second = false},
+        {build = "aidelaytype", second = true, mismatch = "A599: no second charge in 10 s"}, {build = "aidelaymin", second = true, mismatch = "A599: no second charge in 10 s"},
+        {build = "aidelayteam", second = false}, {build = "aidelayteammin", second = true, mismatch = "A599: no second charge in 10 s"}]
+# A599 (12-13): with the campaign overrides read (A599 D1, b48343d9; the sim's A599_NOOVR run holds all four) no second
+# charge comes within 10 s; the bench above was shot before the overrides got into the build: re-shoot (CampaignLab
+# work/re handoff.md A599, batch 2)
 item = ["AI 微操/SpecificSpecialPowerDelay.MaximumDelay", "AI 微操/SpecificSpecialPowerDelay.MinimumDelay",
         "AI 微操/SpecificSpecialPowerDelay.PowerType", "AI 微操/AIMicroManagerData.SpecialPowerDelayMinimum",
         "AI 微操/AIMicroManagerData.SpecialPowerDelayMaximum"]

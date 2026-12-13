@@ -1684,10 +1684,8 @@ proves = "simai bank: a budget change (DefenseBudget in the wave, CoopBudget aft
 # The bench's s268 / 6 is in the spread (seeds 3, 5: s271); the rule (a 6th tower) in most is the mismatch.
 let = {six = "lambda r: next((t for t, x in zip(r.times, r.rows) if x['敌方塔'] >= 6), 999)", top = "lambda r: max(x['敌方塔'] for x in r.rows)"}
 expect = ["share(lambda r: 260 <= six(r) <= 280 and top(r) == 6) > 0", "share(lambda r: top(r) >= 6) >= 0.5"]
-mismatch = """\
-B 12-12 (work/re b/b1212_base_facing.md "12-12 夜"), seeds 1-8: a 6th tower in 3 (s271 x3, one a 7th; 2 lose one to \
-the wave s213 / s218, 3 never queue it with 20000+ in hand -- seed 2's airfield s239, before the 5th tower). Before \
-the general placement went frame by frame 6 of 8 (s271 seeds 1, 2, 5, 8; s282 seed 4; s291 seed 6). Not attributed"""
+# Held from A599 (12-13, firing ranges at their drawn mean + direct DamageScalarDetails); before it a 6th tower in 3
+# of 8 seeds (B 12-12, work/re b/b1212_base_facing.md "12-12 夜").
 [[reading]]
 id = "ten_guardians_attack_moving_into_the_skirmish_base_die_without_a_building"
 scene = {build = "aiskirm", check = "wv", until = 260}
@@ -1906,7 +1904,8 @@ proves = "simai team recruitment: the AlliedScout team (NEVER_RELEASE) keeps its
 # BalancedAttackGround_MEDIUM (8+ of at most 2 kinds) took the defense team's 3 dogs + 5 Peacekeepers then (the other 7
 # seeds and the bench: Cleanup takes it whole ~s130); they kill the player's war factory s135 and its Peacekeeper
 # kills the dogs parked beside it -- the draw's, not the scout team taking its dog home
-mismatch = "sim out s30-31 in every seed, but in 5 of 8 (1, 2, 3, 5, 7) no dog is out from s173-178 (the dogs out die): the AI's early fight at the player's base (see the_skirmish_ai_keeps_its_factories_busy_before_the_wave). With 2-4 dogs (bench 2) none is left to go out; before the BEST_UNIT ties 5-12"
+# Held from A599 (12-13, the early fight at the player's base no longer kills the dogs out); before it 5 of 8 seeds
+# had no dog out from s173-178
 let = {out = "lambda run: next((t for t, r in zip(run.times, run.rows) if r['警犬总数'] - r['警犬在家'] >= 1), None)"}
 expect = "share(lambda run: out(run) is not None and out(run) < 60 and all(r['警犬总数'] - r['警犬在家'] >= 1 for t, r in zip(run.times, run.rows) if out(run) <= t <= 178)) >= 0.75"
 
@@ -2047,7 +2046,7 @@ scene = {build = "aiskvd9", check = "z", until = 170}
 bench = "aiskvd9: 标枪 0 to s65, 1 s66, 3 s155"
 proves = "simai build states: UnitBuilderOverallDefensivePreference 1000% holds the Javelins back to s66"
 expect = "all(r['标枪总数'] == 0 for t, r in zip(times, rows) if t <= 65)"
-mismatch = "First Javelin: sim s62 after five Peacekeepers; bench s66 after six Peacekeepers."
+# before A599 (timing ranges at Min) the sim's first Javelin came at s62 after five Peacekeepers
 
 # Bench readings of benches/ai/production/checks.py#engine_aislush (format: lab/core/audit/readings.py; runner: tests/conformance).
 # AccountShare SLUSH_FUND (CampaignLab work/re c_slush_report.md; the program: work/re d64 2-5).

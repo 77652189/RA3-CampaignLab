@@ -57,10 +57,11 @@ expect = "rows[30]['打活'] == 60"
 [[reading]]
 id = "test_a_house_set_under_a_third_by_script_keeps_its_men_however_it_is_shot_at_the_bench"
 scene = {build = "engine_pkgar", check = "pko", until = 60}
-bench = "engine_pkgar pko (CampPkGarPko_mcp_1207_195038) 出活 出楼血: s1 565 100, s2-s10 565 30-25, s11 555 22, s13 545 19, s18 525 12, s24-s61 505 9 -- the order house UNIT_SET_HEALTH 30 %, its peacekeepers MOVE_NAMED_UNIT_TO 100 north: they shoot it from 30 to 9 % while dying one by one, nobody ever comes out"
+bench = "engine_pkgar pko (CampPkGarPko_mcp_1212_183349, campaign overrides in, A599) 出活 出楼血: s1 565 100, s2-s11 565 30-22, s12 555 20, s16 545 13, s21 525 6, s28 515 1, s29-s61 505 1 -- the order house UNIT_SET_HEALTH 30 %, its peacekeepers MOVE_NAMED_UNIT_TO 100 north: they shoot it from 30 to 1 % while dying one by one, nobody ever comes out (12-07, before the overrides: 505 from s24, the house at 9)"
 proves = "GarrisonContain empties on crossing the REALLYDAMAGED line (garrison.low): not on a script's set, nor on hits once under; idle infantry takes an enemy-held house at any health (target.takes_by_itself)"
-expect = "[rows[s]['出活'] for s in (9, 30, 58)] == [565, 505, 505] and rows[30]['出楼血'] <= 20"
-# the simulator: 出楼血 14 at s30 (bench 9).
+# 按帧：台上 s29 505 = f460
+expect = "[rows[s]['出活'] for s in (9, 32, 58)] == [565, 505, 505] and rows[30]['出楼血'] <= 3"
+# the simulator (A599): 505 from s31, 出楼血 1 at s30.
 
 [[reading]]
 id = "test_idle_peacekeepers_shooting_a_house_at_50_percent_get_its_men_out_at_the_bench"
@@ -82,27 +83,28 @@ expect = "140 <= house <= 150 and 98 <= hurt <= 108 and 118 <= n190 <= 128 and 1
 [[reading]]
 id = "test_a_garrison_splits_its_fire_on_walking_peacekeepers_and_comes_out_with_three_left_at_the_bench"
 scene = {build = "engine_pkgar", check = "pkg", until = 30}
-bench = "engine_pkgar pkg (CampPkGarPkg_mcp_1209_033409) 维血 出活 出楼血: s1-s5 999999 565 50, s6 987999, s7 976999, s9 951999, s10 940999 565 45, s11 920998 555, s13 900986 545 39, s15 900942, s17 900911 545 34, s18 900900 35 33, s20 800900 25, s24 100600 22, s29-s61 0 1 33 -- pkp, each peacekeeper's health in tenths a digit (k-th from the right): two hurt at once from the first second, one dead every ~3 s, out on the line with three left"
-proves = "a garrison's men each take their own target (H18a: by their seats), so walkers die one at a time but two at once take fire; the eject comes with half the attackers left"
+bench = "engine_pkgar pkg (CampPkGarPkg_mcp_1212_183105, campaign overrides in, A599) 维血 出活 出楼血: s1-s5 999999 565 50, s6 998999, s7 986999, s9 963999, s10 952999 565 45, s12 930999 555 40, s14 910987, s16 900975 545 33, s17 900964 45 33, s19 900933 42, s21-s61 900933 40 33 -- pkp, each peacekeeper's health in tenths a digit (k-th from the right): two hurt at once from the second second, one dead every ~3 s, out on the line with four left, who kill the five (12-09, before the overrides: out with three, the men won with one left)"
+proves = "a garrison's men each take their own target (H18a: by their seats), so walkers die one at a time but two at once take fire; the eject comes with two thirds of the attackers left"
 let = {hit = "first('维血', lambda v: v < 999999)", out = "first('出活', lambda v: v < 100)"}
-expect = "sum(c != '9' for c in str(rows[hit + 1]['维血'])) >= 2 and 16 <= out <= 21 and rows[out]['出活'] // 10 == 3"
-# the simulator (12-09, seats): first hurt s8, three hurt s9, out s20 with three (35); before the seats one at a time, never out.
+expect = "sum(c != '9' for c in str(rows[hit + 1]['维血'])) >= 2 and 16 <= out <= 21 and rows[out]['出活'] // 10 == 4 and rows[29]['出活'] == 40"
+# the simulator (A599): first hurt s8, three hurt s9, out s19 with four (45), the five dead by s24 (40).
 
 [[reading]]
 id = "test_each_man_in_a_house_takes_the_foe_nearest_his_seat_at_the_bench"
 scene = {build = "engine_pkseat", check = "s", until = 10}
-bench = "engine_pkseat s (CampPkSeatS_mcp_1209_034018) 分B 分H 单O: s1 1411 1311 20, s2 1208 1007 0, s3 902 702, s4 500 200, s5-s33 0 0 0 -- five conscripts in an apartment, two peacekeepers standing 150 west / east and 200 / 210 north of it (B: west nearer the centre, H: east), west's health in 5 % steps x 100 + east's; O: one alone"
+bench = "engine_pkseat s (CampPkSeatS_mcp_1212_183636, campaign overrides in, A599) 分B 分H 单O: s1 1512 1412 36, s2 1310 1209 12, s3 1006 906 0, s4 902 802, s5 700 600, s6 100 100, s7-s31 0 0 0 (12-09, before the overrides: s1 1411 1311 20, 单O 0 from s2, both dead s5) -- five conscripts in an apartment, two peacekeepers standing 150 west / east and 200 / 210 north of it (B: west nearer the centre, H: east), west's health in 5 % steps x 100 + east's; O: one alone"
 proves = "A571 H18a: two foes in reach both take fire at once, the east one faster in both lanes, whichever is nearer the house's centre -- each man by his own seat (target.picks), a house by its box (A487 pri still holds)"
-expect = "all(rows[2][k] // 100 < 20 and rows[2][k] % 100 < 20 for k in ('分B', '分H')) and rows[4]['单O'] == 0"
-# the simulator (12-09): s3 1411 1708, 单O 0 at s4; before the seats change all on the nearer one first (s3 520 2005).
+# 按帧：台上 单O s3 0 = f70
+expect = "all(rows[2][k] // 100 < 20 and rows[2][k] % 100 < 20 for k in ('分B', '分H')) and rows[5]['单O'] == 0"
+# the simulator (A599): s2 1716 1815, 单O 21 at s4, 0 at s5; before the seats change all on the nearer one first (s3 520 2005).
 
 [[reading]]
 id = "test_a_script_attack_on_a_held_house_is_taken_from_any_distance_at_the_bench"
 scene = {build = "engine_pkgx", check = "x", until = 40}
-bench = "engine_pkgx x (CampPkGxX_mcp_1207_194414) 血B 血H 血O 血R: s1 100 95 100 96, s10 92 84 90 81, s20 76 79 76 73, s41 41 79 73 73 -- six peacekeepers ordered on a house five conscripts hold, 450 / 200 / 450 / 250 off: all fire (B its men NO_ATTACK, down to 41; the others' men kill them)"
+bench = "engine_pkgx x (CampPkGxX_mcp_1212_183758, campaign overrides in, A599) 血B 血H 血O 血R: s1 100 94 100 95, s10 92 81 90 80, s20 75 74 72 67, s27 64 73 67 67, s37 46 73 66 67, s41 40 73 66 67 -- six peacekeepers ordered on a house five conscripts hold, 450 / 200 / 450 / 250 off: all fire (B its men NO_ATTACK, down to 40; the others' men kill them) (12-07, before the overrides: s41 41 79 73 73)"
 proves = "NAMED_ATTACK_NAMED on a building with live passengers: taken from any distance, apartment or warehouse"
-expect = "35 <= rows[39]['血B'] <= 50 and 70 <= rows[39]['血H'] <= 85 and 70 <= rows[39]['血R'] <= 85 and rows[39]['血O'] < 100"
-# the simulator s39: 43 81 86 81 (O: the bench's six take it to 73).
+expect = "40 <= rows[39]['血B'] <= 52 and 68 <= rows[39]['血H'] <= 78 and 63 <= rows[39]['血R'] <= 73 and rows[39]['血O'] < 100"
+# the simulator (A599) s39: 48 72 72 68 (O: the bench's six take it to 66).
 
 [[reading]]
 id = "test_a_script_attack_on_a_held_house_from_450_is_taken_by_either_side_at_the_bench"
@@ -114,10 +116,10 @@ expect = "rows[5]['血B'] == rows[5]['血R'] == 100 and [rows[39][k] < 100 for k
 [[reading]]
 id = "test_a_peacekeeper_kills_a_conscript_in_the_open_within_four_seconds_at_the_bench"
 scene = {build = "engine_pkduel", check = "d", until = 30}
-bench = "engine_pkduel d (CampPkDuelD_mcp_1207_204205) 单维 单动 六五 三五: s1 86 48 64 35, s2 80 48 64 35, s3 70 22 63 35, s4-s5 66 0 60 23, s9-s31 66 0 60 21 -- 150 apart, all idle: one peacekeeper kills one conscript by s4 at 66 %; six kill five losing none; three against five end two to one"
+bench = "engine_pkduel d (CampPkDuelD_mcp_1212_184049, campaign overrides in, A599) 单维 单动 六五 三五: s1 86 48 64 35, s2 84 48 64 35, s3 76 22 63 35, s4-s5 73 0 60 32, s6-s8 73 0 60 22, s9-s14 73 0 60 21, s15-s31 73 0 60 20 -- 150 apart, all idle: one peacekeeper kills one conscript by s4 at 73 %; six kill five losing none; three against five end two to none (12-07, before the overrides: 单维 66, 三五 21)"
 proves = "the open fight under pk / pkp's eject: the peacekeeper's shotgun against conscripts"
-expect = "[rows[s]['单动'] for s in (1, 4)] == [48, 0] and rows[30]['单维'] == 66 and rows[30]['三五'] == 21"
-mismatch = "单维末 58（台上 66）、三五末 10（台上 21），六五一致。A569 查明不是维和伤害偏低：每发 26（锥形递减，台上 48→22→0 也是一步 26）、周期 23 帧都对；台上 s1 已挨两发是因为这局没有逻辑帧号、s 秒是墙钟、观察开始前已开打，开头几秒不能比。单维差在粗算模式把每发摊成平均输出、少了首发（shot_clock 下 62，再去掉开局装弹 65）；三五差在模拟器的闲站追打（R8，守护者坦克对拍的）让幸存者走近接着打，台上 s9 后 2 维和 1 动员兵 22 秒互不交火（但 engine_pkidle 台上一对一 175 / 195 都走近开打，闲站追打对步兵也对，三五的不交火另有原因，未查明）"
+expect = "rows[29]['六五'] == 60 and rows[29]['三五'] == 20 and 71 <= rows[29]['单维'] <= 75"
+mismatch = "A599 覆盖进游戏、计时取区间均值后：六五、三五（20）对上，单维模拟器 69、台上 73（多挨约两发 AK）；开头几秒仍不能比（单动台上 s1 已 48）。以下是 12-07 旧数据的分析：单维末 58（台上 66）、三五末 10（台上 21），六五一致。A569 查明不是维和伤害偏低：每发 26（锥形递减，台上 48→22→0 也是一步 26）、周期 23 帧都对；台上 s1 已挨两发是因为这局没有逻辑帧号、s 秒是墙钟、观察开始前已开打，开头几秒不能比。单维差在粗算模式把每发摊成平均输出、少了首发（shot_clock 下 62，再去掉开局装弹 65）；三五差在模拟器的闲站追打（R8，守护者坦克对拍的）让幸存者走近接着打，台上 s9 后 2 维和 1 动员兵 22 秒互不交火（但 engine_pkidle 台上一对一 175 / 195 都走近开打，闲站追打对步兵也对，三五的不交火另有原因，未查明）"
 
 [[reading]]
 id = "test_an_idle_infantryman_goes_after_an_enemy_in_sight_out_of_range_at_the_bench"
@@ -129,23 +131,23 @@ expect = "[rows[30][k] for k in ('维B', '维H', '维O', '维R')] == [1000, 1000
 [[reading]]
 id = "test_attackers_on_a_house_they_emptied_and_its_men_fight_it_out_even_muted_at_the_bench"
 scene = {build = "engine_pkvoid", check = "v", until = 31, shot_clock = true}
-bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B 活H 活O 活R: s1-s6 565 565 565 565, s7 565 565 65 65, s8-s9 65 65 65 65, s10 64 64 55 55, s13 60 61 34 44, s17 60 60 4 13, s20-s41 60 60 4 3 -- a house five conscripts hold set to 37 % and six attackers 450 off ordered on it: peacekeepers (B, H) or Javelins (O, R), the men NO_ATTACK in H and R; men alive + attackers alive x 10 + men inside x 100"
+bench = "engine_pkvoid v (CampPkVoidV_mcp_1212_184620, campaign overrides in, A599) 活B 活H 活O 活R: s1-s6 565 565 565 565, s7 565 565 65 65, s8-s9 65 65 65 65, s10 64 64 55 65, s13 60 61 44 54, s17 60 60 23 33, s20-s27 60 60 3 12, s28-s41 60 60 3 2 (12-08, before the overrides: s20-s41 60 60 4 3) -- a house five conscripts hold set to 37 % and six attackers 450 off ordered on it: peacekeepers (B, H) or Javelins (O, R), the men NO_ATTACK in H and R; men alive + attackers alive x 10 + men inside x 100"
 proves = "after the eject everyone fights, muted or not: out of the house the men's NO_ATTACK is gone (garrison.out; H, R) -- six peacekeepers kill five men losing none, five men kill six Javelins"
-expect = "rows[30]['活H'] == 60 and rows[30]['活R'] in (3, 4)"   # R: 4 since A572's side by side 20 apart (who of the five the Javelins hit first)
+expect = "rows[30]['活H'] == 60 and rows[30]['活R'] in (2, 3)"   # R: a man more or less (who of the five the Javelins hit first); bench 2, sim 3 (A599)
 
 [[reading]]
 id = "test_six_peacekeepers_on_an_emptied_house_kill_its_five_men_losing_none_at_the_bench"
 scene = {build = "engine_pkvoid", check = "v", until = 31, shot_clock = true}
-bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活B: s10 64, s13 60, s17-s41 60 -- the lane B of the reading above (the men not muted)"
+bench = "engine_pkvoid v (CampPkVoidV_mcp_1212_184620) 活B: s10 64, s13 60, s17-s41 60 -- the lane B of the reading above (the men not muted)"
 proves = "the unmuted lane ends as the muted one: six peacekeepers kill the five men put out, losing none"
 expect = "rows[30]['活B'] == 60"
 
 [[reading]]
 id = "test_men_put_out_of_a_house_walk_round_it_after_the_javelins_and_kill_them_at_the_bench"
 scene = {build = "engine_pkvoid", check = "v", until = 31, shot_clock = true}
-bench = "engine_pkvoid v (CampPkVoidV_mcp_1208_190618) 活O: s7 65, s10 55, s13 34, s17 4, s20-s41 4 -- the lane O of the reading above: six Javelins ordered on the house, its five men out at its centre"
+bench = "engine_pkvoid v (CampPkVoidV_mcp_1212_184620) 活O: s7 65, s10 55, s13 44, s17 23, s20-s41 3 (12-08, before the overrides: 4 from s17) -- the lane O of the reading above: six Javelins ordered on the house, its five men out at its centre"
 proves = "a chase's own way round the house (out from its centre) is walked to its end though its first steps lead off out of sight: the men go after the Javelins and kill all six (idle_chase; A571 ①: dropped at once, they ran to and from the centre for good)"
-expect = "rows[30]['活O'] in (4, 5)"   # A584 frame clock: 5 from s19 (coarse 3); its men out at s11, bench s7
+expect = "rows[30]['活O'] in (3, 4)"   # bench 3; A599 sim 4 from s20 (A584 frame clock); its men out at s9, bench s7
 
 # A571 #15 (which way do men put out of a house step?): to the house's back, whichever way the attackers came.
 [[reading]]
@@ -181,17 +183,17 @@ expect = "rows[12]['位O'] // 10000 % 100 >= 3 and rows[30]['伤O'] // 100 == 0"
 [[reading]]
 id = "men_put_out_go_after_idle_javelins_200_off_but_not_260_or_300"
 scene = {build = "engine_pkback", check = "b", until = 31}
-bench = "engine_pkback b (CampPkBackB_mcp_1210_112252) 追B 追H 追O 追R (man k a digit x 10**k: 0 under 40 north of the centre, +1 each 20 past it; + Javelins alive x 100000): s1-s2 600000 x4, s3 611111 612222 601000 601000, s5 511111 622222, s7 311121 423121, s8 312121 313010, s11 104310 303000, s14 2100 202000, s15-s31 1000 201000 601000 601000 -- five muted conscripts (s1) in an apartment at 37 %, six Javelins NO_ATTACK in a row 200 / 230 / 260 / 300 north of its centre (x -125..125), NAMED_DAMAGE 300 at Go puts the men out"
+bench = "engine_pkback b (CampPkBackB_mcp_1212_184907, campaign overrides in, A599) 追B 追H 追O 追R (man k a digit x 10**k: 0 under 40 north of the centre, +1 each 20 past it; + Javelins alive x 100000): s1-s2 600000 x4, s3 611111 612222 601000 601000, s5 511111 622222, s8 312101 423121, s9 312111 313010, s12 103211 303000, s15 13200 303000, s16-s31 1000 201000 601000 601000 (12-10, before the overrides: the same ends, B's six dead by s14) -- five muted conscripts (s1) in an apartment at 37 %, six Javelins NO_ATTACK in a row 200 / 230 / 260 / 300 north of its centre (x -125..125), NAMED_DAMAGE 300 at Go puts the men out"
 proves = "H25b: men put out at the back go after idle Javelins 200 off and kill all six (by s14), but not 260 or 300 off (no one moves): not a step toward them first (b3: out)"
 expect = "rows[30]['追B'] == 1000 and rows[30]['追O'] == rows[30]['追R'] == 601000 and rows[8]['追O'] == 601000"
 
 [[reading]]
 id = "men_put_out_chase_only_javelins_near_their_own_spot_and_go_back"
 scene = {build = "engine_pkback", check = "b", until = 31}
-bench = "engine_pkback b (CampPkBackB_mcp_1210_112252) 追H: s3 612222, s7 423121, s8 313010, s14 202000, s15-s31 201000 -- the 230 lane of the reading above"
+bench = "engine_pkback b (CampPkBackB_mcp_1212_184907) 追H: s3 612222, s8 423121, s9 313010, s16-s31 201000 (12-10 the same end) -- the 230 lane of the reading above"
 proves = "230 off, all five step up and kill the middle four Javelins, then go back to the back leaving the outer two (x +-125) though on the way they stood within 200 of them: a chase is taken by the distance off the man's own spot at the back (chased 214 off it, left 220; 260 lane's nearest 235 left), not off where he stands (b1, measured from home; b2 follow: not needed)"
 expect = "rows[30]['追H'] // 100000 == 2 and rows[30]['追H'] % 100000 <= 1000"
-mismatch = "模拟器 追H s24 1000（6 个全打死）：改按家量后中间四个对上，但楼背第二排那人（站位 y 45）追到 y 约 117（台上只到 80-100），从那儿外侧两个进了射程 150，顺手打掉；台上它打完回楼背。停步位置的差，未查"
+mismatch = "A599 覆盖进游戏后台上结局不变，模拟器 追H s29 1000（6 个全打死）。原分析：模拟器 追H s24 1000（6 个全打死）：改按家量后中间四个对上，但楼背第二排那人（站位 y 45）追到 y 约 117（台上只到 80-100），从那儿外侧两个进了射程 150，顺手打掉；台上它打完回楼背。停步位置的差，未查"
 
 # A572: how men put out stand side by side, and whether unmuted men shoot from inside before the eject.
 [[reading]]
@@ -249,22 +251,22 @@ expect = "0.85 <= lost('血B') / lost('血H') <= 0.95 and 0.4 <= lost('血O') / 
 [[reading]]
 id = "a_conscript_kills_a_javelin_150_off_keeping_half_his_health"
 scene = {build = "engine_pkjav", check = "f", until = 31}
-bench = "engine_pkjav f (CampPkJavF_mcp_1210_131257) 帧 血R (the conscript's health + the Javelin's x 1000): s1 43 62080, s6 71 32068, s12 105 2057, s13-s31 57 then 53 -- one Javelin and one conscript 150 apart, neither muted nor ordered"
-proves = "the duel's end with suppression: the man takes 5 a hit till pinned down, then 3.75"
-expect = "50 <= rows[30]['血R'] <= 56"
-mismatch = "模拟器 48（改前 40：粗算不留压制场）。剩下差在标枪兵周期：模拟器 8 帧一发，台上约 9.5（H26c，engine_clip 公式，报 C）"
+bench = "engine_pkjav f (CampPkJavF_mcp_1212_184334, campaign overrides in, A599) 帧 血R (the conscript's health + the Javelin's x 1000): s1 28 82090, s4 72 46068, s7 118 10053, s8-s31 46 -- one Javelin and one conscript 150 apart, neither muted nor ordered (12-10, before the overrides: the Javelin dead at s13, the man at 53)"
+proves = "the duel's end with suppression: the man takes 5 a hit till pinned down, then 3.75; the AK47's campaign 4 a shot and its drawn clip timing (A599 H26c)"
+expect = "43 <= rows[30]['血R'] <= 49"
+# the simulator (A599): the Javelin dead at s9, the man at 44 (before: 48 against the old bench's 53).
 
 [[reading]]
 id = "men_put_out_and_shot_at_by_javelins_lose_one_of_five_at_the_bench"
 scene = {build = "engine_pkvoid", check = "f", until = 41}
-bench = "engine_pkvoid f (CampPkVoidF_mcp_1210_155041) 血M 血J 屋 (血: man / Javelin k a digit x 10**k, its health in tenths): s6 99999 987979 37, s7 99999 777978 28, s9 98799 477977 24, s12 95099 7772 24, s16 93085 50 24, s17-s41 93084 then 93093 0 24 -- engine_pkvoid v's O lane: six Javelins on a house at 37 %, its five men out (k's run CampPkVoidK_mcp_1210_130326 the same: 93085 50 24 at s41)"
-proves = "with suppression the five men out beat six Javelins losing one (A573: the Javelins' 5 a hit killed three)"
-expect = "sum(rows[40]['血M'] // 10 ** k % 10 == 0 for k in range(5)) == 1"
-mismatch = "模拟器死 2（改前 3）。另：H26a 台上标枪兵出楼后还打空楼，见下一条"
+bench = "engine_pkvoid f (CampPkVoidF_mcp_1212_184744, campaign overrides in, A599) 血M 血J 屋 (血: man / Javelin k a digit x 10**k, its health in tenths): s6 99999 988989 37, s7 99999 887988 25, s9 98799 587987 24, s12 95099 17783 24, s16 94090 81 24, s20-s41 94040 then 98040 0 24 -- engine_pkvoid v's O lane: six Javelins on a house at 37 %, its five men out (12-10, before the overrides: one man dead, 93093 at s41)"
+proves = "with suppression the five men out beat six Javelins losing two (A573: the Javelins' 5 a hit killed three)"
+expect = "sum(rows[40]['血M'] // 10 ** k % 10 == 0 for k in range(5)) == 2"
+# the simulator (A599): two dead, 90640 at s40. H26a: the Javelins still shoot the emptied house, the next reading.
 
 [[reading]]
 id = "javelins_shoot_an_emptied_house_one_more_round_after_the_eject"
 scene = {build = "engine_pkvoid", check = "f", until = 41}
-bench = "engine_pkvoid f (CampPkVoidF_mcp_1210_155041) 帧 (logic frames + the eject's frame x 10000) 屋: s5 1030103 37, s6 1180118 37, s7 1260133 28, s8 1260147 24, s9-s41 24 -- the reading above's run: the eject (the house under its REALLYDAMAGED 33.3 %) at frame 126, the house still falling 28 -> 24 over frames 133-147"
+bench = "engine_pkvoid f (CampPkVoidF_mcp_1212_184744) 帧 (logic frames + the eject's frame x 10000) 屋: s5 1050105 37, s6 1200120 37, s7 1260135 25, s8 1260150 24, s9-s41 24 (12-10 the same: eject f126, 28 -> 24) -- the reading above's run: the eject (the house under its REALLYDAMAGED 33.3 %) at frame 126, the house still falling 28 -> 24 over frames 133-147"
 proves = "after the eject the house loses ~9 points more (33 -> 24): one volley of six is ~5 (k's s16 32), so the missiles in the air at the eject and about one shot more a Javelin launched at the empty house; the sim keeps a goal turned neutral for the shot in hand (FiringDuration) plus its flight (engine.orders.target `hitting`), the peacekeepers' house of engine_pkgar pk staying at 32-33"
 expect = "rows[40]['屋'] <= 26"

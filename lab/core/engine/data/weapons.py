@@ -16,7 +16,7 @@ from engine.data.source import SAGEXML, _inherited, _reads, _xml, labpaths, numb
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
 
 
-COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v62.json')    # v62: the self-position shot's DamageArc (A571; a stray v61 file exists); v60: first clip's load range and activation (CX256); v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
+COMBAT_CACHE = os.path.join(labpaths.WORK, 'sim_combat_v65.json')    # v65: direct DamageScalarDetails (A599 scalars); v64: FiringDuration / ClipReloadTime ranges at their drawn mean (A599 _drawn; a stray v63 file is the dropped mean patch's); v62: the self-position shot's DamageArc (A571; a stray v61 file exists); v60: first clip's load range and activation (CX256); v59: MaxHealth up the chain (A483); v58: the OCL's drones (A463); v57: self_shell (A441); v56: the Molotov's contained nugget (WindowBlastFX is art, A432); v55: CanFireWhileMoving (A405); v54: direct DeathType (E280); v53: King Oni's arc shocks (A393); v52: PsyonicBlast's infantry shock (A391); v51: inherited armour (A387 h); v50: the dog's pounce (A386); v49: the SPN's StatusBitFlagsExclude (A374); v48: the shotgun's self-centred arc shock (A363); v47: the grapple nugget (E226); v46: the lift's retail filter; v45: the link guns' ally filter; v44: + taper (DamageDealtAtSelfPosition); v43: weapons from the data port (W1), the cache keeps `sets`; v42: the leech nugget's AI-only damage; v41: Rush infantry/status combination; v40: isolated forbidden object-status gate
                                                                     # (Flags ATTACK_NEEDS_LINE_OF_SIGHT)
 
 
@@ -59,7 +59,7 @@ def _weapons(texts, base_table=None):
                    for h, _ in _blocks(bare, tag) if _attr(h, 'Damage') is not None]
             war = [_attr(h, 'WarheadTemplate') for h, _ in _blocks(bare, 'ProjectileNugget')]
             projectiles = [_attr(h, 'ProjectileTemplate') for h, _ in _blocks(bare, 'ProjectileNugget')]
-            fire = re.search(r'<FiringDuration\b[^>]*MinSeconds="([^"]+)"', body)
+            fire = re.search(r'<FiringDuration\b[^>]*MinSeconds="([^"]+)"(?:\s+MaxSeconds="([^"]+)")?', body)
             reload_ = next((h for h, _ in _blocks(bare, 'ClipReloadTime')), '')
             delay = re.search(r'<DelayBetweenShots\b[^>]*MinSeconds="([^"]+)"', body)
             pre = re.search(r'<PreAttackDelay\b[^>]*MinSeconds="([^"]+)"', body)
@@ -448,6 +448,8 @@ def _weapons(texts, base_table=None):
                 got['range'] = _num(_attr(head, 'AttackRange'))
             if dmg:
                 got['damage'] = sum(d for d, _, _ in dmg)
+                got['scalars'] = [s for tag in HIT_NUGGETS for h, inner in _blocks(bare, tag)
+                                  if _attr(h, 'Damage') is not None for s in _scalars(inner)]
                 if any(t for _, t, _ in dmg):               # an override writing only Damage keeps the type
                     got['type'] = next(t for _, t, _ in dmg if t)
                 death_types = {kind for amount, _, kind in dmg if amount > 0}
@@ -479,6 +481,8 @@ def _weapons(texts, base_table=None):
             for k, mt in (('fire', fire), ('delay', delay)):
                 if mt:
                     got[k] = _secs(mt.group(1))
+            if fire and fire.group(2):
+                got['fire_max'] = _secs(fire.group(2))
             if _attr(head, 'RequiredAntiMask'):
                 got['anti'] = _attr(head, 'RequiredAntiMask').split()
             if _attr(head, 'Flags') is not None:                # a template that writes Flags writes all of them
@@ -561,7 +565,8 @@ def _resolve(w, weapons, own=None):
         scatter = _regular_scatter(w['ocl'], weapons, own)
     return dict(range=w['range'], dps=round(dmg * shots / cycle, 2) if dmg else 0.0, type=typ, anti=w['anti'],
                 ai_parts=[(round(d * shots / cycle, 2), t) for d, t in parts],
-                los=w['los'], sd=sd, sdps=round(sd * shots / cycle, 2) if sd > 0 else 0.0,
+                los=w['los'], sd=sd, scalars=w.get('scalars', []) if w['damage'] else
+                weapons.get(w['warhead'], {}).get('scalars', []), sdps=round(sd * shots / cycle, 2) if sd > 0 else 0.0,
                 dmg=dmg, cycle=cycle, sched=_shot_times(w, shots), projectile=w.get('projectile'),
                 **({'regular_scatter': scatter} if scatter else {}),
                 **({'death_type': w['death_type']} if w['damage'] and w.get('death_type') else {}),
@@ -601,7 +606,7 @@ def _shot_times(w, shots):
     pre-attack delay(s) and k gaps of max(FiringDuration, DelayBetweenShots) before it; the clip's cycle (the reload
     after the last gap) is `_resolve`'s `cycle`. Engine line C round 2: the fight fires by this clock, not a
     continuous damage per second (the mean rate is the same: dmg x shots / cycle)."""
-    gap = _frames(max(w['fire'], w['delay'], 0.1))
+    gap = _gap(w)
     kind = w.get('pretype', 'PER_SHOT')
     pre = _frames(w.get('pre', 0.0))
     out, t = [], 0
@@ -622,16 +627,34 @@ def _frames(seconds):
     return int(math.ceil(seconds * FPS - 1e-6))
 
 
+def _drawn(lo, hi, floor=0.0):
+    """The mean frames of ceil(max(s, floor) x 15), s drawn evenly in lo..hi seconds each time (A599 engine_akclip:
+    the AK47's FiringDuration 0.1-0.3 gives gaps of 2-5 frames shot to shot, mean 3.5; its reload 0.3-0.5, 5-8, mean
+    6.5: a clip 3 x (2 + 3.5) + 6.5 = 23, bench 23.2). lo == hi: _frames, whole."""
+    if hi <= lo:
+        return _frames(max(lo, floor))
+    a, b, least = lo * FPS, hi * FPS, _frames(floor)
+    return sum(max(k, least) * (min(k, b) - max(k - 1, a))
+               for k in range(int(math.floor(a)) + 1, _frames(hi) + 1)) / (b - a)
+
+
+def _gap(w):
+    """A shot's frames after its pre-attack: max(FiringDuration drawn in Min..Max, DelayBetweenShots, 0.1)."""
+    floor = max(w['delay'], 0.1)
+    return _drawn(w['fire'], max(w['fire'], w.get('fire_max', 0.0)), floor)
+
+
 def _clip_frames(w, shots):
     """Frames of one cycle of a clip of `shots` shots: each shot = its pre-attack (PER_SHOT; once for a PER_CLIP clip
     -- the bench's coilpc reads as the coil) + max(FiringDuration, DelayBetweenShots, 0.1), then the reload after the
-    last. engine_clip: clip3p gap 13 = 8 + 5, the clip's end 43 = 13 + 30; coil 48 = 38 + 8 + 2."""
-    gap = _frames(max(w['fire'], w['delay'], 0.1))
+    last; a Min..Max range at its drawn mean (_drawn). engine_clip: clip3p gap 13 = 8 + 5, the clip's end 43 = 13 + 30;
+    coil 48 = 38 + 8 + 2."""
+    gap = _gap(w)
     kind = w.get('pretype', 'PER_SHOT')
     pre = _frames(w.get('pre', 0.0))
     if w['shots'] <= 0:                         # an unlimited clip: no reload
         return gap + (pre if kind in ('PER_SHOT', 'PER_CLIP') else 0)
-    n = shots * gap + _frames(w['reload'])
+    n = shots * gap + _drawn(w['reload'], max(w['reload'], w['reload_max']))
     if kind == 'PER_SHOT':
         n += shots * pre
     elif kind == 'PER_CLIP':
@@ -853,6 +876,23 @@ def _ally_scalar(nugget):
         if scalar and rule and rel and rule.group(1) == 'ALL' and rel.group(1).split() == ['ALLIES']:
             return _pct(scalar.group(1))
     return 1.0
+
+
+def _scalars(nugget):
+    """A direct DamageNugget's DamageScalarDetails, each [scalar, Rule, Include, Exclude, IncludeThing (lower),
+    Relationship] (combat/damage.scalar matches them: the multi-function tower's missile x2.5 on INFANTRY, the
+    campaign's x5). Not read: a scalar's RequiredUpgrade (none in the retail data), the filter's StatusBitFlags."""
+    out = []
+    for m in re.finditer(r'<DamageScalarDetails\b([^>]*)>(.*?)</DamageScalarDetails>', nugget or '', re.S):
+        f = re.search(r'<Filter\b([^>]*)>', m.group(2))
+        if f:
+            a = dict(re.findall(r'(\w+)\s*=\s*"([^"]*)"', f.group(1)))
+            scalar = re.search(r'Scalar\s*=\s*"([^"]*)"', m.group(1))      # written `Scalar= "250%"`
+            out.append([_pct(scalar.group(1) if scalar else '100%'),a.get('Rule', 'NONE'), a.get('Include', '').split(),
+                        a.get('Exclude', '').split(), [t.lower() for t in re.findall(r'<IncludeThing>\s*([^<>\s]+)',
+                                                                                         m.group(2))],
+                        a.get('Relationship', '')])
+    return out
 
 
 def _pct(v):

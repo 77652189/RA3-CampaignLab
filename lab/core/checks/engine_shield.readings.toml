@@ -24,4 +24,4 @@ scene = {build = "engine_shieldn", check = "a", until = 41, shot_clock = true}
 bench = "11-22 (twice): 二车 bit 220 frames: two rockets of the first volley taken, the third (f251) taken and the shield down, the fourth hurts (5 % at f265)"
 proves = "物体模块 ShieldSphereUpdate: the hit that uses the shield up is still taken"
 expect = "abs(rows[-1]['二车'] // 1000 - 220) <= 4"
-mismatch = "sim 186: its V4s' second volley lands about 30 frames before the bench's (V4 timing, not the shield), so the shield runs out at the first volley's 1000 plus time; bench 220"
+# the simulator: before A599 186 (each timing range at Min, the V4s' second volley ~30 frames early); at the ranges' drawn mean it agrees

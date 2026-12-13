@@ -7,7 +7,7 @@ import engine.combat.range as simrange
 import engine.data.units as simunits
 import engine.objects.body as simbody
 from engine.combat import attach as simattach, contained as simcontained, host as simdamage, grapple as simgrapple
-from engine.combat.damage import arc_victims
+from engine.combat.damage import arc_victims, scalar as damage_scalar
 from engine.kernel import interfaces as kernel_interfaces
 from engine.kernel import module as kernel_module, world as kernel_world
 from engine.modules import weaponset as kernel_weaponset
@@ -176,7 +176,8 @@ class FightPart:
                     self.suppression_fields += [(now + simunits._frames(s), v * k, pick.x, pick.y, r)
                                                 for r, v, s in w.get('suppression', ())]
                     self.firing += [(v, w['dps'] * a.dealt * (1.0 if w['type'] == 'UNRESISTABLE' else simunits.percent(
-                        v.armor, w['type']) / 100.0 * v.taken) * simdamage.flank_of(v, a) * simdamage.taper_of(w, v, a), a)
+                        v.armor, w['type']) / 100.0 * v.taken) * simdamage.flank_of(v, a) * simdamage.taper_of(w, v, a)
+                        * damage_scalar(w.get('scalars', ()), v), a)     # DamageScalarDetails (A599)
                         for v in [pick] + arc_victims(w, a, pick, [c for c in targets if 'arc' in w and
                                                                    self.hostile(a, c) and self.can_hit(w, c)])] + \
                         simcontained.coarse(self.garrison.held(pick), w, a, simdamage.armor_scalar)    # passengers (A459)

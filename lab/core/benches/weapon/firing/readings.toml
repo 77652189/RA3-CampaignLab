@@ -171,13 +171,14 @@ item = ["AI 全局常量/AIData.MeleeApproachTolerance", "AI 全局常量/AIData
 scenes = {di = {build = "acquire_idi220", check = "frames", until = 34}, dm = {build = "acquire_idm220", check = "frames", until = 34}}
 let = {hurt = "lambda r: next(i for i, x in enumerate(r) if x['坦克血'] < 100)"}
 bench = """\
-11-27 (CampAqI22/23Frames_mcp_1127_092502 / 092636), an idle conscript (AK 150, vision 200) with the tank 220 north: \
-both the same to a second -- it steps in (原地 0 from s1, 起点 1: within 60 of S all along), fires from s2, 坦克血 \
--1.2 a second to 62-63 at s33. The two fields (their sum is the attack approach states' close-enough distance, work/re \
+12-12 (CampAqI22/23Frames_mcp_1212_182818 / 183227, campaign overrides in: AK47 4 a shot, A599), an idle conscript \
+(AK 150, vision 200) with the tank 220 north: both the same within a point -- it steps in (原地 0 from s1, 起点 1: \
+within 60 of S all along), fires from s2, 坦克血 about -0.95 a second to 76 at s26 (read to s26; 11-27, before the \
+overrides reached the game: -1.2 a second, 62-63 at s33). The two fields (their sum is the attack approach states' close-enough distance, work/re \
 l4_aidata_readers.md) at 2000 against 68 change nothing for a ranged unit"""
 proves = "sim idle_chase: an idle conscript walks in on an enemy 220 off and fires -- the MeleeApproach distances are not read"
 expect = ["[(r['原地'], r['近敌'], r['坦克血']) for r in di] == [(r['原地'], r['近敌'], r['坦克血']) for r in dm]",
-          "hurt(di) <= 3", "all(r['原地'] == 0 and r['近敌'] == 1 for r in di[2:])", "55 <= di[-1]['坦克血'] <= 70"]
+          "hurt(di) <= 3", "all(r['原地'] == 0 and r['近敌'] == 1 for r in di[2:])", "74 <= di[28]['坦克血'] <= 78"]   # 台上 s26 76 = f415
 
 [[reading]]
 id = "an_idle_conscript_steps_in_only_to_its_range"
@@ -587,13 +588,13 @@ expect = [
   "all(4 <= y - x <= 7 for h in (ha, hb) for i, (x, y) in enumerate(zip(h, h[1:])) if i % 3 != 2)",
   "all(19 <= h[k + 3] - h[k] <= 27 for h in (ha, hb) for k in (0, 3, 6))",
 ]
-mismatch = """sim (every range at Min) 4 9 13 | 21 26 30 | 38 43 47 | 55 60 64: a clip of 17 frames against the bench's 19-27; the
-damage agrees (2 % a shot; c, an s1 conscript on a p1 Hammer, 2.2 %: bench 8 14 18 | 27 34 39 | 39 52 57, sim the
-same double at hits 6-7). Before the build took the overrides (A599 D1) the bench's AK47 did retail's 5"""
+# the simulator: each range at its drawn mean (weapons._drawn), a clip 23 frames; with every range at Min (before
+# A599) 4 9 13 | 21 26 30 | ...: 17. The damage agrees (2 % a shot; c, an s1 conscript on a p1 Hammer, 2.2 %). Before
+# the build took the overrides (A599 D1) the bench's AK47 did retail's 5.
 
 [[reading]]
 id = "the_tesla_trooper_waits_the_campaign_overrides_pre_attack"
-scenes = {d = {build = "engine_akclip", check = "d", until = 26, shot_clock = true}, e = {build = "engine_akclip", check = "e", until = 26, shot_clock = true}}
+scenes = {d = {build = "engine_akclip", check = "d", until = 27, shot_clock = true}, e = {build = "engine_akclip", check = "e", until = 27, shot_clock = true}}
 bench = """2026-12-12 (A599 D1), threshold frames from the order (two a shot). Build with the campaign's weapon overrides
 (work/logs/a599_akclip_fix.log, _fix2.log): d 26 26 84 84 141 141 194 194 249 249 302 302; e 29 29 85 85 135 135 135
 194 194 248 248 301 -- first shot 26 / 29, then 50-59 apart. The build before (map stream without retail Heidelberg's
@@ -601,12 +602,13 @@ map.5 / .8 / .9 layers, work/logs/a599_akclip_de.log): d 11 49 89 131 166 208, e
 proves = """the campaign's SovietHeavyAntiVehicleInfantryTeslaGun override (CampaignOverrides.xml: PreAttackDelay 1.5, retail
 0.5) is in effect: a cycle of 23 + FiringDuration 1.3-1.7 + ClipReloadTime 0.3-0.7 = 48-60 frames, not retail's 33-45
 (engine/data/weapons.py merges the overrides into the weapons, 44b9bc56)"""
+# until 27: the bench's s26 is about frame 15 x 26 + 25 (docs/engine/testing.md), its sixth shot at 301-302 in it
 let = {hits = "lambda rs: sorted({h for k in (1, 2, 3, 4) for v in [rs[-1]['夹%d' % k]] for h in (v // 1000000, v // 1000 % 1000, v % 1000)})"}
 expect = ["all(20 <= s[0] <= 32 and all(48 <= y - x <= 60 for x, y in zip(s, s[1:])) for s in (hits(d), hits(e)))"]
 
 [[reading]]
 id = "an_s1_tesla_trooper_also_does_a_tenth_more"
-scenes = {d = {build = "engine_akclip", check = "d", until = 26, shot_clock = true}, e = {build = "engine_akclip", check = "e", until = 26, shot_clock = true}}
+scenes = {d = {build = "engine_akclip", check = "d", until = 27, shot_clock = true}, e = {build = "engine_akclip", check = "e", until = 27, shot_clock = true}}
 bench = """2026-12-12 (A599 D1, work/logs/a599_akclip_fix2.log and the run before, a599_akclip_de.log): d (p1 on s1) two 2 %
 thresholds a shot all six shots; e (s1 on p1) three at its third shot (135 135 135; before 91 91 91)"""
 proves = """s1's x 1.1 is not the conscript's alone: a Tesla trooper, whose damage no override touches, does 100 x 1.1 = 4.4 % of a
