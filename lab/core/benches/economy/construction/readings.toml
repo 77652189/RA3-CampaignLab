@@ -80,9 +80,8 @@ expect = "[rows[-1][k] for k in ('甲资金', '乙资金', '核心')] == [1200, 
 id = "baseban_scripted_core_measured_payment_frame"
 scene = {build = "engine_baseban", check = "b", until = 5, script = "不打; 5 生产 JapanPowerPlantEgg 在 yard p1"}
 bench = "b at f75 2000/1413/0 (a at f74 2000/1426/0): the core pressed at 2 s still paying"
-proves = "production.due: a core's BuildTime 0 paid as the bench pays it"
-expect = "[rows[4][k] for k in ('乙资金', '核心')] == [1413, 0]"
-mismatch = "the simulator pays the core at once: 1200 and 10 at f75"
+proves = "JapanPowerPlantEgg inherits BaseEgg's 4 s build time. Check the live counters at f75. The fifth row records f61."
+expect = "[counter('CNV_BaseBan_Clock'), counter('CNV_BaseBan_s5'), counter('CNV_BaseBan_Cores')] == [75, 1413, 0]"
 
 [[reading]]
 id = "factories_off_lower_case_touches_no_yard"

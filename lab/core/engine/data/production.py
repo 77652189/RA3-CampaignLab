@@ -7,7 +7,7 @@ import os
 import re
 
 from engine.data.module_reads import LIFE_FPS
-from engine.data.source import SAGEXML, _inherited, _reads, _text, campaign_text, parent, xml_chain
+from engine.data.source import SAGEXML, _inherited, _reads, _text, campaign_text, xml_chain
 from engine.ports.templates import attr as _attr, blocks as _blocks, num as _num, secs as _secs
 
 
@@ -189,25 +189,18 @@ def tech_receivers(structure, own=None):
 
 
 def production(template, own=None):
-    """(cost, seconds): BuildCost Amount and BuildTime of the template's XML ((0, 0.0) where it writes none)."""
+    """Inherit BuildCost Amount and BuildTime independently. An explicit zero overrides the parent."""
     key = _ProductionTemplates.key('production_cost_time', template, own)
     if key not in _reads:
-        def read(xml):
-            cost = re.search(r'<BuildCost\b[^>]*\bAmount="([\d.]+)"', xml)
-            secs = re.search(r'\bBuildTime="([\d.]+)"', xml)
-            seconds = float(secs.group(1)) if secs else 0.0
-            # An authored zero cost still overrides the parent (E774 Crane refund).
-            if cost or seconds:
-                return int(float(cost.group(1))) if cost else 0, seconds
-            return None
-        edit, got = None, None      # an override (the same id inheriting itself) writing only the cost keeps
-        for t, xml in xml_chain(template, own):     # its base's BuildTime (E374/E498, Japan's eggs)
-            got = read(xml)
-            if got and not got[1] and edit is None and (parent(xml, t) or '').lower() == t.lower():
-                edit, got = got[0], None
-            elif got:
+        cost = seconds = None
+        for _, xml in xml_chain(template, own):
+            if cost is None and (amount := re.search(r'<BuildCost\b[^>]*\bAmount="([\d.]+)"', xml)):
+                cost = int(float(amount.group(1)))
+            if seconds is None and (time := re.search(r'\bBuildTime="([\d.]+)"', xml)):
+                seconds = float(time.group(1))
+            if cost is not None and seconds is not None:
                 break
-        _reads[key] = (got[0] if edit is None else edit, got[1]) if got else (edit or 0, 0.0)
+        _reads[key] = (cost or 0, seconds or 0.0)
     return _reads[key]
 
 

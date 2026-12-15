@@ -47,6 +47,18 @@ def test_two_worlds_overriding_one_structure_each_get_their_command_set():
     assert simunits.command_set(structure, own=second.own) == 'CacheCommandsSecond'
 
 
+def test_production_inherits_each_missing_field_and_keeps_authored_zeroes():
+    own = {
+        'FactoryBase': '<GameObject id="FactoryBase" BuildTime="4"><BuildCost Amount="600"/></GameObject>',
+        'Core': '<GameObject id="Core" inheritFrom="FactoryBase"><BuildCost Amount="800"/></GameObject>',
+        'Instant': '<GameObject id="Instant" inheritFrom="FactoryBase" BuildTime="0"></GameObject>',
+        'Free': '<GameObject id="Free" inheritFrom="FactoryBase"><BuildCost Amount="0"/></GameObject>',
+    }
+    assert simunits.production('Core', own) == (800, 4.0)
+    assert simunits.production('Instant', own) == (600, 0.0)
+    assert simunits.production('Free', own) == (0, 4.0)
+
+
 def test_production_cache_reuses_only_template_data(monkeypatch):
     factory = 'CNVCacheFactory'
     base = 'CNVCacheFactoryBase'

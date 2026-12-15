@@ -207,7 +207,7 @@ def engine_baseban():
     """C line: PLAYER_DISABLE_BASE_CONSTRUCTION(player), native production control.
 
     JapanConstructionYard's UNIT_BUILD Command_ConstructJapanPowerPlantEgg builds an 800-cost
-    JapanPowerPlantEgg (retail BuildTime 0). No placement or artificial spawning is used.
+    JapanPowerPlantEgg (inherits 4 seconds from BaseEgg). No placement or artificial spawning is used.
     A disables p1; B disables s5. The human p1 clicks the first structure button; s5 receives
     the same native command by NAMED_USE_COMMANDBUTTON_ABILITY at 2 seconds.
     Prediction: p1's disabled native click spends nothing and makes no core; the normal click
@@ -217,7 +217,7 @@ def engine_baseban():
     BENCH 11-16: A at f74 2000/1426/0, final f488 1200/1200/11;
     B at f75 2000/1413/0, final f364 1200/1200/11. Disabling either player
     does not block these UNIT_BUILD core orders. The base-construction consumer remains a gap;
-    do not infer a no-op action or promote it from this control. Payment timing is strict xfail.
+    do not infer a no-op action or promote it from this control. The B reading checks the script counters at frame 75.
     C: PLAYER_DISABLE_FACTORIES(each, 'japanconstructionyard') as j09 writes it (lower case): the program sets every
     matching object of the player's script-disabled (type 9, for ever). Prediction: no core either side, money 2000.
     BENCH 11-22 (A311): C, D (the own case, two walkers too), F (D at 0.5 s): every core made, both walkers walk -- as

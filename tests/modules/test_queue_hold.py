@@ -3,11 +3,23 @@ construction gate (the per-template one is engine_production g's), put's clear-f
 import pytest
 
 from test_plans import small  # noqa: F401,I001  (puts lab/core on the path)
+from engine.players.money import Money  # noqa: E402
 from engine.ports.command import Command  # noqa: E402
 from simhost.simsmall import small_world  # noqa: E402
 
 PLAYER = 'Player_1'
 ENGINEER = 'AlliedEngineer'
+
+
+def test_production_at_a_rounding_boundary_can_spend_the_last_credit():
+    wallet = Money()
+    wallet.money[PLAYER] = 1
+    job = {'cost': 500, 'paid': 7}
+    # Six single-precision increments of 100 / 375. The cumulative bill reaches 8.
+    assert wallet.instal(PLAYER, job, 1.600000023841858)
+    assert job['paid'] == 8 and wallet.held(PLAYER) == 0
+    assert not wallet.instal(PLAYER, job, 1.61)
+    assert job['paid'] == 8
 
 
 def test_the_players_gate_keeps_the_paid_head_and_waiting_jobs_until_reenabled():
