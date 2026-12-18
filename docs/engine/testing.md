@@ -16,6 +16,12 @@
 
 工具自己的测试放 `tests/tools/`。
 
+## 什么时候上台
+
+[ADR 0051](../adr/0051-stop-chasing-long-tail.md) 适用于战役模拟器。只在关卡首次需要新能力或试玩与预测不符时上台。九关不用且不影响脚本触发或敌方压力的差异，登记后冻结。独立引擎的原版对照按自己的验收计划执行。
+
+上台前先写出预测。通过本工作区的 `lab/testbench/run_queue.py` 排队。逻辑帧计数器和已核实的日志可用 `RA3_BENCH_LOGIC=ffwd`，读法见私库 `work/re/handoff-d.md` 的 D262、D263。截图、字幕等另验。严格对拍需重新进局，读档连跑只看分布。根据读数修正规则，推断标 INFERRED。
+
 ## 加一条台上读数
 
 1. 台子在 `lab/core/benches/<domain>/<group>/checks.py#engine_X` 摆场景、出计数器。
@@ -25,7 +31,7 @@
 4. 一致性跑器自动核对。点跑一组用 `tests/conformance/test_readings.py` 的 pytest 参数 ID，跨场景及运行选项写法见 `lab/core/audit/readings.py` 文件头。
    `mismatch = {xfail = "原因和笔记路径"}` 在组内所有读数验证完毕且已标记的差异仍存在时，将该组报告为严格 xfail。
 
-验收要求是读数入库、跑器核对相符、规则有模块测试。晋级门槛见 `work/re/handoff-coord.md` 的「已对拍」口径，自动取证见 `lab/core/audit/inventory.py` 的 `conformance_probes`（按台子源码归项）和 `declared_items`（`item` 可写单个字符串或列表）。两者以无全局 `mismatch` 的读数取证，清单计分时无须先跑测试。
+验收要求是读数入库、跑器核对相符、规则有模块测试。不新增按台子点名的整局测试，见 `tests/guards/test_bench_tests.py`。自动取证见 `lab/core/audit/inventory.py` 的 `conformance_probes`（按台子源码归项）和 `declared_items`（`item` 可写单个字符串或列表）。两者以无全局 `mismatch` 的读数取证，清单计分时无须先跑测试。
 
 ## 台子检查写成场景表
 
@@ -45,7 +51,9 @@
 
 ## 耗时
 
-- 日常选测查 `python -X utf8 lab/testbench/affected_tests.py --cmd`、该脚本文件头和 `AGENTS.md` 的测试条款（回放、CPU 令牌）。默认排除 `tests/replay_tests.txt` 的 `[game]`（含一致性跑器、golden）和 `[bench]`，改到回放文件本身或加 `--with-replays` 可纳入；纳入时一致性跑器只挑改动碰得到的组（按覆盖率图里每组的记录，改 readings.toml 挑改到的那几张表所在的组；改跑器本身、测试辅助或数据时整份跑；图录完之后新增或改名的组一律带上，图越旧挑得越多）。G3B 静态构建检查留在 `tests/guards/test_architecture.py`，16 关字幕回放在 `[game]` 的 `tests/guards/test_g3b_queue.py`。
+- 重活共用 `lab/testbench/cpupool.py` 的 CPU 令牌池，按选测命令给出的并行数运行，不额外并行。全量由总控安排。选测失败时跑直接相关的测试、清单测试和结构守卫，记录未覆盖项。长日志留在 `work/logs/`，在 pwsh 里用 `Get-Content -Tail 5` 查看末尾。
+
+- 日常选测查 `python -X utf8 lab/testbench/affected_tests.py --cmd` 和该脚本文件头。默认排除 `tests/replay_tests.txt` 的 `[game]`（含一致性跑器、golden）和 `[bench]`，改到回放文件本身或加 `--with-replays` 可纳入；纳入时一致性跑器只挑改动碰得到的组（按覆盖率图里每组的记录，改 readings.toml 挑改到的那几张表所在的组；改跑器本身、测试辅助或数据时整份跑；图录完之后新增或改名的组一律带上，图越旧挑得越多）。G3B 静态构建检查留在 `tests/guards/test_architecture.py`，16 关字幕回放在 `[game]` 的 `tests/guards/test_g3b_queue.py`。
 - 耗时按 `lab/testbench/time_budget.py` 的 `CEILING` 四项核算，修改约定是已设上限只许降。模块合计 180 秒、守卫合计 250 秒、日常池 3600 秒，一致性最慢组为 `None`，只报告耗时。守卫合计和日常池都排除回放名单里的文件。取值理由也在该文件，守卫是 `tests/guards/test_time_budget.py`；耗时记录是总控全量后 `affected_tests.py --save-durations junit.xml` 写的 `work/testmap/durations.json`（按文件）和 `durations_tests.json`（按测试）。整项没有样本时报"没有记录"；有样本时，合计中缺计时的文件用整个记录中已知文件耗时的上中位数估算（排序后取下标 `len // 2`）。量耗时要独占令牌池：`RA3_CPU_EXCLUSIVE=1` 跑 pytest（或 `cpupool.py run --exclusive -- <命令>`），等别的重活放完令牌、期间不让新的开始（CPU 令牌池 `lab/testbench/cpupool.py`，游戏或台子忙且至少有 8 个逻辑核时默认留 2 核，其余留 1 核；`RA3_CPU_TOKENS` 可覆盖池大小。`simbench_peak` 普通模式和 `simrecord time` 自取独占，`simbench_peak --ai` 由调用方持令牌）。
 - 单条测试也有超时（T7）：`tests/conftest.py` 给每条没自带 `timeout` 标记的测试按层加上限（模块和工具 120 秒、守卫 600 秒、内容及其余测试 900 秒；回放名单优先，2400 秒。代码见 `time_budget.TEST_TIMEOUT` 和 `timeout_layer`），标记压过命令行 `--timeout`，所以命令里不用再写。Windows 上 `pytest-timeout` 超时会结束进程。xdist 下报 "crashed while running <测试 id>"，`-n 0` 时整次结束并打出 "Stack of pytest_timeout <测试 id>"；进程没了它的 CPU 令牌就空出来。`RA3_TEST_TIMEOUT_SCALE` 乘到自动分配的上限上，设为 `0` 可在调试时关掉这些上限。看到 worker "crashed" 先查是不是这个，再查内存或递归（12-03、12-04 两次都是：`test_sim.py` 里一条测试循环跑 39 项检查，不带 `--cov` 也要约 1040 秒）。一条测试在一个循环里跑很多项、合计逼近上限时，按项 `parametrize` 拆开，别抬上限。`--cov` 会把测试拖慢，建覆盖率图时要把这个系数调大。
 - 全量出现新红时，用 `python -X utf8 lab/testbench/culprit.py --since-full work/logs/full_A.log work/logs/full_B.log` 定位首红。日志开头没记提交号时，加 `--good <提交> --bad <提交>`。

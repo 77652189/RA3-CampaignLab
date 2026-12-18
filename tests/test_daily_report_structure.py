@@ -15,6 +15,24 @@ dr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(dr)
 
 
+def test_questions_include_engine_but_not_archives_or_following_sections(tmp_path, monkeypatch):
+    monkeypatch.setattr(dr, 'ROOT', tmp_path)
+    monkeypatch.setattr(dr, 'WORK', tmp_path/'work')
+    doc = tmp_path/'docs/level/handoff.md'
+    doc.parent.mkdir(parents=True)
+    doc.write_text('## 待答问题\n地图问题\n', encoding='utf-8')
+    assert '地图问题' in '\n'.join(dr.questions())  # A checkout without the private repository.
+    re_dir = dr.WORK/'re'
+    engine = re_dir/'engine/HANDOFF.md'
+    engine.parent.mkdir(parents=True)
+    engine.write_text('## 待答问题\n引擎问题\n## 当前入口\n历史说明\n', encoding='utf-8')
+    (re_dir/'handoff-d.md').write_text('## 待答问题\n台子问题\n', encoding='utf-8')
+    (re_dir/'handoff-c-archive.md').write_text('## 待答问题\n旧工单\n', encoding='utf-8')
+    text = '\n'.join(dr.questions())
+    assert 'engine/HANDOFF.md' in text and '引擎问题' in text and '台子问题' in text
+    assert '旧工单' not in text and '历史说明' not in text
+
+
 def _logs(tmp_path, worst, secs):
     (tmp_path / 'perf').mkdir()
     (tmp_path / 'perf' / 'peak_abc.json').write_text(json.dumps({'rev': 'abc', 'multiple': 1.1, 'worst': worst}))
