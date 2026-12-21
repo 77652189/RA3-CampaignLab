@@ -53,8 +53,6 @@ points.update(spy_bend=(2960, 1580), spy_alley=(3045, 1745), spy_hill=(3060, 193
 for alias, target in {
     'barracks_door': 'forward_rally', 'bridge_end': 'convoy_escape',
     'convoy start': 'convoy_yard', 'road exit': 'bridgehead',
-    'toll_lane': 'jam', 'toll_stop_1': 'toll', 'toll_stop_2': 'toll_queue_middle',
-    'toll_stop_3': 'toll_queue_rear',
 }.items():
     points[alias] = points[target]
 
@@ -79,10 +77,15 @@ for o in rows:
         key = ''
     placements.append((o['template'], o['x'], o['y'], side, key, o['angle'], o['flags'], o['z']))
 
+# Queue on the asphalt before the spans. In the game a stop on the deck sends the
+# trailing trucks around the booths onto the west promenade, outside the trigger.
+points.update(toll=(820, 3138), toll_lane=(981, 3035), toll_rear=(888, 3050), toll_mid=(822, 3100),
+              toll_stop_1=(819, 3158), toll_stop_2=(822, 3100), toll_stop_3=(888, 3050))
+REGIONS = {'CNV A1 Area toll': [(640, 3000), (960, 3000), (960, 3380), (640, 3380)]}
 PATHS = {}
 for truck in range(1, 4):
     PATHS[f'A1 Toll Road {truck}'] = (
-        'gate_north', 'jam', 'toll_queue_rear', 'toll_queue_middle',
+        'gate_north', 'toll_lane', 'toll_rear', 'toll_mid',
     )[:5 - truck] + (f'toll_stop_{truck}',)
 
 MAP = CampaignMap(

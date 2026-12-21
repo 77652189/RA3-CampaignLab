@@ -39,11 +39,18 @@ class A1Compiler(plan.Compiler):
             out.append(spec)
         return out
 
+    def _cond(self, s):
+        if s == '尾车扣留':
+            return [[('FLAG', 'CNV_A1_Inspection', 1)]]
+        return super()._cond(s)
+
     def action(self, action):
         if isinstance(action, dict) and action.get('揭开') == 'p6_gate_reveal':
             name = action['揭开']
             self.m.areas[name] = square(*self.m.site(name), self.m.where(name).r)
             return [('MAP_REVEAL_PERMANENTLY_IN_TRIGGER', name, self.m.player('p1'), name)]
+        if isinstance(action, dict) and '查验尾车' in action:
+            return [('SET_FLAG', 'CNV_A1_Inspection', {'扣留': 1, '放行': 0}[action['查验尾车']])]
         return super().action(action)
 
     def camera(self, a, secs, ease_in, ease_out, tight=False):
@@ -122,6 +129,8 @@ class A1Compiler(plan.Compiler):
                                        [a for a in roll.do if a[0] == 'UNIT_SET_TEAM'] +
                                        [('NAMED_FOLLOW_WAYPOINTS', role.name, lane)]))
             roll.when = roll.when + [('FLAG', convoy.resumed, 1)]
+            if j == 3:  # Forward barracks radio: stop only its recurring exit order, not the drive to the toll.
+                roll.when.append(('FLAG', 'CNV_A1_Inspection', 0))
             safe = next(s for s in m.scripts if s.name == f'CNV A1 - Safe {j}')    # Berezin's trucks: no escort's
             safe.do = [a for a in safe.do if not (a[0] == 'SET_FLAG' and a[1].startswith('CNV_A1_Show_'))]  # notice
         for part in ('spy_start', 'spy_bend', 'spy_alley', 'spy_hill', 'spy_corner', 'spy_return', 'forward_mouth',

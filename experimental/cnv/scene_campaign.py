@@ -175,6 +175,10 @@ def anchors(k, mm, locations):
         return tuple(v + (x - o) * scale for v, x, o in zip(here[site], p, old[site]))
 
     def mark(label, xy):
+        if k == 1:
+            # The simulation clamps the camera to its safe frame. At hand-back on this coastal map
+            # that leaves the barracks under the HUD. Centre on the platoon, as in the art release.
+            return here['start'] if label.startswith('CNV A1 Cam start ') else xy
         if label in here:
             return here[label]
         q = label.removeprefix(f'CNV A{k} ')
@@ -207,7 +211,9 @@ def anchors(k, mm, locations):
         return place(xy)
 
     def region(n, p):
-        if k <= 2 and n in locations:
+        if k == 1:
+            return p  # Already surveyed on the art map. A region can straddle several queue stops.
+        if k == 2 and n in locations:
             return locations[n]
         suffix = n.removeprefix(f'CNV A{k} Area ')
         if suffix in here:
@@ -396,7 +402,8 @@ def adapt(k, mission, maps, assets=None):
             else 'civ'
         )
         if flags == 32:
-            tag = ''
+            # A1's custom span is invisible to the retail reader without a name. Keep both endpoints distinct.
+            tag = 'convoy_crossing_end' if k == 1 and tag == 'convoy_crossing' else ''
         keep.append(
             Obj(t, r['x'], r['y'], side=owner, name=tag, angle=r['angle'], props={'z': r['z']}, flags=flags)
         )

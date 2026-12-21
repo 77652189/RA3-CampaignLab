@@ -21,7 +21,7 @@ def test_four_plants_held_trigger_the_prototype_only_once():
         s.act('NAMED_TRANSFER_OWNERSHIP_PLAYER', [role(f'st_p{plant}'), m.player(side)], 'test')
 
     assert {m.role(f'st_p{k}').template for k in range(1, 8)} == {'NR_PowerPlnt'}
-    s.advance(700)  # beyond the opening (about 39 s, 15 frames a second) and into the street fight
+    s.advance(700)  # beyond the opening (about 29 s, 15 frames a second) and into the street fight
     for plant in (1, 4, 5):
         owner(plant, 'p1')
     s.advance(120)  # the objective's normal reveal delay
@@ -52,6 +52,22 @@ def test_four_plants_held_trigger_the_prototype_only_once():
     owner(3, 'p1')
     s.advance(4)
     assert delivered() == squad
+
+
+def test_forward_radio_buys_time_for_one_truck_without_giving_the_perfect_bonus():
+    from checks import a1
+    from parts import Script
+
+    m, _, _ = build.resolve('a1', '')
+    t = a1.bridge(m, late=30, over=2)
+    player = m.player('p1')
+    t.scripts.append(Script('Test - captured radio', [('FLAG', 'CNV_A1_Phase_3', 1)],
+                            [('NAMED_TRANSFER_OWNERSHIP_PLAYER', m.role('sov_forward').name, player)]))
+    s = sim.Sim(m, t, script='不打').run(248)
+    assert s.counters['BridgeStage'] == 11
+    assert s.counters['BridgeArrived'] == 2
+    assert s.body(m.role('truck 3').name).owner == player
+    assert s.counters['BridgeGoal'] == 1
 
 
 def test_the_docks_send_engineers_to_take_the_plants_back():
