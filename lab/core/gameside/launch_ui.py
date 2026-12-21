@@ -1,17 +1,87 @@
 """Native, offline campaign launcher. The existing play module owns settings, checks and the game session."""
+import json
 import os
 from pathlib import Path
 import queue
 import threading
 import tkinter as tk
 from tkinter import messagebox
-import time
 
-BG, SURFACE, HOVER = '#101923', '#203040', '#314556'
-WHITE, SOFT, MUTED = '#f8f8f5', '#d1dbe4', '#a6b6c5'
-GOLD, INK, GREEN = '#ffbc6a', '#1a2026', '#86dfb5'
-SCENES = (('bay', '旧金山', '金门大桥'), ('greenwich', '伦敦', '格林尼治天文台'), ('festival', '札幌', '雪祭游行'))
+BG, SURFACE, HOVER = '#0d1620', '#1d2b39', '#314556'
+WHITE, SOFT, MUTED = '#faf8f2', '#d6dfe8', '#a6b6c5'
+GOLD, INK, GREEN = '#f3cc8a', '#241e16', '#86dfb5'
+SCENES = (('time', '布鲁塞尔', '原子球塔'), ('bay', '旧金山', '金门大桥'),
+          ('rail', '西伯利亚', '雪原列车'), ('tide', '宫岛', '严岛神社'),
+          ('greenwich', '伦敦', '格林尼治天文台'), ('festival', '札幌', '雪祭游行'))
 COVERS = Path(__file__).with_name('covers')
+# The story outline describes the entire campaign. Only installed missions can be started in game.
+CAMPAIGNS = (
+    ('A', '盟军', 'bay', '#95c9fc', (
+        ('金门不锁', '旧金山'), ('坝上风云', '内华达'), ('格林尼治时差', '伦敦'),
+        ('冰雕里的兵', '札幌'), ('巴拿马之锁', '巴拿马运河'), ('古代的服务器', '英格兰'),
+        ('鹰派', '尼亚加拉瀑布'), ('海上发布会', '北大西洋'), ('布鲁塞尔，1927', '布鲁塞尔'))),
+    ('S', '苏联', 'rail', '#ff9886', (
+        ('破冰', '贝加尔湖'), ('西伯利亚快车', '西伯利亚大铁路'), ('通古斯之谜', '通古斯'),
+        ('科学城', '新西伯利亚'), ('关门', '巴拿马运河'), ('时间卫星', '拜科努尔'),
+        ('红场上的金主', '莫斯科'), ('火山下的工厂', '堪察加'), ('红色的 1927', '布鲁塞尔'))),
+    ('J', '旭日帝国', 'tide', '#f3cc8a', (
+        ('鹿与机甲', '奈良'), ('涨潮的鸟居', '宫岛'), ('白鹭城下', '姬路城'),
+        ('金奖展品', '札幌'), ('敌人的敌人', '阿苏火山'), ('守陵人', '日光'),
+        ('发射窗口', '拜科努尔'), ('金阁守卫', '京都'), ('一刀两断', '布鲁塞尔'))),
+)
+
+
+def installed_levels(path):
+    # CampShell currently numbers Allied slots 1..9. Don't infer slots for other factions.
+    try:
+        levels = json.loads(path.read_text(encoding='utf-8-sig'))['levels']
+        if isinstance(levels, dict):
+            slots = {n.upper() for n in levels}
+            slots.update('A' + n for n in '123456789' if n in levels)
+            known = {f'{code}{n}' for code, *_, rows in CAMPAIGNS for n in range(1, len(rows)+1)}
+            return slots & known if slots <= known | set('123456789') else None
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def wordmark(px):
+    from PIL import Image, ImageDraw, ImageFont, ImageTk
+    try:
+        face = ImageFont.truetype('NotoSerifSC-VF.ttf', px(84)*2)
+        face.set_variation_by_axes([660])
+    except (OSError, ValueError, AttributeError):
+        face = ImageFont.truetype('simsun.ttc', px(84)*2)
+    w, h = px(376), px(108)
+    mask = Image.new('L', (2*w, 2*h))
+    draw = ImageDraw.Draw(mask)
+    for i, char in enumerate('明日契约'):
+        draw.text((px(49+92*i)*2, h), char, font=face, anchor='mm', fill=255)
+    mask = mask.resize((w, h), Image.Resampling.LANCZOS)
+    ink = Image.new('RGBA', (w, h))
+    ink.paste('#050e19', (0, px(3), w, h+px(3)), mask)
+    ink.paste('#866440', (0, px(1), w, h+px(1)), mask)
+    ivory = Image.new('RGB', (w, h), '#fffaf0')
+    shade = ImageDraw.Draw(ivory)
+    for y in range(h//2, h):
+        t = 2*y/h-1
+        shade.line((0, y, w, y), (255, int(250-21*t), int(240-54*t)))
+    ink.paste(ivory, (0, 0), mask)
+    return ImageTk.PhotoImage(ink)
+
+
+def gold_button(px):
+    from PIL import Image, ImageDraw, ImageTk
+    w, h = px(206), px(56)
+    face = Image.new('RGB', (w, h))
+    draw = ImageDraw.Draw(face)
+    for y in range(h):
+        t = y / h
+        draw.line((0, y, w, y), (int(255-34*t), int(228-57*t), int(169-79*t)))
+    draw.rectangle((0, 0, w-1, h-1), outline='#ffecbd')
+    draw.rectangle((px(3), px(3), w-1-px(3), h-1-px(3)), outline='#ad7637')
+    draw.line((0, h-2, w, h-2), fill='#885c33', width=px(2))
+    return ImageTk.PhotoImage(face)
 
 
 def differences(status, words):
@@ -30,7 +100,7 @@ class Launcher:
         self.options = play.load_settings()
         self.busy = False
         self.scene = -1
-        self.preference = Path(os.getenv('LOCALAPPDATA') or Path.home()) / 'RA3-CampaignLab' / 'cover.txt'
+        self.preference = Path(os.getenv('LOCALAPPDATA') or Path.home()) / 'RA3-CampaignLab' / 'pact-cover.txt'
         self.back = None
         self.log = None
         self.note = tk.StringVar(root)
@@ -57,8 +127,7 @@ class Launcher:
         self.cover = tk.Canvas(self.home, bg=BG, highlightthickness=0, height=p(590))
         self.cover.pack(side='top', fill='x')
         self.paint_home()
-        for edge in ('#0a0f16', '#728399', '#344455', '#1b2938'):
-            tk.Frame(self.home, height=1, bg=edge).pack(fill='x')
+        tk.Frame(self.home, height=1, bg='#726043').pack(fill='x')
         bar = tk.Frame(self.home, bg=BG, padx=p(48))
         bar.pack(fill='both', expand=True)
         self.dot = self.label(bar, '●', 13, GREEN)
@@ -110,48 +179,38 @@ class Launcher:
         self.aircraft = c.create_image(0, 0, anchor='nw')
         c.bind('<Motion>', self.lean)
         c.bind('<Leave>', self.lean)
-        for pts, fill in [((0, 0, 358, 0, 332, 74, 0, 74), '#435264'),
-                          ((0, 0, 356, 0, 331, 72, 0, 72), '#131f2e'),
-                          ((0, 69, 331, 69, 330, 72, 0, 72), '#0a121c'),
-                          ((0, 71, 110, 71, 108, 74, 0, 74), GOLD)]:
-            c.create_polygon(*(p(x) for x in pts), fill=fill)
-        c.create_line(p(352), p(1), p(329), p(67), p(1), p(67), fill='#32455b')
         self.tiles = []
-        self.title_art = self.start_art = None
+        self.title_art = None
+        try:
+            self.button_face = gold_button(p)
+            self.title_art = wordmark(p)
+        except (ImportError, OSError, tk.TclError):
+            pass
         try:
             from PIL import Image, ImageTk
             with Image.open(COVERS / 'apollo.webp') as plane:
                 self.jet = plane.resize((p(618), p(412)), Image.Resampling.LANCZOS)
                 self.jet_image = ImageTk.PhotoImage(self.jet)
-            with Image.open(COVERS / 'title.webp') as title:
-                self.title_art = ImageTk.PhotoImage(title.resize((p(378), p(161)), Image.Resampling.LANCZOS))
-            with Image.open(COVERS / 'button.webp') as button:
-                self.start_art = button.crop((6, 99, 2166, 608)).resize((p(282), p(68)), Image.Resampling.LANCZOS)
         except (ImportError, OSError, tk.TclError):
             pass
         try:
             from PIL import Image, ImageTk
             from gameside import launcher
-            self.mark = ImageTk.PhotoImage(launcher.draw_icon(256).resize((p(44), p(44)), Image.Resampling.LANCZOS))
-            c.create_image(p(48), p(39), image=self.mark, anchor='w')
+            self.mark = ImageTk.PhotoImage(launcher.draw_icon(256).resize((p(34), p(34)), Image.Resampling.LANCZOS))
+            c.create_image(p(53), p(43), image=self.mark, anchor='w')
         except (ImportError, OSError, tk.TclError):
             pass
         try:
             from PIL import Image, ImageTk
             for file, _, _ in SCENES:
                 with Image.open(COVERS / (file + '.jpg')) as src:
-                    small = src.resize((p(96), p(54)), Image.Resampling.LANCZOS)
-                    if file == 'bay' and self.jet:
-                        miniature = self.jet.resize((p(55), p(37)))
-                        small.paste(miniature, (p(40), p(6)), miniature)
-                    thumb = ImageTk.PhotoImage(small)
+                    thumb = ImageTk.PhotoImage(self.illustration(src, file, 72, 40))
                 item = self.button(c, '', lambda i=len(self.tiles): self.select(i))
                 item.config(image=thumb, bg=BG, activebackground=GOLD, padx=0, pady=0)
                 item.thumb = thumb
-                x = 52 + 116 * len(self.tiles)
-                c.create_rectangle(p(x-2), p(496), p(x+104), p(561), width=p(2), outline='#0b1621', fill='#526273')
-                c.create_line(p(x), p(497), p(x+102), p(497), fill='#9bafc4')
-                item.place(x=p(x+1), y=p(499), width=p(100), height=p(58))
+                x = 54 + 83 * len(self.tiles)
+                c.create_rectangle(p(x-1), p(508), p(x+75), p(552), outline='#607082', fill=BG)
+                item.place(x=p(x), y=p(509), width=p(74), height=p(42))
                 self.tiles.append(item)
         except (ImportError, OSError, tk.TclError):
             pass  # A missing optional illustration must not prevent launching the game.
@@ -159,27 +218,35 @@ class Launcher:
         def text(x, y, caption, font, color):
             return c.create_text(p(x), p(y), anchor='w', text=caption, font=font, fill=color)
 
-        text(102 if hasattr(self, 'mark') else 50, 40, '战役实验室', self.font(19, True), WHITE)
-        c.create_line(p(221), p(31), p(221), p(49), fill='#7c8993')
-        text(239, 41, 'RED ALERT 3', self.font(15, True, 'Bahnschrift'), SOFT)
-        c.create_line(p(54), p(145), p(100), p(145), fill=GOLD, width=p(2))
-        text(114, 146, 'A L L I E D   C A M P A I G N', self.font(15, True, 'Bahnschrift'), GOLD)
+        text(98 if hasattr(self, 'mark') else 54, 43, '战役实验室', self.font(16, True), WHITE)
+        c.create_line(p(197), p(36), p(197), p(51), fill='#8c9299')
+        text(215, 44, 'RED ALERT 3', self.font(14, True, 'Bahnschrift'), SOFT)
+        for x in (55, 359):
+            c.create_line(p(x), p(145), p(x+53), p(145), fill=GOLD)
+        c.create_text(p(234), p(145), text='T H E   T O M O R R O W   P A C T',
+                      font=self.font(14, False, 'Georgia'), fill=GOLD)
         if self.title_art:
-            c.create_image(p(46), p(210), anchor='w', image=self.title_art)
+            c.create_image(p(46), p(213), anchor='w', image=self.title_art)
         else:
-            text(48, 210, '盟军战役', self.font(72, True), WHITE)
-        self.edition = text(54, 291, '', self.font(17), SOFT)
+            text(49, 211, '明日契约', self.font(82, False, 'SimSun'), WHITE)
+        for y, color in ((292, BG), (291, WHITE)):
+            c.create_text(p(234), p(y), text='盟 军      ·      苏 联      ·      旭 日 帝 国',
+                          font=self.font(17), fill=color)
         self.go = self.button(c, '▶   启动游戏', self.start, primary=True)
-        self.go.configure(font=self.font(23, True))
-        if self.start_art:
-            self.go.configure(compound='center', bg=BG, activebackground='#492c1c',
+        self.go.configure(font=self.font(20, True))
+        if hasattr(self, 'button_face'):
+            self.go.configure(image=self.button_face, compound='center', bg=BG, activebackground=INK,
                               activeforeground=INK, disabledforeground=INK, padx=0, pady=0)
             for event, offset in [('<Enter>', -2), ('<Leave>', 0), ('<ButtonPress-1>', 2),
-                                  ('<ButtonRelease-1>', 0), ('<FocusIn>', 0), ('<FocusOut>', 0)]:
+                                  ('<ButtonRelease-1>', 0), ('<FocusIn>', -2), ('<FocusOut>', 0)]:
                 self.go.bind(event, lambda e, dy=offset: self.lift_button(dy))
-            self.glint = c.create_line(p(86), p(411), p(296), p(411), fill='#ffcd85', state='hidden')
+            self.glint = c.create_line(p(60), p(399), p(252), p(399), fill=GOLD, state='hidden')
         self.place_start()
-        self.caption = text(52, 471, '', self.font(14), WHITE)
+        c.create_rectangle(p(275), p(342), p(414), p(398), fill=BG, outline='#a59679')
+        self.guide = self.button(c, '27 关总览   ›', self.overview)
+        self.guide.configure(padx=0, pady=0, fg=WHITE)
+        self.guide.place(x=p(276), y=p(343), width=p(137), height=p(54))
+        self.caption = (text(53, 485, '', self.font(14), BG), text(53, 484, '', self.font(14), WHITE))
         self.focus = c.create_rectangle(0, 0, 0, 0, outline=GOLD, width=p(2), state='hidden')
         self.tab = c.create_polygon(0, 0, 0, 0, 0, 0, fill=GOLD, state='hidden')
         for k, step in (('<Left>', -1), ('<Right>', 1)):
@@ -193,7 +260,7 @@ class Launcher:
 
     def place_start(self):
         p = self.px
-        self.go.place(x=p(52), y=p(342), width=p(282), height=p(68))
+        self.go.place(x=p(54), y=p(342), width=p(206), height=p(56))
 
     def lift_button(self, offset):
         if not self.busy:
@@ -223,7 +290,7 @@ class Launcher:
             self.select((self.scene + step) % len(self.tiles))
 
     def select(self, i):
-        if i == self.scene or i >= len(self.tiles):
+        if self.busy or i == self.scene or i >= len(self.tiles):
             return
         from PIL import Image, ImageTk, ImageOps
         p, c = self.px, self.cover
@@ -236,12 +303,6 @@ class Launcher:
                         wingman = self.jet.resize((p(width), p(width * 2/3)), Image.Resampling.LANCZOS)
                         layer.paste(wingman, (p(x), p(y)), wingman)
                 self.poster = ImageTk.PhotoImage(layer)
-                if self.start_art:
-                    x, y = p(58), p(347)
-                    face = layer.crop((x, y, x+p(282), y+p(68)))
-                    face.paste(self.start_art, mask=self.start_art)
-                    self.button_face = ImageTk.PhotoImage(face)
-                    self.go.configure(image=self.button_face)
                 if name == 'bay' and self.jet:
                     layer.paste(self.jet, (p(464), p(73)), self.jet)
                 self.side = ImageTk.PhotoImage(ImageOps.fit(layer, (p(420), p(660)), centering=(.86, .5)))
@@ -260,10 +321,11 @@ class Launcher:
         if self.timer:
             c.after_cancel(self.timer)
         self.drift_to_cursor()
-        c.itemconfig(self.caption, text=f'封面   /   {city} · {site}')
-        x = 52 + 116*i
-        c.coords(self.focus, p(x-3), p(495), p(x+105), p(562))
-        c.coords(self.tab, p(x+44), p(566), p(x+58), p(566), p(x+51), p(571))
+        for item in self.caption:
+            c.itemconfig(item, text=f'{i+1:02}   /   {len(self.tiles):02}      {city}  ·  {site}')
+        x = 54 + 83*i
+        c.coords(self.focus, p(x-2), p(507), p(x+76), p(553))
+        c.coords(self.tab, p(x+31), p(558), p(x+43), p(558), p(x+37), p(563))
         c.itemconfig(self.tab, state='normal')
         c.itemconfig(self.focus, state='normal')
 
@@ -278,16 +340,15 @@ class Launcher:
         mod = self.play.shell_mod(lang)
         skin = '中文版' if lang == 'zh' else '国际版'
         mode = 'Steam' if self.game == 'steam' else '测试台'
-        self.cover.itemconfig(self.edition, text=f'{skin}     /     全 9 章     /     {mode}')
-        data = Path(self.play.skudef(mod)).with_name(mod+'.big')
-        try:
-            date = time.strftime('%Y.%m.%d', time.localtime(data.stat().st_mtime))
-            ok = Path(self.play.skudef(mod)).is_file()
-        except OSError:
-            ok = False
+        spec = Path(self.play.skudef(mod))
+        data = spec.with_name(mod + '.big')
+        ok = spec.is_file() and data.is_file()
+        self.levels = installed_levels(spec.with_name('cnv_build.json')) if ok else set()
+        state = '已安装' if ok else '未找到战役包'
+        if ok and self.levels is not None:
+            state += f' {len(self.levels)} 关'
         self.dot.config(fg=GREEN if ok else GOLD)
-        self.status.config(text=f'已安装    {mod}    /    {date}' if ok else f'未找到 {mod} 战役包',
-                           fg=SOFT if ok else GOLD)
+        self.status.config(text=f'{skin}    /    {mode}    /    {state}', fg=SOFT if ok else GOLD)
         if self.log:
             self.log_btn.pack(side='right', padx=self.px(12))
         self.go.focus_set()
@@ -298,7 +359,7 @@ class Launcher:
         except OSError:
             self.note.set('找不到本局日志目录')
 
-    def panel(self, title, close=None):
+    def panel(self, title, close=None, wide=False):
         p = self.px
         if self.back:
             self.sheet.destroy()
@@ -306,7 +367,7 @@ class Launcher:
         self.back = close or self.show_home
         self.sheet = tk.Frame(self.root, bg=BG)
         self.sheet.pack(fill='both', expand=True)
-        if hasattr(self, 'poster'):
+        if not wide and hasattr(self, 'poster'):
             crop = tk.Canvas(self.sheet, highlightthickness=0, bg=BG, width=p(420))
             crop.create_image(0, 0, image=self.side, anchor='nw')
             crop.pack(side='right', fill='y')
@@ -319,6 +380,45 @@ class Launcher:
             self.label(pane, title, 31, bold=True).pack(anchor='w', pady=(p(20), p(7)))
             tk.Frame(pane, bg=GOLD, height=p(3), width=p(43)).pack(anchor='w', pady=(0, p(15)))
         return pane
+
+    def illustration(self, src, name, width, height):
+        from PIL import Image, ImageOps
+        p = self.px
+        small = ImageOps.fit(src, (p(width), p(height)), method=Image.Resampling.LANCZOS, centering=(.7, .45))
+        if name == 'bay' and self.jet:
+            w = min(width * .57, height * 1.4)
+            plane = self.jet.resize((p(w), p(w * 2/3)), Image.Resampling.LANCZOS)
+            small.paste(plane, (p(width*.96-w), p(height/2-w/3)), plane)
+        return small
+
+    def overview(self):
+        p = self.px
+        page = self.panel('', wide=True)
+        self.label(page, '战役总览', 25, bold=True).place(x=p(117), y=0)
+        self.label(page, '明日契约     /     3 个阵营     ·     27 关', 15, GOLD).place(relx=1, y=p(8), anchor='ne')
+        for col, (code, side, scene, tone, chapters) in enumerate(CAMPAIGNS):
+            c = tk.Canvas(page, bg='#15212e', highlightthickness=0)
+            c.place(x=p(336*col), y=p(61), width=p(316), height=p(518))
+            try:
+                from PIL import Image, ImageTk
+                with Image.open(COVERS / (scene + '.jpg')) as src:
+                    c.banner = ImageTk.PhotoImage(self.illustration(src, scene, 316, 105))
+                c.create_image(0, 0, image=c.banner, anchor='nw')
+            except (ImportError, OSError, tk.TclError):
+                pass
+            c.create_line(0, p(105), p(316), p(105), fill=tone, width=p(2))
+            c.create_text(p(17), p(136), text=side, font=self.font(21, True), fill=WHITE, anchor='w')
+            count = sum(f'{code}{i}' in (self.levels or ()) for i in range(1, len(chapters)+1))
+            state = f'已安装 {count} 关' if count else ('尚未安装' if code == 'A' else '规划中')
+            c.create_text(p(298), p(136), text=state if self.levels is not None else '安装状态未知',
+                          font=self.font(14), fill=tone, anchor='e')
+            for i, (name, place) in enumerate(chapters, 1):
+                y = 143 + i*39
+                c.create_line(p(17), p(y-20), p(298), p(y-20), fill='#293746')
+                c.create_text(p(18), p(y), text=f'{code}{i}', anchor='w',
+                              fill=tone, font=self.font(14, True, 'Bahnschrift'))
+                c.create_text(p(55), p(y), text=name, anchor='w', fill=WHITE, font=self.font(15))
+                c.create_text(p(298), p(y), text=place, anchor='e', fill=MUTED, font=self.font(13))
 
     def settings(self):
         p = self.px
@@ -408,13 +508,14 @@ class Launcher:
         if hasattr(self, 'button_face'):
             self.cover.itemconfigure(self.glint, state='hidden')
             self.go.place_forget()
-            self.cover.create_image(self.px(193), self.px(376), image=self.button_face, tags='working')
-            self.cover.create_text(self.px(193), self.px(375), text=message, fill=INK,
+            self.cover.create_image(self.px(157), self.px(370), image=self.button_face, tags='working')
+            self.cover.create_text(self.px(157), self.px(369), text=message, fill=INK,
                                    font=self.font(20, True), tags='working')
         else:
             self.go.config(text=message, bg=SURFACE, disabledforeground=WHITE)
         self.note.set('')
-        for b in (self.go, self.setting, self.check, self.log_btn):
+        controls = self.go, self.guide, self.setting, self.check, self.log_btn
+        for b in controls:
             b.config(state='disabled')
 
         def wait():
@@ -427,7 +528,7 @@ class Launcher:
                 self.place_start()
             else:
                 self.go.config(text='▶   启动游戏', bg=GOLD)
-            for b in (self.go, self.setting, self.check, self.log_btn):
+            for b in controls:
                 b.config(state='normal')
             result = box.get()
             if isinstance(result, Exception):

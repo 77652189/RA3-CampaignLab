@@ -53,3 +53,27 @@ def test_version_check_alone_or_cancel_must_never_start_a_game(window):
     assert starts == []
     w.review(dict(result, state='fresh'), True)
     assert starts == ['CampShell']
+
+
+def test_overview_matches_outline_and_separates_plans_from_install(window):
+    doc = (Path(__file__).parents[2] / 'docs/story/outline.md').read_text(encoding='utf-8')
+    w = window
+    base = Path(w.play.MODS)
+    (base / 'CampShell.big').touch()
+    stamp = base / 'cnv_build.json'
+    stamp.write_text('{"levels":{"1":{},"9":{}}}', encoding='utf-8')
+    w.show_home()
+    w.guide.invoke()
+    pages = [c for c in w.sheet.winfo_children()[0].winfo_children() if isinstance(c, tk.Canvas)]
+    assert len(pages) == 3 and w.levels == {'A1', 'A9'}
+    for page, (code, faction, _, _, rows) in zip(pages, ui.CAMPAIGNS):
+        labels = [page.itemcget(item, 'text') for item in page.find_all() if page.type(item) == 'text']
+        assert faction in labels and len(rows) == 9
+        assert ('已安装 2 关' if code == 'A' else '规划中') in labels
+        for i, (name, _) in enumerate(rows, 1):
+            assert name in labels and f'| {code}{i} | {name} |' in doc
+    w.back_btn.invoke()
+    assert w.home.winfo_manager() == 'pack' and '已安装 2 关' in w.status['text']
+    stamp.write_text('{', encoding='utf-8')
+    w.show_home()
+    assert w.levels is None and '2 关' not in w.status['text']
