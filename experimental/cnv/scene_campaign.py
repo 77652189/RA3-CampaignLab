@@ -317,6 +317,12 @@ def adapt(k, mission, maps, assets=None):
     loc = points(rows)
     mm = package.merged(mission)
     here, mark, region, actor = anchors(k, mm, loc)
+    if k == 1:
+        # NR_PowerPlnt has engineer capture but no model in this stream. Draw the local grid like the base plant.
+        grid = Unit('CNV_GridStation', (maps / 'a1grid.xml').read_text(encoding='utf8'))
+        # The four stations power a story prop. A live superweapon creates its own EVA, power warning and clock.
+        relay = Unit('CNV_FieldRelay', (maps / 'a1relay.xml').read_text(encoding='utf8'))
+        mission = replace(mission, units=mission.units + [grid, relay])
     if k == 3:
         mission = replace(
             mission,
@@ -326,7 +332,7 @@ def adapt(k, mission, maps, assets=None):
     if k == 9:
         mission = replace(mission, units=mission.units + [tower(maps, assets)])
     lv = package.spec_of(mission)
-    for key in ('CNV_Meridian', 'CNExpoFrame'):
+    for key in ('CNV_Meridian', 'CNExpoFrame', 'CNV_GridStation', 'CNV_FieldRelay'):
         if key in lv.templates:
             lv.templates[key]['EditorSorting'] = 'STRUCTURE'
     starts = {n: loc.get(n, here.get('start', here.get('camp'))) for n in STARTS}
@@ -356,6 +362,10 @@ def adapt(k, mission, maps, assets=None):
             key = SITES[k].get(o.site)
             if isinstance(key, str) and key.startswith('site') and key[4:] in orient:
                 ang = math.radians(orient[key[4:]]['angle'])
+        if k == 1 and o.template == 'NR_PowerPlnt':
+            o = replace(o, template='CNV_GridStation')
+        if k == 1 and o.name == mission.role('prototype').name:
+            o = replace(o, template='CNV_FieldRelay')
         active.append(replace(o, x=pos[0], y=pos[1], angle=ang))
     keep = []
     # The campaign supplies actual actors in place of the scenic base stand-ins.
@@ -418,7 +428,19 @@ def adapt(k, mission, maps, assets=None):
         terrain=terrain_at(src, folder, starts),
         LIBRARIES=getattr(mm.map, 'LIBRARIES', {}),
     )
-    adapted = replace(mm, map=holder, waypoints=direct, objects=active, areas=areas, scripts=visible(mm))
+    scripts = visible(mm)
+    if k == 1 and mission.voice:
+        # The retail announcer has a separate mixer. Give the spoken line a short, bounded priority window.
+        lengths = {ev: mission.voice.length(who, text) for (who, text), ev in mission.voice.said.items()}
+        timer = 'A1 radio'
+        for script in scripts:
+            for i, act in enumerate(script.do):
+                if act[0] == 'PLAY_SOUND_EFFECT' and (secs := lengths.get(act[1])):
+                    script.do[i:i] = [('EVA_SET_ENABLED_DISABLED', 0), ('SET_MILLISECOND_TIMER', timer, secs + .15)]
+                    break
+        scripts.append(Script('A1 radio clear', [('TIMER_EXPIRED', timer)],
+                              [('EVA_SET_ENABLED_DISABLED', 1), ('SET_MILLISECOND_TIMER', timer, 86400.)], once=False))
+    adapted = replace(mm, map=holder, waypoints=direct, objects=active, areas=areas, scripts=scripts)
 
     def edit(m):
         return package.write_map(m, adapted)
@@ -478,7 +500,7 @@ def toll_trial():
         raise RuntimeError('Set CNV_A1_MEDIA and close the game before building BayToll')
     m = build.resolve('a1', None)[0]
     timer = 'Toll sample'
-    pulse = [('FLAG', 'CNV_A1_Scene_1', 1), ('TIMER_EXPIRED', timer)]
+    pulse = [('FLAG', 'CNV_A1_Phase_2', 1), ('TIMER_EXPIRED', timer)]
     m.scripts.append(Script('Toll ready', pulse[:1], [('SET_MILLISECOND_TIMER', timer, 0.)]))
     reads = [('SET_PLAYER_MONEY_TO_COUNTER', m.player('p1'), 'Toll cash')]
     for key, side, role in (
@@ -498,7 +520,7 @@ def toll_trial():
             m.scripts.append(Script(f'{counter} {bit}', pulse + [('COUNTER', counter, 3, bit)],
                                     [('DECREMENT_COUNTER', bit, counter)], once=False))
     m.scripts.append(Script('Toll done', pulse, [('SET_MILLISECOND_TIMER', timer, 15.)], once=False))
-    name = 'BayToll'
+    name = 'TollBay'
     level = adapt(1, m, Path(__file__).resolve().parent / 'maps')
     spec = keep_radar(shell.campaign({1: level}, name=name, lang='zh'))
     return package.build_mod(replace(spec, ext=True, ext_logs=('scripts',)), package.mod_folder(name))

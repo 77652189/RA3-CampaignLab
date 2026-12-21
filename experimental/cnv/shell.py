@@ -609,6 +609,16 @@ def objective_briefing(k, short, real, picture=None, targets=None, said=None):
                               donor=APT + f'a{TEMPLATE:02d}_objective_briefing.')
 
 
+def no_monitor(apt, const):
+    # The menu keeps its video component (and otherwise draws an empty TV) even when the slot has no movie.
+    import apt_movie
+    out = bytearray(apt)
+    places = apt_movie.placements(apt_movie.movie(apt, const), apt)
+    monitor, = (p for p in places if p.char == 47 and p.depth == 36)
+    apt_movie.move(out, monitor, (-1600., -900.))
+    return bytes(out)
+
+
 def apt_files(slots, picture=None, screens=True, said=None):
     """The APT streams with our pictures and the emptied co-op panel: [(big path, bytes)]. `slots`: {slot: (short name, built
     mission?, (lat, lon), targets)}; `picture`: the built mission's map from above (map_picture); `screens`: the screens
@@ -746,7 +756,7 @@ def still_retail(sp, table=None):
         todo += [re.split(r'[\\/]', lib)[-1] for lib in apt_movie.movie(a[ao:ao + al], c[co:co + cl])['libraries'].values()]
     for k in range(1, 10):
         attrs = sp.attrs if k == sp.slot else sp.others.get(k, {})
-        left += [('video', f'Allies_{k}', f) for f in VIDEO_FIELDS if attrs.get(f) not in sp.clips]
+        left += [('video', f'Allies_{k}', f) for f in VIDEO_FIELDS if attrs.get(f) != '' and attrs.get(f) not in sp.clips]
     left += [('keep', kind, what) for kind, what in KEEP if (kind, what) not in used]      # kept, but no longer there
     return left
 
@@ -940,9 +950,8 @@ def make_slots(built, lang='zh', later=False):
         else:
             sp.others[k] = attrs
         if cut and k == 1:
-            attrs['OverviewTalkingHead'] = 'CNVTOLL'
-            sp.clips['CNVTOLL'] = os.path.join(cut, 'head.vp6')
-            sp.clips[intro_id(k)] = os.path.join(cut, 'intro.vp6')
+            # The schema requires IntroMovie, but its filename and the talking head can be empty.
+            attrs['OverviewTalkingHead'] = attrs['IntroMovie:FileName'] = ''
         else:
             sp.clips[intro_id(k)] = intro_clip(k, m['title'])
         sp.strings.update({f'MissionName:{label(k)}': m['title'], f'MissionName:{label(k)}_Short': m['short'],
@@ -972,10 +981,10 @@ def make_slots(built, lang='zh', later=False):
         sp.drawn = {k: (lambda m, k=k: drawn(m, k)) for k in built}
         sp.map_files = (sp.drawn[first],) if len(built) == 1 else ()
     sp.files = apt_files(slots, said=said) + thumbnails(slots, own=own)
-    if cut:
-        for ev, name in ((intro_id(1), 'intro'), ('CNVTOLL', 'head')):
-            with open(os.path.join(cut, name + '.snd'), 'rb') as src:
-                sp.files.append((B.join(('data', 'movies', ev.lower() + '.snd')), src.read()))
+    if cut and set(built) == {1}:
+        prefix = APT + 'fes_m_missionbriefing.'
+        sp.files += [(n, data) for n, data in apt_textures.patch('Apt.big', prefix, {}, movie=no_monitor)
+                     if n.endswith('.bin')]
     sp.overrides = {'APT:ALLIES_FACTION_DESCRIPTION': T['card'], **{f'MONITOR:{k}': ' ' for k in MONITOR},
                     **{f'APT:{k}': T['notes_title'] for k in ('COCOMMANDER_NAME_TITLE', 'COCOMMANDER', 'YOUR_CO_COMMANDER',
                                                               'SELECT_YOUR_AI_CO_COMMANDER')}}   # the overview tab's head ("副指挥官")

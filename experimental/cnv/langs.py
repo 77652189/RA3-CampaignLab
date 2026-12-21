@@ -66,10 +66,13 @@ def route(level, lang):
     if r.returncode:
         raise RuntimeError(f'campaign_lines.py route {level} --version {lang} failed: {r.stderr.strip()[-300:]}')
     rows = json.loads(r.stdout)
-    if media := a1_media(lang) if str(level).upper() == 'A1' else None:
+    if str(level).upper() == 'A1' and (media := a1_media(lang)):
         folder = os.path.join(media, 'zh', 'A1')
         with open(os.path.join(folder, 'manifest.json'), encoding='utf-8') as f:
-            for line in json.load(f):
+            recordings = json.load(f)
+            updated = {line['event'] for line in recordings}
+            rows = [row for row in rows if row['event'] not in updated]
+            for line in recordings:
                 wav = os.path.join(folder, line['event'] + '.wav')
                 rows.append(dict(line, audio_lang='zh', subtitle_lang='zh', subtitle=line['text'],
                                  wav=wav, exists=os.path.isfile(wav), interim=False))

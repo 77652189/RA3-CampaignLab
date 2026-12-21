@@ -5,7 +5,7 @@ from parts import NOT, Script, Test, square, status
 
 CONSCRIPT = 'SovietAntiInfantryInfantry'
 SPY = 'AlliedInfiltrationInfantry'
-HAND_BACK = 'CNV_A1_Scene_1'
+HAND_BACK = 'CNV_A1_Phase_2'
 ALLEY = ('spy_bend', 'spy_alley', 'spy_hill', 'spy_corner', 'spy_return', 'forward_mouth')
 
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AssetDeclaration xmlns="uri:ea.com:eala:asset" xmlns:xai="uri:ea.com:eala:asset:instance">
+  <Includes>
+    <Include type="instance" source="DATA:Civilian/Northern_Russia_NR/Buildings/NR_PowerPlnt.xml"/>
+  </Includes>
+  <GameObject id="CNV_GridStation" inheritFrom="NR_PowerPlnt" EditorName="CNV_GridStation"
+              SelectPortrait="Portrait_AlliedPowerPlant" ButtonImage="Button_AlliedPowerPlant_on">
+    <DisplayName xai:joinAction="Replace">Name:AlliedPowerPlant</DisplayName>
+    <Draws xai:joinAction="Replace">
+      <ScriptedModelDraw id="ModuleTag_Draw" OkToChangeModelColor="true">
+        <ModelConditionState ParseCondStateType="PARSE_DEFAULT">
+          <Model Name="ABPowerPlant_SKN"/>
+        </ModelConditionState>
+      </ScriptedModelDraw>
+    </Draws>
+    <AudioArrayVoice xai:joinAction="Replace"/>
+  </GameObject>
+</AssetDeclaration>

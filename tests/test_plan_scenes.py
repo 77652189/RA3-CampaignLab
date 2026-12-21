@@ -229,8 +229,11 @@ def test_the_first_picture_of_every_level_shows_no_black(monkeypatch):
     m = plan.Compiler(plan.load('a9')).compile()        # (A2 moved to a map whose start is inside the view, 11-24)
     cut = next(a for s in m.scripts if s.name == 'CNV A9 - Opening camera' for a in s.do if a[0] == 'MOVE_CAMERA_TO')
     assert cut[1] == 'CNV A9 Cam start 950 880' and cut[1] in m.views and contract.camera_outside_the_view(m) == []
-    # A1's scene opens on a 镜头 of its own: no cut 0.5 s in to take its first shot (user 11-29)
-    assert not [s for s in build.resolve('a1', '')[0].scripts if s.name.endswith('Opening camera')]
+    # A1 now starts in control at the base. Only the edge correction is needed, with no opening movie.
+    a1 = build.resolve('a1', '')[0]
+    start, = (s for s in a1.scripts if s.name.endswith('Opening camera'))
+    assert len(start.do) == 1 and start.do[0][:3] == ('MOVE_CAMERA_TO', 'CNV A1 Cam start 3030 540', .1)
+    assert '过场 开场' not in a1.facts
     monkeypatch.setattr(plan.Compiler, 'opening_camera', lambda self: [])
     bare = plan.Compiler(plan.load('a9')).compile()
     assert 'first picture shows black' in ''.join(contract.start_camera_inside_the_view(bare))
