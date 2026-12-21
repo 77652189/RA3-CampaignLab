@@ -1349,7 +1349,9 @@ class Compiler:
         sooner = times(extra['每隔']) if extra.get('每隔') is not None else gaps
         if extra.get('每隔') is not None and not every:
             raise PlanError(f'进攻 {spec["名字"]}: 加码 每隔 on a wave without 每隔')
-        warn = [self.ctx.say(self.text('SCRIPT', spec['预警']), CAPTION)] if spec.get('预警') else []
+        warning = spec.get('预警')
+        warn = self.action(warning) if isinstance(warning, dict) else (
+            [self.ctx.say(self.text('SCRIPT', warning), CAPTION)] if warning else [])
         copies, arrive = self.pace_plan(spec, [self.unit(u, 's1') for u in [*troops, *more]], f'进攻 {spec["名字"]}') if spec.get('齐步') in (True, '是') else ({}, None)
         for i in range(1, most + 1):
             for lv, levels in enumerate(ONE):

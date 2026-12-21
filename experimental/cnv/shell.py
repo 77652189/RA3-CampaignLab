@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(ROOT, 'experimental', 'campaign'))
 import apt_textures                                     # noqa: E402
 sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'campaign')))
 import labpaths  # noqa: E402
+from langs import a1_media  # noqa: E402
 
 NAME = os.environ.get('CNV_SHELL_NAME', 'CampShell')    # at most 15 characters, letters and digits (parts.assemble asserts it)
 HEAD_ID = 'CNVHEAD01'               # the overview's talking head (OverviewTalkingHead), shared by every slot
@@ -190,6 +191,10 @@ def global_pictures(short, real, picture=None):
             m = map_picture(1000, short, label=False, picture=picture).crop((120, 0, 880, 1000)).resize(inner, Image.LANCZOS)
             v = Image.open(VOSS).convert('RGBA').crop((120, 0, 1134, 1254)).resize(inner, Image.LANCZOS)
             pics = [m, v, name_card(inner, [(short, 56, 150)])]
+            if short == '过桥费' and (cut := a1_media('zh')):
+                from PIL import ImageOps
+                with Image.open(os.path.join(cut, 'toll.png')) as cover:
+                    pics[2] = ImageOps.fit(cover.convert('RGBA'), inner, centering=(.81, .5))
         else:
             pics = [name_card(inner, [(short, 52, 110), (T['pic'], 34, 190)]),
                     name_card(inner, [(T['intel'], 56, 110), (T['pic'], 34, 190)]),
@@ -273,6 +278,17 @@ def faction_cards(orig, boxes):
         top, bottom, edge = CARD_COLOURS[faction]
         for k, (x0, y0, x1, y1) in enumerate(where):
             w, h = x1 - x0, y1 - y0
+            if T is TEXTS['zh'] and (cut := a1_media('zh')):
+                from PIL import ImageOps
+                with Image.open(os.path.join(cut, faction + '.jpg')) as plate:
+                    card = ImageOps.fit(plate.convert('RGBA'), (w, h), centering=(.69, .5))
+                d = ImageDraw.Draw(card, 'RGBA')
+                title = dict(allies='盟军战役', soviet='苏联战役', empire='帝国战役')[faction]
+                centered(d, (w // 2, h * 4 // 5), title, 48, (255, 239, 195), stroke=3, stroke_fill=edge)
+                if k:
+                    d.rectangle((1, 1, w - 2, h - 2), outline=(255, 210, 139), width=5)
+                out.paste(card, (x0, y0))
+                continue
             card = Image.new('RGBA', (w, h), (0, 0, 0, 255))
             d = ImageDraw.Draw(card)
             for y in range(h):
@@ -306,7 +322,8 @@ def faction_icons(orig, boxes):
             for y in range(h):
                 t = y / h
                 d.line((0, y, w, y), fill=tuple(int(bottom[c] + (top[c] - bottom[c]) * (1 - t)) for c in range(3)) + (255,))
-            centered(d, (w // 2, h // 2), T['card_lines'][0], max(12, h // 3), (255, 255, 255), stroke=2, stroke_fill=edge)
+            mark = dict(allies='盟', soviet='苏', empire='旭')[faction] if T is TEXTS['zh'] and a1_media('zh') else T['card_lines'][0]
+            centered(d, (w // 2, h // 2), mark, max(12, h // 3), (255, 255, 255), stroke=2, stroke_fill=edge)
             d.rectangle((0, 0, w - 1, h - 1), outline=(240, 170, 100, 255), width=1)
             out.paste(icon, (x0, y0))
     return out
@@ -437,7 +454,7 @@ def narration_lines(m):
     parts = [p.replace('..', '.') for p in parts]
     first, rest = (parts[0], ''.join(parts[1:]) if T is TEXTS['zh'] else ' '.join(parts[1:])) if len(parts) > 1 else (m['briefing'], m['title'])
     one, two = m['objectives']
-    return (first, T['goal'].format(n=1, text=one), rest, T['goal'].format(n=2, text=two), T['closing'])
+    return (first, T['goal'].format(n=1, text=one), rest, T['goal'].format(n=2, text=two), m.get('closing', T['closing']))
 
 
 def narration_strings(info):
@@ -446,12 +463,12 @@ def narration_strings(info):
             for n, text in enumerate(narration_lines(m), 1)}
 
 
-def narration_voice(strings, lang):
+def narration_voice(strings, lang, folder=None):
     """The recorded narration (RA3-ChineseVoice work/campaign/<lang>/SHELL: CNV_SHELL_I_<slot><n>00.wav + manifest.json):
     [(event, wav, text, None)] of the lines whose recording says what the screen shows now (strings: narration_strings).
     A line written anew since it was recorded stays silent and is printed; an edition with no recordings is silent."""
     from experimental.voice import pack
-    here = os.path.join(pack.DELIVERED, lang, 'SHELL')
+    here = os.path.join(folder or pack.DELIVERED, lang, 'SHELL')
     if not os.path.exists(os.path.join(here, 'manifest.json')):
         return []
     with open(os.path.join(here, 'manifest.json'), encoding='utf-8') as f:
@@ -911,6 +928,7 @@ def make_slots(built, lang='zh', later=False):
     for m in info.values():
         m['short'] = short_of(m)
     first = min(built)
+    cut = a1_media(lang) if 1 in built else None
     sp = Shell(slot=first)
     sp.template = {'no_portrait': True}
     for k, m in info.items():
@@ -921,7 +939,12 @@ def make_slots(built, lang='zh', later=False):
             sp.attrs = attrs
         else:
             sp.others[k] = attrs
-        sp.clips[intro_id(k)] = intro_clip(k, m['title'])
+        if cut and k == 1:
+            attrs['OverviewTalkingHead'] = 'CNVTOLL'
+            sp.clips['CNVTOLL'] = os.path.join(cut, 'head.vp6')
+            sp.clips[intro_id(k)] = os.path.join(cut, 'intro.vp6')
+        else:
+            sp.clips[intro_id(k)] = intro_clip(k, m['title'])
         sp.strings.update({f'MissionName:{label(k)}': m['title'], f'MissionName:{label(k)}_Short': m['short'],
                            f'MissionDesc:{label(k)}': T['intro'] + T['colon'] + m['title'],
                            f'BriefingSummary:{label(k)}': m['briefing'],
@@ -929,6 +952,10 @@ def make_slots(built, lang='zh', later=False):
                            f'MISSIONOBJ:{label(k)}_1': m['objectives'][0], f'MISSIONOBJ:{label(k)}_2': m['objectives'][1]})
     sp.strings.update(narration_strings(info))
     sp.narration = narration_voice(sp.strings, lang)
+    if cut:
+        sp.strings[f'MissionDesc:{label(1)}'] = info[1]['briefing']
+        sp.narration = [row for row in sp.narration if not row[0].startswith('CNV_SHELL_I_01')]
+        sp.narration += narration_voice(sp.strings, lang, cut)
     said = spoken(sp.narration)
     sp.clips[HEAD_ID] = head_clip()
     slots = {k: (m['short'], k in built, tuple(m['where']),
@@ -945,12 +972,18 @@ def make_slots(built, lang='zh', later=False):
         sp.drawn = {k: (lambda m, k=k: drawn(m, k)) for k in built}
         sp.map_files = (sp.drawn[first],) if len(built) == 1 else ()
     sp.files = apt_files(slots, said=said) + thumbnails(slots, own=own)
+    if cut:
+        for ev, name in ((intro_id(1), 'intro'), ('CNVTOLL', 'head')):
+            with open(os.path.join(cut, name + '.snd'), 'rb') as src:
+                sp.files.append((B.join(('data', 'movies', ev.lower() + '.snd')), src.read()))
     sp.overrides = {'APT:ALLIES_FACTION_DESCRIPTION': T['card'], **{f'MONITOR:{k}': ' ' for k in MONITOR},
                     **{f'APT:{k}': T['notes_title'] for k in ('COCOMMANDER_NAME_TITLE', 'COCOMMANDER', 'YOUR_CO_COMMANDER',
                                                               'SELECT_YOUR_AI_CO_COMMANDER')}}   # the overview tab's head ("副指挥官")
     # the commander overview is our intel officer's (docs/design/flow/cast.md): its tab, the team column's second row and the
     # co-op commanders' names (its name bar, the team column) are hers
     sp.overrides.update({'APT:MISSION_COMMANDERS': T['officer_title'], 'APT:CO_COMMANDER': T['officer_title']})
+    if cut:
+        sp.overrides['APT:ALLIES_FACTION_DESCRIPTION'] = '时间就是金钱　/　旧金山失守。未来科技出价不低，只要求交还三辆货车，原封不动。'
     sp.prefix_overrides = {'PERSONALITY:': T['officer']}
     for key, side, desc in (('SOVIETS', 'soviet', 'APT:SOVIET_FACTION_DESCRIPTION'), ('JAPAN', 'empire', 'APT:JAPANESE_FACTION_DESCRIPTION')):
         sp.overrides[desc] = T['faction'][side] + T['other_card']        # the other two campaigns: placeholders (names, cards, texts)

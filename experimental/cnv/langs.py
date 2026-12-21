@@ -65,7 +65,20 @@ def route(level, lang):
                        encoding='utf-8')
     if r.returncode:
         raise RuntimeError(f'campaign_lines.py route {level} --version {lang} failed: {r.stderr.strip()[-300:]}')
-    return json.loads(r.stdout)
+    rows = json.loads(r.stdout)
+    if media := a1_media(lang) if str(level).upper() == 'A1' else None:
+        folder = os.path.join(media, 'zh', 'A1')
+        with open(os.path.join(folder, 'manifest.json'), encoding='utf-8') as f:
+            for line in json.load(f):
+                wav = os.path.join(folder, line['event'] + '.wav')
+                rows.append(dict(line, audio_lang='zh', subtitle_lang='zh', subtitle=line['text'],
+                                 wav=wav, exists=os.path.isfile(wav), interim=False))
+    return rows
+
+
+def a1_media(lang):
+    """Optional sidecar for the Mandarin A1 cut, outside the shared voice checkout."""
+    return os.environ.get('CNV_A1_MEDIA') if lang == 'zh' else None
 
 
 def unit_groups(level):

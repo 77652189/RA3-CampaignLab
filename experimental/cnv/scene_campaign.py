@@ -1,8 +1,9 @@
 """Build the Chinese Allied campaign with the nine review maps and full player vision.
 
-Run experimental/cnv/allied_scene.py in a CNV build environment. Use CNV_OUT_DIR
+Run experimental/cnv/scene_campaign.py in a CNV build environment. Use CNV_OUT_DIR
 to stage a local copy. An optional --brussels folder can supply the exhibition
 tower XML from the art export instead of assembling the same retail props again.
+For the standalone Mandarin A1 trial, set CNV_A1_MEDIA to its media directory and add --toll.
 """
 
 import argparse
@@ -467,7 +468,45 @@ def campaign(assets=None):
     return out
 
 
+def toll_trial():
+    """A1 only, with the Mandarin cut and 15-second readouts. Does not replace the nine-slot campaign."""
+    import langs
+    import shell
+    from parts import Script
+
+    if not langs.a1_media('zh') or package.game_running():
+        raise RuntimeError('Set CNV_A1_MEDIA and close the game before building BayToll')
+    m = build.resolve('a1', None)[0]
+    timer = 'Toll sample'
+    pulse = [('FLAG', 'CNV_A1_Scene_1', 1), ('TIMER_EXPIRED', timer)]
+    m.scripts.append(Script('Toll ready', pulse[:1], [('SET_MILLISECOND_TIMER', timer, 0.)]))
+    reads = [('SET_PLAYER_MONEY_TO_COUNTER', m.player('p1'), 'Toll cash')]
+    for key, side, role in (
+        ('pk', 'p1', 'AlliedAntiInfantryInfantry'), ('jav', 'p1', 'AlliedAntiVehicleInfantry'),
+        ('eng', 'p1', 'engineer'), ('spy', 'p1', 'spy'), ('recruits', 'p1', 'muster_s 1'),
+        ('red', 's1', 'muster_s 1'), ('tank', 's1', 'coast_tank'), ('ifv', 'p1', 'AlliedAntiAirVehicleTech1'),
+        ('tanya', 'p1', 'AlliedCommandoTech1'), ('recap', 's1', 'SovietEngineer'),
+    ):
+        template = role if role.startswith(('Allied', 'Soviet')) else m.role(role).template
+        m.spawns.add(template)
+        reads.append(('SET_PLAYER_OWNERSHIP_OF_TYPE_COUNTER', template, m.player(side), 'Toll ' + key))
+    # The launcher records fired script names. Split copies into powers of two, never change a player's balance.
+    m.scripts.append(Script('Toll tick', pulse, reads, once=False))
+    for *_, counter in reads:
+        for k in reversed(range(16 if counter.endswith('cash') else 8)):
+            bit = 1 << k
+            m.scripts.append(Script(f'{counter} {bit}', pulse + [('COUNTER', counter, 3, bit)],
+                                    [('DECREMENT_COUNTER', bit, counter)], once=False))
+    m.scripts.append(Script('Toll done', pulse, [('SET_MILLISECOND_TIMER', timer, 15.)], once=False))
+    name = 'BayToll'
+    level = adapt(1, m, Path(__file__).resolve().parent / 'maps')
+    spec = keep_radar(shell.campaign({1: level}, name=name, lang='zh'))
+    return package.build_mod(replace(spec, ext=True, ext_logs=('scripts',)), package.mod_folder(name))
+
+
 if __name__ == '__main__':
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument('--brussels', type=Path)
-    print(campaign(args.parse_args().brussels))
+    args.add_argument('--toll', action='store_true')
+    options = args.parse_args()
+    print(toll_trial() if options.toll else campaign(options.brussels))

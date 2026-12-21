@@ -51,6 +51,10 @@ class A1Compiler(plan.Compiler):
             return [('MAP_REVEAL_PERMANENTLY_IN_TRIGGER', name, self.m.player('p1'), name)]
         if isinstance(action, dict) and '查验尾车' in action:
             return [('SET_FLAG', 'CNV_A1_Inspection', {'扣留': 1, '放行': 0}[action['查验尾车']])]
+        if isinstance(action, dict) and '失败' in action and self.voice:
+            who, _, line = action['失败'].partition('：')
+            if ev := self.voice.find(who, line):
+                return [('PLAY_SOUND_EFFECT', ev)] + super().action(action)
         return super().action(action)
 
     def camera(self, a, secs, ease_in, ease_out, tight=False):
